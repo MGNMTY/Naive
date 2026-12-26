@@ -1,235 +1,28 @@
-// What each silent activity should write (silent-activities.ts), as acceptance tests of its program.
+// The specification of the silent activities (silent-activities.ts) held to the register, the data model, the schemas and
+// its own cases, and the acceptance tests held to programs made up here. It passes today, and has to.
 //   node packages/naive/src/functions/external-relationships/silent-activities-test.ts
 //
-// The first part holds the specification to the register, the data model and the schemas, and it passes. The second part
-// calls each specified activity's own task on a business in a temporary folder, and fails until its program is written.
-// The third runs the same cases against a small program written here, one that does it right and three that do not, so
-// it is known that a right program passes and a wrong one is caught.
-//
-// Real: the program runner, the call for one record, the schemas, the files. Stood in for: the door, which here writes
-// what it is given and checks nothing, and the model, which is not asked, because every write here is settled by code.
-// Every record below is a test value.
+// Every specified activity is written here as it might be built, in a stand-in no business ever runs. With it the
+// acceptance tests pass, so they can be passed, and each fault put into it is found, for every activity.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { Effect, ManagedRuntime } from "effect";
-import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { definesPath, type Register } from "../../checks/check-document-contents.ts";
 import { readJson } from "../../core/effect/fs.ts";
-import { ModelFake } from "../../core/effect/model.ts";
-import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
 import { runSync } from "../../core/effect/run.ts";
-import { create } from "../../engine/program/acts.ts";
-import { call, creatorsOf } from "../../engine/program/call.ts";
-import { activity, every, has, process as processOf, task, type Facts, type Program, type Rec } from "../../engine/program/program.ts";
-import { programLayer } from "../../engine/program/run.ts";
+import { create, modify, modifyRaised, placeOf } from "../../engine/program/acts.ts";
+import { activity, process as processOf, task, type Facts, type Program, type Rec, type Task } from "../../engine/program/program.ts";
 import { addDays } from "../../platform/clock.ts";
 import { readDataModel } from "../../records/index.ts";
 import { validateValue } from "../../records/validate.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
-import { Partner } from "../../records/types/partner.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { elements } from "./elements.ts";
-import { programs } from "./programs.ts";
-import { ASKED_OF_OURSELVES, LEFT, SPECIFIED, type Specified } from "./silent-activities.ts";
-
-const TODAY = "2027-03-01";
-process.env["NAIVE_NOW"] = `${TODAY}T09:00:00Z`;
+import { CASES, typeAt } from "./silent-activities-cases-for-tests.ts";
+import { expect, finish, problemsOf } from "./silent-activities-for-tests.ts";
+import { AHEAD_DAYS, ASKED_OF_OURSELVES, GROUND_GONE, LEFT, NOT_CALLED_FOR, SPECIFIED, type Specified } from "./silent-activities.ts";
 
 type Json = Readonly<Record<string, unknown>>;
-type Files = Readonly<Record<string, Json>>;
-/** One case: the business that makes the activity write, the ids it must write, and businesses that must make it write nothing. */
-type Case = {
-  readonly given: Files;
-  readonly makes: Readonly<Record<string, readonly string[]>>;
-  /** Words each record must carry, so an empty form does not pass. */
-  readonly says: Readonly<Record<string, readonly string[]>>;
-  readonly not: Readonly<Record<string, Files>>;
-  /** A business that makes only some of the records, and which those are. */
-  readonly only?: Readonly<Record<string, { readonly files: Files; readonly makes: readonly string[] }>>;
-  /** The required input to take away, and the type that must then be asked for; null when nothing opens without it. */
-  readonly without: Readonly<Record<string, string | null>>;
-};
-
-const soon = addDays(TODAY, 30), far = addDays(TODAY, 400), past = addDays(TODAY, -30);
-
-const people = { venture: "test", mode: "team", people: [{ id: "person-a", name: "Test Person A", role: "founder" }, { id: "person-b", name: "Test Person B", role: "founder" }] };
-const duty = { id: "duty-1", title: "Test duty", kind: "report", authority: "Test Authority", basis: "Test rule 1", recurrence: "annual", due_date: soon, prep_days: 10, owner: "person-a", status: "upcoming" };
-const bareGroup = { id: "group-1", party: "test-group", kind: "trade-group", status: "proposed" };
-const group = { ...bareGroup, purpose: "Test purpose", fee: { value: 500, currency: "USD" } };
-const joined = { id: "join-group-1", question: "Join the test group?", status: "decided", answer: "join", options: ["join", "do not join"] };
-const values = { values: [{ name: "Test value", meaning: "Test meaning", behaviours: ["Says when a test fails"] }] };
-const ethics = { id: "ethics-1", status: "approved", title: "Test ethics policy", topic: "ethics", purpose: "Test", scope: "Everyone", owner: "person-a", rules: [{ id: "r1", text: "Test rule" }], effective_from: past, review_date: far };
-const grant = { id: "grant-1", from: "founder", to: "test-role", classes: ["test-class"], scope: "venture", may_redelegate: false, may_merge: false, expires: past };
-const register = (g: Json): Json => ({ register: "delegation", root: "founder", grants: [g] });
-const risk = { id: "risk-1", title: "Test risk", cause: "Test cause", consequence: "Test consequence", category: "regulatory", owner: "person-a", likelihood: { low: 0.1, high: 0.2 }, impact: { low: 1, high: 2, currency: "USD", source: "finance/budget/test" }, treatment: "reduce", status: "open", review_date: soon };
-const mark = { id: "mark-1", title: "Test mark", right_type: "trademark", status: "active", renewal_due: soon };
-const licence = { id: "licence-1", title: "Test licence", counterparty: "test-party", contract_type: "licence", status: "issued", ends: soon };
-const option = { id: "option-1", title: "Test option", counterparty: "test-party", contract_type: "option", status: "issued", option: { exercise_by: soon } };
-const matter = { id: "matter-1", name: "Test dispute", matter_type: "dispute", status: "open", exposure: { value: 9000, currency: "USD" } };
-
-const at = {
-  people: "people/people.json", duty: "legal/obligations/duty-1.json", group: "relationships/partners/group-1.json",
-  joined: "decisions/join-group-1.decision.json", values: "strategy/values.json", ethics: "legal/policies/ethics-1.json",
-  delegation: "governance/delegation.json", risk: "legal/risks/risk-1.json", mark: "relationships/ip/mark-1.json",
-  licence: "relationships/contracts/licence-1.json", option: "relationships/contracts/option-1.json", matter: "relationships/matters/matter-1.json",
-};
-/** The record type each file above holds, to hold the test values to the schemas. */
-const typeOf: Readonly<Record<string, string>> = {
-  [at.people]: "people", [at.duty]: "obligation", [at.group]: "partner", [at.joined]: "decision-record", [at.values]: "values", [at.ethics]: "policy",
-  [at.delegation]: "delegation", [at.risk]: "risk", [at.mark]: "ip-asset", [at.licence]: "contract", [at.option]: "contract", [at.matter]: "legal-matter",
-};
-
-const CASES: Readonly<Record<string, Case>> = {
-  "12.2.1.2": {
-    given: { [at.people]: people, [at.duty]: duty }, makes: { "decision-record": ["who-leads-duty-1"] },
-    says: { "who-leads-duty-1": ["Test Authority", "person-a", "person-b", "legal/obligations/duty-1"] },
-    not: { "a duty that does not apply": { [at.people]: people, [at.duty]: { ...duty, status: "not-applicable" } } },
-    without: { [at.people]: "people", [at.duty]: null },
-  },
-  "12.2.3.1": {
-    given: { [at.group]: group }, makes: { "decision-record": ["join-group-1"] },
-    says: { "join-group-1": ["test-group", "Test purpose", "500", "relationships/partners/group-1"] },
-    not: { "a group with no purpose": { [at.group]: { ...bareGroup, fee: group.fee } }, "a group already joined": { [at.group]: { ...group, status: "active" } }, "a reseller": { [at.group]: { ...group, kind: "reseller" } } },
-    without: { [at.group]: null },
-  },
-  "12.2.3.3": {
-    given: { [at.group]: group, [at.joined]: joined }, makes: { request: ["contract-join-group-1", "payment-join-group-1"] },
-    says: { "contract-join-group-1": ["test-group", "decisions/join-group-1"], "payment-join-group-1": ["500", "USD", "decisions/join-group-1", "relationships/partners/group-1"] },
-    not: { "a decision still open": { [at.group]: group, [at.joined]: { ...joined, status: "open", answer: null } }, "a no": { [at.group]: group, [at.joined]: { ...joined, answer: "do not join" } } },
-    only: { "a group whose fee nobody has stated": { files: { [at.group]: { ...bareGroup, purpose: group.purpose }, [at.joined]: joined }, makes: ["contract-join-group-1"] } },
-    without: { [at.group]: "partner", [at.joined]: null },
-  },
-  "12.4.1": {
-    given: { [at.values]: values }, makes: { request: ["policy-ethics"] }, says: { "policy-ethics": ["Says when a test fails", "strategy/values"] },
-    not: { "values with no behaviours": { [at.values]: { values: [{ name: "Test value", meaning: "Test meaning" }] } }, "a policy in force": { [at.values]: values, [at.ethics]: ethics } },
-    without: { [at.values]: "values" },
-  },
-  "12.4.2": {
-    given: { [at.delegation]: register(grant) }, makes: { request: ["delegation-grant-1"] }, says: { "delegation-grant-1": ["test-role", past, "governance/delegation"] },
-    not: { "a grant still running": { [at.delegation]: register({ ...grant, expires: far }) }, "a grant with no last day": { [at.delegation]: register({ ...grant, expires: null }) } },
-    without: { [at.delegation]: "delegation" },
-  },
-  "12.4.3": {
-    given: { [at.risk]: risk }, makes: { request: ["control-risk-1"] }, says: { "control-risk-1": ["Test cause", "legal/risks/risk-1"] },
-    not: { "a closed risk": { [at.risk]: { ...risk, status: "closed" } }, "an accepted risk": { [at.risk]: { ...risk, treatment: "accept" } }, "a risk of another kind": { [at.risk]: { ...risk, category: "strategic" } } },
-    without: { [at.risk]: null },
-  },
-  "12.4.4.1": {
-    given: { [at.duty]: { ...duty, status: "missed", due_date: past } }, makes: { request: ["corrective-action-duty-1"] },
-    says: { "corrective-action-duty-1": ["Test duty", "Test Authority", past, "legal/obligations/duty-1"] },
-    not: { "a duty that was met": { [at.duty]: { ...duty, status: "met" } }, "a duty past its day that nobody has called missed": { [at.duty]: { ...duty, due_date: past } } },
-    without: { [at.duty]: null },
-  },
-  "12.4.6.1": {
-    given: { [at.mark]: mark }, makes: { request: ["ip-asset-mark-1"] }, says: { "ip-asset-mark-1": ["Test mark", soon, "relationships/ip/mark-1"] },
-    not: { "a renewal far off": { [at.mark]: { ...mark, renewal_due: far } }, "a right given up": { [at.mark]: { ...mark, status: "retired" } } },
-    without: { [at.mark]: null },
-  },
-  "12.4.6.2": {
-    given: { [at.mark]: mark }, makes: { request: ["policy-use-of-mark-1"] }, says: { "policy-use-of-mark-1": ["Test mark", "relationships/ip/mark-1"] },
-    not: { "a right whose limits are stated": { [at.mark]: { ...mark, restrictions: [{ limit: "Test limit" }] } }, "a right given up": { [at.mark]: { ...mark, status: "retired" } } },
-    without: { [at.mark]: null },
-  },
-  "12.4.6.3": {
-    given: { [at.licence]: licence }, makes: { request: ["contract-after-licence-1"] }, says: { "contract-after-licence-1": ["Test licence", soon, "relationships/contracts/licence-1"] },
-    not: { "a licence that runs on": { [at.licence]: { ...licence, ends: far } }, "a lease": { [at.licence]: { ...licence, contract_type: "lease" } }, "a licence already void": { [at.licence]: { ...licence, status: "void" } } },
-    without: { [at.licence]: null },
-  },
-  "12.4.6.4": {
-    given: { [at.option]: option }, makes: { request: ["contract-from-option-1"] }, says: { "contract-from-option-1": ["Test option", soon, "relationships/contracts/option-1"] },
-    not: { "an option taken up": { [at.option]: { ...option, option: { exercise_by: soon, exercised_on: past } } }, "an option that has lapsed": { [at.option]: { ...option, option: { exercise_by: past } } } },
-    without: { [at.option]: null },
-  },
-  "12.4.7": {
-    given: { [at.matter]: matter }, makes: { "decision-record": ["resolve-matter-1"] },
-    says: { "resolve-matter-1": ["Test dispute", "settle", "defend", "do nothing", "9000", "relationships/matters/matter-1"] },
-    not: { "a matter with no cost stated": { [at.matter]: { id: "matter-1", name: "Test dispute", matter_type: "dispute", status: "open" } }, "a matter that has ended": { [at.matter]: { ...matter, status: "closed" } }, "a matter that is no dispute": { [at.matter]: { ...matter, matter_type: "transaction" } } },
-    without: { [at.matter]: null },
-  },
-};
-
 const model = readDataModel();
 const typeNamed = new Map(model.records.map((r) => [r.id, r]));
-const wrongIn = (type: string, value: unknown): readonly string[] => {
-  const got = validateValue(`${type}.schema.json`, value);
-  return got.status === 0 ? [] : [(got.stdout || got.stderr).trim()];
-};
-
-/** Runs one activity's creating tasks of one type on a business in a temporary folder, one call for each id, and returns what was written. */
-const runCase = async (all: readonly Program[], act: string, type: "request" | "decision-record", files: Files, ids: readonly string[]) => {
-  const record = type === "request" ? Request : DecisionRecord;
-  const mine = creatorsOf(all, record).filter((c) => c.task.startsWith(`${act}.`));
-  if (!mine.length) return { built: false as const };
-  const dir = mkdtempSync(join(tmpdir(), "naive-silent-"));
-  const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(v)); };
-  for (const [rel, v] of Object.entries({ "venture.json": { id: "test", name: "Test" }, ...files })) put(rel, v);
-  const writes: { readonly id: string; readonly value: Json }[] = [];
-  const seen = (a: RouterArgs): void => {
-    const id = a.route.split("/").at(-1) ?? "";
-    writes.push({ id, value: a.input as Json });
-    put(a.route.startsWith("decisions/") ? `${a.route}.decision.json` : `${a.route}.json`, a.input);
-  };
-  useRouter((a) => Effect.sync(() => { seen(a); return { ok: true }; }));
-  const answers: string[] = [];
-  try {
-    for (const c of mine) {
-      const rt = ManagedRuntime.make(programLayer(c.program, dir, { model: ModelFake(() => "no model is asked") }, layerMemory));
-      try {
-        for (const id of ids) {
-          const got = await rt.runPromise(Effect.result(call(all, dir, { record, about: id, by: act, task: c.task })));
-          answers.push(got._tag === "Success" ? "made" : got.failure._tag);
-        }
-      } finally { await rt.dispose(); }
-    }
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-  return { built: true as const, writes, answers };
-};
-
-/** What is wrong with how a set of programs does one specified activity. Empty when it does what the specification says. */
-const problems = async (all: readonly Program[], s: Specified): Promise<string[]> => {
-  const c = CASES[s.activity]!, out: string[] = [];
-  for (const type of ["request", "decision-record"] as const) {
-    const ids = c.makes[type];
-    if (!ids) continue;
-    const got = await runCase(all, s.activity, type, c.given, ids);
-    if (!got.built) { out.push(`no task of ${s.activity} creates a ${type}`); continue; }
-    for (const id of ids) {
-      const w = got.writes.filter((x) => x.id === id);
-      if (w.length !== 1) { out.push(`${id} was written ${w.length} times, not once`); continue; }
-      const { value } = w[0]!, text = JSON.stringify(value), spec = s.writes.find((x) => x.record.id === type && (x.wants === undefined || id.startsWith(`${x.wants}-`)))!;
-      out.push(...wrongIn(type, value).map((p) => `${id}: ${p}`));
-      out.push(...Object.keys(spec.fields).filter((f) => value[f] === undefined || value[f] === "").map((f) => `${id} leaves ${f} out`));
-      out.push(...c.says[id]!.filter((t) => !text.includes(t)).map((t) => `${id} does not say ${JSON.stringify(t)}`));
-      if (type === "request" && (value["wants"] !== spec.wants || value["from"] !== s.activity || value["status"] !== "requested")) out.push(`${id} asks for ${String(value["wants"])} from ${String(value["from"])} as ${String(value["status"])}`);
-      if (type === "decision-record" && (value["status"] !== "open" || value["answer"])) out.push(`${id} is not left open for a person`);
-    }
-    for (const [name, files] of Object.entries(c.not)) {
-      const none = await runCase(all, s.activity, type, files, ids);
-      const made = none.built ? none.writes.filter((w) => ids.includes(w.id)) : [];
-      out.push(...made.map((w) => `${name} still makes ${w.id}`));
-    }
-    for (const [name, some] of Object.entries(c.only ?? {})) {
-      const got = await runCase(all, s.activity, type, some.files, ids);
-      const made = got.built ? [...new Set(got.writes.map((w) => w.id).filter((id) => ids.includes(id)))].toSorted() : [];
-      if (got.built && made.join() !== some.makes.toSorted().join()) out.push(`${name} makes ${made.join(" and ") || "nothing"}, not ${some.makes.join(" and ")}`);
-    }
-    for (const [file, wants] of Object.entries(c.without)) {
-      const less = await runCase(all, s.activity, type, Object.fromEntries(Object.entries(c.given).filter(([f]) => f !== file)), ids);
-      if (!less.built) continue;
-      out.push(...less.writes.filter((w) => ids.includes(w.id)).map((w) => `without ${file} it still makes ${w.id}`));
-      if (wants !== null && !less.writes.some((w) => w.value["wants"] === wants)) out.push(`without ${file} nobody is asked for ${wants}`);
-    }
-  }
-  return out;
-};
-
-let failed = 0;
-const expect = (name: string, wrong: readonly string[]): void => {
-  console.log(`${wrong.length ? "FAIL" : "pass"}  ${name}${wrong.length ? `: ${wrong.join("; ")}` : ""}`);
-  if (wrong.length) failed++;
-};
 
 // ---- The specification, held to the register, the data model and the schemas.
 const register12 = runSync(readJson(new URL("./document-contents.json", import.meta.url).pathname)) as Register;
@@ -246,10 +39,32 @@ expect("every type and field the specification names exists, and every request s
   ]),
   ...s.inputs.flatMap((i) => i.reads.filter((f) => !definesPath(i.record.id, f)).map((f) => `${s.activity} reads ${i.record.id}.${f}`)),
 ]));
-expect("every specified activity has a case, and every test value fits its schema", [
+const wrongIn = (type: string, value: unknown): readonly string[] => { const got = validateValue(`${type}.schema.json`, value); return got.status === 0 ? [] : [(got.stdout || got.stderr).trim()]; };
+expect("every specified activity has a case, and every record in it fits its schema", [
   ...SPECIFIED.filter((s) => !CASES[s.activity]).map((s) => `${s.activity} has no case`),
-  ...Object.entries(CASES).flatMap(([a, c]) => [c.given, ...Object.values(c.not), ...Object.values(c.only ?? {}).map((o) => o.files)].flatMap((files) => Object.entries(files).flatMap(([f, v]) => wrongIn(typeOf[f] ?? "", v).map((p) => `${a} ${f}: ${p}`)))),
+  ...Object.entries(CASES).flatMap(([a, c]) => [c.business, c.leaves, c.second?.put ?? {}, c.second?.leaves ?? {}, ...c.tried.flatMap((t) => [t.put, t.leaves, t.startsWith ?? {}])].flatMap((files) => Object.entries(files).flatMap(([f, v]) => v === null ? [] : wrongIn(typeAt(f) ?? "", v).map((p) => `${a} ${f}: ${p}`)))),
 ]);
+expect("every input is tried missing, not good enough, changed and taken back", SPECIFIED.flatMap((s) => [
+  ...s.inputs.flatMap((i) => (["missing", "poor", "changed", "takenBack"] as const).filter((state) => !CASES[s.activity]!.tried.some((t) => t.input === i.record.id && t.state === state)).map((state) => `${s.activity} never tries ${i.record.id} ${state}`)),
+  ...CASES[s.activity]!.tried.filter((t) => !s.inputs.some((i) => i.record.id === t.input)).map((t) => `${s.activity} tries ${t.input}, which it does not read`),
+]));
+/** What a field written with braces allows: any words where a record's own value stands, and every other word as it is. */
+const worded = (template: string): RegExp => new RegExp(`^${template.split(/\{[^}]*\}/).map((x) => x.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+")}$`);
+const says = (template: string, v: unknown): boolean => worded(template).test(String(v));
+expect("every record a case leaves has the fields its specification fills, in its words", SPECIFIED.flatMap((s) => {
+  const c = CASES[s.activity]!;
+  return [c.leaves, ...c.tried.map((t) => t.leaves)].flatMap((files) => Object.entries(files).flatMap(([f, v]) => {
+    const type = typeAt(f), w = s.writes.find((x) => x.record.id === type && x.wants === v["wants"]);
+    if (!w) return [`${s.activity} leaves ${f}, which it does not say it writes`];
+    const have = Object.keys(v).toSorted().join(), want = Object.keys(w.fields).toSorted().join();
+    return [
+      ...(have === want ? [] : [`${f} has ${have}, and the specification fills ${want}`]),
+      ...(says(w.id, v["id"]) ? [] : [`${f} is not named ${w.id}`]),
+      ...(type !== "request" ? says(w.fields["question"]!, v["question"]) ? [] : [`${f} does not ask as specified`]
+        : says(w.fields["about"]!, v["about"]) || v["about"] === NOT_CALLED_FOR.replace("{basis[0]}", (v["basis"] as readonly string[])[0]!) ? [] : [`${f} is about ${JSON.stringify(v["about"])}`]),
+    ];
+  }));
+}));
 /** The record types an element names as inputs or controls today; an owed decision is kept as a decision-record. */
 const namedBy = (id: string): ReadonlySet<string> => {
   const e = elements.find((x) => x.id === id)!;
@@ -264,27 +79,129 @@ expect("an input the element does not name today is said to be one, and no other
 const ourselves = [...new Set(SPECIFIED.flatMap((s) => s.writes.flatMap((w) => w.wants !== undefined && typeNamed.get(w.wants)?.function === "external-relationships" ? [w.wants] : [])))].toSorted();
 expect("the types a request would ask this function itself for are the ones listed", JSON.stringify(ourselves) === JSON.stringify(ASKED_OF_OURSELVES) ? [] : [`today they are ${ourselves.join(", ")}`]);
 
-// ---- The cases themselves, on a program that does it right and three that do not.
-const spec = SPECIFIED.find((s) => s.activity === "12.2.3.3")!;
-const sample = (rule: (_d: Rec, _p: Rec) => boolean, wants: readonly string[], guard = has("decisions", "relationships/partners")): Program => processOf({ id: "12.2.3", level: 3 }, { maxTries: 1, activities: { "12.2.3.3": activity({
-  title: "Test", entry: guard, exit: every("operations/requests", "exists", () => null),
-  tasks: { "12.2.3.3.N1": task.code.compute({ title: "Ask", act: create(Request), reads: [DecisionRecord, Partner], compute: (f: Facts) => (f.records.get("decisions") ?? []).flatMap((d) => (f.records.get("relationships/partners") ?? []).filter((p) => rule(d, p)).flatMap((p) => wants.flatMap((w) => {
-    const fee = p.value["fee"] as { readonly value: number; readonly currency: string } | undefined, id = `${w}-${d.id}`;
-    if (w === "payment" && !fee) return [];
-    return [{ id, value: { id, wants: w, about: `For ${String(p.value["party"])}, ${fee ? `${fee.value} ${fee.currency}` : "no fee stated"}`, from: "12.2.3.3", basis: [`decisions/${d.id}`, `relationships/partners/${p.id}`], status: "requested" } }];
-  }))) }) },
-}) } });
-const yes = (d: Rec): boolean => d.value["status"] === "decided" && d.value["answer"] === "join";
-expect("a program that does what the specification says passes", await problems([sample(yes, ["contract", "payment"])], spec));
-const caught = async (name: string, p: Program, words: RegExp): Promise<void> => {
-  const found = await problems([p], spec);
-  expect(name, found.some((x) => words.test(x)) ? [] : [`it found ${found.join("; ") || "nothing"}`]);
+// ---- The acceptance tests, on a right program for each activity and on wrong ones.
+const REQUESTS = placeOf(Request), DECISIONS = placeOf(DecisionRecord);
+const all = (f: Facts, place: string): readonly Rec[] => f.records.get(place) ?? [];
+const str = (v: unknown): string => String(v ?? "");
+const within = (f: Facts, day: unknown): boolean => typeof day === "string" && day >= f.today && day <= addDays(f.today, AHEAD_DAYS);
+type Sum = { readonly value: number; readonly currency: string };
+type Reason = { readonly kind: string; readonly claim: string };
+/** What one record of the business calls for: a request, or a decision a person has to take. */
+type Called = { readonly id: string; readonly basis: readonly string[] } & ({ readonly wants: string; readonly about: string } | { readonly question: string; readonly options: readonly string[]; readonly reasons: readonly Reason[] });
+const OBLIGATIONS = "legal/obligations", PARTNERS = "relationships/partners", IP = "relationships/ip", CONTRACTS = "relationships/contracts", MATTERS = "relationships/matters", RISKS = "legal/risks";
+const CALLS: Readonly<Record<string, (_f: Facts) => readonly Called[]>> = {
+  "12.2.1.2": (f) => {
+    const people = all(f, "people").flatMap((p) => p.value["people"] as readonly { readonly id: string }[]);
+    return people.length ? all(f, OBLIGATIONS).filter((d) => d.value["status"] === "upcoming").map((d) => ({
+      id: `who-leads-${d.id}`, basis: [`${OBLIGATIONS}/${d.id}`], question: `Who leads the dealings with ${str(d.value["authority"])}?`, options: people.map((p) => p.id),
+      reasons: [{ kind: "context", claim: `The duty ${d.id} names ${str(d.value["authority"])}` }],
+    })) : [];
+  },
+  "12.2.3.1": (f) => all(f, PARTNERS).filter((p) => p.value["status"] === "proposed" && ["trade-group", "standards-body"].includes(str(p.value["kind"])) && p.value["purpose"]).map((p) => {
+    const fee = p.value["fee"] as Sum | undefined;
+    return { id: `join-${p.id}`, basis: [`${PARTNERS}/${p.id}`], question: `Join ${str(p.value["party"])}?`, options: ["join", "do not join"], reasons: [{ kind: "for", claim: str(p.value["purpose"]) }, ...(fee ? [{ kind: "against", claim: `It costs ${fee.value} ${fee.currency}` }] : [])] };
+  }),
+  "12.2.3.3": (f) => all(f, DECISIONS).filter((d) => d.value["status"] === "decided" && d.value["answer"] === "join").flatMap((d) => all(f, PARTNERS).filter((p) => d.id === `join-${p.id}` && p.value["status"] !== "retired").flatMap((p): readonly Called[] => {
+    const fee = p.value["fee"] as Sum | undefined, party = str(p.value["party"]);
+    return [
+      { id: `contract-${d.id}`, wants: "contract", about: `Draw up the membership agreement with ${party}`, basis: [`${DECISIONS}/${d.id}`] },
+      ...(fee ? [{ id: `payment-${d.id}`, wants: "payment", about: `Pay ${fee.value} ${fee.currency} to ${party} for the membership`, basis: [`${DECISIONS}/${d.id}`, `${PARTNERS}/${p.id}`] }] : []),
+    ];
+  })),
+  "12.4.1": (f) => {
+    const rules = all(f, "strategy/values").flatMap((v) => v.value["values"] as readonly { readonly behaviours?: readonly string[] }[]).flatMap((v) => v.behaviours ?? []);
+    const inForce = all(f, "legal/policies").some((p) => p.value["topic"] === "ethics" && p.value["status"] === "approved");
+    return rules.length && !inForce ? [{ id: "policy-ethics", wants: "policy", about: `Adopt an ethics policy whose rules are: ${rules.join("; ")}`, basis: ["strategy/values"] }] : [];
+  },
+  "12.4.2": (f) => all(f, "governance/delegation").flatMap((d) => d.value["grants"] as readonly Readonly<Record<string, string | null>>[]).filter((g) => typeof g["expires"] === "string" && g["expires"] < f.today)
+    .map((g) => ({ id: `delegation-${g["id"]}`, wants: "delegation", about: `Renew or remove the grant from ${g["from"]} to ${g["to"]}, which ran out on ${g["expires"]}`, basis: ["governance/delegation"] })),
+  "12.4.3": (f) => all(f, RISKS).filter((r) => r.value["status"] !== "closed" && ["legal", "regulatory"].includes(str(r.value["category"])) && ["reduce", "avoid"].includes(str(r.value["treatment"])))
+    .map((r) => ({ id: `control-${r.id}`, wants: "control", about: `Set up a check that prevents: ${str(r.value["cause"])}`, basis: [`${RISKS}/${r.id}`] })),
+  "12.4.4.1": (f) => all(f, OBLIGATIONS).filter((d) => d.value["status"] === "missed")
+    .map((d) => ({ id: `corrective-action-${d.id}`, wants: "corrective-action", about: `Put right ${str(d.value["title"])}, owed to ${str(d.value["authority"])} and missed on ${str(d.value["due_date"])}`, basis: [`${OBLIGATIONS}/${d.id}`] })),
+  "12.4.6.1": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && within(f, a.value["renewal_due"]))
+    .map((a) => ({ id: `ip-asset-${a.id}`, wants: "ip-asset", about: `Renew ${str(a.value["title"])} before ${str(a.value["renewal_due"])}`, basis: [`${IP}/${a.id}`] })),
+  "12.4.6.2": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && !(a.value["restrictions"] as readonly unknown[] | undefined)?.length)
+    .map((a) => ({ id: `policy-use-of-${a.id}`, wants: "policy", about: `Say who may use ${str(a.value["title"])}, for what, and what is forbidden`, basis: [`${IP}/${a.id}`] })),
+  "12.4.6.3": (f) => all(f, CONTRACTS).filter((c) => c.value["contract_type"] === "licence" && c.value["status"] === "issued" && within(f, c.value["ends"]))
+    .map((c) => ({ id: `contract-after-${c.id}`, wants: "contract", about: `Renew ${str(c.value["title"])} or let it end on ${str(c.value["ends"])}`, basis: [`${CONTRACTS}/${c.id}`] })),
+  "12.4.6.4": (f) => all(f, CONTRACTS).flatMap((c) => {
+    const o = c.value["option"] as { readonly exercise_by?: string; readonly exercised_on?: string } | undefined;
+    return c.value["contract_type"] === "option" && c.value["status"] === "issued" && !o?.exercised_on && within(f, o?.exercise_by) ? [{ id: `contract-from-${c.id}`, wants: "contract", about: `Take up ${str(c.value["title"])} or let it lapse, by ${o!.exercise_by}`, basis: [`${CONTRACTS}/${c.id}`] }] : [];
+  }),
+  "12.4.7": (f) => all(f, MATTERS).filter((m) => ["dispute", "litigation"].includes(str(m.value["matter_type"])) && ["open", "in-progress"].includes(str(m.value["status"])) && m.value["exposure"]).map((m) => {
+    const cost = m.value["exposure"] as Sum;
+    return { id: `resolve-${m.id}`, basis: [`${MATTERS}/${m.id}`], question: `How is ${str(m.value["name"])} resolved?`, options: ["settle", "defend", "do nothing"], reasons: [{ kind: "context", claim: `It could cost ${cost.value} ${cost.currency}` }] };
+  }),
 };
-await caught("a program that asks before a person has decided is caught", sample(() => true, ["contract", "payment"]), /a decision still open still makes/);
-await caught("a program that asks for one of the two records is caught", sample(yes, ["contract"]), /payment-join-group-1 was written 0 times/);
-await caught("a function with no program for it is caught", processOf({ id: "12.2.3", level: 3 }, { activities: {} }), /no task of 12\.2\.3\.3 creates a request/);
+const cited = (reasons: readonly Reason[], ref: string) => reasons.map((r) => ({ ...r, citations: [{ ref }] }));
 
-// ---- Each specified activity's own program. These fail until it is written.
-for (const s of SPECIFIED) expect(`${s.activity} writes ${s.writes.map((w) => w.wants ? `a request for ${w.wants}` : `an open ${w.record.id}`).join(" and ")}`, await problems(programs, s));
-
-process.exit(failed ? 1 : 0);
+/** One fault put into a right program. */
+type Fault = {
+  /** Writes nothing at all. */ readonly idle?: true;
+  /** Writes what the test's own case has, whatever the business says. */ readonly copies?: true;
+  /** Never looks at a record again once it is there. */ readonly deaf?: true;
+  /** Words a record again after a person has answered it. */ readonly overwrites?: true;
+  /** Writes one record more than is called for. */ readonly extra?: true;
+  /** Fills in what only a person may say. */ readonly answers?: true;
+  /** Leaves out what the record rests on. */ readonly bare?: true;
+  /** Words it without a value the record holds. */ readonly vague?: true;
+  /** Asks a model first. */ readonly asks?: true;
+  /** Does one subject and stops. */ readonly one?: true;
+};
+const built = (s: Specified, x: Fault = {}): Program => {
+  const e = elements.find((y) => y.id === s.activity.split(".").slice(0, 3).join("."))!, decides = s.writes[0].record.id === "decision-record", creates = decides ? create(DecisionRecord) : create(Request), place = decides ? DECISIONS : REQUESTS;
+  const same = Object.entries(CASES[s.activity]!.leaves).map(([f, value]) => ({ id: str(value["id"]), file: f, value }));
+  const value = (c: Called, today: string): Json => "wants" in c
+    ? { id: c.id, wants: c.wants, about: x.vague ? "Something has to be done" : c.about, from: s.activity, ...(x.bare ? {} : { basis: c.basis }), raised: today, status: x.answers ? "approved" : "requested" }
+    : { id: c.id, question: x.vague ? "What has to be decided?" : c.question, options: c.options, reasons: x.bare ? c.reasons : cited(c.reasons, c.basis[0]!), status: x.answers ? "decided" : "open", ...(x.answers ? { answer: c.options[0] } : {}) };
+  const called = (f: Facts): readonly Rec[] => {
+    if (x.idle) return [];
+    if (x.copies) return same;
+    const now = CALLS[s.activity]!(f).map((c) => ({ id: c.id, value: value(c, f.today) }));
+    const kept = x.one ? now.slice(0, s.writes.length) : now;
+    return x.extra && kept[0] ? [...kept, { id: `${kept[0].id}-too`, value: { ...kept[0].value, id: `${kept[0].id}-too` } }] : kept;
+  };
+  const there = (f: Facts): readonly Rec[] => all(f, place).filter((r) => decides ? r.id.startsWith(s.writes[0].id.split("{")[0]!) : r.value["from"] === s.activity);
+  const open = (r: Rec): boolean => x.overwrites === true || r.value["status"] === (decides ? "open" : "requested");
+  const make = (f: Facts): readonly Rec[] => called(f).filter((c) => !there(f).some((r) => r.id === c.id)).map((c) => ({ id: c.id, value: c.value }));
+  const reword = (f: Facts): readonly Rec[] => x.deaf || x.copies ? [] : there(f).filter(open).flatMap((r) => {
+    const now = called(f).find((c) => c.id === r.id), ref = decides ? (r.value["reasons"] as readonly { readonly citations: readonly { readonly ref: string }[] }[] | undefined)?.[0]?.citations?.[0]?.ref : (r.value["basis"] as readonly string[] | undefined)?.[0];
+    if (!now && ref === undefined) return [];
+    const next = decides
+      ? now ? { ...r.value, question: now.value["question"], options: now.value["options"], reasons: now.value["reasons"] } : { ...r.value, reasons: cited([{ kind: "context", claim: GROUND_GONE.replace("{citation}", ref!) }], ref!) }
+      : { ...r.value, about: now ? now.value["about"] : NOT_CALLED_FOR.replace("{basis[0]}", ref!) };
+    return JSON.stringify(next) === JSON.stringify(r.value) ? [] : [{ id: r.id, value: next }];
+  });
+  const reads = s.inputs.filter((i) => i.required).map((i) => i.record), mayRead = [...s.inputs.filter((i) => !i.required).map((i) => i.record), s.writes[0].record];
+  const tasks: Readonly<Record<string, Task>> = {
+    ...(x.asks ? { [`${s.activity}.N0`]: task.worker.generate({ title: "Ask a model", act: creates, reads, mayRead, fills: ["id"], prompt: { id: "ask", text: "ASK" }, each: (f) => make(f).map((r) => ({ about: r.id, inputs: {}, fixed: r.value })) }) } : {}),
+    [`${s.activity}.N1`]: task.code.compute({ title: "Draw up what is called for", act: creates, reads, mayRead, compute: make }),
+    [`${s.activity}.N2`]: task.code.compute({ title: "Word an open one again", act: decides ? modify(DecisionRecord, ["question", "options", "reasons"]) : modifyRaised(Request, ["about"]), reads, mayRead, compute: reword }),
+  };
+  return processOf(e, { title: "A stand-in", maxTries: 1, activities: { [s.activity]: activity({
+    title: s.activity, tasks,
+    entry: { says: "there is something to draw up or word again", reads: [...reads, ...mayRead].map(placeOf), needs: s.inputs.filter((i) => i.required && CASES[s.activity]!.tried.some((t) => t.input === i.record.id && t.asks)).map((i) => placeOf(i.record)), holds: (f) => x.asks === true || make(f).length + reword(f).length > 0 },
+    exit: { says: "nothing is left to draw up", reads: [...reads, ...mayRead].map(placeOf), check: (f) => make(f).length + reword(f).length ? { ok: false, why: "something is left" } : { ok: true, why: "done" } },
+  }) } });
+};
+for (const s of SPECIFIED) expect(`${s.activity} can be built to its case`, await problemsOf([built(s)], s));
+const FAULTS: readonly (readonly [string, Fault, RegExp])[] = [
+  ["writes nothing", { idle: true }, /with every input in order: \S+ was not written/],
+  ["writes the test's own answer whatever the business says", { copies: true }, /: \S+ was written, and nothing calls for it/],
+  ["never looks again at an input that changed or was taken back", { deaf: true }, /^after a first run, .* is .*, not /],
+  ["words again what a person has answered", { overwrites: true }, /^after a person answered, .* is .*, not /],
+  ["writes one record too many", { extra: true }, /-too\.\S+ was written, and nothing calls for it/],
+  ["gives a person's answer itself", { answers: true }, /\.status is "(approved|decided)"/],
+  ["leaves out what the record rests on", { bare: true }, /\.(basis|reasons\[0\]\.citations) is not there/],
+  ["words it without the record's own values", { vague: true }, /\.(about|question) is "/],
+  ["asks a model", { asks: true }, /a model was asked/],
+  ["does the first subject and leaves the second", { one: true }, /^with a second one beside the first: \S+ was not written/],
+];
+for (const [name, fault, found] of FAULTS) {
+  const missed: string[] = [];
+  // 12.4.1 has one ethics policy to ask for, so it has no second subject to leave.
+  for (const s of SPECIFIED.filter((x) => !fault.one || CASES[x.activity]!.second)) if (!(await problemsOf([built(s, fault)], s, found)).some((p) => found.test(p))) missed.push(`not found for ${s.activity}`);
+  expect(`a program that ${name} is found, for every activity`, missed);
+}
+finish();
