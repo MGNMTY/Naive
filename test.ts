@@ -244,6 +244,8 @@ export const steps: Step[] = [
   ["design additions (use model, gate, uncertain)", "node", ["packages/naive/src/interfaces/tests/design-additions-test.ts"]],
   ["naive port (a project in, files as they are, read-only)", "node", ["packages/naive/src/engine/port-test.ts"]],
   ["naive migrate (a project rewritten as records, decided by a person; stand-in agent)", "node", ["packages/naive/src/engine/migrate-test.ts"]],
+  ["record schemas: every record type has a schema but the nine named with a reason, and each schema of Naive's own reference files takes every real file and refuses a broken copy", "node", ["packages/naive/src/records/record-schemas-test.ts"]],
+  ["text records: each text file of the example businesses whose record type has a schema reads as a record that meets it, with no front matter lost, and each schema refuses an empty text and an unknown field", "node", ["packages/naive/src/engine/text-records-test.ts"]],
   ["releases: naive build and naive start (frozen records, live holes, cover card, export)", "node", ["packages/naive/src/engine/releases-test.ts"]],
   ["caching: record and judgment caches, lifetimes, per-action memo", "node", ["packages/naive/src/interfaces/tests/caching-test.ts"]],
   ["freshness: revalidate records by time and on demand", "node", ["packages/naive/src/interfaces/tests/freshness-test.ts"]],

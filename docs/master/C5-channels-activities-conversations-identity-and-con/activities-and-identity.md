@@ -84,7 +84,7 @@ The conversation is Computed ([B4](../B4-output-types-and-derivation/README.md))
   - the channel and the party (an organization for shared addresses);
   - the link strength, who made it and when.
 
-This satisfies "no contact details in the box": the box can recognize an address but never produce one. The HMAC secret is a Naive platform key service. It travels with an exported box, and exporting is a person's act.
+So an act that comes in brings no address into a record. The addresses a business writes to are in one table of their own (EE-563, [where a guest's address is kept](email-for-a-founder.md#3-where-a-guests-address-is-kept)). The HMAC secret is a Naive platform key service. It travels with an exported box, and exporting is a person's act.
 
 **Link lifecycle:** proposed, then verified, then revoked.
 - **Deterministic** links are verified automatically: the channel authenticates (a signed-in Slack workspace member) or the party proves possession (a code sent and returned).
