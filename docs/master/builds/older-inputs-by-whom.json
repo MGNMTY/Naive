@@ -3,7 +3,7 @@
   "realizes": [
     "B15"
   ],
-  "five_step": "2026-12-15b",
+  "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
     "EE-543"
   ],
