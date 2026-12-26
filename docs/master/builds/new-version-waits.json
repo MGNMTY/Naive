@@ -1,0 +1,66 @@
+{
+  "id": "new-version-waits",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-543",
+    "EE-312",
+    "EE-300"
+  ],
+  "no_design": "a fix: a new version of a result that was approved waits beside it (EE-543), only a person approves a document (EE-312), and drawing an approved document again replaced it and dropped the approval",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/render-document.ts",
+      "packages/naive/src/router/router.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-543",
+        "case": "drawing an approved document again leaves its words, its record and the person's name, and the new version waits beside it",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "a person takes the new version, and it carries that person's name",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "a yes with no name does not approve a document",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "a version drawn while one waits takes its place, and one copy waits",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "drawing the third version leaves the second, now approved, in force",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "when the records say what was approved, nothing is drawn and nothing waits",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "a document nobody approved is drawn again in place",
+        "test": "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
