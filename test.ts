@@ -26,6 +26,7 @@ import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
+import { owedInTap } from "./packages/daedalus/src/testing/owed-by-build.ts";
 
 const root = new URL(".", import.meta.url).pathname;
 
@@ -56,17 +57,6 @@ export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", Kit
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
 export type Result = { ok: boolean, output: string, ms: number };
-
-/**
- * An open build's frozen acceptance tests (D11), run with `node --test`: the step holds while every test that fails
- * says `not built (<build>)`, which is the skeleton's own message for behaviour that is absent, and when every test
- * passes. A test that fails for any other reason, or a file that does not run, fails the step.
- */
-export const owedByBuild = (build: string) => (tap: string): boolean => {
-  if (!/^# fail \d+$/m.test(tap)) return false;
-  const tests = tap.split(/^(?=(?:not )?ok \d+ )/m).filter((t) => /^not ok \d+ /.test(t));
-  return tests.every((t) => t.includes(`not built (${build})`));
-};
 
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
@@ -230,6 +220,7 @@ export const steps: Step[] = [
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
   ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
+  ["an open build's acceptance tests in this list (owed-by-build.ts): every failure by the thrown not-built error holds and so does every test passing, an assertion, any other throw, a crash and a file with no test are red on node's own output, and the real tests of section-filter hold as they stand and are red with a wrong body", "node", ["--test", "packages/daedalus/src/testing/owed-by-build-test.ts"]],
   ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
   ["the build kit's runner worktree isolation: node_modules symlinking, verification, dangling-link rejection and cleanup (EE-371, daedalus-ci-pin)", "node", ["packages/daedalus/src/testing/runner-worktree-test.ts"]],
   ["the build kit's canary runs several cases at once: every case runs and is reported in order, git's worktrees are added and removed one at a time, and each TLC run has its own temporary folder (EE-359, EE-371)", "node", ["packages/daedalus/src/testing/runner-at-once-test.ts"]],
@@ -555,7 +546,7 @@ export const steps: Step[] = [
   ["what each record type's class obliges and whether the repository keeps it: the obligations of each class, every rule broken on a made-up type, the counts and the real data model", "node", ["packages/naive/src/checks/check-record-obligations-test.ts"]],
   ["where every document fetches from and everywhere each record is fetched to: the field paths of a list, a table and a caret, a section that reads nothing, a path no record type resolves to, the handwritten sections held to no record, and both directions over the real catalog", "node", ["packages/naive/src/checks/check-document-fetching-test.ts"]],
   ["what a document for someone outside the business gathers: who is outside by clearance, a record type about a party by its refs and never its name, a section that reads one record, the baseline both ways, and the real catalog, where the partner program gathers every sales opportunity", "node", ["packages/naive/src/checks/check-document-exposure-test.ts"]],
-  ["which records a section reads: the frozen acceptance tests of the open build section-filter, one per case that met the gap (one client's document, the referral partners, the approved articles for customers, policies by topic) and the refusals, each failing as not built until the build fills document-selection.ts", "node", ["--test", "packages/naive/src/engine/document-selection-test.ts"], owedByBuild("section-filter")],
+  ["which records a section reads: the frozen acceptance tests of the open build section-filter, one per case that met the gap (one client's document, the referral partners, the approved articles for customers, policies by topic) and the refusals, each failing as not built until the build fills document-selection.ts", "node", ["--test", "--test-reporter=tap", "packages/naive/src/engine/document-selection-test.ts"], owedInTap("section-filter")],
   ["document component: filled from the records as they stand, approved by a person or by Naive within its limit, computed with no approval, a stored computation whose figures a later write leaves standing, and stale once a record it binds moves", "node", ["packages/naive/src/engine/kinds/component-test.ts"]],
   ["document kind: every state, event, actor and guard reading through one rung, only a person approves, an agent is refused at publish, the ladder holds, a published rung needs a decided decision, and staleness cascades up the ladder (EE-312)", "node", ["packages/naive/src/engine/kinds/document-test.ts"]],
   ["recipe kind: none, held, live and rollback-proposed on the one machine, only a person making a recipe live, the evaluator's keep held for a person, a failed holdout only over it, the monitor filing one question per live recipe and changing nothing else, and the experiment log folded to its state (EE-300, Recipe.tla)", "node", ["packages/naive/src/engine/kinds/recipe-test.ts"]],
