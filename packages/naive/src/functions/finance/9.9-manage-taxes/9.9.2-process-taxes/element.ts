@@ -5,13 +5,19 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { TaxTemplate } from "../../../metamodel/head-nouns.ts";
 import { PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { FileRequest, FinanceAgent, FixedAssetTaxScheduleDocument, PeriodEnded, TaxCompliance, TaxComplianceComputation, TaxPlanningDecision, TaxReturnDocument } from "../../../shared/owed.ts";
+import { FinanceAgent, FixedAssetTaxScheduleDocument, PeriodEnded, TaxCompliance, TaxComplianceComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { AuthorityNotice } from "../../../../records/types/authority-notice.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
+import { Filing } from "../../../../records/types/filing.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
+import { Payment } from "../../../../records/types/payment.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 
 const TaxFilingDateNear = owed("tax-filing-date-near", "trigger", "a schedule with no module yet", "the filing date on a tax obligation nears");
@@ -27,19 +33,18 @@ export const e9_9_2: Element = {
   object: proposed(objectOf(TaxTemplate, { of: JournalEntry, words: "each period's sales, profit, pay and property" }, {
     owed_to: proposed({ record: TaxRegistration }, TEMPLATE_DRAFT),
     base: proposed([{ record: JournalEntry }, { record: Invoice }, { record: PayRun }, { record: FixedAssetTaxScheduleDocument }], TEMPLATE_DRAFT),
-    amount: proposed({ record: TaxReturnDocument }, TEMPLATE_DRAFT),
+    amount: proposed({ record: Request }, TEMPLATE_DRAFT),
     due: proposed([{ record: Obligation }, { record: TaxRegistration }], TEMPLATE_DRAFT),
     proof: proposed([{ record: JournalEntry }, { record: Invoice }, { record: PayRun }], TEMPLATE_DRAFT),
     signed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: TaxReturnDocument, type: "compiled", place: "inside" },
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: TaxCompliance, type: "computed", place: "inside", by: TaxComplianceComputation },
-    { record: TaxPlanningDecision, type: "stored", place: "inside" },
-    { record: FileRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["compiled","stored","computed"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: TaxRegistration, place: "inside" },
     { record: JournalEntry, place: "inside" },
@@ -47,6 +52,12 @@ export const e9_9_2: Element = {
     { record: PayRun, place: "inside" },
     { record: FixedAssetTaxScheduleDocument, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: ExchangeRate, place: "inside" },
+    { record: Filing, place: "inside" },
+    { record: AuthorityNotice, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
+    { record: Request, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: Obligation, source: E9 }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, Founder, TaxComplianceComputation, TaxStrategyDecision } from "../../../../shared/owed.ts";
+import { Founder, TaxComplianceComputation } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
-import { IndustryAnatomy } from "../../../../../records/types/industry-anatomy.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
-import { People } from "../../../../../records/types/people.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10927, name: "Develop foreign, national, state, and local tax strategy"
 // APQC PCF 8.0, element 10927, definition: "Developing a tax strategy for foreign, national, state, local administration. Set up tax strategies for foreign trade in imports and exports and at national, state, and local level."
@@ -22,21 +23,24 @@ export const e9_9_1_1: Element = {
   object: proposed(objectOf(StrategyTemplate, { of: Obligation, words: "paying tax in each country, state and town" }, {
     end: proposed({ none: "the design gives the tax strategy no goal to serve" }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Obligation }, TEMPLATE_DRAFT),
-    approach: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
-    gives_up: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
-    grounds: proposed([{ record: Ownership }, { record: IndustryAnatomy }, { record: Product }, { record: CustomerAccount }], TEMPLATE_DRAFT),
+    approach: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    gives_up: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    grounds: proposed([{ record: Ownership }, { record: TaxRegistration }, { record: Product }], TEMPLATE_DRAFT),
     progress: proposed({ computed: TaxComplianceComputation, from: E9_9_2_6 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TaxStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: Ownership, place: "inside" },
-    { record: IndustryAnatomy, place: "inside" },
-    { record: Product, place: "inside" },
-    { record: People, place: "inside" },
-    { record: CustomerAccount, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: Product, place: "inside" },
+    { record: Ownership, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E9_9_1 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

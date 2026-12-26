@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, TaxComplianceComputation, TaxStrategyDecision } from "../../../../shared/owed.ts";
+import { Founder, TaxComplianceComputation } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
@@ -19,8 +20,8 @@ export const e9_9_1_2: Element = {
   pcf_id: 10928,
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.72, ["stable"]), content: proposed("draw up", TEMPLATE_DRAFT) },
   object: proposed(objectOf(PlanTemplate, { of: Obligation, words: "paying no more tax than is owed across the whole business" }, {
-    result: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
-    work: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
+    result: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    work: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     who: proposed({ record: Process }, TEMPLATE_DRAFT),
     dates: proposed([{ record: Obligation }, { record: TaxRegistration }], TEMPLATE_DRAFT),
     cost: proposed({ none: "the design says nothing on the money and hours the tax plan may take" }, TEMPLATE_DRAFT),
@@ -28,10 +29,10 @@ export const e9_9_1_2: Element = {
     progress: proposed({ computed: TaxComplianceComputation, from: E9_9_2_6 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TaxStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: DecisionRecord, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: TaxStrategyDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
     { record: Forecast, place: "inside" },
     { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },

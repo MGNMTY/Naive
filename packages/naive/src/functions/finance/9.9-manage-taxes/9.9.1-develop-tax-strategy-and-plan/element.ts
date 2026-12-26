@@ -6,8 +6,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { PlanTemplate, StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { CustomerAccount, FinanceAgent, IntakeFinished, ObligationRequest, TaxComplianceComputation, TaxStrategyDecision } from "../../../shared/owed.ts";
+import { CustomerAccount, FinanceAgent, IntakeFinished, ObligationRequest, TaxComplianceComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
@@ -16,6 +17,7 @@ import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 
 const TaxJurisdictionAdded = owed("tax-jurisdiction-added", "trigger", "an event with no module yet", "sales, staff or a legal entity start in a new tax jurisdiction");
@@ -32,16 +34,16 @@ export const e9_9_1: Element = {
   object: proposed(objectOf(StrategyTemplate, { of: TaxRegistration, words: "where and how the business is taxed" }, {
     end: proposed({ none: "the design gives the tax strategy no goal to serve" }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Obligation }, TEMPLATE_DRAFT),
-    approach: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
-    gives_up: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
+    approach: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    gives_up: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     grounds: proposed([{ record: Ownership }, { record: IndustryAnatomy }, { record: Forecast }], TEMPLATE_DRAFT),
     progress: proposed({ computed: TaxComplianceComputation, from: E9_9_2_6 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   also: proposed([
     objectOf(PlanTemplate, { of: TaxRegistration, words: "paying tax everywhere the business works" }, {
-      result: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
-      work: proposed({ decision: TaxStrategyDecision }, TEMPLATE_DRAFT),
+      result: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+      work: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
       who: proposed({ record: Process }, TEMPLATE_DRAFT),
       dates: proposed([{ record: Obligation }, { record: TaxRegistration }], TEMPLATE_DRAFT),
       cost: proposed({ none: "the design says nothing on the money and hours the tax plan may take" }, TEMPLATE_DRAFT),
@@ -52,7 +54,8 @@ export const e9_9_1: Element = {
   ], TEMPLATE_DRAFT),
   outputs: proposed([
     { record: TaxRegistration, type: "stored", place: "inside" },
-    { record: TaxStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: ObligationRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
@@ -64,6 +67,9 @@ export const e9_9_1: Element = {
     { record: Obligation, place: "inside" },
     { record: Forecast, place: "inside" },
     { record: CustomerAccount, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
+    { record: Request, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

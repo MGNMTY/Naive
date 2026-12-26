@@ -3,12 +3,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, TaxCompliance, TaxComplianceComputation, TaxReturnDocument } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
 import { AuthorityNotice } from "../../../../../records/types/authority-notice.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Filing } from "../../../../../records/types/filing.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
-import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 10936, name: "Address tax inquiries"
 // APQC PCF 8.0, element 10936, definition: "Addressing any tax queries by any regulatory or government authorities. Review historical records related to taxation within the organization in order to respond to queries."
@@ -24,15 +25,15 @@ export const e9_9_2_7: Element = {
     entitled: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     answered_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     due: proposed({ record: AuthorityNotice }, TEMPLATE_DRAFT),
-    answer: proposed({ record: AuthorityNotice }, TEMPLATE_DRAFT),
+    answer: proposed([{ record: Request }, { record: AuthorityNotice }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TaxCompliance, type: "computed", place: "inside", by: TaxComplianceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: TaxReturnDocument, place: "inside" },
+    { record: AuthorityNotice, place: "inside" },
+    { record: Filing, place: "inside" },
     { record: JournalEntry, place: "inside" },
-    { record: TaxRegistration, place: "inside" },
-    { record: Obligation, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

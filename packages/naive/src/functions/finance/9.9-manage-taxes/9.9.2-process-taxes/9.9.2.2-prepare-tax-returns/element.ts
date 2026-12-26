@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FileRequest, FinanceAgent, FixedAssetTaxScheduleDocument, TaxReturnDocument } from "../../../../shared/owed.ts";
+import { FinanceAgent } from "../../../../shared/owed.ts";
 import { AuthorityNotice } from "../../../../../records/types/authority-notice.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
-import { PayRun } from "../../../../../records/types/pay-run.record.ts";
+import { Payment } from "../../../../../records/types/payment.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10931, name: "Prepare tax returns"
@@ -23,24 +24,21 @@ export const e9_9_2_2: Element = {
   object: proposed(objectOf(ReportTemplate, { of: TaxRegistration, words: "tax owed at home for a period" }, {
     readers: proposed({ record: TaxRegistration }, TEMPLATE_DRAFT),
     decides: proposed({ record: AuthorityNotice }, TEMPLATE_DRAFT),
-    period: proposed({ record: TaxReturnDocument }, TEMPLATE_DRAFT),
-    content: proposed({ record: TaxReturnDocument }, TEMPLATE_DRAFT),
-    source: proposed([{ record: JournalEntry }, { record: Invoice }, { record: PayRun }, { record: FixedAssetTaxScheduleDocument }], TEMPLATE_DRAFT),
+    period: proposed({ record: Request }, TEMPLATE_DRAFT),
+    content: proposed({ record: Request }, TEMPLATE_DRAFT),
+    source: proposed([{ record: JournalEntry }, { record: Invoice }, { record: Payment }], TEMPLATE_DRAFT),
     due: proposed([{ record: Obligation }, { record: TaxRegistration }], TEMPLATE_DRAFT),
     signed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
-    { record: TaxReturnDocument, type: "compiled", place: "inside" },
-    { record: FileRequest, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: TaxRegistration, place: "inside" },
     { record: JournalEntry, place: "inside" },
     { record: Invoice, place: "inside" },
-    { record: PayRun, place: "inside" },
-    { record: FixedAssetTaxScheduleDocument, place: "inside" },
+    { record: Payment, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: Obligation, source: E9_9_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

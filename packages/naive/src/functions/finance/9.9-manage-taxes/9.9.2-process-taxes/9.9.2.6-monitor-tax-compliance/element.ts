@@ -3,8 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ObligationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FinanceAgent, TaxCompliance, TaxComplianceComputation, TaxReturnDocument } from "../../../../shared/owed.ts";
+import { FinanceAgent, TaxCompliance, TaxComplianceComputation } from "../../../../shared/owed.ts";
+import { Filing } from "../../../../../records/types/filing.record.ts";
+import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { Payment } from "../../../../../records/types/payment.record.ts";
 import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10935, name: "Monitor tax compliance"
@@ -20,15 +23,17 @@ export const e9_9_2_6: Element = {
     source: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     bound: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     due: proposed([{ record: Obligation }, { record: TaxRegistration }], TEMPLATE_DRAFT),
-    shown: proposed({ computed: TaxComplianceComputation, from: E9_9_2_6 }, TEMPLATE_DRAFT),
+    shown: proposed([{ record: Filing }, { computed: TaxComplianceComputation, from: E9_9_2_6 }], TEMPLATE_DRAFT),
     broken: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: TaxCompliance, type: "computed", place: "inside", by: TaxComplianceComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },
-    { record: TaxReturnDocument, place: "inside" },
+    { record: Filing, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+    { record: Payment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: Obligation, source: E9_9_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

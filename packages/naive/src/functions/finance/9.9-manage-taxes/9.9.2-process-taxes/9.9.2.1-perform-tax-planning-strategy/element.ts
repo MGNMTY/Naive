@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, TaxPlanningDecision, TaxStrategyDecision } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
@@ -18,19 +19,20 @@ export const e9_9_2_1: Element = {
   pcf_id: 10930,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("make", TEMPLATE_DRAFT) },
   object: proposed(objectOf(DecisionTemplate, { of: TaxRegistration, words: "lowering this year's tax within the law" }, {
-    question: proposed({ decision: TaxPlanningDecision }, TEMPLATE_DRAFT),
-    options: proposed({ decision: TaxPlanningDecision }, TEMPLATE_DRAFT),
-    criteria: proposed([{ decision: TaxStrategyDecision }, { record: Obligation }], TEMPLATE_DRAFT),
+    question: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    options: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    criteria: proposed([{ record: DecisionRecord }, { record: Obligation }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: JournalEntry }, { record: TaxRegistration }], TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    consequences: proposed({ decision: TaxPlanningDecision }, TEMPLATE_DRAFT),
+    consequences: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TaxPlanningDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: DecisionRecord, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: TaxRegistration, place: "inside" },
     { record: JournalEntry, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
