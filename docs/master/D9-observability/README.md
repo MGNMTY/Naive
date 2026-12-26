@@ -88,7 +88,7 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 ### Redaction
 
 - Secrets are `Redacted` values and are never written to a span, metric label, or log ([D5](../D5-other-effect-modules/README.md): `Config` and `Redacted`).
-- No contact details, message bodies, or record contents go into telemetry: only ids, kinds, states, and counts. People's contact details are not in the box at all (C3), and telemetry must not become a side door for them.
+- No contact details, message bodies, or record contents go into telemetry: only ids, kinds, states, and counts. People's contact details are in one table and in no record (C3, EE-563), and telemetry must not become a side door for them.
 - Prompt and completion text is not exported by default; turning it on is a per-business setting a person makes, scoped to development (confirmed by Torian 05:49Z).
 
 ### Export
