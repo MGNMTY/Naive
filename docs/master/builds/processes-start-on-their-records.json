@@ -7,7 +7,7 @@
   "decisions": [
     "EE-604"
   ],
-  "no_design": "It adds no part: it takes the waits between processes out of 349 programs, and one rule and its test keep them out. What a run does when a record is missing was there before (EE-544).",
+  "no_design": "It adds no part: it takes the waits between processes out of 338 programs, and one rule and its test keep them out. What a run does when a record is missing was there before (EE-544).",
   "spec": {
     "version": 1,
     "kinds": [],
