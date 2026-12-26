@@ -40,7 +40,7 @@ type Kept = { readonly statement: string; readonly came: unknown; readonly minut
 
 /** Whether this person may answer it. The run is hidden from whoever may not read it, and the tables refuse what is not theirs. */
 const mine = (k: Key, q: OpenQuestion): boolean => { const a = q.asks; return a.kind === "retry" || q.lacks?.tool === true || [...k.writes, ...k.approves].some((t) => t === "*" || t === a.type); };
-const waitingOf = ({ q, key, subject }: Found): Waiting => ({ code: q.code, business: key.called, process: q.program.title, about: aboutOf(q, subject), asks: textOf(q) });
+const waitingOf = ({ q, key, subject }: Found): Waiting => ({ at: `/q/${q.code}`, code: q.code, business: key.called, process: q.program.title, about: aboutOf(q, subject), asks: textOf(q) });
 /** What a run did with an answer, in words. */
 const cameOf = (o: Outcome, answer: Statement["answer"], q: OpenQuestion): Came => {
   const { title } = q.program;

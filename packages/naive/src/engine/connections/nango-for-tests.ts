@@ -9,7 +9,8 @@ export const OWNER = "test-founder@example.com", GUEST = "test-guest@example.com
 
 /** One mail that came in, as Gmail gives it, in the conversation of one that was sent. */
 export type Came = { id: string; threadId: string; labelIds: string[]; internalDate: string; payload: unknown };
-type Draft = { id: string; threadId: string; raw: string };
+/** `formatted` is the page of HTML Gmail adds beside the words once a person edits a draft there. */
+type Draft = { id: string; threadId: string; raw: string; formatted?: string };
 /** Gmail's own no, as Nango hands it over. */
 const upstream = (status: number, reason = "other"): [number, unknown] => [424, { error: { code: "script_http_error", upstream: { status, body: { error: { code: status, errors: [{ reason }] } } } } }];
 const NOT_FOUND = upstream(404);
@@ -22,6 +23,10 @@ export const standIn = () => {
   };
   const header = (raw: string, name: string) => new RegExp(`^${name}: (.*)$`, "mi").exec(raw)?.[1] ?? "";
   const subjectOf = (raw: string) => [...raw.matchAll(/=\?UTF-8\?B\?(.*?)\?=/g)].map((m) => Buffer.from(m[1]!, "base64").toString()).join("");
+  const drafted = (d: Draft) => {
+    const p = payload(d.raw), html = Buffer.from(d.formatted ?? "");
+    return d.formatted === undefined ? p : { mimeType: "multipart/alternative", filename: "", headers: p.headers, body: { size: 0 }, parts: [{ mimeType: "text/plain", filename: "", body: p.body }, { mimeType: "text/html", filename: "", body: { size: html.length, data: html.toString("base64url") } }] };
+  };
   const payload = (raw: string) => {
     const words = Buffer.from(raw.split("\r\n\r\n")[1] ?? "", "base64");
     return { mimeType: "text/plain", filename: "", headers: [{ name: "To", value: header(raw, "To") }, ...(header(raw, "Cc") ? [{ name: "Cc", value: header(raw, "Cc") }] : []), { name: "Subject", value: subjectOf(raw) }], body: { size: words.length, data: Base64Url.encode(new Uint8Array(words)) } };
@@ -39,7 +44,7 @@ export const standIn = () => {
     }
     const d = s.drafts.find((x) => x.id === input["id"]);
     if (!d) return NOT_FOUND;
-    if (name === "get-draft") return [200, { id: d.id, message: { id: "m", threadId: d.threadId, payload: payload(d.raw) } }];
+    if (name === "get-draft") return [200, { id: d.id, message: { id: "m", threadId: d.threadId, payload: drafted(d) } }];
     s.drafts = s.drafts.filter((x) => x !== d);
     if (name === "delete-draft") return [200, { success: true }];
     const m = { ...d, id: id() }; s.sent.push(m);

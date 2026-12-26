@@ -18,6 +18,8 @@ export const Pressed = Schema.Struct({ answer: Word, changes: Schema.Array(Schem
 export type Pressed = typeof Pressed.Type;
 export const Statement = Schema.Struct({ v: Schema.Literal(1), id: Schema.String, business: Schema.String, code: Schema.String, person: Schema.String, ...Pressed.fields, at: Schema.String });
 export type Statement = typeof Statement.Type;
+/** An answer to a mail, which also names the hash of all of the mail as it stood when it was shown. */
+export const MailStatement = Schema.Struct({ ...Statement.fields, covers: text(64) });
 /** The challenge for a statement, by its exact text as it is kept. */
 export const challengeOf = (statement: string): string => createHash("sha256").update(statement).digest("base64url");
 
@@ -44,7 +46,7 @@ export type Shown = {
   readonly back: string | null; readonly later: string | null;
   readonly fields: readonly Field[]; readonly why: "none" | "may" | "must"; readonly buttons: readonly Button[];
 };
-export type Waiting = { readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly asks: string };
+export type Waiting = { /** Where on the page it is. */ readonly at: string; readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly asks: string };
 /** What stands at an address: a question to answer, an answer this person gave there, or nothing that is theirs. `more` is what else waits for them. */
 export type Look = { readonly more: readonly Waiting[] } & (
   | { readonly is: "open"; readonly question: Shown; readonly seen: string }
