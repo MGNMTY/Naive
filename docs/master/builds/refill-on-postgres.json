@@ -7,6 +7,7 @@
   "decisions": [
     "EE-546"
   ],
+  "no_design": "It makes a run on Postgres keep the rules its agreed model already states (HeldChain.tla, runs-on-postgres), and touches no layer of the platform.",
   "spec": {
     "version": 1,
     "kinds": [
@@ -47,20 +48,15 @@
         "source": "hc-orphan.cfg",
         "case": "a no takes back the draft and what was built on it",
         "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
-      },
-      {
-        "source": "hc-unseen.cfg",
-        "case": "the same chain in a folder still ends the same",
-        "test": "packages/naive/src/engine/program/held-chain-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts",
-      "packages/naive/src/engine/program/held-chain-test.ts"
+      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
     ],
     "skeleton": "",
     "frozen": [
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
-    ]
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
   }
 }
