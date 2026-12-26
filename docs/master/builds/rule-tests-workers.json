@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "244fd27286da7f46b10beb20ec34f674f286e09b",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
