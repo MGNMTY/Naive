@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contact-review.schema.json",
+  "title": "Contact review",
+  "description": "One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches. At <business>/support/contact-reviews/<id>.json (ISO 18295-1:2017 customer contact centres (quality monitoring), coverage unproven).",
+  "type": "object",
+  "required": [
+    "id",
+    "interaction",
+    "picked",
+    "marks",
+    "marked_by",
+    "reviewed_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "interaction": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The exchange that was reviewed"
+    },
+    "picked": {
+      "type": "object",
+      "required": [
+        "how"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "how": {
+          "enum": [
+            "sample",
+            "reason",
+            "request"
+          ],
+          "description": "By chance, for a reason, or because someone asked"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason, or who asked"
+        }
+      },
+      "description": "How it was chosen, so the reviews are not only the bad ones"
+    },
+    "recording": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "recording",
+            "text",
+            "live"
+          ],
+          "description": "A recording, the written exchange, or a person listening in"
+        },
+        "customer_agreed": {
+          "type": "boolean",
+          "description": "The customer was told and agreed"
+        },
+        "employee_knew": {
+          "type": "boolean",
+          "description": "The worker was told"
+        }
+      },
+      "description": "What it was reviewed from, and that both sides knew and agreed"
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "mark",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The question, as support-policy.quality_checks words it"
+          },
+          "mark": {
+            "enum": [
+              "met",
+              "partly",
+              "not-met",
+              "does-not-apply"
+            ],
+            "description": "Whether the exchange met it"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What in the exchange shows it"
+          }
+        },
+        "description": "One question and its mark"
+      },
+      "description": "One mark per question asked of the exchange",
+      "minItems": 1
+    },
+    "marked_by": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "person",
+              "judge"
+            ],
+            "description": "A person or the judge"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's id or the judge's site"
+          }
+        },
+        "description": "One of them"
+      },
+      "description": "Who or what gave the marks",
+      "minItems": 1
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was reviewed"
+    },
+    "worker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The worker whose exchange it was"
+    },
+    "told": {
+      "type": "object",
+      "required": [
+        "what",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they were told"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person who told them"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they answered"
+        }
+      },
+      "description": "What the worker was told"
+    },
+    "teaches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What it teaches: a gap in training, a knowledge article or a policy to mend"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Contact review follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

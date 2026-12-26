@@ -2,7 +2,7 @@
 import { recordType } from "../record-type.ts";
 import type { Survey as Record } from "./records.d.ts";
 
-/** One survey the business runs among its customers: what it asks, who it goes to, when it is open and the score it reports. */
+/** One survey the business runs among its customers or its own people: what it asks, who it goes to, when it is open and the score it reports. */
 export const Survey = recordType<Record>()({
   id: "survey",
   function: "customer-service",
