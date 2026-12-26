@@ -2,20 +2,18 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_5_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { limitsOfSystems, partsToUseAgain } from "./parts.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e8_5_3, {
   title: "Develop and manage service/solution architecture",
   activities: {
-    "8.5.3.1": activity({
-      title: "Assess IT application and infrastructure architecture constraints",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.5.3.1": asSpecified(...limitsOfSystems),
     "8.5.3.2": activity({
       title: "Assess business constraints on IT service/solution",
       entry: unwritten,
@@ -28,12 +26,7 @@ export const program = process(e8_5_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.5.3.4": activity({
-      title: "Identify opportunities for IT component reuse",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.5.3.4": asSpecified(...partsToUseAgain),
     "8.5.3.5": activity({
       title: "Promote adoption of existing service/solution architecture",
       entry: unwritten,
@@ -61,5 +54,5 @@ export const program = process(e8_5_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Handoff],
+  writes: [DecisionRecord, Handoff, ConfigurationItem],
 });
