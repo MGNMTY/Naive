@@ -24,6 +24,7 @@ import { readDataModel } from "../records/index.ts";
 import { type Is, type Kept, Records, type Session } from "../store/postgres/records.ts";
 import { shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 import { aboutParty, type TypeRefs } from "../checks/check-document-exposure.ts";
+import { catalog } from "./documents.ts";
 import { render } from "./render-document.ts";
 import {
   asksOf, findingsFor, keeps, NONE_LINE, refusalFor, relatedAsks, selected, selectionOf, subjectOf, whenEmpty,
@@ -89,37 +90,58 @@ test("(a) privacy: a document for Test Client A reads Test Client A's engagement
   assert.equal(keeps(s, a, related, engagementB), false, `Test Client B's engagement is not in Test Client A's document`);
 });
 
+// The real render, on the real catalog. It may end in one of two ways and no other. Either the pure rule refuses this
+// render and the render is refused with the same rule, by name, or the rule refuses nothing and the copy for Test
+// Partner A is word for word the copy of a business in which Test Partner B's sale was never recorded: no row, no
+// file name in a footnote, no count. A refusal the rule did not ask for fails, and so does a copy the rule refuses.
+// Pull request 1856 shows the leak on main: today the render is not refused and the copy shows Test Partner B's sale.
 test("(a) privacy, a real render: the partner program for one test partner does not show what another test partner referred", () => {
   const AT = "2026-12-26T00:00:00Z";
-  const work = Effect.gen(function* () {
+  const RECORD = "artifacts/partner-program-reading-copy-for-partner.json";
+  const READERS = ["parties/test-partner-a.json"];
+  const program = catalog().kinds.find((k) => k.id === "partner-program") as unknown as SelectingKind;
+  assert.notEqual(program, undefined, "the catalog has no partner program");
+  // What the rule says of this render, before anything is rendered: the subject the document's own record names, what
+  // is wrong with the kind as the catalog holds it, and whether that refuses the render.
+  const owed = refusalFor(program, subjectOf({ path: RECORD, readers: READERS }), findingsFor([program], model, OUTSIDE, about));
+  // The business Magnanimity with the sales of the partners named, rendered for Test Partner A.
+  const rendered = Effect.fn("rendered")(function* (sales: readonly string[]) {
     const fs = yield* VentureFs;
     const tmp = yield* fs.makeTempDirectory("document-selection-test-");
     const v = join(tmp, "magnanimity");
     const write = (rel: string, body: unknown) => writeJson(join(v, rel), body);
     yield* write("venture.json", { id: "magnanimity", name: "Magnanimity" });
     yield* write("people/people.json", { people: [{ id: "test-person-owner", name: "Test Person Owner" }] });
-    for (const x of ["a", "b"]) {
+    for (const x of ["a", "b"]) yield* write(`parties/test-partner-${x}.json`, { id: `test-partner-${x}`, kind: "organization", name: `Test Partner ${x.toUpperCase()} (a test party)` });
+    for (const x of sales) {
       const X = x.toUpperCase();
-      yield* write(`parties/test-partner-${x}.json`, { id: `test-partner-${x}`, kind: "organization", name: `Test Partner ${X} (a test party)` });
       yield* write(`sales/opportunities/test-referral-${x}.json`, { id: `test-referral-${x}`, title: `Test Client ${X} (a test party), referred by Test Partner ${X}`, source: "partner", pipeline_stage: "qualified", customer: `test-client-${x}` });
       // A person cleared these fields for a partner, so the field limit, the only limit today, lets them through.
       yield* write(`sales/opportunities/test-referral-${x}.visibility.json`, { fields: Object.fromEntries(["title", "source", "pipeline_stage"].map((f) => [f, { visibility: "partner", approved_by: "Test Person Owner" }])) });
     }
     // The document's own record says who it is for: Test Partner A.
-    yield* write("artifacts/partner-program-reading-copy-for-partner.json", { id: "partner-program-reading-copy-for-partner", readers: ["parties/test-partner-a.json"] });
+    yield* write(RECORD, { id: "partner-program-reading-copy-for-partner", readers: READERS });
     const refused = yield* render(v, "partner-program", "md", { now: AT, audience: "partner" }).pipe(Effect.as(null), Effect.catchTag("Refused", (r) => Effect.succeed(r.rule)));
     const out = join(v, "artifacts/partner-program-reading-copy-for-partner.md");
     const copy = (yield* fs.exists(out)) ? yield* fs.readText(out) : "";
     yield* fs.remove(tmp);
     return { refused, copy };
   });
-  return runPromise(work).then(({ refused, copy }) => {
-    if (refused !== null) {
-      assert.ok(["unbound-outside-section", "no-subject"].includes(refused), `the render was refused for another reason: ${refused}`);
+  return runPromise(Effect.all({ both: rendered(["a", "b"]), alone: rendered(["a"]) })).then(({ both, alone }) => {
+    if (both.refused !== null) {
+      assert.notEqual(owed, null, `the render was refused with ${both.refused}, and the rule refuses nothing for this document`);
+      assert.ok(owed?.rule === "unbound-outside-section" || owed?.rule === "no-subject", `the rule refuses this render with ${owed?.rule}, which is neither unbound-outside-section nor no-subject`);
+      assert.equal(both.refused, owed?.rule, "the render was refused, and not with the rule that refuses it");
+      assert.equal(both.copy, "", "a refused render wrote a copy all the same");
       return;
     }
-    assert.ok(copy.includes("Test Partner A (a test party)"), `the copy does not say it is for Test Partner A: ${copy.slice(0, 300)}`);
-    assert.ok(!copy.includes("Test Client B"), `the partner program of Magnanimity, written for Test Partner A (a test party), shows the opportunity that Test Partner B referred`);
+    assert.equal(owed, null, `the rule refuses this render with ${owed?.rule}, and the render wrote a copy`);
+    assert.equal(alone.refused, null, `the same render with Test Partner A's sale alone was refused: ${alone.refused}`);
+    assert.ok(both.copy.includes("Test Partner A (a test party)"), `the copy does not say it is for Test Partner A: ${both.copy.slice(0, 300)}`);
+    assert.ok(!both.copy.includes("Test Client B"), "the partner program of Magnanimity, written for Test Partner A (a test party), shows the opportunity that Test Partner B referred");
+    assert.ok(!both.copy.includes("Test Partner B"), "the copy for Test Partner A names Test Partner B");
+    assert.ok(!both.copy.includes("test-referral-b"), "the copy for Test Partner A names the file of Test Partner B's sale in a footnote");
+    assert.equal(both.copy, alone.copy, "the copy for Test Partner A differs from the copy of a business where Test Partner B's sale was never recorded, so it still shows that the sale exists: a row, a file name or a count");
   });
 });
 
