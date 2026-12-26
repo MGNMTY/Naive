@@ -21,7 +21,10 @@
         "money_account": { "type": "string", "description": "The money account id this account mirrors, for a bank or card account" },
         "entity": { "type": "string", "description": "The internal entity or subsidiary whose books it belongs to, when the business keeps more than one set" },
         "cost_driver": { "type": "string", "description": "What drives the cost on this account, in plain words, when it is a cost the business measures by driver" },
-        "note": { "type": "string", "description": "What belongs on it and what does not" }
+        "note": { "type": "string", "description": "What belongs on it and what does not" },
+        "cost_behaviour": { "enum": ["variable", "fixed", "step", "mixed"], "description": "How the cost on this account moves as activity rises" },
+        "tax_registration": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The tax registration id this account gathers tax for, on a tax account" },
+        "tax_treatment": { "enum": ["same-as-books", "timing-difference", "permanent-difference"], "description": "How tax treats what is posted here: as the books do, in a different year, or never" }
       },
       "refs": [{ "field": "parent", "to": "ledger-account" }, { "field": "money_account", "to": "money-account" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
@@ -48,15 +51,26 @@
               "account": { "type": "string", "description": "The ledger account id" },
               "debit": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
               "credit": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
-              "memo": { "type": "string" }
+              "memo": { "type": "string" },
+              "customer": { "type": "string", "description": "The customer id this amount was earned from or spent on, when it can be traced to one" },
+              "financial_instrument": { "type": "string", "description": "The financial instrument id this amount moves, for a loan, an investment or a hedge" },
+              "org_unit": { "type": "string", "description": "The org unit id that earns or bears this amount, when the business reads its results by unit" },
+              "product": { "type": "string", "description": "The product id this amount was earned from or spent on, when it can be traced to one" },
+              "project": { "type": "string", "description": "The project id this amount belongs to, so what a project has cost is read from the ledger" }
             }
           }
         },
-        "source": { "enum": ["invoice", "payment", "expense-claim", "pay-run", "customs-declaration", "bank-statement", "adjustment", "opening-balance"], "description": "What the entry was raised from" },
+        "source": { "enum": ["invoice", "payment", "expense-claim", "pay-run", "customs-declaration", "bank-statement", "purchase-order", "financial-instrument", "adjustment", "opening-balance"], "description": "What the entry was raised from" },
         "source_record": { "type": "string", "description": "The id of the record it was raised from" },
         "exchange_rate": { "type": "string", "description": "The exchange rate id a converted entry used" },
         "reverses": { "type": "string", "description": "The journal entry id this one reverses" },
-        "posted_on": { "type": "string", "format": "date", "description": "When it was posted in the bookkeeping system" }
+        "posted_on": { "type": "string", "format": "date", "description": "When it was posted in the bookkeeping system" },
+        "adjustment_kind": { "enum": ["accrual", "prepayment", "deferred-income", "depreciation", "allocation", "intercompany", "elimination", "reclassification", "correction", "management"], "description": "What sort of adjustment the entry is, when its source is adjustment, so a reader can list one sort without reading every memo" },
+        "counterpart_entry": { "type": "string", "description": "The journal entry id in the other company's books that records the same transaction" },
+        "counterparty_entity": { "type": "string", "description": "The other company of the group on the far side of the entry, named as the ledger accounts name it, for a transaction between two companies of one group" },
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What proves the entry and its amounts, each as a record route, a path or an artifact id: the calculation behind an estimate, the decision it rests on or the earlier return it corrects" },
+        "explanation": { "type": "string", "description": "Why the entry was made and how its amount was reached, written so that a reader needs to ask nothing more, when no document fixes the amount or the entry puts something right" },
+        "reversal_date": { "type": "string", "format": "date", "description": "The date this entry is to be reversed, when it stands in for a cost or income that will be booked later" }
       },
       "refs": [
         { "field": "lines[].account", "to": "ledger-account" },
@@ -92,13 +106,18 @@
               "taxonomy_element": { "type": "string", "description": "The XBRL element the line reports as" },
               "account": { "type": "string", "description": "The ledger account id the line sums, when it sums one" },
               "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
-              "prior_amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } }
+              "prior_amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
+              "component": { "type": "string", "description": "The part of equity the figure belongs to, such as share capital, retained earnings, translation reserve or outside owners" },
+              "exchange_rate": { "type": "string", "description": "The exchange rate id this line was translated at, when it differs from the statement's own" },
+              "explanation": { "type": "string", "description": "Why the figure moved from the earlier period or differs from the plan, in plain words, when it moved enough to matter" }
             }
           }
         },
         "translated_from": { "type": "string", "description": "The financial statement id this one translates, when it is a translation" },
         "exchange_rate": { "type": "string", "description": "The exchange rate id used to translate it" },
-        "note": { "type": "string", "description": "What a reader must know to read it, such as an estimate or a change of basis" }
+        "note": { "type": "string", "description": "What a reader must know to read it, such as an estimate or a change of basis" },
+        "disclosures": { "type": "array", "items": { "type": "object", "required": ["topic", "text"], "additionalProperties": false, "properties": { "topic": { "enum": ["basis-of-preparation", "accounting-policy", "change-of-policy", "estimate-or-judgement", "going-concern", "later-event", "contingency", "related-party", "other"], "description": "What kind of matter it is" }, "text": { "type": "string", "description": "The disclosure in plain words" }, "source": { "type": "string", "description": "The record route it rests on, such as a policy or a legal matter" } }, "description": "One disclosure" }, "description": "What the statement tells its reader beside the figures, one entry per matter" },
+        "view": { "enum": ["statutory", "management"], "description": "Whether the statement follows the legal entities for outside readers or the way the business is run" }
       },
       "refs": [
         { "field": "figures[].account", "to": "ledger-account" },
@@ -137,7 +156,8 @@
               "line_amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
               "tax_percent": { "type": "number", "minimum": 0, "description": "The tax rate applied to the line" },
               "account": { "type": "string", "description": "The ledger account id the line is coded to" },
-              "product": { "type": "string", "description": "The product id the line sells, when it sells one" }
+              "product": { "type": "string", "description": "The product id the line sells, when it sells one" },
+              "sale_invoice": { "type": "string", "description": "The invoice id of the sale this line claims on, when the line is a chargeback" }
             }
           }
         },
@@ -155,7 +175,18 @@
           },
           "description": "The payment plan, when the amount is due in parts rather than at once"
         },
-        "spend": { "type": "string", "description": "The spend register id a bill received was recorded under" }
+        "spend": { "type": "string", "description": "The spend register id a bill received was recorded under" },
+        "buyer_reference": { "type": "string", "description": "The customer's own order number or reference that they need to see on the bill (EN 16931 buyer reference)" },
+        "contract": { "type": "string", "description": "The contract id the prices or terms on this invoice rest on" },
+        "correction_reason": { "enum": ["billing-error", "price", "quantity", "return", "damaged", "goodwill", "dispute-settled", "other"], "description": "Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse)" },
+        "customer_response": { "type": "array", "items": { "type": "object", "required": ["status", "on"], "additionalProperties": false, "properties": { "status": { "enum": ["received", "in-process", "under-query", "accepted-with-conditions", "accepted", "rejected", "paid"] }, "on": { "type": "string", "format": "date", "description": "The day the answer took effect" }, "reason": { "type": "string", "description": "Why, in the customer's words, where they gave one" } }, "description": "One answer" }, "description": "What the customer answered about the bill, oldest first (Peppol Invoice Response)" },
+        "document": { "type": "object", "required": ["location"], "additionalProperties": false, "properties": { "location": { "type": "string", "description": "The artifact id or path where the file sits; the file is kept outside this record" }, "received_on": { "type": "string", "format": "date", "description": "When the bill arrived, which starts the clock on paying or disputing it" }, "disposed_on": { "type": "string", "format": "date", "description": "When the file was destroyed under the retention rule, once it has been" } }, "description": "The bill itself as it was received or sent, kept as proof" },
+        "entity": { "type": "string", "description": "The party id of the group company that issued or received the invoice, when the business keeps more than one set of books" },
+        "exceptions": { "type": "array", "items": { "type": "object", "required": ["kind", "found_on"], "additionalProperties": false, "properties": { "kind": { "enum": ["not-received", "short-or-damaged", "quantity", "price", "duplicate", "no-order", "not-as-agreed", "not-a-proper-invoice", "tax", "other"], "description": "Why the bill is held" }, "line": { "type": "string", "description": "The line it concerns, by its description, when it is one line and not the whole bill" }, "detail": { "type": "string", "description": "What differs, in plain words" }, "found_on": { "type": "string", "format": "date", "description": "When it was found" }, "owner": { "type": "string", "description": "Who is settling it, by people record id or role" }, "told_supplier_on": { "type": "string", "format": "date", "description": "When the supplier was told" }, "resolved_on": { "type": "string", "format": "date", "description": "When it was settled" }, "resolution": { "type": "string", "description": "What settled it" } }, "description": "One thing that stops this bill being paid as it stands, from the day it was found to the day it was settled" }, "description": "Each thing that stops this bill being paid as it stands, oldest first" },
+        "kind": { "enum": ["invoice", "credit-note", "debit-note", "chargeback"], "description": "What the document is: a bill for goods or services, a credit or debit against an earlier bill, or a claim on a supplier for a price difference. Absent means an invoice (UNTDID 1001 document type)" },
+        "original_invoice": { "type": "string", "description": "The invoice id this one credits, corrects or claims against, when it is not a first bill (UBL BillingReference)" },
+        "pay_to": { "type": "string", "description": "The money account id the customer is asked to pay into, never an account number" },
+        "supply_date": { "type": "string", "format": "date", "description": "The day the goods or service were provided, where it differs from the issue date (EN 16931 actual delivery date)" }
       },
       "refs": [
         { "field": "customer", "to": "customer" },
@@ -185,12 +216,20 @@
         "money_account": { "type": "string", "description": "The money account id it moves on" },
         "counterparty": { "type": "string", "description": "The party id paid or paying" },
         "invoice": { "type": "string", "description": "The invoice id it settles, in part or in full" },
-        "method": { "enum": ["transfer", "card", "direct-debit", "standing-order", "cash", "other"] },
+        "method": { "enum": ["transfer", "card", "direct-debit", "standing-order", "check", "cash", "other"] },
         "remittance_information": { "type": "string", "description": "What the counterparty sees, usually the invoice number" },
         "end_to_end_id": { "type": "string", "description": "The reference that follows the payment from the instruction to the bank statement" },
         "value_date": { "type": "string", "format": "date", "description": "The date the bank reports it settled, from the statement" },
         "spend": { "type": "string", "description": "The spend register id it was recorded under" },
-        "journal_entry": { "type": "string", "description": "The journal entry id posted for it" }
+        "journal_entry": { "type": "string", "description": "The journal entry id posted for it" },
+        "bank_charges": { "type": "object", "additionalProperties": false, "properties": { "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The charge taken" }, "borne_by": { "enum": ["us", "them", "shared"], "description": "Which side bears the charges, as ISO 20022 ChargeBearer" } }, "description": "What the banks charged to move this payment and who bears it" },
+        "check_number": { "type": "string", "description": "The number printed on the check, when the money moved by one" },
+        "confirmation": { "type": "string", "description": "The receipt number the payee's own system gave, such as a tax authority's acknowledgment number" },
+        "on_behalf_of": { "type": "string", "description": "The party id of the subsidiary or affiliate the payment is made or received for, when it is not the company that holds the money account" },
+        "reclaim_reason": { "enum": ["overcharged", "wrong-classification", "wrong-value", "late-preference-claim", "goods-returned", "goods-re-exported", "duplicate-payment", "other"], "description": "Why money is given back or claimed back, on a payment of kind refund or reclaim" },
+        "replaces": { "type": "string", "description": "The payment id this one replaces, after a lost, stopped or returned payment" },
+        "returned": { "type": "object", "required": ["on", "reason"], "additionalProperties": false, "properties": { "on": { "type": "string", "format": "date", "description": "When it came back or was refused" }, "reason": { "type": "string", "minLength": 1, "description": "The reason the bank gave" } }, "description": "Set when the bank sent the money back or refused to move it" },
+        "tax_period": { "type": "object", "required": ["tax_registration", "period_start", "period_end"], "additionalProperties": false, "properties": { "tax_registration": { "type": "string", "description": "The tax registration id it is paid under" }, "period_start": { "type": "string", "format": "date", "description": "First day of the tax period" }, "period_end": { "type": "string", "format": "date", "description": "Last day of the tax period" } }, "description": "What a tax payment covers" }
       },
       "refs": [
         { "field": "money_account", "to": "money-account" },
@@ -228,13 +267,21 @@
               "tax": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
               "account": { "type": "string", "description": "The ledger account id the cost belongs to" },
               "receipt": { "type": "string", "description": "The path or artifact id of the receipt" },
-              "statement_line": { "type": "string", "description": "The card statement line it reconciles to, as the statement names it" }
+              "statement_line": { "type": "string", "description": "The card statement line it reconciles to, as the statement names it" },
+              "disputed": { "type": "object", "required": ["on", "reason"], "additionalProperties": false, "properties": { "on": { "type": "string", "format": "date", "description": "When it was questioned" }, "reason": { "type": "string", "description": "Why" }, "settled_on": { "type": "string", "format": "date", "description": "When the bank settled it" } }, "description": "The holder has questioned this charge with the bank" },
+              "merchant": { "type": "string", "description": "Who was paid, as the receipt or the card statement names them" },
+              "mileage": { "type": "object", "required": ["distance", "unit", "rate"], "additionalProperties": false, "properties": { "distance": { "type": "number" }, "unit": { "enum": ["mile", "kilometre"] }, "rate": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "What is paid for each unit of distance" } }, "description": "Distance driven in the person's own vehicle, when that is what is claimed" },
+              "purpose": { "type": "string", "description": "Why the business needed it, where it was spent and who else it was for" },
+              "taxable_pay": { "type": "object", "required": ["amount", "reason"], "additionalProperties": false, "properties": { "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "How much counts as pay" }, "reason": { "type": "string", "description": "Which rule makes it pay, such as claimed too late or above the allowed rate" } }, "description": "The part of this line that counts as the person's pay and not as a cost repaid" }
             }
           }
         },
         "total": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
         "payment": { "type": "string", "description": "The payment id that reimbursed it" },
-        "spend": { "type": "string", "description": "The spend register id the cost was recorded under" }
+        "spend": { "type": "string", "description": "The spend register id the cost was recorded under" },
+        "advance": { "type": "string", "description": "The expense claim id of the advance these costs are set against" },
+        "kind": { "enum": ["reimbursement", "advance"], "description": "Money back for a cost already paid, or money given before the cost; card lines are already told apart by paid_with" },
+        "settle_by": { "type": "string", "format": "date", "description": "The day an advance must be accounted for and the unspent part returned" }
       },
       "refs": [
         { "field": "person", "to": "people" },
@@ -296,12 +343,16 @@
               "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
               "quantity": { "type": "number", "description": "The number forecast, where the line is not money" },
               "account": { "type": "string", "description": "The ledger account id the line maps to" },
-              "product": { "type": "string", "description": "The product id the line is for, on a sales or demand forecast" }
+              "product": { "type": "string", "description": "The product id the line is for, on a sales or demand forecast" },
+              "life_stage": { "enum": ["development", "launch", "operation", "retirement"], "description": "The stage of the product's life the amount falls in" },
+              "source": { "type": "string", "description": "What the figure on this line rests on: a record route, or the word estimate with its method" }
             }
           }
         },
         "budget": { "type": "string", "description": "The budget id this forecast feeds or is measured against" },
-        "owner": { "type": "string", "description": "The person or role who answers for the figures" }
+        "owner": { "type": "string", "description": "The person or role who answers for the figures" },
+        "project": { "type": "string", "minLength": 1, "description": "The project id the forecast is for; left out when it covers the whole business" },
+        "statement": { "enum": ["profit-or-loss", "balance-sheet", "cash-flow"], "description": "The financial statement the lines build, when the forecast is of a whole statement" }
       },
       "refs": [
         { "field": "lines[].account", "to": "ledger-account" },
@@ -333,7 +384,26 @@
         "maturity_date": { "type": "string", "format": "date", "description": "When it is repaid, expires or is next reviewed" },
         "money_account": { "type": "string", "description": "The money account id it is drawn on or settles to" },
         "collateral": { "type": "string", "description": "The fixed asset id pledged against it, when something is" },
-        "terms": { "type": "string", "description": "What the business is bound to beyond the rate and the date, in plain words, with the contract holding the full wording" }
+        "terms": { "type": "string", "description": "What the business is bound to beyond the rate and the date, in plain words, with the contract holding the full wording" },
+        "available_by": { "type": "object", "additionalProperties": false, "properties": { "method": { "enum": ["sight-payment", "deferred-payment", "acceptance", "negotiation"] }, "days_after": { "type": "integer", "minimum": 0, "description": "Days after shipment or sight, when it is not paid on sight" }, "confirmed": { "type": "boolean", "description": "Whether a second bank adds its own promise" }, "confirming_bank": { "type": "string", "description": "The party id of the confirming bank" } }, "description": "How a letter of credit is paid" },
+        "beneficiary": { "type": "string", "description": "The party id of whoever is paid under a letter of credit or guarantee" },
+        "contract": { "type": "string", "description": "The contract id of the signed agreement the instrument sits under" },
+        "contract_rate": { "type": "object", "required": ["base_currency", "quote_currency", "rate"], "additionalProperties": false, "properties": { "base_currency": { "type": "string", "description": "The currency one unit of which is priced, ISO 4217" }, "quote_currency": { "type": "string", "description": "The currency it is priced in, ISO 4217" }, "rate": { "type": "number", "description": "Units of the quote currency for one unit of the base currency" } }, "description": "The exchange rate a hedge fixes, for a forward, swap or option" },
+        "costs": { "type": "array", "items": { "type": "object", "required": ["what", "when", "amount"], "additionalProperties": false, "properties": { "what": { "type": "string", "description": "What is charged, such as an arrangement fee" }, "when": { "enum": ["upfront", "ongoing", "on-exit"], "description": "When it is charged" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The charge" } }, "description": "One cost" }, "description": "What it costs to enter, keep and leave the deal, beyond the rate" },
+        "days_to_cash": { "type": "integer", "minimum": 0, "description": "How many days it would take to turn the holding into cash without a large loss" },
+        "derivative_type": { "enum": ["forward", "future", "swap", "option", "collar", "cap"], "description": "The form a hedge takes" },
+        "documents_required": { "type": "array", "items": { "type": "object", "required": ["document"], "additionalProperties": false, "properties": { "document": { "type": "string", "description": "Such as commercial invoice, bill of lading, packing list, certificate of origin or insurance certificate" }, "originals": { "type": "integer", "minimum": 0 }, "copies": { "type": "integer", "minimum": 0 }, "wording": { "type": "string", "description": "What the document must say" } } }, "description": "The documents to be presented under a letter of credit, each as the credit words it" },
+        "entity": { "type": "string", "description": "The party id of the group company that holds or owes the instrument, when the business keeps more than one set of books" },
+        "face_value": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The amount repaid at maturity, when it is not the amount paid" },
+        "identifier": { "type": "object", "required": ["scheme", "value"], "additionalProperties": false, "properties": { "scheme": { "enum": ["isin", "cusip", "figi", "counterparty-reference"], "description": "Which numbering it comes from; a counterparty reference is the other side's own number for the deal" }, "value": { "type": "string", "minLength": 1, "description": "The number itself, never a card number or a bank account number" } }, "description": "The number the market or the other side knows the instrument by" },
+        "latest_shipment_date": { "type": "string", "format": "date", "description": "On a letter of credit, the last day the goods may be shipped for the bank to pay" },
+        "legs": { "type": "array", "items": { "type": "object", "required": ["direction", "amount"], "additionalProperties": false, "properties": { "direction": { "enum": ["pay", "receive"], "description": "Whether the business pays or receives it" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The amount exchanged, or the amount interest is worked out on" }, "rate_percent": { "type": "number", "description": "The fixed rate, on a fixed side" }, "index": { "type": "string", "description": "The published rate followed, on a moving side" }, "spread_percent": { "type": "number", "description": "The margin added to the index" }, "price": { "type": "number", "description": "The agreed price per unit, on a commodity or currency deal" }, "unit": { "type": "string", "description": "What the price is per, such as a gallon" }, "day_count": { "type": "string", "description": "How days are counted, such as actual/360" }, "frequency": { "type": "string", "description": "How often it is paid, such as quarterly" } }, "description": "One side" }, "description": "Each side of a swap or a currency deal: what is paid and what is received" },
+        "payment_schedule": { "type": "array", "items": { "type": "object", "required": ["due"], "additionalProperties": false, "properties": { "due": { "type": "string", "format": "date", "description": "When it is due" }, "principal": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "Principal due" }, "interest": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "Interest due, where it is known" } }, "description": "One due amount" }, "description": "Each amount due under the instrument, in date order" },
+        "purchase_order": { "type": "string", "description": "The purchase order id a letter of credit pays for" },
+        "purpose": { "type": "string", "description": "What the business needs the money or the cover for, in a sentence" },
+        "rate_index": { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "description": "The published rate it follows, such as SOFR" }, "spread_percent": { "type": "number", "description": "The margin added to it" }, "next_reset": { "type": "string", "format": "date", "description": "When the rate is next set" }, "reason": { "type": "string", "description": "Why the rate is a fair market one, for a loan inside the group" } }, "description": "What a moving rate follows" },
+        "trade_date": { "type": "string", "format": "date", "description": "The day the deal was agreed, which may be earlier than the day it starts" },
+        "valuations": { "type": "array", "items": { "type": "object", "required": ["as_of", "amount", "source"], "additionalProperties": false, "properties": { "as_of": { "type": "string", "format": "date", "description": "The date it was valued" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "Its value; negative when the business would have to pay to leave it" }, "source": { "type": "string", "description": "Who gave the value or how it was reached" } }, "description": "One valuation" }, "description": "What the instrument was worth on a date" }
       },
       "refs": [
         { "field": "counterparty", "to": "party" },
@@ -364,7 +434,11 @@
         "next_due": { "type": "string", "format": "date", "description": "When the next return or payment is due" },
         "rate_percent": { "type": "number", "minimum": 0, "description": "The headline rate, where one rate applies" },
         "exemption_reason": { "type": "string", "description": "Why the business is exempt or zero rated, where it is" },
-        "obligation": { "type": "string", "description": "The obligation id that tracks the duty this registration creates" }
+        "obligation": { "type": "string", "description": "The obligation id that tracks the duty this registration creates" },
+        "deregistered_on": { "type": "string", "format": "date", "description": "The day the registration ended with the authority, when it has" },
+        "nexus": { "type": "array", "items": { "type": "object", "required": ["kind", "detail"], "additionalProperties": false, "properties": { "kind": { "enum": ["premises", "staff", "stock", "sales", "agent", "incorporation", "other"], "description": "The kind of tie to the place" }, "detail": { "type": "string", "description": "The tie in a sentence, such as the shop, the employee or the sales level passed" }, "since": { "type": "string", "format": "date", "description": "The day the tie began, which is when the duty may have started" } } }, "description": "What makes the business taxable in this place, one entry per tie" },
+        "registration_name": { "type": "string", "description": "The name the business is registered under with this authority, exactly as the authority holds it" },
+        "wage_base": { "type": "object", "required": ["amount", "year"], "additionalProperties": false, "properties": { "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The ceiling" }, "year": { "type": "integer", "description": "The calendar year it applies to" } }, "description": "The pay above which this tax stops for one person in a year" }
       },
       "refs": [{ "field": "authority", "to": "party" }, { "field": "obligation", "to": "obligation" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
@@ -391,7 +465,11 @@
         "involves": { "type": "array", "items": { "type": "string" }, "description": "The party ids involved, which is how an outside supplier or an impersonated bank is named" },
         "reported_to": { "type": "string", "description": "The party id of the bank, insurer or authority it was reported to" },
         "decision": { "type": "string", "description": "The decision id a person took to report it, write off the loss or change a control" },
-        "risk": { "type": "string", "description": "The risk id it realises, where one was already on the register" }
+        "risk": { "type": "string", "description": "The risk id it realises, where one was already on the register" },
+        "disputed": { "type": "array", "items": { "type": "object", "required": ["record", "amount"], "additionalProperties": false, "properties": { "record": { "type": "string", "description": "The route of the payment or invoice" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The part in dispute" }, "disputed_on": { "type": "string", "format": "date", "description": "When it was raised with the bank or the other side" }, "outcome": { "enum": ["refunded", "refused", "withdrawn"], "description": "How the dispute ended; absent while it is still open" } }, "description": "One disputed item" }, "description": "Each payment or invoice in dispute" },
+        "evidence": { "type": "array", "items": { "type": "object", "required": ["what", "gathered_on", "kept_at"], "additionalProperties": false, "properties": { "what": { "type": "string", "description": "What it is and what it shows" }, "gathered_on": { "type": "string", "format": "date", "description": "When it was gathered" }, "gathered_by": { "type": "string", "description": "People record id of who gathered it" }, "kept_at": { "type": "string", "description": "A record route or a place, never the content" } }, "description": "One piece" }, "description": "What was gathered and where it is kept" },
+        "finding": { "type": "object", "required": ["result", "concluded_on"], "additionalProperties": false, "properties": { "result": { "enum": ["proven", "not-proven", "no-fraud"], "description": "What the evidence supports" }, "reason": { "type": "string", "description": "Why, in plain words" }, "concluded_on": { "type": "string", "format": "date", "description": "When it was concluded" } }, "description": "What the investigation concluded" },
+        "involves_people": { "type": "array", "items": { "type": "string", "description": "People record id" }, "description": "The people record ids of our own people the case concerns" }
       },
       "refs": [
         { "field": "accounts[]", "to": "money-account" },
@@ -433,11 +511,17 @@
                     "kind": { "enum": ["earning", "deduction", "employer-tax", "employer-contribution"] },
                     "code": { "type": "string", "description": "The payroll code it is run under" },
                     "description": { "type": "string", "minLength": 1 },
-                    "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } }
+                    "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
+                    "non_cash": { "type": "boolean", "description": "True when the line is a benefit that is taxed but not paid out in money" },
+                    "quantity": { "type": "number", "minimum": 0, "description": "The hours or units the line pays for, such as overtime hours" },
+                    "tax_registration": { "type": "string", "description": "The tax registration id a tax line is owed under" },
+                    "taxable_for": { "type": "array", "items": { "enum": ["income-tax", "social-security", "medicare", "unemployment", "state-income-tax", "local-income-tax"] }, "description": "The taxes this line counts as wages for, or reduces the wages for; an empty list means none" }
                   }
                 }
               },
-              "net": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } }
+              "net": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
+              "payment": { "type": "string", "description": "The payment id that paid this person, where the person was paid by a payment of their own" },
+              "timesheets": { "type": "array", "items": { "type": "string" }, "description": "The ids of the approved timesheets the line was paid from" }
             }
           }
         },
@@ -446,7 +530,8 @@
         "employer_tax_total": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
         "tax_registration": { "type": "string", "description": "The tax registration id the payroll taxes are filed under" },
         "payment": { "type": "string", "description": "The payment id that moved the net pay" },
-        "journal_entry": { "type": "string", "description": "The journal entry id posted for the run" }
+        "journal_entry": { "type": "string", "description": "The journal entry id posted for the run" },
+        "corrects": { "type": "object", "required": ["run", "reason"], "additionalProperties": false, "properties": { "run": { "type": "string", "description": "The pay run id being put right" }, "reason": { "type": "string", "description": "What was missing or wrong and how it happened" } }, "description": "The earlier run this one puts right, and why; absent on a regular run" }
       },
       "refs": [
         { "field": "lines[].person", "to": "people" },
@@ -480,7 +565,10 @@
         "licence_exception": { "type": "string", "description": "The exception relied on, where one is" },
         "destination_country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "The ISO 3166-1 country the goods or technology go to" },
         "end_use": { "type": "string", "description": "What the goods or technology are for, which is what the end-use controls turn on" },
-        "screened_by": { "type": "string", "description": "The people id of whoever ran the check" }
+        "screened_by": { "type": "string", "description": "The people id of whoever ran the check" },
+        "end_users": { "type": "array", "items": { "type": "string", "description": "A party id, or the full name where no party record exists" }, "description": "Everyone who will finally use the goods, where they are not the party screened" },
+        "goods": { "type": "array", "items": { "type": "object", "required": ["description"], "additionalProperties": false, "properties": { "description": { "type": "string", "description": "What it is and what it does, in plain words" }, "product": { "type": "string", "description": "The product id, where it is one of ours" }, "quantity": { "type": "number" } } }, "description": "What the determination covers, one entry per kind of goods, software or technology" },
+        "screened_for": { "type": "string", "description": "The record the check was run for, as type/id, such as a purchase order, a payment, a shipment or the party itself when first added" }
       },
       "refs": [{ "field": "party", "to": "party" }, { "field": "screened_by", "to": "people" }],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },
@@ -518,14 +606,24 @@
               "customs_value": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
               "duty_rate_percent": { "type": "number", "minimum": 0 },
               "duty": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
-              "preference_scheme": { "type": "string", "description": "The agreement a lower rate is claimed under, with the proof of origin held as evidence" }
+              "preference_scheme": { "type": "string", "description": "The agreement a lower rate is claimed under, with the proof of origin held as evidence" },
+              "charges": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "Freight, insurance and other costs of bringing the line to the border, as declared, whether or not they are inside the customs value" },
+              "duty_rate_text": { "type": "string", "description": "The rate as the tariff writes it, when it is not a plain percentage: an amount per kilogram or unit, or a percentage plus an amount" },
+              "standard_duty_rate_percent": { "type": "number", "minimum": 0, "description": "The duty rate that would apply to the line without the preference" }
             }
           }
         },
         "duty_total": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
         "tax_total": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "Import tax charged beside the duty" },
         "screening": { "type": "string", "description": "The trade screening id taken before the goods moved" },
-        "payment": { "type": "string", "description": "The payment id that settled the duty and tax" }
+        "payment": { "type": "string", "description": "The payment id that settled the duty and tax" },
+        "customs_decision": { "type": "object", "additionalProperties": false, "properties": { "outcome": { "enum": ["released", "held-for-inspection", "refused", "seized"] }, "decided_on": { "type": "string", "format": "date", "description": "The date of the decision" }, "reason": { "type": "string", "description": "The reason given, where not released" } }, "description": "What customs decided on the declaration" },
+        "declared_by": { "type": "string", "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to" },
+        "duty_due_on": { "type": "string", "format": "date", "description": "The last day the duty and tax on this declaration can be paid without interest or penalty" },
+        "other_charges": { "type": "array", "items": { "type": "object", "required": ["kind", "amount"], "additionalProperties": false, "properties": { "kind": { "enum": ["anti-dumping", "countervailing", "safeguard", "processing-fee", "harbour-fee", "other"] }, "case_number": { "type": "string", "description": "The authority's case number, for a trade remedy" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "What is charged" } } }, "description": "Charges beside the ordinary duty and import tax" },
+        "procedure": { "enum": ["free-circulation", "warehousing", "temporary-admission", "inward-processing", "outward-processing", "transit", "export", "re-export"], "description": "The customs procedure the goods are declared for, which decides whether duty is due now" },
+        "related_parties": { "type": "boolean", "description": "Whether the buyer and seller are related under the customs valuation rules, which decides if the price paid can be the customs value" },
+        "shipment": { "type": "string", "description": "The shipment id the declared goods travel in, which leads to the order they fill" }
       },
       "refs": [
         { "field": "exporter", "to": "party" },

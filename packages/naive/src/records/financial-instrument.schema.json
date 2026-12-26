@@ -122,6 +122,415 @@
       "type": "string",
       "description": "What the business is bound to beyond the rate and the date, in plain words, with the contract holding the full wording"
     },
+    "available_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "sight-payment",
+            "deferred-payment",
+            "acceptance",
+            "negotiation"
+          ]
+        },
+        "days_after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Days after shipment or sight, when it is not paid on sight"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "Whether a second bank adds its own promise"
+        },
+        "confirming_bank": {
+          "type": "string",
+          "description": "The party id of the confirming bank"
+        }
+      },
+      "description": "How a letter of credit is paid"
+    },
+    "beneficiary": {
+      "type": "string",
+      "description": "The party id of whoever is paid under a letter of credit or guarantee"
+    },
+    "contract": {
+      "type": "string",
+      "description": "The contract id of the signed agreement the instrument sits under"
+    },
+    "contract_rate": {
+      "type": "object",
+      "required": [
+        "base_currency",
+        "quote_currency",
+        "rate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base_currency": {
+          "type": "string",
+          "description": "The currency one unit of which is priced, ISO 4217"
+        },
+        "quote_currency": {
+          "type": "string",
+          "description": "The currency it is priced in, ISO 4217"
+        },
+        "rate": {
+          "type": "number",
+          "description": "Units of the quote currency for one unit of the base currency"
+        }
+      },
+      "description": "The exchange rate a hedge fixes, for a forward, swap or option"
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "when",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What is charged, such as an arrangement fee"
+          },
+          "when": {
+            "enum": [
+              "upfront",
+              "ongoing",
+              "on-exit"
+            ],
+            "description": "When it is charged"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "The charge"
+          }
+        },
+        "description": "One cost"
+      },
+      "description": "What it costs to enter, keep and leave the deal, beyond the rate"
+    },
+    "days_to_cash": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many days it would take to turn the holding into cash without a large loss"
+    },
+    "derivative_type": {
+      "enum": [
+        "forward",
+        "future",
+        "swap",
+        "option",
+        "collar",
+        "cap"
+      ],
+      "description": "The form a hedge takes"
+    },
+    "documents_required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Such as commercial invoice, bill of lading, packing list, certificate of origin or insurance certificate"
+          },
+          "originals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "copies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wording": {
+            "type": "string",
+            "description": "What the document must say"
+          }
+        }
+      },
+      "description": "The documents to be presented under a letter of credit, each as the credit words it"
+    },
+    "entity": {
+      "type": "string",
+      "description": "The party id of the group company that holds or owes the instrument, when the business keeps more than one set of books"
+    },
+    "face_value": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "The amount repaid at maturity, when it is not the amount paid"
+    },
+    "identifier": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scheme": {
+          "enum": [
+            "isin",
+            "cusip",
+            "figi",
+            "counterparty-reference"
+          ],
+          "description": "Which numbering it comes from; a counterparty reference is the other side's own number for the deal"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The number itself, never a card number or a bank account number"
+        }
+      },
+      "description": "The number the market or the other side knows the instrument by"
+    },
+    "latest_shipment_date": {
+      "type": "string",
+      "format": "date",
+      "description": "On a letter of credit, the last day the goods may be shipped for the bank to pay"
+    },
+    "legs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "direction",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "pay",
+              "receive"
+            ],
+            "description": "Whether the business pays or receives it"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "The amount exchanged, or the amount interest is worked out on"
+          },
+          "rate_percent": {
+            "type": "number",
+            "description": "The fixed rate, on a fixed side"
+          },
+          "index": {
+            "type": "string",
+            "description": "The published rate followed, on a moving side"
+          },
+          "spread_percent": {
+            "type": "number",
+            "description": "The margin added to the index"
+          },
+          "price": {
+            "type": "number",
+            "description": "The agreed price per unit, on a commodity or currency deal"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What the price is per, such as a gallon"
+          },
+          "day_count": {
+            "type": "string",
+            "description": "How days are counted, such as actual/360"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "How often it is paid, such as quarterly"
+          }
+        },
+        "description": "One side"
+      },
+      "description": "Each side of a swap or a currency deal: what is paid and what is received"
+    },
+    "payment_schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "due"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "When it is due"
+          },
+          "principal": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "Principal due"
+          },
+          "interest": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "Interest due, where it is known"
+          }
+        },
+        "description": "One due amount"
+      },
+      "description": "Each amount due under the instrument, in date order"
+    },
+    "purchase_order": {
+      "type": "string",
+      "description": "The purchase order id a letter of credit pays for"
+    },
+    "purpose": {
+      "type": "string",
+      "description": "What the business needs the money or the cover for, in a sentence"
+    },
+    "rate_index": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The published rate it follows, such as SOFR"
+        },
+        "spread_percent": {
+          "type": "number",
+          "description": "The margin added to it"
+        },
+        "next_reset": {
+          "type": "string",
+          "format": "date",
+          "description": "When the rate is next set"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the rate is a fair market one, for a loan inside the group"
+        }
+      },
+      "description": "What a moving rate follows"
+    },
+    "trade_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the deal was agreed, which may be earlier than the day it starts"
+    },
+    "valuations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "amount",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was valued"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "Its value; negative when the business would have to pay to leave it"
+          },
+          "source": {
+            "type": "string",
+            "description": "Who gave the value or how it was reached"
+          }
+        },
+        "description": "One valuation"
+      },
+      "description": "What the instrument was worth on a date"
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -133,6 +133,10 @@
           "product": {
             "type": "string",
             "description": "The product id the line sells, when it sells one"
+          },
+          "sale_invoice": {
+            "type": "string",
+            "description": "The invoice id of the sale this line claims on, when the line is a chargeback"
           }
         }
       }
@@ -217,6 +221,173 @@
     "spend": {
       "type": "string",
       "description": "The spend register id a bill received was recorded under"
+    },
+    "buyer_reference": {
+      "type": "string",
+      "description": "The customer's own order number or reference that they need to see on the bill (EN 16931 buyer reference)"
+    },
+    "contract": {
+      "type": "string",
+      "description": "The contract id the prices or terms on this invoice rest on"
+    },
+    "correction_reason": {
+      "enum": [
+        "billing-error",
+        "price",
+        "quantity",
+        "return",
+        "damaged",
+        "goodwill",
+        "dispute-settled",
+        "other"
+      ],
+      "description": "Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse)"
+    },
+    "customer_response": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "status",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "received",
+              "in-process",
+              "under-query",
+              "accepted-with-conditions",
+              "accepted",
+              "rejected",
+              "paid"
+            ]
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the answer took effect"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, in the customer's words, where they gave one"
+          }
+        },
+        "description": "One answer"
+      },
+      "description": "What the customer answered about the bill, oldest first (Peppol Invoice Response)"
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "location"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "The artifact id or path where the file sits; the file is kept outside this record"
+        },
+        "received_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When the bill arrived, which starts the clock on paying or disputing it"
+        },
+        "disposed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When the file was destroyed under the retention rule, once it has been"
+        }
+      },
+      "description": "The bill itself as it was received or sent, kept as proof"
+    },
+    "entity": {
+      "type": "string",
+      "description": "The party id of the group company that issued or received the invoice, when the business keeps more than one set of books"
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "found_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "not-received",
+              "short-or-damaged",
+              "quantity",
+              "price",
+              "duplicate",
+              "no-order",
+              "not-as-agreed",
+              "not-a-proper-invoice",
+              "tax",
+              "other"
+            ],
+            "description": "Why the bill is held"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line it concerns, by its description, when it is one line and not the whole bill"
+          },
+          "detail": {
+            "type": "string",
+            "description": "What differs, in plain words"
+          },
+          "found_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When it was found"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Who is settling it, by people record id or role"
+          },
+          "told_supplier_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When the supplier was told"
+          },
+          "resolved_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When it was settled"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "What settled it"
+          }
+        },
+        "description": "One thing that stops this bill being paid as it stands, from the day it was found to the day it was settled"
+      },
+      "description": "Each thing that stops this bill being paid as it stands, oldest first"
+    },
+    "kind": {
+      "enum": [
+        "invoice",
+        "credit-note",
+        "debit-note",
+        "chargeback"
+      ],
+      "description": "What the document is: a bill for goods or services, a credit or debit against an earlier bill, or a claim on a supplier for a price difference. Absent means an invoice (UNTDID 1001 document type)"
+    },
+    "original_invoice": {
+      "type": "string",
+      "description": "The invoice id this one credits, corrects or claims against, when it is not a first bill (UBL BillingReference)"
+    },
+    "pay_to": {
+      "type": "string",
+      "description": "The money account id the customer is asked to pay into, never an account number"
+    },
+    "supply_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the goods or service were provided, where it differs from the issue date (EN 16931 actual delivery date)"
     },
     "updated": {
       "type": "string",

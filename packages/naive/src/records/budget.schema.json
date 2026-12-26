@@ -37,7 +37,10 @@
           "kind": { "enum": ["revenue", "spend"], "description": "revenue adds to cash; spend takes from it" },
           "amount": { "type": "number", "minimum": 0, "description": "The planned amount for the month, in the budget's currency" },
           "source": { "type": "string", "minLength": 1, "description": "What the figure rests on: a record route (finance/spend/<id>, people/team-plan, validation/pricing) or the word assumption followed by the reasoning, so a guess is never mistaken for a fact" },
-          "note": { "type": "string" }
+          "note": { "type": "string" },
+          "account": { "type": "string", "description": "The ledger account id this planned amount will be booked to, so plan and actual can be compared line by line" },
+          "owner": { "type": "string", "description": "The person or role who may spend this line and answers for it" },
+          "project": { "type": "string", "description": "The project id the line is for, when the money belongs to one project" }
         }
       }
     },

@@ -89,6 +89,42 @@
       "type": "string",
       "description": "The people id of whoever ran the check"
     },
+    "end_users": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "A party id, or the full name where no party record exists"
+      },
+      "description": "Everyone who will finally use the goods, where they are not the party screened"
+    },
+    "goods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What it is and what it does, in plain words"
+          },
+          "product": {
+            "type": "string",
+            "description": "The product id, where it is one of ours"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "What the determination covers, one entry per kind of goods, software or technology"
+    },
+    "screened_for": {
+      "type": "string",
+      "description": "The record the check was run for, as type/id, such as a purchase order, a payment, a shipment or the party itself when first added"
+    },
     "updated": {
       "type": "string",
       "format": "date",
