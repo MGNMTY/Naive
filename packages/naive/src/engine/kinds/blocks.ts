@@ -6200,6 +6200,141 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "purchase-order",
+    "record": "purchase-order",
+    "schema": "purchase-order.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one order to a supplier stands. A person approves the spend and sends it; Naive never sends one itself.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "approved": {
+        "stage": "open"
+      },
+      "sent": {
+        "stage": "open"
+      },
+      "confirmed": {
+        "stage": "open"
+      },
+      "received": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because it commits the business's money."
+      },
+      "send": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} to the supplier, from their own tools, and records it here."
+      },
+      "confirm": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the supplier confirmed {id}."
+      },
+      "receive": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the goods of {id} arrived; a supplier may deliver without confirming first."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, once it is paid and matched to what arrived."
+      },
+      "cancel-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once its spend is approved."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "send",
+        "to": "sent"
+      },
+      {
+        "from": "sent",
+        "on": "confirm",
+        "to": "confirmed"
+      },
+      {
+        "from": [
+          "sent",
+          "confirmed"
+        ],
+        "on": "receive",
+        "to": "received"
+      },
+      {
+        "from": "received",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "draft",
+        "on": "cancel-draft",
+        "to": "cancelled"
+      },
+      {
+        "from": [
+          "approved",
+          "sent",
+          "confirmed"
+        ],
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
     "kind": "quote",
     "record": "quote",
     "schema": "quote.schema.json",
@@ -7785,6 +7920,130 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "approved",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "supplier",
+    "record": "supplier",
+    "schema": "supplier.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where an approved supplier list entry stands. Every change of standing is a person's decision (4.2.5.2).",
+    "fallback": "candidate",
+    "states": {
+      "candidate": {
+        "stage": "proposed"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "conditional": {
+        "stage": "open"
+      },
+      "suspended": {
+        "stage": "open"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "add": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the list first as a candidate."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because an approved supplier may be sent the business's orders."
+      },
+      "approve-with-findings": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} may supply the business while findings are open."
+      },
+      "suspend": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person stops new orders to {id}."
+      },
+      "reinstate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person lets {id} supply the business again."
+      },
+      "reinstate-with-findings": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person lets {id} supply the business again while findings are open."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} off the approved supplier list."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "candidate"
+      },
+      {
+        "from": [
+          "candidate",
+          "conditional"
+        ],
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": [
+          "candidate",
+          "approved"
+        ],
+        "on": "approve-with-findings",
+        "to": "conditional"
+      },
+      {
+        "from": [
+          "approved",
+          "conditional"
+        ],
+        "on": "suspend",
+        "to": "suspended"
+      },
+      {
+        "from": "suspended",
+        "on": "reinstate",
+        "to": "approved"
+      },
+      {
+        "from": "suspended",
+        "on": "reinstate-with-findings",
+        "to": "conditional"
+      },
+      {
+        "from": [
+          "candidate",
+          "approved",
+          "conditional",
+          "suspended"
+        ],
+        "on": "retire",
+        "to": "retired"
       }
     ]
   },

@@ -9,5 +9,8 @@
   "views": [
     "C2.4"
   ],
+  "builds": [
+    "supply-chain-kinds"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

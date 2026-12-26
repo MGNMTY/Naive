@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
-Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the seven kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
+Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
 
 ## Stakeholders and concerns
 
@@ -113,6 +113,50 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `shipment` | Run | 4.0 (4.1.5, 4.4.2, 4.4.4 and 4.4.5) | [shipment.json](kinds/shipment.json) |
 | `lot` | Register | 4.3 (4.3.2 and 4.3.4) | [lot.json](kinds/lot.json) |
 | `inventory-item` | Register | 4.4 (4.4.2 and 4.4.3) | [inventory-item.json](kinds/inventory-item.json) |
+| `supplier` | Supplier | 4.2 (4.2.3 and 4.2.5) | [supplier.json](kinds/supplier.json) |
+| `purchase-order` | PurchaseOrder | writer 4.2.4, owner 4.2 | [purchase-order.json](kinds/purchase-order.json) |
+
+A supplier's standing and a purchase order's progress are their own lifecycles, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Supplier" as S {
+    [*] --> candidate: add !
+    candidate --> approved: approve
+    candidate --> conditional: approve with findings
+    approved --> conditional: approve with findings
+    conditional --> approved: approve
+    approved --> suspended: suspend
+    conditional --> suspended: suspend
+    suspended --> approved: reinstate
+    suspended --> conditional: reinstate with findings
+    candidate --> retired: retire
+    approved --> retired: retire
+    conditional --> retired: retire
+    suspended --> retired: retire
+    retired --> [*]
+  }
+  state "Purchase order" as P {
+    [*] --> draft: draft !
+    draft --> p_approved: approve the spend
+    draft --> cancelled: drop the draft !
+    p_approved --> sent: send
+    sent --> confirmed: the supplier confirms
+    sent --> received: goods arrive unconfirmed
+    confirmed --> received: goods arrive
+    received --> closed: paid and matched
+    p_approved --> cancelled: cancel
+    sent --> cancelled: cancel
+    confirmed --> cancelled: cancel
+    closed --> [*]
+    cancelled --> [*]
+  }
+  state "approved" as p_approved
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`supply-chain-door-test.ts`](../../../packages/naive/src/interfaces/tests/supply-chain-door-test.ts) replays them on the router.
+
+Not built (owner F-master): the guards between records, that an order names an approved supplier, that a suspended supplier gets no new order, and that a closed order is paid and matched.
 
 Every contract gives each event one sender by the same rule:
 
@@ -130,6 +174,8 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla) | Run-design.cfg holds | Run-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Supplier](../D2-element-and-record-type-modules-in-effect/models/record-types/Supplier.tla) | Supplier-design.cfg holds | Supplier-anyone.cfg breaks AgentNeverMoves, Supplier-norecheck.cfg breaks EveryMoveHasARow, Supplier-logfirst.cfg breaks LineIsNeverAhead |
+| [PurchaseOrder](../D2-element-and-record-type-modules-in-effect/models/record-types/PurchaseOrder.tla) | PurchaseOrder-design.cfg holds | PurchaseOrder-anyone.cfg, PurchaseOrder-norecheck.cfg and PurchaseOrder-logfirst.cfg break the same three |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
@@ -210,6 +256,33 @@ sequenceDiagram
 8. No person decides: D stays open, the function stays off, and the card waits in the founder's queue as a proposal, never as work done.
 9. End: a person has switched the function on, and 4.1.1 runs.
 
+### Scenario 3: two people act on one purchase order, and a process dies (4.2.4)
+
+Trigger: the founder sends an order while a co-founder cancels it. Where: the business's own folder, through the router. The supplier is outside.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: send order O
+  Note over D: order O: approved, and the move is judged from it
+  B->>D: cancel order O
+  D->>T: cancelled, by the co-founder
+  Note over D: order O: approved to cancelled
+  D-->>A: refused: the order changed while this was being checked
+  Note over D: order O: stays cancelled
+```
+
+1. The founder records that order O was sent. Node `purchase-order:O`: approved. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder cancels O. Node `purchase-order:O`: approved to cancelled (`cancel`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The order moved, so nothing is written and the founder is told to read it again. Node `purchase-order:O`: stays cancelled.
+4. Failure: without that compare, the cancelled order would say sent (PurchaseOrder-norecheck.cfg), and a retired supplier would come back the same way (Supplier-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: the Supply chain agent sends O or approves a supplier itself (PurchaseOrder-anyone.cfg, Supplier-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the order and its timeline line. Node `purchase-order:O`: sent, with no line for it, and the next move goes on from sent. Were the line written first (PurchaseOrder-logfirst.cfg, Supplier-logfirst.cfg), the timeline would say an order went out that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: O is cancelled once, by the co-founder, and the founder knows.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -239,9 +312,11 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for procurement plans | holds |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla), Run-design.cfg | the same rule for production orders and shipments | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for lots and inventory items | holds |
+| [Supplier](../D2-element-and-record-type-modules-in-effect/models/record-types/Supplier.tla), Supplier-design.cfg | only a person changes a supplier's standing, two people at once and a death halfway included | holds |
+| [PurchaseOrder](../D2-element-and-record-type-modules-in-effect/models/record-types/PurchaseOrder.tla), PurchaseOrder-design.cfg | the same rules for a purchase order | holds |
 | [Decision](../B6-decisions/models/decision/Decision.tla), fresh.cfg | a decision, the switch-on included, is decided by a person on current facts (ByPerson) | holds |
 
-The supplier, the purchase order, the inspection, the stock count and the three new types have no model (Open work).
+The inspection, the stock count and the three new types have no model (Open work).
 
 ## Quality
 
@@ -315,7 +390,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 ## Open work
 
 - Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the supplier, the purchase order, the inspection, the stock count and the three new types, with lifecycle models.
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the inspection, the stock count and the three new types, with lifecycle models.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.

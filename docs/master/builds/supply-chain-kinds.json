@@ -1,0 +1,76 @@
+{
+  "id": "supply-chain-kinds",
+  "realizes": [
+    "C2.4"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "the Supply chain view names the supplier and the purchase order as records whose lifecycle model and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "supplier",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Supplier-design.cfg",
+        "bug_cfgs": [
+          "Supplier-anyone.cfg",
+          "Supplier-norecheck.cfg",
+          "Supplier-logfirst.cfg"
+        ]
+      },
+      {
+        "kind": "purchase-order",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "PurchaseOrder-design.cfg",
+        "bug_cfgs": [
+          "PurchaseOrder-anyone.cfg",
+          "PurchaseOrder-norecheck.cfg",
+          "PurchaseOrder-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Supplier-anyone.cfg, PurchaseOrder-anyone.cfg",
+        "case": "an agent moves neither record: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts"
+      },
+      {
+        "source": "SC-9 and process 4.2.5.2",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts"
+      },
+      {
+        "source": "Supplier-norecheck.cfg",
+        "case": "a retired supplier is not brought back by a write judged before it was retired",
+        "test": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
+      },
+      {
+        "source": "PurchaseOrder-norecheck.cfg",
+        "case": "a cancelled order is not sent by a write judged before it was cancelled",
+        "test": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
+      },
+      {
+        "source": "PurchaseOrder-logfirst.cfg",
+        "case": "a process killed between the order and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
+    ],
+    "skeleton": "a8c39cb0071a05551c77c76fd843ff6cd895b1f2",
+    "frozen": [
+      "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
