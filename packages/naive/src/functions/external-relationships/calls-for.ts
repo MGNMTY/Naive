@@ -7,12 +7,14 @@
 // Both write what is called for and not there yet. When the records change, an open one is worded again; when nothing
 // calls for it any more, it says so. One a person has answered is left as it stands, because the answer is theirs. So is
 // one that somebody else raised, a person or another process, under a name that begins as its own do.
+// An activity whose records call for nothing is met with nothing written. The runner asks a person for every record a
+// closed activity's guard reads, so the guard reads only what the activity `needs`, and nobody is asked for the rest.
 
 import { BLOCKS } from "../../engine/kinds/blocks.ts";
 import { statusIn } from "../../engine/kinds/record-kind.ts";
 import { create, modify, modifyRaised, placeOf, type Act, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
-import { activity, task, taskId, type Activity, type Facts, type Rec } from "../../engine/program/program.ts";
+import { activity, has, task, taskId, type Activity, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
 import { addDays } from "../../platform/clock.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -46,7 +48,7 @@ type Form<C> = {
   /** The activity's own number, or the process's where it is one piece of work. The program then keys it `<process>.N1`. */
   readonly activity: string;
   readonly title: string;
-  /** What has to be there for it to begin, in words. */
+  /** What calls for something, in words. */
   readonly opens: string;
   /** The records that call for something. */
   readonly reads: readonly [RecordHandle, ...RecordHandle[]];
@@ -72,6 +74,8 @@ type Kind<C> = {
 
 const processOf = (element: string): string => element.split(".").slice(0, 3).join(".");
 
+const ALWAYS: Guard = { says: "nothing has to be there first", reads: [], holds: () => true };
+
 const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const place = placeOf(k.record), there = (f: Facts): readonly Rec[] => f.records.get(place) ?? [];
   const called = (f: Facts): readonly Rec[] => form.calls(f).map((c) => k.drawn(c, f.today));
@@ -90,12 +94,12 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const reads = form.reads, mayRead = [...form.mayRead ?? [], k.record], places = [...reads, ...mayRead].map(placeOf);
   return activity({
     title: form.title,
-    // The runner asks a person for each record type an entry reads and does not find, so the entry leaves out those nobody is
-    // asked for. It names what this activity writes itself, because a run that waits on no record at all counts as failed.
-    entry: { says: form.opens, reads: [...(form.needs ?? []).map(placeOf), place], holds: (f) => missing(f).length + stale(f).length > 0 },
-    exit: { says: "everything the records call for is written, and nothing open says more than they do", reads: places, check: (f) => {
+    entry: form.needs?.length ? has(...form.needs.map(placeOf)) : ALWAYS,
+    exit: { says: `wherever ${form.opens}, it is written, and nothing open says more than the records do`, reads: places, check: (f) => {
       const left = [...missing(f), ...stale(f)].map((r) => r.id);
-      return left.length ? { ok: false, why: `not as the records stand: ${left.join(", ")}` } : { ok: true, why: "each one stands as the records call for it" };
+      if (left.length) return { ok: false, why: `not as the records stand: ${left.join(", ")}` };
+      const now = called(f).map((r) => r.id);
+      return { ok: true, why: now.length ? `the records call for ${now.join(", ")}, and each is there` : "the records call for nothing" };
     } },
     tasks: {
       [taskId(at, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
