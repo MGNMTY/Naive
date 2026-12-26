@@ -37,7 +37,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -91,7 +90,6 @@
     "lease",
     "ledger-account",
     "legal-hold",
-    "legal-matter",
     "lint-finding",
     "lot",
     "loyalty-program",
@@ -212,7 +210,5 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": [
-    "request"
-  ]
+  "unproved": []
 }
