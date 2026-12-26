@@ -1,0 +1,23 @@
+{
+  "id": "EE-601",
+  "date": "2026-12-26",
+  "decision": "On Postgres a decision a person settles in a run is signed with the same fields as on files. Two things are chosen for it. (1) The phase it was made in comes from the business's own `venture` record, kept in the store like any other record. (2) A record that a reason cites is frozen by the sha256 of the text that record has as a file, so a business that moves between files and Postgres keeps its signatures. Where one of them cannot be proved, because the business has no phase on record or a reason cites a text Postgres does not keep, nothing is signed and the reason is given.",
+  "why": "The design says what a signed decision carries and not where Postgres takes it from. Reading the phase from the business's own record keeps one place for it, which rules read too. Hashing the record's text as a file, and not its row, gives one answer wherever the business is kept. Signing without what cannot be proved was turned down, because the same signature would then prove less on Postgres than on files. Proposed by the agent on 2026-12-26 and not yet agreed by Torian.",
+  "status": "proposed",
+  "related": [
+    "EE-546",
+    "EE-058"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/postgres-keeper.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+  }
+}
