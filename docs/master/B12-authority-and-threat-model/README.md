@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 
 ## 1. The point
 
-Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act. Nothing a harness, a model or a connector says counts as a person's act. Credentials and contact details never enter the box. This view states who may act, what the door checks, and the threats, element by element (STRIDE).
+Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act. Nothing a harness, a model or a connector says counts as a person's act. Credentials never enter the box, and contact details never enter a record: one table of the business's own database holds them (EE-563). This view states who may act, what the door checks, and the threats, element by element (STRIDE).
 
 ## 2. Stakeholders and concerns
 
@@ -194,7 +194,7 @@ Six scenarios, each with its trigger, its nodes and states, its failure path and
 
 ### 7.1 A founder imports a business folder
 
-A founder uploads a business folder ([B18](../B18-the-business-folder/README.md)) signed with their key; the door verifies signature and reach, admits the import as a signed act, and keeps credentials and contact details out. Full sequence diagram in [white-box details](white-box-details.md#71-a-founder-imports-a-business-folder).
+A founder uploads a business folder ([B18](../B18-the-business-folder/README.md)) signed with their key; the door verifies signature and reach, admits the import as a signed act, keeps credentials out, and keeps contact details out of every record. Full sequence diagram in [white-box details](white-box-details.md#71-a-founder-imports-a-business-folder).
 
 ### 7.2 A founder suspends a worker that is mid-task (the bug path)
 
