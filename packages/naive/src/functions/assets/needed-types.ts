@@ -1,4 +1,4 @@
-// The record types drafted for Assets on December 23, each held to today's rule: a record is a fact the business asserts.
+// The record types drafted for Assets on December 23, and one shared draft that Supply Chain left to Assets, each held to today's rule: a record is a fact the business asserts.
 // A document, a section of one or a figure worked out from other records is not, and gets no type.
 // THIS IS A SPECIFICATION. None of these types is on main, and Torian has not agreed it. needed-types-test.ts holds
 // each one to it, and fails until the types are written. The full field lists are in the drafts and are not repeated.
@@ -21,6 +21,10 @@ export type Needed = {
   readonly adds?: { readonly fields: readonly string[]; readonly why: string };
   /** The register contents it closes. A content is held where its activity writes the type, and read from it elsewhere. */
   readonly closes: readonly Closes[];
+  /** What another function's documents need from it. */
+  readonly serves?: readonly Closes[];
+  /** Another function's activities that write it too, so its definition names no writer and the door takes their write. */
+  readonly openTo?: readonly string[];
 };
 
 export const NEEDED: readonly Needed[] = [
@@ -190,6 +194,28 @@ export const NEEDED: readonly Needed[] = [
     ],
   },
   {
+    type: "workplace-layout", class: "master", fact: "how one place of work is laid out: which area is for what, what stands in it and how people and things move through it",
+    leavesOut: "the rent and the address (lease), the design chosen and why (decision-record), and what a build costs",
+    writers: ["10.1.2.1"], required: ["name", "site", "areas"], lifecycle: "document",
+    adds: { fields: ["keep[].areas", "keep[].relation", "supplies[].kind", "supplies[].amount", "allowances[].for", "allowances[].share"], why: "the draft cannot say that two areas must be close together or kept apart, how much power, water, drainage or data the building gives, or how much floor is left for aisles and growth" },
+    closes: [
+      { activity: "10.1.1.1", item: "The places held today and what each is used for", fields: ["areas[].use", "lease"] },
+      { activity: "10.1.2.1", item: "Every room, workstation and storage area needed, with how many and how big, now and later", fields: ["areas[].use", "areas[].size", "areas[].seats", "growth.people"] },
+      { activity: "10.1.2.1", item: "Which people and rooms must be close together and which must be kept apart", fields: ["keep[].areas", "keep[].relation"] },
+      { activity: "10.1.2.1", item: "The equipment the space must house and what each item needs from the building", fields: ["fitted[].what", "fitted[].kind", "fitted[].asset"] },
+      { activity: "10.1.3.2", item: "Which space changes and what it is used for today", fields: ["areas[].use", "lease"] },
+      { activity: "10.2.3.4", item: "The services the change needs: power, water, data or gas", fields: ["fitted[].kind", "fitted[].asset"] },
+    ],
+    serves: [
+      { activity: "4.1.1.9", item: "The floor area set aside for each use, such as receiving, making, storing, shipping and offices", fields: ["areas[].use", "areas[].size"] },
+      { activity: "4.1.1.9", item: "The path that materials and people take between the areas", fields: ["flows[].who", "flows[].through"] },
+      { activity: "4.1.1.9", item: "The power, water, drainage and data the building can supply", fields: ["supplies[].kind", "supplies[].amount"] },
+      { activity: "4.1.5.3", item: "Allowance for receiving, staging, aisles and expected growth", fields: ["allowances[].for", "allowances[].share"] },
+      { activity: "4.3.1.1", item: "Where each station stands and the path material takes between them", fields: ["fitted[].what", "fitted[].area", "flows[].through"] },
+    ],
+    openTo: ["4.1.1.9"],
+  },
+  {
     type: "site-survey", class: "transactional", fact: "what one study of one place found before the business committed to it",
     leavesOut: "the rent and the score of the place (property-option)",
     writers: ["10.1.2.3"], required: ["site", "reason", "looks"], lifecycle: null,
@@ -215,6 +241,6 @@ export const TO_CHOOSE: readonly { readonly type: string; readonly choice: strin
 
 /** Types another function's draft owns, or that are shared. Assets needs them and does not specify them. */
 export const OWNED_ELSEWHERE: Readonly<Record<string, string>> = {
-  "workplace-layout": "shared", ranking: "shared", "obligation-assessment": "shared", "design-specification": "shared", "supplier-contract": "shared", "data-erasure": "shared", "technical-document": "shared",
+  ranking: "shared", "obligation-assessment": "shared", "design-specification": "shared", "supplier-contract": "shared", "data-erasure": "shared", "technical-document": "shared",
   "asset-book-record": "finance", "variance-explanation": "finance", "supplier-check": "supply-chain", "freight-document": "supply-chain", "ehs-event": "capabilities",
 };

@@ -18,7 +18,7 @@ import own from "./record-types.json" with { type: "json" };
 
 type Content = { readonly item: string; readonly state: string; readonly note?: string; readonly holder?: string | null; readonly fields: readonly string[] };
 type Row = { readonly activity: string; readonly contents: readonly Content[] };
-type Own = { readonly id: string; readonly data?: string; readonly lifecycle?: string | null; readonly required?: readonly string[] };
+type Own = { readonly id: string; readonly writer?: string; readonly data?: string; readonly lifecycle?: string | null; readonly required?: readonly string[] };
 const rows: readonly Row[] = register.rows as never;
 const contentOf = (activity: string, item: string): Content | undefined => rows.find((r) => r.activity === activity)?.contents.find((c) => c.item === item);
 const contents = rows.flatMap((r) => r.contents.map((c) => ({ activity: r.activity, ...c })));
@@ -44,13 +44,14 @@ for (const t of NEEDED) test(`${t.type}: ${t.fact}`, () => {
   if (defined) {
     no(defined.data === t.class, `it is ${defined.data} data and should be ${t.class}`);
     no((defined.lifecycle ?? null) === t.lifecycle, `its lifecycle is ${defined.lifecycle} and should be ${t.lifecycle}`);
+    no((defined.writer === undefined) === (t.openTo !== undefined), t.openTo ? `it names a writer, so the door refuses ${t.openTo.join(", ")}` : "it names no writer, so another function could write it");
     no(t.required.every((r) => defined.required?.includes(r)), `it does not demand each of ${t.required.join(", ")}`);
   }
   const built = readDataModel().records.some((r) => r.id === t.type) && existsSync(new URL(`../../records/${t.type}.schema.json`, import.meta.url));
   no(built, "it has no schema, so the door refuses it and it has no table");
   if (built) {
     const schema = readSchema(t.type) as never;
-    for (const f of new Set([...t.closes.flatMap((c) => c.fields), ...(t.adds?.fields ?? [])])) no(schemaHasPath(schema, parseFieldPath(f) ?? []), `it has no field ${f}`);
+    for (const f of new Set([...t.closes.flatMap((c) => c.fields), ...(t.serves ?? []).flatMap((c) => c.fields), ...(t.adds?.fields ?? [])])) no(schemaHasPath(schema, parseFieldPath(f) ?? []), `it has no field ${f}`);
     const filled = TEST_RECORDS[t.type] as { readonly [k: string]: Json } | undefined;
     no(filled !== undefined && validateValue(`${t.type}.schema.json`, filled).status === 0, "test-records.ts holds no filled record of it that the validator takes, so the Postgres test does not write one");
     for (const r of t.required) if (filled) no(validateValue(`${t.type}.schema.json`, Object.fromEntries(Object.entries(filled).filter(([k]) => k !== r))).status !== 0, `a record with no ${r} is taken`);

@@ -2,8 +2,8 @@
 
 A specification. None of these types is on main, and Torian has not agreed it.
 [`needed-types.ts`](./needed-types.ts) is the specification itself, and [`needed-types-test.ts`](./needed-types-test.ts) holds each type to it.
-Eighteen types were drafted for Assets on December 23. Each was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
-12 hold up and would close 86 contents of [the register](./document-contents.json). 4 get no type. 2 are for Torian to choose.
+Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Each of the nineteen was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
+13 hold up and would close 92 contents of [the register](./document-contents.json). 4 get no type. 2 are for Torian to choose.
 
 ## How they hang together
 
@@ -20,10 +20,11 @@ erDiagram
   TAKE_BACK_ROUTE ||--o{ PART_DISPOSITION : "takes"
   WASTE_STREAM ||--o{ WASTE_MANIFEST : "is shipped on"
   LEASE ||--o| SITE_CLOSURE : "ends with"
+  LEASE ||--o{ WORKPLACE_LAYOUT : "is laid out in"
   PROPERTY_OPTION ||--o{ SITE_SURVEY : "is studied in"
 ```
 
-## The 12 that hold up
+## The 13 that hold up
 
 | Type | Class | One record says | It leaves out | Written by | Closes |
 |---|---|---|---|---|---|
@@ -38,6 +39,7 @@ erDiagram
 | `safe-work-permit` | transactional | the leave given inside the business to start one dangerous job, and to whom | what an authority allows (permit) | 10.3.2.5, 10.4.5 | 5 |
 | `take-back-route` | master | one way old things are taken back, what it takes and what it costs | who runs it (party, supplier). The draft called it reference data; the business keeps this row itself, so it is master data | 10.4.4 | 4 |
 | `asset-booking` | transactional | one stretch of time in which one machine or place is set aside for one use | the hours of people (shift-schedule) | 10.3.2.1 | 2 |
+| `workplace-layout` | master | how one place of work is laid out: which area is for what, what stands in it and how people and things move through it | the rent and the address (lease), the design chosen and why (decision-record), and what a build costs | 10.1.2.1 | 6 |
 | `site-survey` | transactional | what one study of one place found before the business committed to it | the rent and the score of the place (property-option) | 10.1.2.3 | 1 |
 
 ## What the drafts lack
@@ -45,6 +47,17 @@ erDiagram
 - `construction-plan` needs `resources[].maker`: the maker of a component has no field in the draft.
 - `waste-stream` needs `judged.class`: universal waste, used oil and medical waste are one value in the draft, so a form that asks which cannot be filled.
 - `site-diary` needs `on_site[].machines` and `instructions`: the draft has no field for the machines on site and their hours, nor for an instruction given to the contractor.
+- `workplace-layout` needs `keep[].areas` and `keep[].relation` and `supplies[].kind` and `supplies[].amount` and `allowances[].for` and `allowances[].share`: the draft cannot say that two areas must be close together or kept apart, how much power, water, drainage or data the building gives, or how much floor is left for aisles and growth.
+
+## What other functions need from them
+
+Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names no writer. Its documents need these from it:
+
+- 4.1.1.9: The floor area set aside for each use, such as receiving, making, storing, shipping and offices (`areas[].use`, `areas[].size`)
+- 4.1.1.9: The path that materials and people take between the areas (`flows[].who`, `flows[].through`)
+- 4.1.1.9: The power, water, drainage and data the building can supply (`supplies[].kind`, `supplies[].amount`)
+- 4.1.5.3: Allowance for receiving, staging, aisles and expected growth (`allowances[].for`, `allowances[].share`)
+- 4.3.1.1: Where each station stands and the path material takes between them (`fitted[].what`, `fitted[].area`, `flows[].through`)
 
 ## The 4 that get no type
 
@@ -62,7 +75,7 @@ erDiagram
 
 ## Not Assets' to specify
 
-`workplace-layout` (shared), `ranking` (shared), `obligation-assessment` (shared), `design-specification` (shared), `supplier-contract` (shared), `data-erasure` (shared), `technical-document` (shared), `asset-book-record` (finance), `variance-explanation` (finance), `supplier-check` (supply-chain), `freight-document` (supply-chain), `ehs-event` (capabilities).
+`ranking` (shared), `obligation-assessment` (shared), `design-specification` (shared), `supplier-contract` (shared), `data-erasure` (shared), `technical-document` (shared), `asset-book-record` (finance), `variance-explanation` (finance), `supplier-check` (supply-chain), `freight-document` (supply-chain), `ehs-event` (capabilities).
 
 ## Gap table
 
