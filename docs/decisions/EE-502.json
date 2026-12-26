@@ -12,18 +12,6 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/kernel/durable-work/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/master/kernel/hosts-and-boxes/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
       "target": "docs/master/kernel/models/timer/Timer.tla",
       "root": "repo",
       "expect": "exists"

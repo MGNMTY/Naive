@@ -1,6 +1,6 @@
 /-
   The one machine every stateful node of a venture runs (EE-300, the venture graph). This file models the interpreter
-  in `packages/kernel/src/machine/machine.ts` and proves its properties for every table, state, event and
+  in `packages/statechart/src/machine.ts` and proves its properties for every table, state, event and
   actor, not a sample. A kind added later gets every theorem here by being registered: its table is generated into
   `Naive/Generated/Tables.lean` and every case of its `step` into `Naive/Generated/Cases.lean`, which `lake build`
   checks against this model.
