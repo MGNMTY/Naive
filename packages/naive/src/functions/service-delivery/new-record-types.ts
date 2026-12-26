@@ -18,6 +18,8 @@ export interface NewType {
   /** The activities of this function whose elements will name it as an output. */
   readonly writers: readonly string[];
   readonly closes: readonly Closes[];
+  /** What another function asked it to hold, by that function's activity. The contents are in that function's own register. */
+  readonly asked_for?: readonly { readonly activity: string; readonly needs: string; readonly fields: readonly string[] }[];
   /** What a shared file needs before it can be registered. */
   readonly shared: readonly string[];
 }
@@ -76,6 +78,7 @@ export const NEW_TYPES: readonly NewType[] = [
       at("5.4.2.1", "Where each need was heard", "source.interaction", "source.from", "source.on"),
       at("5.4.2.1", "How we will know each need is met", "met_when"),
     ],
+    asked_for: [{ activity: "3.5.3.3", needs: "each requirement of a request for a bid, under the request's own numbering", fields: ["statement", "opportunity", "source.document", "source.number"] }],
     shared: [] },
   { id: "service-solution", class: "transactional",
     fact: "this is what will be made for this customer: these parts, made or bought for this reason, in these steps, answering these needs; the engagement holds what is handed over and never what it is made of",
@@ -105,6 +108,11 @@ export const NEW_TYPES: readonly NewType[] = [
       at("5.4.2.6", "Who each bought part comes from, and at what price", "parts[].requisition"),
       at("5.4.2.6", "How far each part has got", "parts[].started_on", "parts[].ready_on"),
       at("5.4.2.7", "The steps, in order, with who does each", "steps[].what", "steps[].person", "steps[].after"),
+    ],
+    asked_for: [
+      { activity: "3.5.3.7", needs: "the approach and why it suits, the activities in order with their length, and what the customer receives and approves", fields: ["approach.how", "approach.suits", "steps[].what", "steps[].days", "steps[].after", "hands_over[].what", "hands_over[].approves"] },
+      { activity: "3.5.3.8", needs: "each role with its hours by week or month, and what the staffing assumes", fields: ["takes.people[].role", "takes.people[].spread[].starts", "takes.people[].spread[].per", "takes.people[].spread[].hours", "assumptions[].what"] },
+      { activity: "3.5.3.12", needs: "who agreed to the people and time a bid promises", fields: ["takes.agreed[].by", "takes.agreed[].on"] },
     ],
     shared: [] },
 ];

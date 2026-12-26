@@ -233,6 +233,7 @@ export const SHAPES: readonly Shape[] = [
           "from": { "type": "string", "description": "Who said it, or which document and place in it", "minLength": 1 },
           "interaction": { "type": "string", "description": "The interaction id in which it was said", "pattern": "^[a-z0-9-]+$" },
           "document": { "type": "string", "description": "The artifact id of the customer's paper", "pattern": "^[a-z0-9-]+$" },
+          "number": { "type": "string", "minLength": 1, "description": "The number the need has in the customer's own paper, such as 4.2.1" },
           "on": { "type": "string", "description": "The day it was said or received", "format": "date" }
         }
       },
@@ -458,6 +459,23 @@ export const SHAPES: readonly Shape[] = [
           }
         }
       },
+      "approach": {
+        "type": "object", "required": ["how", "suits"], "additionalProperties": false,
+        "description": "The way the work will be done",
+        "properties": { "how": { "type": "string", "minLength": 1, "description": "The way, in a few sentences" }, "suits": { "type": "string", "minLength": 1, "description": "Why it suits this customer's job" } }
+      },
+      "hands_over": {
+        "type": "array",
+        "description": "What the customer receives. Once there is an engagement, each becomes a deliverable on it",
+        "items": {
+          "type": "object", "required": ["id", "what", "approves"], "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A short name for it" },
+            "what": { "type": "string", "minLength": 1, "description": "What they receive" },
+            "approves": { "type": "boolean", "description": "Whether the customer has to approve it" }
+          }
+        }
+      },
       "steps": {
         "type": "array",
         "description": "How it is put in place, or how the old gives way to the new",
@@ -474,6 +492,7 @@ export const SHAPES: readonly Shape[] = [
             "due": { "type": "string", "description": "By when", "format": "date" },
             "after": { "type": "array", "description": "The steps that must be finished first", "items": {"type": "string", "description": "A step id of this solution", "pattern": "^[a-z0-9-]+$"} },
             "done_on": { "type": "string", "description": "The day it was done", "format": "date" },
+            "days": { "type": "number", "minimum": 0, "description": "How many days it takes" },
             "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the deliverable on the service engagement that the step belongs to" }
           }
         }
@@ -503,18 +522,34 @@ export const SHAPES: readonly Shape[] = [
                 "count": { "type": "number", "description": "How many people", "minimum": 0 },
                 "days": { "type": "number", "description": "How many days of work from them all", "minimum": 0 },
                 "skill": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The skill id the work takes" },
-                "hours": { "type": "number", "minimum": 0, "description": "How many hours of work from them all" }
+                "hours": { "type": "number", "minimum": 0, "description": "How many hours of work from them all" },
+                "spread": {
+                  "type": "array",
+                  "description": "The hours by week or by month, in order",
+                  "items": {
+                    "type": "object", "required": ["starts", "per", "hours"], "additionalProperties": false,
+                    "properties": { "starts": { "type": "string", "format": "date", "description": "The first day of the week or month" }, "per": { "enum": ["week", "month"] }, "hours": { "type": "number", "minimum": 0 } }
+                  }
+                }
               }
             }
           },
           "tools": { "type": "array", "description": "The tools and systems it uses", "items": {"type": "string", "description": "One tool or system", "minLength": 1} },
           "suppliers": { "type": "array", "description": "The suppliers it relies on", "items": {"type": "string", "description": "A supplier id", "pattern": "^[a-z0-9-]+$"} },
-          "days": { "type": "integer", "description": "How many days it takes from start to finish", "minimum": 0 }
+          "days": { "type": "integer", "description": "How many days it takes from start to finish", "minimum": 0 },
+          "agreed": {
+            "type": "array",
+            "description": "Who agreed that these people and this time can be promised",
+            "items": {
+              "type": "object", "required": ["by", "on"], "additionalProperties": false,
+              "properties": { "by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The people record id of who agreed" }, "on": { "type": "string", "format": "date" } }
+            }
+          }
         }
       },
       "assumptions": {
         "type": "array",
-        "description": "What it takes for granted",
+        "description": "What it takes for granted, the staffing included",
         "items": {
           "type": "object",
           "required": ["what"],
@@ -607,6 +642,7 @@ export const SHAPES: readonly Shape[] = [
       { "field": "steps[].person", "to": "people" },
       { "field": "steps[].skill", "to": "skill" },
       { "field": "takes.people[].role", "to": "role" },
+      { "field": "takes.agreed[].by", "to": "people" },
       { "field": "takes.suppliers[]", "to": "supplier" },
       { "field": "assumptions[].owner", "to": "people" },
       { "field": "previews[].artifact", "to": "artifact" },

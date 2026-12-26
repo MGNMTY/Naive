@@ -44,17 +44,18 @@ const PRACTICE: Readonly<Record<string, { readonly good: Rec; readonly bad: Rec;
       shortfall: { what: "No report", caused_by: "customer", cause: "There was nothing to read", service_level: "practice-promise", target: "on-time" } },
     bad: { offer: "practice-review", system: "practice-review-desk", customer: "practice-customer", due: "2026-12-01T09:00:00Z", shortfall: { what: "No report" } }, badWhy: "a shortfall that does not say who the cause lies with" },
   "customer-requirement": {
-    good: { statement: "Say which pages to fix first", party: "practice-customer", voice: "practice-reader", strength: "must", origin: "stated", source: { from: "The reader, at the kick-off", interaction: "kick-off", on: "2026-10-01" },
+    good: { statement: "Say which pages to fix first", party: "practice-customer", voice: "practice-reader", strength: "must", origin: "stated", source: { from: "The reader, at the kick-off", interaction: "kick-off", document: "practice-request", number: "4.2.1", on: "2026-10-01" }, opportunity: "practice-deal",
       delivers: { includes: [{ what: "Report", quantity: 1, unit: "report" }], leaves_out: ["The fixing"] }, starts: "2026-10-01", due: "2026-11-01", budget: { value: 1000, currency: "USD" }, terms: ["Read on the customer's own machine"],
       worth: { statement: "Two hours a day lost", amount: { value: 50, currency: "USD" } }, met_when: "The reader names the first page to fix", objective: "faster", engagement: "practice-job", agreed: { on: "2026-10-02", by: "practice-reader", interaction: "kick-off" } },
     bad: { statement: "Say which pages to fix first", strength: "must", origin: "stated" }, badWhy: "a need that names no customer" },
   "service-solution": {
     good: { title: "Practice review", version: 1, party: "practice-customer", engagement: "practice-job", today: "Pages are fixed as they are noticed", does: ["Reads each page"], does_not: ["Fixes nothing"],
+      approach: { how: "Read every page, then rank them", suits: "The customer wants an order and not a rewrite" }, hands_over: [{ id: "report", what: "One report", approves: true }],
       meets: [{ requirement: "practice-need", how: "The report ranks the pages", deliverable: "report", met: "yes" }],
       setting: [{ kind: "system", what: "The customer's site", passes: "Its public pages, read only" }],
       parts: [{ id: "reader", name: "Page reader", kind: "software", got: "bought", does: "Reads a page", joins: "Hands its text to the writer", why: "It costs less than making one", requisition: "practice-requisition", handoff: "practice-handoff", deliverable: "report", started_on: "2026-10-03", ready_on: "2026-10-05" }],
-      steps: [{ id: "read", what: "Read the pages", person: "practice-person", due: "2026-10-10", deliverable: "report" }, { id: "write", what: "Write the report", person: "practice-person", due: "2026-10-20", deliverable: "report", after: ["read"] }],
-      takes: { cost: { value: 400, currency: "USD" }, people: [{ role: "writer", count: 1, skill: "writing", hours: 30 }], days: 20 },
+      steps: [{ id: "read", what: "Read the pages", days: 5, person: "practice-person", due: "2026-10-10", deliverable: "report" }, { id: "write", what: "Write the report", person: "practice-person", due: "2026-10-20", deliverable: "report", after: ["read"] }],
+      takes: { cost: { value: 400, currency: "USD" }, people: [{ role: "writer", count: 1, skill: "writing", hours: 30, spread: [{ starts: "2026-10-05", per: "week", hours: 30 }] }], days: 20, agreed: [{ by: "practice-person", on: "2026-10-01" }] },
       assumptions: [{ what: "The site stays up", sign: "A page does not load", if_wrong: "The dates move", objective: "faster" }],
       scenarios: [{ id: "ordinary", when: "normal", goes: "Every page is read and ranked" }, { id: "down", when: "failure", goes: "The page is listed as not read" }],
       rests_on: [{ kind: "trial", shows: "Ten pages were ranked in an hour" }],
@@ -93,15 +94,15 @@ if (process.argv.includes("--accept")) {
   ok("every writer is an activity of this function", NEW_TYPES.every((t) => t.writers.length > 0) && noWriter.length === 0, noWriter);
   const lost = [...NEW_TYPES.flatMap((t) => t.closes), ...STILL_OPEN].filter((c) => { const got = contentOf(c.activity, c.item); return !got || got.state === "held"; });
   ok("every content one closes is in the register and open today", lost.length === 0, lost.map((c) => `${c.activity} ${c.item}`));
-  const unheld = NEW_TYPES.flatMap((t) => t.closes.flatMap((c) => c.fields.filter((f) => !holds(shapes.find((s) => s.id === t.id)!, f)).map((f) => `${t.id}.${f}`)));
-  ok("every field said to close a content is a field of the shape", unheld.length === 0, unheld);
+  const unheld = NEW_TYPES.flatMap((t) => [...t.closes, ...(t.asked_for ?? [])].flatMap((c) => c.fields.filter((f) => !holds(shapes.find((s) => s.id === t.id)!, f)).map((f) => `${t.id}.${f}`)));
+  ok("every field said to close a content, or to answer another function, is a field of the shape", unheld.length === 0, unheld);
   const unshaped = shapes.filter((s) => !lifecycles.includes(s.lifecycle) && !NEW_TYPES.find((t) => t.id === s.id)?.shared.some((x) => x.includes(`\`${s.lifecycle}\``)));
   ok("a lifecycle that does not exist yet is named as owed", unshaped.length === 0, unshaped.map((s) => s.id));
   for (const s of shapes) {
     const { good, bad, badWhy } = PRACTICE[s.id]!, wrong = wrongWith(good, s);
     ok(`${s.id} takes a full practice record`, wrong.length === 0, wrong);
     ok(`${s.id} refuses ${badWhy}`, wrongWith(bad, s).length > 0);
-    const empty = NEW_TYPES.find((t) => t.id === s.id)!.closes.flatMap((c) => c.fields).filter((f) => { const steps = parseFieldPath(f); return !steps || valuesAt(good, steps).length === 0; });
+    const empty = NEW_TYPES.find((t) => t.id === s.id)!.closes.flatMap((c) => c.fields).concat((NEW_TYPES.find((t) => t.id === s.id)!.asked_for ?? []).flatMap((c) => c.fields)).filter((f) => { const steps = parseFieldPath(f); return !steps || valuesAt(good, steps).length === 0; });
     ok(`the practice ${s.id} fills the fields its contents rest on`, empty.length === 0, empty);
   }
   ok("each choice for a person has options, and one we would take", CHOICES.every((c) => c.options.length > 1 && c.options.includes(c.recommended)));
