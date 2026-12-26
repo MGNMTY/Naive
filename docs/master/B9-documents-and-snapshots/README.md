@@ -124,6 +124,10 @@ Records compile through the document-rung ladder, a person approves and signs a 
 
 An agent drafts a blog post whose AI share exceeds the second-approver line; two distinct people decide on the exact sha256 and label line, and the deploy recheck confirms policy version and cap before live. Failure paths: [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) breaks LiveWithinCap in 6 steps (tighter cap signed mid-deploy); [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) breaks EnoughApprovers in 5 steps (policy raised mid-deploy); [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) breaks EnoughApprovers in 6 steps (one person counted twice; refused because deciders are a set).
 
+### 7.5 A document for one party (proposed)
+
+[A section's records](section-records.md): `Subject.cfg` holds; `SubjectNoBinding.cfg`, `SubjectFallsBack.cfg`, `SubjectFromRequest.cfg` and `SubjectTwoStatements.cfg` break.
+
 ## 8. Models
 
 All 16 configurations across the four local TLA+ models were re-verified on TLC 1.7.4 on 2026-12-19:

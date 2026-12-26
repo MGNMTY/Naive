@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/section-records.md",
+  "anchor": "c887cd9da6ce7f18",
+  "owner": "F-master",
+  "text": "| 1 | open | A copy records the records it was built from and not the conditions that chose them, so a `where` that changes after a copy was made leaves the copy standing with nothing to say so. This is not built. |"
+}
