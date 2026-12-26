@@ -140,6 +140,8 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 
 - **A metric** is a stored definition with a lifecycle: proposed, active, superseded. A changed definition is a new metric dated from that day, so a break in the series is never read as a trend.
 - **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it. A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
+- **How a figure is worked out** is the metric's own pick, in its `computation` (EE-599): `count` (how many records), `sum` (one field added up), `average` (that sum over how many records) or `share` (how many of every 100 records match). `which` keeps only the records whose field holds a named value. The arithmetic is [`metric-figure.ts`](../../../packages/naive/src/engine/metric-figure.ts), and `naive metrics compute <metric>` runs it and keeps the reading. A record without the number, two currencies, or no record to average gives no figure, and the refusal names why. A reading says how it was worked out, and a metric that changes its pick without a new `defined_on` gets no figure.
+- **A window** (this month's records only) is not built: a figure is worked out from every record of its sources.
 - **A metric's state is derived** on every read: no data, not enough data, stale, within, warning, breach. Too few records gives "not enough data", never a 0.
 - **Failures** are typed: source missing, stale input, too few records, definition changed.
 - **A KPI is an edge**: the `goal` record's `measures` already carry targets. Only a person chooses a KPI and sets its target.

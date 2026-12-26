@@ -2,9 +2,10 @@
 // figure with the metric's own function, and appends one metric-reading through the door. The reading names the
 // definition version it was computed under (the metric's defined_on) and each source's route and version, which is
 // what lets the metric-state kind read a reading as stale once a source moves (docs/master/B17-nouns-definitions-and-metrics/models/metric/).
-// A model never computes a figure: the figure is a pure function the caller passes in.
+// A model never computes a figure: the metric names its function (metric-figure.ts), or the caller passes a pure one in.
 //
-// Failure: a source that is not there fails with SourceMissing and writes nothing. A door that refuses the write fails
+// Failure: a source that is not there fails with SourceMissing, and records that give no figure with NoFigure; both
+// write nothing. A door that refuses the write fails
 // with Refused and changes no state (the reading is held or refused at the door, T7). Two computes at once both go
 // through the door, which serializes them; readings append in order (gap 10).
 
@@ -17,6 +18,8 @@ import { VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
 import { NO_ROUTER, theRouter, type RouterAnswer, type RouterArgs } from "../core/effect/router-port.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { localDate, now, zoneOf } from "../platform/clock.ts";
+import type { Metric } from "../records/types/metric.record.ts";
+import { NoFigure, wordsOf, workOut } from "./metric-figure.ts";
 
 /** A source record the metric names is not there. Nothing is written. */
 export class SourceMissing extends Data.TaggedError("SourceMissing")<{ metric: string; route: string; message: string }> {}
@@ -64,6 +67,19 @@ const readRecordFile = Effect.fnUntraced(function* (fs: VentureFsShape, path: st
   return { bytes, record };
 });
 
+/**
+ * One series is worked out one way: a reading already kept under this definition version that was worked out another
+ * way stops the compute, because the change of the definition was not dated (B17 section 6).
+ */
+const sameWay = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, metric: string, definedOn: string, now: string): Effect.fn.Return<void, NoFigure | IoError | NotFound | ParseError, "kernel/Files"> {
+  for (const { path } of yield* recordFiles(fs, dir, "capabilities/metric-readings")) {
+    const { record } = yield* readRecordFile(fs, path);
+    const then = field(record, "worked_out");
+    if (field(record, "metric") !== metric || field(record, "definition_version") !== definedOn || !Predicate.isString(then) || then === now) continue;
+    return yield* new NoFigure({ metric, message: `${metric} has no figure: under its definition of ${definedOn} it was worked out as "${then}", and it now says "${now}". Make the change a new metric, or date it in defined_on` });
+  }
+});
+
 /** The door as a program below the router sees it: the RouterCall's own services come from the runtime that registered it. */
 type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
 
@@ -72,10 +88,11 @@ type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
  * `capabilities/metric-readings/<metric>-<as_of>-<hash of the definition and the inputs>` record through the door (actor agent, as the program of Capabilities 13.0, which owns readings) with `as_of` from
  * the clock, `definition_version` set to the metric's defined_on and `inputs` set to each source's route and version.
  * Answers the id of the reading, which is written once: the same inputs on the same day answer the one already there.
+ * The figure is the one the metric's own `computation` names; `figure` takes its place for a caller that works it out.
  */
 export const computeReading = Effect.fn("metric/computeReading")(function* (
-  dir: string, metric: string, figure: Figure,
-): Effect.fn.Return<string, SourceMissing | Refused | CannotRun | IoError | NotFound | ParseError, "kernel/Files"> {
+  dir: string, metric: string, figure?: Figure,
+): Effect.fn.Return<string, SourceMissing | NoFigure | Refused | CannotRun | IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const metricPath = ventureFile(dir, `capabilities/metrics/${metric}.json`);
   const metricBytes = yield* fs.readBytes(metricPath);
@@ -104,13 +121,18 @@ export const computeReading = Effect.fn("metric/computeReading")(function* (
       inputs.push({ route: at, version });
     }
   }
-  const figureOut = figure(files.map(({ route, record, version }) => ({ route, record, version })));
+  const read = files.map(({ route, record, version }) => ({ route, record, version }));
+  // The router holds a metric to its schema when it is written, so its record is read here as one.
+  const definition = metricRaw as Metric;
+  const figureOut = figure === undefined ? yield* workOut(definition, read) : figure(read);
+  const workedOut = figure === undefined && definition.computation !== undefined ? wordsOf(definition.computation) : null;
+  if (workedOut !== null) yield* sameWay(fs, dir, metric, definedOn, workedOut);
   const asOf = localDate(now(), zoneOf(dir));
   // The id names what the reading was computed from, so a later reading of the same day stands beside the first and
   // the same sources give the same reading again, which is already kept and is never written over.
   const id = `${metric}-${asOf}-${versionOf(Buffer.from(JSON.stringify([definedOn, inputs]))).slice(0, 12)}`;
   if (yield* fs.exists(ventureFile(dir, `capabilities/metric-readings/${id}.json`))) return id;
-  const reading = { id, metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, inputs };
+  const reading = { id, metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, ...(workedOut === null ? {} : { worked_out: workedOut }), inputs };
   const door = theRouter() as DoorCall | null;
   if (!door) return yield* new CannotRun({ message: NO_ROUTER });
   const args: RouterArgs = { venture: `./${basename(dir)}`, workspace: dirname(dir), route: `capabilities/metric-readings/${id}`, action: "write", input: reading, actor: "agent", actor_id: "program:13.0", via: "program" };

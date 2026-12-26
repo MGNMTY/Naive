@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/metric-computation-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "843d825974ca7d17e1b418578336e57db8cd2f72",
     "frozen": [
       "packages/naive/src/interfaces/tests/metric-computation-test.ts"
     ],
