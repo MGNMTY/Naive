@@ -31,16 +31,17 @@ import { readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
 /**
- * Today's gap, which may only shrink (EE-409). `dated-versions` is kept by every master record type, because its table is dated;
- * `a-retention-period` and `an-owner-of-the-list` fall only once a field holds them; `stored-nowhere` is eight
- * derived types with a table of their own, each a fact kept twice.
+ * Today's gap, which may only shrink (EE-409). Every obligation a check can read today is kept: a master record type's
+ * table is dated, an event's is not, and no computed record type has a table of its own.
+ *
+ * `a-retention-period` and `an-owner-of-the-list` are not here, and are reported rather than baselined, because no field
+ * in the repository holds either: every record type of those classes owes them, so the number follows from the classes
+ * and no change to the code can lower it. It becomes a baseline on the day a field exists to hold it.
  */
-export const BASELINE: Readonly<Record<Owed, number>> & { readonly unclassed: number } = {
+export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list">, number>> & { readonly unclassed: number } = {
   "dated-versions": 0,
   "never-dated": 0,
-  "a-retention-period": 236,
-  "an-owner-of-the-list": 16,
-  "stored-nowhere": 8,
+  "stored-nowhere": 0,
   unclassed: 66,
 };
 
