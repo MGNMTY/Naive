@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prioritization-model.schema.json",
+  "title": "Prioritization model",
+  "description": "The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here. At <business>/strategy/prioritization-models/<id>.json (DCLG Multi-criteria analysis: a manual (2009), criteria, weights and scales with anchors).",
+  "type": "object",
+  "required": [
+    "id",
+    "criteria",
+    "set_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "definition",
+          "weight",
+          "scale",
+          "anchors"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The criterion's id, which a score names"
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the criterion means, in words"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How much it counts, read against the sum of the weights"
+          },
+          "scale": {
+            "type": "object",
+            "required": [
+              "lowest",
+              "highest"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "lowest": {
+                "type": "integer",
+                "description": "The lowest score it can get"
+              },
+              "highest": {
+                "type": "integer",
+                "description": "The highest score it can get"
+              }
+            },
+            "description": "The scores the criterion can get"
+          },
+          "anchors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "score",
+                "means"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "score": {
+                  "type": "integer",
+                  "description": "One score on the scale"
+                },
+                "means": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that score means, so two people give the same one"
+                }
+              }
+            },
+            "description": "What a score on it means, one line a score"
+          }
+        }
+      },
+      "description": "What an initiative is scored on, one line a criterion"
+    },
+    "set_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who set the weights"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Prioritization model follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
