@@ -2,7 +2,7 @@
 // Every admitted element-slot transition is appended as a hash-chained provenance line carrying the slot's RawEvent
 // under its idempotency key. Refused or held transitions fail with typed Effect errors and write nothing.
 import { Data, Effect } from "effect";
-import type { Actor, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, NodeId } from "../../../../statechart/src/machine.ts";
 import { appendLine, type Appended, type ChainBroken, type RawEvent } from "../../platform/graph/timeline.ts";
 import type { IoError, ParseError, Refused } from "../../core/effect/errors.ts";
 import {

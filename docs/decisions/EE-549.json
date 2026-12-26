@@ -14,7 +14,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/kernel/src/machine/macrostep.ts",
+      "target": "packages/statechart/src/macrostep.ts",
       "root": "repo",
       "expect": "exists"
     },

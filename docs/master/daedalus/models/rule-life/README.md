@@ -39,7 +39,7 @@ java -cp ~/.cache/naive/tla2tools-1.7.4.jar tlc2.TLC -config design.cfg -workers
 
 ## Where the code holds each action
 
-- `State(r)`, the derived state: [`checkState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L98-L102) derives four of the six states from the same facts today, in the same order; `advisory` and `retired` are not built.
+- `State(r)`, the derived state: [`checkState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L114-L118) derives four of the six states from the same facts today, in the same order; `advisory` and `retired` are not built.
 - `RequireCanary`, the promotion gate: [`CheckId` in packages/daedalus/src/testing/case.ts](../../../../../packages/daedalus/src/testing/case.ts#L8-L9) gives a rule the id the corpus and the health run key their cases by; the gate that reads the corpus before a promotion is not built.
 
 ## What the model leaves out, and why
