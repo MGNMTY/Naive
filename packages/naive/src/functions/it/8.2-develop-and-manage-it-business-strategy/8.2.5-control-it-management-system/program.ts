@@ -6,10 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { allocation, benefits, figuresTool, measures } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
-import { Metric } from "../../../../records/types/metric.record.ts";
 
 export const program = process(e8_2_5, {
   title: "Control IT management system",
@@ -52,5 +48,4 @@ export const program = process(e8_2_5, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, ChangeRequest, Metric],
 });

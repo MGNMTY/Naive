@@ -91,6 +91,7 @@ export const aims: readonly [Writing, How] = [specOf(writing, E8_3_1_6), {
   title: "Establish compliance objectives",
   parts: {
     [Goal.id]: {
+      named: ["aim-of-filing-duties"],
       prompt: "Write one aim that covers every duty in the inputs, worded so that anybody can say whether it is reached. Give it one or more things to count. Do not say which level is good enough: a person says that.",
       // Duties of one kind are met in the same way: a notice by telling somebody, a report by handing it in. The kind
       // "other" says nothing about how a duty is met, so each of those has an aim of its own.

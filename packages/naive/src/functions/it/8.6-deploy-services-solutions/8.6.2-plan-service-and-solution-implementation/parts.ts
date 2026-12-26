@@ -19,6 +19,7 @@ export const learningForChanges: readonly [Writing, How] = [specOf(writing, E8_6
   title: "Develop IT training",
   parts: {
     [TrainingPlan.id]: {
+      named: ["learning-"],
       prompt: "A change is coming to a system people work with. Work out what somebody has to be able to do on the first day that they cannot do now, and a real task of theirs to learn it on. Leave out agents, because their instructions are changed instead. Do not plan learning for anything the change leaves as it was.",
       items: (read) => read(ChangeRequest).filter(isComing).map((c) => ({ about: `learning-${c.id}`, from: [[ChangeRequest, [c]], [TeamPlan, read(TeamPlan)], [Skill, read(Skill).filter((s) => s.value["status"] !== "retired")]] })),
       question: "This change alters how some people work. Who has to learn it, how well, how will they learn it, on which day before it reaches them, and how many working hours may it take? Who makes sure it happens, and what must they get done without help for it to count?",

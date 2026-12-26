@@ -6,8 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { adviceOnProjects } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e8_2_3, {
   title: "Define and maintain enterprise architecture",
@@ -35,5 +33,4 @@ export const program = process(e8_2_3, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
 });

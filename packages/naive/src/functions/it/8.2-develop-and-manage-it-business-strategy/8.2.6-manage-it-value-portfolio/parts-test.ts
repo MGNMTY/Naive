@@ -42,14 +42,14 @@ const asked = "When this was asked, the project was to end on 2026-01-31 and mig
 test("a project over its sum or its last day is put to a person, and one on course is not", () => {
   const all: Placed = [[Project, [rec("late", over), rec("fine", { ...over, ends: "2026-12-31", cost_to_date: { value: 1, currency: "USD" } }), rec("office", { ...over, kind: "fit-out" })]]];
   const items = adjustments[1].parts[DecisionRecord.id]!.items(readOf(all), facts(all));
-  assert.deepEqual(items.map((i) => [i.about, i.settled!["note"]]), [["future-of-late", asked]]);
+  assert.deepEqual(items.map((i) => [i.about, i.settled!["note"]]), [["future-of-project-late", asked]]);
 });
 
 test("a project changes only after an answer that calls for it, and is left alone once it shows the answer", () => {
   const part = adjustments[1].parts[Project.id]!;
   const after = (answer: string | undefined, now: Rec["value"] = {}): readonly [Item | undefined, Rec] => {
     const p = rec("late", { ...over, updated: "2026-03-02", ...now });
-    const all: Placed = [[Project, [p]], [DecisionRecord, [rec("future-of-late", { note: asked, ...(answer === undefined ? {} : { answer, provenance: { approved_at: "2026-03-02T09:00:00.000Z" } }) })]]];
+    const all: Placed = [[Project, [p]], [DecisionRecord, [rec("future-of-project-late", { note: asked, ...(answer === undefined ? {} : { answer, provenance: { approved_at: "2026-03-02T09:00:00.000Z" } }) })]]];
     return [part.items(readOf(all), facts(all))[0], p];
   };
   assert.deepEqual([after(undefined)[0], after("go-on")[0], after("reshape", { ends: "2026-09-30" })[0]], [undefined, undefined, undefined]);

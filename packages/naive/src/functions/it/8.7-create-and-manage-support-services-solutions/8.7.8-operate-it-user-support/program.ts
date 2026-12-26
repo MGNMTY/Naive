@@ -5,9 +5,6 @@ import { e8_7_8 } from "./element.ts";
 import { continuityActionRule } from "./8.7.8.6-execute-it-continuity-and-recovery-action/any-failing-system-or-case.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e8_7_8, {
   title: "Operate IT user support",
@@ -52,5 +49,4 @@ export const program = process(e8_7_8, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff],
 });

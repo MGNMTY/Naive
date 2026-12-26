@@ -6,10 +6,7 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { applicationSecurity, dataSafeguards } from "./parts.ts";
-import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_5, {
   title: "Develop and manage IT security, privacy, and data protection",
@@ -50,5 +47,5 @@ export const program = process(e8_3_5, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Request, Connection, ConfigurationItem],
+  writes: [DecisionRecord],
 });

@@ -34,6 +34,7 @@ export const recordMoves: readonly [Writing, How] = [specOf(writing, E8_4_2_5), 
   title: "Maintain and evolve enterprise data and information architecture",
   parts: {
     [ChangeRequest.id]: {
+      named: ["one-home-for-"],
       prompt: "The id names one kind of record that is kept twice, is kept where the map does not say, or sits in a tool that is failing, closed or near its end. Draft the change that gives it one good home. Say so where no map confirmed its home, or where the stores beneath a tool were never listed. Quote a rule that is not about data only when it plainly fits, and do not name the day.",
       items: (read, f) => {
         const connections = read(Connection), maps = read(KnowledgeSources), claims = connections.flatMap(claimsOf);

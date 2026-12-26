@@ -35,6 +35,7 @@ export const needsOfGroups: readonly [Writing, How] = [specOf(writing, E8_1_6_2)
   title: "Understand IT customer strategy",
   parts: {
     [Requirement.id]: {
+      named: ["systems-for-group-goal-"],
       prompt: "A group in the business has set itself the aim in the inputs. Work out the one thing that must be true of the systems for the group to reach it. Use the work it has in hand where there is any. Say what must hold, and never which system to buy. In constrains, IT is written as it, and any other function by its own id.",
       // What IT aims for itself comes from the needs of the others, so it raises none of its own.
       items: (read, f) => read(Goal).filter((g) => stands(g) && !g.id.startsWith(AIM)).map((g): Item => ({
@@ -53,6 +54,7 @@ export const briefings: readonly [Writing, How] = [specOf(writing, E8_1_6_4), {
   title: "Communicate IT capabilities",
   parts: {
     [Artifact.id]: {
+      named: ["it-briefing-"],
       prompt: "Prepare this month's short briefing for the business's own people: what the services let them do, where to go for help, what IT is trying to do and what is coming. Name the month in the title. Leave out an aim that is not about the systems. Promise no day a project does not give, and write nothing for people outside the business.",
       items: (read, f) => {
         const services = read(Service).filter(inUse);

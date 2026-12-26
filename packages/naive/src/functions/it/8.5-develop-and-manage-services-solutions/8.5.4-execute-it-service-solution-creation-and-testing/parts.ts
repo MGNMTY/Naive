@@ -18,7 +18,7 @@ import { writing } from "./what-it-writes.ts";
 type Line = Readonly<Record<string, unknown>>;
 const linesOf = (v: Rec): readonly Line[] => Array.isArray(v.value["includes"]) ? v.value["includes"] as readonly Line[] : [];
 const BUILD = "build-";
-const requestFor = (version: Rec): string => `put-${version.id}-into-use`;
+const requestFor = (version: Rec): string => `put-version-${version.id}-into-use`;
 const pieceId = (version: Rec, line: Line): string => `${BUILD}${version.id}-${String(line["id"])}`;
 /** The needs a line of a version serves: the one it names, or, where it names something the product can do, every need of the systems, because nothing ties the two. */
 const servedBy = (read: Read, line: Line): readonly Rec[] => read(Requirement).filter((r) => counts(r) && (line["kind"] === "requirement" ? r.id === line["id"] : openOr(r, "constrains", "it") && !isLimit(r)));
@@ -27,6 +27,7 @@ export const makingAVersion: readonly [Writing, How] = [specOf(writing, E8_5_4_1
   title: "Execute IT service/solution development lifecycle",
   parts: {
     [Handoff.id]: {
+      named: ["build-"],
       // How far a holder may go is for a person to say, and nothing is handed out before they have.
       first: true,
       prompt: "The version in the inputs carries one thing to make. Name the piece of work by what works once it is done. Write the checks that show its need is met: at least one a machine can run, and at least one where the holder shows it working. Where no need is shown, make the first check that its owner writes it down. Where the inputs hold nothing to make, the piece was taken out of the version, so say in the title that it is stopped.",
@@ -55,6 +56,7 @@ export const makingAVersion: readonly [Writing, How] = [specOf(writing, E8_5_4_1
       yes: withItsPage(() => []),
     },
     [ChangeRequest.id]: {
+      named: ["put-version-"],
       prompt: "Ask for the version in the inputs to be put into use. Say what it adds, and what people might expect in it that is not there. Say which needs go unmet for as long as it is not in use. Where the version was replaced by another, say that the request is taken back. Do not say that it is finished or that it works.",
       items: (read, f) => {
         const asked = read(VersionScope).map((v): Item => {
@@ -62,7 +64,7 @@ export const makingAVersion: readonly [Writing, How] = [specOf(writing, E8_5_4_1
           return { about, from: [[VersionScope, [v]], [Requirement, needs]], settled: { type: "normal", ...putForward(f, about, linesOf(v).map((line) => pieceId(v, line))) } };
         });
         const gone = (f.records.get(placeOf(VersionScope)) ?? []).filter((v) => v.value["status"] === "superseded");
-        return [...asked, ...toTakeBack(f, "put-", asked).flatMap((r) => gone.filter((v) => requestFor(v) === r.id).map((v): Item => ({ about: r.id, from: [[VersionScope, [v]], [Requirement, []]], settled: { type: "normal", ...takenBack } })))];
+        return [...asked, ...toTakeBack(f, "put-version-", asked).flatMap((r) => gone.filter((v) => requestFor(v) === r.id).map((v): Item => ({ about: r.id, from: [[VersionScope, [v]], [Requirement, []]], settled: { type: "normal", ...takenBack } })))];
       },
       written: isForward,
     },

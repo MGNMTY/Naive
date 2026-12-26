@@ -20,6 +20,7 @@ export const whatGivesWay: readonly [Writing, How] = [specOf(writing, E8_7_6_3),
   title: "Manage service delivery workloads",
   parts: {
     [DecisionRecord.id]: {
+      named: ["what-gives-way-"],
       prompt: "Hold the work the services will bring next month against the hours people have and what the systems can carry. Where nobody has counted the work, say so and leave the amount to whoever answers for the services. Set out what could give way, what each choice frees and what is lost by it. Do not choose.",
       // Asked for the month ahead, while there is still time to act on the answer. Its last useful day is the last one before that month.
       items: (read, f) => {

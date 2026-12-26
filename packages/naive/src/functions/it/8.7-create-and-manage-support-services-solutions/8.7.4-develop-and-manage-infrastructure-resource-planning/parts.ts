@@ -33,6 +33,7 @@ export const directions: readonly [Writing, How] = [specOf(writing, E8_7_4_1), {
   title: "Develop IT service delivery strategy",
   parts: {
     [DecisionRecord.id]: {
+      named: ["direction-for-"],
       prompt: "The record's id names one part of what the systems run on: hosting, the network or the devices people work with. Set out the directions the business could take for that one part, with staying as things are among them where the inputs show something in use. Hold each against the goals, what the product needs and how long the work may stand still. Do not choose one.",
       items: (read) => {
         // A goal nobody has agreed to is no ground for a choice that is costly to turn around.
@@ -77,6 +78,7 @@ export const limits: readonly [Writing, How] = [specOf(writing, E8_7_4_3), {
   title: "Determine ongoing IT infrastructure capabilities",
   parts: {
     [Metric.id]: {
+      named: ["use-of-"],
       prompt: "This system can carry only so much. Name the measure that shows how close its use comes to that limit. Do not set the level at which somebody acts, because a person does that.",
       // A system whose limit nobody has looked up gets its measure once the limit is known.
       items: (read) => read(ConfigurationItem).filter(inUse).flatMap((s): readonly Item[] => {
@@ -86,6 +88,7 @@ export const limits: readonly [Writing, How] = [specOf(writing, E8_7_4_3), {
       question: "How often should somebody look at how full this is? At what level should you act, at what level is it as good as full, and what would you do then?",
     },
     [Requirement.id]: {
+      named: ["carry-"],
       prompt: "The forecast asks for more than any system in use can carry. Write down how much the systems must be able to carry, with the figure and the month it is needed. Do not say how to get there.",
       // With no goal on record nobody has said what is to grow, so no load ahead is a need yet.
       items: (read) => {
@@ -117,6 +120,7 @@ export const replacements: readonly [Writing, How] = [specOf(writing, E8_7_4_4),
   title: "Plan IT infrastructure change",
   parts: {
     [ChangeRequest.id]: {
+      named: ["replace-"],
       // What comes in its place is for a person to say, and a request that does not say it asks for nothing.
       first: true,
       prompt: "The system in the inputs is due to be replaced, upgraded or moved. Say which, and give the reason: its maker stops fixing it, it is past its working life, or it can't carry the growth ahead. Give the days and figures the inputs give and no others. Where the inputs no longer show any such reason, or the system is no longer in use, say that the reason is gone and the request can be cancelled. Do not say what comes in its place.",
@@ -126,7 +130,7 @@ export const replacements: readonly [Writing, How] = [specOf(writing, E8_7_4_4),
         const itemFor = (id: string): Item => {
           const system = systems.filter((s) => s.id === id), kind = system[0]?.value["kind"];
           const [part] = Object.entries(PARTS).find(([, kinds]) => (kinds as readonly unknown[]).includes(kind)) ?? [];
-          const others = [...Object.keys(PARTS).filter((p) => p !== part).map(directionFor), ...systems.filter((s) => s.id !== id).map((s) => `future-of-${s.id}`)];
+          const others = [...Object.keys(PARTS).filter((p) => p !== part).map(directionFor), ...systems.filter((s) => s.id !== id).map((s) => `future-of-system-${s.id}`)];
           return {
             about: `${REPLACE}${id}`, settled: { type: "normal", configuration_items: [id], services: system.flatMap((s) => wordsAt(s, "services")) },
             from: [[ConfigurationItem, system], [Requirement, needs.filter((n) => !n.id.startsWith(CARRY) || system.some((s) => outgrows(n, s)))],
@@ -137,7 +141,7 @@ export const replacements: readonly [Writing, How] = [specOf(writing, E8_7_4_4),
           if (!inUse(s) || !UNDER_THE_SOFTWARE.includes(s.value["kind"]) || wordsAt(s, "planned_retirement.on").length) return false;
           const rests = itemFor(s.id).from.flatMap(([r, rs]) => r.id === DecisionRecord.id ? rs : []);
           // Somebody has said that it stays.
-          if (rests.some((d) => d.id === `future-of-${s.id}` && wordsAt(d, "answer").length > 0 && !goes(d))) return false;
+          if (rests.some((d) => d.id === `future-of-system-${s.id}` && wordsAt(d, "answer").length > 0 && !goes(d))) return false;
           // While the direction is still open, only what can't wait for it is planned.
           const by = addDays(today, rests.some((d) => d.id.startsWith(directionFor("")) && !wordsAt(d, "answer").length) ? CANT_WAIT : A_YEAR);
           const ends = [...wordsAt(s, "support_ends"), ...assets.filter((a) => stands(a) && s.value["fixed_asset"] === a.id).flatMap((a) => wornOutOn(a) ?? [])];
@@ -163,6 +167,7 @@ export const licenses: readonly [Writing, How] = [specOf(writing, E8_7_4_5), {
   title: "Plan and budget IT license usage volumes",
   parts: {
     [Forecast.id]: {
+      named: ["licenses-for-"],
       prompt: "Lay out one line for each software license in each month of the budget year. Take only the charges that are for software. Write down who is expected to join and how use is taken to grow, and mark each as an assumption. Do not fill in how many are needed.",
       items: (read) => {
         const budget = budgetOf(read(Budget));

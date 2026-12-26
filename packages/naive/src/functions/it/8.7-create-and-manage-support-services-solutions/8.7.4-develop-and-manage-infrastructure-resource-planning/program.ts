@@ -6,14 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { directions, licenses, limits, replacements } from "./parts.ts";
-import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Forecast } from "../../../../records/types/forecast.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Metric } from "../../../../records/types/metric.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
-import { Requirement } from "../../../../records/types/requirement.record.ts";
 
 export const program = process(e8_7_4, {
   title: "Develop and manage infrastructure resource planning",
@@ -32,5 +24,4 @@ export const program = process(e8_7_4, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, Forecast, Metric, Request, Requirement, ChangeRequest],
 });

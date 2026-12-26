@@ -49,6 +49,7 @@ export const approaches: readonly [Writing, How] = [specOf(writing, E8_5_2_3), {
   title: "Determine IT service/solution approach",
   parts: {
     [DecisionRecord.id]: {
+      named: ["approach-to-"],
       prompt: "The project in the inputs brings the business a solution. Set out two or three ways to put it in place, such as all at once or one group of users at a time. Say what each asks of the systems already connected and of the money set aside. Do not choose one, and leave who runs it afterwards out.",
       items: (read, f) => bringers(read).map((p) => ({ about: approachId(p), from: approachFrom(read, f, p), settled: { decides: { record: Project.id } } })),
       question: "Which way do we put this in place, and why does it keep the cost and the delivery in hand better than the others?",
@@ -63,7 +64,7 @@ export const approaches: readonly [Writing, How] = [specOf(writing, E8_5_2_3), {
   },
 }];
 
-const futureId = (system: Rec): string => `future-of-${system.id}`;
+const futureId = (system: Rec): string => `future-of-system-${system.id}`;
 /** The ways a question lists, each as a record of its own. */
 const waysOf = (d: Rec): readonly Rec[] => (Array.isArray(d.value["candidates"]) ? d.value["candidates"] as readonly Record<string, unknown>[] : []).map((c) => ({ id: String(c["id"]), value: c }));
 /** What somebody answers to keep a system. The question tells them so. */
@@ -87,6 +88,7 @@ export const howLongSystemsStay: readonly [Writing, How] = [specOf(writing, E8_5
       question: "This system goes. On which day does it go out of use? Pick a day before its maker stops fixing it.",
     },
     [DecisionRecord.id]: {
+      named: ["future-of-system-"],
       prompt: "Somebody has to say how much longer the system in the inputs stays in use. Set keeping it to a named day, moving to something else and stopping without a replacement side by side. Begin the short name and the words of the first with keep. Do not choose one, and give no last day by guesswork.",
       items: (read, f) => read(ConfigurationItem).filter(counts).flatMap((s): readonly Item[] => {
         const charges = read(SpendRegister).filter((c) => counts(c) && mayShare(s, c, "connection"));

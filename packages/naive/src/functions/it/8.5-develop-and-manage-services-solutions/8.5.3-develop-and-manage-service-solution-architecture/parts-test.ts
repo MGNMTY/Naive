@@ -41,7 +41,7 @@ test("a part to use again is offered to each open question about getting softwar
     [DecisionRecord.id]: [
       asked("build-or-buy-a", { candidates: [way("build", "Build it"), way("buy", "Buy it")] }), asked("asked-by-a-person"),
       rec("build-or-buy-b", { status: "decided", candidates: [way("build", "Build it"), way("buy", "Buy it")] }),
-      asked("future-of-mail", { candidates: [way("keep", "Keep it"), way("move", "Move to something we buy")] }), asked("devices", { candidates: [way("buy", "Buy laptops"), way("rent", "Rent them")] }),
+      asked("future-of-system-mail", { candidates: [way("keep", "Keep it"), way("move", "Move to something we buy")] }), asked("devices", { candidates: [way("buy", "Buy laptops"), way("rent", "Rent them")] }),
       asked("which-first", { candidates: [way("one", "Mail", ["mail"]), way("two", "Shop")] }), asked("what-gives-way", { options: ["Put it off"] }), asked("approach-to-x", { decides: { record: "project" } }),
     ],
     [ConfigurationItem.id]: [rec("mail"), rec("leaving", { planned_retirement: { on: "2026-11-01" } })], [Requirement.id]: [rec("a"), rec("b")],

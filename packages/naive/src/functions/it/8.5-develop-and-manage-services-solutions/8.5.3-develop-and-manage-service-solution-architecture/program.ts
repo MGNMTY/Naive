@@ -6,11 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { limitsOfSystems, limitsOfTheBusiness, partsToUseAgain, peopleWhoBuild } from "./parts.ts";
-import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
-import { Requirement } from "../../../../records/types/requirement.record.ts";
 
 export const program = process(e8_5_3, {
   title: "Develop and manage service/solution architecture",
@@ -47,5 +42,4 @@ export const program = process(e8_5_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Handoff, ConfigurationItem, Requirement, ProjectStakeholderRegister],
 });

@@ -6,10 +6,6 @@ import { activity, process, task, unchecked, unwritten } from "../../../../engin
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { aims, duties, owners, resilience, risks, tolerance } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Goal } from "../../../../records/types/goal.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_1, {
   title: "Develop IT compliance, risk, and security strategy",
@@ -51,5 +47,4 @@ export const program = process(e8_3_1, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Goal, Request],
 });

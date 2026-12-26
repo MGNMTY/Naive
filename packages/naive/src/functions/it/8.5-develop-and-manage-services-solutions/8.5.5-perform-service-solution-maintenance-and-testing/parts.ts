@@ -55,6 +55,7 @@ export const keepingInRepair: readonly [Writing, How] = [specOf(writing, E8_5_5_
   title: "Execute IT service/solution maintenance lifecycle",
   parts: {
     [Handoff.id]: {
+      named: ["repair-", "update-"],
       // How far a mender may go is for a person to say, and nothing is handed out before they have.
       first: true,
       prompt: "Where a fault is shown, this is its repair: name the fault, and make the first check the steps that bring it out, run again. Where the fault has no such steps, the first task is to find out how it happens, and the first check is that somebody else can make it happen from what was written down. Where no fault is shown and software is, this brings that software up to a version its maker still mends, and the checks show that it does what it did before. Where no software is shown, or neither a fault nor software is, the work is no longer called for, so say in the title that it is stopped. At least one check is for a machine to run, and at least one is the holder showing it working. The role is one that looks after the software.",
@@ -74,6 +75,7 @@ export const keepingInRepair: readonly [Writing, How] = [specOf(writing, E8_5_5_
       none: "No fault is open, and the maker of each piece of software still mends the version in use.",
     },
     [ChangeRequest.id]: {
+      named: ["put-repair-", "put-update-"],
       prompt: "Ask for this repair or update to be put into use. Name only the software that the fault or the update is in. A case shown beside an update has no known fault behind it, so use it only where its words are about this software. Where no customer's case is shown, say that no customer has complained, and where no fault is shown, say that nothing was broken. Where the fault shown is no longer open or in progress and was not fixed, or neither a fault nor software is shown, say that the request is taken back. Do not say that the work is finished or that it holds.",
       items: (read, f) => {
         const asked = jobsIn(read, f).map((j): Item => ({ about: requestFor(j.id), from: restsOn(j), settled: { type: j.bug?.value["severity"] === "P0" ? "emergency" : "normal", ...putForward(f, requestFor(j.id), [j.id]) } }));

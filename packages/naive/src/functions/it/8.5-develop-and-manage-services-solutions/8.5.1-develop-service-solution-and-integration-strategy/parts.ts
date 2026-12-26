@@ -23,6 +23,7 @@ export const buildOrBuy: readonly [Writing, How] = [specOf(writing, E8_5_1_1), {
   title: "Determine IT service/solution development",
   parts: {
     [DecisionRecord.id]: {
+      named: ["build-or-buy-"],
       prompt: "The business has a need that software could meet. Set building it, buying it and doing without it for now side by side. Hold each way against the limits of the business and what it already pays for. Do not choose one.",
       items: (read) => needs(read).map((r) => ({ about: `build-or-buy-${r.id}`, from: [[Requirement, [r]], [Constraints, read(Constraints)], [SpendRegister, read(SpendRegister).filter(counts)]] })),
       question: "Should we build this, buy it, or do without it for now? What decided it for you, in cost, time or worth to the business?",
@@ -40,6 +41,7 @@ export const toolsForTheWork: readonly [Writing, How] = [specOf(writing, E8_5_1_
   title: "Identify, deploy, and support development methodologies and tools",
   parts: {
     [DecisionRecord.id]: {
+      named: ["tool-for-keeping-", "tool-for-testing-", "tool-for-putting-"],
       prompt: "The product in the inputs has to be made. The record's id names one job in making it, such as testing. Set a few tools or ways of working for that one job side by side. Where nobody has tried a tool, say so, and do not choose one.",
       // A product that says it is no software needs no tools for making software.
       items: (read) => read(Product).filter((p) => counts(p) && openOr(p, "software", "true")).flatMap((p) => JOBS.map((job) => ({ about: `tool-for-${job}-of-${p.id}`, from: [[Product, [p]], [SpendRegister, read(SpendRegister).filter((c) => counts(c) && openOr(c, "function", ...MAKERS))], rules(read)] }))),

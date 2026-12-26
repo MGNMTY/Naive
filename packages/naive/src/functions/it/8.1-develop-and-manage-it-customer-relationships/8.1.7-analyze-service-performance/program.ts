@@ -6,10 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { misses, reports } from "./parts.ts";
-import { Artifact } from "../../../../records/types/artifact.record.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_1_7, {
   title: "Analyze service performance",
@@ -32,5 +28,4 @@ export const program = process(e8_1_7, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Artifact, Connection, Request],
 });

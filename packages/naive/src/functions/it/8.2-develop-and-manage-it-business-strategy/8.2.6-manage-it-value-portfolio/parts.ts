@@ -28,6 +28,7 @@ export const statement: readonly [Writing, How] = [specOf(writing, E8_2_6_3), {
   title: "Communicate business technology value contribution",
   parts: {
     [Artifact.id]: {
+      named: ["what-technology-did-in-"],
       prompt: "Put on record one copy of the yearly statement of what technology did for the business. It speaks of every goal, project and figure in the inputs, those that did not pay off included.",
       items: (read, f) => {
         const year = f.today.slice(0, 4), first = `what-technology-did-in-${year}`;
@@ -43,7 +44,7 @@ export const statement: readonly [Writing, How] = [specOf(writing, E8_2_6_3), {
 }];
 
 const GO_ON = "go-on", RESHAPE = "reshape", PAUSE = "pause", STOP = "stop";
-const futureOf = (p: Rec): string => `future-of-${p.id}`;
+const futureOf = (p: Rec): string => `future-of-project-${p.id}`;
 const amount = (p: Rec, at: string): number | undefined => { const v = p.value[at]; const n = typeof v === "object" && v !== null && "value" in v ? v.value : undefined; return typeof n === "number" ? n : undefined; };
 /** The last day and the sum of a project, in words that the question about it keeps. */
 const termsNow = (p: Rec): string => `When this was asked, the project was to end on ${wordsAt(p, "ends")[0] ?? "no day"} and might cost ${amount(p, "budget") ?? "no stated sum"}.`;
@@ -72,6 +73,7 @@ export const adjustments: readonly [Writing, How] = [specOf(writing, E8_2_6_4), 
   title: "Determine and implement IT portfolio adjustments",
   parts: {
     [DecisionRecord.id]: {
+      named: ["future-of-project-"],
       prompt: `A project's worth, cost or dates have put its future in question. Set out four ways with these ids: ${GO_ON}, ${RESHAPE}, ${PAUSE} and ${STOP}. Make the case for each from what the project was to bring, what it has cost and where its dates stand. Where nothing was measured or no budget was there, say so. An undated figure settles nothing. Do not choose a way.`,
       items: (read, f) => underReview(read(Project), f).map((p) => ({ about: futureOf(p), settled: { note: noteOn(p, f), decides: { record: Project.id, path: fileOf(Project, p.id) } }, from: [[Project, [p]], [MetricReading, readingsOf(p, read(MetricReading))], [Budget, budgetsNow(read(Budget), f)]] })),
       question: "Should this project go on as it is, be reshaped, be paused or be stopped? Say what settled it, what should be better afterward, and on what day somebody looks whether it is.",

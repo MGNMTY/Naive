@@ -53,13 +53,13 @@ test("the question of how long a system stays is put only where something forces
     [SpendRegister.id]: [rec("bank-plan", { connection: "bank", cadence: "annual", renewal_date: "2026-03-20" }), rec("each-month", { connection: "x", cadence: "monthly", renewal_date: "2026-03-20" })],
   });
   const items = howLongSystemsStay[1].parts[DecisionRecord.id]!.items(read, factsWith());
-  assert.deepEqual(items.map((i) => [i.about, linksTo(i, SpendRegister.id)]), [["future-of-maker-stops", ["each-month"]], ["future-of-renews", ["bank-plan"]], ["future-of-nobody-knows", ["each-month"]]]);
+  assert.deepEqual(items.map((i) => [i.about, linksTo(i, SpendRegister.id)]), [["future-of-system-maker-stops", ["each-month"]], ["future-of-system-renews", ["bank-plan"]], ["future-of-system-nobody-knows", ["each-month"]]]);
 });
 
 test("only a system whose answer is that it goes gets a last day", () => {
   const candidates = [{ id: "way-one", label: "Keep it to a named day" }, { id: "way-two", label: "Move to something else" }];
   assert.deepEqual(["way-one", "way-two", "Keep it for now", "Stop using it", null].map((answer) => goes(rec("d", { candidates, answer }))), [false, true, false, true, false]);
   const read = readOf({ [ConfigurationItem.id]: [rec("a"), rec("b"), rec("c")] });
-  const items = howLongSystemsStay[1].parts[ConfigurationItem.id]!.items(read, factsWith([rec("future-of-a", { candidates, answer: "way-two" }), rec("future-of-b", { candidates, answer: "way-one" })]));
+  const items = howLongSystemsStay[1].parts[ConfigurationItem.id]!.items(read, factsWith([rec("future-of-system-a", { candidates, answer: "way-two" }), rec("future-of-system-b", { candidates, answer: "way-one" })]));
   assert.deepEqual(items.map((i) => i.about), ["a"]);
 });

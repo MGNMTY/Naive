@@ -6,9 +6,6 @@ import { activity, process, task, unchecked, unwritten } from "../../../../engin
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { accessRounds, sharedSignIn } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_8, {
   title: "Manage IT user identity and authorization",
@@ -58,5 +55,4 @@ export const program = process(e8_3_8, {
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Request, Connection],
 });

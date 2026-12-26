@@ -18,6 +18,7 @@ export const needsOfTheBusiness: readonly [Writing, How] = [specOf(writing, E8_1
   title: "Understand business requirements for IT capabilities",
   parts: {
     [Requirement.id]: {
+      named: ["systems-for-goal-", "systems-for-capability-"],
       prompt: "Work out the one thing the business most needs its systems to let it do, for the goal in the inputs or to keep the part of the product in the inputs running. Say what must be possible, and never which system to buy. If a service in the inputs already does part of it, ask only for what is still missing. In constrains, IT is written as it, and any other function by its own id.",
       items: (read, f) => {
         // The goals of one function are asked about by the activity that talks to that function's people (8.1.6.2).
@@ -46,6 +47,7 @@ export const aimsForSystems: readonly [Writing, How] = [specOf(writing, E8_1_2_3
   title: "Develop IT visioning",
   parts: {
     [Goal.id]: {
+      named: ["systems-aim"],
       prompt: "Write one lasting aim for the systems of the business: what they should be like years from now, so that the needs in the inputs are met and the vision comes closer. Do not name a product to buy or a project to start. Give two or three signs that would show the aim coming closer, and leave how far each has to move to a person.",
       items: (read) => {
         const needs = read(Requirement).filter(isNeedOfIt), rest: Item["from"] = [[Vision, read(Vision)], [ConfigurationItem, read(ConfigurationItem).filter(inUse)]];

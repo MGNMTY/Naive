@@ -26,6 +26,7 @@ export const moves: readonly [Writing, How] = [specOf(writing, E8_1_4_1), {
   title: "Develop IT transformation plans",
   parts: {
     [StrategicInitiative.id]: {
+      named: ["systems-move-for-"],
       prompt: "Describe one large move from the systems the business has to the ones it needs, for the goal and the needs in the inputs. Say what is wrong today and what will be different after the move. Do not choose a product, set a price or give a date.",
       items: (read, f) => read(Goal).filter(stands).flatMap((g): readonly Item[] => {
         const behind = needs(read).filter((r) => letsIn(said(r, "derives_from[]"), g, every(f, Goal)));
@@ -40,6 +41,7 @@ export const designs: readonly [Writing, How] = [specOf(writing, E8_1_4_5), {
   title: "Facilitate solution design activities",
   parts: {
     [DecisionRecord.id]: {
+      named: ["design-for-"],
       prompt: "Lay out two to four designs that could meet the need in the inputs, with leaving things as they are always among them. Say what speaks for each, what it leaves unmet and which systems it has to work with, and name what is not known. Say which one you recommend, and do not answer the question. Whether it is built or bought is asked later.",
       items: (read) => needs(read).map((r) => {
         const goals = said(r, "derives_from[]").map(goalOf), moved = read(StrategicInitiative).filter((m) => stands(m) && said(m, "serves[]").some((x) => goals.includes(goalOf(x))));
@@ -79,6 +81,7 @@ export const businessCases: readonly [Writing, How] = [specOf(writing, E8_1_4_7)
   title: "Develop business cases",
   parts: {
     [Project.id]: {
+      named: ["work-for-"],
       prompt: "Describe the piece of work the business is asked to pay for, for the design that is recommended in the question. Say what will be there at the end and which gains it brings, each with the unit it is counted in. Its kind is it, or process when hardly any system changes. Do not set the price, the size of a gain or who answers for it.",
       items: (read, f) => casesOf(read, f, (d) => `${CASE}${d.id}`),
       question: "What does this work cost to put in place, how large must each gain be for the money to be well spent, and who answers for those gains?",
@@ -126,6 +129,7 @@ export const ideas: readonly [Writing, How] = [specOf(writing, E8_1_4_4), {
   title: "Identify and prioritize IT opportunities",
   parts: {
     [DecisionRecord.id]: {
+      named: ["systems-ideas-"],
       prompt: "List the ideas for doing better with the systems the business has, so that a person can pick which to take up next. Each idea answers a need in the inputs or replaces a system whose supplier will soon stop fixing it. Say whom it helps, which goal it brings closer and how much work it looks like. Do not pick for them, and do not work out a design.",
       items: (read, f) => {
         const behind = needs(read);

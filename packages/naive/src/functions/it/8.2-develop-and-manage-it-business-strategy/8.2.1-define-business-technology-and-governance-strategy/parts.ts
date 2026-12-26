@@ -30,12 +30,14 @@ export const digitalStrategy: readonly [Writing, How] = [specOf(writing, E8_2_1_
   title: "Define and communicate digital transformation strategy",
   parts: {
     [DecisionRecord.id]: {
+      named: ["digital-strategy"],
       prompt: "The founder has to choose which kinds of work move to software and agents first. Set out the question and the areas that could go first, each named as the business names the work. Do not choose for them.",
       items: (read, f) => [{ about: strategyNow(f), settled: { decides: { record: StrategicInitiative.id } }, from: [[Goal, standing(read(Goal))], [Process, standing(read(Process))], [Constraints, read(Constraints)]] }],
       question: "Which kinds of work should move to software and agents first, in what order, and why? Name them as they are listed. Put what stays as it is after the words \"left out\".",
       yes: () => ({ status: "decided" }),
     },
     [StrategicInitiative.id]: {
+      named: ["digital-"],
       prompt: "Plan the change of one kind of work to a new way of doing it, by software or by agents. Say which work it is and what it moves to, and which goals it helps. Do not plan a move from an old system to a new one. Where the work itself was taken back, let the name say so.",
       items: (read, f) => {
         const d = decisionIn(f, DecisionRecord, strategyNow(f)), goals = standing(read(Goal));
@@ -88,6 +90,7 @@ export const stillAligned: readonly [Writing, How] = [specOf(writing, E8_2_1_6),
   title: "Maintain IT strategic alignment",
   parts: {
     [DecisionRecord.id]: {
+      named: ["still-worth-doing-"],
       prompt: "A piece of IT work has come apart from the goal it was planned for. Ask whether to go on with it, and say what happened: the stages it missed, what became of the goal and which way its figure is going. Give the four ways open in this order: leave it as it is, point it at another goal, change the work, stop it. Do not choose one.",
       items: (read, f) => comeApart(f).map((s) => {
         // A goal that still stands does not call for this work, and the reasons need to say so, so every goal it names is shown.

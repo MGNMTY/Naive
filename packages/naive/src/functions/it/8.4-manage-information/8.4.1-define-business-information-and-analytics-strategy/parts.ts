@@ -34,6 +34,7 @@ export const dataGoals: readonly [Writing, How] = [specOf(writing, E8_4_1_1), {
   title: "Establish data, information, and analytic objectives",
   parts: {
     [Goal.id]: {
+      named: ["data-goal-", "data-guarded-between-systems"],
       prompt: "Draft one goal for the business's data. Where the inputs hold a written need, the goal is about what that need wants the data to make possible. An id that starts with data-guarded asks for the goal of keeping records safe while they move between systems. Do not set the figure, the day or the owner.",
       items: (read) => {
         // A need that binds named functions and not this one is no need of the data work.
@@ -59,6 +60,7 @@ export const dataRequestAnswers: readonly [Writing, How] = [specOf(writing, E8_4
   title: "Access IT data/analytic capabilities",
   parts: {
     [DecisionRecord.id]: {
+      named: ["data-use-"],
       prompt: "Somebody asked to see or analyze records. Set out the question a person answers: may they use these records for this purpose? Give what speaks for it and against it. Treat a record nobody has graded as secret and as being about people. Do not answer the question.",
       // Whether a rule already settles a request is written in words that code can't weigh, so each one goes to a person with
       // the rules beside it. One that was answered without a question gets none afterwards.

@@ -23,6 +23,7 @@ export const figuresNeeded: readonly [Writing, How] = [specOf(writing, E8_1_5_1)
   title: "Understand IT service requirements",
   parts: {
     [Requirement.id]: {
+      named: ["service-figure-for-"],
       prompt: "Work out the one figure the people who use this service need most from it, such as its hours, its speed or how soon help comes. Take it from what they asked for and from who depends on the service. Tie it to the goal that would suffer if the service fell below it. In constrains, IT is written as it.",
       items: (read) => {
         const goals = read(Goal).filter(stands);
@@ -59,6 +60,7 @@ export const demand: readonly [Writing, How] = [specOf(writing, E8_1_5_2), {
   title: "Forecast IT service demand",
   parts: {
     [Forecast.id]: {
+      named: ["demand-for-"],
       prompt: "Work out how much this service will be used in each month or quarter ahead, from the month after the last count. Write one line for each of them, in order and with none left out, up to the last day you propose. Start from the last count of its use, or from the people who should be using it where nobody has counted. Add only the people the plan for the team says will join. This is a forecast of use and not of money.",
       items: (read, f) => read(Service).filter(inUse).map((s): Item => {
         const counts = read(MetricReading).filter((r) => readsOn(r, s));
@@ -74,6 +76,7 @@ export const promises: readonly [Writing, How] = [specOf(writing, E8_1_5_4), {
   title: "Define service level agreement",
   parts: {
     [ServiceLevel.id]: {
+      named: ["promise-about-"],
       prompt: "Draft what the business's own people are promised about this service. Give each thing they need one line to keep and a way to measure it. Draw the line at what the work needs, unless a reading shows that the service has never come near it. Do not promise anything outside the hours the service is watched, and say where nobody knows yet whether a line can be kept.",
       items: (read) => read(Service).filter((s) => inUse(s) && saysOr(s, "kind", "internal")).flatMap((s): readonly Item[] => {
         const needs = needsOf(s, read(Requirement)), readings = read(MetricReading).filter((r) => readsOn(r, s) && said(r, "source").length > 0);

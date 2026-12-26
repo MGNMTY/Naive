@@ -23,7 +23,7 @@ export const about = (rs: readonly Rec[], path: string, id: string): readonly Re
 export const fileOf = (type: RecordHandle, id: string): string => (filesOf(type)[0] ?? "").replace("*", id);
 
 /** The id of the measure that counts one figure of a goal, so a reading of it can be found again from the goal. */
-export const metricId = (goal: string, measure: string): string => `${goal}-${measure}`;
+export const metricId = (goal: string, measure: string): string => `measure-of-${goal}-${measure}`;
 
 /** The IT projects: those that say so, and those that do not say what kind they are. */
 export const ofIt = (projects: readonly Rec[]): readonly Rec[] => projects.filter((p) => ["it", undefined].includes(wordsAt(p, "kind")[0]));

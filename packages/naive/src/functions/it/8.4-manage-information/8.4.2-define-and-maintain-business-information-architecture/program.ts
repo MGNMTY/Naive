@@ -7,10 +7,6 @@ import { activity, asWhen, process, unchecked, unwritten } from "../../../../eng
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { recordMoves } from "./parts.ts";
-import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e8_4_2, {
   title: "Define and maintain business information architecture",
@@ -44,5 +40,4 @@ export const program = process(e8_4_2, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, ChangeRequest],
 });

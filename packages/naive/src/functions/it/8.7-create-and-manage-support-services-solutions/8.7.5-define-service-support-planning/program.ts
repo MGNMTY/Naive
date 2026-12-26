@@ -8,15 +8,6 @@ import { activity, asWhen, process, unchecked, unwritten } from "../../../../eng
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { answers, learning, measures, passingUp, rosterAndDoor, supportRoles } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
-import { Metric } from "../../../../records/types/metric.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
-import { Service } from "../../../../records/types/service.record.ts";
-import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
-import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 
 export const program = process(e8_7_5, {
   title: "Define service support planning",
@@ -58,5 +49,4 @@ export const program = process(e8_7_5, {
   unplaced: [supportLearningRule],
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, KnowledgeArticle, Metric, Request, Service, ShiftSchedule, TrainingPlan],
 });

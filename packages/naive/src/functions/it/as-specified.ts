@@ -12,7 +12,7 @@
 // specification says for each input whether that opens the work again.
 import { Refused } from "../../core/effect/errors.ts";
 import { valuesAt } from "../../core/field-path.ts";
-import { create, modify, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
+import { create, modify, modifyRaised, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
 import { leaving } from "../../engine/program/ask-first.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
 import { activity, type Activity, type Brief, type Facts, type GenerateTask, type Rec, type Task, task } from "../../engine/program/program.ts";
@@ -37,6 +37,11 @@ export type Part = {
   readonly prompt: string;
   /** The records the work calls for today, each with the inputs it rests on. Code works this out and never a model. */
   readonly items: (_read: Read, _f: Facts) => readonly Item[];
+  /**
+   * How the ids of the records this makes begin, where a record of the type is also written by another process. Each process is held
+   * to its own beginnings, so two of them never meet on one record. A request needs none: it says who raised it.
+   */
+  readonly named?: readonly [string, ...string[]];
   /** What it means that nothing calls for one, where that is a good answer, such as "every release was approved". Left out, the activity is not done until something does. */
   readonly none?: string;
   /** What is wrong with a draft that neither its schema nor its references can say, or null. */
@@ -298,11 +303,11 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     if (w.act === "ask") {
       const both = { reads: [], mayRead: [Request, ...s.inputs.map((i) => i.record)], prompt, fills: ["id", "about"] } as const;
       const code = (item: Item, f: Facts, r?: Rec): Fields => ({ id: idFor(w, item), wants: w.record.id, from: s.activity, basis: r?.value["basis"] ?? item.from.flatMap(([t, rs]) => rs.map((x) => `${t.id}/${x.id}`)), raised: r?.value["raised"] ?? f.today.slice(0, 10), status: r?.value["status"] ?? "requested" });
-      add(task.worker.generate({ title: `Ask for the ${w.record.id}`, act: create(Request), ...both, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, code(x, f))) }));
-      add(task.worker.generate({ title: `Ask again for the ${w.record.id}`, act: modify(Request, ["about"]), ...both, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && r.value["status"] === "requested" && due(w, x, f) ? [brief(x, f, code(x, f, r))] : []; }) }));
+      add(task.worker.generate({ title: `Ask for the ${w.record.id}`, act: create(Request, "id", { ids: ["wants-"] }), ...both, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, code(x, f))) }));
+      add(task.worker.generate({ title: `Ask again for the ${w.record.id}`, act: { ...modifyRaised(Request, ["about"]), ids: ["wants-"] }, ...both, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && r.value["status"] === "requested" && due(w, x, f) ? [brief(x, f, code(x, f, r))] : []; }) }));
       continue;
     }
-    const record = w.record as TypedHandle<Record<string, unknown>>, mine = [...new Set(Object.entries(w.fields).filter(([p, x]) => !(settles(x.from) === "person" && p === "status") && !w.later?.includes(top(p))).map(([p]) => top(p)))] as [string, ...string[]];
+    const names = part.named ? { ids: part.named } : {}, record = w.record as TypedHandle<Record<string, unknown>>, mine = [...new Set(Object.entries(w.fields).filter(([p, x]) => !(settles(x.from) === "person" && p === "status") && !w.later?.includes(top(p))).map(([p]) => top(p)))] as [string, ...string[]];
     const checks = {
       refuse: (d: Rec, f: Facts): string | null => { const item = itemAt(d.id, f); return item === undefined ? `${d.id} is not called for` : strays(w, item, d) ?? part.refuse?.(d.value, item) ?? null; },
       finish: (d: Rec, f: Facts): Rec => { const item = itemAt(d.id, f)!; return settled(s, w, part, item, d, f, standing(w, item, f)); },
@@ -311,8 +316,8 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     // What the record can't be kept without, and only a person can say.
     const needs = part.first ? [...new Set(fieldsBy(w, "person").map(top))].filter((k) => requiredOf(w.record).includes(k)) : [];
     const make = (t: GenerateTask): Task => part.first ? leaving(t, needs) : t;
-    if (mayMake) add(make(task.worker.generate({ title: `Write the ${w.record.id}`, prompt, act: create(record), reads: [], mayRead: [w.record, ...others], fills: [...new Set(["id", ...requiredOf(w.record), ...mine])], ...checks, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, "status" in w.fields ? { status: firstOf(w.record, "status") } : undefined)) })));
-    if (mine.length) add(task.worker.generate({ title: w.act === "modify" ? `Fill in the ${w.record.id}` : `Write the ${w.record.id} again`, prompt, act: modify(record, mine), reads: [w.record], mayRead: others, fills: ["id", ...mine], ...checks, each: (f) => itemsOf(w, f).flatMap((x) => standing(w, x, f) && due(w, x, f) ? [brief(x, f)] : []) }));
+    if (mayMake) add(make(task.worker.generate({ title: `Write the ${w.record.id}`, prompt, act: create(record, "id", names), reads: [], mayRead: [w.record, ...others], fills: [...new Set(["id", ...requiredOf(w.record), ...mine])], ...checks, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, "status" in w.fields ? { status: firstOf(w.record, "status") } : undefined)) })));
+    if (mine.length) add(task.worker.generate({ title: w.act === "modify" ? `Fill in the ${w.record.id}` : `Write the ${w.record.id} again`, prompt, act: modify(record, mine, names), reads: [w.record], mayRead: others, fills: ["id", ...mine], ...checks, each: (f) => itemsOf(w, f).flatMap((x) => standing(w, x, f) && due(w, x, f) ? [brief(x, f)] : []) }));
     const theirs = fieldsBy(w, "person"), signed = fieldsBy(w, "clock").filter((p) => followsYes(w, p)), signs = "status" in w.fields && settles(w.fields["status"]!.from) === "person";
     if (theirs.length || part.yes) {
       const fill = [...new Set(theirs.filter((p) => p !== "status" && !isSigner(p)).map(top))];
@@ -336,15 +341,15 @@ export const asSpecified = (s: Writing, how: How): Activity => {
         },
       };
       // Their yes makes a record that waits for them before it exists. One that stands is asked about in the task after it.
-      if (part.first && mayMake) add(task.person({ ...question, title: `Ask a person for the ${w.record.id}`, act: create(record), reads: [], mayRead: others, only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && standing(w, item, f) === undefined; } }));
+      if (part.first && mayMake) add(task.person({ ...question, title: `Ask a person for the ${w.record.id}`, act: create(record, "id", names), reads: [], mayRead: others, only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && standing(w, item, f) === undefined; } }));
       add(task.person({
-        ...question, act: modify(record, sets), reads: [w.record], mayRead: others,
+        ...question, act: modify(record, sets, names), reads: [w.record], mayRead: others,
         only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (again(item, r, f) || leftOf(w, item, r, f, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
       }));
     }
     if (w.later) {
       const later = w.later, ready = (r: Rec, item: Item, f: Facts): boolean => !lacksOf(w, item, r, f, "person").length && laterLeft(w, r).length > 0;
-      add(task.worker.generate({ title: `Write what followed on the ${w.record.id}`, prompt: { id: `${prompt.id}-later`, text: [part.prompt, PLAIN, "What each field holds:", ...Object.entries(w.fields).filter(([p]) => later.includes(top(p))).map(([p, x]) => `- ${p}: ${x.says}`)].join("\n") }, act: modify(record, later), reads: [w.record], mayRead: others, fills: ["id", ...later], refuse: checks.refuse, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && ready(r, x, f) ? [brief(x, f)] : []; }) }));
+      add(task.worker.generate({ title: `Write what followed on the ${w.record.id}`, prompt: { id: `${prompt.id}-later`, text: [part.prompt, PLAIN, "What each field holds:", ...Object.entries(w.fields).filter(([p]) => later.includes(top(p))).map(([p, x]) => `- ${p}: ${x.says}`)].join("\n") }, act: modify(record, later, names), reads: [w.record], mayRead: others, fills: ["id", ...later], refuse: checks.refuse, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && ready(r, x, f) ? [brief(x, f)] : []; }) }));
     }
   }
 

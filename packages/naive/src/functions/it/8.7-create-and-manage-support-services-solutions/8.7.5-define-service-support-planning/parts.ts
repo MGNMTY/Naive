@@ -77,6 +77,7 @@ export const learning: readonly [Writing, How] = [specOf(writing, E8_7_5_4), {
   title: "Maintain service support learning",
   parts: {
     [TrainingPlan.id]: {
+      named: ["it-support-learning-"],
       prompt: "Plan what the people and agents who give help with IT have to learn this quarter. Take only the skills a role needs to give that help, and the changes and failures they can practice on. Leave out what everybody else has to learn about a changed system.",
       items: (read, f) => {
         const gaps = read(Skill).filter((s) => stands(s) && falls(s)), quarter = quarterOf(f.today);
@@ -137,6 +138,7 @@ export const measures: readonly [Writing, How] = [specOf(writing, E8_7_5_10), {
   title: "Monitor IT service support performance",
   parts: {
     [Metric.id]: {
+      named: ["hours-to-settle-requests-"],
       prompt: "Help with this service has to be judged by one figure: how many hours pass until what is in the inputs is settled. Write out the sum, so that anybody gets the same figure from the same records, and count what is still open by its age so far. Do not set the line to meet.",
       items: (read) => read(Service).filter(inUse).flatMap((s): readonly Item[] => {
         const failures = read(Incident).filter((i) => stands(i) && wordsAt(i, "services").includes(s.id));

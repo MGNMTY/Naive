@@ -28,6 +28,7 @@ export const serviceGoals: readonly [Writing, How] = [specOf(writing, E8_2_4_1),
   title: "Establish IT service management strategy and goals",
   parts: {
     [Goal.id]: {
+      named: ["run-"],
       prompt: "Propose one goal for how the services in the inputs are run, as the people who depend on them would notice it. Say what is counted toward it and for which services. Take what goes wrong today from the incidents only. Where there are none, say that the reason rests on what people expect.",
       // One goal for each kind of service: those customers use, those the business's own people use and those that hold others up.
       items: (read) => [...new Set(services(read).map(kindOf))].toSorted().map((kind) => {
@@ -55,6 +56,7 @@ export const serviceRequirements: readonly [Writing, How] = [specOf(writing, E8_
       question: "On which days and between which hours must this be working for the people who use it, in which time zone, and what may happen to it outside those hours?",
     },
     [Requirement.id]: {
+      named: ["keeps-running-"],
       prompt: "Name one thing that must be done or kept up in the daily running of this service, so that the loss in the inputs does not come about. Write it so that somebody could check it. Where no loss is written down, say that it rests on the word of the person who runs the service.",
       items: (read) => services(read).flatMap(losses).map(([id, s]) => ({ about: `keeps-running-${id}`, from: [[Service, [s]], [Goal, goals(read)]] })),
       question: "Must this hold in the daily running of the service? Put it in your words, and say who may change it and by which phase of the business it has to be true.",
@@ -85,6 +87,7 @@ export const serviceCatalog: readonly [Writing, How] = [specOf(writing, E8_2_4_3
   title: "Define IT service catalog",
   parts: {
     [Service.id]: {
+      named: ["service-on-"],
       prompt: "Write the catalog entry for the one thing in the inputs that people rely on. Name it as the people who use it would look for it, not as its seller does, and say what it does for them.",
       items: notInCatalog,
       question: "Does this belong in the list of services people can count on? Say what people call it and what it does for them, who uses it, who answers for it, who may ask for it, whom they turn to, how long a request takes, and what they will not get.",
@@ -111,6 +114,7 @@ export const serviceRollout: readonly [Writing, How] = [specOf(writing, E8_2_4_5
   title: "Define and implement IT service management",
   parts: {
     [Project.id]: {
+      named: ["put-the-ways-of-running-services-into-use"],
       prompt: "Plan one project that puts the ways of working in the inputs into daily use. Give each way of working one step, the one that prevents the most trouble first, and say which services it covers. Leave a service with no owner out of the first steps, and say that you did.",
       items: (read) => {
         // A way of working that says which parts of the business it crosses belongs here only if IT is one of them.
@@ -133,6 +137,7 @@ export const helpWithServices: readonly [Writing, How] = [specOf(writing, E8_2_4
       items: (read) => [{ about: "helping-people-with-services", from: [[Service, services(read)], [SupportPolicy, read(SupportPolicy)], [Incident, standing(read(Incident))]] }],
     },
     [ChangeRequest.id]: {
+      named: ["one-way-to-ask-for-help"],
       prompt: "Draft the change to a new way of asking for help with the services in the inputs. Say where people turned before and where they turn from now on, and what went wrong because help had no fixed way. Say which old address or person still answers while the new way settles in.",
       items: (read) => {
         const shared = services(read).filter((s) => { const who = wordsAt(s, "users"); return who.length > 0 && !who.every((x) => FOUNDER_ALONE.test(x)); });

@@ -49,6 +49,6 @@ test("the request goes forward once every piece is done, and is taken back when 
   const states = (...done: readonly string[]): readonly unknown[] => request.items(read, factsWith([VersionScope, [one]], [Handoff, done.map((id) => rec(id, { status: "done" }))])).map((i) => i.settled!["status"]);
   assert.deepEqual(states("build-one-pay"), [undefined]);
   assert.deepEqual(states("build-one-pay", "build-one-search"), ["submitted"]);
-  const f = factsWith([VersionScope, [one, rec("two", { status: "superseded" }), rec("zero", { status: "superseded" })]], [ChangeRequest, [rec("put-two-into-use", { status: "draft" }), rec("put-zero-into-use", { status: "fulfilled" })]]);
-  assert.deepEqual(request.items(read, f).map((i) => [i.about, i.settled!["status"]]), [["put-one-into-use", undefined], ["put-two-into-use", "cancelled"]]);
+  const f = factsWith([VersionScope, [one, rec("two", { status: "superseded" }), rec("zero", { status: "superseded" })]], [ChangeRequest, [rec("put-version-two-into-use", { status: "draft" }), rec("put-version-zero-into-use", { status: "fulfilled" })]]);
+  assert.deepEqual(request.items(read, f).map((i) => [i.about, i.settled!["status"]]), [["put-version-one-into-use", undefined], ["put-version-two-into-use", "cancelled"]]);
 });

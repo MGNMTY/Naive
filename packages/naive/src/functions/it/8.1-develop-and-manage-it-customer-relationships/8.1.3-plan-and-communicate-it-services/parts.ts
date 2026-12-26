@@ -18,6 +18,7 @@ export const figures: readonly [Writing, How] = [specOf(writing, E8_1_3_3), {
   title: "Determine IT performance indicators",
   parts: {
     [Metric.id]: {
+      named: ["it-cost", "it-faults", "it-time-down"],
       prompt: `Define one figure the business judges its IT as a whole by. The id says which: ${TIME_DOWN} is the time its services were down, ${FAULTS} is how many faults there were, and ${COST} is what IT costs beside what the business earns. It covers all the services together, so do not define a figure for one of them. In the sum, name any service with no hours and any bill with no clear period, and say how each is counted or that it is left out.`,
       items: (read) => {
         const services = read(Service).filter(inUse), goals = ownFirst(read(Goal).filter(stands), AIM), bills = read(SpendRegister).filter(stands);

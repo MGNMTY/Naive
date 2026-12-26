@@ -6,9 +6,6 @@ import { process } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { keepingInRepair } from "./parts.ts";
-import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e8_5_5, {
   title: "Perform service/solution maintenance and testing",
@@ -18,5 +15,4 @@ export const program = process(e8_5_5, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Handoff, ChangeRequest],
 });

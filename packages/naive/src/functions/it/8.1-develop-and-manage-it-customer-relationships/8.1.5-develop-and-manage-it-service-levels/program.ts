@@ -6,11 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { demand, figuresNeeded, linesInTurn, promises, settledPromises } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Forecast } from "../../../../records/types/forecast.record.ts";
-import { Requirement } from "../../../../records/types/requirement.record.ts";
-import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 export const program = process(e8_1_5, {
   title: "Develop and manage IT service levels",
@@ -41,5 +36,4 @@ export const program = process(e8_1_5, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Forecast, Requirement, ServiceLevel],
 });

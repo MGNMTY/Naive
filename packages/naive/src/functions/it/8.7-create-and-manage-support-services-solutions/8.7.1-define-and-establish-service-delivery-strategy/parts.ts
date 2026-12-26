@@ -40,6 +40,7 @@ export const places: readonly [Writing, How] = [specOf(writing, E8_7_1_4), {
   title: "Determine IT service delivery locations and activities",
   parts: {
     [DecisionRecord.id]: {
+      named: ["place-for-"],
       prompt: "These services hold data that is equally sensitive, so one answer can fit them all. Set out the places they could run and where the work on them could be done, with the place in use today among them. Name each system whose place is not known as one whose data could be anywhere. Do not pick a place.",
       // How sensitive the data is decides which places are allowed and how hard a later move is, so services alike in that share the question.
       items: (read) => {
@@ -71,6 +72,7 @@ export const whoRunsIt: readonly [Writing, How] = [specOf(writing, E8_7_1_5), {
   title: "Define IT service delivery sourcing strategy",
   parts: {
     [DecisionRecord.id]: {
+      named: ["who-runs-"],
       prompt: "Somebody has to run this service from day to day. Set out who could: the business itself, an agent, a contractor or a supplier, with what each is good for and what it would cost in a year. Do not ask whether to buy or build new software, and do not pick anybody.",
       // Who gives help with IT is settled by 8.7.2.4, so the same question is not put twice.
       items: (read) => read(Service).filter((s) => stands(s) && !isHelp(s)).map((s) => ({

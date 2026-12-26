@@ -7,9 +7,6 @@ import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { buildOrBuy, testsForReadyMadeParts, toolsForTheWork } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_5_1, {
   title: "Develop service/solution and integration strategy",
@@ -45,5 +42,5 @@ export const program = process(e8_5_1, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, Request],
+  writes: [Connection],
 });

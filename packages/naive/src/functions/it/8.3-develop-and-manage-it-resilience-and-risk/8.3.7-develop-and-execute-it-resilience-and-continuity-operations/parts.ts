@@ -52,6 +52,7 @@ export const resilienceProjects: readonly [Writing, How] = [specOf(writing, E8_3
   title: "Conduct IT resilience improvement projects",
   parts: {
     [Project.id]: {
+      named: ["stand-in-for-"],
       prompt: "The one thing in dependencies has nothing that can take its place, so a service that leans on it could stay down longer than the business can bear. Propose a project that gives it a stand-in, and end the project with a real recovery trial. Name a failed trial or an outage only where the inputs show one. Do not promise money, people or days, because a person commits those.",
       items: (read) => weakPoints(read).map(({ about, at, plans }): Item => ({
         about, settled: { kind: "it" },

@@ -7,9 +7,6 @@ import { activity, asWhen, process, unchecked, unwritten } from "../../../../eng
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { alignment, digitalStrategy, stillAligned } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 
 export const program = process(e8_2_1, {
   title: "Define business technology and governance strategy",
@@ -39,5 +36,4 @@ export const program = process(e8_2_1, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, StrategicInitiative],
 });

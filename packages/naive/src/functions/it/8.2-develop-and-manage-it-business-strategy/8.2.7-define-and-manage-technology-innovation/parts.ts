@@ -41,6 +41,7 @@ export const verdicts: readonly [Writing, How] = [specOf(writing, E8_2_7_5), {
       yes: (p, f, by) => ({ status: "judged", verdict: { ...(typeof p.value["verdict"] === "object" ? p.value["verdict"] : {}), at: new Date(f.today).toISOString(), by } }),
     },
     [ResearchSynthesis.id]: {
+      named: ["lessons-of-"],
       prompt: "A trial was judged. Write down what the business now knows, whether the technology passed or not, the bad side effects and the real cost among it. Hold a finding with low confidence where only a few cases were tried. Where nobody kept count of the cost, or it is not clear which project the trial belonged to, say so.",
       items: (read) => standing(read(PreRegistration)).filter(counted).map((p) => ({ about: `lessons-of-${p.id}`, from: [[PreRegistration, [p]], [Project, about(ofIt(read(Project)), "decision", wordsAt(p, "decision")[0] ?? "")]] })),
       // The lessons can't be kept without a conclusion, and nothing on them would show that a person drew it.
@@ -58,6 +59,7 @@ export const takeItUp: readonly [Writing, How] = [specOf(writing, E8_2_7_6), {
   title: "Identify and promote viable concepts",
   parts: {
     [DecisionRecord.id]: {
+      named: ["use-of-"],
       prompt: "A technology was tried and the trial was judged. Ask whether the business takes it into daily use. Give three ways with these ids: take-up, another-way for meeting the same need differently, and no-change. Say what speaks for and against, and what the trial left open. Where no goal asks for this technology, say so. Do not choose a way.",
       items: (read, f) => standing(read(PreRegistration)).flatMap((p) => {
         const lessons = about(standing(read(ResearchSynthesis)), "findings[].supported_by", p.id);
@@ -82,6 +84,7 @@ export const investments: readonly [Writing, How] = [specOf(writing, E8_2_7_7), 
   title: "Develop and plan IT investment projects",
   parts: {
     [Project.id]: {
+      named: ["bring-in-"],
       prompt: "The business chose to take a technology into use. Draft the project that brings it in: what the business gets, which goal that serves and what has to be there at the end. Where there is no goal or no budget to hold it against, say so in the purpose, and name the months that have no figure.",
       items: (read, f) => read(DecisionRecord).filter((d) => has(d, "answer") && wasYes(d, f)).map((d) => ({ about: projectFor(d), settled: { kind: "it" }, from: [[DecisionRecord, [d]], [Goal, standing(read(Goal))], [Budget, budgetsNow(read(Budget), f)]] })),
       question: "Who answers for what this technology is to bring, in which month does the work start, by what day is it in daily use, and what may it cost at most?",

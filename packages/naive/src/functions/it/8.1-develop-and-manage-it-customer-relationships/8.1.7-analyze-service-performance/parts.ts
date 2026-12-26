@@ -91,6 +91,7 @@ export const misses: readonly [Writing, How] = [specOf(writing, E8_1_7_2), {
   title: "Triage SLA compliance issues",
   parts: {
     [DecisionRecord.id]: {
+      named: ["miss-of-"],
       prompt: "A service fell short of what its users were told to expect. Ask what to do about it, and name the service, what was promised and what people got. In the reasons, say who was hurt and how badly, what caused it and whether it happened before. If a promise is worded so that nobody can tell whether it was missed, say so. Do not answer the question.",
       items: (read, f) => missed(read, f).map((m) => ({ about: missId(m.service), from: restsOn(m), settled: { options: CHOICES } })),
       question: `This service did not do what people were told to expect. What do you want to do: ${CHOICES[0].toLowerCase()}, ${CHOICES[1].toLowerCase()}, or ${CHOICES[2].toLowerCase()}? And by when does this have to be settled?`,
@@ -118,6 +119,7 @@ export const reports: readonly [Writing, How] = [specOf(writing, E8_1_7_4), {
   title: "Synthesize and distribute IT performance information",
   parts: {
     [Artifact.id]: {
+      named: ["it-report-"],
       prompt: "Prepare the report on how the services did in the month its id names, and name that month in the title. Set each result beside the line that was promised, or say that no level was agreed. List a failure whose cause is not known as unknown, and where no failure was recorded, say that this is not the same as none. Do not use a figure from another month.",
       items: (read, f) => {
         const month = reported(read, f), within = (r: Rec, path: string): boolean => said(r, path).some((d) => d.startsWith(month));

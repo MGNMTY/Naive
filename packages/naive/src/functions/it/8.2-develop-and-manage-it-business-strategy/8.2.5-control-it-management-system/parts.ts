@@ -23,18 +23,19 @@ const INDEX = "it-service-index";
 /** Each figure a goal is judged by, as the goal with that figure alone, or the goal itself where it names none. */
 const figures = (g: Rec): readonly (readonly [string, Rec])[] => {
   const ms = g.value["measures"];
-  return Array.isArray(ms) && ms.length ? ms.map((m: unknown, n) => [metricId(g.id, wordsAt({ id: g.id, value: { m } }, "m.id")[0] ?? String(n + 1)), { ...g, value: { ...g.value, measures: [m] } }] as const) : [[`${g.id}-measure`, g]];
+  return Array.isArray(ms) && ms.length ? ms.map((m: unknown, n) => [metricId(g.id, wordsAt({ id: g.id, value: { m } }, "m.id")[0] ?? String(n + 1)), { ...g, value: { ...g.value, measures: [m] } }] as const) : [[`measure-of-${g.id}`, g]];
 };
 
 export const measures: readonly [Writing, How] = [specOf(writing, E8_2_5_1), {
   title: "Determine IT performance measures",
   parts: {
     [Metric.id]: {
+      named: [INDEX, "measure-of-"],
       prompt: `Define one measure of how well the services do their job, as the people who depend on them would judge it. The record called ${INDEX} is the one index that puts all service measures together, those on help with IT and on online services among them: say what each part is and how much it counts. Every other record is for the one goal in the inputs and one of the services.`,
       items: (read, f) => {
         const goals = forServices(standing(read(Goal))), services = inUse(read(Service));
         // A figure that another measure says it counts needs no second one.
-        const counted = new Set(all(f, Metric).flatMap((m) => wordsAt(m, "goal").filter((g) => g.includes("/") && m.id !== g.replace("/", "-")).map((g) => g.replace("/", "-"))));
+        const counted = new Set(all(f, Metric).flatMap((m) => wordsAt(m, "goal").filter((g) => g.includes("/")).map((g) => { const [goal, measure] = g.split("/"); return metricId(goal!, measure!); }).filter((id) => id !== m.id)));
         return [
           { about: INDEX, settled: { kind: "derived", entity: "it" }, from: [[Goal, goals], [Service, services]] },
           ...goals.flatMap(figures).filter(([id]) => !counted.has(id)).map(([id, g]): Item => ({ about: id, from: [[Goal, [g]], [Service, services]] })),
@@ -89,6 +90,7 @@ export const allocation: readonly [Writing, How] = [specOf(writing, E8_2_5_6), {
   title: "Optimize IT resource allocation",
   parts: {
     [DecisionRecord.id]: {
+      named: ["share-of-hours-and-money-"],
       prompt: "Set out two or three ways to share the hours and the money for IT between the projects in the inputs over the coming months. Each way has to fit the hours and the money there are. Name what has to wait, and name anybody whose hours are not known as somebody to ask, without giving them work. Do not choose a way.",
       // One for each quarter, since the question is about the coming months.
       items: (read, f) => { const projects = ofIt(standing(read(Project))); return projects.length ? [{ about: `share-of-hours-and-money-${quarterOf(f.today)}`, settled: { decides: { record: Budget.id } }, from: [[Project, projects], [People, read(People)], [Budget, budgetsNow(read(Budget), f)]] }] : []; },
@@ -110,12 +112,14 @@ export const figuresTool: readonly [Writing, How] = [specOf(writing, E8_2_5_9), 
   title: "Select, deploy, and operate IT performance analytics tools",
   parts: {
     [DecisionRecord.id]: {
+      named: ["tool-that-shows-the-figures"],
       prompt: `Set out the ways to show the figures the business has agreed to watch. Start with an unused part of a tool it already pays for. Always add two ways with these ids: ${AS_NOW} for going on as before, and ${BY_HAND} for counting by hand. Say which measures each way can show, what it would cost, and what speaks against it. Where a price or a reading right is not known, say so. Do not choose a way.`,
       items: (read) => [{ about: TOOL, settled: { decides: { record: ChangeRequest.id } }, from: [[Metric, standing(read(Metric))], [Connection, standing(read(Connection))], [SpendRegister, standing(read(SpendRegister))]] }],
       question: "Which tool should show how IT is doing, and what settled it? You can also go on as before or count by hand.",
       yes: () => ({ status: "decided" }),
     },
     [ChangeRequest.id]: {
+      named: ["bring-in-the-tool-that-shows-the-figures"],
       prompt: "Draft the change that brings the tool a person chose into use, or turns on the part that is already there. The title names the tool, so call it the chosen tool. Say which systems it reads and for which measures, the least it has to be allowed to see, what somebody can then act on, and how it is taken out again and its access closed.",
       items: (read, f) => {
         const d = decisionIn(f, DecisionRecord, TOOL), answer = answerOf(d), tool = toolIn(d);

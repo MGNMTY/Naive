@@ -6,9 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { losses } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Service } from "../../../../records/types/service.record.ts";
 
 export const program = process(e8_3_4, {
   title: "Plan and manage IT continuity",
@@ -30,5 +27,4 @@ export const program = process(e8_3_4, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Service],
 });

@@ -6,10 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { changeControl, providerRehearsals, recoveryPlans, resilienceProjects, restoreTests } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Project } from "../../../../records/types/project.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_7, {
   title: "Develop and execute IT resilience and continuity operations",
@@ -31,5 +27,4 @@ export const program = process(e8_3_7, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Project, Request, Connection],
 });

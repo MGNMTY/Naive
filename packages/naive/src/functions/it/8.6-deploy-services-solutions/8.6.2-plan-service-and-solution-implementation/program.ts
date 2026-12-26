@@ -6,9 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { learningForChanges } from "./parts.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 
 export const program = process(e8_6_2, {
   title: "Plan service and solution implementation",
@@ -54,5 +51,4 @@ export const program = process(e8_6_2, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Handoff, TrainingPlan],
 });

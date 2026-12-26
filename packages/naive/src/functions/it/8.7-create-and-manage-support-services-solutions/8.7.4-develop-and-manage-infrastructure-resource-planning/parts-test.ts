@@ -73,8 +73,8 @@ test("while the direction is open only what can't wait is planned, and what some
   const about$ = (...decisions: readonly Rec[]): readonly string[] => about(planned(systems, { [DecisionRecord.id]: decisions }));
   assert.deepEqual(about$(on("direction-for-devices")), ["replace-now"]);
   assert.deepEqual(about$(on("direction-for-devices", { answer: "rent" }), on("direction-for-network")), ["replace-now", "replace-ends"]);
-  assert.deepEqual(about$(on("future-of-now", { answer: "Keep it" })), ["replace-ends"]);
-  assert.deepEqual(linksTo(planned(systems, { [DecisionRecord.id]: [on("direction-for-devices"), on("direction-for-network"), on("future-of-ends"), rec("another")] })[0]!, DecisionRecord.id), ["direction-for-devices"]);
+  assert.deepEqual(about$(on("future-of-system-now", { answer: "Keep it" })), ["replace-ends"]);
+  assert.deepEqual(linksTo(planned(systems, { [DecisionRecord.id]: [on("direction-for-devices"), on("direction-for-network"), on("future-of-system-ends"), rec("another")] })[0]!, DecisionRecord.id), ["direction-for-devices"]);
 });
 
 test("a plan whose reason is gone is opened again while it is a draft, and one in somebody's hands is left alone", () => {

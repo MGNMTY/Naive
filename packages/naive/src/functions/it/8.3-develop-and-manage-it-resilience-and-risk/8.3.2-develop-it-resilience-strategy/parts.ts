@@ -48,6 +48,7 @@ export const treatment: readonly [Writing, How] = [specOf(writing, E8_3_2_4), {
       items: (read) => { const controls = read(Control).filter(live); return toTreat(read).map((r) => ({ about: `plan-for-${r.id}`, from: [[Risk, [r]], [Control, against(r, controls)]] })); },
     },
     [Project.id]: {
+      named: ["safeguards-against-"],
       prompt: "Describe one piece of work that puts the safeguards in the inputs in place together. Say which risks get smaller and what harm becomes less likely. Give it one milestone for each safeguard. Do not set a day or a sum: a person says those.",
       // Safeguards go in together when the largest risk they answer is the same one, so each is in one project only.
       items: (read, f) => {

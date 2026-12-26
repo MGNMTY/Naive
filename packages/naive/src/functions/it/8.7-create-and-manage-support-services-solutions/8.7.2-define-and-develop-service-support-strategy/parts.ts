@@ -25,6 +25,7 @@ export const kindsOfHelp: readonly [Writing, How] = [specOf(writing, E8_7_2_2), 
   title: "Define IT service support portfolio",
   parts: {
     [Service.id]: {
+      named: ["help-with-"],
       prompt: "Describe one kind of help with IT: help with the systems in the inputs, which are all of one sort. Say what somebody who asks ends up with and which of these systems it covers. Do not say who answers for it or what it leaves out.",
       // One kind of help for each sort of system in use. A library inside a program is nothing a person asks for help with.
       items: (read) => groupedBy(read(ConfigurationItem).filter((c) => stands(c) && c.value["kind"] !== "dependency"), (c) => String(c.value["kind"])).map(([kind, systems]) => ({
@@ -62,6 +63,7 @@ export const whoGivesHelp: readonly [Writing, How] = [specOf(writing, E8_7_2_4),
   title: "Develop IT support service sourcing strategy",
   parts: {
     [DecisionRecord.id]: {
+      named: ["who-gives-"],
       prompt: "Somebody has to give this kind of help. Set out who could: the founder, an agent, a tool people use by themselves or a paid helper, with the way it is done today among them. Say what each would cost in a year in money and in the founder's hours. Do not pick one.",
       items: (read) => helpIn(read(Service).filter(stands)).map((s) => ({
         about: `who-gives-${s.id}`, settled: { decides: { record: Service.id } },
@@ -90,6 +92,7 @@ export const toolForHelp: readonly [Writing, How] = [specOf(writing, E8_7_2_6), 
   title: "Provide service support tools and technology",
   parts: {
     [DecisionRecord.id]: {
+      named: ["tool-for-calls-for-help"],
       prompt: "Calls for help with IT have to be taken and answered somewhere. Set out the tools that could do it, with the shared inbox or chat in use today as one of them. Judge each by its price, by what it could read and by whether past requests can be taken out again. Do not pick one.",
       items: (read) => {
         const calls = read(ServiceRequest).filter(asked);

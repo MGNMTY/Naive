@@ -6,14 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { helpWithServices, serviceCatalog, serviceFramework, serviceGoals, serviceRequirements, serviceRollout } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Goal } from "../../../../records/types/goal.record.ts";
-import { Service } from "../../../../records/types/service.record.ts";
-import { Requirement } from "../../../../records/types/requirement.record.ts";
-import { Project } from "../../../../records/types/project.record.ts";
-import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_2_4, {
   title: "Define IT service management strategy",
@@ -34,5 +26,4 @@ export const program = process(e8_2_4, {
   behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Goal, Service, Requirement, Project, ChangeRequest, Request],
 });

@@ -39,6 +39,7 @@ export const repairProjects: readonly [Writing, How] = [specOf(writing, E8_3_6_1
   title: "Conduct projects to enhance IT compliance and remediate risk",
   parts: {
     [Project.id]: {
+      named: ["repairs-of-"],
       prompt: "The repairs in the inputs are too big to finish inside their own plans. Propose one project that finishes them together. End it with a new test of the mended control. Do not promise money or people, because a person commits those.",
       items: (read, f) => {
         const repairs = read(CorrectiveAction).filter((r) => !isIn(r, "status", ["completed", "cancelled"]) && !isIn(r, "trigger", ["incident", "complaint", "exercise"]) && outgrown(r, f.today));

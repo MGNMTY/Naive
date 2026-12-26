@@ -92,6 +92,7 @@ export const training: readonly [Writing, How] = [specOf(writing, E8_3_3_5), {
   title: "Develop and deploy risk management training",
   parts: {
     [TrainingPlan.id]: {
+      named: ["safe-use-of-our-systems-"],
       prompt: "Plan what the people in the inputs have to learn so that the risks there do not come true. Leave out a risk nobody can prevent by acting differently. Everybody learns what guards against the common risks, and only whoever runs a system learns the rest. Leave out of a need whoever already has the ability.",
       items: (read, f) => {
         // A plan that still runs covers today, so the next one is due when it ends and not when the year turns.
@@ -136,6 +137,7 @@ export const verdicts: readonly [Writing, How] = [specOf(writing, E8_3_3_9), {
   title: "Monitor and manage IT activity risk",
   parts: {
     [DecisionRecord.id]: {
+      named: ["may-we-use-"],
       prompt: "People use this tool and nobody has said whether they may. Ask whether the business goes on using it, and give the reasons for and against: what people get from it, the most secret data in it, and what it can change without asking. If it is not known which data went in, count it as the most secret the business has. Do not answer the question.",
       items: (read, f) => systems(read).filter((s) => s.value["kind"] === "application" && !cleared(s, read, f)).map((s) => {
         const own = words(s, "connection");

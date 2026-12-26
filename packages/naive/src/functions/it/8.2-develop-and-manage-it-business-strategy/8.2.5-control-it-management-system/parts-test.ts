@@ -61,5 +61,5 @@ test("one index and one measure for each figure of a goal for the services, save
     [Metric, [rec("own-count", { goal: "quick/down" })]],
   ];
   const items = measures[1].parts[Metric.id]!.items(readOf(all), facts(all));
-  assert.deepEqual(items.map((i) => [i.about, linksTo(i, Goal), linksTo(i, Service)]), [["it-service-index", ["quick"], ["shop"]], ["quick-wait", ["quick"], ["shop"]]]);
+  assert.deepEqual(items.map((i) => [i.about, linksTo(i, Goal), linksTo(i, Service)]), [["it-service-index", ["quick"], ["shop"]], ["measure-of-quick-wait", ["quick"], ["shop"]]]);
 });

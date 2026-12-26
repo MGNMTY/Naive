@@ -48,6 +48,7 @@ export const limitsOfTheBusiness: readonly [Writing, How] = [specOf(writing, E8_
   title: "Assess business constraints on IT service/solution",
   parts: {
     [Requirement.id]: {
+      named: ["limit-"],
       prompt: "The inputs hold one limit of the business: a thing it will not do, or the money it has set aside. Write it as one sentence that must be true of any software the business builds or buys, with the figure where there is one. Name the goals it protects. Do not add a limit of your own. Where the inputs hold no limit, the one that stands has lost its ground: repeat it, and say that nothing sets it any more and its owner can drop it.",
       items: (read, f: Facts) => {
         const goals: Item["from"][number] = [Goal, read(Goal).filter(counts)], money = planOfMoney(read(Budget), f.today);
