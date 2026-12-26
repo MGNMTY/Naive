@@ -26,6 +26,7 @@ import type { VentureServices } from "../../core/effect/runtime.ts";
 import { runVenture } from "../../core/effect/run.ts";
 import { readIdentity } from "../../core/identity.ts";
 import { actingAgent } from "../../core/provenance.ts";
+import { readAudiences } from "../../engine/audiences.ts";
 import { catalog, kind as kindOf } from "../../engine/documents.ts";
 import { draft as draftDisclosure } from "../../engine/generators/disclosure.ts";
 import { compose } from "../../engine/render-document.ts";
@@ -64,6 +65,16 @@ const partyOf = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn
   return got as Party;
 });
 
+/** Refuses a disclosure marked for the founder: a party is outside the business, and a copy for the founder shows internal fields. */
+const notForFounder = Effect.fnUntraced(function* (documentKind: string, audience: string | undefined): Effect.fn.Return<void, NaiveError, VentureServices> {
+  if (audience !== "founder") return;
+  const k = kindOf(catalog(), documentKind);
+  const title = k?.title ?? documentKind;
+  const outside = (yield* readAudiences()).audiences.filter((a) => a.clearance !== "internal" && k?.audience.includes(a.id)).map((a) => a.id);
+  return yield* refuse("disclosure-audience", `${title} for a party cannot be marked for the founder: a party is outside the business, and the founder's copy shows internal fields.`,
+    outside.length ? `Draft it with --audience and who the party is: ${outside.join(", ")}.` : `${title} is not written for anyone outside the business.`);
+});
+
 /** The person acting: named, not an agent, and one of the business's people when it records any. */
 const personActing = Effect.fnUntraced(function* (dir: string, by: string | undefined, act: string): Effect.fn.Return<string, NaiveError, VentureServices> {
   if (!by) return yield* refuse("disclose-by", `a person ${act}: name them with --by <person>`);
@@ -87,6 +98,7 @@ const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
 export const draft = Effect.fn("draft")(function* (dir: string, partyId: string, documentKind: string, o: { audience?: string; channel?: string; by?: string } = {}): Effect.fn.Return<Disclosure, NaiveError, VentureServices> {
   const k = kindOf(catalog(), documentKind);
   if (!k) return yield* refuse("unknown-document-kind", `no document kind ${documentKind}`, "naive render lists the catalog");
+  yield* notForFounder(k.id, o.audience ?? k.audience[0]);
   yield* partyOf(dir, partyId);
   const at = nowIso();
   const md = yield* bytesNow(dir, { party: partyId, document_kind: k.id, rendered_at: at });
@@ -107,6 +119,7 @@ export const approve = Effect.fn("approve")(function* (dir: string, id: string, 
   const who = yield* personActing(dir, by, "approves what is sent to an outside party");
   const d = yield* disclosureOf(dir, id);
   if (d.status !== "drafted") return yield* refuse("no-row", `${id} is ${d.status}, and only a drafted disclosure is approved`);
+  yield* notForFounder(d.document_kind, d.audience);
   if (!(yield* hasBlobEffect(dir, d.sha256))) return yield* refuse("disclosure-bytes-missing", `the bytes ${id} names (${d.sha256}) are not in the blob store, so there is nothing to approve`, "draft it again with naive disclose draft");
   const next: Disclosure = { ...d, status: "approved", approved_by: who, approved_at: nowIso() };
   yield* write(dir, next, who, `naive disclose approve: ${who} approved the bytes ${d.sha256} for ${d.party}`);
@@ -125,6 +138,7 @@ export const sent = Effect.fn("sent")(function* (dir: string, id: string, by?: s
   if (d.status === "drafted") return yield* refuse("disclosure-unapproved", `${id} is drafted: a person approves its bytes before it is sent`, `naive disclose approve ${id} --by <person>`);
   if (d.status === "withdrawn") return yield* refuse("disclosure-withdrawn", `${id} was withdrawn`);
   if (d.status === "approved") {
+    yield* notForFounder(d.document_kind, d.audience);
     const now = blobHash(yield* bytesNow(dir, d));
     if (now !== d.sha256) return yield* refuse("disclosure-bytes-changed", `${id} renders to ${now} now, not the ${d.sha256} ${d.approved_by} approved: the records it reads moved after approval, so it is not logged and not sent`,
       `naive disclose changed ${id} shows what moved; withdraw it (naive disclose withdraw ${id} --by <person>), draft it again and have a person approve the new bytes`);

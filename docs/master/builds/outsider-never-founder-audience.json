@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "e29766c66c014d2c722be958cb281273846e9ea0",
     "frozen": [
       "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
     ],
