@@ -517,6 +517,8 @@ def element_slot : Table := {
     { src := "absent", event := "clear", to := none, guards := [] }
   ]
 }
+/-- The employee-communication kind's table, as describe in machine.ts gives it. -/
+def employee_communication : Table := advocacy_position
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [
@@ -727,6 +729,8 @@ def maintenance_plan : Table := advocacy_position
 def market_study : Table := advocacy_position
 /-- The marketing-plan kind's table, as describe in machine.ts gives it. -/
 def marketing_plan : Table := advocacy_position
+/-- The material-topic kind's table, as describe in machine.ts gives it. -/
+def material_topic : Table := access_grant
 /-- The meeting kind's table, as describe in machine.ts gives it. -/
 def meeting : Table := {
   states := [
@@ -788,6 +792,8 @@ def partner : Table := access_grant
 def pay_run : Table := exercise
 /-- The payment kind's table, as describe in machine.ts gives it. -/
 def payment : Table := change_request
+/-- The people-program kind's table, as describe in machine.ts gives it. -/
+def people_program : Table := audit
 /-- The permission kind's table, as describe in machine.ts gives it. -/
 def permission : Table := {
   states := [
@@ -862,6 +868,8 @@ def policy_exception : Table := change_request
 def press_release : Table := contract
 /-- The price-list kind's table, as describe in machine.ts gives it. -/
 def price_list : Table := advocacy_position
+/-- The prioritization-model kind's table, as describe in machine.ts gives it. -/
+def prioritization_model : Table := access_grant
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := advocacy_position
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
@@ -976,6 +984,48 @@ def recipe : Table := {
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
   ]
 }
+/-- The relationship kind's table, as describe in machine.ts gives it. -/
+def relationship : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "prospect", stage := .«open», absorbing := false },
+    { name := "dropped", stage := .gone, absorbing := true },
+    { name := "contacted", stage := .«open», absorbing := false },
+    { name := "engaged", stage := .«open», absorbing := false },
+    { name := "declined", stage := .«open», absorbing := false },
+    { name := "lapsed", stage := .«open», absorbing := false },
+    { name := "committed", stage := .done, absorbing := false },
+    { name := "ended", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "accept", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "contact", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "engage", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "decline", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "lapse", cls := .observation, fire := .system "clock", agent := .refuse, overridable := false },
+    { kind := "re-engage", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "commit", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "end", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "accept", to := some "prospect", guards := [] },
+    { src := "proposed", event := "drop", to := some "dropped", guards := [] },
+    { src := "prospect", event := "contact", to := some "contacted", guards := [] },
+    { src := "contacted", event := "engage", to := some "engaged", guards := [] },
+    { src := "contacted", event := "decline", to := some "declined", guards := [] },
+    { src := "engaged", event := "decline", to := some "declined", guards := [] },
+    { src := "contacted", event := "lapse", to := some "lapsed", guards := [] },
+    { src := "engaged", event := "lapse", to := some "lapsed", guards := [] },
+    { src := "declined", event := "re-engage", to := some "contacted", guards := [] },
+    { src := "lapsed", event := "re-engage", to := some "contacted", guards := [] },
+    { src := "engaged", event := "commit", to := some "committed", guards := [] },
+    { src := "committed", event := "end", to := some "ended", guards := [] }
+  ]
+}
 /-- The request kind's table, as describe in machine.ts gives it. -/
 def request : Table := {
   states := [
@@ -1004,6 +1054,8 @@ def requisition : Table := change_request
 def research_synthesis : Table := advocacy_position
 /-- The return-authorisation kind's table, as describe in machine.ts gives it. -/
 def return_authorisation : Table := change_request
+/-- The returned-item kind's table, as describe in machine.ts gives it. -/
+def returned_item : Table := audit_finding
 /-- The risk kind's table, as describe in machine.ts gives it. -/
 def risk : Table := {
   states := [
@@ -1186,6 +1238,8 @@ def timesheet : Table := change_request
 def training_plan : Table := advocacy_position
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := advocacy_position
+/-- The warranty-claim-code kind's table, as describe in machine.ts gives it. -/
+def warranty_claim_code : Table := access_grant
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
 def waste_manifest : Table := contract
 /-- The work-order kind's table, as describe in machine.ts gives it. -/
