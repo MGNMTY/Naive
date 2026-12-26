@@ -2,50 +2,28 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_2_4 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { helpWithServices, serviceCatalog, serviceFramework, serviceGoals, serviceRequirements, serviceRollout } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_2_4, {
   title: "Define IT service management strategy",
   activities: {
-    "8.2.4.1": activity({
-      title: "Establish IT service management strategy and goals",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.2.4.2": activity({
-      title: "Identify IT service operating and process requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.2.4.3": activity({
-      title: "Define IT service catalog",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.2.4.4": activity({
-      title: "Establish IT service management framework",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.2.4.5": activity({
-      title: "Define and implement IT service management",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.2.4.6": activity({
-      title: "Define and deploy support service management process tools and methods",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.2.4.1": asSpecified(...serviceGoals),
+    "8.2.4.2": asSpecified(...serviceRequirements),
+    "8.2.4.3": asSpecified(...serviceCatalog),
+    "8.2.4.4": asSpecified(...serviceFramework),
+    "8.2.4.5": asSpecified(...serviceRollout),
+    "8.2.4.6": asSpecified(...helpWithServices),
     "8.2.4.7": activity({
       title: "Monitor and report IT performance",
       entry: unwritten,
@@ -55,5 +33,5 @@ export const program = process(e8_2_4, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
+  writes: [DecisionRecord, Connection, Goal, Service, Requirement, Project, ChangeRequest, Request],
 });
