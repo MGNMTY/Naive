@@ -94,12 +94,12 @@ export const revenueActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [{ what: "How far the sale is above or below the most the policy lets Naive grant", from: ["opportunity.value.amount", "policy.limits[].amount.value"] }],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_2_1_3,
     writes: [],
-    because: "It works out how promptly the customer has paid us, which is seen on the credit application and the credit review; the outside reports, the score and the advised limit have no record type until the credit review is agreed.",
+    because: "It works out how promptly the customer has paid us, which is seen on the credit application and the credit review; the outside reports, the score and the advised limit go on the credit review.",
     reads: [
       {
         record: Invoice, fields: ["direction", "status", "customer", "issue_date", "due_date", "installments", "payable_amount"],
@@ -132,7 +132,7 @@ export const revenueActivities: readonly SilentActivity[] = [
       { what: "How many days early or late the customer paid each bill", from: ["payment.value_date", "invoice.due_date"] },
       { what: "The share of what they were billed that they paid on time", from: ["payment.amount.value", "payment.value_date", "invoice.payable_amount.value", "invoice.due_date"] },
     ],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_2_1_4,
@@ -170,7 +170,7 @@ export const revenueActivities: readonly SilentActivity[] = [
       { what: "How many new customers will need each kind of credit check, month by month", from: ["opportunity.customer", "opportunity.value.amount", "opportunity.expected_close", "policy.limits[].amount.value"] },
       { what: "Which open sales have no amount or closing date, so their check cannot be placed yet", from: ["opportunity.id", "opportunity.value", "opportunity.expected_close"] },
     ],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_2_1_5,
@@ -257,7 +257,7 @@ export const revenueActivities: readonly SilentActivity[] = [
       { what: "How much they bought on credit each year", from: ["invoice.payable_amount.value", "invoice.issue_date"] },
       { what: "The most they have owed at one time", from: ["invoice.payable_amount.value", "invoice.issue_date", "payment.amount.value", "payment.value_date"] },
     ],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_2_1_6,

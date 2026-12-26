@@ -485,7 +485,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_7_4_3,
@@ -615,7 +615,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
       { what: "How far each borrower is over or under the limit", from: ["financial-instrument.principal.value", "policy.limits[].amount.value"] },
       { what: "Leave to stay over the limit, and until when", from: ["policy-exception.policy", "policy-exception.status", "policy-exception.approver", "policy-exception.expires"] },
     ],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
   {
     activity: E9_7_5_2,
@@ -667,7 +667,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
       { what: "What falls due each year", from: ["financial-instrument.payment_schedule[].due", "financial-instrument.payment_schedule[].principal.value"] },
       { what: "How much of what is owed today is left to cover under the policy", from: ["financial-instrument.principal.value", "policy.limits[].amount.value"] },
     ],
-    waitsFor: ["hedge-designation", "market-rate"],
+    waitsFor: [],
   },
   {
     activity: E9_7_5_3,
@@ -823,6 +823,6 @@ export const treasuryActivities: readonly SilentActivity[] = [
       { what: "How many days late the customer usually pays", from: ["invoice.due_date", "payment.value_date"] },
       { what: "How much more each customer owes than they were allowed, after what backs the debt", from: ["decision-record.answer", "invoice.payable_amount.value", "contract.amount.value"] },
     ],
-    waitsFor: ["credit-review"],
+    waitsFor: [],
   },
 ];

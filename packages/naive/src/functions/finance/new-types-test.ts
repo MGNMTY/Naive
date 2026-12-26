@@ -1,5 +1,5 @@
-// The record types Finance's documents need (new-types.ts, new-record-types.json), before anybody builds them. Everything
-// here passes today. What is red until the types are agreed and built is in new-types-acceptance-test.ts.
+// The specification of the record types Finance's documents need (new-types.ts, new-record-types.json). It holds before and
+// after they are built. Whether they are built is in new-types-acceptance-test.ts.
 //   node packages/naive/src/functions/finance/new-types-test.ts
 //
 // First the proposal is held to the register, the schemas and the catalog's own checks. Then the acceptance check runs on a

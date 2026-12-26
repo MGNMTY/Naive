@@ -5,12 +5,13 @@ import { TransactionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ArPolicyControl, CustomerAccount, FinanceAgent } from "../../../../shared/owed.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
+import { PaymentApplication } from "../../../../../records/types/payment-application.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 
 // APQC PCF 8.0, element 10801, name: "Apply cash remittances"
 // APQC PCF 8.0, element 10801, definition: "Checking and moving funds between countries for business activities, typically through authorized remittance agents."
 // Ours, printed from the slots below, name: "Match each transaction for a bill and the payment that settles it"
-// Ours, printed from the slots below, definition: "Match each transaction for a bill and the payment that settles it, so that the money for a bill and the payment that settles it moves once, to the right party, for a reason anyone can check. Who pays, and who is paid, is stated by the invoice record. How much is stated by the invoice record and the payment record. What entitles it is stated by the invoice record. When it is due, and when it moved, is stated by the invoice record and the payment record. It is approved by nothing, because the match follows the policy and no person approves it. Where it is booked is stated by the payment record. It starts when the bank sync reports money in. It reads the payment, invoice and customer account records. It is held to the AR policy record. The finance agent performs it. It writes the payment record."
+// Ours, printed from the slots below, definition: "Match each transaction for a bill and the payment that settles it, so that the money for a bill and the payment that settles it moves once, to the right party, for a reason anyone can check. Who pays, and who is paid, is stated by the invoice record. How much is stated by the invoice record and the payment record. What entitles it is stated by the invoice record. When it is due, and when it moved, is stated by the invoice record and the payment record. It is approved by nothing, because the match follows the policy and no person approves it. Where it is booked is stated by the payment record. It starts when the bank sync reports money in. It reads the payment, invoice and customer account records. It is held to the AR policy record. The finance agent performs it. It writes the payment and payment application records."
 export const e9_2_3_3: Element = {
   id: "9.2.3.3", level: 4, parent: E9_2_3,
   pcf_id: 10801,
@@ -23,7 +24,10 @@ export const e9_2_3_3: Element = {
     approved_by: proposed({ none: "the match follows the policy and no person approves it" }, TEMPLATE_DRAFT),
     booked: proposed({ record: Payment }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Payment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Payment, type: "stored", place: "inside" },
+    { record: PaymentApplication, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Payment, place: "inside" },

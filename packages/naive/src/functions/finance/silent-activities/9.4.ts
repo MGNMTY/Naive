@@ -244,7 +244,7 @@ export const fixedAssetActivities: readonly SilentActivity[] = [
       { what: "What is left after spending and open orders", from: ["project.budget.value", "journal-entry.lines[].debit.value", "purchase-order.total", "purchase-order.decision", "project.decision"] },
       { what: "Whether the project is late, and whether it has spent more than was planned by now", from: ["project.milestones[].due", "project.milestones[].met", "project.budget.value", "budget.lines[].period", "budget.lines[].amount", "journal-entry.lines[].debit.value"] },
     ],
-    waitsFor: ["variance-explanation"],
+    waitsFor: [],
   },
   {
     activity: E9_4_2_5,

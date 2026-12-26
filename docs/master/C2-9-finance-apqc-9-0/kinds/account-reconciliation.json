@@ -1,0 +1,208 @@
+{
+  "kind": "account-reconciliation",
+  "machine": {
+    "from_schema": "account-reconciliation"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "account-reconciliation",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "account-reconciliation",
+      "sender": "code"
+    },
+    {
+      "kind": "revise",
+      "payload": "account-reconciliation",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "account-reconciliation",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "account-reconciliation",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "account-reconciliation",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Document.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the account-reconciliation transitions block (models/record-types/Document.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write account-reconciliation",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/reconciliations/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read account-reconciliation",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "account-reconciliation",
+      "route": "finance/reconciliations/<id>.json",
+      "writer": "9.3.2",
+      "owner": "9.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "difference still to explain",
+      "formula": "the book balance less the outside balance, less the sum of the amounts of the differences",
+      "examples": [
+        {
+          "inputs": {
+            "book_balance": 1000,
+            "outside_balance": 940,
+            "differences": [
+              60
+            ]
+          },
+          "output": 0
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/account-reconciliation-test.ts",
+      "scenario": "an agent fires create on an account-reconciliation itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "account reconciliation",
+    "ledger account"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/account-reconciliation.schema.json",
+      "packages/naive/src/engine/generators/account-reconciliation.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "the balance itself: it is read from the journal",
+      "posting the correction: a journal entry does that"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

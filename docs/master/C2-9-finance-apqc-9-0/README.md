@@ -23,11 +23,11 @@ Finance is function 9.0 of the 13. It plans the business's money, accounts for i
 This view is the function's contract. The detail sits on two pages:
 
 - [The element tree, definitions and processes](processes.md): 11 process groups, 47 processes and 190 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 22 record types is owned and kept, the 28 inputs, the 7 inbound and 23 outbound requests, the one need, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 33 record types is owned and kept, the 28 inputs, the 7 inbound and 23 outbound requests, the one need, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.
 
-Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts and two workflows, intake and the monthly spend review.
+Not built; owner F-master: the re-derived contract of Finance. The code today runs the twenty kinds listed under Build contracts and two workflows, intake and the monthly spend review.
 
 ## Stakeholders and concerns
 
@@ -76,8 +76,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows its money, stays able to pay, and its ownership record is true. | Goals and weights from Strategy, read as records. |
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each payment, issues each invoice, signs each instrument, accepts each cap table change and files each return. | Decisions and their states: `B6:decision`. Approval limits from the venture. |
-| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 22 record types, nine owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Behavior | Lifecycles of the twenty kinds under Build contracts, in seven shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 33 record types, 13 owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
 | Effects | A sync from each rail, inward only. No payment, transfer or filing leaves through Naive. | Connections: `C5:connection`. |
 | Observation | Every write, sync and decision lands on the timeline through the door. | None. |
@@ -91,7 +91,7 @@ How the function meets each aspect, with its binding.
 | Purpose | Process 9.1.1 states what the money must do against the goals, and a person decides the funding strategy. Binding: `none: not built`. |
 | Function | Each process is an element whose contract row names its trigger, outputs and inputs. Binding: [the element contract](../../../packages/naive/src/functions/metamodel/element.ts). |
 | Authority | Each approval, signature and filing is a person's event on the kind's machine; an agent's draft is held. Binding: [the payment contract](kinds/payment.json). |
-| Behavior | Each kind's machine is its schema's transitions table, in one of six shapes. Binding: [the invoice contract](kinds/invoice.json). |
+| Behavior | Each kind's machine is its schema's transitions table, in one of seven shapes. Binding: [the invoice contract](kinds/invoice.json). |
 | Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
 | Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
 | Effects | Each rail is read through the one connection port. Binding: `none: not built`. |
@@ -99,7 +99,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each Finance node kind has a build contract in [kinds/](kinds/), one file per kind, read by the D11 contract gates ([D11](../D11-build-readiness/README.md), "Build contracts"). All twelve kinds come from their record schemas, so each contract names its schema in place of a machine table.
+Each Finance node kind has a build contract in [kinds/](kinds/), one file per kind, read by the D11 contract gates ([D11](../D11-build-readiness/README.md), "Build contracts"). All twenty kinds come from their record schemas, so each contract names its schema in place of a machine table.
 
 | Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
 |---|---|---|---|---|
@@ -115,6 +115,14 @@ Each Finance node kind has a build contract in [kinds/](kinds/), one file per ki
 | [fraud-case](kinds/fraud-case.json) | case | 9.7.6 | 9.7 | no |
 | [tax-registration](kinds/tax-registration.json) | register | 9.9.1 | 9.9 | no |
 | [customs-declaration](kinds/customs-declaration.json) | commitment | 9.11.6 | 9.11 | no |
+| [account-reconciliation](kinds/account-reconciliation.json) | document | 9.3.2 | 9.0 | no |
+| [credit-review](kinds/credit-review.json) | document | 9.2.1 | 9.0 | no |
+| [group-company](kinds/group-company.json) | register | 9.3.4 | 9.3 | no |
+| [hedge-designation](kinds/hedge-designation.json) | register | 9.7.5 | 9.7 | no |
+| [origin-certificate](kinds/origin-certificate.json) | document | 9.11.8 | 9.11 | no |
+| [pay-deduction](kinds/pay-deduction.json) | mirror | 9.5.2 | 9.5 | payroll |
+| [variance-explanation](kinds/variance-explanation.json) | document | 9.1.2 | 9.0 | no |
+| [withholding-statement](kinds/withholding-statement.json) | mirror | 9.5.2 | 9.5 | payroll |
 
 Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. In the code today, the drafts and some acts are open to anyone. That gap counts under gate contract-2, and one later build narrows it for every kind.
 
@@ -126,7 +134,7 @@ What the contracts declare and the code does not do yet:
 
 The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
-Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, and the new `time-entry` (Open work).
+Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, `payment-application`, `payee-account-check`, `market-rate`, and the new `time-entry` (Open work).
 
 ## Runtime view
 
@@ -149,7 +157,7 @@ TLC 1.8.0 results for the models these kinds use:
 | InvoicePayment.cfg | holds: NeverOverpaid, SettledMeansPaid, VoidMeansNothingPaid, NoPaymentOnDraft (476 distinct states) |
 | InvoicePaymentNaive.cfg | breaks NeverOverpaid |
 
-The lifecycle shapes (commitment, register, document, request, run, case) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
+The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds, and each but mirror has an anyone config that breaks AgentNeverMoves. No event of mirror was ever open to anyone, so [Mirror-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror-design.cfg) is its only config. The view of the kinds that share the shape names them.
 
 ### Scenario 2: a founder records a SAFE (9.7.4)
 
@@ -206,8 +214,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of obligations, risks, filings and legal matters. Finance writes policies and controls for its own activities (FND-1). |
 | The relationships view | An investor's or lender's relationship is committed there on Finance's request. |
 | The channels and connections view | Each rail is read through a connection (`C5:connection`). |
-| The ownership view | Master records and folders for the 22 record types. |
-| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The six lifecycle shapes the kinds use, and the InvoicePayment model. |
+| The ownership view | Master records and folders for the 33 record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The seven lifecycle shapes the kinds use, and the InvoicePayment model. |
 
 ## Models
 
@@ -227,7 +235,7 @@ The other four shapes (document, request, run, case) are checked the same way in
 | One owner per record type | every Finance record type has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository |
 | No orphan read | every input has a writer, a computing element or a request | the same script: 53 reads had no producer before, 0 after |
 | Never overpaid | approved plus fulfilled payments never pass what an invoice owes | InvoicePayment.cfg |
-| A person commits | no agent issues, approves, signs or files | the design configs of the six shapes |
+| A person commits | no agent issues, approves, signs or files | the design configs of the seven shapes |
 
 ### Conditions
 

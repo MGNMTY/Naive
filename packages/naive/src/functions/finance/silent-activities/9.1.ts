@@ -104,7 +104,7 @@ export const planningAndManagementAccountingActivities: readonly SilentActivity[
       { what: "Which differences are over the limit", from: ["policy.limits[].amount.value", "policy.limits[].text", "budget.lines[].amount"] },
       { what: "Where the year is expected to end on each account, from what is posted and what is forecast for the months still to come", from: ["forecast.lines[].amount.value", "forecast.lines[].period", "budget.lines[].kind", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
     ],
-    waitsFor: ["variance-explanation"],
+    waitsFor: [],
   },
   {
     activity: E9_1_3_2,
@@ -400,7 +400,7 @@ export const planningAndManagementAccountingActivities: readonly SilentActivity[
       { what: "Which products are off by more than the limit on one unit", from: ["policy.limits[].amount.value", "the difference worked out above"] },
       { what: "How the difference has moved over recent periods", from: ["journal-entry.period", "journal-entry.lines[].debit.value", "production-order.produced"] },
     ],
-    waitsFor: ["variance-explanation"],
+    waitsFor: [],
   },
   {
     activity: E9_1_3_6,
@@ -513,7 +513,7 @@ export const planningAndManagementAccountingActivities: readonly SilentActivity[
       { what: "The cost gathered on each account in the period", from: ["journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "ledger-account.id"] },
       { what: "What one unit of its driver costs on each account", from: ["journal-entry.lines[].debit.value", "ledger-account.cost_driver", "metric-reading.metric", "metric-reading.value"] },
     ],
-    waitsFor: ["cost-driver"],
+    waitsFor: [],
   },
   {
     activity: E9_1_5_1,

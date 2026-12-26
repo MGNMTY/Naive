@@ -329,6 +329,6 @@ export const payablesActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [{ what: "Card credit left if this card is granted", from: ["financial-instrument.status", "financial-instrument.limit.value", "policy.limits[].amount.value"] }],
-    waitsFor: ["card-holding"],
+    waitsFor: [],
   },
 ];

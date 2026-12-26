@@ -1,0 +1,207 @@
+{
+  "kind": "origin-certificate",
+  "machine": {
+    "from_schema": "origin-certificate"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "origin-certificate",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "origin-certificate",
+      "sender": "code"
+    },
+    {
+      "kind": "revise",
+      "payload": "origin-certificate",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "origin-certificate",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "origin-certificate",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "origin-certificate",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Document.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the origin-certificate transitions block (models/record-types/Document.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write origin-certificate",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/origin-certificates/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read origin-certificate",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "origin-certificate",
+      "route": "finance/origin-certificates/<id>.json",
+      "writer": "9.11.8",
+      "owner": "9.11",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "covers a day",
+      "formula": "the certificate is approved and the day is between covers.from and covers.to, both included",
+      "examples": [
+        {
+          "inputs": {
+            "status": "approved",
+            "from": "2027-01-01",
+            "to": "2027-12-31",
+            "day": "2027-06-15"
+          },
+          "output": true
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/origin-certificate-test.ts",
+      "scenario": "an agent fires create on an origin-certificate itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "origin certificate",
+    "customs declaration"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/origin-certificate.schema.json",
+      "packages/naive/src/engine/generators/origin-certificate.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "the papers that prove it: they are named here and kept where they are",
+      "claiming the lower tariff: the customs declaration does that"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

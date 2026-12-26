@@ -425,7 +425,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       { what: "What the full year is now expected to come to", from: ["forecast.updated", "forecast.lines[].period", "forecast.lines[].account", "forecast.lines[].amount.value"] },
       { what: "What the unit owns and owes at the month end", from: ["financial-statement.kind", "financial-statement.entity", "financial-statement.figures[].line", "financial-statement.figures[].amount.value"] },
     ],
-    waitsFor: ["variance-explanation"],
+    waitsFor: [],
   },
   {
     activity: E9_3_4_4,
@@ -518,7 +518,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       { what: "What each cost is now expected to come to by the end", from: ["forecast.kind", "forecast.updated", "forecast.lines[].account", "forecast.lines[].amount.value"] },
       { what: "The large gaps nobody has explained yet", from: ["budget.lines[].amount", "journal-entry.lines[].debit.value", "policy.limits[].amount.value", "financial-statement.figures[].account", "financial-statement.figures[].explanation"] },
     ],
-    waitsFor: ["variance-explanation"],
+    waitsFor: [],
   },
   {
     activity: E9_3_4_5,
@@ -711,6 +711,6 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [{ what: "The amount for each line of the form, and which are estimates", from: ["financial-statement.figures[].line", "financial-statement.figures[].taxonomy_element", "financial-statement.figures[].amount.value", "financial-statement.disclosures[].topic", "financial-statement.disclosures[].text"] }],
-    waitsFor: ["group-company"],
+    waitsFor: [],
   },
 ];

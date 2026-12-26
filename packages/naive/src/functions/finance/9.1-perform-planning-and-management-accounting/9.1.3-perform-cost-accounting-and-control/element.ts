@@ -14,11 +14,12 @@ import { LedgerAccount } from "../../../../records/types/ledger-account.record.t
 import { Product } from "../../../../records/types/product.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
+import { VarianceExplanation } from "../../../../records/types/variance-explanation.record.ts";
 
 // APQC PCF 8.0, element 10739, name: "Perform cost accounting and control"
 // APQC PCF 8.0, element 10739, definition: "Defining costs to be incurred and methods for optimum utilization. Determine the costs of products, processes, projects, etc. to compile in the financial statements, as well as to assist management in making decisions regarding planning and control. Control costs by managing and reducing business expenses."
 // Ours, printed from the slots below, name: "Work out the cost of everything the business makes and sells"
-// Ours, printed from the slots below, definition: "Work out the cost of everything the business makes and sells, so that the business knows what everything the business makes and sells really takes, and whether it is worth it. The amount is stated by profitability, which activity 9.1.3.4 computes. What makes it go up or down is stated by cost driver measures, which activity 9.1.4.2 computes and cost variance, which activity 9.1.3.5 computes. What it buys is stated by the product record and the service offer record. What it is charged to is stated by the ledger account record. What is done about it is stated by the profitability report record and a change mix request that activity 9.1.5.4 raises. It starts when a period ends. It reads the journal entry, ledger account, product, service offer, purchase order, budget and customer account records. The finance agent performs it. It writes the journal entry record. It computes profitability and cost variance. It compiles profitability report."
+// Ours, printed from the slots below, definition: "Work out the cost of everything the business makes and sells, so that the business knows what everything the business makes and sells really takes, and whether it is worth it. The amount is stated by profitability, which activity 9.1.3.4 computes. What makes it go up or down is stated by cost driver measures, which activity 9.1.4.2 computes and cost variance, which activity 9.1.3.5 computes. What it buys is stated by the product record and the service offer record. What it is charged to is stated by the ledger account record. What is done about it is stated by the profitability report record and a change mix request that activity 9.1.5.4 raises. It starts when a period ends. It reads the journal entry, ledger account, product, service offer, purchase order, budget and customer account records. The finance agent performs it. It writes the journal entry and variance explanation records. It computes profitability and cost variance. It compiles profitability report."
 export const e9_1_3: Element = {
   id: "9.1.3", level: 3, parent: E9_1,
   pcf_id: 10739,
@@ -35,6 +36,7 @@ export const e9_1_3: Element = {
     { record: CostVariance, type: "computed", place: "inside", by: CostVarianceComputation },
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: ProfitabilityReportDocument, type: "compiled", place: "inside" },
+    { record: VarianceExplanation, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

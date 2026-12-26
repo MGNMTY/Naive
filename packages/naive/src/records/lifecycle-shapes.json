@@ -408,6 +408,69 @@
         "fail": "The runner reports that {id} failed.",
         "cancel": "Only a person cancels {id}."
       }
+    },
+    "mirror": {
+      "start": "pending",
+      "absorbing": [
+        "ended"
+      ],
+      "rows": [
+        {
+          "event": "accept",
+          "from": "pending",
+          "to": "accepted",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "refuse",
+          "from": "pending",
+          "to": "refused",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "appeal",
+          "from": "refused",
+          "to": "pending",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "accepted",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "refused",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "pending",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        }
+      ],
+      "stages": {
+        "pending": "open",
+        "accepted": "done",
+        "refused": "gone",
+        "ended": "gone"
+      },
+      "why": {
+        "create": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request.",
+        "accept": "The connection reports that the outside system of record accepted {id}.",
+        "refuse": "The connection reports that the outside system of record refused {id}.",
+        "appeal": "The connection reports that a refused {id} is being looked at again.",
+        "end": "The connection reports that {id} is over in the outside system of record."
+      }
     }
   }
 }

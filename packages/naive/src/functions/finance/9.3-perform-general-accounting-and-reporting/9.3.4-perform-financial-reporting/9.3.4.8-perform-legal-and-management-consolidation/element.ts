@@ -7,6 +7,7 @@ import { AccountingPoliciesControl, FinanceAgent, TrialBalance, TrialBalanceComp
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ExchangeRate } from "../../../../../records/types/exchange-rate.record.ts";
 import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
+import { GroupCompany } from "../../../../../records/types/group-company.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
@@ -14,7 +15,7 @@ import { Ownership } from "../../../../../records/types/ownership.record.ts";
 // APQC PCF 8.0, element 14074, name: "Perform legal and management consolidation"
 // APQC PCF 8.0, element 14074, definition: "Carrying out activities associated with legal and management consolidation. Legal consolidation can include currency conversion, balance carry forward, and consolidation of journal entries. Management consolidation can include reporting on financials on a reporting cycle basis to gauge the performance of the organization."
 // Ours, printed from the slots below, name: "Combine the report on the group by legal company and by managed unit"
-// Ours, printed from the slots below, definition: "Combine the report on the group by legal company and by managed unit, so that its readers know how the group by legal company and by managed unit stands, and can trust the figures without asking again. Who reads it is stated by nothing, because a statement does not say who reads it, and each report made from it does. What they decide with it is stated by nothing, because no record says what is decided with the combined statements. The period it covers is stated by the financial statement record. What it says is stated by the financial statement record. Its figures come from the journal entry record, trial balance, which activity 9.3.2.8 computes, the exchange rate record and the ownership record. When it is due is stated by nothing, because no record says how soon after a period ends this is due. Who stands behind it is stated by the decision rights record. It starts when a period ends. It reads the journal entry, ledger account, trial balance, exchange rate and ownership records. It is held to the accounting policies record. The finance agent performs it. It writes the financial statement record."
+// Ours, printed from the slots below, definition: "Combine the report on the group by legal company and by managed unit, so that its readers know how the group by legal company and by managed unit stands, and can trust the figures without asking again. Who reads it is stated by nothing, because a statement does not say who reads it, and each report made from it does. What they decide with it is stated by nothing, because no record says what is decided with the combined statements. The period it covers is stated by the financial statement record. What it says is stated by the financial statement record. Its figures come from the journal entry record, trial balance, which activity 9.3.2.8 computes, the exchange rate record and the ownership record. When it is due is stated by nothing, because no record says how soon after a period ends this is due. Who stands behind it is stated by the decision rights record. It starts when a period ends. It reads the journal entry, ledger account, trial balance, exchange rate and ownership records. It is held to the accounting policies record. The finance agent performs it. It writes the financial statement and group company records."
 export const e9_3_4_8: Element = {
   id: "9.3.4.8", level: 4, parent: E9_3_4,
   pcf_id: 14074,
@@ -28,7 +29,10 @@ export const e9_3_4_8: Element = {
     due: proposed({ none: "no record says how soon after a period ends this is due" }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: FinancialStatement, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: FinancialStatement, type: "stored", place: "inside" },
+    { record: GroupCompany, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: JournalEntry, place: "inside" },

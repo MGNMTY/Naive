@@ -1,6 +1,7 @@
 // What a specification of the silent activities has to hold before a person reads it: every activity that writes
 // nothing is covered, every field exists in its record type, and every value comes from something the activity reads.
 import { definesPath, splitField, type Register } from "./check-document-contents.ts";
+import { FACTS } from "../functions/finance/new-types.ts";
 import type { Answer, Reads, SilentActivity } from "../functions/finance/silent-activities/shape.ts";
 
 const looked = new Map<string, boolean>();
@@ -52,7 +53,8 @@ const problemsOf = (a: SilentActivity): readonly string[] => {
 
 /** Everything wrong with a specification, as one line each. */
 export const problemsIn = (specified: readonly SilentActivity[], register: Register, only = ""): readonly string[] => {
-  const silent = register.rows.filter((r) => !r.writes.length && `${r.activity}.`.startsWith(only)).map((r) => r.activity);
+  // A type of new-types.ts was built after these activities were specified, so an activity that writes nothing else is still specified here.
+  const silent = register.rows.filter((r) => r.writes.every((w) => w in FACTS) && `${r.activity}.`.startsWith(only)).map((r) => r.activity);
   const ids = specified.map((a) => String(a.activity));
   return [
     ...silent.filter((id) => !ids.includes(id)).map((id) => `${id}: it writes nothing on main and is not specified`),

@@ -42,8 +42,8 @@ Definition: Runs payroll for each period through the payroll rail and pays it; a
 |---|---|
 | 9.5.2.1 Enter employee time worked into payroll system | time carried into the pay run |
 | 9.5.2.2 Maintain and administer employee earnings information | earnings on the pay run lines |
-| 9.5.2.3 Maintain and administer applicable deductions | deductions on the pay run lines |
-| 9.5.2.4 Monitor changes in tax status of employees | tax status changes applied to withholding on the lines |
+| 9.5.2.3 Maintain and administer applicable deductions | deductions on the pay run lines; each pay deduction, as the payroll system holds it |
+| 9.5.2.4 Monitor changes in tax status of employees | tax status changes applied to withholding on the lines; each withholding statement, as the payroll system holds it |
 | 9.5.2.5 Process and distribute payments | the payments that settle the run |
 | 9.5.2.6 Process and distribute manual checks | manual payments, recorded as payments, for a person to pay |
 | 9.5.2.7 Process period-end adjustments | period-end adjustments on the run and their entries |
@@ -54,7 +54,7 @@ Definition: Runs payroll for each period through the payroll rail and pays it; a
 | Trigger | a pay period ends |
 | End state | the pay run approved by a person and paid |
 | Primary output | pay-run |
-| Outputs | pay-run (Stored); payment (Stored); journal-entry (Stored) |
+| Outputs | pay-run (Stored); payment (Stored); journal-entry (Stored); pay-deduction (Stored); withholding-statement (Stored) |
 | Inputs | time-entry (own); people (boundary); tax-registration (function); money-account (function); connection (boundary) |
 | Controls | spend-money decision class; delegation |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge); founder (decide, approve, sign) |

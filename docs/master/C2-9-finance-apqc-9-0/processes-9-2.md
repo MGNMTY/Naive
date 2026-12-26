@@ -16,9 +16,9 @@ Definition: Decides how much credit each customer gets, under a credit policy, a
 |---|---|
 | 9.2.1.1 Establish credit policies | the credit policy |
 | 9.2.1.2 Analyze/Approve new account applications | a credit decision for each new account |
-| 9.2.1.3 Analyze credit scoring history | the computed credit score from payment history |
+| 9.2.1.3 Analyze credit scoring history | the computed credit score from payment history; a credit review of what outside reports say |
 | 9.2.1.4 Forecast credit scoring requirement | forecast credit needs, in the computed score view |
-| 9.2.1.5 Review existing accounts | review decisions on existing accounts |
+| 9.2.1.5 Review existing accounts | review decisions on existing accounts; a new credit review of each |
 | 9.2.1.6 Produce credit/collection reports | the compiled credit and collection report |
 | 9.2.1.7 Reinstate or suspend accounts based on credit policies | a request to Marketing and Sales, owner of the customer, to suspend or reinstate an account |
 
@@ -27,7 +27,7 @@ Definition: Decides how much credit each customer gets, under a credit policy, a
 | Trigger | a new customer asks for terms, or a scheduled review falls due |
 | End state | a credit decision per customer that asked, under the policy |
 | Primary output | decision: credit |
-| Outputs | decision: credit (Decision); policy (Stored); credit-score (Computed); credit and collection report (Compiled); request: account status (Request) |
+| Outputs | decision: credit (Decision); policy (Stored); credit-score (Computed); credit and collection report (Compiled); request: account status (Request); credit-review (Stored) |
 | Inputs | opportunity (boundary); invoice (function); payment (function); receivables (computed); customer-account (boundary) |
 | Controls | credit policy; decision rights |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
@@ -70,7 +70,7 @@ Definition: Receives customer payments, applies them to invoices and posts recei
 |---|---|
 | 9.2.3.1 Establish AR policies | the AR policy |
 | 9.2.3.2 Receive/Deposit customer payments | incoming payments, from the bank sync |
-| 9.2.3.3 Apply cash remittances | each payment applied to the invoices it settles |
+| 9.2.3.3 Apply cash remittances | each payment applied to the invoices it settles; a payment application for each sum laid against bills |
 | 9.2.3.4 Prepare AR reports | the computed receivables view and its aging |
 | 9.2.3.5 Post AR activity to the general ledger | journal entries for AR activity |
 
@@ -79,7 +79,7 @@ Definition: Receives customer payments, applies them to invoices and posts recei
 | Trigger | the bank sync reports money in |
 | End state | every incoming payment applied or flagged |
 | Primary output | payment |
-| Outputs | payment (Stored); policy (Stored); receivables (Computed); journal-entry (Stored) |
+| Outputs | payment (Stored); policy (Stored); receivables (Computed); journal-entry (Stored); payment-application (Stored) |
 | Inputs | invoice (function); money-account (function); connection (boundary); customer-account (boundary) |
 | Controls | AR policy |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge) |

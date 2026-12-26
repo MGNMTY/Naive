@@ -7,11 +7,12 @@ import { BudgetVariance, BudgetVarianceComputation, FinanceAgent } from "../../.
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
+import { VarianceExplanation } from "../../../../../records/types/variance-explanation.record.ts";
 
 // APQC PCF 8.0, element 20136, name: "Perform variance analysis against forecasts and budgets"
 // APQC PCF 8.0, element 20136, definition: "Conducting a quantitative analysis between what was forecasted and budgeted and actual financial behavior."
 // Ours, printed from the slots below, name: "Measure the performance of earning and spending against the budget and the forecast"
-// Ours, printed from the slots below, definition: "Measure the performance of earning and spending against the budget and the forecast, so that where earning and spending against the budget and the forecast falls short is seen while there is still time to act. What was expected is stated by the budget record and the forecast record. What happened is stated by the journal entry record. How far apart the two are is budget variance, which activity 9.1.2.5 computes. Why they differ is stated by nothing, because no record says why a figure differs from the budget. What is done about it is stated by the budget record. It starts when the budget record is written or the forecast record is written. It reads the budget, forecast and journal entry records. It is held to the budget policy and venture phase records. The finance agent performs it. It computes budget variance."
+// Ours, printed from the slots below, definition: "Measure the performance of earning and spending against the budget and the forecast, so that where earning and spending against the budget and the forecast falls short is seen while there is still time to act. What was expected is stated by the budget record and the forecast record. What happened is stated by the journal entry record. How far apart the two are is budget variance, which activity 9.1.2.5 computes. Why they differ is stated by the variance explanation record. What is done about it is stated by the budget record. It starts when the budget record is written or the forecast record is written. It reads the budget, forecast and journal entry records. It is held to the budget policy and venture phase records. The finance agent performs it. It writes the variance explanation record. It computes budget variance."
 export const e9_1_2_5: Element = {
   id: "9.1.2.5", level: 4, parent: E9_1_2,
   pcf_id: 20136,
@@ -20,11 +21,14 @@ export const e9_1_2_5: Element = {
     expected: proposed([{ record: Budget }, { record: Forecast }], TEMPLATE_DRAFT),
     happened: proposed({ record: JournalEntry }, TEMPLATE_DRAFT),
     gap: proposed({ computed: BudgetVarianceComputation, from: E9_1_2_5 }, TEMPLATE_DRAFT),
-    causes: proposed({ none: "no record says why a figure differs from the budget" }, TEMPLATE_DRAFT),
+    causes: proposed({ record: VarianceExplanation }, TEMPLATE_DRAFT),
     answer: proposed({ record: Budget }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BudgetVariance, type: "computed", place: "inside", by: BudgetVarianceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: BudgetVariance, type: "computed", place: "inside", by: BudgetVarianceComputation },
+    { record: VarianceExplanation, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Budget, place: "inside" },
     { record: Forecast, place: "inside" },

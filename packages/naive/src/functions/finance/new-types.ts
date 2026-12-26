@@ -1,5 +1,5 @@
-// The record types Finance's documents need and main does not have: a proposal, not agreed yet, and read by no
-// generator. Twenty were drafted for Finance on 2026-12-23. Each is held here to one rule: a record is a fact the business
+// The record types Finance's documents needed, and why. A person agreed them on 2026-12-26, and record-types.json holds them
+// now. Twenty were drafted for Finance on 2026-12-23. Each is held here to one rule: a record is a fact the business
 // asserts, never a document, a section of one, or a figure worked out from other records.
 //
 //   FACTS         the 11 that pass, and why each is a fact. new-record-types.json holds their fields, their class, who writes
@@ -8,9 +8,9 @@
 //   WORKED_OUT    the draft, and the parts of drafts, that code works out, so nothing stores them
 //   ELSEWHERE     types our documents wait for that another function's draft owns. The twentieth draft folds into one of them
 //
-// new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
+// new-types-test.ts holds this page to the register and the record schemas.
 
-/** Why each type is a fact, and the type on main that comes nearest with a field it would need and does not have. */
+/** Why each type is a fact, and the older type that comes nearest with a field it would need and does not have. */
 export type Fact = { readonly fact: string; readonly near: { readonly type: string; readonly lacks: string } };
 
 export const FACTS: Readonly<Record<string, Fact>> = {

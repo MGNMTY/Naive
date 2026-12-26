@@ -4,10 +4,10 @@
  "function": "finance",
  "baseline": {
   "items": 1517,
-  "held": 478,
-  "partly": 128,
-  "absent": 911,
-  "noHolder": 109,
+  "held": 538,
+  "partly": 116,
+  "absent": 863,
+  "noHolder": 9,
   "uncovered": 0
  },
  "rows": [
@@ -482,7 +482,9 @@
    "alternative": "Quarterly financial monitoring report",
    "basis": "sourced",
    "source": "https://shropshire.gov.uk/committee-services/documents/s21075/9%20Financial%20Monitoring%20Report%20-%20Quarter%202%20201819.pdf",
-   "writes": [],
+   "writes": [
+    "variance-explanation"
+   ],
    "contents": [
     {
      "item": "The budgeted amount for each line and period",
@@ -518,11 +520,15 @@
     },
     {
      "item": "The reason for each large difference, and whether it will last or only fell in another month",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`budget.lines[].note` is a general note, and `metric-reading.note` is about a metric. Neither says why a budget line was missed. A record type variance-explanation, drafted on 23 December and not on main yet, would hold it in cause.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One record for each figure that is off, with its cause. `variance-explanation.cause_kind` says whether it is only a matter of timing or happened once.",
+     "fields": [
+      "variance-explanation.cause",
+      "variance-explanation.cause_kind",
+      "variance-explanation.figure",
+      "variance-explanation.period"
+     ]
     },
     {
      "item": "What will be done about it, by whom and by when",
@@ -838,7 +844,9 @@
    "alternative": "Flexible budget comparison",
    "basis": "sourced",
    "source": "https://saylordotorg.github.io/text_managerial-accounting/s14-06-determining-which-cost-varianc.html",
-   "writes": [],
+   "writes": [
+    "variance-explanation"
+   ],
    "contents": [
     {
      "item": "The planned cost of one unit",
@@ -1026,18 +1034,19 @@
     {
      "item": "What counts the driver, and in which unit",
      "state": "absent",
-     "fix": "add-field",
-     "note": "The driver is plain words. The count and its unit would sit on a metric, in `metric.attribute` and `metric.unit`, and nothing links the account to one. A record type cost-driver, drafted on 23 December and not on main yet, would hold it in unit and counted_in.",
+     "fix": "other-record",
+     "note": "The count and its unit are a metric, in `metric.attribute` and `metric.unit`. This activity names the driver on the account and writes no metric, and nothing links the account to one yet.",
      "fields": [],
-     "holder": null
+     "holder": "metric"
     },
     {
      "item": "What shows that this driver really moves the cost",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`ledger-account.note` says what belongs on the account, and no field holds the evidence for the driver. A record type cost-driver, drafted on 23 December and not on main yet, would hold it in evidence and chosen_because.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The evidence sits beside the driver on the account.",
+     "fields": [
+      "ledger-account.cost_driver_evidence"
+     ]
     }
    ]
   },
@@ -1078,10 +1087,10 @@
     {
      "item": "The cost of one unit of the driver",
      "state": "absent",
-     "fix": "add-field",
-     "note": "Computed: the account's cost divided by `metric-reading.value`. It cannot be computed by rule while `ledger-account.cost_driver` is words that point at no metric. A record type cost-driver, drafted on 23 December and not on main yet, would hold it in unit and counted_in.",
+     "fix": "other-record",
+     "note": "Computed, so stored nowhere: the account's cost divided by `metric-reading.value`. A person says which metric counts the driver, because `ledger-account.cost_driver` is words that point at no metric.",
      "fields": [],
-     "holder": null
+     "holder": "ledger-account"
     },
     {
      "item": "The planned count beside the actual one",
@@ -1162,11 +1171,12 @@
     },
     {
      "item": "Whether each cost may be cut, with the reason",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`spend-register.status` says whether a line is active or being cancelled, and `configuration-item.criticality` grades a system. Nothing marks a cost as one that must stay. A record type critical-activity, drafted on 23 December and not on main yet, would hold it in judged and counts_because.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "A cost with a reason to stay is kept, and one with none may be cut.",
+     "fields": [
+      "spend-register.kept_because"
+     ]
     }
    ]
   },
@@ -1235,11 +1245,12 @@
     },
     {
      "item": "Why an under-used one is kept",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`spend-register.note` is free text. The reason to keep a cost is the reason it is essential, so the same field answers both. A record type critical-activity, drafted on 23 December and not on main yet, would hold it in judged and counts_because.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The reason to keep a cost answers this too.",
+     "fields": [
+      "spend-register.kept_because"
+     ]
     },
     {
      "item": "What happens to the rest: move, cut down, cancel or sell",
@@ -1909,10 +1920,10 @@
     {
      "item": "What other suppliers, the bank or a credit agency say about them",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`party.note` and `customer.summary` are free text. No record holds a dated opinion on one customer's credit with its source. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "The review that follows lists each opinion in `credit-review.reports[].says`, with who gave it and its day. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "Any guarantee or security offered with it",
@@ -1956,47 +1967,69 @@
    "alternative": "Trade reference and payment history sheet",
    "basis": "sourced",
    "source": "https://img.exim.gov/s3fs-public/forms/inst-12-009.pdf",
-   "writes": [],
+   "writes": [
+    "credit-review"
+   ],
    "contents": [
     {
      "item": "The score, the scale it is on and how it is worked out",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`metric-reading.value` holds figures the business computes about itself, and no field holds a scale. A score without its scale cannot be compared with the next one. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The score is what the report says, and `credit-review.reports[].says` keeps it in the words of whoever made it, with the scale beside it.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says"
+     ]
     },
     {
      "item": "Who supplied the report, its date, and the date of the facts in it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`trade-screening.screened_at` dates a check against restricted party lists, which is a different check. Nothing dates a finding on credit. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "`credit-review.reports[].source` is who made the report and `credit-review.reports[].as_of` is the day its facts stand at. The day the business read it is `credit-review.reviewed_on`.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says"
+     ]
     },
     {
      "item": "How they have paid other suppliers",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`party.note` is free text and no field holds a reference with who gave it and how late payments ran. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each supplier who gives a reference is one report, with who said it and when.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says"
+     ]
     },
     {
      "item": "Court claims, liens and judgments against them",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`legal-matter.counterparty` covers only matters the business itself is in. Claims brought by others have no home. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "A search of court records is one report, with its source and its day.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says"
+     ]
     },
     {
      "item": "Their finances over the last two years",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-statement.entity` names a set of the business's own books, so a customer's figures cannot be kept there without mixing the two. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The customer's own accounts are one report for each year read, so they never mix with the business's own books.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says"
+     ]
     },
     {
      "item": "How they have paid us so far",
@@ -2008,11 +2041,15 @@
     },
     {
      "item": "The most credit the findings support, and why",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`decision-record.reasons[].claim` holds why a person decided. The opinion that comes before it, and the amount it supports, is part of the finding and has no field. A record type credit-review, drafted on 23 December and not on main yet, would hold it in advised_limit and why.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The review advises a figure and says why. The limit itself is decided, and `credit-review.decision` names that decision.",
+     "fields": [
+      "credit-review.advised_limit",
+      "credit-review.advised_limit.value",
+      "credit-review.advised_limit.currency",
+      "credit-review.why"
+     ]
     }
    ]
   },
@@ -2069,10 +2106,10 @@
     {
      "item": "The existing customers whose credit is due to be looked at again",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`policy.review_date` dates the policy and not a customer. Nothing says when one customer is next due. A record type credit-review, drafted on 23 December and not on main yet, would hold it in next_review.",
+     "fix": "other-record",
+     "note": "Read from the last review of each customer, in `credit-review.next_review`. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     }
    ]
   },
@@ -2084,7 +2121,9 @@
    "alternative": "Credit limit renewal request",
    "basis": "sourced",
    "source": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
-   "writes": [],
+   "writes": [
+    "credit-review"
+   ],
    "contents": [
     {
      "item": "The credit limit and terms they have now",
@@ -2144,11 +2183,12 @@
     },
     {
      "item": "When they are next to be looked at",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`decision-record.due` is when a decision must be made, not when the customer comes round again. A record type credit-review, drafted on 23 December and not on main yet, would hold it in next_review.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Every review has the day of the next one.",
+     "fields": [
+      "credit-review.next_review"
+     ]
     }
    ]
   },
@@ -2823,13 +2863,13 @@
     },
     {
      "item": "The day it was received, and the day the bank counted it",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`payment.value_date` is the bank's day. `payment.requested_execution_date` is for money going out. A record type bank-deposit, drafted on 23 December and not on main yet, would hold it in received_from.",
+     "state": "held",
+     "fix": null,
+     "note": "`payment.received_on` is the day it reached the business and `payment.value_date` is the day the bank counted it.",
      "fields": [
+      "payment.received_on",
       "payment.value_date"
-     ],
-     "holder": null
+     ]
     },
     {
      "item": "The bank account it was paid into",
@@ -2842,11 +2882,13 @@
     },
     {
      "item": "The deposit it was banked in, so the total matches one line on the bank statement",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`payment.remittance_information` is what the payer wrote. Nothing groups the receipts banked together. The total is computed from `payment.amount.value`. A record type bank-deposit, drafted on 23 December and not on main yet, would hold it in payments and slip.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Every receipt banked together carries the bank's reference for the one line. The total is computed from `payment.amount.value`.",
+     "fields": [
+      "payment.bank_batch",
+      "payment.amount.value"
+     ]
     },
     {
      "item": "The bill it pays",
@@ -2884,7 +2926,8 @@
    "basis": "sourced",
    "source": "https://webarchive.library.unt.edu/web/20130221161909if_/http://fms.treas.gov/pam/PAM-CTX-Reference-01-11-13.pdf",
    "writes": [
-    "payment"
+    "payment",
+    "payment-application"
    ],
    "contents": [
     {
@@ -2910,32 +2953,33 @@
     },
     {
      "item": "Each invoice it pays, and how much goes to each",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`payment.invoice` names one invoice, so a payment that covers several cannot be shared out. A record type payment-application, drafted on 23 December and not on main yet, would hold it in applied and unplaced.",
+     "state": "held",
+     "fix": null,
+     "note": "One line for each bill, with how much of the sum went to it.",
      "fields": [
-      "payment.invoice"
-     ],
-     "holder": null
+      "payment-application.applied",
+      "payment-application.applied[].invoice",
+      "payment-application.applied[].amount",
+      "payment-application.payment"
+     ]
     },
     {
      "item": "What the customer took off, and why",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`invoice.payment_terms` says what discount was offered. Nothing holds what was taken, or why a payment came up short. A record type payment-application, drafted on 23 December and not on main yet, would hold it in difference.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Why the sum fell short, in the words of whoever sent it. How much it fell short is computed: the bills less what came.",
+     "fields": [
+      "payment-application.difference"
+     ]
     },
     {
      "item": "Money that fits no invoice yet",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "Computed, never stored: `payment.amount.value` less what is shared out. Until sharing is held, only a payment with no invoice at all can be seen. A record type payment-application, drafted on 23 December and not on main yet, would hold it in applied and unplaced.",
+     "state": "held",
+     "fix": null,
+     "note": "What is to be done with it. How much it is, is computed, so stored nowhere: `payment.amount.value` less what is laid against bills.",
      "fields": [
-      "payment.amount.value",
-      "payment.invoice"
-     ],
-     "holder": null
+      "payment-application.unplaced"
+     ]
     },
     {
      "item": "What is still owed on each invoice afterwards",
@@ -3228,9 +3272,9 @@
      "item": "The last contact on each bill, who was spoken to and what they promised",
      "state": "absent",
      "fix": "add-field",
-     "note": "`interaction.happened_at`, `interaction.by`, `interaction.customer` and `interaction.outcome` hold the exchange, but nothing on it names the bill it was about. A record type collection-case, drafted on 23 December and not on main yet, would hold it in invoices and steps.",
+     "note": "The exchange is an interaction, with its day, who was spoken to and what came of it. It cannot name the bill it was about until Marketing and Sales adds a list of invoices to it.",
      "fields": [],
-     "holder": null
+     "holder": "interaction"
     },
     {
      "item": "What happens next on each account, and why if it is not being escalated",
@@ -3304,9 +3348,9 @@
      "item": "Each letter and call on the debt, with its date and the customer's reply",
      "state": "absent",
      "fix": "add-field",
-     "note": "`interaction.kind`, `interaction.happened_at`, `interaction.direction` and `interaction.outcome` hold each one, but it cannot be tied to the bill being chased. A record type collection-case, drafted on 23 December and not on main yet, would hold it in invoices and steps.",
+     "note": "The exchange is an interaction, with its day, who was spoken to and what came of it. It cannot name the bill it was about until Marketing and Sales adds a list of invoices to it.",
      "fields": [],
-     "holder": null
+     "holder": "interaction"
     }
    ]
   },
@@ -3431,9 +3475,9 @@
      "item": "Proof that every collection step was tried first",
      "state": "absent",
      "fix": "add-field",
-     "note": "`interaction.happened_at`, `interaction.kind` and `interaction.outcome` hold each reminder and call, but an exchange cannot be listed against the bill being written off. A record type collection-case, drafted on 23 December and not on main yet, would hold it in invoices and steps.",
+     "note": "The exchange is an interaction, with its day, who was spoken to and what came of it. It cannot name the bill it was about until Marketing and Sales adds a list of invoices to it.",
      "fields": [],
-     "holder": null
+     "holder": "interaction"
     },
     {
      "item": "Who approved the loss, and that the amount was within their authority",
@@ -3578,9 +3622,9 @@
      "item": "Every demand made, offer exchanged and reply received, with dates",
      "state": "absent",
      "fix": "add-field",
-     "note": "`interaction.happened_at`, `interaction.direction`, `interaction.kind` and `interaction.outcome` hold each one, but cannot be gathered by the debt they concern. A record type collection-case, drafted on 23 December and not on main yet, would hold it in invoices and steps.",
+     "note": "The exchange is an interaction, with its day, who was spoken to and what came of it. It cannot name the bill it was about until Marketing and Sales adds a list of invoices to it.",
      "fields": [],
-     "holder": null
+     "holder": "interaction"
     },
     {
      "item": "What the customer has paid so far, and when they last paid",
@@ -3593,10 +3637,10 @@
     {
      "item": "What is known of the customer's ability to pay",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`customer.summary` is free text and `customer.party` leads only to names and identifiers, so no dated finding with its source can be kept. A record type collection-case, drafted on 23 December and not on main yet, would hold it in can_pay and can_pay_shown_by.",
+     "fix": "other-record",
+     "note": "Each finding is a report on a credit review, in `credit-review.reports[].says`, with its source and its day. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "What is to be done with it now, and the least the business will settle for",
@@ -4790,7 +4834,8 @@
    "basis": "sourced",
    "source": "https://assets.publishing.service.gov.uk/media/660ffe969f92ac0011516d70/withdrawn_agreement_of_balances_guidance_2022_to_2023.pdf",
    "writes": [
-    "journal-entry"
+    "journal-entry",
+    "account-reconciliation"
    ],
    "contents": [
     {
@@ -4848,21 +4893,23 @@
     },
     {
      "item": "Any difference between the two sides, and its cause",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`journal-entry.status` can say disputed for one entry. The difference in a balance, and whether timing, an error or a dispute explains it, belongs to one dated comparison and no record type holds that. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in differences, each with its cause.",
+     "state": "held",
+     "fix": null,
+     "note": "Each difference has its amount and its cause. An entry the other side disputes is also marked on `journal-entry.status`.",
      "fields": [
-      "journal-entry.status"
-     ],
-     "holder": null
+      "account-reconciliation.differences"
+     ]
     },
     {
      "item": "Who agreed the balance on each side, and when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`provenance.agent.id` shows who wrote an entry, not who agreed a balance. No record type holds an agreement of a balance at a date. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in prepared_by, reviewed_by and reviewed_on.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Who compared the two sides, who else checked it and the day they did.",
+     "fields": [
+      "account-reconciliation.reviewed_by",
+      "account-reconciliation.prepared_by",
+      "account-reconciliation.reviewed_on"
+     ]
     }
    ]
   },
@@ -4875,7 +4922,8 @@
    "basis": "sourced",
    "source": "https://fingate.stanford.edu/managing-funds/how-to/prepare-balance-sheet-account-balance-reconciliations",
    "writes": [
-    "journal-entry"
+    "journal-entry",
+    "account-reconciliation"
    ],
    "contents": [
     {
@@ -4893,27 +4941,32 @@
     },
     {
      "item": "The outside figure it is checked against, and where it was read",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "A bank statement balance or a supplier's statement total is on no record. `money-account.summary` is free text and `journal-entry.source` can say bank-statement without holding its balance. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in outside_balance and against.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The balance outside the books, and what it was read from.",
+     "fields": [
+      "account-reconciliation.outside_balance",
+      "account-reconciliation.against"
+     ]
     },
     {
      "item": "Each item that explains the gap, with its amount and cause",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "A payment still in transit can be inferred from `payment.value_date`, but no record holds the list of items that explains one account's gap at one date. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in differences, each with its amount and cause.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One line for each item, with its amount and its cause.",
+     "fields": [
+      "account-reconciliation.differences"
+     ]
     },
     {
      "item": "When each open item should clear, and what became of last period's",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record holds an open item, so nothing carries its due date from one period to the next. `corrective-action.steps[].due` is for putting a failure right, and most open items are ordinary timing. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in differences, each with the day it was resolved, and next_due.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The day each item cleared, and the day of the next comparison, by when an open one should have. What became of last period's items is read from the comparison before.",
+     "fields": [
+      "account-reconciliation.differences[].resolved_on",
+      "account-reconciliation.next_due"
+     ]
     },
     {
      "item": "The entries posted to correct mistakes found",
@@ -4932,11 +4985,13 @@
     },
     {
      "item": "Who prepared it, and who else reviewed it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`provenance.agent.id` shows who wrote a correcting entry. A reconciliation with nothing to correct leaves no entry, so its preparer and reviewer are held nowhere. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in prepared_by and reviewed_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "A comparison with nothing to correct is still a record, so both names are kept.",
+     "fields": [
+      "account-reconciliation.reviewed_by",
+      "account-reconciliation.prepared_by"
+     ]
     }
    ]
   },
@@ -5275,25 +5330,25 @@
      "item": "The date it was first put to use",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.acquired` is the date it was bought, leased or received, which can be months before it is used. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in in_use_on.",
+     "note": "`fixed-asset.acquired` is the day it was bought, which can be months before it is used, and no field holds the first day of use. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "How long it should last, and how its cost is spread over that time",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.useful_life_months` holds the life; no field holds the method. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in book.method and book.life_months.",
+     "note": "`fixed-asset.useful_life_months` holds the life, and no field holds how the cost is spread over it. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "What it should fetch at the end of its life",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.cost` and `fixed-asset.disposal.proceeds` hold what was paid and what was got, never what is expected. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in book.end_worth.",
+     "note": "`fixed-asset.disposal.proceeds` is what was got, and no field holds what is expected. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "Where it is and who holds it",
@@ -5314,10 +5369,10 @@
     {
      "item": "Depreciation to date and the value left on the books",
      "state": "absent",
-     "fix": "add-field",
-     "note": "Computed, never stored: `fixed-asset.cost` less the depreciation posted for the asset in `journal-entry.lines[].credit.value`; the entry's lines do not say which asset they concern. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
+     "fix": "other-record",
+     "note": "Computed, so stored nowhere: `fixed-asset.cost` less the credits posted on lines that name the asset in `journal-entry.lines[].fixed_asset`.",
      "fields": [],
-     "holder": null
+     "holder": "journal-entry"
     }
    ]
   },
@@ -5335,11 +5390,12 @@
    "contents": [
     {
      "item": "Which asset came in or went out",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`journal-entry.source_record` names the bill or payment behind the entry, not the asset; one bill can bring in several assets. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each line names the asset it is about, so one bill can bring in several.",
+     "fields": [
+      "journal-entry.lines[].fixed_asset"
+     ]
     },
     {
      "item": "The date and the accounting period it is recorded in",
@@ -5423,21 +5479,22 @@
    "contents": [
     {
      "item": "Which asset is changed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`journal-entry.source_record` holds one id for the record behind the entry and no line names the asset it changes. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each line names the asset it is about.",
+     "fields": [
+      "journal-entry.lines[].fixed_asset"
+     ]
     },
     {
      "item": "Whether it is an improvement, a new valuation, a move or a correction",
      "state": "partly",
      "fix": "add-field",
-     "note": "`journal-entry.source` calls all four an adjustment. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in changes, each with its kind, date and journal entry.",
+     "note": "`journal-entry.source` calls all four an adjustment, and the asset has no list of the changes of its cost. Assets owns the fixed asset and adds the field.",
      "fields": [
       "journal-entry.source"
      ],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The amount of the change and the accounts it moves",
@@ -5452,11 +5509,15 @@
     },
     {
      "item": "Its book value before and after",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "Computed from `fixed-asset.cost` and the lines posted for the asset; it cannot be read per asset until a line names one. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
-     "fields": [],
-     "holder": null
+     "state": "partly",
+     "fix": "other-record",
+     "note": "Computed, so stored nowhere: `fixed-asset.cost` and the lines that name the asset, up to the change and after it.",
+     "fields": [
+      "journal-entry.lines[].fixed_asset",
+      "journal-entry.lines[].debit.value",
+      "journal-entry.lines[].credit.value"
+     ],
+     "holder": "journal-entry"
     },
     {
      "item": "Where it moved from and to, and who holds it now",
@@ -5478,9 +5539,9 @@
      "item": "What a new value rests on, who gave it and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.cost` is what it cost to acquire and there is no field for any later value. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in market_worth.",
+     "note": "`fixed-asset.cost` is what it cost to acquire, and no field holds a later value. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The reason for the change, and who approved it",
@@ -5585,9 +5646,9 @@
      "item": "Each asset and the date it was put to use",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.id` names the asset and `fixed-asset.acquired` is the date it was bought, not the date it was ready. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in in_use_on.",
+     "note": "`fixed-asset.acquired` is the day it was bought, not the day it was ready. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "What it cost",
@@ -5601,9 +5662,9 @@
      "item": "What it should fetch at the end",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field holds it, so a schedule must assume zero; `fixed-asset.disposal.proceeds` is only known afterwards. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in book.end_worth.",
+     "note": "No field holds it, so a schedule must take it as nothing. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "How long it is expected to last",
@@ -5617,27 +5678,30 @@
      "item": "The method used, and the rule for a part month",
      "state": "absent",
      "fix": "add-field",
-     "note": "The method is a fact of the asset; the part-month rule is one rule for all assets and sits in `policy.rules[].text`. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in book.method and book.life_months.",
+     "note": "The method is a fact of the asset, and no field holds it. The rule for a part month is one rule for all assets and sits in `policy.rules[].text`. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The charge for the period, asset by asset",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`journal-entry.lines[].debit.value` holds the charge by account; the lines do not say which asset each part belongs to. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
+     "state": "held",
+     "fix": null,
+     "note": "Each line of the entry names its asset and carries its part of the charge.",
      "fields": [
+      "journal-entry.lines[].fixed_asset",
       "journal-entry.lines[].debit.value"
-     ],
-     "holder": null
+     ]
     },
     {
      "item": "Depreciation to date and the value left, asset by asset",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "Computed: `fixed-asset.cost` less the credits posted for that asset; stored nowhere, and readable only once a line names its asset. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
-     "fields": [],
-     "holder": null
+     "state": "partly",
+     "fix": "other-record",
+     "note": "Computed, so stored nowhere: `fixed-asset.cost` less the credits posted on lines that name the asset.",
+     "fields": [
+      "journal-entry.lines[].fixed_asset",
+      "journal-entry.lines[].credit.value"
+     ],
+     "holder": "journal-entry"
     },
     {
      "item": "The entry that records it, with its accounts, period and posting date",
@@ -5676,12 +5740,12 @@
      "item": "Additions, disposals and adjustments in the period, each shown apart",
      "state": "partly",
      "fix": "add-field",
-     "note": "The amounts are lines, but `journal-entry.source` cannot tell a transfer from a write-down. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in changes, each with its kind, date and journal entry.",
+     "note": "The amounts are lines, but `journal-entry.source` cannot tell an improvement from a write-down, and the asset has no list of the changes of its cost. Assets owns the fixed asset and adds the field.",
      "fields": [
       "journal-entry.lines[].debit.value",
       "journal-entry.lines[].credit.value"
      ],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The closing balance worked out, against the ledger's own",
@@ -5828,17 +5892,17 @@
      "item": "Each asset with the tax class it falls in and the share of its use that is business",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.category` is the business's own grouping, not a tax class, and no field holds business use. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in tax.",
+     "note": "`fixed-asset.category` is the business's own grouping, not a tax class, and no field holds the share of use that is business. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The month it was first put to use",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.acquired` is the date it was bought or received, and tax depreciation starts when it is put to use. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in in_use_on.",
+     "note": "`fixed-asset.acquired` is the day it was bought, and tax counts from the day it is put to use. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "What it cost",
@@ -5852,17 +5916,17 @@
      "item": "The tax life, method and first-year rule",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.useful_life_months` is the life in the books, and tax sets its own. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in tax.",
+     "note": "`fixed-asset.useful_life_months` is the life in the books, and tax sets its own. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "Any part of the cost deducted in full in the first year",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.capitalized` says how the books treat it, and a tax election can expense an asset the books still carry. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in tax.",
+     "note": "`fixed-asset.capitalized` says how the books treat it, and tax may take off at once a cost the books still carry. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The tax deduction claimed for the year, as filed",
@@ -5875,10 +5939,10 @@
     {
      "item": "Depreciation in the books for the same assets, to compare",
      "state": "absent",
-     "fix": "add-field",
-     "note": "Computed from the lines posted for each asset, `journal-entry.lines[].debit.value`; no line names its asset. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in fixed_asset beside its cost, book and changes.",
+     "fix": "other-record",
+     "note": "Computed, so stored nowhere: the charges on the lines that name each asset, in `journal-entry.lines[].fixed_asset` and `journal-entry.lines[].debit.value`.",
      "fields": [],
-     "holder": null
+     "holder": "journal-entry"
     },
     {
      "item": "Assets sold or scrapped in the year, with the date and what they fetched",
@@ -6007,10 +6071,10 @@
     {
      "item": "Which companies are in the group, the share owned, and any left out",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`ownership.holders[].name` says who owns the business, not what the business owns, and `financial-statement.entity` names one entity. A record type group-company, drafted on 23 December and not on main yet, would hold it in from, to, included_because and others_own_percent.",
+     "fix": "other-record",
+     "note": "Each company that counts is a record, with why in `group-company.included_because`, from when in `group-company.from` and the share others own in `group-company.others_own_percent`. This activity writes none.",
      "fields": [],
-     "holder": null
+     "holder": "group-company"
     },
     {
      "item": "The group's profit or loss, balance sheet and cash flow, with last year beside them",
@@ -6094,7 +6158,9 @@
    "alternative": "Budget variance report for one unit",
    "basis": "sourced",
    "source": "https://www.gov.uk/government/publications/academy-trust-management-accounting/academy-trust-management-accounting-good-practice-guide",
-   "writes": [],
+   "writes": [
+    "variance-explanation"
+   ],
    "contents": [
     {
      "item": "Income and spending for the month and the year so far",
@@ -6170,7 +6236,9 @@
    "alternative": "Consolidated budget and actual cost report",
    "basis": "sourced",
    "source": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81466A.016102.pdf",
-   "writes": [],
+   "writes": [
+    "variance-explanation"
+   ],
    "contents": [
     {
      "item": "What each cost came to in every unit and in the group, this period and to date",
@@ -6419,10 +6487,10 @@
     {
      "item": "Which companies are inside the figures, and which are left out",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-statement.entity` names one entity, so nothing lists who is combined or left out. A record type group-company, drafted on 23 December and not on main yet, would hold it in from, to, included_because and others_own_percent.",
+     "fix": "other-record",
+     "note": "Each company that counts is a record, with why in `group-company.included_because` and from when in `group-company.from`. This activity writes none.",
      "fields": [],
-     "holder": null
+     "holder": "group-company"
     },
     {
      "item": "Income, assets, debts and equity on the form's own lines, with estimates marked",
@@ -6459,7 +6527,8 @@
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/846930/000102140803005409/dex992.htm",
    "writes": [
-    "financial-statement"
+    "financial-statement",
+    "group-company"
    ],
    "contents": [
     {
@@ -6476,11 +6545,15 @@
     },
     {
      "item": "The share owned of each company and how it is brought in",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-statement.entity` says whose figures these are and nothing says how much of it is owned. A record type group-company, drafted on 23 December and not on main yet, would hold it in from, to, included_because and others_own_percent.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Why each company counts, the share of the votes the group holds, the share others own, and how its books are lined up with the group's.",
+     "fields": [
+      "group-company.included_because",
+      "group-company.votes_percent",
+      "group-company.others_own_percent",
+      "group-company.lined_up"
+     ]
     },
     {
      "item": "The rates used to bring foreign books into the group's currency",
@@ -6990,7 +7063,9 @@
    "alternative": "Budget to actual report, one line per project",
    "basis": "sourced",
    "source": "https://www.lrl.mn.gov/docs/2022/mandated/220035.pdf",
-   "writes": [],
+   "writes": [
+    "variance-explanation"
+   ],
    "contents": [
     {
      "item": "The budget approved for the project",
@@ -7074,9 +7149,9 @@
      "item": "The date it was first ready for use",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.acquired` is the day it was bought, leased or received, not the day a built asset became ready. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in in_use_on.",
+     "note": "`fixed-asset.acquired` is the day it was bought, leased or received, not the day a built asset became ready. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "The cost moved out of the project into the asset, and any part charged as an expense",
@@ -7728,7 +7803,8 @@
    "basis": "sourced",
    "source": "https://www.sandiego.gov/sites/default/files/legacy/eoc/pdf/2015/Authorization%20for%20Payroll%20Deduction.pdf",
    "writes": [
-    "pay-run"
+    "pay-run",
+    "pay-deduction"
    ],
    "contents": [
     {
@@ -7753,27 +7829,33 @@
     },
     {
      "item": "The amount or share to take each time, and any ceiling",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "the run shows the amount taken and not the standing instruction it followed. A record type pay-deduction, drafted on 23 December and not on main yet, would hold it in amount, percent and of.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The standing order as the payroll system holds it. What one run took is on the pay run.",
+     "fields": [
+      "pay-deduction.amount",
+      "pay-deduction.percent",
+      "pay-deduction.of"
+     ]
     },
     {
      "item": "When it starts, how often it is taken and when it stops",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record dates a standing deduction. A record type pay-deduction, drafted on 23 December and not on main yet, would hold it in starts_on and ends_on.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The first and the last pay date it counts for. It is taken from every pay between them.",
+     "fields": [
+      "pay-deduction.starts_on",
+      "pay-deduction.ends_on"
+     ]
     },
     {
      "item": "The signed consent or court order that allows it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "nothing on a deduction line says what authorises it, and `contract.terms[].text` covers agreements and not orders. A record type pay-deduction, drafted on 23 December and not on main yet, would hold it in allowed_by and permission.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "What allows it, such as a signed consent or a court order.",
+     "fields": [
+      "pay-deduction.allowed_by"
+     ]
     },
     {
      "item": "Whether it comes off before or after each tax",
@@ -7786,11 +7868,12 @@
     },
     {
      "item": "Who the money is passed on to",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no field on the line names who is owed the money held back. A record type pay-deduction, drafted on 23 December and not on main yet, would hold it in passed_to.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The party that is owed the money held back.",
+     "fields": [
+      "pay-deduction.passed_to"
+     ]
     }
    ]
   },
@@ -7803,7 +7886,8 @@
    "basis": "sourced",
    "source": "https://www.irs.gov/pub/irs-pdf/fw4.pdf",
    "writes": [
-    "pay-run"
+    "pay-run",
+    "withholding-statement"
    ],
    "contents": [
     {
@@ -7817,35 +7901,42 @@
     },
     {
      "item": "The filing status the person claims",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record holds a person's tax status, and people keeps no personal details. A record type withholding-form, drafted on 23 December and not on main yet, would hold it in stated.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "What the person stated over their signature, as the payroll system holds it.",
+     "fields": [
+      "withholding-statement.stated"
+     ]
     },
     {
      "item": "The credits, other income, deductions and extra tax they ask for",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "these are standing instructions to payroll; the run shows only the tax that resulted. A record type withholding-form, drafted on 23 December and not on main yet, would hold it in stated.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "What the person stated over their signature. The pay run shows only the tax that resulted.",
+     "fields": [
+      "withholding-statement.stated"
+     ]
     },
     {
      "item": "Any claim to be exempt and the date it runs out",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "an exemption lasts one calendar year and must be claimed again, and no field holds or dates one. A record type withholding-form, drafted on 23 December and not on main yet, would hold it in stated and form_year.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "What the person stated, and the year on the form. When such a claim runs out follows from that year, because it has to be made again each year.",
+     "fields": [
+      "withholding-statement.stated",
+      "withholding-statement.form_year"
+     ]
     },
     {
      "item": "The day the signed form came in and the first payday it applies to",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "a changed form must take effect within a set time, and nothing dates either end. A record type withholding-form, drafted on 23 December and not on main yet, would hold it in received_on, counts_from and first_pay_run.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The day it came in, the day it counts from and the first pay run that followed it.",
+     "fields": [
+      "withholding-statement.received_on",
+      "withholding-statement.counts_from",
+      "withholding-statement.first_pay_run"
+     ]
     },
     {
      "item": "The tax withheld in each run, so the effect of a change can be seen",
@@ -9162,11 +9253,13 @@
     },
     {
      "item": "Which run it went out in, so the run can be totalled",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`payment.end_to_end_id` follows one payment; no field groups the payments sent together. A record type payment-batch, drafted on 23 December and not on main yet, would hold it in payments, released_by and bank_reference.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Every payment sent together carries the bank's reference for the run. The total is computed from `payment.amount.value`.",
+     "fields": [
+      "payment.bank_batch",
+      "payment.amount.value"
+     ]
     },
     {
      "item": "The date it was asked to leave and the date the bank settled it",
@@ -9987,10 +10080,10 @@
     {
      "item": "Who would carry the card",
      "state": "absent",
-     "fix": "add-field",
-     "note": "a card asked for is a proposed instrument, and `financial-instrument.counterparty` names the bank and not the person. A record type card-holding, drafted on 23 December and not on main yet, would hold it in holder.",
+     "fix": "other-record",
+     "note": "`financial-instrument.card.holder` names the person. A card asked for is a proposed instrument. This activity writes none, and the one that orders the card does.",
      "fields": [],
-     "holder": null
+     "holder": "financial-instrument"
     },
     {
      "item": "Why the card is needed",
@@ -10011,10 +10104,10 @@
     {
      "item": "The limit asked for on one purchase",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.limit` is one figure for the whole card. A record type card-holding, drafted on 23 December and not on main yet, would hold it in limits.",
+     "fix": "other-record",
+     "note": "`financial-instrument.card.limits[].per_purchase` holds it, and `financial-instrument.limit` is the ceiling for the whole card. A card asked for is a proposed instrument. This activity writes none, and the one that orders the card does.",
      "fields": [],
-     "holder": null
+     "holder": "financial-instrument"
     },
     {
      "item": "The applicant's agreement to the card rules",
@@ -10057,11 +10150,12 @@
    "contents": [
     {
      "item": "Who the card is for",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "the bank is held as the counterparty; no field names the person who will carry it. A record type card-holding, drafted on 23 December and not on main yet, would hold it in holder.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The person who carries it. The bank is the counterparty.",
+     "fields": [
+      "financial-instrument.card.holder"
+     ]
     },
     {
      "item": "The limit on the card",
@@ -10075,11 +10169,12 @@
     },
     {
      "item": "The limit on one purchase",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.limit` holds the card's ceiling and not a figure for each purchase. A record type card-holding, drafted on 23 December and not on main yet, would hold it in limits.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The most for one purchase. `financial-instrument.limit` is the ceiling for the whole card.",
+     "fields": [
+      "financial-instrument.card.limits[].per_purchase"
+     ]
     },
     {
      "item": "The bank that issues it, and the account it is paid from",
@@ -10093,14 +10188,14 @@
     },
     {
      "item": "When it was ordered, when it arrived and when it was switched on",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "one start date and a status of proposed or active are held, not the steps between. A record type card-holding, drafted on 23 December and not on main yet, would hold it in arrived_on and switched_on.",
+     "state": "held",
+     "fix": null,
+     "note": "A day for each step.",
      "fields": [
-      "financial-instrument.start_date",
-      "financial-instrument.status"
-     ],
-     "holder": null
+      "financial-instrument.card.ordered_on",
+      "financial-instrument.card.arrived_on",
+      "financial-instrument.card.switched_on"
+     ]
     },
     {
      "item": "The holder's signed agreement to the card rules",
@@ -10137,7 +10232,8 @@
    "basis": "sourced",
    "source": "https://www.sdccd.edu/docs/Purchasing/Cal-Card%20-%20Purchase%20Log%20%20&%20Reconciliation%20Report.pdf",
    "writes": [
-    "expense-claim"
+    "expense-claim",
+    "account-reconciliation"
    ],
    "contents": [
     {
@@ -10152,13 +10248,12 @@
     },
     {
      "item": "The statement month",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the day the claim was handed in is held, and not the month it covers. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in as_of.",
+     "state": "held",
+     "fix": null,
+     "note": "The day both balances are read for, which is the day the statement closes. `expense-claim.claim_date` is the day the claim was handed in.",
      "fields": [
-      "expense-claim.claim_date"
-     ],
-     "holder": null
+      "account-reconciliation.as_of"
+     ]
     },
     {
      "item": "Each purchase: date, supplier, what it was and amount",
@@ -10193,14 +10288,15 @@
     },
     {
      "item": "That the purchases add up to the bank's total",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "each line ties to a statement line and the claim has its own total, but the bank's total is not held. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in outside_balance.",
+     "state": "held",
+     "fix": null,
+     "note": "The bank's total beside the business's own. Each purchase ties to its line on the statement in `expense-claim.lines[].statement_line`.",
      "fields": [
+      "account-reconciliation.outside_balance",
+      "account-reconciliation.book_balance",
       "expense-claim.lines[].statement_line",
       "expense-claim.total.value"
-     ],
-     "holder": null
+     ]
     },
     {
      "item": "Any charge the holder disputes",
@@ -10235,13 +10331,12 @@
    "contents": [
     {
      "item": "Whose card it is",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the instrument can be found by its account, and no field says who carries the card. A record type card-holding, drafted on 23 December and not on main yet, would hold it in holder.",
+     "state": "held",
+     "fix": null,
+     "note": "The person who carries it.",
      "fields": [
-      "financial-instrument.money_account"
-     ],
-     "holder": null
+      "financial-instrument.card.holder"
+     ]
     },
     {
      "item": "The limit now and the limit asked for",
@@ -10255,19 +10350,22 @@
     },
     {
      "item": "The limit on one purchase, if that changes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.limit` is the card's whole ceiling, so a change to the single purchase figure has nowhere to go. A record type card-holding, drafted on 23 December and not on main yet, would hold it in limits.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each limit the card has had is one line, oldest first, so a change adds a line.",
+     "fields": [
+      "financial-instrument.card.limits[].per_purchase"
+     ]
     },
     {
      "item": "Whether it is temporary, and when it ends",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.maturity_date` is when the instrument itself ends or is reviewed, not when a raised limit lapses. A record type card-holding, drafted on 23 December and not on main yet, would hold it in limits, each with the last day it holds.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "A limit with a last day is temporary.",
+     "fields": [
+      "financial-instrument.card.limits[].to",
+      "financial-instrument.card.limits[].from"
+     ]
     },
     {
      "item": "Why the change is needed",
@@ -10302,39 +10400,40 @@
    "contents": [
     {
      "item": "Whose card it is",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the instrument can be found by its account, and no field says who carried the card. A record type card-holding, drafted on 23 December and not on main yet, would hold it in holder.",
+     "state": "held",
+     "fix": null,
+     "note": "The person who carried it.",
      "fields": [
-      "financial-instrument.money_account"
-     ],
-     "holder": null
+      "financial-instrument.card.holder"
+     ]
     },
     {
      "item": "When it was asked for and when the bank stopped the card",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the status can say retired, with no date for either step. A record type card-holding, drafted on 23 December and not on main yet, would hold it in ended.",
+     "state": "held",
+     "fix": null,
+     "note": "The day somebody asked, and the minute the bank stopped it.",
      "fields": [
-      "financial-instrument.status"
-     ],
-     "holder": null
+      "financial-instrument.card.ended.asked_on",
+      "financial-instrument.card.ended.blocked_at"
+     ]
     },
     {
      "item": "Why it was cancelled, such as lost, stolen or the person left",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.terms` is about what the business is bound to, and no field holds a reason for ending. A record type card-holding, drafted on 23 December and not on main yet, would hold it in ended.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One of six reasons, lost, stolen and the holder leaving among them.",
+     "fields": [
+      "financial-instrument.card.ended.reason"
+     ]
     },
     {
      "item": "What became of the card itself",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.status` retired does not say whether the card was returned, destroyed or never recovered. A record type card-holding, drafted on 23 December and not on main yet, would hold it in ended.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Handed in, destroyed or not recovered.",
+     "fields": [
+      "financial-instrument.card.ended.became_of_it"
+     ]
     },
     {
      "item": "Charges not yet accounted for",
@@ -11043,7 +11142,8 @@
    "source": "https://uhsystem.edu/compliance-ethics/_docs/sam/03/3g6.pdf",
    "writes": [
     "money-account",
-    "money-summary"
+    "money-summary",
+    "account-reconciliation"
    ],
    "contents": [
     {
@@ -11082,11 +11182,15 @@
     },
     {
      "item": "Who prepared it, who checked it, and whether the two balances agreed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`money-summary.synced_at` says when the figures were read, not that anybody agreed them to the books, and no record type holds a dated agreement of two balances. A record type account-reconciliation, drafted on 23 December and not on main yet, would hold it in prepared_by, reviewed_by and the two balances.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Both names and both balances. Whether the two agree follows from the balances.",
+     "fields": [
+      "account-reconciliation.reviewed_by",
+      "account-reconciliation.prepared_by",
+      "account-reconciliation.book_balance",
+      "account-reconciliation.outside_balance"
+     ]
     },
     {
      "item": "Total cash across all accounts at one moment",
@@ -11215,7 +11319,8 @@
    "basis": "sourced",
    "source": "https://www.alaska.edu/cash/files/Domestic%20Wire.pdf",
    "writes": [
-    "payment"
+    "payment",
+    "payee-account-check"
    ],
    "contents": [
     {
@@ -11252,11 +11357,16 @@
     },
     {
      "item": "How the payee's bank details were confirmed before release, and by whom",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`payment.counterparty` names the payee but nothing says the details were checked. A record type payee-account-check, drafted on 23 December and not on main yet, would hold it in reason, called_back, checked_by and result.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Which contact already known was called back, what they answered, who checked, the day, and whether money may go there. The account number is never on it.",
+     "fields": [
+      "payee-account-check.called_back",
+      "payee-account-check.answered",
+      "payee-account-check.checked_by",
+      "payee-account-check.checked_on",
+      "payee-account-check.result"
+     ]
     },
     {
      "item": "Who asked for it and who approved it, as two different people",
@@ -11630,10 +11740,10 @@
     {
      "item": "How sound the bank is, by its published credit rating",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`money-account.party` names the bank, but a party holds only names and identifiers. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "A review of the bank holds each published rating in `credit-review.reports[].says`, and `credit-review.role` says it is a bank. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     }
    ]
   },
@@ -11948,7 +12058,8 @@
    "basis": "sourced",
    "source": "https://treasurer.utah.gov/wp-content/uploads/C-501-3.pdf",
    "writes": [
-    "payment"
+    "payment",
+    "payment-application"
    ],
    "contents": [
     {
@@ -11972,13 +12083,14 @@
     },
     {
      "item": "Which of the subsidiary's bills the money settles",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "invoice holds one id, so one receipt that covers several bills cannot be split. A record type payment-application, drafted on 23 December and not on main yet, would hold it in applied.",
+     "state": "held",
+     "fix": null,
+     "note": "One line for each bill, with how much of the sum went to it, so one receipt can cover several.",
      "fields": [
-      "payment.invoice"
-     ],
-     "holder": null
+      "payment-application.applied",
+      "payment-application.applied[].invoice",
+      "payment-application.applied[].amount"
+     ]
     },
     {
      "item": "The amount received and its currency",
@@ -12348,7 +12460,9 @@
    "alternative": "Relationship review for one bank",
    "basis": "sourced",
    "source": "https://static.spokanecity.org/documents/administrative/treasurer/broker-questionnaire-2020-12-01.pdf",
-   "writes": [],
+   "writes": [
+    "credit-review"
+   ],
    "contents": [
     {
      "item": "The firm and the people we deal with there",
@@ -12376,11 +12490,16 @@
     },
     {
      "item": "How strong it is financially, by outside rating",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`party.identifiers[].value` and `party.note` are the nearest and neither holds a dated grade. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each outside rating is one report, with its source and its day, and `credit-review.standing` says how the bank or broker stands.",
+     "fields": [
+      "credit-review.reports",
+      "credit-review.reports[].source",
+      "credit-review.reports[].as_of",
+      "credit-review.reports[].says",
+      "credit-review.standing"
+     ]
     },
     {
      "item": "Whether it has been investigated or blamed for a client's loss",
@@ -12513,10 +12632,10 @@
     {
      "item": "Each issuer's credit rating and its date",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.counterparty_lei` identifies the issuer; nothing grades it. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "A review of the issuer holds each rating in `credit-review.reports[].says` and its day in `credit-review.reports[].as_of`. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "The most we allow with one issuer, and whether it is passed",
@@ -12631,12 +12750,12 @@
     {
      "item": "Who is on the other side and how well rated they are",
      "state": "partly",
-     "fix": "add-field",
-     "note": "the instrument names the party but nothing grades it. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "The instrument names the party. Its rating is on a review of that party, in `credit-review.reports[].says`. This activity writes no review.",
      "fields": [
       "financial-instrument.counterparty"
      ],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "Which offers were compared, why this one, and who approved",
@@ -12839,7 +12958,8 @@
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/1508478/000119312511077213/dex1021.htm",
    "writes": [
-    "journal-entry"
+    "journal-entry",
+    "market-rate"
    ],
    "contents": [
     {
@@ -12884,11 +13004,15 @@
     },
     {
      "item": "The moving rate set for each period",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`exchange-rate.rate` holds currency pairs only and `financial-instrument.rate_percent` is one figure that would be overwritten at each reset. A record type market-rate, drafted on 23 December and not on main yet, would hold it in name, tenor, figure, rate_date and source.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One record for each day a rate was set, never written over.",
+     "fields": [
+      "market-rate.figure",
+      "market-rate.tenor",
+      "market-rate.rate_date",
+      "market-rate.source"
+     ]
     },
     {
      "item": "The net interest paid or received each period",
@@ -13059,10 +13183,10 @@
     {
      "item": "How much is already hedged",
      "state": "absent",
-     "fix": "add-field",
-     "note": "a hedge is an instrument of its own `financial-instrument.kind`, but does not name the loan it covers. A record type hedge-designation, drafted on 23 December and not on main yet, would hold it in covers, covered_record, risk and amount.",
+     "fix": "other-record",
+     "note": "Each hedge says what it covers in `hedge-designation.covers`, and the sum of them is what is already hedged. This activity writes none.",
      "fields": [],
-     "holder": null
+     "holder": "hedge-designation"
     },
     {
      "item": "The limit we set, and what is left to hedge",
@@ -13075,10 +13199,10 @@
     {
      "item": "The market rates used, with their date and source",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`exchange-rate.rate` needs two currencies and `forecast.assumptions[]` is prose. A record type market-rate, drafted on 23 December and not on main yet, would hold it in name, tenor, figure, rate_date and source.",
+     "fix": "other-record",
+     "note": "Each rate is a record, with its figure in `market-rate.figure`, its day in `market-rate.rate_date` and where it came from in `market-rate.source`. This activity writes none.",
      "fields": [],
-     "holder": null
+     "holder": "market-rate"
     }
    ]
   },
@@ -13203,10 +13327,10 @@
     {
      "item": "Their credit rating or report, with its date",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`party.note` is prose; no field holds a grade and its date. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "A review of the party holds each rating in `credit-review.reports[].says` and its day in `credit-review.reports[].as_of`. This activity writes no review.",
      "fields": [],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "What was decided where they are over the limit, and by whom",
@@ -13235,18 +13359,20 @@
    "basis": "sourced",
    "source": "https://filetransfer.nashville.gov/portals/0/sitecontent/Finance/docs/Fuel%20Hedging%20Program/FY17%20Reports/May%202017%20Fuel%20Hedging%20Report.pdf",
    "writes": [
-    "financial-instrument"
+    "financial-instrument",
+    "hedge-designation"
    ],
    "contents": [
     {
      "item": "What each hedge protects, and how much of it",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "kind says it is a hedge and principal how large, but nothing names what it covers. A record type hedge-designation, drafted on 23 December and not on main yet, would hold it in covers, covered_record, risk and amount.",
+     "state": "held",
+     "fix": null,
+     "note": "What each hedge covers, against which risk, and how much of it.",
      "fields": [
-      "financial-instrument.principal.value"
-     ],
-     "holder": null
+      "hedge-designation.covers",
+      "hedge-designation.risk",
+      "hedge-designation.amount"
+     ]
     },
     {
      "item": "What form it takes, such as a forward, a swap or an option",
@@ -13283,13 +13409,13 @@
     {
      "item": "Who is on the other side and whether they are still sound",
      "state": "partly",
-     "fix": "add-field",
-     "note": "the instrument names the party; nothing holds a dated view of its credit. A record type credit-review, drafted on 23 December and not on main yet, would hold it in reports.",
+     "fix": "other-record",
+     "note": "The instrument names the party. Whether it is still sound is on a review of that party, in `credit-review.standing`. This activity writes no review.",
      "fields": [
       "financial-instrument.counterparty",
       "financial-instrument.counterparty_lei"
      ],
-     "holder": null
+     "holder": "credit-review"
     },
     {
      "item": "What it is worth today against the market",
@@ -13329,32 +13455,39 @@
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/1049502/000119312526449631/R30.htm",
    "writes": [
-    "journal-entry"
+    "journal-entry",
+    "hedge-designation"
    ],
    "contents": [
     {
      "item": "When each hedge was named as one for the books, and of which kind",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`financial-instrument.kind` says it is a hedge; the accounting choice and its date are held nowhere. A record type hedge-designation, drafted on 23 December and not on main yet, would hold it in designated_on, kind and judged_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The day it was named as a hedge, and how the books treat it.",
+     "fields": [
+      "hedge-designation.designated_on",
+      "hedge-designation.kind"
+     ]
     },
     {
      "item": "What it protects and the risk it offsets",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`risk.related[]` could point at an instrument, but the instrument does not name the item hedged. A record type hedge-designation, drafted on 23 December and not on main yet, would hold it in covers, covered_record, risk and amount.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "What it covers and the risk it sets off.",
+     "fields": [
+      "hedge-designation.covers",
+      "hedge-designation.risk"
+     ]
     },
     {
      "item": "How we show that it works, and the result of each test",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`control-test.result` tests a control and not a hedge; the method must be fixed with the designation, so the tests sit beside it. A record type hedge-designation, drafted on 23 December and not on main yet, would hold it in designated_on, kind and judged_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "How it is judged is fixed on the day it is named, and each later test is one line.",
+     "fields": [
+      "hedge-designation.tests",
+      "hedge-designation.judged_by"
+     ]
     },
     {
      "item": "The amount covered by contracts still open",
@@ -14755,9 +14888,9 @@
      "item": "What the same asset stands at for tax",
      "state": "absent",
      "fix": "add-field",
-     "note": "`fixed-asset.cost` and `fixed-asset.acquired` hold two inputs and `fixed-asset.useful_life_months` is the life for the books; no field says how it is written off for tax. A record type asset-book-record, drafted on 23 December and not on main yet, would hold it in tax.",
+     "note": "Computed: `fixed-asset.cost` less what its spread for tax has taken so far. The asset has no field for how it is spread for tax. Assets owns the fixed asset and adds the field.",
      "fields": [],
-     "holder": null
+     "holder": "fixed-asset"
     },
     {
      "item": "Whether each difference will reverse later or never will",
@@ -14770,10 +14903,10 @@
     {
      "item": "The tax rate already in law for the year it reverses",
      "state": "absent",
-     "fix": "add-field",
-     "note": "`tax-registration.rate_percent` holds one headline rate with no date, so a change already passed into law cannot be recorded. A record type deferred-tax-item, drafted on 23 December and not on main yet, would hold it in enacted_rate_percent and rate_source.",
+     "fix": "other-record",
+     "note": "`tax-registration.rate_changes` holds each rate already in law, with the first day it holds and the law that sets it. This activity writes no registration.",
      "fields": [],
-     "holder": null
+     "holder": "tax-registration"
     },
     {
      "item": "Unused losses and credits, and when each lapses",
@@ -16017,7 +16150,8 @@
    "basis": "sourced",
    "source": "https://www.trade.gov/usmca-dayone-0",
    "writes": [
-    "customs-declaration"
+    "customs-declaration",
+    "origin-certificate"
    ],
    "contents": [
     {
@@ -16041,38 +16175,45 @@
     },
     {
      "item": "The exporter, the importer and the producer",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "The exporter and importer are party ids on the declaration; `inventory-item.supplier` is who sold the item to us and may not have made it, so the. A record type origin-certificate, drafted on 23 December and not on main yet, would hold it in producer.",
+     "state": "held",
+     "fix": null,
+     "note": "The exporter and the importer are on the declaration, and the producer is on the certificate.",
      "fields": [
+      "origin-certificate.producer",
       "customs-declaration.exporter",
       "customs-declaration.importer"
-     ],
-     "holder": null
+     ]
     },
     {
      "item": "Who certifies the origin, in what role, and the date signed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`customs-declaration.goods[].preference_scheme` names the scheme claimed and no field holds who signed the proof; one proof can cover many declarations. A record type origin-certificate, drafted on 23 December and not on main yet, would hold it in certifier and signed_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The party that certifies, its role, who signed and the day they did.",
+     "fields": [
+      "origin-certificate.certifier",
+      "origin-certificate.certifier_role",
+      "origin-certificate.signed_by",
+      "origin-certificate.signed_on"
+     ]
     },
     {
      "item": "The rule that makes the goods qualify",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "`customs-declaration.goods[].origin_country` gives a country and not the rule met; the. A record type origin-certificate, drafted on 23 December and not on main yet, would hold it in goods[].rule_met.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The rule each of the goods meets, and the agreement it belongs to.",
+     "fields": [
+      "origin-certificate.goods[].rule_met",
+      "origin-certificate.agreement"
+     ]
     },
     {
      "item": "The dates it covers, when it is for more than one shipment",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record holds a period for an origin proof, and `customs-declaration.declared_on` is one shipment's date; the. A record type origin-certificate, drafted on 23 December and not on main yet, would hold it in covers.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "The shipments it covers, or the first and last day of the span.",
+     "fields": [
+      "origin-certificate.covers"
+     ]
     },
     {
      "item": "The rate claimed beside the ordinary rate, so the saving shows",

@@ -32,6 +32,19 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | fund-thesis | 9.7.4.1 | 9.7.4.1 | 9.7 (lifted) | treasury.json, section fund-thesis | naive |
 | fund-terms | 9.7.4.5 | 9.7.4.5 | 9.7 (lifted) | treasury.json, section fund-terms | naive |
 | time-entry (schema not built) | 9.5.1.2, 9.5.1.4 | 9.5.1 | 9.5 (lifted) | payroll/time-entry/, one file per entry | external or synced (time tool) |
+| credit-review | 9.2.1.3, 9.2.1.5, 9.7.4.2 | 9.0 | 9.0 | finance/credit-review/, one file per entry | naive |
+| payment-application | 9.2.3.3, 9.7.3.4 | 9.0 | 9.0 | finance/payment-application/, one file per entry | naive |
+| account-reconciliation | 9.3.2.5, 9.3.2.6, 9.6.3.4, 9.7.2.1 | 9.0 | 9.0 | finance/account-reconciliation/, one file per entry | naive |
+| payee-account-check | 9.7.2.3 | 9.7.2.3 | 9.7 (lifted) | treasury/payee-account-check/, one file per entry | naive |
+| variance-explanation | 9.1.2.5, 9.1.3.5, 9.3.4.3, 9.3.4.4, 9.4.2.3 | 9.0 | 9.0 | finance/variance-explanation/, one file per entry | naive |
+| pay-deduction | 9.5.2.3 | 9.5.2.3 | 9.5 (lifted) | payroll.json, section pay-deduction | external (payroll rail) |
+| withholding-statement | 9.5.2.4 | 9.5.2.4 | 9.5 (lifted) | payroll/withholding-statement/, one file per entry | external (payroll rail) |
+| group-company | 9.3.4.8 | 9.3.4.8 | 9.3 (lifted) | general-accounting.json, section group-company | naive |
+| hedge-designation | 9.7.5.5, 9.7.5.6 | 9.7.5 | 9.7 (lifted) | treasury/hedge-designation/, one file per entry | naive |
+| market-rate | 9.7.4.8 | 9.7.4.8 | 9.7 (lifted) | treasury/market-rate/, one file per entry | external source, synced |
+| origin-certificate | 9.11.8 | 9.11.8 | 9.11 (lifted) | global-trade/origin-certificate/, one file per entry | naive |
+
+Torian agreed the last 11 rows on 2026-12-26, with their fields and writers. Each is a fact Finance's documents need and no record held ([why each is one](../../../packages/naive/src/functions/finance/new-types.ts)).
 
 The checker test confirms the cap table point: if a second element outside 9.7 (for example 9.1.2.2, or intake as a writer) also wrote ownership, T8 would put the owner at 9.0. Here only 9.7.4.7 writes it, and intake is a trigger.
 
@@ -184,32 +197,32 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
 | 9.1.1 | intake, or a goal or the long-term strategy changes | forecast | forecast, policy, decision: funding strategy | goal, constraints, money-summary, budget, financial-instrument, ownership | 9.0 |
-| 9.1.2 | intake, a period ends, or the goals change | budget | budget, forecast, policy, budget-variance | goal, strategic-initiative, product, opportunity, validation-pricing, people, journal-entry, forecast, money-summary | 9.0 |
-| 9.1.3 | a period closes | profitability | profitability, cost-variance, journal-entry, profitability report | journal-entry, ledger-account, product, service-offer, purchase-order, budget, customer-account | computed |
+| 9.1.2 | intake, a period ends, or the goals change | budget | budget, forecast, policy, budget-variance, variance-explanation | goal, strategic-initiative, product, opportunity, validation-pricing, people, journal-entry, forecast, money-summary | 9.0 |
+| 9.1.3 | a period closes | profitability | profitability, cost-variance, journal-entry, profitability report, variance-explanation | journal-entry, ledger-account, product, service-offer, purchase-order, budget, customer-account | computed |
 | 9.1.4 | intake, the monthly spend review, or a new recurring charge appears on a money account | spend-register | spend-register, ledger-account, cost-driver-measures | connection, fixed-asset, lease, invoice, payment, journal-entry, budget, spend-register | 9.1 |
 | 9.1.5 | a period closes, or a new product is proposed | financial-performance | financial-performance, spend-register, request: change mix | profitability, cost-driver-measures, opportunity, product, validation-pricing, goal, service-engagement, spend-register, budget, customer-account | computed |
-| 9.2.1 | a new customer asks for terms, or a scheduled review falls due | decision: credit | decision: credit, policy, credit-score, credit and collection report, request: account status | opportunity, invoice, payment, receivables, customer-account | B6 or B8 node |
+| 9.2.1 | a new customer asks for terms, or a scheduled review falls due | decision: credit | decision: credit, policy, credit-score, credit and collection report, request: account status, credit-review | opportunity, invoice, payment, receivables, customer-account | B6 or B8 node |
 | 9.2.2 | a sale is won, a service milestone is accepted, or a billing period ends | invoice | invoice, journal-entry, request: fix billing data | product, service-offer, service-engagement, support-case, ledger-account, tax-registration, exchange-rate, customer-account | 9.0 |
-| 9.2.3 | the bank sync reports money in | payment | payment, policy, receivables, journal-entry | invoice, money-account, connection, customer-account | 9.0 |
+| 9.2.3 | the bank sync reports money in | payment | payment, policy, receivables, journal-entry, payment-application | invoice, money-account, connection, customer-account | 9.0 |
 | 9.2.4 | an invoice passes its due date | decision: collection | decision: collection, policy, journal-entry, request: recovery | receivables, invoice, payment, customer-account | B6 or B8 node |
 | 9.2.5 | a customer short-pays or disputes an invoice | invoice | invoice, decision: adjustment, policy, journal-entry, request: answer customer | invoice, payment, support-case, service-offer, product, customer-account | 9.0 |
 | 9.3.1 | intake, or the business changes its basis, its systems or its people | policy | policy, request: approval limits, request: financial systems, request: service levels | constraints, obligation, connection, ledger-account | 0 |
-| 9.3.2 | a source record is fixed (invoice sent, payment settled, pay run paid), or a period closes | journal-entry | journal-entry, ledger-account, trial-balance | invoice, payment, expense-claim, pay-run, money-account, exchange-rate, ledger-account, fixed-asset, connection | 9.0 |
+| 9.3.2 | a source record is fixed (invoice sent, payment settled, pay run paid), or a period closes | journal-entry | journal-entry, ledger-account, trial-balance, account-reconciliation | invoice, payment, expense-claim, pay-run, money-account, exchange-rate, ledger-account, fixed-asset, connection | 9.0 |
 | 9.3.3 | an asset is added, changed or disposed of in Assets' register, or a period closes | journal-entry | journal-entry, policy, depreciation, fixed-asset tax schedule, request: asset register | fixed-asset, lease, purchase-order, invoice, ledger-account | 9.0 |
-| 9.3.4 | a period closes | financial-statement | financial-statement, management report, board financial pack, shareholder report, regulatory report, request: deliver report, request: file | journal-entry, ledger-account, trial-balance, exchange-rate, ownership, board, goal, obligation | 9.0 |
+| 9.3.4 | a period closes | financial-statement | financial-statement, management report, board financial pack, shareholder report, regulatory report, request: deliver report, request: file, variance-explanation, group-company | journal-entry, ledger-account, trial-balance, exchange-rate, ownership, board, goal, obligation | 9.0 |
 | 9.4.1 | a project or asset purchase is proposed | decision: capital project | decision: capital project, budget, policy, capital-justification, request: open project | project, fixed-asset, lease, goal, strategic-initiative, budget, forecast | B6 or B8 node |
-| 9.4.2 | a capital project is approved | journal-entry | journal-entry, ledger-account, capital-project-spend, capital-project-return, request: register asset | project, purchase-order, fixed-asset, invoice, payment, budget | 9.0 |
+| 9.4.2 | a capital project is approved | journal-entry | journal-entry, ledger-account, capital-project-spend, capital-project-return, request: register asset, variance-explanation | project, purchase-order, fixed-asset, invoice, payment, budget | 9.0 |
 | 9.5.1 | a pay period ends, or a person logs time | time-entry | time-entry, policy, leave-and-utilization | people, service-engagement, project | 9.5 |
-| 9.5.2 | a pay period ends | pay-run | pay-run, payment, journal-entry | time-entry, people, tax-registration, money-account, connection | 9.5 |
+| 9.5.2 | a pay period ends | pay-run | pay-run, payment, journal-entry, pay-deduction, withholding-statement | time-entry, people, tax-registration, money-account, connection | 9.5 |
 | 9.5.3 | a pay run is paid, or a filing date on an obligation nears | payment | payment, decision: payroll tax plan, payroll tax forms, request: file | pay-run, tax-registration, obligation, people | 9.0 |
 | 9.6.1 | a bill arrives, or a bill falls due | payment | payment, invoice, journal-entry, payables, request: e-invoicing | supplier, purchase-order, invoice, money-account, spend-register, tax-registration, connection | 9.0 |
 | 9.6.2 | a person submits a claim | expense-claim | expense-claim, payment, policy | people, ledger-account, money-account, tax-registration | 9.6 |
-| 9.6.3 | a person asks for a card, or a card statement closes | financial-instrument | financial-instrument, money-account, expense-claim, policy, decision: card request | people, connection, spend-register, money-account | 9.0 |
+| 9.6.3 | a person asks for a card, or a card statement closes | financial-instrument | financial-instrument, money-account, expense-claim, policy, decision: card request, account-reconciliation | people, connection, spend-register, money-account | 9.0 |
 | 9.7.1 | intake, or a new money account or instrument is added | policy | policy, control, control-test, request: security requirements | money-account, financial-instrument, risk, obligation, people | 0 |
-| 9.7.2 | the bank sync runs, intake, or a cash line crosses a threshold | money-account | money-account, financial-instrument, payment, forecast, journal-entry, money-summary, decision: cash timing | connection, invoice, payment, payables, receivables, budget, relationship | 9.0 |
-| 9.7.3 | a second legal entity is added, or a period closes | money-account | money-account, payment, journal-entry, in-house account statement | money-account, ledger-account, payment | 9.0 |
-| 9.7.4 | intake, a raise opens, an instrument is signed, or a restructuring decision is made in Strategy (RO2 from C2.1) | financial-instrument | financial-instrument, ownership, raise, fund-thesis, fund-terms, policy, journal-entry, issuer-exposure, debt and investment report, request: commit relationship | money-summary, forecast, financial-instrument, ownership, raise, relationship, goal, exit, people, risk, obligation | 9.0 |
-| 9.7.5 | exposure crosses the policy's line, or a hedge matures | financial-instrument | financial-instrument, policy, exposure, journal-entry, hedge report | financial-instrument, exchange-rate, currency-exposure, forecast, risk | 9.0 |
+| 9.7.2 | the bank sync runs, intake, or a cash line crosses a threshold | money-account | money-account, financial-instrument, payment, forecast, journal-entry, money-summary, decision: cash timing, account-reconciliation, payee-account-check | connection, invoice, payment, payables, receivables, budget, relationship | 9.0 |
+| 9.7.3 | a second legal entity is added, or a period closes | money-account | money-account, payment, journal-entry, in-house account statement, payment-application | money-account, ledger-account, payment | 9.0 |
+| 9.7.4 | intake, a raise opens, an instrument is signed, or a restructuring decision is made in Strategy (RO2 from C2.1) | financial-instrument | financial-instrument, ownership, raise, fund-thesis, fund-terms, policy, journal-entry, issuer-exposure, debt and investment report, request: commit relationship, credit-review, market-rate | money-summary, forecast, financial-instrument, ownership, raise, relationship, goal, exit, people, risk, obligation | 9.0 |
+| 9.7.5 | exposure crosses the policy's line, or a hedge matures | financial-instrument | financial-instrument, policy, exposure, journal-entry, hedge report, hedge-designation | financial-instrument, exchange-rate, currency-exposure, forecast, risk | 9.0 |
 | 9.7.6 | an anomaly on a money account, a dispute from a customer or supplier, or a person reports one | fraud-case | fraud-case, decision: report fraud, request: legal matter | money-account, payment, invoice, risk, supplier, people, customer-account | 9.7 |
 | 9.8.1 | intake, or the venture phase or decision rights change | control | control, policy, request: board, request: process risks | board, process, risk, values, people, obligation | 0 |
 | 9.8.2 | a control's test falls due, or an exception is found | control-test | control-test, control, control-effectiveness | control, policy, journal-entry, payment, risk | 0 |
@@ -227,7 +240,7 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 | 9.11.5 | goods are booked to cross a border | customs-declaration | customs-declaration | product, purchase-order, supplier | 9.11 |
 | 9.11.6 | a declaration is ready | customs-declaration | customs-declaration, payment | customs-declaration, trade-screening, purchase-order, supplier, customer-account | 9.11 |
 | 9.11.7 | a shipment is booked | trade documents | trade documents, customs-declaration | customs-declaration, invoice, purchase-order, product | compiled |
-| 9.11.8 | goods qualify under a trade agreement | customs-declaration | customs-declaration | product, supplier, obligation | 9.11 |
+| 9.11.8 | goods qualify under a trade agreement | customs-declaration | customs-declaration, origin-certificate | product, supplier, obligation | 9.11 |
 | 9.11.9 | goods are re-exported, returned or found overpaid | payment | payment, customs-declaration | customs-declaration, product, purchase-order | 9.0 |
 | 9.11.10 | a trade contract calls for a letter of credit | financial-instrument | financial-instrument | purchase-order, supplier, invoice, money-account, relationship, customer-account | 9.0 |
 
@@ -236,7 +249,7 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 - C3 section 3 (role table) says an investor's instrument is "entered in governance/ownership.json". Under this draft it is a financial-instrument record (9.7.4.5) that the cap table cites by id, in treasury.json. The SAFE holder's relationship role is investor; lender is only for a signed facility (a loan instrument).
 - The financial-instrument schema's kind enum has no SAFE or convertible note, while ownership.instruments holds them inline (safe-post-money, safe-pre-money, convertible-note). The schema change (add the kinds, turn ownership.instruments into references) is not built.
 - raise's schema carries targets with pipeline status and meetings. With investor folded into relationship (12.0) and meetings in C4, those fields duplicate state another owner keeps; the raise should cite relationships and meetings (not built).
-- T8 puts 9 of the 22 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, forecast. B7's master record for Finance is therefore mostly finance.json and function-level folders; 9.2, 9.3, 9.4 and 9.8 own no record of their own.
+- T8 puts 13 of the 33 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, forecast, credit-review, payment-application, account-reconciliation, variance-explanation. B7's master record for Finance is therefore mostly finance.json and function-level folders; 9.2, 9.3, 9.4 and 9.8 own no record of their own.
 - Many functions establish policies (APQC "establish ... policies"). If they all write the policy record, the placement rule puts policy at the venture (decision FND-1). C2.11 should settle this when Risk and compliance is re-derived.
 - documents.json lists five Finance key documents (budget, financial-projections, cap-table, bank-accounts, spend-vs-budget); the cap-table document should bind ownership and financial-instrument, and bank-accounts should bind money-account only, never the transaction stream (check-private, EE-070).
 - fund-thesis and fund-terms apply only to a fund-kind business (EE-082). They are bound here (9.7.4.1, 9.7.4.5) so they keep a writer; whether a fund business needs its own template is outside this view.

@@ -101,12 +101,13 @@ The customs code (9.11.3) is asked for on the product, as the page has it.
 
 ## What it cannot say yet
 
-- Which of the five reasons an input is missing for: the platform does not tell them apart, so a missing input is tried only as one nobody has made, and the other four answers are words for now.
+- Which of the five reasons an input is missing for: the Naive platform does not tell them apart, so a missing input is tried only as one nobody has made, and the other four answers are words for now.
 - That a wait ends after its days: the runner has no time limit on a wait.
 - Whether a model would give the right words: a stand-in answers for it.
 - A stand-in build wrote meetings (9.2.4.4, 9.2.5.4) and timesheets (9.5.1.2) only with help, because the router lets a function write a record type only where its programs are listed as writing it. A real build has to list them.
 - How a wrong bank charge was settled (9.7.2.8) and what a counter saw (9.3.3.8) have no field on main.
-- 12 record types these activities need are drafted or thin and not agreed. `waitsFor` names them, such as the credit review and the collection case.
+- Five things these activities need are not there yet, and `waitsFor` names them: the condition of an asset and the contract of an employee, which other functions drafted, the bill a call or letter is about, how the cost of an asset is spread, and more on a bank account.
+- 16 of these activities can use a record type or a field built on 2026-12-26, such as the credit review. The elements name the types they write, and nothing here says yet what fills each field.
 - `delegation`, `stakeholder-update`, `partner` and `board` have no element that writes them, so a request for one has nobody to answer it.
 - `customer` has no field for its credit status, and `product` has none for its tariff code, so requests from 9.2.1.7 and 9.11.3 have nowhere to land.
 - No decision class covers credit, collections, adjustments or a currency hedge, so those decisions name no class.
