@@ -1,0 +1,79 @@
+{
+  "id": "record-move-compared",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the rule and its model are on main for decision records (docs/master/B6-decisions/models/decision-merge/DecisionRace.tla, Routers), and the router left the same compare out for every other record type with a transitions block",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/store/record-write.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "a write judged from a state that no longer stands moves nothing, so a finished record stays finished",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "an edit does not write over an edit made while it was being checked",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "one of two new records under one id is refused",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "EE-305",
+        "case": "a write killed while it holds the record's lock changes nothing and does not hold up the next write",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "EE-305",
+        "case": "a write killed between the record and its provenance line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "a connection a person revoked, a worker they ended and a permission record they replaced stay so when a write judged before that lands after it",
+        "test": "packages/naive/src/interfaces/tests/door-race-test.ts"
+      },
+      {
+        "source": "EE-305",
+        "case": "a write killed while it holds every lock, before its text is in place, changes nothing, and the next write takes the locks over at once",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "EE-037",
+        "case": "an item's lock whose process died is taken over at once, and one whose process lives is not",
+        "test": "packages/naive/src/store/connectors/item-lock-test.ts"
+      },
+      {
+        "source": "EE-037",
+        "case": "an item's lock from another host is taken over only once it is thirty seconds old",
+        "test": "packages/naive/src/store/connectors/item-lock-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/record-race-test.ts",
+      "packages/naive/src/interfaces/tests/door-race-test.ts",
+      "packages/naive/src/store/connectors/item-lock-test.ts"
+    ],
+    "skeleton": "d482fec56f44fcd9910a74276671a2b26ff91849",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/record-race-test.ts",
+      "packages/naive/src/interfaces/tests/moving-records.ts",
+      "packages/naive/src/interfaces/tests/door-race-test.ts",
+      "packages/naive/src/store/connectors/item-lock-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

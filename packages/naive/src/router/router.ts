@@ -737,7 +737,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // before the schema. The kind refuses an ended worker, a widened reach, a rewritten deployment and an agent
   // that activates, resumes or moves the expiry, with the sentences the record already returned.
   if (r.record === "worker" && inp && !remote) {
-    const storedWorker = (yield* fs.exists(ventureFile(dir, file))) ? (yield* readJson(ventureFile(dir, file))) as Worker : null;
+    const { stored: storedWorker, base } = yield* judgedEffect<Worker>(dir, file);
+    claimBase = base;
     const admission = admitWrite("worker", storedWorker, inp, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
     if (!admission) return { ok: false, error: "the worker kind is not loaded, so a worker write is refused", gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
@@ -748,7 +749,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // set. An active record's reach never widens in place: the way on is to ask, which files a security-loosening
   // decision only a person answers. Refused before the schema, as a worker's write is.
   if (r.record === "permission" && inp && !remote) {
-    const storedPermission = (yield* fs.exists(ventureFile(dir, file))) ? yield* readJson(ventureFile(dir, file)) : null;
+    const { stored: storedPermission, base } = yield* judgedEffect(dir, file);
+    claimBase = base;
     // The ceiling is read here, not at the door: the delegation is what backs every class the record claims, and a
     // delegation that does not bind refuses the write rather than reading as no delegation (rule delegation-unreadable).
     const ceiling = yield* Effect.result(readVentureDelegation(dir));
@@ -887,6 +889,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     const admission = admitWrite("connection", stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
     if (!admission) return { ok: false, error: "the connection kind is not loaded, so a connection write is refused", gate_rule: "connection-lifecycle", ...deprecated };
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "connection-lifecycle", ...deprecated };
+    claimBase = read.success?.version ?? null;
   }
   // Every other record type whose schema carries a transitions block (EE-305, EE-300), through the same door. Its
   // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
@@ -905,6 +908,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     recordHeld = admission.then === "hold";
     if (admission.then === "hold" && admission.rule === "approved-edit") editHeld = admission.why;
+    // The bytes the admission judged are the write's base, so a record that moved since is refused under its lock and
+    // no move is made from a state that no longer stands (interfaces/tests/record-race-test.ts).
+    claimBase ??= judged === null ? null : blobSha(judged);
   }
   // A person's yes to a draft is a yes to the live version the draft was made from, for every record type.
   if (provenance.activity === "accept" && !remote && !r.view_of) {
@@ -1094,6 +1100,13 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
 const liveText = Effect.fnUntraced(function* (dir: string, file: string): Effect.fn.Return<string | null, NaiveError, VentureServices> {
   const fs = yield* VentureFs, at = ventureFile(dir, file);
   return (yield* fs.exists(at)) ? yield* fs.readText(at) : null;
+});
+
+/** The record a kind's own door judges a write against, and the version it read, which the write then names as its base. */
+const judgedEffect = Effect.fnUntraced(function* <T = unknown>(dir: string, file: string): Effect.fn.Return<{ readonly stored: T | null; readonly base: string | null }, NaiveError, VentureServices> {
+  const text = yield* liveText(dir, file);
+  if (text === null) return { stored: null, base: null };
+  return { stored: yield* Effect.try({ try: () => JSON.parse(text) as T, catch: (cause) => new ParseError({ path: file, cause }) }), base: blobSha(text) };
 });
 
 /**
