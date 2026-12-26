@@ -95,7 +95,7 @@
       "packages/naive/src/engine/program/beside-test.ts",
       "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
     ],
-    "skeleton": "92c4b1c46ba298ecfc2255bb33ee5afd48075332",
+    "skeleton": "dc2ddf304ea55a7703062011039ada3bdb0e2f2e",
     "frozen": [
       "packages/naive/src/engine/program/beside-test.ts",
       "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
