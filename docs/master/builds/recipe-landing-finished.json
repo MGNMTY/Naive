@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "aca095ee62d89fdab6fc4cbe3dc2321b174dff21",
     "frozen": [
       "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
     ],

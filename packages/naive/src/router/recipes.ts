@@ -37,19 +37,19 @@
 //           The kind's propose-rollback is asked first, so while a rollback question for the live recipe is open or
 //           deferred no second one is filed, even after a person writes a recipe live and then the same one again.
 //
+// A landing is written down before it starts and finished by the next call on the pattern when its process was killed
+// halfway (recipe-landing.ts), so a recipe that went live always has its line in the log and its check in the budget.
+//
 // The evaluator writes the log; no route appends to it, so an agent cannot supply a score.
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { Effect } from "effect";
-import { IoError, SchemaInvalid, type NaiveError } from "../core/effect/errors.ts";
-import { VentureFs } from "../core/effect/fs.ts";
-import { chainLine } from "../core/run-chain.ts";
-import { appendLine } from "../platform/graph/timeline.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { Exit, Scope } from "effect";
+import { IoError } from "../core/effect/errors.ts";
 import { readBlob, writeBlob } from "../core/blobs.ts";
 import { tracing, withSpan } from "../core/instrumentation.ts";
-import { actingAgent, agentFromEnv, entries, record as prov, recordEffect } from "../core/provenance.ts";
-import { now, wallClock } from "../platform/clock.ts";
+import { withSigned } from "../core/identity.ts";
+import { actingAgent, agentFromEnv, entries } from "../core/provenance.ts";
+import { now } from "../platform/clock.ts";
 import { decisionFile, decisionStatus, propose } from "../engine/decisions.ts";
 import { askRecipe, mayAct, recipe, recipeStateOf } from "../engine/kinds/recipe.ts";
 import type { Instant } from "../../../statechart/src/machine.ts";
@@ -58,9 +58,11 @@ import { validateValue } from "../records/validate.ts";
 import { forwardSet, loadEvalSet, loadPlan, scoreExperiment, scoreForward, scoreHoldout } from "../engine/recipes/eval-set.ts";
 import type { Scored } from "../engine/recipes/eval-set.ts";
 import { chainOnto } from "../engine/generators/experiment.ts";
-import { gateWrite, heldDraft } from "./gate-hooks.ts";
+import { gateWrite } from "./gate-hooks.ts";
 import type { Verdict } from "./gate-hooks.ts";
 import type { EvalPlan, Experiment } from "../records/types/records.d.ts";
+import { appendExperiment, EVALUATOR, finishLanding, holdPattern, land, leftLanding, liveFile, logFile, tryPattern } from "./recipe-landing.ts";
+import type { Unchained } from "./recipe-landing.ts";
 import type { RunEffect } from "./router.ts";
 
 type Obj = Record<string, unknown>;
@@ -79,15 +81,11 @@ export const PATTERN = /^[a-z0-9][a-z0-9-]*(\/([a-z0-9][a-z0-9-]*|\[id\]))*$/;
 const SHA = /^[0-9a-f]{64}$/;
 /** The interfaces a provenance agent names (provenance-entry.schema.json); any other caller over the router is logged as router. */
 const VIAS: readonly string[] = ["cli", "mcp", "api", "router", "console"];
-/** Who writes the experiment log: the router's own code, never a caller. */
-export const EVALUATOR = Object.freeze({ kind: "agent", id: "evaluator", via: "router" });
 
 const sha = (s: string | Buffer): string => createHash("sha256").update(s).digest("hex");
-export const liveFile = (pattern: string) => `${pattern}.recipe.ts`;
-export const logFile = (pattern: string) => `${pattern}.experiments.jsonl`;
 // The router's own draft path, the one rule in engine/gate-drafts.ts: _drafts/<file with / as __>.draft.
 import { draftFile } from "../engine/gate-drafts.ts";
-export { draftFile };
+export { draftFile, EVALUATOR, liveFile, logFile };
 
 /** The experiment log's lines, oldest first. */
 export function logLines(dir: string, pattern: string): Experiment[] {
@@ -160,36 +158,25 @@ export function recipeNow(dir: string, pattern: string, lines: readonly Experime
   });
 }
 
-/** Runs fn holding the pattern's lock, so a base check, a score and an append are one step. A lock older than ten
- *  minutes is taken as left by a process that died. */
-async function locked<T>(dir: string, pattern: string, fn: () => Promise<T>): Promise<T> {
-  const lock = ventureFile(dir, `.naive/recipes/${sha(pattern).slice(0, 16)}.lock`);
-  mkdirSync(dirname(lock), { recursive: true });
-  const STALE = 10 * 60_000, until = wallClock() + STALE;
-  for (;;) {
-    try { closeSync(openSync(lock, "wx")); break; } catch (e) {
-      if ((e as { code?: string }).code !== "EEXIST") throw e;
-      try { if (wallClock() - statSync(lock).mtimeMs > STALE) { rmSync(lock, { force: true }); continue; } } catch { continue; }
-      if (wallClock() > until) throw new Error(`another write to recipes/${pattern} holds its lock`);
-      await new Promise((ok) => setTimeout(ok, 50));
-    }
-  }
-  try { return await fn(); } finally { rmSync(lock, { force: true }); }
+/** Finishes the landing a killed process left on the pattern and answers its line, or null when there is none. The
+ *  caller holds the lock. It runs under the act the landing was signed with, not this call's. */
+const finishLeft = ({ dir, run }: RecipeCall, pattern: string): Promise<Experiment | null> => run(leftLanding(dir, pattern))
+  .then((left) => left && withSigned(left.signed, () => run(finishLanding(dir, pattern, left))));
+
+/** Runs fn holding the pattern's lock, so a base check, a score and a landing are one step, and hands it the line of a
+ *  landing it had to finish first. */
+async function locked<T>(c: RecipeCall, pattern: string, fn: (finished: Experiment | null) => T | Promise<T>, take = holdPattern): Promise<T> {
+  const scope = await c.run(Scope.make());
+  try {
+    await c.run(Scope.provide(take(c.dir, pattern), scope));
+    return await fn(await finishLeft(c, pattern));
+  } finally { await c.run(Scope.close(scope, Exit.void)); }
 }
 
-/** Appends one experiment line on the timeline, chained to the line before and checked against its schema first,
- *  and logs it in provenance as the evaluator's. The key is the line's id, so the same line is written once. */
-const appendExperiment = Effect.fnUntraced(function* (dir: string, pattern: string, route: string, line: Omit<Experiment, "prev" | "hash">): Effect.fn.Return<Experiment, NaiveError, "kernel/Files"> {
-  const file = ventureFile(dir, logFile(pattern));
-  const key = `${route}#${line.id}`;
-  const check = validateValue("experiment.schema.json", chainLine("genesis", { ...line, seq: 1, timeline_key: key }));
-  if (check.status !== 0) return yield* new SchemaInvalid({ schema: "experiment.schema.json", errors: [(check.stdout || check.stderr).trim()] });
-  const written = yield* appendLine(dir, { journal: "experiments", name: pattern }, line, [], key).pipe(
-    Effect.mapError((e): NaiveError => (e._tag === "ChainBroken" ? new IoError({ path: file, op: "append", cause: e.message }) : e)));
-  const bytes = yield* (yield* VentureFs).readBytes(file);
-  yield* recordEffect(dir, { entity: logFile(pattern), route, activity: "write", agent: { ...EVALUATOR }, sha256: sha(bytes), note: `experiment ${line.id}: ${line.verdict ?? line.result}` });
-  return written.line as unknown as Experiment;
-});
+/** For a read and the monitor, which spend nothing: finishes a landing left behind, unless another call holds the
+ *  pattern, because that call finishes it. */
+const settled = (c: RecipeCall, pattern: string): Promise<unknown> => c.run(leftLanding(c.dir, pattern))
+  .then((left) => left && locked(c, pattern, () => null, tryPattern).catch((e: unknown) => { if (!(e instanceof IoError && e.op === "lock")) throw e; }));
 
 /** The answer for a logged line: a keep is ok, with where it landed; a discard or fail is refused with its verdict. */
 function answer(dir: string, line: Experiment, extra: Obj = {}): Answer {
@@ -208,6 +195,7 @@ export async function recipeAction(c: RecipeCall): Promise<Answer> {
   const { dir, pattern } = c;
   if (!pattern || !PATTERN.test(pattern)) return { ok: false, error: `${c.route} names no recipe pattern: recipes/<pattern>, where the pattern is a route of lowercase words, with [id] where a collection's id sits (recipes/competitors/[id]/signals, recipes/competition/landscape)` };
   const plan = loadPlan(dir, pattern);
+  if (c.action === "read" || c.action === "monitor") await settled(c, pattern);
   if (c.action === "read") {
     const lines = logLines(dir, pattern), tip = tipOf(dir, pattern, lines);
     const liveAt = ventureFile(dir, liveFile(pattern));
@@ -234,7 +222,7 @@ export async function recipeAction(c: RecipeCall): Promise<Answer> {
   const id = acting ?? (c.actor_id && !person ? c.actor_id : undefined);
   const agent = agentFromEnv(person ? "person" : "agent", via, { ...(id ? { id } : {}), ...c.provenance?.agent, ...(person ? {} : { kind: "agent" }) }) as Agent;
 
-  return locked(dir, pattern, async () => {
+  return locked(c, pattern, async () => {
     const lines = logLines(dir, pattern);
     const prior = lines.find((l) => l.kind === "experiment" && l.plan === plan.sha && l.candidate === candidate && l.base === base);
     if (prior) return answer(dir, prior, { retried: true, note_retry: "this write was scored before: the logged line is the answer, and nothing more is spent" });
@@ -257,32 +245,20 @@ export async function recipeAction(c: RecipeCall): Promise<Answer> {
         kind: "experiment", id: sha(`${plan.sha} ${candidate} ${base ?? "null"}`).slice(0, 24), at: now().toISOString(), pattern, plan: plan.sha, candidate, base,
         verdict: scored.verdict, kept_as: "kept_as" in scored ? scored.kept_as : undefined, dev: "dev" in scored ? scored.dev : undefined, training: "training" in scored ? scored.training : undefined,
         reason: scored.reason, actor: agent, span, provenance,
-      }).filter(([, v]) => v !== undefined)) as unknown as Omit<Experiment, "prev" | "hash">;
+      }).filter(([, v]) => v !== undefined)) as unknown as Unchained;
       // The line is checked before a keep lands, so nothing is written that the log cannot record.
       // A keep moves the tip, and so does a person's discard: a person's write lands live because a person decides.
       const lands = scored.verdict === "keep" || (scored.verdict === "discard" && person);
       const check = validateValue("experiment.schema.json", chainOnto("genesis", lineOf(lands ? "0".repeat(64) : undefined)));
       if (check.status !== 0) return { ok: false, error: `the experiment line would not match experiment.schema.json, so nothing was written: ${(check.stdout || check.stderr).trim()}` };
-      let landed: { hash: string } | null = null;
-      if (lands) {
-        const note = "kept_as" in scored ? `kept as ${scored.kept_as} under plan ${plan.sha}` : `discarded on dev under plan ${plan.sha}, written live by a person`;
-        // The recipe kind is asked before anything lands: a person's own write goes live, and an agent's is held for a
-        // person whatever the venture's gate said, because only a person makes a recipe live.
-        const asked = askRecipe(recipeNow(dir, pattern, lines).state, "own-write", { candidate }, person ? "person" : "agent", now().toISOString() as Instant);
-        if (asked.refused) return { ok: false, error: asked.refused.why, refused_by: "recipe-kind", rule: asked.refused.rule };
-        if (asked.held) {
-          const held = heldDraft(dir, { draft: draftFile(liveFile(pattern)), file: liveFile(pattern), text: source, verdict: gate ?? KIND_HOLD, route: c.route, agent, trial: undefined });
-          landed = prov(dir, { entity: held.written, route: c.route, activity: "draft", agent, derived_from: [`${pattern}.plan.json`], note });
-        } else {
-          const live = ventureFile(dir, liveFile(pattern));
-          mkdirSync(dirname(live), { recursive: true });
-          writeFileSync(live, source);
-          // A held draft of an earlier tip is no longer the tip, so it is not left for a person to accept.
-          for (const f of [draftFile(liveFile(pattern)), `${draftFile(liveFile(pattern))}.gate`]) rmSync(ventureFile(dir, f), { force: true });
-          landed = prov(dir, { entity: liveFile(pattern), route: c.route, activity: "write", agent, derived_from: [`${pattern}.plan.json`], note });
-        }
-      }
-      return answer(dir, await c.run(appendExperiment(dir, pattern, c.route, lineOf(landed?.hash))));
+      if (!lands) return answer(dir, await c.run(appendExperiment(dir, pattern, c.route, lineOf(undefined))));
+      const note = "kept_as" in scored ? `kept as ${scored.kept_as} under plan ${plan.sha}` : `discarded on dev under plan ${plan.sha}, written live by a person`;
+      // The recipe kind is asked before anything lands: a person's own write goes live, and an agent's is held for a
+      // person whatever the venture's gate said, because only a person makes a recipe live.
+      const asked = askRecipe(recipeNow(dir, pattern, lines).state, "own-write", { candidate }, person ? "person" : "agent", now().toISOString() as Instant);
+      if (asked.refused) return { ok: false, error: asked.refused.why, refused_by: "recipe-kind", rule: asked.refused.rule };
+      return answer(dir, await c.run(land(dir, pattern, { route: c.route, line: lineOf(undefined), source, held: asked.held ? gate ?? KIND_HOLD : null,
+        activity: asked.held ? "draft" : "write", agent, derived_from: [`${pattern}.plan.json`], note })));
     });
   });
 }
@@ -299,8 +275,10 @@ async function accept(c: RecipeCall, pattern: string): Promise<Answer> {
   if (!set) return { ok: false, error: `the eval set _eval/${plan.sha}/ is missing, so no holdout can be checked` };
   const via = VIAS.includes(c.via ?? "") ? c.via as string : "router";
   const person = agentFromEnv("person", via, { ...(c.actor_id ? { id: c.actor_id } : {}), ...c.provenance?.agent }) as Agent;
-  return locked(dir, pattern, async () => {
+  return locked(c, pattern, async (finished) => {
     const lines = logLines(dir, pattern), tip = tipOf(dir, pattern, lines);
+    // The same accept made again after its process was killed: the check it spent is the answer.
+    if (finished?.kind === "holdout" && finished.candidate === tip?.sha) return accepted(pattern, finished, { retried: true });
     const liveAt = ventureFile(dir, liveFile(pattern));
     const liveSource = existsSync(liveAt) ? readFileSync(liveAt, "utf8") : null;
     if (!tip || tip.sha === (liveSource === null ? null : sha(liveSource))) return { ok: false, error: `nothing to accept at recipes/${pattern}: the tip is live already` };
@@ -319,24 +297,19 @@ async function accept(c: RecipeCall, pattern: string): Promise<Answer> {
     if (prior && result === "fail" && !over) return { ok: false, result: "fail", retried: true, error: `the holdout check of ${tip.sha} failed under plan ${plan.sha}; accept over it with --over-holdout, which is logged` };
     // A failed check goes live only over it: the kind's passed-or-over guard.
     const lands = askRecipe(node, "accept", { candidate: tip.sha, result, over }, "person", at).moved;
-    let landed: { hash: string } | null = null;
     const line = { kind: "holdout", id: sha(`holdout ${plan.sha} ${tip.sha} ${lines.length}`).slice(0, 24), at: now().toISOString(), pattern, plan: plan.sha, candidate: tip.sha,
-      result, over_holdout: result === "fail" && over, actor: person } as unknown as Omit<Experiment, "prev" | "hash">;
+      result, over_holdout: result === "fail" && over, actor: person } as unknown as Unchained;
     const check = validateValue("experiment.schema.json", chainOnto("genesis", { ...line, ...(lands ? { provenance: "0".repeat(64) } : {}) }));
     if (check.status !== 0) return { ok: false, error: `the holdout line would not match experiment.schema.json, so nothing was written: ${(check.stdout || check.stderr).trim()}` };
-    if (lands) {
-      mkdirSync(dirname(liveAt), { recursive: true });
-      writeFileSync(liveAt, tip.source);
-      for (const f of [draftFile(liveFile(pattern)), `${draftFile(liveFile(pattern))}.gate`]) rmSync(ventureFile(dir, f), { force: true });
-      landed = prov(dir, { entity: liveFile(pattern), route: c.route, activity: "accept", agent: person, derived_from: [`${pattern}.plan.json`, draftFile(liveFile(pattern))],
-        note: result === "pass" ? `accepted ${tip.sha}: the holdout check passed` : `accepted ${tip.sha} over a failed holdout check` });
-    }
-    const logged = await c.run(appendExperiment(dir, pattern, c.route, landed ? { ...line, provenance: landed.hash } as Omit<Experiment, "prev" | "hash"> : line));
-    if (!lands) return { ok: false, result: "fail", line: logged, error: `the holdout check of ${tip.sha} failed: the draft stays; accept over it with --over-holdout, which is logged` };
-    return { ok: true, result: { result, over_holdout: result === "fail", written: liveFile(pattern), tip: tip.sha, line: logged,
-      note: result === "pass" ? "the holdout check passed: the tip is live" : "accepted over a failed holdout check: the tip is live, and the override is logged" } };
+    if (!lands) return { ok: false, result: "fail", line: await c.run(appendExperiment(dir, pattern, c.route, line)), error: `the holdout check of ${tip.sha} failed: the draft stays; accept over it with --over-holdout, which is logged` };
+    return accepted(pattern, await c.run(land(dir, pattern, { route: c.route, line, source: tip.source, held: null, activity: "accept", agent: person,
+      derived_from: [`${pattern}.plan.json`, draftFile(liveFile(pattern))], note: result === "pass" ? `accepted ${tip.sha}: the holdout check passed` : `accepted ${tip.sha} over a failed holdout check` })));
   });
 }
+
+/** The answer for a tip that went live on this holdout line. */
+const accepted = (pattern: string, line: Experiment, extra: Obj = {}): Answer => ({ ok: true, result: { result: line.result, over_holdout: line.over_holdout === true, written: liveFile(pattern), tip: line.candidate, line,
+  note: line.result === "pass" ? "the holdout check passed: the tip is live" : "accepted over a failed holdout check: the tip is live, and the override is logged", ...extra } });
 
 /** The forward check after the live recipe changed; a regression proposes one open rollback decision. */
 async function monitor(c: RecipeCall, pattern: string): Promise<Answer> {
