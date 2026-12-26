@@ -59,9 +59,21 @@
           },
           "text": {
             "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "description": "Every choice picked, when the question lets the customer pick more than one",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
+    },
+    "product": {
+      "type": "string",
+      "description": "The product id the answers are about",
+      "pattern": "^[a-z0-9-]+$"
     },
     "updated": {
       "type": "string",

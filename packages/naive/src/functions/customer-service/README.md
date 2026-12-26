@@ -28,6 +28,8 @@ Run it with `node packages/naive/importers/run-program.ts <business dir> 6.2.2`.
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `survey` (`support/surveys/[id]`), `survey-response` (`support/survey-responses/[id]`), `recall` (`support/recalls/[id]`), `return-authorisation` (`support/returns/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [document-contents.json](./document-contents.json) | The document control register: for each of the 49 activities and the 15 processes with no activity, the document it produces, what that document must hold, the source that says so, and the record field that holds it. [`check-document-contents.ts`](../../checks/check-document-contents.ts) holds it to the schemas. Run it for the counts. `holder` names the record type that would hold each content nothing holds; it is empty where a record type drafted on December 23, and not on main, would, and `note` names that type. |
+| [support-documents-test.ts](./support-documents-test.ts) | Writes each of this function's records through the door into Postgres with the fields the register asked for, reads the support policy document back from them, and checks that a value the source does not allow is refused |
 
 ## Its APQC elements as code
 

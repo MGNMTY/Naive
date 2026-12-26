@@ -83,6 +83,191 @@
       "minimum": 0,
       "description": "How many units were remedied"
     },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which units are affected and how far down the chain the recall reaches",
+      "properties": {
+        "lots": {
+          "type": "array",
+          "description": "The lot ids the recall covers, so its units and dates can be read from the lots",
+          "items": {
+            "type": "string",
+            "description": "A lot id"
+          }
+        },
+        "sold_from": {
+          "type": "string",
+          "description": "The first day an affected unit was sold",
+          "format": "date"
+        },
+        "sold_to": {
+          "type": "string",
+          "description": "The last day an affected unit was sold",
+          "format": "date"
+        },
+        "sold_where": {
+          "type": "array",
+          "description": "The countries, stores and sites the affected units were sold in",
+          "items": {
+            "type": "string",
+            "description": "A country, region, store or site"
+          }
+        },
+        "depth": {
+          "description": "How far down the chain the recall reaches; each level takes in the ones above it (21 CFR 7.42(b)(1))",
+          "enum": [
+            "wholesale",
+            "retail",
+            "consumer"
+          ]
+        },
+        "sales_stopped_on": {
+          "type": "string",
+          "description": "The day the business stopped selling and shipping the affected units",
+          "format": "date"
+        },
+        "sold_by": {
+          "type": "array",
+          "description": "The businesses that sold the affected units, this one included",
+          "items": {
+            "type": "string",
+            "description": "A seller's name or party id"
+          }
+        }
+      }
+    },
+    "corrective_action": {
+      "type": "string",
+      "description": "The corrective action id that holds the cause and the steps that stop it happening again"
+    },
+    "instructions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a holder is told to do, as the recall notice says it",
+      "properties": {
+        "remedies": {
+          "type": "array",
+          "description": "Every remedy the holder may choose between, when more than one is offered; remedy then names the main one (Regulation (EU) 2023/988 Article 37(2))",
+          "items": {
+            "description": "One remedy offered",
+            "enum": [
+              "repair",
+              "replace",
+              "refund"
+            ]
+          }
+        },
+        "do_now": {
+          "type": "string",
+          "description": "What a person holding the product must do at once, starting with whether to stop using it"
+        },
+        "claim": {
+          "type": "string",
+          "description": "How a holder gets the remedy, step by step, and what it costs them, which is normally nothing"
+        },
+        "incentive": {
+          "type": "string",
+          "description": "Anything extra offered for coming forward, such as a voucher"
+        },
+        "contact": {
+          "type": "string",
+          "description": "The business's own page, address or phone line for the recall, never a private person's details"
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "The person or role who runs the recall and speaks for it to the authority, by people record id or role"
+    },
+    "risk_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The judgment of how badly and how likely the hazard could hurt somebody",
+      "properties": {
+        "at_risk": {
+          "type": "string",
+          "description": "Which people are most at risk and why, as a group and never as a named person"
+        },
+        "injury": {
+          "description": "The worst harm the hazard could reasonably do to a person (FDA health hazard evaluation worksheet, question 8)",
+          "enum": [
+            "life-threatening",
+            "permanent-impairment",
+            "needs-intervention",
+            "temporary",
+            "limited",
+            "none",
+            "unknown"
+          ]
+        },
+        "likelihood": {
+          "description": "How likely that harm is when the product is used (FDA health hazard evaluation worksheet, question 9)",
+          "enum": [
+            "every-time",
+            "reasonable-probability",
+            "remote",
+            "unlikely",
+            "unknown"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "description": "The tests, reports and reasoning the injury and likelihood rest on, naming the records read"
+        },
+        "assessed_by": {
+          "type": "string",
+          "description": "Who made the assessment, by people record id or role, or the outside laboratory or expert"
+        },
+        "assessed_on": {
+          "type": "string",
+          "description": "The day the assessment was made; new evidence makes a new date",
+          "format": "date"
+        }
+      }
+    },
+    "regulator_reference": {
+      "type": "string",
+      "description": "The case or recall number the authority gave it, quoted on every report"
+    },
+    "filings": {
+      "type": "array",
+      "description": "The filing ids of the reports made to authorities about this recall",
+      "items": {
+        "type": "string",
+        "description": "A filing id"
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the recall was brought to an end",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "description": "The decision id a person took to end the recall"
+        },
+        "requested_on": {
+          "type": "string",
+          "description": "The day the business asked the authority to close the recall",
+          "format": "date"
+        },
+        "confirmed_on": {
+          "type": "string",
+          "description": "The day the authority confirmed in writing that the recall is over, when one oversees it",
+          "format": "date"
+        },
+        "notice_until": {
+          "type": "string",
+          "description": "The day until which the notice and the contact line stay up after the end",
+          "format": "date"
+        }
+      }
+    },
+    "review": {
+      "type": "string",
+      "description": "The postmortem id of the review held after the recall ended"
+    },
     "updated": {
       "type": "string",
       "format": "date",

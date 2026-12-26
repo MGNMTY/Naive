@@ -10786,6 +10786,93 @@ export type Recall = {
   notified?: number;
   /** How many units were remedied */
   remedied?: number;
+  /** Which units are affected and how far down the chain the recall reaches */
+  scope?: {
+    /** The lot ids the recall covers, so its units and dates can be read from the lots */
+    lots?: string[];
+    /**
+     * The first day an affected unit was sold
+     * @format date
+     */
+    sold_from?: string;
+    /**
+     * The last day an affected unit was sold
+     * @format date
+     */
+    sold_to?: string;
+    /** The countries, stores and sites the affected units were sold in */
+    sold_where?: string[];
+    /** How far down the chain the recall reaches; each level takes in the ones above it (21 CFR 7.42(b)(1)) */
+    depth?: "wholesale" | "retail" | "consumer";
+    /**
+     * The day the business stopped selling and shipping the affected units
+     * @format date
+     */
+    sales_stopped_on?: string;
+    /** The businesses that sold the affected units, this one included */
+    sold_by?: string[];
+  };
+  /** The corrective action id that holds the cause and the steps that stop it happening again */
+  corrective_action?: string;
+  /** What a holder is told to do, as the recall notice says it */
+  instructions?: {
+    /** Every remedy the holder may choose between, when more than one is offered; remedy then names the main one (Regulation (EU) 2023/988 Article 37(2)) */
+    remedies?: ("repair" | "replace" | "refund")[];
+    /** What a person holding the product must do at once, starting with whether to stop using it */
+    do_now?: string;
+    /** How a holder gets the remedy, step by step, and what it costs them, which is normally nothing */
+    claim?: string;
+    /** Anything extra offered for coming forward, such as a voucher */
+    incentive?: string;
+    /** The business's own page, address or phone line for the recall, never a private person's details */
+    contact?: string;
+  };
+  /** The person or role who runs the recall and speaks for it to the authority, by people record id or role */
+  owner?: string;
+  /** The judgment of how badly and how likely the hazard could hurt somebody */
+  risk_assessment?: {
+    /** Which people are most at risk and why, as a group and never as a named person */
+    at_risk?: string;
+    /** The worst harm the hazard could reasonably do to a person (FDA health hazard evaluation worksheet, question 8) */
+    injury?: "life-threatening" | "permanent-impairment" | "needs-intervention" | "temporary" | "limited" | "none" | "unknown";
+    /** How likely that harm is when the product is used (FDA health hazard evaluation worksheet, question 9) */
+    likelihood?: "every-time" | "reasonable-probability" | "remote" | "unlikely" | "unknown";
+    /** The tests, reports and reasoning the injury and likelihood rest on, naming the records read */
+    basis?: string;
+    /** Who made the assessment, by people record id or role, or the outside laboratory or expert */
+    assessed_by?: string;
+    /**
+     * The day the assessment was made; new evidence makes a new date
+     * @format date
+     */
+    assessed_on?: string;
+  };
+  /** The case or recall number the authority gave it, quoted on every report */
+  regulator_reference?: string;
+  /** The filing ids of the reports made to authorities about this recall */
+  filings?: string[];
+  /** How the recall was brought to an end */
+  termination?: {
+    /** The decision id a person took to end the recall */
+    decision?: string;
+    /**
+     * The day the business asked the authority to close the recall
+     * @format date
+     */
+    requested_on?: string;
+    /**
+     * The day the authority confirmed in writing that the recall is over, when one oversees it
+     * @format date
+     */
+    confirmed_on?: string;
+    /**
+     * The day until which the notice and the contact line stay up after the end
+     * @format date
+     */
+    notice_until?: string;
+  };
+  /** The postmortem id of the review held after the recall ended */
+  review?: string;
   /**
    * When it last changed
    * @format date
@@ -11158,6 +11245,28 @@ export type ReturnAuthorisation = {
    * @format date
    */
   received?: string;
+  /** The decision id a person authorised or refused the return with */
+  decision?: string;
+  /**
+   * The last day the goods can be sent back under this authorisation
+   * @format date
+   */
+  valid_until?: string;
+  /** How the goods travel back */
+  send_back?: {
+    /** The business's own place the goods go to, such as a warehouse or a returns desk */
+    to?: string;
+    /** How they travel, such as a prepaid label, a carrier collection or drop-off */
+    method?: string;
+    /** Who pays for the return shipping */
+    paid_by?: "business" | "customer";
+    /** How to pack and mark the goods, including where the return number goes */
+    instructions?: string;
+  };
+  /** The confirmed reason as one entry of the support policy's reasons list, so returns can be counted by cause; reason keeps the customer's words */
+  reason_code?: string;
+  /** The recall id the goods came back under, so units recovered can be counted from the returns */
+  recall?: string;
   /**
    * When it last changed
    * @format date
@@ -12646,7 +12755,7 @@ export type SupportCase = {
    * @format date-time
    */
   opened: string;
-  channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social";
+  channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social" | "text-message" | "letter" | "in-person";
   /** complaint: an expression of dissatisfaction that needs a response (ISO 10002); a person closes it */
   kind: "question" | "problem" | "request" | "complaint";
   /** The customer record (customers/<id>.json), when the contact is a known customer */
@@ -12688,6 +12797,125 @@ export type SupportCase = {
     /** The id of the spend-money decision a person made */
     decision: string;
   };
+  /** Minutes of work the case took, the writing up included, as the helpdesk or the handler records it */
+  handling_minutes?: number;
+  /** Who is working the case now, and who handled it once it is resolved, by people record id or role and never by name */
+  owner?: string;
+  /** How the customer asked to be answered, as a channel and never an address or a number; not-wanted when they asked for no reply */
+  reply_channel?: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social" | "text-message" | "letter" | "in-person" | "not-wanted";
+  /** The product record id the case concerns */
+  product?: string;
+  /** Where it happened: the version, the plan, the browser or the device, with no personal details */
+  environment?: string;
+  /**
+   * When the case must be resolved, from the customer's own deadline or the support policy's target, whichever comes first
+   * @format date-time
+   */
+  due?: string;
+  /** What was found and done on the case, in order, as facts and never as a transcript */
+  timeline?: {
+    /**
+     * When it happened
+     * @format date-time
+     */
+    at: string;
+    /** What was checked, found or done, in a sentence with no personal details */
+    what: string;
+    /** Who did it, by people record id or role */
+    by?: string;
+    /** What the entry rests on: a record route or the helpdesk's own reference */
+    source?: string;
+  }[];
+  /** Whether the resolution removed the cause or only got the customer around it */
+  resolution_type?: "cause-removed" | "workaround";
+  /** Whether the customer said the outcome settles it; absent while they have not said */
+  customer_accepted?: boolean;
+  /** What the business told the customer it would do next, each with who does it and by when */
+  promised?: {
+    /** The promise, as the customer would read it */
+    what: string;
+    /** Who does it, by people record id or role */
+    owner?: string;
+    /**
+     * The date the customer was given
+     * @format date
+     */
+    due?: string;
+    /**
+     * The date it was done
+     * @format date
+     */
+    done?: string;
+  }[];
+  /** What the customer still has to send or decide before the case can go on, while it waits on them */
+  waiting_for?: string;
+  /** A need for something more that came up on the case, and whether the customer agreed to hear about it */
+  sales_opening?: {
+    /** The need the customer stated that the present product does not meet, with no personal details */
+    need?: string;
+    /** What was offered: a comparable product, one that adds to what they have, or a better one */
+    kind?: "comparable" | "complementary" | "better";
+    /** What the customer said when it was mentioned, in a sentence */
+    answer?: string;
+    /** The opportunity record id it was handed on as */
+    opportunity?: string;
+  };
+  /** The party id of any other person or supplier the complaint involves */
+  other_party?: string;
+  /** The sales order id the case concerns: the sale the product came from, or the paid work agreed on the case */
+  order?: string;
+  /** What only a complaint needs (ISO 10002:2018), when the case is one */
+  complaint?: {
+    /** What the customer wants done to put it right */
+    outcome_sought?: string;
+    /** How serious the consequence is for the customer or the business, judged on what the customer says and before any finding */
+    seriousness?: "insignificant" | "minor" | "moderate" | "major" | "extreme";
+    /** How likely the same thing is to happen again */
+    recurrence?: "remote" | "uncommon" | "occasional" | "probable" | "frequent";
+    /** Each thing complained of, listed separately, with what was found on it */
+    issues?: {
+      /** One thing complained of, in a sentence with no personal details */
+      issue: string;
+      /** What should have happened: the promise, policy or duty it is judged against */
+      should_have?: string;
+      /** What the investigation concluded; absent while it is open */
+      finding?: "upheld" | "partly-upheld" | "not-upheld";
+      /** Why it was found so, comparing what happened with what should have */
+      because?: string;
+    }[];
+    /** What the business said sorry for, in a sentence; absent when nothing was found wrong */
+    apology?: string;
+    /**
+     * When the final reply to the complaint went out, which is not always when the case was resolved
+     * @format date-time
+     */
+    final_response?: string;
+    /** What the business learned from the complaint and would do differently, named as a condition and never as a person */
+    lesson?: string;
+  };
+  /** The event the case reports, when somebody was or could have been hurt */
+  harm?: {
+    /**
+     * The day the event happened, not the day the business heard of it
+     * @format date
+     */
+    occurred_on?: string;
+    /** The worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died */
+    outcome?: "incident" | "injury" | "death";
+    /** What happened and what harm it did, with no name and no detail that identifies the person */
+    description?: string;
+  };
+  /** The recall id the case concerns, whether it is a report of the hazard or a question about the remedy */
+  recall?: string;
+  /** What the customer does meanwhile to get by, or that nothing works */
+  workaround?: string;
+  /** What the business stands to lose or has promised if the need is not met */
+  at_stake?: "blocks-sale" | "risks-renewal" | "promised";
+  /**
+   * When the case was put to a person
+   * @format date-time
+   */
+  escalated_at?: string;
   note?: string;
 };
 
@@ -12695,11 +12923,15 @@ export type SupportCase = {
 export type SupportPolicy = {
   /** Where customers reach the venture */
   channels: {
-    channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social";
+    channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social" | "text-message" | "letter" | "in-person";
     /** When it is answered, such as weekdays 9 to 5 US Central */
     hours?: string;
     /** The connection record (it/connections/<id>.json) for the helpdesk tool behind it, if any */
     connection?: string;
+    /** The kinds of contact the channel is meant for, and any it is not */
+    purpose?: string;
+    /** The order customers are pointed to the channels in, 1 being the first choice */
+    rank?: number;
   }[];
   /** Service level targets (APQC 6.1.5): how fast a first reply and a resolution should come, per channel and segment */
   targets: {
@@ -12713,6 +12945,10 @@ export type SupportPolicy = {
     resolution_hours?: number;
     /** True when the hours count only the channel's open hours */
     business_hours?: boolean;
+    /** Hours between updates to the customer while a case is still open */
+    update_hours?: number;
+    /** The case severity the target applies to, on the scale of support-case.severity; absent means every severity */
+    severity?: "P0" | "P1" | "P2" | "P3";
   }[];
   /** The refund and credit rule. Every refund moves money, so in Naive it is a spend-money decision a person makes; the limit says what a person may grant on a case without further review */
   refunds: {
@@ -12733,6 +12969,108 @@ export type SupportPolicy = {
    * @format date
    */
   reviewed?: string;
+  /** What the business promises every customer about how a contact will go, as published to them */
+  commitments?: {
+    /** The promise's id within the policy */
+    id: string;
+    /** The promise in the words the customer reads */
+    promise: string;
+    /** The channel it applies to; absent means every channel */
+    channel?: string;
+  }[];
+  /** How a person or an agent handles a contact, step by step, so quality checks can be read against it */
+  conduct?: {
+    /** The rule's id within the policy */
+    id: string;
+    /** The moment it applies to, such as opening a reply, passing a customer on or closing */
+    when?: string;
+    /** What is done or not done at that moment, in one sentence */
+    rule: string;
+  }[];
+  /** What the business asks of its customers and what it does when a contact turns abusive */
+  customer_conduct?: {
+    /** What a customer is asked to do so they can be helped, such as describe the problem or answer questions */
+    asks?: string[];
+    /** The behaviour staff need not accept */
+    not_accepted?: string;
+    /** What is done about it, who may refuse further service and what they weigh first */
+    response?: string;
+  };
+  /** How a customer who cannot use the first-choice channels still gets help */
+  assisted_access?: string;
+  /** How a complaint is taken, answered and put right, beyond what holds for any contact */
+  complaints?: {
+    /** What the business treats as a complaint, what it does not, and who may make one, a representative included */
+    covers?: string;
+    /** Where and how a customer makes a complaint */
+    how_to_complain?: string;
+    /** Months after the event in which a complaint is taken; a later one is taken for good reason */
+    accept_within_months?: number;
+    /** Working days in which a complaint is acknowledged */
+    acknowledge_days?: number;
+    /** The steps a complaint goes through, in order, from quick settlement to review */
+    stages?: {
+      /** The stage's id within the policy */
+      id: string;
+      /** The stage in a few words */
+      name: string;
+      /** The role that handles it, and not the person complained about */
+      handled_by?: string;
+      /** Working days in which the stage ends with an answer */
+      answer_days?: number;
+    }[];
+    /** The ways a failing may be put right besides money, such as an apology, a corrected decision or a changed procedure */
+    remedies?: string[];
+    /** What the final answer to a complaint always states */
+    answer_contains?: string[];
+    /** Where a customer who is not satisfied can go next, inside the business and outside it */
+    outside_review?: string;
+  };
+  /** How the records of customer contacts are kept */
+  case_records?: {
+    /** What is written down for every case, and what never is */
+    keeps?: string[];
+    /** Months a closed case is kept */
+    keep_for_months?: number;
+    /** The roles that may read case records */
+    seen_by?: string[];
+  };
+  /** The person or role who answers for the policy and for how complaints are managed */
+  owner?: string;
+  /**
+   * When a person next reviews the policy
+   * @format date
+   */
+  review_by?: string;
+  /** What customer service and each other function have agreed to do for each other */
+  works_with?: {
+    /** The other function, by department id */
+    function: string;
+    /** What customer service passes to it and when, such as a defect customers report or a sales question */
+    sends?: string[];
+    /** What it passes to customer service and when, such as notice of a release, a campaign or a price change */
+    receives?: string[];
+    /** Working hours in which the other function answers something customer service sent */
+    answer_hours?: number;
+    /** The role that takes it when no answer comes in that time */
+    escalate_to?: string;
+  }[];
+  /** How handled contacts are checked for quality */
+  quality_checks?: {
+    /** The questions every checked contact is read against */
+    criteria?: {
+      /** The criterion's id, which a review of a case names */
+      id: string;
+      /** The part of the contact it belongs to, such as opening, meeting the need, manner or closing */
+      area?: string;
+      /** A question answered yes or no from the contact itself */
+      question: string;
+    }[];
+    /** What fails a contact whatever else went well, such as giving information to someone not entitled to it */
+    fails_outright?: string[];
+    /** How many contacts are checked each month for each person or agent who handles them */
+    cases_per_month?: number;
+  };
   note?: string;
 };
 
@@ -12756,7 +13094,11 @@ export type SurveyResponse = {
     score?: number;
     choice?: string;
     text?: string;
+    /** Every choice picked, when the question lets the customer pick more than one */
+    choices?: string[];
   }[];
+  /** The product id the answers are about */
+  product?: string;
   /**
    * When it last changed
    * @format date
@@ -12781,6 +13123,30 @@ export type Survey = {
     text: string;
     answer: "scale-0-10" | "scale-1-5" | "choice" | "text";
     choices?: string[];
+    /** The one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel */
+    measures?: string;
+    /** What a rating means: the ends of the scale as numbers and the words shown beside each end */
+    scale?: {
+      /** The lowest number offered */
+      from?: number;
+      /** The highest number offered */
+      to?: number;
+      /** The words shown at the lowest number */
+      low_means?: string;
+      /** The words shown at the highest number */
+      high_means?: string;
+    };
+    /** The earlier answer that makes this question apply; everyone is asked it when absent */
+    ask_when?: {
+      /** The id of the earlier question */
+      question: string;
+      /** The answers to it that bring this question up */
+      answers: string[];
+    };
+    /** The artifact id of what the customer is shown with the question, such as the advertisement being tested */
+    shows?: string;
+    /** True when the customer may pick more than one of the choices */
+    many?: boolean;
   }[];
   /** Who it goes to, in a sentence (a segment id, every customer of a product, the cases closed in a week) */
   audience?: string;
@@ -12794,6 +13160,35 @@ export type Survey = {
   closes?: string;
   /** The person or role who answers for it */
   owner?: string;
+  /** What the business will do with the answers, and which decision or measure they feed */
+  use?: string;
+  /** How the people asked are picked from the audience: everyone, everyone after an event, or a sample and how it is drawn */
+  selection?: string;
+  /** How many answers the survey is planned to collect */
+  expected_responses?: number;
+  /** How the answers are collected (OMB Circular A-11, section 280 request form) */
+  asked_by?: ("web" | "telephone" | "in-person" | "mail" | "other")[];
+  /** The moment a customer is asked, such as the day after their case is resolved */
+  asked_when?: string;
+  /** How long one person needs to answer, in minutes */
+  minutes?: number;
+  /** What a person gets for answering, or that nothing is given */
+  incentive?: string;
+  /** What personal data the answers may hold and how long it is kept, or that none is collected */
+  personal_data?: string;
+  /** Each group that was deliberately not asked, and why */
+  left_out?: {
+    /** The group not asked */
+    who: string;
+    /** The reason it was not asked */
+    why: string;
+  }[];
+  /** How many people the survey was sent to, which is what a response rate is counted against */
+  invited?: number;
+  /** The words a customer reads before the first question: who is asking, why, how the answers are used, that answering is voluntary and how long it takes */
+  introduction?: string;
+  /** The campaign id the survey tests, when it asks about advertising */
+  campaign?: string;
   /**
    * When it last changed
    * @format date

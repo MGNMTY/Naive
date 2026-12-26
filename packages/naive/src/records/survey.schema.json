@@ -79,6 +79,66 @@
             "items": {
               "type": "string"
             }
+          },
+          "measures": {
+            "type": "string",
+            "description": "The one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "scale": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What a rating means: the ends of the scale as numbers and the words shown beside each end",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "description": "The lowest number offered"
+              },
+              "to": {
+                "type": "integer",
+                "description": "The highest number offered"
+              },
+              "low_means": {
+                "type": "string",
+                "description": "The words shown at the lowest number"
+              },
+              "high_means": {
+                "type": "string",
+                "description": "The words shown at the highest number"
+              }
+            }
+          },
+          "ask_when": {
+            "type": "object",
+            "required": [
+              "question",
+              "answers"
+            ],
+            "additionalProperties": false,
+            "description": "The earlier answer that makes this question apply; everyone is asked it when absent",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "The id of the earlier question",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "answers": {
+                "type": "array",
+                "description": "The answers to it that bring this question up",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "shows": {
+            "type": "string",
+            "description": "The artifact id of what the customer is shown with the question, such as the advertisement being tested"
+          },
+          "many": {
+            "type": "boolean",
+            "description": "True when the customer may pick more than one of the choices"
           }
         }
       }
@@ -98,6 +158,86 @@
     "owner": {
       "type": "string",
       "description": "The person or role who answers for it"
+    },
+    "use": {
+      "type": "string",
+      "description": "What the business will do with the answers, and which decision or measure they feed"
+    },
+    "selection": {
+      "type": "string",
+      "description": "How the people asked are picked from the audience: everyone, everyone after an event, or a sample and how it is drawn"
+    },
+    "expected_responses": {
+      "type": "integer",
+      "description": "How many answers the survey is planned to collect",
+      "minimum": 0
+    },
+    "asked_by": {
+      "type": "array",
+      "description": "How the answers are collected (OMB Circular A-11, section 280 request form)",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "web",
+          "telephone",
+          "in-person",
+          "mail",
+          "other"
+        ]
+      }
+    },
+    "asked_when": {
+      "type": "string",
+      "description": "The moment a customer is asked, such as the day after their case is resolved"
+    },
+    "minutes": {
+      "type": "number",
+      "description": "How long one person needs to answer, in minutes",
+      "exclusiveMinimum": 0
+    },
+    "incentive": {
+      "type": "string",
+      "description": "What a person gets for answering, or that nothing is given"
+    },
+    "personal_data": {
+      "type": "string",
+      "description": "What personal data the answers may hold and how long it is kept, or that none is collected"
+    },
+    "left_out": {
+      "type": "array",
+      "description": "Each group that was deliberately not asked, and why",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "The group not asked"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason it was not asked"
+          }
+        }
+      }
+    },
+    "invited": {
+      "type": "integer",
+      "description": "How many people the survey was sent to, which is what a response rate is counted against",
+      "minimum": 0
+    },
+    "introduction": {
+      "type": "string",
+      "description": "The words a customer reads before the first question: who is asking, why, how the answers are used, that answering is voluntary and how long it takes"
+    },
+    "campaign": {
+      "type": "string",
+      "description": "The campaign id the survey tests, when it asks about advertising",
+      "pattern": "^[a-z0-9-]+$"
     },
     "updated": {
       "type": "string",

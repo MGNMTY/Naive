@@ -1,0 +1,4571 @@
+{
+ "version": "0.1.0",
+ "note": "What each of Customer Service's activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). holder is the record type that would hold it.",
+ "function": "customer-service",
+ "baseline": {
+  "items": 426,
+  "held": 141,
+  "partly": 41,
+  "absent": 244,
+  "noHolder": 73,
+  "uncovered": 0
+ },
+ "rows": [
+  {
+   "activity": "6.1.1",
+   "pcf": 20086,
+   "name": "Define customer service requirements across the enterprise",
+   "document": "Customer service requirements statement",
+   "alternative": "Table of customer groups and their key requirements, as in a Baldrige organizational profile",
+   "basis": "standard",
+   "source": "Baldrige Excellence Builder 2023-2024, Organizational Profile P.1b(2), customer groups and their key requirements and expectations, https://www.nist.gov/document/2023-2024-baldrige-excellence-builder-pdf",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "The groups of customers service is for",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "targets[].segment only names a segment or plan that a time applies to; segment.definition says who is in the group and segment.size how many there are",
+     "fields": [
+      "support-policy.targets[].segment"
+     ],
+     "holder": "segment"
+    },
+    {
+     "item": "What each group needs and expects from service, stated so a contact can meet it or fail it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "support-policy gains requirements[].group, as drafted on December 23 and not on main; support-policy gains requirements[].needs[].need, as drafted on December 23 and not on main",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The evidence each need rests on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "support-policy gains requirements[].needs[].from, as drafted on December 23 and not on main",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "How much each need matters to customers and how well service meets it today",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "survey-response.answers[].score is one customer's answer; the figure for a group is computed, so it is a metric-reading.value with metric-reading.entity naming the need or group",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Which functions must act for each need to be met, across the enterprise",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "support-policy.requirements, drafted on December 23 and not on main, would have to gain the functions that must act",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The legal duties service must meet",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.title, obligation.authority and obligation.basis hold the duty, who imposes it and the law cited; support-policy cites none",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The skills the people and agents who answer customers need",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "skill.needed_by[] holds the role, the level and why; support-policy says nothing about skills",
+     "fields": [],
+     "holder": "skill"
+    }
+   ]
+  },
+  {
+   "activity": "6.1.2",
+   "pcf": 20087,
+   "name": "Define customer service experience",
+   "document": "Customer service standards",
+   "alternative": "Customer charter, the short version customers read",
+   "basis": "sourced",
+   "source": "https://woolwich.ca/media/htokbhfh/corporate-policy-manual-adm-01-customer-service-standards-and-expectations.pdf",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "What a customer can expect from every contact, as promised to them",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.commitments[].promise holds the promise in the words the customer reads",
+     "fields": [
+      "support-policy.commitments[].promise"
+     ]
+    },
+    {
+     "item": "How staff handle each moment of a contact: opening it, passing the customer on, closing it",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.conduct[].when holds the moment it applies to, such as opening a reply, passing a customer on or closing; support-policy.conduct[].rule holds what is done or not done at that moment, in one sentence",
+     "fields": [
+      "support-policy.conduct[].when",
+      "support-policy.conduct[].rule"
+     ]
+    },
+    {
+     "item": "What the customer is told while the answer is not ready, and how often",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.targets[].update_hours holds hours between updates to the customer while a case is still open; support-policy.targets[].first_response_hours holds the rest",
+     "fields": [
+      "support-policy.targets[].first_response_hours",
+      "support-policy.targets[].update_hours"
+     ]
+    },
+    {
+     "item": "The tone and manner of replies",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "marketing-brand.voice holds tone and rules for how the business sounds, and this activity already reads that record",
+     "fields": [],
+     "holder": "marketing-brand"
+    },
+    {
+     "item": "What is asked of the customer, and what staff may do when a contact turns abusive",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.customer_conduct.asks holds what a customer is asked to do so they can be helped, such as describe the problem or answer questions; support-policy.customer_conduct.not_accepted holds the behaviour staff need not accept; support-policy.customer_conduct.response holds what is done about it, who may refuse further service and what they weigh first",
+     "fields": [
+      "support-policy.customer_conduct.asks",
+      "support-policy.customer_conduct.not_accepted",
+      "support-policy.customer_conduct.response"
+     ]
+    },
+    {
+     "item": "How staff are trained in the standards",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "training-plan.needs[].competency and training-plan.actions[] hold the gap and how it is closed; support-policy has no training field; support-policy.conduct[].when now names it; support-policy.conduct[].rule now names it",
+     "fields": [
+      "support-policy.conduct[].when",
+      "support-policy.conduct[].rule"
+     ],
+     "holder": "training-plan"
+    }
+   ]
+  },
+  {
+   "activity": "6.1.3",
+   "pcf": 20088,
+   "name": "Define and manage customer service channel strategy",
+   "document": "Customer service channel strategy",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://southampton.gov.uk/modernGov/%28S%2830n4owbuda0mqe55vsynzn55%29%29/documents/s34539/Appendix%201.pdf",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "Every channel customers can use, in-person contact included, and when it is answered",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.channels[].channel holds every way a customer can make contact, letter and in person included; support-policy.channels[].hours holds the rest",
+     "fields": [
+      "support-policy.channels[].channel",
+      "support-policy.channels[].hours"
+     ]
+    },
+    {
+     "item": "What each channel is for and which one customers are pointed to first",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.channels[].purpose holds the kinds of contact the channel is meant for, and any it is not; support-policy.channels[].rank holds the order customers are pointed to the channels in, 1 being the first choice",
+     "fields": [
+      "support-policy.channels[].purpose",
+      "support-policy.channels[].rank"
+     ]
+    },
+    {
+     "item": "How a customer who cannot use the first-choice channel still gets help",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.assisted_access holds how a customer who cannot use the first-choice channels still gets help",
+     "fields": [
+      "support-policy.assisted_access"
+     ]
+    },
+    {
+     "item": "The tool behind each channel",
+     "state": "held",
+     "fix": null,
+     "note": "channels[].connection names the connection record for the helpdesk tool",
+     "fields": [
+      "support-policy.channels[].connection"
+     ]
+    },
+    {
+     "item": "How many contacts each channel takes and what one contact costs on it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.channel lets contacts be counted, and the count and the cost per contact are computed, so each is a metric-reading.value with metric-reading.entity naming the channel",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What will change in the channels, by when and who owns it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.milestones[] holds name, due and status, and owner is beside them; support-policy states today's rules and holds no plan",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "How success is measured for each change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target holds the value and which way is better, and metric.decision_criteria what reading would change the plan",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "6.1.4",
+   "pcf": 10382,
+   "name": "Define customer service policies and procedures",
+   "document": "Complaint handling policy and procedure",
+   "alternative": "Customer service procedures manual",
+   "basis": "sourced",
+   "source": "https://www.ombudsman.org.uk/sites/default/files/UKCG_MCHP_for_working_group.docx",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "What counts as a complaint, who may make one, how, and how long after the event",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.complaints.covers holds what the business treats as a complaint, what it does not, and who may make one, a representative included; support-policy.complaints.how_to_complain holds where and how a customer makes a complaint; support-policy.complaints.accept_within_months holds months after the event in which a complaint is taken; a later one is taken for good reason",
+     "fields": [
+      "support-policy.complaints.covers",
+      "support-policy.complaints.how_to_complain",
+      "support-policy.complaints.accept_within_months"
+     ]
+    },
+    {
+     "item": "The stages of a complaint, who handles each and the time allowed for it",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.complaints.stages[].name holds the stage in a few words; support-policy.complaints.stages[].handled_by holds the role that handles it, and not the person complained about; support-policy.complaints.stages[].answer_days holds working days in which the stage ends with an answer; support-policy.targets[].first_response_hours, support-policy.targets[].resolution_hours hold the rest",
+     "fields": [
+      "support-policy.targets[].first_response_hours",
+      "support-policy.targets[].resolution_hours",
+      "support-policy.complaints.stages[].name",
+      "support-policy.complaints.stages[].handled_by",
+      "support-policy.complaints.stages[].answer_days"
+     ]
+    },
+    {
+     "item": "What sends a case to a person at once",
+     "state": "held",
+     "fix": null,
+     "note": "escalate_when is a closed list that includes complaint, legal-threat, safety and refund-above-limit",
+     "fields": [
+      "support-policy.escalate_when"
+     ]
+    },
+    {
+     "item": "How a failing is put right, with money or without",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.complaints.remedies holds the ways a failing may be put right besides money, such as an apology, a corrected decision or a changed procedure; support-policy.refunds.rule, support-policy.refunds.limit hold the rest",
+     "fields": [
+      "support-policy.refunds.rule",
+      "support-policy.refunds.limit",
+      "support-policy.complaints.remedies"
+     ]
+    },
+    {
+     "item": "What the final answer states and where the customer can go next if not satisfied",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.complaints.answer_contains holds what the final answer to a complaint always states; support-policy.complaints.outside_review holds where a customer who is not satisfied can go next, inside the business and outside it",
+     "fields": [
+      "support-policy.complaints.answer_contains",
+      "support-policy.complaints.outside_review"
+     ]
+    },
+    {
+     "item": "What is recorded for each case, how long it is kept and who may see it",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.case_records.keeps holds what is written down for every case, and what never is; support-policy.case_records.keep_for_months holds months a closed case is kept; support-policy.case_records.seen_by holds the roles that may read case records",
+     "fields": [
+      "support-policy.case_records.keeps",
+      "support-policy.case_records.keep_for_months",
+      "support-policy.case_records.seen_by"
+     ]
+    },
+    {
+     "item": "Who answers for complaints and for the policy",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.owner holds the person or role who answers for the policy and for how complaints are managed",
+     "fields": [
+      "support-policy.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.1.5",
+   "pcf": 10383,
+   "name": "Establish target service level for each customer segment",
+   "document": "Service level agreement for customer support",
+   "alternative": "Service level table by customer segment",
+   "basis": "sourced",
+   "source": "https://www.rwu.edu/sites/default/files/downloads/it/IT%20Policies/Service%20Level%20Agreement%20as%20of%20April%202025.pdf",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "The first reply and resolution time promised to each segment on each channel",
+     "state": "held",
+     "fix": null,
+     "note": "each entry of targets carries a segment, a channel and both times",
+     "fields": [
+      "support-policy.targets[].segment",
+      "support-policy.targets[].channel",
+      "support-policy.targets[].first_response_hours",
+      "support-policy.targets[].resolution_hours"
+     ]
+    },
+    {
+     "item": "The priority levels and the time that goes with each",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.targets[].severity holds the case severity the target applies to, on the scale of support-case.severity; absent means every severity; support-policy.targets[].first_response_hours holds the rest",
+     "fields": [
+      "support-policy.targets[].first_response_hours",
+      "support-policy.targets[].severity"
+     ]
+    },
+    {
+     "item": "The hours in which the times count",
+     "state": "held",
+     "fix": null,
+     "note": "business_hours says whether the clock runs only in open hours and channels[].hours gives them",
+     "fields": [
+      "support-policy.targets[].business_hours",
+      "support-policy.channels[].hours"
+     ]
+    },
+    {
+     "item": "What does not count against a target, such as a planned outage or a peak period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-level.exclusions is defined for exactly this, and a service-level with no customer covers everyone on the offer",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "The benchmark each target was set against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "benchmark-comparison holds median, top_quartile, peer_group and source for one metric; targets holds the line and no reason for it",
+     "fields": [],
+     "holder": "benchmark-comparison"
+    },
+    {
+     "item": "When the levels were last reviewed and when they are reviewed next",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.review_by holds when a person next reviews the policy; support-policy.reviewed holds the rest",
+     "fields": [
+      "support-policy.reviewed",
+      "support-policy.review_by"
+     ]
+    },
+    {
+     "item": "Who approved the levels",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer and decision-record.provenance.approved_by hold who approved what and when; support-policy holds no approval",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.1.6",
+   "pcf": 21707,
+   "name": "Identify and define customer service strategy integrations",
+   "document": "Working agreement between customer service and the other functions",
+   "alternative": "Operational level agreement, one per function",
+   "basis": "sourced",
+   "source": "https://www.thinkhdi.com/~/media/HDICorp/Files/Library-Archive/ola-template.docx",
+   "writes": [
+    "support-policy"
+   ],
+   "contents": [
+    {
+     "item": "Which functions customer service works with and what each side must give the other",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.works_with[].function holds the other function, by department id; support-policy.works_with[].receives holds what it passes to customer service and when, such as notice of a release, a campaign or a price change; support-policy.works_with[].sends holds what customer service passes to it and when, such as a defect customers report or a sales question",
+     "fields": [
+      "support-policy.works_with[].function",
+      "support-policy.works_with[].receives",
+      "support-policy.works_with[].sends"
+     ]
+    },
+    {
+     "item": "How fast the other function answers something customer service passed to it",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.works_with[].answer_hours holds working hours in which the other function answers something customer service sent",
+     "fields": [
+      "support-policy.works_with[].answer_hours"
+     ]
+    },
+    {
+     "item": "Who takes it when no answer comes in time",
+     "state": "held",
+     "fix": null,
+     "note": "support-policy.works_with[].escalate_to holds the role that takes it when no answer comes in that time",
+     "fields": [
+      "support-policy.works_with[].escalate_to"
+     ]
+    },
+    {
+     "item": "The tools and shared records that join them",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "channels[].connection covers the helpdesk only; connection.authoritative_for and connection.sync say which records a tool masters and which way data moves",
+     "fields": [
+      "support-policy.channels[].connection"
+     ],
+     "holder": "connection"
+    },
+    {
+     "item": "How the agreement is measured and reported",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target, metric.frequency and metric.owner hold the line, how often it is read and who answers for it",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Both sides' agreement to it, with the date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer, decided_at and provenance.approved_by hold what was agreed, when and by whom; support-policy holds no approval",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.1.1",
+   "pcf": 10390,
+   "name": "Forecast volume of customer service contacts",
+   "document": "Contact volume and staffing forecast",
+   "alternative": "Erlang C staffing table for one interval",
+   "basis": "sourced",
+   "source": "https://docs.google.com/spreadsheets/d/13VDMIG4T0rtALSGofn3836bmltGOKaL-/edit",
+   "writes": [],
+   "contents": [
+    {
+     "item": "How many contacts are expected in each period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.kind demand with forecast.lines[].period, measure and quantity holds it; week is the finest forecast.granularity, so an hourly peak cannot be shown",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "The past volume it is projected from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.opened, channel and reason can be counted, and the count for a past window is a metric-reading.value with period_start and as_of; the calculator takes volume as an input, and the APQC definition asks for the history",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How long one contact takes to handle, writing up included",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.handling_minutes holds minutes of work the case took, the writing up included, as the helpdesk or the handler records it",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The service level the staffing has to meet",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-policy.targets[].first_response_hours holds the promise, and support-policy is a control on this activity",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The share of paid time lost to breaks, training and leave, and the other assumptions",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.assumptions[] holds each as a plain sentence",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "How many people or agents each period needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.kind headcount with forecast.lines[].quantity holds the number per period",
+     "fields": [],
+     "holder": "forecast"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.1.2",
+   "pcf": 10391,
+   "name": "Schedule customer service workforce",
+   "document": "Customer service staff schedule",
+   "alternative": "Weekly shift rota",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/2024-10/ic-advanced-employee-shift-schedule-template-12231.xlsx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The week and the team it covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shift-schedule.starts, ends, timezone and purpose hold the period and what it has to cover",
+     "fields": [],
+     "holder": "shift-schedule"
+    },
+    {
+     "item": "Who works each interval",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shift-schedule.shifts[].person, starts and ends hold it, and role stands in while the seat is unfilled",
+     "fields": [],
+     "holder": "shift-schedule"
+    },
+    {
+     "item": "Which channel or queue each person covers in each interval",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "shifts[].role and shifts[].skill say who is needed and shifts[].note is free text; shifts[] needs covers, the channel or work the interval is given to",
+     "fields": [],
+     "holder": "shift-schedule"
+    },
+    {
+     "item": "Who is off and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "leave-of-absence, a record type drafted on December 23 and not on main, holds it in days",
+     "fields": []
+    },
+    {
+     "item": "The staff needed in each interval set against the staff scheduled",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "shift-schedule.purpose says in a sentence what to cover and nothing points at the forecast; shift-schedule needs forecast, the id of the headcount forecast it is drawn up to meet",
+     "fields": [],
+     "holder": "shift-schedule"
+    },
+    {
+     "item": "The limits on each person's hours",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shift-schedule.rules[] holds each labour rule and its obligation; a person's total is summed from the shifts and needs no field",
+     "fields": [],
+     "holder": "shift-schedule"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.1.3",
+   "pcf": 10392,
+   "name": "Track work force utilization",
+   "document": "Monthly staff utilization and performance review",
+   "alternative": "Team utilization dashboard",
+   "basis": "sourced",
+   "source": "https://www.cityofsacramento.gov/content/dam/portal/auditor/Audit-Reports/2-Audit-of-the-311-Call-Center.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The hours each person worked in the month",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "timesheet.person, period_start, period_end and total_hours hold it",
+     "fields": [],
+     "holder": "timesheet"
+    },
+    {
+     "item": "The share of those hours spent on customers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a computed rate, so metric-reading.value with entity naming the person or role and period_start the month; metric.measurement_function says how it is worked out",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How many contacts each person handled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.owner holds who is working the case now, and who handled it once it is resolved, by people record id or role and never by name",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "How well the schedule was kept, late starts included",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "shift-schedule.shifts[].starts holds the planned start, but timesheet.entries[] holds a date and hours and no clock time; entries[] needs started_at",
+     "fields": [],
+     "holder": "timesheet"
+    },
+    {
+     "item": "The level expected, so the figures mean something",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target and metric.bands hold the line and where a reading turns warning or breach",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "What the reviewer and the person agreed to change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.agenda[].result, meeting.outcome.follow_up and meeting.takeaways[] hold what came of the feedback session and who starts it",
+     "fields": [],
+     "holder": "meeting"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.1.4",
+   "pcf": 10393,
+   "name": "Monitor and evaluate quality of customer interactions with customer service representatives",
+   "document": "Contact quality review form",
+   "alternative": "Call monitoring scorecard",
+   "basis": "sourced",
+   "source": "https://das.nebraska.gov/materiel/purchasing/113578%20O3/Attachment%205%20-%20Sample%20Quality%20Assurance%20Form%20(1).pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Which contact was reviewed, its date and reason, and where the recording is",
+     "state": "held",
+     "fix": null,
+     "note": "external_id names the conversation in the helpdesk, where the messages stay by design, so the case needs no transcript",
+     "fields": [
+      "support-case.id",
+      "support-case.opened",
+      "support-case.reason",
+      "support-case.external_id"
+     ]
+    },
+    {
+     "item": "Who handled it and how long it took",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.owner holds who is working the case now, and who handled it once it is resolved, by people record id or role and never by name; support-case.handling_minutes holds minutes of work the case took, the writing up included, as the helpdesk or the handler records it",
+     "fields": [
+      "support-case.owner",
+      "support-case.handling_minutes"
+     ]
+    },
+    {
+     "item": "Who reviewed it and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "contact-review, a record type drafted on December 23 and not on main, holds it in marked_by and would have to gain the day of the review",
+     "fields": []
+    },
+    {
+     "item": "The answer to each criterion, with a comment on what it rests on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "contact-review, a record type drafted on December 23 and not on main, holds it in marks[].mark, marks[].why",
+     "fields": []
+    },
+    {
+     "item": "The criteria every contact is read against, what fails one outright and how many are checked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-policy.quality_checks holds how handled contacts are checked for quality",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The score for a person or a period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the share of criteria met is computed, so it is a metric-reading.value with count holding how many contacts it rests on",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The coaching that follows a weak result",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-plan.actions[].method includes coaching and needs[] holds the gap and who has it",
+     "fields": [],
+     "holder": "training-plan"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.1",
+   "pcf": 10394,
+   "name": "Receive customer problems, requests, and inquiries",
+   "document": "Customer contact intake record",
+   "alternative": "Constituent or customer intake form kept by the front desk",
+   "basis": "sourced",
+   "source": "https://www.moora.wa.gov.au/Profiles/moora/Assets/ClientData/2024/Shire_of_Moora_-_Customer_Action_Request_Form_2024.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The case's own number and when the contact arrived",
+     "state": "held",
+     "fix": null,
+     "note": "id is the case number and opened is when the customer made contact, not when it was typed in",
+     "fields": [
+      "support-case.id",
+      "support-case.opened"
+     ]
+    },
+    {
+     "item": "The channel it came in by",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.channel holds every way a customer can make contact, letter and in person included",
+     "fields": [
+      "support-case.channel"
+     ]
+    },
+    {
+     "item": "Who is asking",
+     "state": "held",
+     "fix": null,
+     "note": "customer names the customer record when there is one, and external_id leads to the conversation in the helpdesk, where a stranger's name and address stay by design",
+     "fields": [
+      "support-case.customer",
+      "support-case.external_id"
+     ]
+    },
+    {
+     "item": "What they need, and whether it is a question, a problem or a request",
+     "state": "held",
+     "fix": null,
+     "note": "summary holds the need in a sentence and kind sorts it; the customer's own words stay in the helpdesk",
+     "fields": [
+      "support-case.summary",
+      "support-case.kind"
+     ]
+    },
+    {
+     "item": "Who took it in",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.timeline[].by holds who did it, by people record id or role",
+     "fields": [
+      "support-case.timeline[].by"
+     ]
+    },
+    {
+     "item": "Whether they want an answer, and by which channel",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.reply_channel holds how the customer asked to be answered, as a channel and never an address or a number; not-wanted when they asked for no reply",
+     "fields": [
+      "support-case.reply_channel"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.2",
+   "pcf": 13482,
+   "name": "Analyze problems, requests, and inquiries",
+   "document": "Case analysis record",
+   "alternative": "Priority matrix of impact against urgency",
+   "basis": "sourced",
+   "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Problem_Record",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The kind of problem, from one fixed list",
+     "state": "held",
+     "fix": null,
+     "note": "reason is a contact reason from the support policy's own reasons list",
+     "fields": [
+      "support-case.reason"
+     ]
+    },
+    {
+     "item": "The product affected and the version, plan or device it happened on",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.product holds the product record id the case concerns; support-case.environment holds where it happened: the version, the plan, the browser or the device, with no personal details; support-case.capability holds the rest",
+     "fields": [
+      "support-case.capability",
+      "support-case.product",
+      "support-case.environment"
+     ]
+    },
+    {
+     "item": "How badly it stops the customer",
+     "state": "held",
+     "fix": null,
+     "note": "severity runs P0 to P3 on the bug scale",
+     "fields": [
+      "support-case.severity"
+     ]
+    },
+    {
+     "item": "How long there is to settle it",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.due holds when the case must be resolved, from the customer's own deadline or the support policy's target, whichever comes first",
+     "fields": [
+      "support-case.due"
+     ]
+    },
+    {
+     "item": "How many other customers have it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "bug groups the cases of one defect but the count is a computed figure, so it is metric-reading.value over the cases that share a bug or a reason",
+     "fields": [
+      "support-case.bug"
+     ],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Why it happened",
+     "state": "held",
+     "fix": null,
+     "note": "root_cause holds the cause for a problem or a complaint",
+     "fields": [
+      "support-case.root_cause"
+     ]
+    },
+    {
+     "item": "Any known answer or workaround that fits",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.cases already lists the cases an article was written from or has since answered, so the link lives there and the case needs none",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "What was checked, and what it showed",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.timeline[].what holds what was checked, found or done, in a sentence with no personal details; support-case.timeline[].source holds what the entry rests on: a record route or the helpdesk's own reference",
+     "fields": [
+      "support-case.timeline[].what",
+      "support-case.timeline[].source"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.3",
+   "pcf": 10395,
+   "name": "Resolve customer problems, requests, and inquiries",
+   "document": "Case routing and resolution record",
+   "alternative": "Routing slip that travels with the enquiry (GSA Optional Form 41)",
+   "basis": "sourced",
+   "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Incident_Record",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Who has the case now",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.owner holds who is working the case now, and who handled it once it is resolved, by people record id or role and never by name",
+     "fields": [
+      "support-case.owner"
+     ]
+    },
+    {
+     "item": "When it was passed to a person, and which rule sent it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.escalated_at holds part of it; support-case gains escalation, as drafted on December 23 and not on main",
+     "fields": [
+      "support-case.escalated_at"
+     ],
+     "holder": "support-case"
+    },
+    {
+     "item": "What another function is asked to do about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about holds what is asked and request.basis the case it came from; the activity's own route-to-owner and file-bug requests are still owed, so it writes none",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "The defect it was filed as",
+     "state": "held",
+     "fix": null,
+     "note": "bug names the bug record, whose own status and fixed_in follow the repair",
+     "fields": [
+      "support-case.bug"
+     ]
+    },
+    {
+     "item": "What settled it, and when",
+     "state": "held",
+     "fix": null,
+     "note": "resolution is what fixed it or the answer given, and resolved is the moment",
+     "fields": [
+      "support-case.resolution",
+      "support-case.resolved"
+     ]
+    },
+    {
+     "item": "Whether the cause is gone or only worked around",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.resolution_type holds whether the resolution removed the cause or only got the customer around it",
+     "fields": [
+      "support-case.resolution_type"
+     ]
+    },
+    {
+     "item": "Whether the customer agrees it is settled",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.customer_accepted holds whether the customer said the outcome settles it; absent while they have not said",
+     "fields": [
+      "support-case.customer_accepted"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.4",
+   "pcf": 10396,
+   "name": "Respond to customer problems, requests, and inquiries",
+   "document": "Reply to a customer enquiry",
+   "alternative": "Help article sent in place of a personal reply",
+   "basis": "sourced",
+   "source": "https://directory.leicester.gov.uk/media/26633/foia-18718-attachment-1.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "What the customer asked, said back to them",
+     "state": "held",
+     "fix": null,
+     "note": "summary is the need in a sentence and is what the opening of the reply restates",
+     "fields": [
+      "support-case.summary"
+     ]
+    },
+    {
+     "item": "The answer, or what they can have instead when the answer is no",
+     "state": "held",
+     "fix": null,
+     "note": "resolution is defined as what fixed it or the answer given",
+     "fields": [
+      "support-case.resolution"
+     ]
+    },
+    {
+     "item": "What happens next, who does it and by when",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.promised[].what holds the promise, as the customer would read it; support-case.promised[].owner holds who does it, by people record id or role; support-case.promised[].due holds the date the customer was given",
+     "fields": [
+      "support-case.promised[].what",
+      "support-case.promised[].owner",
+      "support-case.promised[].due"
+     ]
+    },
+    {
+     "item": "What the customer still has to send",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.waiting_for holds what the customer still has to send or decide before the case can go on, while it waits on them",
+     "fields": [
+      "support-case.waiting_for"
+     ]
+    },
+    {
+     "item": "When the first reply went out",
+     "state": "held",
+     "fix": null,
+     "note": "first_response is the moment the first reply left",
+     "fields": [
+      "support-case.first_response"
+     ]
+    },
+    {
+     "item": "The reply as it was sent",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "external_id leads to the helpdesk where the words stay; interaction holds the dated outbound exchange (happened_at, direction, by, outcome) but has no field naming the case; artifact records a built file and its hash, not a message",
+     "fields": [
+      "support-case.external_id"
+     ],
+     "holder": "interaction"
+    },
+    {
+     "item": "How to reach the business again about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-policy.channels[] holds each channel and its hours, the same for every reply, so it is read from there and not copied onto a case",
+     "fields": [],
+     "holder": "support-policy"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.5",
+   "pcf": 16928,
+   "name": "Identify and capture upsell/cross-sell opportunities",
+   "document": "Upsell or cross-sell opening note",
+   "alternative": "Statement of a customer's demands and needs",
+   "basis": "standard",
+   "source": "Hong Kong Qualifications Framework, Retail Banking sales prospecting training package, unit BRSDSB303A, sections 3.4 to 3.8 on cross-selling and matching a product to a need, https://www.hkqf.gov.hk/files/record/banking-packages/2/Banking%20TP_Sales%20Prospecting_2016%20(Final)-1706070173.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The need the customer stated that the present product does not meet",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.sales_opening.need holds the need the customer stated that the present product does not meet, with no personal details; support-case.summary holds the rest",
+     "fields": [
+      "support-case.summary",
+      "support-case.sales_opening.need"
+     ]
+    },
+    {
+     "item": "What they already buy or use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "account.products lists the products an account buys or uses; the case names only the customer",
+     "fields": [],
+     "holder": "account"
+    },
+    {
+     "item": "The product that would meet the need, and whether it is comparable, an addition or better",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.sales_opening.kind holds part of it; support-case gains interest, as drafted on December 23 and not on main",
+     "fields": [
+      "support-case.sales_opening.kind"
+     ],
+     "holder": "support-case"
+    },
+    {
+     "item": "Its price and the terms for leaving it, as the customer would be told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list.lines[].price and price-list.terms hold the price and the payment, renewal and cancellation terms",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "What the customer said when it was mentioned",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.sales_opening.answer holds what the customer said when it was mentioned, in a sentence",
+     "fields": [
+      "support-case.sales_opening.answer"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.2.6",
+   "pcf": 16937,
+   "name": "Deliver opportunity to sales team",
+   "document": "Sales referral",
+   "alternative": "Lead form filled in at first contact",
+   "basis": "sourced",
+   "source": "https://www.commbank.com.au/content/dam/commbank/other-sites/commbankbrokers/download-pdf/Commercial_connect_referral_advice.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who the customer is, and that they are one already",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.customer names the customer record, though its description allows it only once the sale is won, which shuts out selling more to a present customer",
+     "fields": [],
+     "holder": "opportunity"
+    },
+    {
+     "item": "The case the referral came from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.sales_opening.opportunity holds the opportunity record id it was handed on as",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "What they want and what for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.title says what is being sold to whom and opportunity.qualification.pain the problem that makes them act; neither is a product id",
+     "fields": [],
+     "holder": "opportunity"
+    },
+    {
+     "item": "What it may be worth and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.value and opportunity.expected_close hold both",
+     "fields": [],
+     "holder": "opportunity"
+    },
+    {
+     "item": "That the customer agreed to be contacted, and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "consent, a record type drafted on December 23 and not on main, holds it in answered_on",
+     "fields": []
+    },
+    {
+     "item": "How they would rather be reached",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.reply_channel holds how the customer asked to be answered, as a channel and never an address or a number; not-wanted when they asked for no reply",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Who takes it on and what they do first",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.owner and opportunity.next_step hold both",
+     "fields": [],
+     "holder": "opportunity"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.3.1",
+   "pcf": 10397,
+   "name": "Receive customer complaints",
+   "document": "Customer complaint form",
+   "alternative": "Entry in the complaint log",
+   "basis": "sourced",
+   "source": "https://www.consumer.vic.gov.au/library/forms/businesses/fair-trading/example-customer-complaint-form-for-businesses.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Who is complaining and when it was received",
+     "state": "held",
+     "fix": null,
+     "note": "customer names the record, opened is the moment and kind complaint marks it; contact details stay in the helpdesk by design",
+     "fields": [
+      "support-case.customer",
+      "support-case.opened",
+      "support-case.kind"
+     ]
+    },
+    {
+     "item": "Any other person or supplier involved",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.other_party holds the party id of any other person or supplier the complaint involves",
+     "fields": [
+      "support-case.other_party"
+     ]
+    },
+    {
+     "item": "What was bought, and the sale it came from",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.product holds the product record id the case concerns; support-case.order holds the sales order id the case concerns: the sale the product came from, or the paid work agreed on the case; support-case.capability holds the rest",
+     "fields": [
+      "support-case.capability",
+      "support-case.product",
+      "support-case.order"
+     ]
+    },
+    {
+     "item": "What went wrong",
+     "state": "held",
+     "fix": null,
+     "note": "summary holds it in a sentence with no personal details and external_id leads to the full account",
+     "fields": [
+      "support-case.summary",
+      "support-case.external_id"
+     ]
+    },
+    {
+     "item": "What they want done to put it right",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.outcome_sought holds what the customer wants done to put it right",
+     "fields": [
+      "support-case.complaint.outcome_sought"
+     ]
+    },
+    {
+     "item": "Who took the complaint",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.timeline[].by holds who did it, by people record id or role",
+     "fields": [
+      "support-case.timeline[].by"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.3.2",
+   "pcf": 10398,
+   "name": "Route customer complaints",
+   "document": "Complaint assessment and routing sheet",
+   "alternative": "Complaint log with the person dealing with each complaint",
+   "basis": "standard",
+   "source": "Seriousness Assessment Matrix (SAM), WA Health Complaints Management Policy 2015, https://fhhs.health.wa.gov.au/~/media/Files/Corporate/general-documents/patient-safety/PDF/WAHealthSeriousnessAssessmentMatrixSAMGuide.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "How serious the consequence is, for the customer, the money, the law and the business's name",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.seriousness holds how serious the consequence is for the customer or the business, judged on what the customer says and before any finding; support-case.severity holds the rest",
+     "fields": [
+      "support-case.severity",
+      "support-case.complaint.seriousness"
+     ]
+    },
+    {
+     "item": "How likely it is to happen again",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.recurrence holds how likely the same thing is to happen again",
+     "fields": [
+      "support-case.complaint.recurrence"
+     ]
+    },
+    {
+     "item": "Who must be told at once, and why",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.escalated_at holds part of it; support-case gains escalation, as drafted on December 23 and not on main",
+     "fields": [
+      "support-case.escalated_at"
+     ],
+     "holder": "support-case"
+    },
+    {
+     "item": "Who looks into it",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.owner holds who is working the case now, and who handled it once it is resolved, by people record id or role and never by name",
+     "fields": [
+      "support-case.owner"
+     ]
+    },
+    {
+     "item": "When the answer is due",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.due holds when the case must be resolved, from the customer's own deadline or the support policy's target, whichever comes first",
+     "fields": [
+      "support-case.due"
+     ]
+    },
+    {
+     "item": "What it is about, and the defect it was filed as",
+     "state": "held",
+     "fix": null,
+     "note": "reason is the policy's contact reason and bug the record it was filed as",
+     "fields": [
+      "support-case.reason",
+      "support-case.bug"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.3.3",
+   "pcf": 10399,
+   "name": "Resolve customer complaints",
+   "document": "Complaint investigation report",
+   "alternative": "Redress decision with its reasons",
+   "basis": "sourced",
+   "source": "https://www.edb.gov.hk/attachment/en/sch-admin/admin/school-complaints/School%20Investigation%20Report%20-%20Template_en.doc",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Each thing complained of, listed separately, and whether it was upheld",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.issues[].issue holds one thing complained of, in a sentence with no personal details; support-case.complaint.issues[].finding holds what the investigation concluded; absent while it is open; support-case.summary holds the rest",
+     "fields": [
+      "support-case.summary",
+      "support-case.complaint.issues[].issue",
+      "support-case.complaint.issues[].finding"
+     ]
+    },
+    {
+     "item": "What happened, in order, with the evidence for each step",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.timeline[].at holds when it happened; support-case.timeline[].what holds what was checked, found or done, in a sentence with no personal details; support-case.timeline[].source holds what the entry rests on: a record route or the helpdesk's own reference",
+     "fields": [
+      "support-case.timeline[].at",
+      "support-case.timeline[].what",
+      "support-case.timeline[].source"
+     ]
+    },
+    {
+     "item": "Why it happened",
+     "state": "held",
+     "fix": null,
+     "note": "root_cause holds the reason for a problem or a complaint",
+     "fields": [
+      "support-case.root_cause"
+     ]
+    },
+    {
+     "item": "What is given to put it right",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.promised holds what the business told the customer it would do next, each with who does it and by when; support-case.refund.amount holds the rest",
+     "fields": [
+      "support-case.refund.amount",
+      "support-case.promised"
+     ]
+    },
+    {
+     "item": "Who decided the redress, and the reason",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "refund.decision names the decision for money only; decision-record.answer, decided_by and reasons hold the decision itself, whether money moves or not",
+     "fields": [
+      "support-case.refund.decision"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What stops it happening to anyone else",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[] holds each step with owner, due and evidence, and its trigger list has complaint, though it has no field naming the case",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.3.4",
+   "pcf": 10400,
+   "name": "Respond to customer complaints",
+   "document": "Complaint decision letter",
+   "alternative": "Final response letter as the ombudsman's guide sets it out",
+   "basis": "sourced",
+   "source": "https://www.eastdunbarton.gov.uk/media/sbxfseb5/stage-2-decision-template.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Each complaint as agreed, what should have happened, and the decision on it with its reason",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.issues[].issue holds one thing complained of, in a sentence with no personal details; support-case.complaint.issues[].should_have holds what should have happened: the promise, policy or duty it is judged against; support-case.complaint.issues[].finding holds what the investigation concluded; absent while it is open; support-case.complaint.issues[].because holds why it was found so, comparing what happened with what should have; support-case.resolution holds the rest",
+     "fields": [
+      "support-case.resolution",
+      "support-case.complaint.issues[].issue",
+      "support-case.complaint.issues[].should_have",
+      "support-case.complaint.issues[].finding",
+      "support-case.complaint.issues[].because"
+     ]
+    },
+    {
+     "item": "How it was looked into",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.timeline[].what holds what was checked, found or done, in a sentence with no personal details",
+     "fields": [
+      "support-case.timeline[].what"
+     ]
+    },
+    {
+     "item": "An apology for what was found wrong",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.apology holds what the business said sorry for, in a sentence; absent when nothing was found wrong",
+     "fields": [
+      "support-case.complaint.apology"
+     ]
+    },
+    {
+     "item": "Each action promised, with its completion date",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.promised[].what holds the promise, as the customer would read it; support-case.promised[].due holds the date the customer was given",
+     "fields": [
+      "support-case.promised[].what",
+      "support-case.promised[].due"
+     ]
+    },
+    {
+     "item": "Where to take it if they are still unhappy",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-policy.complaints.outside_review holds where a customer who is not satisfied can go next, inside the business and outside it",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "When the final reply went out, and whether they accepted it",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.complaint.final_response holds when the final reply to the complaint went out, which is not always when the case was resolved; support-case.customer_accepted holds whether the customer said the outcome settles it; absent while they have not said; support-case.resolved holds the rest",
+     "fields": [
+      "support-case.resolved",
+      "support-case.complaint.final_response",
+      "support-case.customer_accepted"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.2.3.5",
+   "pcf": 19072,
+   "name": "Analyze customer complaints and response/redressal",
+   "document": "Complaints analysis report",
+   "alternative": "Learning review of one complaint, step by step",
+   "basis": "sourced",
+   "source": "https://www.blaby.gov.uk/media/jf2pe0aa/annual-complaints-report-2025-1.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "How many complaints, by what they were about, against the period before",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a count is computed: metric-reading.value with entity for the reason and period_start and as_of for the period, over cases of kind complaint",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The share answered in the time promised",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, computed from support-case.opened and the proposed final reply date against support-policy.targets[]",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The share upheld, partly upheld and not upheld",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, which cannot be computed until a case can hold a finding on each issue",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What an outside body decided on the ones taken further",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "authority-notice holds the letter with authority, reference, kind ruling and response; it has no field naming the case",
+     "fields": [],
+     "holder": "authority-notice"
+    },
+    {
+     "item": "The lesson drawn from each complaint upheld",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.complaint.lesson holds what the business learned from the complaint and would do differently, named as a condition and never as a person",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "What the pattern shows about the service and about which customers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.findings[] holds each statement with its confidence and the cases behind it, and informs names the decisions it is for",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The improvements planned, who owns each and whether it worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[] holds owner, due, done and evidence, and verified_on the day somebody checked it worked",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.4.1",
+   "pcf": 10364,
+   "name": "Authorize return",
+   "document": "Return merchandise authorization form",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://cdn.shopify.com/s/files/1/0029/0121/3245/files/Zepf_Surgical_RMA_Form.pdf",
+   "writes": [
+    "return-authorisation"
+   ],
+   "contents": [
+    {
+     "item": "The return number, the customer and the order or invoice the goods were bought on",
+     "state": "held",
+     "fix": null,
+     "note": "id serves as the return number, customer points at the customer record and order names the order or invoice; contact details stay with the customer",
+     "fields": [
+      "return-authorisation.id",
+      "return-authorisation.customer",
+      "return-authorisation.order"
+     ]
+    },
+    {
+     "item": "Each product going back with its quantity and its lot or serial number",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "return-authorisation.lines[].item, return-authorisation.lines[].quantity hold part of it; returned-item, a record type drafted on December 23 and not on main, holds it in lot, serial",
+     "fields": [
+      "return-authorisation.lines[].item",
+      "return-authorisation.lines[].quantity"
+     ]
+    },
+    {
+     "item": "The customer's own reason or description of the problem",
+     "state": "held",
+     "fix": null,
+     "note": "reason is required free text and holds the customer's words",
+     "fields": [
+      "return-authorisation.reason"
+     ]
+    },
+    {
+     "item": "What the customer gets for it and the amount",
+     "state": "held",
+     "fix": null,
+     "note": "resolution is refund, replace, repair or credit, and amount is the sum with its currency, after any restocking fee",
+     "fields": [
+      "return-authorisation.resolution",
+      "return-authorisation.amount"
+     ]
+    },
+    {
+     "item": "Who authorized or refused it, and the date the authorization runs out",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "return-authorisation.decision holds the decision id a person authorised or refused the return with; return-authorisation.valid_until holds the last day the goods can be sent back under this authorisation; who decided, when and why are read from that decision-record",
+     "fields": [
+      "return-authorisation.status",
+      "return-authorisation.decision",
+      "return-authorisation.valid_until"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Where and how to send the goods back, who pays, and how to pack them",
+     "state": "held",
+     "fix": null,
+     "note": "return-authorisation.send_back.to holds the business's own place the goods go to, such as a warehouse or a returns desk; return-authorisation.send_back.method holds how they travel, such as a prepaid label, a carrier collection or drop-off; return-authorisation.send_back.paid_by holds who pays for the return shipping; return-authorisation.send_back.instructions holds how to pack and mark the goods, including where the return number goes",
+     "fields": [
+      "return-authorisation.send_back.to",
+      "return-authorisation.send_back.method",
+      "return-authorisation.send_back.paid_by",
+      "return-authorisation.send_back.instructions"
+     ]
+    },
+    {
+     "item": "The terms a return is accepted on: time limits, fees and goods that cannot come back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "these are standing rules, so they sit in support-policy.refunds.rule, which says in plain words when a customer gets a refund or credit; the authorization reads it and does not copy it",
+     "fields": [],
+     "holder": "support-policy"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.4.2",
+   "pcf": 20095,
+   "name": "Process return and record reason",
+   "document": "Returned goods record",
+   "alternative": "Receipt advice (UBL 2.3)",
+   "basis": "standard",
+   "source": "21 CFR 211.204, records of returned drug products, https://www.law.cornell.edu/cfr/text/21/211.204",
+   "writes": [
+    "return-authorisation"
+   ],
+   "contents": [
+    {
+     "item": "The day the goods came back",
+     "state": "held",
+     "fix": null,
+     "note": "received holds the date the goods arrived",
+     "fields": [
+      "return-authorisation.received"
+     ]
+    },
+    {
+     "item": "How many units actually arrived against how many were authorized",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "return-authorisation.lines[].quantity holds part of it; returned-item, a record type drafted on December 23 and not on main, holds it in received_on",
+     "fields": [
+      "return-authorisation.lines[].quantity"
+     ]
+    },
+    {
+     "item": "The condition the goods were found in",
+     "state": "held",
+     "fix": null,
+     "note": "lines[].condition holds what the inspection found for each item",
+     "fields": [
+      "return-authorisation.lines[].condition"
+     ]
+    },
+    {
+     "item": "The reason for the return, confirmed and coded so that returns can be counted by cause",
+     "state": "held",
+     "fix": null,
+     "note": "return-authorisation.reason_code holds the confirmed reason as one entry of the support policy's reasons list, so returns can be counted by cause; reason keeps the customer's words; return-authorisation.reason holds the rest",
+     "fields": [
+      "return-authorisation.reason",
+      "return-authorisation.reason_code"
+     ]
+    },
+    {
+     "item": "What was finally done with the units, and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in ended.where, ended.on",
+     "fields": []
+    },
+    {
+     "item": "Whether the reason points at other units, and the investigation opened",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.title, bug.severity and bug.repro hold the defect and its investigation, reached through return-authorisation.case and support-case.bug",
+     "fields": [],
+     "holder": "bug"
+    },
+    {
+     "item": "The refund paid, with its date",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "amount is what was agreed; payment.kind refund, payment.amount and payment.value_date hold the money that left, and payment has no field naming the return it settles",
+     "fields": [
+      "return-authorisation.amount"
+     ],
+     "holder": "payment"
+    }
+   ]
+  },
+  {
+   "activity": "6.2.5",
+   "pcf": 12840,
+   "name": "Report incidents and risks to regulatory bodies",
+   "document": "Product safety and noncompliance notification",
+   "alternative": "Section 15(b) full report to the CPSC (16 CFR 1115.13(d))",
+   "basis": "sourced",
+   "source": "https://assets.publishing.service.gov.uk/media/698ddee043eb912f2e15b35d/product-safety-and-noncompliance-notification-form.odt",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who is notifying: registered name, address, company number and role in the supply chain",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "venture holds name and form.legal_form only; it needs the registered name, address, company number and whether it is the maker, importer, distributor or retailer. party.legal_name exists but describes outsiders",
+     "fields": [],
+     "holder": "venture"
+    },
+    {
+     "item": "Which product it is: brand, model, category, barcode and country of origin",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product holds name and description; it needs the model, the category and the country of origin. inventory-item.gtin already holds the barcode",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "Which batches are affected, how many units, and when and where they were sold",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; recall.scope.lots holds the lot ids the recall covers, so its units and dates can be read from the lots; recall.scope.sold_from holds the first day an affected unit was sold; recall.scope.sold_to holds the last day an affected unit was sold; recall.scope.sold_where holds the countries, stores and sites the affected units were sold in",
+     "fields": [],
+     "holder": "recall"
+    },
+    {
+     "item": "What is wrong, how it was found, and the legal provision or standard it fails",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.condition holds what was found, criterion the clause it was measured against, cause and effect the rest; a test result itself is an inspection",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "Each accident or injury linked to the product, with its date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.outcome holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died; support-case.harm.description holds what happened and what harm it did, with no name and no detail that identifies the person",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The outcome of the risk assessment",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "recall.severity holds the level reached; the reasoning behind it is the assessment that 6.4.2 produces and is not repeated here",
+     "fields": [],
+     "holder": "recall"
+    },
+    {
+     "item": "The corrective actions taken and planned, with their dates and results",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.containment[] holds what stops the harm now and steps[] what follows, each with due, done and evidence; it has no field for the countries an action covers",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Which authority it went to, when, by whom, and proof it arrived",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.kind regulatory-report, filing.authority, filed_on, filed_by and confirmation hold the submission",
+     "fields": [],
+     "holder": "filing"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.1",
+   "pcf": 20605,
+   "name": "Register products",
+   "document": "Product registration card",
+   "alternative": "Online product registration page",
+   "basis": "sourced",
+   "source": "https://www.govinfo.gov/content/pkg/CFR-2017-title16-vol2/pdf/CFR-2017-title16-vol2-part1130.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The product model and its date of manufacture, printed by the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "lot.product, lot.lot_number and lot.produced_on hold them for each batch, and product.name holds the name",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "Which unit this person holds",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in serial",
+     "fields": []
+    },
+    {
+     "item": "The day it was registered and how: card, web page or email",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in registered_on and would have to gain how it was registered",
+     "fields": []
+    },
+    {
+     "item": "How to reach the holder: name, address, email and phone",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "customer-account, a record type drafted on December 23 and not on main, holds it in contact_points",
+     "fields": []
+    },
+    {
+     "item": "The promise to use the details only for a safety alert or a recall, and how long they are kept",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a policy with topic privacy holds each promise in policy.rules[].text with its basis; the source keeps the details at least six years from manufacture",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.1",
+   "pcf": 20096,
+   "name": "Receive warranty claim",
+   "document": "Warranty claim form",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://www.carefreeofcolorado.com/wp-content/uploads/Carefree-Warranty-Claim-Form.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The claim's own number and the date it arrived",
+     "state": "held",
+     "fix": null,
+     "note": "id numbers the claim and opened is when the customer made contact",
+     "fields": [
+      "support-case.id",
+      "support-case.opened"
+     ]
+    },
+    {
+     "item": "Who is claiming",
+     "state": "held",
+     "fix": null,
+     "note": "customer points at the customer record; the name and contact details stay there by design and are not copied to the case",
+     "fields": [
+      "support-case.customer"
+     ]
+    },
+    {
+     "item": "Which product and which unit of it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.product holds part of it; product-registration, a record type drafted on December 23 and not on main, holds it in serial",
+     "fields": [
+      "support-case.product"
+     ]
+    },
+    {
+     "item": "When it was bought, with the proof of purchase",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.order holds part of it; product-registration, a record type drafted on December 23 and not on main, holds it in bought_on",
+     "fields": [
+      "support-case.order"
+     ]
+    },
+    {
+     "item": "What went wrong and when it was found",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.summary holds part of it; warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found",
+     "fields": [
+      "support-case.summary"
+     ]
+    },
+    {
+     "item": "What the claimant asks for",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in chosen.remedy",
+     "fields": []
+    },
+    {
+     "item": "The photos and papers sent with the claim",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in proof.sent",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.2",
+   "pcf": 12671,
+   "name": "Validate warranty claim",
+   "document": "Warranty coverage check",
+   "alternative": "Claim screening criteria, a table of conditions and what each one means for the claim",
+   "basis": "standard",
+   "source": "16 CFR 701.3(a), the terms a written warranty must state (https://www.ecfr.gov/current/title-16/section-701.3)",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The standing terms the claim is read against: who is covered, what is covered and excluded, for how long and from what event, and the remedies",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in warranties",
+     "fields": []
+    },
+    {
+     "item": "Whether the claimant is someone the warranty extends to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.customer says who claims and sales-order.customer says who bought; comparing the two answers it, once the case names the order",
+     "fields": [],
+     "holder": "sales-order"
+    },
+    {
+     "item": "Whether the fault appeared inside the term",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in bought_on; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered and would have to gain the day the fault was found",
+     "fields": []
+    },
+    {
+     "item": "Whether the part and the fault are covered or excluded, and the term that says so",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem, cover.covered, cover.term and would have to gain the part that failed",
+     "fields": []
+    },
+    {
+     "item": "The rights the law gives the claimant whatever the terms say",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.basis cites the law and obligation.title names the duty, such as an implied warranty; support-case cites neither",
+     "fields": [],
+     "holder": "obligation"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.3",
+   "pcf": 20097,
+   "name": "Investigate warranty issues",
+   "document": "Warranty investigation report",
+   "alternative": "8D problem analysis report",
+   "basis": "sourced",
+   "source": "https://webarchive.library.unt.edu/web/20130214090937/http://www.apd.army.mil/pdffiles/r702_7.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The claim being answered and the item and fault under investigation",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.id, support-case.summary hold part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed",
+     "fields": [
+      "support-case.id",
+      "support-case.summary"
+     ]
+    },
+    {
+     "item": "How the item was examined, by whom and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in checks",
+     "fields": []
+    },
+    {
+     "item": "The defective item received back and its condition",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "return-authorisation.received and lines[].condition hold it, and its case field already points at the support case",
+     "fields": [],
+     "holder": "return-authorisation"
+    },
+    {
+     "item": "What the examination found",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in investigation.cause",
+     "fields": []
+    },
+    {
+     "item": "The cause of the fault",
+     "state": "held",
+     "fix": null,
+     "note": "root_cause holds why it happened and bug points at the defect when the product is software",
+     "fields": [
+      "support-case.root_cause",
+      "support-case.bug"
+     ]
+    },
+    {
+     "item": "Whether the same fault sits in other units or in stock",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "inspection.lot, sample_size and defects hold a check of the batch the unit came from; support-case is about the one unit",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "The corrective action recommended",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step holds it with an owner, a date and closing evidence; the activity only asks for one through a request that is not built",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.4",
+   "pcf": 20101,
+   "name": "Determine responsible party",
+   "document": "Responsible party determination",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://www.boeingsuppliers.com/anaheim/flysheets/881-g-88.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The part that failed and who supplied it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed; supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in supplier",
+     "fields": []
+    },
+    {
+     "item": "The purchase order the part was bought on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "purchase-order.id, supplier and lines[].item hold it, and it is reached through the supplier the case names",
+     "fields": [],
+     "holder": "purchase-order"
+    },
+    {
+     "item": "The root cause the finding rests on",
+     "state": "held",
+     "fix": null,
+     "note": "root_cause holds why it happened, as the investigation left it",
+     "fields": [
+      "support-case.root_cause"
+     ]
+    },
+    {
+     "item": "Every other warranty that covers the same part, and what each one promises",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty and terms[].text, with terms[].on them, hold a supplier's or a repairer's promise; the business's own promise belongs on product",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Who is responsible: the business, the supplier or the customer",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in pays.who",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.5",
+   "pcf": 20102,
+   "name": "Manage pre-authorizations",
+   "document": "Warranty repair authorization request",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://form.jotform.com/230926687168166",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The unit, the part and the fault the work is for",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.summary, support-case.product hold part of it; product-registration, a record type drafted on December 23 and not on main, holds it in serial; warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed",
+     "fields": [
+      "support-case.summary",
+      "support-case.product"
+     ]
+    },
+    {
+     "item": "The work proposed, with its labor, travel and parts priced",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "quote.lines[] with direction received holds each line, its quantity and its amount, and quote.total the sum; support-case holds no estimate",
+     "fields": [],
+     "holder": "quote"
+    },
+    {
+     "item": "Which work needs approval first, and the most that is paid",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in claim_codes[].approve_first and would have to gain the most that is paid without asking",
+     "fields": []
+    },
+    {
+     "item": "The amount approved before the work starts",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, would have to gain the amount approved before the work starts",
+     "fields": []
+    },
+    {
+     "item": "Who approved it and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and decided_at hold it, and its id is the authorization number the repairer quotes",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "That the applicant was told, and on what date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "interaction.happened_at, kind and about hold the message that carried the approval; support-case.first_response is the first reply only",
+     "fields": [],
+     "holder": "interaction"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.6",
+   "pcf": 12668,
+   "name": "Approve or reject warranty claim",
+   "document": "Warranty claim decision",
+   "alternative": null,
+   "basis": "standard",
+   "source": "WAC 44-10-200, the arbitration decision on a new vehicle warranty claim (https://lawfilesext.leg.wa.gov/law/WAC/WAC%20%2044%20%20TITLE/WAC%20%2044%20-%2010%20%20CHAPTER/WAC%20%2044%20-%2010%20-200.htm)",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The claim being decided",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question states it and decides.path names the case file",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The findings of fact it rests on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons[] holds each claim for or against with its citations, so the investigation's finding and cause are cited and not copied",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The warranty term or exclusion applied to those facts",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.term",
+     "fields": []
+    },
+    {
+     "item": "Approved or rejected",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer and status hold it; the case points at the decision and does not repeat the answer",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The remedy granted",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.what",
+     "fields": []
+    },
+    {
+     "item": "The amount granted and how it was worked out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.refund.amount can hold the figure and nothing there holds the working; decision-record.reasons[] can carry it as a claim with its citations",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Who decided and the date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and decided_at hold both, and the reversal of an earlier answer stays in its versions",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.7",
+   "pcf": 20103,
+   "name": "Notify originator of approve/reject decision",
+   "document": "Claim decision letter to the claimant",
+   "alternative": "Reply sent from the helpdesk with the same contents",
+   "basis": "standard",
+   "source": "40 CFR 85.2106(d) to (f), warranty claim procedures (https://www.ecfr.gov/current/title-40/section-85.2106)",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The claim it answers, by number and date received",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.id and opened hold both; the activity writes no record type that exists",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Whether the claim will be honored",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer holds it, and the letter fetches it so the letter and the decision cannot differ",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "For a denial, the basis in writing: the term applied and the finding that brings the claim under it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.term, investigation.cause",
+     "fields": []
+    },
+    {
+     "item": "How the claimant can contest a denial",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in terms.disputes",
+     "fields": []
+    },
+    {
+     "item": "The time limit the answer is due by",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in warranties[].settled_within_days",
+     "fields": []
+    },
+    {
+     "item": "The date it went to the claimant and how",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "interaction.happened_at, kind and customer hold the sending",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "The letter as it was sent",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.output.sha256 and built_from[] hold which text went out and from which records; support-case keeps no transcript by design",
+     "fields": [],
+     "holder": "artifact"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.8",
+   "pcf": 20104,
+   "name": "Authorize payment",
+   "document": "Payment voucher for an approved claim",
+   "alternative": null,
+   "basis": "sourced",
+   "source": "https://training.fema.gov/instructors/docs/sf-1034%20-%20public%20voucher%20for%20purchases%20and%20services.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who is paid",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "payment.counterparty holds the party id, which may be the customer or the repairer who did the work",
+     "fields": [],
+     "holder": "payment"
+    },
+    {
+     "item": "What is paid for, line by line",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "invoice.lines[].description, quantity and line_amount hold a repairer's bill, matched to the payment by payment.invoice",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "The amount approved for payment",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "payment.amount holds it; when the customer is paid back, support-case.refund.amount holds what was granted on the case",
+     "fields": [],
+     "holder": "payment"
+    },
+    {
+     "item": "Who certified it for payment, and the date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and decided_at hold it; support-case.refund.decision already names a spend-money decision, for a refund only",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The account it is charged to and the payment reference",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "payment.money_account, journal_entry and end_to_end_id hold them",
+     "fields": [],
+     "holder": "payment"
+    },
+    {
+     "item": "Which claim it settles",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount and would have to gain the payment id",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.9",
+   "pcf": 20105,
+   "name": "Close claim",
+   "document": "Closed claim file record",
+   "alternative": null,
+   "basis": "standard",
+   "source": "10 CCR 2695.3, file and record documentation of a claim, written for insurers (https://www.law.cornell.edu/regulations/california/10-CCR-2695.3)",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The claim number, the cover claimed under and the date of the loss",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.id, support-case.product hold part of it; warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found",
+     "fields": [
+      "support-case.id",
+      "support-case.product"
+     ]
+    },
+    {
+     "item": "The final decision, with the date it was accepted or denied",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.refund.decision holds part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover and would have to gain the decision id",
+     "fields": [
+      "support-case.refund.decision"
+     ]
+    },
+    {
+     "item": "What settled it and the state it ended in",
+     "state": "held",
+     "fix": null,
+     "note": "resolution is what fixed it or the answer given, and closed is a final state only a person sets",
+     "fields": [
+      "support-case.resolution",
+      "support-case.status",
+      "support-case.resolved"
+     ]
+    },
+    {
+     "item": "The date it was paid, or that it closed without payment",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "payment.value_date holds the day the bank reports; a claim with a decision and no payment closed without one",
+     "fields": [],
+     "holder": "payment"
+    },
+    {
+     "item": "Every step with its date, so the file can be replayed",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "three dates are held; the append-only provenance line per write holds who changed what and when for the rest",
+     "fields": [
+      "support-case.opened",
+      "support-case.first_response",
+      "support-case.resolved"
+     ],
+     "holder": "provenance"
+    },
+    {
+     "item": "How long the closed file is kept",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text holds a retention rule; the cited rule keeps the current year and four before it, and the period is standing, so it is not a fact of one claim",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.2.10",
+   "pcf": 12667,
+   "name": "Reconcile warranty transaction disposition",
+   "document": "Warranty claim reconciliation log",
+   "alternative": null,
+   "basis": "proposal",
+   "source": "Our own reading of what a claim's records must agree on; the only template found was a software vendor's page, which is not used as a source",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The claim and where it stands",
+     "state": "held",
+     "fix": null,
+     "note": "id and status hold both; whether it was approved or rejected is read from the decision",
+     "fields": [
+      "support-case.id",
+      "support-case.status"
+     ]
+    },
+    {
+     "item": "The amount approved against the amount paid, and the date it was paid",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "refund.amount is what was granted; payment.amount, status and value_date hold what moved, and the difference is computed and never stored",
+     "fields": [
+      "support-case.refund.amount"
+     ],
+     "holder": "payment"
+    },
+    {
+     "item": "Whether the repaired or replacement item reached the claimant",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shipment.arrived_on and outcome hold the delivery; support-case has no delivery field",
+     "fields": [],
+     "holder": "shipment"
+    },
+    {
+     "item": "Whether the failed item came back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "return-authorisation.received holds the date and its case field points at the claim",
+     "fields": [],
+     "holder": "return-authorisation"
+    },
+    {
+     "item": "What does not match and who is following it up, with the date it was checked",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.differs and would have to gain the day the claim was checked against its records",
+     "fields": []
+    },
+    {
+     "item": "How many claims are unpaid and for how long",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a count and an age are computed: metric-reading.value holds one reading and metric.measurement_function how it is worked out; neither is a field of a case",
+     "fields": [],
+     "holder": "metric-reading"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.3.1",
+   "pcf": 20107,
+   "name": "Create supplier recovery claims",
+   "document": "Supplier recovery claim",
+   "alternative": "Report of discrepancy sent to the supplier (US Standard Form 364)",
+   "basis": "sourced",
+   "source": "https://portal.rockwellcollins.com/fr/web/support-self-service/commercial-claim-form/-/document_library/UyB0Id4ncExU/view_file/5269801",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The supplier the cost is claimed from",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in supplier",
+     "fields": []
+    },
+    {
+     "item": "The claim's references: the supplier's claim number and the order the part was bought on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in purchase_order and would have to gain the supplier's own claim number",
+     "fields": []
+    },
+    {
+     "item": "The one failed part claimed for, by part number and serial number",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed; product-registration, a record type drafted on December 23 and not on main, holds it in serial",
+     "fields": []
+    },
+    {
+     "item": "The date it failed and the date it was put right",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found",
+     "fields": []
+    },
+    {
+     "item": "What went wrong and what was done about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.root_cause holds why it happened and support-case.resolution what fixed it; this activity reads the case and does not write it",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The amount claimed, split into labour hours at a rate, parts at a price and freight",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in worked_out",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.3.2",
+   "pcf": 20108,
+   "name": "Negotiate recoveries with suppliers",
+   "document": "Supplier recovery agreement",
+   "alternative": "Credit note from the supplier, where the claim is accepted without talks",
+   "basis": "sourced",
+   "source": "https://www.sec.gov/Archives/edgar/data/0001144215/000119312504057408/dex10iiia1.htm",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The recalled product and the supplier's part that caused the fault",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in goods",
+     "fields": []
+    },
+    {
+     "item": "How the affected units are told apart, so only those are paid for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "recall.affected holds the lots, serial ranges or sale dates and recall.units the count",
+     "fields": [],
+     "holder": "recall"
+    },
+    {
+     "item": "The amount the supplier pays, its cap and what happens above the cap",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.amount holds the figure and contract.terms[].text the cap and what happens above it, with contract.terms[].on saying the term binds them",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Which costs count and which are left out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "one line each in contract.terms[].text, with contract.terms[].measured_by for the record the cost is read from",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "When payment is due",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[].due holds the date owed; a payment record with direction incoming then shows the money arrive",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The cost record behind each reimbursement, traceable to one customer or site",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in worked_out",
+     "fields": []
+    },
+    {
+     "item": "How the recalled units go back to the supplier",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in returns",
+     "fields": []
+    },
+    {
+     "item": "What neither side admits, and how a dispute under the agreement is settled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[].text holds the reservation and contract.governing_law the law and the forum",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "6.3.4.1",
+   "pcf": 10320,
+   "name": "Confirm specific service requirements for individual customer",
+   "document": "Service order",
+   "alternative": "Customer service request form, before any price is agreed",
+   "basis": "sourced",
+   "source": "https://www.umassmed.edu/globalassets/office-of-research/research-core-facilities/voucher-program/core-order-form-3.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "Which customer the work is for",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.customer is the customer record's id",
+     "fields": [
+      "support-case.customer"
+     ]
+    },
+    {
+     "item": "The customer's contact people and billing address",
+     "state": "absent",
+     "fix": "drop",
+     "note": "the case keeps no contact details by design, and customer and party hold names only; they stay in the helpdesk tool that support-case.external_id points to",
+     "fields": []
+    },
+    {
+     "item": "The references: our order number, the customer's own reference and their purchase order number",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.id, support-case.order hold part of it; service-order, a record type drafted on December 23 and not on main, would have to gain the customer's own reference for the work",
+     "fields": [
+      "support-case.id",
+      "support-case.order"
+     ]
+    },
+    {
+     "item": "What work is wanted and what the customer will get at the end",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "support-case.summary holds the need in one sentence; sales-order.lines[].description holds each piece of work agreed",
+     "fields": [
+      "support-case.summary"
+     ],
+     "holder": "sales-order"
+    },
+    {
+     "item": "The unit the customer hands over, its condition and how to handle it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in serial; returned-item, a record type drafted on December 23 and not on main, holds it in checks[].condition",
+     "fields": []
+    },
+    {
+     "item": "When the customer needs it and when it is expected to be done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "sales-order.delivery.requested_by and promised_by hold the two dates; support-case.opened is only when contact was made",
+     "fields": [],
+     "holder": "sales-order"
+    },
+    {
+     "item": "The estimated price, by item, quantity and unit price",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "sales-order.lines[].quantity, unit_price and amount, with total; a price still being offered sits on quote with the same lines",
+     "fields": [],
+     "holder": "sales-order"
+    },
+    {
+     "item": "The customer's go-ahead: who authorised the work and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in agreement",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.4.2",
+   "pcf": 10321,
+   "name": "Identify and schedule resources to meet service requirements",
+   "document": "Service schedule",
+   "alternative": "Resource planning worksheet: what each job needs, what is on hand and what must be ordered (FEMA form ICS 215)",
+   "basis": "sourced",
+   "source": "https://docs.google.com/spreadsheets/d/10hC9aRk8tbELsI5WTo-4JrrSG1lmbz3tZsCq1kZrWeQ",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each service order on the schedule: its number, what is to be done, who asked and its priority",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in work, comes_from and priority",
+     "fields": []
+    },
+    {
+     "item": "Who does each order, and when it starts and ends",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in assigned and timing",
+     "fields": []
+    },
+    {
+     "item": "Where the work is done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shift-schedule.shifts[].workplace points at workplaces[], whose kind can be customer-site",
+     "fields": [],
+     "holder": "shift-schedule"
+    },
+    {
+     "item": "The parts and equipment each order needs",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in needs",
+     "fields": []
+    },
+    {
+     "item": "What of that is already on hand",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "inventory-item.on_hand less committed is what is free for the job",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "What is short and has to be ordered, and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requisition.lines[].item, quantity and needed_by hold the shortfall, and purpose can name the service order",
+     "fields": [],
+     "holder": "requisition"
+    },
+    {
+     "item": "Where each order stands",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in visits",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.4.3",
+   "pcf": 10322,
+   "name": "Provide service to specific customers",
+   "document": "Completed service work order",
+   "alternative": "Field service report signed on site",
+   "basis": "sourced",
+   "source": "https://docs.google.com/spreadsheets/d/1zmp_r8acygldIXJmjFzR45NPGZkDdPOvbkiT9rB_cf4",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The order number, the customer and the work they asked for",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.id, customer and summary hold the three",
+     "fields": [
+      "support-case.id",
+      "support-case.customer",
+      "support-case.summary"
+     ]
+    },
+    {
+     "item": "What was found and what was done",
+     "state": "held",
+     "fix": null,
+     "note": "support-case.root_cause says why it happened and support-case.resolution what fixed it",
+     "fields": [
+      "support-case.root_cause",
+      "support-case.resolution"
+     ]
+    },
+    {
+     "item": "Who did the work, and when they arrived and left",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in visits[].by, visits[].started, visits[].ended",
+     "fields": []
+    },
+    {
+     "item": "The parts and materials used",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in visits[].parts_used",
+     "fields": []
+    },
+    {
+     "item": "What it cost: labour, materials, tax and the total",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "invoice.lines[] with quantity, unit_price and line_amount, then tax_total and payable_amount; support-case.refund is the only money on a case",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "Whether the order was delivered in full, in part or not at all",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.status holds part of it; service-order, a record type drafted on December 23 and not on main, holds it in visits[].result",
+     "fields": [
+      "support-case.status"
+     ]
+    },
+    {
+     "item": "The customer's confirmation that the work was done, with its date",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in visits[].proof",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.3.4.4",
+   "pcf": 10323,
+   "name": "Ensure quality of service",
+   "document": "Service quality monitoring report",
+   "alternative": "Monthly service review with the customer",
+   "basis": "sourced",
+   "source": "https://www.nitaac.nih.gov/sites/default/files/2024-03/Quality%20Assurance%20Surveillance%20Plan%20%28QASP%29%20%E2%80%93%20Template.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "The service standard being checked and the level that is good enough",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-level.targets[].measures, target and method hold it; support-policy.targets covers only reply and resolution hours",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "The period looked at and how many orders were checked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.period_start, as_of and count hold them; survey.opens and closes date the asking, not the service",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The rate achieved, and whether it meets the standard",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value holds the rate, and metric.target and metric.bands on its definition say whether it passes",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Which orders were completed, which were left unfinished and which failed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-order, a record type drafted on December 23 and not on main, holds it in visits[].result",
+     "fields": []
+    },
+    {
+     "item": "What customers said about the service they got",
+     "state": "held",
+     "fix": null,
+     "note": "each answer is tied to its case by survey-response.case and to its survey by survey-response.survey",
+     "fields": [
+      "survey-response.case",
+      "survey-response.answers[].score",
+      "survey-response.answers[].text"
+     ]
+    },
+    {
+     "item": "Complaints received in the period and what looking into them found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.kind complaint, with root_cause and resolution",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "What will bring the service back to standard, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, owner and due, with verified_on for the later check",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.4.1",
+   "pcf": 20111,
+   "name": "Initiate recall",
+   "document": "Corrective action plan",
+   "alternative": "Recall strategy (21 CFR 7.42)",
+   "basis": "standard",
+   "source": "16 CFR 1115.20(a), corrective action plans, https://www.govinfo.gov/content/pkg/CFR-2019-title16-vol2/pdf/CFR-2019-title16-vol2-part1115.pdf",
+   "writes": [
+    "recall"
+   ],
+   "contents": [
+    {
+     "item": "The hazard and the defect behind it",
+     "state": "held",
+     "fix": null,
+     "note": "hazard is required and says in plain words what can go wrong",
+     "fields": [
+      "recall.hazard"
+     ]
+    },
+    {
+     "item": "The product and exactly which units are covered",
+     "state": "held",
+     "fix": null,
+     "note": "recall.scope.lots holds the lot ids the recall covers, so its units and dates can be read from the lots; recall.product, recall.affected, recall.units hold the rest",
+     "fields": [
+      "recall.product",
+      "recall.affected",
+      "recall.units",
+      "recall.scope.lots"
+     ]
+    },
+    {
+     "item": "The cause, and the steps that will stop it happening again",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "corrective-action.root_cause and steps[] hold them, and recall has no field that points at the plan; recall.corrective_action now names it",
+     "fields": [
+      "recall.corrective_action"
+     ],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The remedy: repair, replacement or refund",
+     "state": "held",
+     "fix": null,
+     "note": "recall.instructions.remedies holds every remedy the holder may choose between, when more than one is offered; remedy then names the main one (Regulation (EU) 2023/988 Article 37(2)); recall.remedy holds the rest",
+     "fields": [
+      "recall.remedy",
+      "recall.instructions.remedies"
+     ]
+    },
+    {
+     "item": "What is done about units still in the chain: how far the recall reaches, when sales stopped and how many units sit at each level",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "recall.scope.depth, recall.scope.sales_stopped_on hold part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units",
+     "fields": [
+      "recall.scope.depth",
+      "recall.scope.sales_stopped_on"
+     ]
+    },
+    {
+     "item": "Who runs it, and the decision a person took to start it",
+     "state": "held",
+     "fix": null,
+     "note": "recall.owner holds the person or role who runs the recall and speaks for it to the authority, by people record id or role; recall.decision holds the rest",
+     "fields": [
+      "recall.decision",
+      "recall.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.4.2",
+   "pcf": 20112,
+   "name": "Assess the likelihood and consequences of occurrence of any hazards",
+   "document": "Health hazard evaluation",
+   "alternative": "Product safety risk assessment (PRISM, OPSS)",
+   "basis": "sourced",
+   "source": "https://www.fda.gov/media/71814/download",
+   "writes": [
+    "recall"
+   ],
+   "contents": [
+    {
+     "item": "The injuries and illnesses already reported for this problem",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.outcome holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died; support-case.harm.description holds what happened and what harm it did, with no name and no detail that identifies the person",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Who is most at risk and why",
+     "state": "held",
+     "fix": null,
+     "note": "recall.risk_assessment.at_risk holds which people are most at risk and why, as a group and never as a named person",
+     "fields": [
+      "recall.risk_assessment.at_risk"
+     ]
+    },
+    {
+     "item": "The worst harm it could do, from life threatening to none",
+     "state": "held",
+     "fix": null,
+     "note": "recall.risk_assessment.injury holds the worst harm the hazard could reasonably do to a person (FDA health hazard evaluation worksheet, question 8)",
+     "fields": [
+      "recall.risk_assessment.injury"
+     ]
+    },
+    {
+     "item": "How likely that harm is",
+     "state": "held",
+     "fix": null,
+     "note": "recall.risk_assessment.likelihood holds how likely that harm is when the product is used (FDA health hazard evaluation worksheet, question 9)",
+     "fields": [
+      "recall.risk_assessment.likelihood"
+     ]
+    },
+    {
+     "item": "The tests, reports and literature the judgment rests on",
+     "state": "held",
+     "fix": null,
+     "note": "recall.risk_assessment.basis holds the tests, reports and reasoning the injury and likelihood rest on, naming the records read",
+     "fields": [
+      "recall.risk_assessment.basis"
+     ]
+    },
+    {
+     "item": "The overall seriousness reached",
+     "state": "held",
+     "fix": null,
+     "note": "severity holds low, medium, high or serious, the levels the schema takes from ISO 10377",
+     "fields": [
+      "recall.severity"
+     ]
+    },
+    {
+     "item": "Who made the assessment and when",
+     "state": "held",
+     "fix": null,
+     "note": "recall.risk_assessment.assessed_by holds who made the assessment, by people record id or role, or the outside laboratory or expert; recall.risk_assessment.assessed_on holds the day the assessment was made; new evidence makes a new date",
+     "fields": [
+      "recall.risk_assessment.assessed_by",
+      "recall.risk_assessment.assessed_on"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.4.3",
+   "pcf": 20113,
+   "name": "Manage recall related communications",
+   "document": "Product safety recall notice",
+   "alternative": "Recall letter to distributors and retailers",
+   "basis": "sourced",
+   "source": "https://publications.europa.eu/resource/oj/L_202401435",
+   "writes": [
+    "recall"
+   ],
+   "contents": [
+    {
+     "item": "The product's name and identification numbers, and where to find them on the product",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product and affected name the units; lot.marking holds where the number is marked on the unit and the carton",
+     "fields": [
+      "recall.product",
+      "recall.affected"
+     ],
+     "holder": "lot"
+    },
+    {
+     "item": "A picture of the product",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "public-assets.assets[].path and alt.text hold the picture and its words, which must be readable by a machine too",
+     "fields": [],
+     "holder": "public-assets"
+    },
+    {
+     "item": "When, where and by whom it was sold",
+     "state": "held",
+     "fix": null,
+     "note": "recall.scope.sold_from holds the first day an affected unit was sold; recall.scope.sold_to holds the last day an affected unit was sold; recall.scope.sold_where holds the countries, stores and sites the affected units were sold in; recall.scope.sold_by holds the businesses that sold the affected units, this one included",
+     "fields": [
+      "recall.scope.sold_from",
+      "recall.scope.sold_to",
+      "recall.scope.sold_where",
+      "recall.scope.sold_by"
+     ]
+    },
+    {
+     "item": "What makes it dangerous, with no words that play the danger down",
+     "state": "held",
+     "fix": null,
+     "note": "hazard holds the danger; the ban on softening words is a writing rule that belongs in publication-policy.guidelines[]",
+     "fields": [
+      "recall.hazard"
+     ]
+    },
+    {
+     "item": "What to do now, starting with stopping use",
+     "state": "held",
+     "fix": null,
+     "note": "recall.instructions.do_now holds what a person holding the product must do at once, starting with whether to stop using it",
+     "fields": [
+      "recall.instructions.do_now"
+     ]
+    },
+    {
+     "item": "The remedies to choose from, how to claim one and any extra incentive",
+     "state": "held",
+     "fix": null,
+     "note": "recall.instructions.remedies holds every remedy the holder may choose between, when more than one is offered; remedy then names the main one (Regulation (EU) 2023/988 Article 37(2)); recall.instructions.claim holds how a holder gets the remedy, step by step, and what it costs them, which is normally nothing; recall.instructions.incentive holds anything extra offered for coming forward, such as a voucher; recall.remedy holds the rest",
+     "fields": [
+      "recall.remedy",
+      "recall.instructions.remedies",
+      "recall.instructions.claim",
+      "recall.instructions.incentive"
+     ]
+    },
+    {
+     "item": "The page, address or phone line for questions",
+     "state": "held",
+     "fix": null,
+     "note": "recall.instructions.contact holds the business's own page, address or phone line for the recall, never a private person's details",
+     "fields": [
+      "recall.instructions.contact"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.4.4",
+   "pcf": 20114,
+   "name": "Submit regulatory reports",
+   "document": "Monthly progress report for a corrective action plan",
+   "alternative": "Recall status report (21 CFR 7.53)",
+   "basis": "sourced",
+   "source": "https://cpsc.gov/s3fs-public/Monthly%20Progress%20Report%20Instructional%20Guide%208.23.2017.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The authority's case number for the recall",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; recall.regulator_reference holds the case or recall number the authority gave it, quoted on every report",
+     "fields": [],
+     "holder": "recall"
+    },
+    {
+     "item": "Units affected and corrected so far, with the maker, distributors, retailers and consumers apart",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units",
+     "fields": []
+    },
+    {
+     "item": "Units corrected in this reporting period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value with period_start, as_of and entity holds one period's count for one level; the recall keeps the running total only",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "New incidents, injuries and deaths, those before the recall apart from those after",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.outcome holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "How many consumers were notified by each channel, and how many answered",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in told",
+     "fields": []
+    },
+    {
+     "item": "The period covered, when it was due and proof it was sent",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.period_start, period_end, due, filed_on and confirmation hold it; recall gains filings so its reports can be found from it; ",
+     "fields": [],
+     "holder": "filing"
+    }
+   ]
+  },
+  {
+   "activity": "6.4.5",
+   "pcf": 20115,
+   "name": "Monitor and audit recall effectiveness",
+   "document": "Recall effectiveness check report",
+   "alternative": "Effectiveness check questionnaire (FDA Regulatory Procedures Manual, Exhibit 7-3)",
+   "basis": "sourced",
+   "source": "https://www.fda.gov/media/75482/download",
+   "writes": [
+    "recall"
+   ],
+   "contents": [
+    {
+     "item": "Which holder was asked, by whom, how and on what day",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in holder, checked.by, checked.how, checked.on",
+     "fields": []
+    },
+    {
+     "item": "Whether the recall notice reached the holder",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "recall.notified holds part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in told[].reached",
+     "fields": [
+      "recall.notified"
+     ]
+    },
+    {
+     "item": "Whether the holder followed the instructions, and how many units they still have",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in done and would have to gain the units still held when checked",
+     "fields": []
+    },
+    {
+     "item": "What came back from holders under the recall",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "this activity does not write it; return-authorisation.recall holds the recall id the goods came back under, so units recovered can be counted from the returns",
+     "fields": [
+      "recall.remedied"
+     ],
+     "holder": "return-authorisation"
+    },
+    {
+     "item": "Any injury or complaint the holder knows of",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.outcome holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The verdict: effective, ineffective or out of business",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, would have to gain the verdict of the check",
+     "fields": []
+    },
+    {
+     "item": "How many checks were made and what share found the recall effective",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a share is computed: metric-reading.value holds it and metric-reading.count the checks behind it, defined once in metric",
+     "fields": [],
+     "holder": "metric-reading"
+    }
+   ]
+  },
+  {
+   "activity": "6.4.6",
+   "pcf": 20116,
+   "name": "Manage recall termination",
+   "document": "Final recall report and request to close the recall",
+   "alternative": "Termination request under 21 CFR 7.55(b)",
+   "basis": "sourced",
+   "source": "https://foodstandards.govt.nz/sites/default/files/2024-09/Post%20Recall%20Report%20-%20Template%20%5B152%20KB%5D.docx",
+   "writes": [
+    "recall"
+   ],
+   "contents": [
+    {
+     "item": "Every unit accounted for: made, recovered at each level and never found",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "recall.units, recall.remedied hold part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units",
+     "fields": [
+      "recall.units",
+      "recall.remedied"
+     ]
+    },
+    {
+     "item": "What was done with the recovered units, with proof",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in done[].what, done[].count, checked.how",
+     "fields": []
+    },
+    {
+     "item": "Proof that everyone was told: each notice, its channel and its date",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "recall.notified holds part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder, told[].by, told[].on",
+     "fields": [
+      "recall.notified"
+     ]
+    },
+    {
+     "item": "The cause that was found and the action taken so it does not happen again",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "corrective-action.root_cause, steps[].evidence and verified_on hold the finding and the proof that it worked; recall.corrective_action now names it",
+     "fields": [
+      "recall.corrective_action"
+     ],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Complaints and injuries received during the recall",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.outcome holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The case that the recall has done all it reasonably can, and the decision to ask for closure",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "recall.termination.decision holds the decision id a person took to end the recall; recall.termination.requested_on holds the day the business asked the authority to close the recall; who decided, when and why are read from that decision-record",
+     "fields": [
+      "recall.termination.decision",
+      "recall.termination.requested_on"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The authority's written confirmation that it is over",
+     "state": "held",
+     "fix": null,
+     "note": "recall.termination.confirmed_on holds the day the authority confirmed in writing that the recall is over, when one oversees it; recall.status holds the rest",
+     "fields": [
+      "recall.status",
+      "recall.termination.confirmed_on"
+     ]
+    },
+    {
+     "item": "How long the notice and the contact line stay up afterwards",
+     "state": "held",
+     "fix": null,
+     "note": "recall.termination.notice_until holds the day until which the notice and the contact line stay up after the end",
+     "fields": [
+      "recall.termination.notice_until"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.5.1.1",
+   "pcf": 11687,
+   "name": "Solicit customer feedback on customer service experience",
+   "document": "Customer service survey plan with its questionnaire",
+   "alternative": "Comment card or feedback form, where no sample is drawn",
+   "basis": "sourced",
+   "source": "https://www.performance.gov/assets/cx/files/ICR-Information-Collection-Request-Template-A11-Section-280-Clearance-2020-09-25.docx",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "What the business hopes to learn, and what it will do with the answers",
+     "state": "held",
+     "fix": null,
+     "note": "survey.use holds what the business will do with the answers, and which decision or measure they feed; survey.purpose holds the rest",
+     "fields": [
+      "survey.purpose",
+      "survey.use"
+     ]
+    },
+    {
+     "item": "The questions in the order asked, each with the kind of answer it takes",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[] is an ordered list and answer fixes the scale; the answers themselves are survey-response records and the scores are metric-reading records",
+     "fields": [
+      "survey.questions[].text",
+      "survey.questions[].answer",
+      "survey.questions[].choices"
+     ]
+    },
+    {
+     "item": "Who is asked, how they are picked and how many answers are expected",
+     "state": "held",
+     "fix": null,
+     "note": "survey.selection holds how the people asked are picked from the audience: everyone, everyone after an event, or a sample and how it is drawn; survey.expected_responses holds how many answers the survey is planned to collect; survey.audience holds the rest",
+     "fields": [
+      "survey.audience",
+      "survey.selection",
+      "survey.expected_responses"
+     ]
+    },
+    {
+     "item": "How and at what moment a customer is asked",
+     "state": "held",
+     "fix": null,
+     "note": "survey.asked_by holds how the answers are collected (OMB Circular A-11, section 280 request form); survey.asked_when holds the moment a customer is asked, such as the day after their case is resolved",
+     "fields": [
+      "survey.asked_by",
+      "survey.asked_when"
+     ]
+    },
+    {
+     "item": "When the survey opens and closes",
+     "state": "held",
+     "fix": null,
+     "note": "survey.opens and survey.closes are dates",
+     "fields": [
+      "survey.opens",
+      "survey.closes"
+     ]
+    },
+    {
+     "item": "What it asks of the person: minutes to answer, and anything given in return",
+     "state": "held",
+     "fix": null,
+     "note": "survey.minutes holds how long one person needs to answer, in minutes; survey.incentive holds what a person gets for answering, or that nothing is given",
+     "fields": [
+      "survey.minutes",
+      "survey.incentive"
+     ]
+    },
+    {
+     "item": "What personal data it collects and how long that is kept",
+     "state": "held",
+     "fix": null,
+     "note": "survey.personal_data holds what personal data the answers may hold and how long it is kept, or that none is collected",
+     "fields": [
+      "survey.personal_data"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.5.1.2",
+   "pcf": 11688,
+   "name": "Analyze customer service data and identify improvement opportunities",
+   "document": "Report on customer service",
+   "alternative": "Contact driver review, one line per reason customers get in touch",
+   "basis": "sourced",
+   "source": "https://tsbde.texas.gov/78i8ljhbj/2024-TSBDE-Report-on-Customer-Service.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Which customers were asked, how, and over what dates",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.population, methods[] and fieldwork.from and to hold them; survey.audience holds the plan, not who answered",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "How each measure is defined and worked out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function, unit and sources[] hold it, such as the share who agree they are satisfied",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Each measure's result beside the round before, with the number of answers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, count, as_of and entity, one reading per round and customer group, so the comparison is read and not stored",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What customers' comments and cases have in common, and what explains the weak results",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.findings[].statement, confidence and supported_by[] hold each theme; support-case.reason tags one case only",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "What the figures cannot say, such as who did not answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.limitations holds it",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The improvements chosen, and why these first",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer, options[] and reasons[] hold the choice and its grounds",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Whether the last round's changes worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.outcomes[].projected, actual and result hold it on the earlier decision",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.1.3",
+   "pcf": 18126,
+   "name": "Provide customer feedback to product management on customer service experience",
+   "document": "Customer feedback brief for product management",
+   "alternative": "Feature request filed on the product team's own list",
+   "basis": "sourced",
+   "source": "https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/main/content/handbook/product/product-management/_index.md",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What customers are trying to do and what stops them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about holds it in plain words; research-synthesis.findings[] holds the evidence, which 6.5.1.2 reports",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "How they get by today",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.workaround holds what the customer does meanwhile to get by, or that nothing works",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Which part of the product it is about",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.capability names the product capability and support-case.bug the defect",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Which plan the customers who ask are on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "a customer record holds only id, name, summary and party; customer gains plan, the plan or tier it buys, so a brief can name the plan and never the customer",
+     "fields": [],
+     "holder": "customer"
+    },
+    {
+     "item": "What is at stake: a sale blocked, a renewal at risk or a promise made",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.at_stake holds what the business stands to lose or has promised if the need is not met",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "Links to the cases behind it, in place of customers' names",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.basis[] lists the records it was raised from as type/id",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "Who is asked to act, and what they answered",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.wants names the record type and so its owner, and request.status whether it was approved or rejected",
+     "fields": [],
+     "holder": "request"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.2.1",
+   "pcf": 11236,
+   "name": "Solicit customer feedback on complaint handling and resolution",
+   "document": "Complaint handling satisfaction questionnaire",
+   "alternative": "Follow-up phone call script, one per closed complaint",
+   "basis": "sourced",
+   "source": "https://www.policeombudsman.org/getmedia/1f2f8f52-9167-4efa-8ae7-bef7d4303048/Annual-Report-Complainant-satisfaction-with-services-provided-by-the-Police-Ombudsmans-Office,-202425.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "The closed complaint the answers are about",
+     "state": "held",
+     "fix": null,
+     "note": "survey-response.case names the support case the response followed, so the complaint and its handling can be read beside the answers",
+     "fields": [
+      "survey-response.case"
+     ]
+    },
+    {
+     "item": "A rating for each part of the handling: staff, first reply, updates on progress, clarity of letters and total time taken",
+     "state": "held",
+     "fix": null,
+     "note": "each part is one question with a 1 to 5 answer, and each response carries a score per question",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score"
+     ]
+    },
+    {
+     "item": "Whether the customer understood and accepted the outcome, kept apart from how it was handled",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].measures holds the one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel; survey.questions[].text, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey.questions[].measures"
+     ]
+    },
+    {
+     "item": "Which closed complaints get the form and which do not, with the reason",
+     "state": "held",
+     "fix": null,
+     "note": "survey.left_out holds each group that was deliberately not asked, and why; survey.audience holds the rest",
+     "fields": [
+      "survey.audience",
+      "survey.left_out"
+     ]
+    },
+    {
+     "item": "How many forms were sent out, so the share who answered can be worked out",
+     "state": "held",
+     "fix": null,
+     "note": "survey.invited holds how many people the survey was sent to, which is what a response rate is counted against",
+     "fields": [
+      "survey.invited"
+     ]
+    },
+    {
+     "item": "The ways it can be answered, such as post, email, a scanned code or by phone",
+     "state": "held",
+     "fix": null,
+     "note": "survey.asked_by holds how the answers are collected (OMB Circular A-11, section 280 request form)",
+     "fields": [
+      "survey.asked_by"
+     ]
+    },
+    {
+     "item": "Whether the customer agrees to be asked again",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "consent, a record type drafted on December 23 and not on main, holds it in means",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.5.2.2",
+   "pcf": 11237,
+   "name": "Analyze customer complaint data and identify improvement opportunities",
+   "document": "Complaint handling satisfaction and improvement report",
+   "alternative": "Complaints section of the annual service review",
+   "basis": "sourced",
+   "source": "https://www.nelincs.gov.uk/assets/uploads/2021/05/11.-Adult-Services-Annual-Complaints-Report-Nov-2021.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "How satisfied complainants were with the handling, with how many answered",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, .count and .as_of hold the score, the answers behind it and its date, and metric.measurement_function holds how it is worked out",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Complaints in the period by category, such as speed, accuracy, courtesy or price, against the last period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.reason tags each complaint; the count per category is a metric-reading with the category in metric-reading.entity",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How many complaints were found to be justified, in part or in full",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.complaint.issues holds each thing complained of, listed separately, with what was found on it",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "How long complaints took to answer against the promised time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.opened and .resolved and support-policy.targets[].resolution_hours give the inputs; the average is a metric-reading.value",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The themes in customers' free comments",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "survey-response.answers[].text holds each raw comment; research-synthesis.findings[].statement and .supported_by hold the theme and the responses behind it",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "Each improvement to make, with one owner and a date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.trigger allows complaint, and .steps[].step, .owner and .due hold each improvement",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Whether the improvements agreed last time were done and worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].done and .evidence show each one finished, and .verified_on shows somebody checked it worked",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.2.3",
+   "pcf": 11689,
+   "name": "Identify common customer complaints",
+   "document": "Common complaints list",
+   "alternative": "Top issues page of the monthly complaints report",
+   "basis": "sourced",
+   "source": "https://files.consumerfinance.gov/f/documents/201704_cfpb_Monthly-Complaint-Report.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each common issue in one line, with what customers say goes wrong",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.title and .issue hold the problem in the customer's own words; support-policy.reasons holds only short tags",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "How many complaints share the issue, its share of all complaints and the change since last time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value with .entity naming the issue and .period_start and .as_of naming the window; it is counted, never typed on a case",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The complaints that belong to each issue",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.cases lists the support case ids it was written from; support-case.repeat_of links repeats by one customer only",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "The product the issue comes from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.product names the product; support-case.capability holds the part of it, one case at a time",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "The cause the complaints have in common",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.root_cause is the cause of one case; corrective-action.root_cause holds the condition behind them all",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "What has to be corrected, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, .owner and .due hold the correction, with .trigger set to complaint",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "What customers are told until it is fixed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.resolution holds the steps or answer and .audience says whether customers may read it",
+     "fields": [],
+     "holder": "knowledge-article"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.3.1",
+   "pcf": 11238,
+   "name": "Gather and solicit post-sale customer feedback on products and services",
+   "document": "Post-sale product satisfaction questionnaire",
+   "alternative": "Feedback card packed with the product",
+   "basis": "sourced",
+   "source": "https://omb.report/icr/200807-1505-001/doc/8677301.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "Which product the customer bought and is answering about",
+     "state": "held",
+     "fix": null,
+     "note": "survey-response.product holds the product id the answers are about; survey.audience holds the rest",
+     "fields": [
+      "survey.audience",
+      "survey-response.product"
+     ]
+    },
+    {
+     "item": "What the customer expected before buying, and how the product measured up",
+     "state": "held",
+     "fix": null,
+     "note": "both are rating questions, asked before and after in the order of survey.questions, with a score each",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score"
+     ]
+    },
+    {
+     "item": "Ratings of overall quality, fit to the customer's needs and how often things go wrong, each on a scale whose ends are put in words",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].scale holds what a rating means: the ends of the scale as numbers and the words shown beside each end; survey.questions[].answer, survey-response.answers[].score hold the rest",
+     "fields": [
+      "survey.questions[].answer",
+      "survey-response.answers[].score",
+      "survey.questions[].scale"
+     ]
+    },
+    {
+     "item": "Value for the price paid, overall satisfaction and whether they would buy again",
+     "state": "held",
+     "fix": null,
+     "note": "each is one rating question in survey.questions with its score on the response",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score"
+     ]
+    },
+    {
+     "item": "Whether they complained and, only if so, how well it was handled",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].ask_when holds the earlier answer that makes this question apply; everyone is asked it when absent; survey.questions[].text, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey.questions[].ask_when"
+     ]
+    },
+    {
+     "item": "How long after the sale it is sent",
+     "state": "held",
+     "fix": null,
+     "note": "survey.asked_when holds the moment a customer is asked, such as the day after their case is resolved",
+     "fields": [
+      "survey.asked_when"
+     ]
+    },
+    {
+     "item": "The opening words: who is asking, that answering is voluntary and how answers are kept",
+     "state": "held",
+     "fix": null,
+     "note": "survey.introduction holds the words a customer reads before the first question: who is asking, why, how the answers are used, that answering is voluntary and how long it takes",
+     "fields": [
+      "survey.introduction"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.5.3.2",
+   "pcf": 11239,
+   "name": "Solicit post-sale customer feedback on ad effectiveness",
+   "document": "Advertising effectiveness questionnaire",
+   "alternative": "Two-question insert at checkout on where the buyer heard of the business",
+   "basis": "sourced",
+   "source": "https://dccouncil.gov/wp-content/uploads/2018/budget_responses/DestinationDCAdEffectivenessandROIStudy2015Answerto13.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "The campaign being tested",
+     "state": "held",
+     "fix": null,
+     "note": "survey.campaign holds the campaign id the survey tests, when it asks about advertising",
+     "fields": [
+      "survey.campaign"
+     ]
+    },
+    {
+     "item": "Whether the customer remembers any advertising unprompted, and where they saw it",
+     "state": "held",
+     "fix": null,
+     "note": "these come first in survey.questions, as a choice question and an open one, before any advertisement is shown",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey-response.answers[].text"
+     ]
+    },
+    {
+     "item": "Whether they remember each advertisement once it is shown to them",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].shows holds the artifact id of what the customer is shown with the question, such as the advertisement being tested; survey.questions[].text, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey.questions[].shows"
+     ]
+    },
+    {
+     "item": "Whether the advertising influenced the purchase and how important it was, asked only of buyers who saw it",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].ask_when holds the earlier answer that makes this question apply; everyone is asked it when absent; survey.questions[].text, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey.questions[].ask_when"
+     ]
+    },
+    {
+     "item": "How far along the customer was in deciding when they saw it",
+     "state": "held",
+     "fix": null,
+     "note": "one choice question, from already decided to not considering it, held in survey.questions[].choices",
+     "fields": [
+      "survey.questions[].choices",
+      "survey-response.answers[].choice"
+     ]
+    },
+    {
+     "item": "Who is asked, including people who did not see the advertising, and how many are needed in each group",
+     "state": "held",
+     "fix": null,
+     "note": "survey.selection holds how the people asked are picked from the audience: everyone, everyone after an event, or a sample and how it is drawn; survey.expected_responses holds how many answers the survey is planned to collect; survey.audience holds the rest",
+     "fields": [
+      "survey.audience",
+      "survey.selection",
+      "survey.expected_responses"
+     ]
+    },
+    {
+     "item": "What the customer went on to buy and what it was worth",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "survey-response.customer leads to the buyer; sales-order.lines[].product and sales-order.total hold the purchase and .issue_date its day",
+     "fields": [
+      "survey-response.customer"
+     ],
+     "holder": "sales-order"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.3.3",
+   "pcf": 20117,
+   "name": "Solicit customer feedback on cross-channel experience",
+   "document": "Cross-channel experience questionnaire",
+   "alternative": "Channel section of a yearly customer survey",
+   "basis": "sourced",
+   "source": "https://assets.publishing.service.gov.uk/media/5b3a387140f0b646159ba37d/489_HMRC_Individuals__Small_Business_and_Agents_Customer_Survey__2017_Technical_Annex.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "Every channel the customer used in the period, picking all that apply",
+     "state": "held",
+     "fix": null,
+     "note": "survey-response.answers[].choices holds every choice picked, when the question lets the customer pick more than one; survey.questions[].many holds true when the customer may pick more than one of the choices; survey.questions[].choices, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].choices",
+      "survey-response.answers[].choice",
+      "survey-response.answers[].choices",
+      "survey.questions[].many"
+     ]
+    },
+    {
+     "item": "What they were trying to get done, and how often they were in touch about separate matters",
+     "state": "held",
+     "fix": null,
+     "note": "both are choice questions with the options in survey.questions[].choices and the pick on the response",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice"
+     ]
+    },
+    {
+     "item": "A rating for each channel, asked only for the channels they used",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].ask_when holds the earlier answer that makes this question apply; everyone is asked it when absent; survey.questions[].text, survey-response.answers[].score hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score",
+      "survey.questions[].ask_when"
+     ]
+    },
+    {
+     "item": "Which channel each rating belongs to, so channels can be compared",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].measures holds the one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel; survey.questions[].text holds the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey.questions[].measures"
+     ]
+    },
+    {
+     "item": "Across all channels together: how easy it was to find what they needed, whether it was resolved and whether the time taken was acceptable",
+     "state": "held",
+     "fix": null,
+     "note": "three rating questions about the whole experience, asked of everyone, each with a score",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score"
+     ]
+    },
+    {
+     "item": "How the survey itself reaches people, since one sent through one channel misses those who use the others",
+     "state": "held",
+     "fix": null,
+     "note": "survey.asked_by holds how the answers are collected (OMB Circular A-11, section 280 request form)",
+     "fields": [
+      "survey.asked_by"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.5.3.4",
+   "pcf": 11240,
+   "name": "Analyze product and service satisfaction data and identify improvement opportunities",
+   "document": "Customer satisfaction results and priorities report",
+   "alternative": "Importance against satisfaction grid, one point per aspect",
+   "basis": "sourced",
+   "source": "https://www.gw.govt.nz/assets/Uploads/2017-274.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Overall satisfaction and likelihood to recommend, against the last survey",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, .count and .as_of hold each reading, and the readings in order are the trend",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What counts as a satisfied answer, so the figure can be worked out again",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function holds the rule, such as the share scoring 6 to 10, and .defined_on dates it",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "How the result compares with similar businesses",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "benchmark-comparison.our_value, .median and .comparable hold the two sides and whether they can be compared",
+     "fields": [],
+     "holder": "benchmark-comparison"
+    },
+    {
+     "item": "The best and worst scoring aspects of the product or service",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; survey.questions[].measures holds the one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel",
+     "fields": [],
+     "holder": "survey"
+    },
+    {
+     "item": "Which aspects move overall satisfaction the most",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.findings[].statement and .confidence hold the drivers found and how sure the reading is",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "What the survey cannot explain, such as a drop within the margin of error",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.limitations and .open_questions hold it; metric-reading.note covers one figure only",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The improvements chosen first, with the reason for the order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[].label, .why and .evidence hold each option and .answer and .reasons hold the choice",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.3.5",
+   "pcf": 11241,
+   "name": "Provide feedback and insights to appropriate teams (product design/development, marketing, manufacturing)",
+   "document": "Voice of the customer report to product teams",
+   "alternative": "Feedback review meeting notes",
+   "basis": "sourced",
+   "source": "https://coda.io/@codatemplates/voice-of-customer-report",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The themes customers raised most, with counts and the change over the last months",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.reason and .capability tag each contact; the count per theme is a metric-reading with the theme in metric-reading.entity",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What customers said in their own words, and how it ended for them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "survey-response.answers[].text holds the words; support-case holds only a summary by design, with the conversation left in the helpdesk under .external_id",
+     "fields": [],
+     "holder": "survey-response"
+    },
+    {
+     "item": "Defects reported, each with how badly it stops people",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.title, .severity, .repro and .capability hold it, and support-case.bug counts the customers who hit it",
+     "fields": [],
+     "holder": "bug"
+    },
+    {
+     "item": "What customers ask the product to do that it does not, with who asks and how many",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability.rice.reach holds a person's estimate of reach and .summary what it does; it gains asked_by, the support case and survey response ids behind the request",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "Which team is asked to act and what is asked of them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.wants names the record type wanted, whose owner is the team, and .about, .basis and .from hold what is asked, the records behind it and who raised it",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "What the team decided and why, so customers can be told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.status holds only approved or rejected; decision-record.answer and .reasons hold the choice and the reason",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.4.1",
+   "pcf": 20118,
+   "name": "Measure customer satisfaction with warranty handling and resolution",
+   "document": "Warranty claim satisfaction questionnaire",
+   "alternative": "Call back script after a repair or replacement",
+   "basis": "sourced",
+   "source": "https://www.dca.ca.gov/acp/pdf_files/survey2011.pdf",
+   "writes": [
+    "survey",
+    "survey-response"
+   ],
+   "contents": [
+    {
+     "item": "The warranty claim the answers are about",
+     "state": "held",
+     "fix": null,
+     "note": "a warranty claim is a support case, and survey-response.case names it",
+     "fields": [
+      "survey-response.case"
+     ]
+    },
+    {
+     "item": "Whether the customer knew their warranty rights before buying, and where they learned how to claim",
+     "state": "held",
+     "fix": null,
+     "note": "two choice questions, with the places offered in survey.questions[].choices",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice"
+     ]
+    },
+    {
+     "item": "Separate ratings of the staff, whoever decided the claim and the claim process as a whole",
+     "state": "held",
+     "fix": null,
+     "note": "one rating question each, scored on the response, with room for a comment in answers[].text",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].score"
+     ]
+    },
+    {
+     "item": "Whether the repair, replacement or refund came within the time promised",
+     "state": "held",
+     "fix": null,
+     "note": "asked as a choice question; it is the customer's account, to be set beside support-case.resolved",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice"
+     ]
+    },
+    {
+     "item": "If the claim was refused, whether they knew they could try again and whether they took it further",
+     "state": "held",
+     "fix": null,
+     "note": "survey.questions[].ask_when holds the earlier answer that makes this question apply; everyone is asked it when absent; survey.questions[].text, survey-response.answers[].choice hold the rest",
+     "fields": [
+      "survey.questions[].text",
+      "survey-response.answers[].choice",
+      "survey.questions[].ask_when"
+     ]
+    },
+    {
+     "item": "When it is asked: once before the decision is known and again after the remedy",
+     "state": "held",
+     "fix": null,
+     "note": "survey.asked_when holds the moment a customer is asked, such as the day after their case is resolved",
+     "fields": [
+      "survey.asked_when"
+     ]
+    },
+    {
+     "item": "Satisfaction of customers whose claim was paid against those refused",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "survey-response.case holds part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered",
+     "fields": [
+      "survey-response.case"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "6.5.4.2",
+   "pcf": 12676,
+   "name": "Monitor and report on warranty management metrics",
+   "document": "Warranty performance report",
+   "alternative": "Warranty dashboard, one page a month",
+   "basis": "standard",
+   "source": "Emission Warranty Information Report, California Code of Regulations title 13 section 2144 https://www.law.cornell.edu/regulations/california/13-CCR-2144; claim rate, refusal and recovery measures as read in Toronto Auditor General, Bus Maintenance and Warranty Administration, section D https://www.toronto.ca/legdocs/mmis/2014/au/bgrd/backgroundfile-67395.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The number and share of units sold that came back under warranty, for each product and part",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value and .count hold the figure and .entity the product or part; metric.measurement_function says what it is divided by",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How the figures moved since the last report",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the readings of one metric in date order, by metric-reading.as_of, are the trend; the report repeats none of them",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Claims approved, refused and still waiting",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered",
+     "fields": []
+    },
+    {
+     "item": "Why claims were refused, and how much each reason accounts for",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.why",
+     "fields": []
+    },
+    {
+     "item": "What claims cost and how much was recovered from suppliers",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount; supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in agreed and would have to gain the sum the supplier paid back",
+     "fields": []
+    },
+    {
+     "item": "How long claims took to settle and how many are overdue",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-case.opened and .resolved give the days, support-policy.targets[].resolution_hours the limit, and metric-reading.value the average",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The main conclusions drawn from the figures",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.conclusion and .findings[].statement hold them, and .informs names the decisions they feed",
+     "fields": [],
+     "holder": "research-synthesis"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.4.3",
+   "pcf": 20119,
+   "name": "Identify improvement opportunities",
+   "document": "Warranty handling improvement review",
+   "alternative": "Internal audit of warranty administration",
+   "basis": "sourced",
+   "source": "https://www.uspsoig.gov/sites/default/files/reports/2023-01/DR-AR-09-004.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "How many claims were examined and how many were handled wrongly",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.population, .sample and .exceptions hold the three counts and .evidence what was read",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "Each weakness found: what should happen, what happens instead and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.criterion, .condition and .cause hold the three parts one by one",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "What each weakness costs, and what could be saved next year",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.effect holds what it costs or risks, in prose; a figure followed over time is a metric-reading",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The change recommended for each weakness",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step holds the change and .finding names the audit finding it answers",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Whether whoever runs warranties agrees, and their reasons",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer and .reasons hold the agreement or refusal with the arguments for and against",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Who does it by when, and what proves it worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].owner, .due and .evidence hold the plan and .verified_on the later check",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.4.4",
+   "pcf": 12674,
+   "name": "Identify opportunities to eliminate warranty waste",
+   "document": "Warranty payoff review",
+   "alternative": "Warranty retirement proposal",
+   "basis": "standard",
+   "source": "Final payoff assessment of a warranty (Army Regulation 700-139), as described in GAO/NSIAD-96-88, chapter 2 https://govinfo.gov/content/pkg/GAOREPORTS-NSIAD-96-88/pdf/GAOREPORTS-NSIAD-96-88.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Every warranty offered: the product, what it covers, how long and what it is priced at",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in warranties",
+     "fields": []
+    },
+    {
+     "item": "How often each warranty is claimed on, against how many customers hold it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value and .count with the warranty named in .entity; one with no claims in its window is the unused one",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How many covered faults were never claimed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value holds the count and .note why; it is read from support-case problems on a covered product that raised no claim",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "What it costs to run, claims and handling together, against what it brings in",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount",
+     "fields": []
+    },
+    {
+     "item": "Which terms are worth keeping and which to change or drop",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[].label and .why hold each option and .evidence the figures behind it",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The decision to keep, change or end each warranty, with the reason",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer, .reasons and .decided_by hold it, and .outcomes[].projected what it should save",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The last day an ended warranty is offered, and that customers already covered keep it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "warranty-policy, a record type drafted on December 23 and not on main, holds it in effective_from and supersedes and would have to gain the last day a warranty is offered",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "6.5.4.5",
+   "pcf": 20120,
+   "name": "Investigate fraudulent claims",
+   "document": "Suspected false claim investigation file",
+   "alternative": "Fraud referral form sent to an authority",
+   "basis": "sourced",
+   "source": "https://disb.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_--_instructions_forufrf1.pdf",
+   "writes": [
+    "support-case"
+   ],
+   "contents": [
+    {
+     "item": "The claim in question and the day it was made",
+     "state": "held",
+     "fix": null,
+     "note": "the claim is a support case, named by its id and dated by support-case.opened",
+     "fields": [
+      "support-case.id",
+      "support-case.opened"
+     ]
+    },
+    {
+     "item": "What is suspected and which kind of false claim it is",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "fraud-case.summary would hold the account; its required scheme offers only asset misappropriation, corruption and financial statement fraud, none of which is a customer's false claim, so scheme gains false-claim",
+     "fields": [
+      "support-case.summary"
+     ],
+     "holder": "fraud-case"
+    },
+    {
+     "item": "Everyone involved and the part each played",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.customer names the claimant; fraud-case.involves lists party ids with no role, so it gains a role per party",
+     "fields": [
+      "support-case.customer"
+     ],
+     "holder": "fraud-case"
+    },
+    {
+     "item": "Each piece of evidence, where it came from and what it shows",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "neither support-case nor fraud-case has a list of evidence; fraud-case gains evidence, each with what it is, its source and what it shows",
+     "fields": [],
+     "holder": "fraud-case"
+    },
+    {
+     "item": "What was paid on the claim, what was lost and what was got back",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the refund is on the case; fraud-case.suspected_loss and .recovered hold the rest",
+     "fields": [
+      "support-case.refund.amount"
+     ],
+     "holder": "fraud-case"
+    },
+    {
+     "item": "Other claims that look connected",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "support-case.repeat_of links the same issue from the same customer only; fraud-case has no field for cases at all and gains cases, the support case ids it covers",
+     "fields": [
+      "support-case.repeat_of"
+     ],
+     "holder": "fraud-case"
+    },
+    {
+     "item": "The finding, what was decided on the claim and why",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "support-case.resolution holds the answer given; decision-record.answer and .reasons hold who decided and on what grounds, and fraud-case.decision points to it",
+     "fields": [
+      "support-case.resolution"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Which insurer or authority was told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "fraud-case.reported_to holds the party id it was reported to; support-case has no field for anyone outside the business who was told",
+     "fields": [],
+     "holder": "fraud-case"
+    }
+   ]
+  },
+  {
+   "activity": "6.5.5",
+   "pcf": 20121,
+   "name": "Evaluate recall performance",
+   "document": "Post-recall review",
+   "alternative": "Gap analysis of the recall against the product safety incident plan",
+   "basis": "sourced",
+   "source": "https://www.businesscompanion.info/sites/default/files/PAS-7100-self-assessment-questionnaire-template-Jan-2026.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "How well it worked: the share of units accounted for against a normal share",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value holds the share for the recall and metric.target.value what was expected",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Where what was done departed from the recall plan",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "postmortem.timeline[] holds what happened and process.steps[] what should have; postmortem needs a list of departures, each naming the plan's step and what was done instead",
+     "fields": [],
+     "holder": "postmortem"
+    },
+    {
+     "item": "Whether the authority was told in time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.due against filing.filed_on answers it for every report made",
+     "fields": [],
+     "holder": "filing"
+    },
+    {
+     "item": "What customers and the people who answered them said",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The delays and obstacles met on the way",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "postmortem.contributing_causes[] holds them as conditions and never as a person",
+     "fields": [],
+     "holder": "postmortem"
+    },
+    {
+     "item": "What would be done differently, with an owner and a date for each change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "postmortem.lessons[] and actions[] with owner, due and status hold them; recall gains review so the lessons can be found from it; ",
+     "fields": [],
+     "holder": "postmortem"
+    },
+    {
+     "item": "The recall plan updated with what was learned",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a recall plan is a standing procedure: process.steps[] holds it and process.last_reviewed the date it was read again",
+     "fields": [],
+     "holder": "process"
+    }
+   ]
+  }
+ ]
+}

@@ -16,9 +16,11 @@
         "required": ["channel"],
         "additionalProperties": false,
         "properties": {
-          "channel": { "enum": ["email", "chat", "phone", "form", "in-app", "community", "social"] },
+          "channel": { "enum": ["email", "chat", "phone", "form", "in-app", "community", "social", "text-message", "letter", "in-person"] },
           "hours": { "type": "string", "description": "When it is answered, such as weekdays 9 to 5 US Central" },
-          "connection": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The connection record (it/connections/<id>.json) for the helpdesk tool behind it, if any" }
+          "connection": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The connection record (it/connections/<id>.json) for the helpdesk tool behind it, if any" },
+          "purpose": { "type": "string", "description": "The kinds of contact the channel is meant for, and any it is not" },
+          "rank": { "type": "integer", "description": "The order customers are pointed to the channels in, 1 being the first choice", "minimum": 1 }
         }
       }
     },
@@ -35,7 +37,9 @@
           "segment": { "type": "string", "description": "The customer segment or plan it applies to; absent means every customer" },
           "first_response_hours": { "type": "number", "exclusiveMinimum": 0, "description": "Hours to the first reply from a person or an agent" },
           "resolution_hours": { "type": "number", "exclusiveMinimum": 0, "description": "Hours to resolution" },
-          "business_hours": { "type": "boolean", "description": "True when the hours count only the channel's open hours" }
+          "business_hours": { "type": "boolean", "description": "True when the hours count only the channel's open hours" },
+          "update_hours": { "type": "number", "description": "Hours between updates to the customer while a case is still open", "exclusiveMinimum": 0 },
+          "severity": { "description": "The case severity the target applies to, on the scale of support-case.severity; absent means every severity", "enum": ["P0", "P1", "P2", "P3"] }
         }
       }
     },
@@ -50,10 +54,7 @@
           "type": "object",
           "required": ["amount", "currency"],
           "additionalProperties": false,
-          "properties": {
-            "amount": { "type": "number", "minimum": 0 },
-            "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" }
-          }
+          "properties": { "amount": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" } }
         }
       }
     },
@@ -70,6 +71,141 @@
       "uniqueItems": true
     },
     "reviewed": { "type": "string", "format": "date", "description": "When a person last reviewed the policy" },
+    "commitments": {
+      "type": "array",
+      "description": "What the business promises every customer about how a contact will go, as published to them",
+      "items": {
+        "type": "object",
+        "required": ["id", "promise"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "The promise's id within the policy", "pattern": "^[a-z][a-z0-9-]*$" },
+          "promise": { "type": "string", "description": "The promise in the words the customer reads" },
+          "channel": { "type": "string", "description": "The channel it applies to; absent means every channel" }
+        }
+      }
+    },
+    "conduct": {
+      "type": "array",
+      "description": "How a person or an agent handles a contact, step by step, so quality checks can be read against it",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "The rule's id within the policy", "pattern": "^[a-z][a-z0-9-]*$" },
+          "when": { "type": "string", "description": "The moment it applies to, such as opening a reply, passing a customer on or closing" },
+          "rule": { "type": "string", "description": "What is done or not done at that moment, in one sentence" }
+        }
+      }
+    },
+    "customer_conduct": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the business asks of its customers and what it does when a contact turns abusive",
+      "properties": {
+        "asks": {
+          "type": "array",
+          "description": "What a customer is asked to do so they can be helped, such as describe the problem or answer questions",
+          "items": { "type": "string" }
+        },
+        "not_accepted": { "type": "string", "description": "The behaviour staff need not accept" },
+        "response": { "type": "string", "description": "What is done about it, who may refuse further service and what they weigh first" }
+      }
+    },
+    "assisted_access": { "type": "string", "description": "How a customer who cannot use the first-choice channels still gets help" },
+    "complaints": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a complaint is taken, answered and put right, beyond what holds for any contact",
+      "properties": {
+        "covers": { "type": "string", "description": "What the business treats as a complaint, what it does not, and who may make one, a representative included" },
+        "how_to_complain": { "type": "string", "description": "Where and how a customer makes a complaint" },
+        "accept_within_months": { "type": "number", "description": "Months after the event in which a complaint is taken; a later one is taken for good reason", "exclusiveMinimum": 0 },
+        "acknowledge_days": { "type": "number", "description": "Working days in which a complaint is acknowledged", "exclusiveMinimum": 0 },
+        "stages": {
+          "type": "array",
+          "description": "The steps a complaint goes through, in order, from quick settlement to review",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "The stage's id within the policy", "pattern": "^[a-z][a-z0-9-]*$" },
+              "name": { "type": "string", "description": "The stage in a few words" },
+              "handled_by": { "type": "string", "description": "The role that handles it, and not the person complained about" },
+              "answer_days": { "type": "number", "description": "Working days in which the stage ends with an answer", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "remedies": {
+          "type": "array",
+          "description": "The ways a failing may be put right besides money, such as an apology, a corrected decision or a changed procedure",
+          "items": { "type": "string" }
+        },
+        "answer_contains": { "type": "array", "description": "What the final answer to a complaint always states", "items": { "type": "string" } },
+        "outside_review": { "type": "string", "description": "Where a customer who is not satisfied can go next, inside the business and outside it" }
+      }
+    },
+    "case_records": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the records of customer contacts are kept",
+      "properties": {
+        "keeps": { "type": "array", "description": "What is written down for every case, and what never is", "items": { "type": "string" } },
+        "keep_for_months": { "type": "number", "description": "Months a closed case is kept", "exclusiveMinimum": 0 },
+        "seen_by": { "type": "array", "description": "The roles that may read case records", "items": { "type": "string" } }
+      }
+    },
+    "owner": { "type": "string", "description": "The person or role who answers for the policy and for how complaints are managed" },
+    "review_by": { "type": "string", "description": "When a person next reviews the policy", "format": "date" },
+    "works_with": {
+      "type": "array",
+      "description": "What customer service and each other function have agreed to do for each other",
+      "items": {
+        "type": "object",
+        "required": ["function"],
+        "additionalProperties": false,
+        "properties": {
+          "function": { "type": "string", "description": "The other function, by department id", "pattern": "^[a-z][a-z0-9-]*$" },
+          "sends": { "type": "array", "description": "What customer service passes to it and when, such as a defect customers report or a sales question", "items": { "type": "string" } },
+          "receives": {
+            "type": "array",
+            "description": "What it passes to customer service and when, such as notice of a release, a campaign or a price change",
+            "items": { "type": "string" }
+          },
+          "answer_hours": { "type": "number", "description": "Working hours in which the other function answers something customer service sent", "exclusiveMinimum": 0 },
+          "escalate_to": { "type": "string", "description": "The role that takes it when no answer comes in that time" }
+        }
+      }
+    },
+    "quality_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How handled contacts are checked for quality",
+      "properties": {
+        "criteria": {
+          "type": "array",
+          "description": "The questions every checked contact is read against",
+          "items": {
+            "type": "object",
+            "required": ["id", "question"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "The criterion's id, which a review of a case names", "pattern": "^[a-z][a-z0-9-]*$" },
+              "area": { "type": "string", "description": "The part of the contact it belongs to, such as opening, meeting the need, manner or closing" },
+              "question": { "type": "string", "description": "A question answered yes or no from the contact itself" }
+            }
+          }
+        },
+        "fails_outright": {
+          "type": "array",
+          "description": "What fails a contact whatever else went well, such as giving information to someone not entitled to it",
+          "items": { "type": "string" }
+        },
+        "cases_per_month": { "type": "integer", "description": "How many contacts are checked each month for each person or agent who handles them", "minimum": 1 }
+      }
+    },
     "note": { "type": "string" }
   }
 }
