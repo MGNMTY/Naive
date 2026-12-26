@@ -9,7 +9,7 @@
     "effect": [],
     "edge_cases": [],
     "acceptance": ["packages/naive/src/functions/external-relationships/new-types-test.ts"],
-    "skeleton": "f2c0e77f5b240fe4e9e82984751f0be87a451aed",
+    "skeleton": "be56c23244b927409f3c097a406959299afc2d71",
     "frozen": [
       "packages/naive/src/functions/external-relationships/new-types-test.ts",
       "packages/naive/src/functions/external-relationships/new-types.ts"
