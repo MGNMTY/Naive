@@ -8,7 +8,7 @@ import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
 import { knownKeys, readRuns, recordRun } from "../due.ts";
@@ -16,10 +16,11 @@ import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-d
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
 import { importRecord } from "./import.ts";
-import type { KeeperShape, Writer, Written, Wrote } from "./keeper.ts";
+import type { KeeperShape, Rested, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt } from "./records.ts";
+import { versionOf } from "../../store/records.ts";
 
 /** The provenance log's lines, as the runner reads them: what was written, from what, and under which session. */
 const logged = Effect.fnUntraced(function* (dir: string) {
@@ -106,6 +107,64 @@ const wroteAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
   });
 });
 
+/** The place among `places` that a record is at, and its id, by its route or by its file, which is how the door writes a version down. Pure. */
+const placedAt = (places: readonly string[], name: string): { readonly place: string; readonly id: string } | null => {
+  for (const place of places) {
+    const only = onlyIdOf(place);
+    if (only !== null ? name === place || filesOf(place).includes(name) : name.startsWith(`${place}/`) && !name.endsWith(".json")) return { place, id: only ?? name.slice(place.length + 1) };
+    for (const pattern of only === null ? filesOf(place) : []) {
+      const [before = "", after] = pattern.split("*");
+      if (after !== undefined && name.startsWith(before) && name.endsWith(after)) return { place, id: name.slice(before.length, name.length - after.length) };
+    }
+  }
+  return null;
+};
+
+/**
+ * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
+ * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
+ * file when nobody changed it since, and is the start of the file's own hash when somebody did.
+ */
+const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
+  const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
+  type Line = (typeof log)[number];
+  const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return run === undefined || task === undefined ? null : { run, task }; };
+  const isDraft = (e: Line): boolean => e.entity.startsWith("_drafts/");
+  /** The record a draft became, and the version it was then, as the log stood at line `until`. */
+  const became = Effect.fnUntraced(function* (draft: string, until: number) {
+    const from = log.findLastIndex((e, n) => n < until && e.entity === draft);
+    const e = log.find((x, n) => n > from && n < until && !isDraft(x) && draftFile(x.entity) === draft), at = e?.route === undefined ? null : placedAt(places, e.route);
+    if (!e?.sha256 || at === null) return [];
+    const file = ventureFile(dir, e.entity), same = (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256;
+    return [{ ...at, read: same ? versionOf(yield* readJson(file)) : e.sha256.slice(0, 12) }];
+  });
+  const readFor = Effect.fnUntraced(function* (e: Line, until: number) {
+    const on = new Map<string, Rested["on"][number]>();
+    for (const from of e.derived_from ?? []) {
+      const [, route, read] = /^(.+)@([0-9a-f]{12})$/.exec(from) ?? [], at = route === undefined ? null : placedAt(places, route);
+      const found = at !== null && read !== undefined ? [{ ...at, read }] : from.startsWith("_drafts/") && from !== draftFile(e.entity) && from !== e.entity ? yield* became(from, until) : [];
+      for (const x of found) if (!on.has(`${x.place}/${x.id}`)) on.set(`${x.place}/${x.id}`, x);
+    }
+    return [...on.values()];
+  });
+  const last = new Map<string, Rested>(), drafted = new Map<string, readonly Line[]>();
+  for (const [n, e] of log.entries()) {
+    if (isDraft(e)) { drafted.set(e.entity, e.activity === "draft" ? [...drafted.get(e.entity) ?? [], e] : []); continue; }
+    const draft = draftFile(e.entity), run = by(e)?.run, at = e.route === undefined ? null : placedAt(places, e.route);
+    const lines = (drafted.get(draft) ?? []).filter((d) => e.derived_from?.includes(draft) || (run !== undefined && by(d)?.run === run));
+    drafted.delete(draft);
+    if (at === null) continue;
+    for (const line of [...lines, e]) {
+      const task = by(line)?.task;
+      if (task === undefined || !names.has(task)) continue;
+      const key = `${at.place}/${at.id} ${task}`;
+      last.delete(key);
+      last.set(key, { ...at, task, on: yield* readFor(line, n) });
+    }
+  }
+  return [...last.values()];
+});
+
 /** Fails when the business does not run the function, or the process is blocked. */
 const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: string, process: string) {
   if (!(yield* knownKeys(dir)).includes(key)) return yield* new CannotRun({ message: `this business does not list the function ${fn} in venture.json, so ${process} was not started. To add it, run: naive add ${fn}` });
@@ -125,6 +184,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   hold: (record) => Effect.asVoid(lockFile(claimFile(dir, "records", record))),
   text: (source) => VentureFs.pipe(Effect.flatMap((fs) => fs.readText(ventureFile(dir, `raw/sources/${source}/text.md`)))),
   wrote: (places, run) => wroteAt(dir, places, run),
+  rests: (places, tasks) => restsAt(dir, places, tasks),
   meant: (said) => Effect.sync(() => personMeant(dir, said)),
   stranger: (person) => Effect.sync(() => notListedPerson(dir, person)),
   lacks: (person, right, record) => Effect.sync(() => lacksRight(dir, person, right, record)),

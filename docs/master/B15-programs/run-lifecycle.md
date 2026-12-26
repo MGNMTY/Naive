@@ -30,6 +30,10 @@ Model [`RunVersion.tla`](models/run-lifecycle/RunVersion.tla). Invariant: a live
 3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
 4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
 
+A program that says `behind: true` is told, before each of its steps, which of its process's own live records rest on an older input ([`behind.ts`](../../../packages/naive/src/engine/program/behind.ts)). For each it gets the record, the activity that read the input, the input, the version that was read and the version that stands, or null when that record is gone. It is worked out each time from what the writes named, in a folder and on Postgres, and decides nothing: a program reads it in a guard or a task and says itself what is worked out again.
+
+Three things it does not show. A record that a run looked at again and rightly left alone leaves no trace of that look, so it is still shown. A new record of a type that was read is not an older version of anything, so it is not shown. When an activity reads one input more than once for one record, only the last reading counts.
+
 Model [`Staleness.tla`](models/staleness/Staleness.tla). Invariants: current means fresh. Stale has an open request.
 
 | Config | Result |
@@ -382,6 +386,7 @@ Shape (pstack architect). A: a person step after each task. B: the run sees its 
 7. Two guarded records are never each built on the other, because neither could be accepted first. The door is not asked, and the task is told why.
 8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
 9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
+10. A draft that a later task writes again is still the run's own, and what was built on it stays built on it. In a folder it keeps its file. On Postgres it is another draft with another name, so the run carries the new name over ([`refill-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/refill-on-postgres-test.ts)). The record it becomes rests on what every task of the draft read, and a record built on the draft rests on the version the draft became.
 
 Model [`HeldChain.tla`](models/held-chain/README.md).
 
@@ -448,3 +453,4 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [rerun](models/rerun/README.md) | A run that is over, run again from one of its steps ([running a process again](run-again.md)) | `rr-design.cfg` holds; `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` break |
 | [held-chain](models/held-chain/README.md) | What a run builds on its own held draft waits, goes live or ends with it ([run-lifecycle.md](#813-what-a-run-builds-on-its-own-held-draft)) | `hc-design.cfg` and `hc-keeps.cfg` hold; `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` break |
 | [web-search](models/web-search/README.md) | One web search: only Naive runs it, within the month's limit, and only a page Naive opened is proof ([searching the web](searching-the-web.md#7-model)) | `ws-design.cfg` holds; `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` break |
+| [ask-first](models/ask-first/README.md) | A new record that lacks what only a person can say ([asking before a record exists](asking-before-a-record-exists.md)) | `af-design.cfg` holds; `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` break |
