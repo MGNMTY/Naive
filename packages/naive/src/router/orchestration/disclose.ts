@@ -18,6 +18,9 @@
 // reader, logs the disclosure only when the bytes hash to the approved sha256, and then marks it delivered; when the
 // records moved after approval it refuses, and a person withdraws it and approves a new draft. known and changed
 // write nothing.
+//
+// A document whose sections read every record about a party, without being tied to the reader or saying why everyone
+// may see it, is refused before any of those records is read, whoever drafts it (../../engine/document-selection.ts).
 
 import { Effect } from "effect";
 import { blobHash, hasBlobEffect, readBlobEffect, writeBlobEffect } from "../../core/blobs.ts";
@@ -74,10 +77,14 @@ const personActing = Effect.fnUntraced(function* (dir: string, by: string | unde
   return by;
 });
 
-/** The reading copy of the disclosure's kind, rendered with its own date and written for its party by name. */
-const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "party" | "document_kind" | "rendered_at">): Effect.fn.Return<string, NaiveError, VentureServices> {
+/**
+ * The reading copy of the disclosure's kind, rendered with its own date and written for its party by name. A disclosure
+ * always leaves the business, and it is the record of this copy: the party it names is the document's subject, so a
+ * section tied to the reader shows that party's records and a kind that ties no such section is refused.
+ */
+const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "id" | "party" | "document_kind" | "rendered_at">): Effect.fn.Return<string, NaiveError, VentureServices> {
   const party = yield* partyOf(dir, d.party);
-  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name] })).md;
+  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name], sent: { path: `${route(d.id)}.json`, readers: [`parties/${d.party}.json`] } })).md;
 });
 
 const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
@@ -89,12 +96,13 @@ export const draft = Effect.fn("draft")(function* (dir: string, partyId: string,
   if (!k) return yield* refuse("unknown-document-kind", `no document kind ${documentKind}`, "naive render lists the catalog");
   yield* partyOf(dir, partyId);
   const at = nowIso();
-  const md = yield* bytesNow(dir, { party: partyId, document_kind: k.id, rendered_at: at });
-  const sha256 = yield* writeBlobEffect(dir, md);
   const taken = new Set((yield* disclosures(dir)).map((d) => d.id));
   let n = 1;
   while (taken.has(`${partyId}-${k.id}-${n}`)) n++;
-  const made = draftDisclosure({ id: `${partyId}-${k.id}-${n}`, party: partyId, document_kind: k.id, sha256, rendered_at: at,
+  const id = `${partyId}-${k.id}-${n}`;
+  const md = yield* bytesNow(dir, { id, party: partyId, document_kind: k.id, rendered_at: at });
+  const sha256 = yield* writeBlobEffect(dir, md);
+  const made = draftDisclosure({ id, party: partyId, document_kind: k.id, sha256, rendered_at: at,
     audience: (o.audience ?? k.audience[0]) as Disclosure["audience"], ...(o.channel ? { channel: o.channel as Disclosure["channel"] } : {}) });
   if (!made.ok || !made.draft) return yield* refuse("disclosure-schema", (made.errors ?? []).join("; ") || "the disclosure does not match its schema");
   const by = o.by && !actingAgent(o.by) ? o.by : null;
