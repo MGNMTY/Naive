@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scaffold.schema.json",
+  "title": "Scaffold defaults",
+  "description": "What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off.",
+  "type": "object",
+  "required": [
+    "layers",
+    "formalized",
+    "departments",
+    "pillars",
+    "readme"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "The version of these defaults"
+    },
+    "note": {
+      "type": "string",
+      "description": "What a new business starts with and why, in words"
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "discovery",
+        "validation",
+        "beachhead",
+        "scale",
+        "platform"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "discovery": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "purpose",
+              "knowledge",
+              "operations",
+              "evidence",
+              "governance",
+              "interface"
+            ]
+          },
+          "description": "The layers on for a business that starts in discovery"
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "purpose",
+              "knowledge",
+              "operations",
+              "evidence",
+              "governance",
+              "interface"
+            ]
+          },
+          "description": "The layers on for a business that starts in validation"
+        },
+        "beachhead": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "purpose",
+              "knowledge",
+              "operations",
+              "evidence",
+              "governance",
+              "interface"
+            ]
+          },
+          "description": "The layers on for a business that starts in beachhead"
+        },
+        "scale": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "purpose",
+              "knowledge",
+              "operations",
+              "evidence",
+              "governance",
+              "interface"
+            ]
+          },
+          "description": "The layers on for a business that starts in scale"
+        },
+        "platform": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "purpose",
+              "knowledge",
+              "operations",
+              "evidence",
+              "governance",
+              "interface"
+            ]
+          },
+          "description": "The layers on for a business that starts in platform"
+        }
+      },
+      "description": "The layers that start switched on, by the phase the business starts in (EE-012). A layer not listed starts off and is switched on when it is needed"
+    },
+    "formalized": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "purpose",
+          "knowledge",
+          "operations",
+          "evidence",
+          "governance",
+          "interface"
+        ]
+      },
+      "description": "The layers added when the business is formalized: its legal form is one other than none (EE-012)"
+    },
+    "departments_note": {
+      "type": "string",
+      "description": "Why departments lists what it lists"
+    },
+    "departments": {
+      "type": "array",
+      "items": {
+        "$ref": "venture-packages.schema.json#/$defs/function"
+      },
+      "description": "The functions a business created with no type starts with (EE-270). A typed business starts with its type's functions instead (packages/naive/src/engine/venture-types.json)"
+    },
+    "prerequisites_off_note": {
+      "type": "string",
+      "description": "What prerequisites_off loosens, for whom, and what still fails closed"
+    },
+    "prerequisites_off": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^(record|meeting|decision) .+$"
+        },
+        "description": "The entries of the program's shipped requires that do not block it in such a business, each as its kind and its ref"
+      },
+      "description": "Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list"
+    },
+    "pillars": {
+      "type": "object",
+      "required": [
+        "guides",
+        "stubs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "guides": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The folder of the full guides, from the repository root. Each stub links to <pillar>.md in it"
+        },
+        "stubs": {
+          "type": "object",
+          "required": [
+            "product",
+            "brand",
+            "business"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "product": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product pillar's stub"
+            },
+            "brand": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The brand pillar's stub"
+            },
+            "business": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The business pillar's stub"
+            }
+          },
+          "description": "What each pillar's stub says, by pillar"
+        }
+      },
+      "description": "The three pillars every new business gets, each a short stub that points to its full guide"
+    },
+    "readme": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "knowledge",
+        "operations",
+        "evidence",
+        "governance",
+        "interface"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the purpose layer is for"
+        },
+        "knowledge": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the knowledge layer is for"
+        },
+        "operations": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the operations layer is for"
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the evidence layer is for"
+        },
+        "governance": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the governance layer is for"
+        },
+        "interface": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the interface layer is for"
+        }
+      },
+      "description": "The opening line of each layer folder's README.md, by layer"
+    }
+  }
+}
