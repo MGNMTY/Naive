@@ -1,0 +1,52 @@
+{
+  "id": "record-schemas",
+  "realizes": [
+    "B2",
+    "B18"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-496"
+  ],
+  "no_design": "It adds no part of its own: each schema writes down the fields a view or the code already gives a record type. The two acceptance tests were written after the schemas, and the skeleton commit was made after them too; Torian agreed to that on 2026-12-26 in the answer agreed_by names.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "every record type has a schema but nine named with a reason: pages and passages of documents, repeats of other records, one worked out from others, and two nothing writes",
+        "test": "packages/naive/src/records/record-schemas-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "the schema of each of Naive's own reference files takes every real file and refuses one that lost a required field or gained a field nothing names",
+        "test": "packages/naive/src/records/record-schemas-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a record kept as a text file reads as its front matter and its text, with no line of the front matter lost, and its schema refuses an empty text and an unknown field",
+        "test": "packages/naive/src/engine/text-records-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "the check of a business folder judges a text file as the record it is: a good one passes and an unknown research method is a finding",
+        "test": "packages/naive/src/engine/text-records-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/record-schemas-test.ts",
+      "packages/naive/src/engine/text-records-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/record-schemas-test.ts",
+      "packages/naive/src/engine/text-records-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HzjWCCcCY8EAP2x8NtWPZa"
+  }
+}
