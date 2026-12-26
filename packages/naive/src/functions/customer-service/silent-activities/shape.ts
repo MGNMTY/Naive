@@ -6,6 +6,7 @@
 import { placeOf } from "../../../engine/program/acts.ts";
 import { type Facts, type Program, type Rec } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
+import { validateValue } from "../../../records/validate.ts";
 
 export type Value = Readonly<Record<string, unknown>>;
 
@@ -18,7 +19,15 @@ export type Value = Readonly<Record<string, unknown>>;
  * - stands: what it wrote stays as it is.
  */
 export type Does = "waits" | "goes-on" | "writes-again" | "withdraws" | "stands";
-export type Answer<D extends Does> = { readonly does: D; readonly says: string };
+/** Words a text must hold, and words it must not: what a sentence has to say without fixing how it says it. */
+export type Words = { readonly says: readonly string[]; readonly not?: readonly string[] };
+/**
+ * What is written in one case, by the key of the write. A field given as null is left out, and a write given as null is
+ * not written. An activity that goes on writes every other record as in the worked example; one that writes again
+ * writes the records named here and no other.
+ */
+export type Gives = Readonly<Record<string, Value | null>>;
+export type Answer<D extends Does> = D extends "goes-on" | "writes-again" ? { readonly does: D; readonly says: string; readonly gives: Gives } : { readonly does: D; readonly says: string };
 
 export type Input = {
   readonly record: RecordHandle;
@@ -38,10 +47,17 @@ export type Field = {
   /** What the field comes from: `<record type>.<field path>` for a value read, or a sentence for a rule. */
   readonly from: readonly string[];
   readonly rule: string;
-  /** The value the worked example gives. Left out for words, which only have to be there. */
-  readonly example?: unknown;
+  /** The value the worked example gives, or for a text the words it must hold. */
+  readonly example: unknown;
 };
-export type Write = { readonly record: RecordHandle; readonly fields: readonly Field[] };
+export type Write = {
+  /** What the cases call it: the measure of a reading, and otherwise the kind of record. */
+  readonly key: string;
+  readonly record: RecordHandle;
+  readonly fields: readonly Field[];
+  /** The type is never edited, so a correction is a new record beside the old one. */
+  readonly appended?: true;
+};
 
 export type Specified = {
   readonly activity: string;
@@ -67,8 +83,14 @@ const recordsOf = (s: Specified): Records =>
 
 /** A record with other values in some fields. A field given as null is left out. */
 export const patched = (value: Value, as: Value): Value => Object.fromEntries(Object.entries({ ...value, ...as }).filter(([, v]) => v !== null));
-const withPatch = (records: Records, place: string, as: Value): Records => new Map(records).set(place, (records.get(place) ?? []).map((r) => ({ id: r.id, value: patched(r.value, as) })));
-const without = (records: Records, place: string): Records => { const left = new Map(records); left.delete(place); return left; };
+/** The same records with these ones changed, or taken away. What the activity wrote itself is left alone, also where it is of the same type. */
+const withPatch = (records: Records, place: string, ids: ReadonlySet<string>, as: Value): Records =>
+  new Map(records).set(place, (records.get(place) ?? []).map((r) => (ids.has(r.id) ? { id: String(as["id"] ?? r.id), value: patched(r.value, as) } : r)));
+const without = (records: Records, place: string, ids: ReadonlySet<string>): Records => {
+  const left = (records.get(place) ?? []).filter((r) => !ids.has(r.id)), out = new Map(records);
+  if (left.length) out.set(place, left); else out.delete(place);
+  return out;
+};
 
 const tasksOf = (program: Program, activity: string) => Object.entries(program.activities).filter(([id]) => id === activity || program.id === activity).map(([, a]) => a);
 
@@ -90,53 +112,105 @@ export const play = (program: Program, activity: string, records: Records): { re
   return { wrote, after: seen };
 };
 
-/** Whether a person is asked to withdraw one of these records, once its reason is gone. */
-const asksToWithdraw = (program: Program, activity: string, records: Records, wrote: readonly Wrote[]): boolean =>
-  tasksOf(program, activity).some((a) => Object.values(a.tasks).some((t) => t.kind === "person" && wrote.some((w) => {
-    const sets = typeof t.confirm === "function" ? t.confirm(w.rec, facts(records), "test-person") : t.confirm;
-    return t.writes === w.place && (t.only?.(w.rec, facts(records)) ?? true) && sets["status"] === "withdrawn";
+/** The records a person is asked to withdraw, of those the activity wrote. */
+const askedToWithdraw = (program: Program, activity: string, records: Records, wrote: readonly Wrote[]): readonly Wrote[] =>
+  wrote.filter((w) => tasksOf(program, activity).some((a) => Object.values(a.tasks).some((t) => {
+    if (t.kind !== "person" || t.writes !== w.place || !(t.only?.(w.rec, facts(records)) ?? true)) return false;
+    return (typeof t.confirm === "function" ? t.confirm(w.rec, facts(records), "test-person") : t.confirm)["status"] === "withdrawn";
   })));
 
-const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
-/** What is wrong with what was written, against one record the activity should write, or null. */
-const lacking = (w: Write, wrote: readonly Wrote[]): string | null => {
-  const ofType = wrote.filter((x) => x.place === placeOf(w.record));
-  if (!ofType.length) return `it writes no ${w.record.id}`;
-  const wrong = ofType.map((x) => w.fields.filter((f) => ("example" in f ? !same(x.rec.value[f.path], f.example) : !x.rec.value[f.path])).map((f) => `${f.path} is ${JSON.stringify(x.rec.value[f.path])}${"example" in f ? ` and not ${JSON.stringify(f.example)}` : ""}`));
-  return wrong.some((p) => !p.length) ? null : `${w.record.id}: ${wrong[0]?.join("; ")}`;
+/** What a program does that this player would not see: a task of another kind may write, and so may a person's yes. */
+const unseen = (program: Program, s: Specified): string | null => {
+  const places = new Set(s.writes.map((w) => placeOf(w.record)));
+  const bad = tasksOf(program, s.activity).flatMap((a) => Object.entries(a.tasks).flatMap(([id, t]) => {
+    if (t.kind === "rule") return [];
+    if (t.kind !== "compute" && t.kind !== "person") return [`${id} is a ${t.kind} task, and only code and a person act here`];
+    return [...(places.has(t.writes) ? [] : [`${id} writes ${t.writes}`]), ...(t.kind === "person" && t.puts?.length ? [`${id} writes more than it asks about`] : [])];
+  }));
+  return bad.length ? bad.join("; ") : null;
 };
+
+const isWords = (x: unknown): x is Words => typeof x === "object" && x !== null && "says" in x;
+const show = (x: unknown): string => JSON.stringify(x) ?? "nothing";
+/** What is wrong with one field, or null. A text is read whole, a list of reasons with its citations included. */
+const amiss = (path: string, got: unknown, want: unknown): string | null => {
+  if (!isWords(want)) return show(got) === show(want ?? undefined) ? null : `${path} is ${show(got)} and not ${show(want)}`;
+  const text = show(got), lacks = want.says.filter((x) => !text.includes(x)), has = (want.not ?? []).filter((x) => text.includes(x));
+  return got !== undefined && !lacks.length && !has.length ? null : `${path} is ${text}, which lacks ${show(lacks)} and still says ${show(has)}`;
+};
+/** Fields every record may carry, which the specification does not name. */
+const COMMON = new Set(["id", "venture", "updated"]);
+
+/** What is wrong with everything that was written, against everything that should have been: a record too many, one too few, a field too many, a wrong value or an invalid record. */
+const differs = (expected: readonly (readonly [Write, Value])[], wrote: readonly Wrote[]): string | null => {
+  const left = [...wrote], out: string[] = [];
+  for (const [w, more] of expected) {
+    const n = left.findIndex((x) => x.place === placeOf(w.record) && (!w.appended || !("metric" in x.rec.value) || x.rec.value["metric"] === w.key));
+    const [got] = n < 0 ? [] : left.splice(n, 1);
+    if (!got) { out.push(`it writes no ${w.key}`); continue; }
+    const want: Value = { ...Object.fromEntries(w.fields.map((f) => [f.path, f.example])), ...more };
+    out.push(...Object.entries(want).flatMap(([path, v]) => amiss(path, got.rec.value[path], v) ?? []), ...Object.keys(got.rec.value).filter((k) => !(k in want) && !COMMON.has(k)).map((k) => `${w.key} has ${k}, which nothing specifies`));
+    const valid = validateValue(`${w.record.id}.schema.json`, got.rec.value);
+    if (valid.status !== 0) out.push(`${w.key} is not a valid record: ${valid.stdout}${valid.stderr}`);
+  }
+  return [...out, ...left.map((x) => `it also writes ${x.place}/${x.rec.id}`)].join("; ") || null;
+};
+
+/** How a record stands once a person has answered it. */
+const answered = (w: Write, value: Value): Value => (w.record.id === "decision-record"
+  ? { ...value, status: "decided", answer: (value["options"] as readonly string[] | undefined)?.[0], decided_at: `${TODAY}T09:00:00Z` } : { ...value, status: "approved" });
 
 /** One thing the specification says, to play against a program. `holds` answers what is wrong, or null. */
 export type Case = { readonly says: string; readonly holds: (_p: Program) => string | null };
 
-/** Every case of one activity: what it writes, that a second run writes nothing more, and the four answers of every input. */
+/** Every case of one activity. Each compares everything that was written, so a record or a field too many fails it as a missing one does. */
 export const casesOf = (s: Specified): readonly Case[] => {
   const given = recordsOf(s);
   const fresh = (p: Program, records: Records): readonly Wrote[] => play(p, s.activity, records).wrote;
-  const fromScratch = (does: Does, records: Records) => (p: Program): string | null => {
-    if (!fresh(p, given).length) return "it writes nothing even with everything there";
-    const n = fresh(p, records).length;
-    return does === "waits" ? (n ? `it writes ${n} records and should wait` : null) : n ? null : "it writes nothing and should go on";
+  const whole = s.writes.map((w) => [w, {}] as const);
+  /** Nothing else is judged until the worked example comes out right, so a program that does nothing passes no case. */
+  const base = (p: Program): string | null => unseen(p, s) ?? differs(whole, fresh(p, given));
+  const fromScratch = (a: Answer<"waits" | "goes-on">, records: Records) => (p: Program): string | null => base(p)
+    ?? differs(a.does === "waits" ? [] : s.writes.flatMap((w) => { const more = a.gives[w.key]; return more === null ? [] : [[w, more ?? {}] as const]; }), fresh(p, records));
+  const afterwards = (a: Answer<"writes-again" | "withdraws" | "stands">, change: (_r: Records) => Records) => (p: Program): string | null => {
+    const first = play(p, s.activity, given), now = change(first.after), again = fresh(p, now);
+    const expected = a.does === "writes-again" ? s.writes.flatMap((w) => { const more = a.gives[w.key]; return more ? [[w, more] as const] : []; }) : [];
+    const wrong = base(p) ?? differs(expected, again);
+    if (wrong) return wrong;
+    const misplaced = again.filter((x) => first.wrote.some((f) => f.place === x.place && f.rec.id === x.rec.id) === s.writes.some((w) => w.appended && placeOf(w.record) === x.place));
+    if (misplaced.length) return `${misplaced.map((x) => x.rec.id).join(", ")}: a reading is never overwritten, and any other record is corrected in its place`;
+    const open = first.wrote.filter((x) => !s.writes.some((w) => w.appended && placeOf(w.record) === x.place));
+    const asked = askedToWithdraw(p, s.activity, now, first.wrote).map((x) => x.rec.id), due = a.does === "withdraws" ? open.map((x) => x.rec.id) : [];
+    return show(asked) === show(due) ? null : `a person is asked to withdraw ${show(asked)} and not ${show(due)}`;
   };
-  const afterwards = (does: Does, change: (_r: Records) => Records) => (p: Program): string | null => {
-    const first = play(p, s.activity, given);
-    if (!first.wrote.length) return "it writes nothing even with everything there";
-    const now = change(first.after), again = fresh(p, now);
-    if (does === "writes-again") return again.length ? null : "it should write again and does not";
-    if (again.length) return `it writes ${again.map((w) => w.place).join(", ")} again and should not`;
-    const asked = asksToWithdraw(p, s.activity, now, first.wrote);
-    return does === "withdraws" ? (asked ? null : "no person is asked to withdraw what it wrote") : asked ? "a person is asked to withdraw what should stand" : null;
+  /** After a person answered what was written, the same change leaves their record as it stands. */
+  const kept = (change: (_r: Records) => Records) => (p: Program): string | null => {
+    const first = play(p, s.activity, given), after = new Map(first.after), theirs: Wrote[] = [];
+    for (const w of s.writes.filter((x) => !x.appended)) {
+      const place = placeOf(w.record), ids = new Set(first.wrote.filter((x) => x.place === place).map((x) => x.rec.id));
+      after.set(place, (after.get(place) ?? []).map((rec) => (ids.has(rec.id) ? { id: rec.id, value: answered(w, rec.value) } : rec)));
+      theirs.push(...first.wrote.filter((x) => x.place === place));
+    }
+    const over = fresh(p, change(after)).filter((x) => theirs.some((t) => t.place === x.place && t.rec.id === x.rec.id));
+    return base(p) ?? (over.length ? `it writes over ${over.map((x) => x.rec.id).join(", ")}, which a person answered` : null);
   };
+  const stands = { does: "stands", says: "Nothing changed." } as const;
   return [
-    ...s.writes.map((w): Case => ({ says: `writes a ${w.record.id} with ${w.fields.map((f) => f.path).join(", ")}`, holds: (p) => lacking(w, fresh(p, given)) })),
-    { says: "writes nothing more when it runs again and nothing changed", holds: afterwards("stands", (r) => r) },
+    { says: `writes ${s.writes.map((w) => `a ${w.key} with ${w.fields.map((f) => f.path).join(", ")}`).join(" and ")}, and nothing else`, holds: base },
+    { says: "writes nothing more when it runs again and nothing changed", holds: afterwards(stands, (r) => r) },
+    ...(s.writes.some((w) => !w.appended) ? [{ says: "leaves alone what a person answered when it runs again", holds: kept((r) => r) }] : []),
     ...s.inputs.flatMap((i): Case[] => {
-      const t = i.record.id, at = placeOf(i.record);
+      const t = i.record.id, at = placeOf(i.record), ids = new Set((given.get(at) ?? []).map((x) => x.id));
+      const change = (r: Records): Records => withPatch(r, at, ids, i.changed.as), gone = (r: Records): Records => without(r, at, ids);
+      const answers = (a: Answer<Does>, how: string, to: (_r: Records) => Records): Case[] => (a.does === "writes-again" && s.writes.some((w) => !w.appended && a.gives[w.key])
+        ? [{ says: `${t} ${how} after a person answered: their record stays as it is`, holds: kept(to) }] : []);
       return [
-        { says: `${t} missing: ${i.missing.does}`, holds: fromScratch(i.missing.does, without(given, at)) },
-        { says: `${t} not good enough, ${i.poor.when}: ${i.poor.does}`, holds: fromScratch(i.poor.does, withPatch(given, at, i.poor.as)) },
-        { says: `${t} changed: ${i.changed.does}`, holds: afterwards(i.changed.does, (r) => withPatch(r, at, i.changed.as)) },
-        { says: `${t} taken back: ${i.taken_back.does}`, holds: afterwards(i.taken_back.does, (r) => without(r, at)) },
+        { says: `${t} missing: ${i.missing.does}`, holds: fromScratch(i.missing, gone(given)) },
+        { says: `${t} not good enough, ${i.poor.when}: ${i.poor.does}`, holds: fromScratch(i.poor, withPatch(given, at, ids, i.poor.as)) },
+        { says: `${t} changed: ${i.changed.does}`, holds: afterwards(i.changed, change) },
+        ...answers(i.changed, "changed", change),
+        { says: `${t} taken back: ${i.taken_back.does}`, holds: afterwards(i.taken_back, gone) },
+        ...answers(i.taken_back, "taken back", gone),
       ];
     }),
   ];
