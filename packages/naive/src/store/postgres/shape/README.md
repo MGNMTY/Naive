@@ -33,4 +33,7 @@ out of order cannot move a record backwards. The table carries its own row right
 Proved end to end on a real Postgres: `node packages/naive/src/store/postgres/shape/fills-test.ts` writes a competitor
 through the door and checks the row, what waits in `rest`, the second version replacing it, the history still whole, the
 founder's own connection reading it under the same rights, a question answered by grouping on a column, and the app's
-role refused when it tries to write the table by hand. 7 of 7 hold.
+role refused when it tries to write the table by hand. Then the five questions, of this table: a value the schema refuses never reaches it, an empty list stays an empty
+list while an absent field stays null, long words and other alphabets come back exactly as written, two writers on one
+record at the same moment leave one row at the newer version, and a change that dies halfway leaves neither a version
+nor a row, because both are written in one transaction. 13 of 13 hold.
