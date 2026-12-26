@@ -266,12 +266,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([B1](../B1-levels-0-to-6/README.md)) |
+| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) |
 | 2 | answered | It holds its own code, words and kind and declares no reference to another record, so no change elsewhere changes it ([the agreed specification](../../../packages/naive/src/functions/products/record-types-needed.md)) |
 | 3 | answered | Activity 2.3.4.2 drafts it or a person writes it; it starts nothing, itself included ([Build contracts](#build-contracts)) |
 | 4 | answered | A required field that is missing fails the schema and nothing is written ([the contract](kinds/warranty-claim-code.json), write warranty-claim-code); a missing record its activity reads raises a request ([B8](../B8-inputs-import-fail-request/README.md)) |
 | 5 | open | not built (owner F-record-types): a warranty claim code nobody puts in force stays proposed, and nothing asks the person again |
-| 6 | answered | The door admits an act id once ([B12 part 5.2](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
+| 6 | answered | The door admits an act id once ([the contract](kinds/warranty-claim-code.json), write warranty-claim-code) |
 | 7 | answered | A person reads the code before it is in force; a wrong one is retired and another is proposed ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 | 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
