@@ -6572,6 +6572,81 @@
           ]
         },
         {
+          "id": "units",
+          "title": "Units",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "name"
+            },
+            {
+              "title": "What it is for",
+              "field": "purpose"
+            },
+            {
+              "title": "Part of",
+              "field": "unit_of"
+            },
+            {
+              "title": "Head",
+              "field": "head.person"
+            },
+            {
+              "title": "Head's role",
+              "field": "head.role"
+            },
+            {
+              "title": "Next review",
+              "field": "review_due"
+            }
+          ]
+        },
+        {
+          "id": "posts",
+          "title": "Seats in each unit",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "items": "posts",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "^name"
+            },
+            {
+              "title": "Seat",
+              "field": "id"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Person",
+              "field": "person"
+            },
+            {
+              "title": "Reports to",
+              "field": "reports_to"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            },
+            {
+              "title": "Person who stands in",
+              "field": "backup.person"
+            },
+            {
+              "title": "Role that stands in",
+              "field": "backup.role"
+            }
+          ]
+        },
+        {
           "id": "teams",
           "title": "Teams",
           "from": "operations/teams/*.json",
@@ -6621,6 +6696,39 @@
             {
               "title": "What they do",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "committees",
+          "title": "What each group may decide",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Group",
+              "field": "name"
+            },
+            {
+              "title": "Settles",
+              "field": "remit.settles"
+            },
+            {
+              "title": "Recommends",
+              "field": "remit.recommends"
+            },
+            {
+              "title": "Leaves out",
+              "field": "remit.leaves_out"
+            },
+            {
+              "title": "Meets",
+              "field": "meets.how_often"
+            },
+            {
+              "title": "Chair",
+              "field": "meets.chair"
             }
           ]
         },
@@ -6804,6 +6912,32 @@
             {
               "title": "Needed by",
               "field": "by_phase"
+            },
+            {
+              "title": "Why",
+              "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "needed-skills",
+          "title": "Skills each role needs",
+          "from": "people/skills/*.json",
+          "as": "table",
+          "items": "needed_by",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Skill",
+              "field": "^name"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Level",
+              "field": "level"
             },
             {
               "title": "Why",
@@ -7034,12 +7168,50 @@
               "field": "needed_by"
             },
             {
+              "title": "What has to happen first",
+              "field": "needed_when"
+            },
+            {
               "title": "Status",
               "field": "status"
             },
             {
               "title": "Why",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "gaps",
+          "title": "Gaps and how each is closed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "roles",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Role",
+              "field": "id"
+            },
+            {
+              "title": "Who found it",
+              "field": "gap.found_by"
+            },
+            {
+              "title": "What goes wrong if it stays open",
+              "field": "gap.risk"
+            },
+            {
+              "title": "How it is closed",
+              "field": "gap.close_by"
+            },
+            {
+              "title": "Who closes it",
+              "field": "gap.owner"
+            },
+            {
+              "title": "By",
+              "field": "gap.by"
             }
           ]
         },
@@ -7122,6 +7294,32 @@
           "from": "people/team-plan.json",
           "field": "note",
           "optional": true
+        },
+        {
+          "id": "reviews",
+          "title": "When the plan was reviewed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "reviews",
+          "optional": true,
+          "columns": [
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Around",
+              "field": "around"
+            },
+            {
+              "title": "What changed",
+              "field": "changed"
+            }
+          ]
         }
       ]
     },
