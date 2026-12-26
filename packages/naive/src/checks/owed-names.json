@@ -12,7 +12,7 @@
       "request": 10
     },
     "products": {
-      "record-type": 16,
+      "record-type": 15,
       "control": 5,
       "computation": 10,
       "role": 2,
@@ -41,7 +41,7 @@
       "request": 20
     },
     "service-delivery": {
-      "record-type": 16,
+      "record-type": 14,
       "control": 1,
       "computation": 11,
       "document-kind": 2,

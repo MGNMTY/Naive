@@ -4180,10 +4180,31 @@
           "activity": "5.1.1.3"
         },
         {
-          "id": "5.1.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.1.1.4.N1",
+          "do": "Ask for a survey of each customer whose job closed",
           "engine": "code",
-          "activity": "5.1.1.4"
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.4.N2",
+          "do": "Ask for a survey of each customer whose job closed, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },

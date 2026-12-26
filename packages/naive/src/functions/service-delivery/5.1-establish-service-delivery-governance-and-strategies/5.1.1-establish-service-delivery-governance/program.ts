@@ -4,9 +4,11 @@
 import { e5_1_1 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
+import { Survey } from "../../../../records/types/survey.record.ts";
+import { all, raising, ref } from "../../raises.ts";
 
 export const program = process(e5_1_1, {
   title: "Establish service delivery governance",
@@ -31,13 +33,12 @@ export const program = process(e5_1_1, {
       exit: unchecked,
       tasks: {},
     }),
-    "5.1.1.4": activity({
-      title: "Solicit feedback from customer on service delivery satisfaction",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "5.1.1.4": raising("5.1.1.4", "Solicit feedback from customer on service delivery satisfaction", [{
+      raises: "requests", title: "Ask for a survey of each customer whose job closed", needs: [ServiceEngagement], names: ["wants-survey-"],
+      wanted: (f) => all(f, ServiceEngagement).filter((e) => e.value["status"] === "closed").map((e) => ({
+        wants: Survey, subject: e.id, about: `how satisfied the customer of ${String(e.value["title"])} is with what was delivered${e.value["closed_on"] ? "" : ". The day it closed is not recorded"}`, basis: [ref(ServiceEngagement, e)],
+      })),
+    }]),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: [DecisionRecord, Handoff, ServiceEngagement, ServiceOffer],
 });

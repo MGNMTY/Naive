@@ -7,6 +7,8 @@
 // each is B7's to name. Until one exists their guard is unwritten, so a run ends waiting on them by name and never
 // writes their findings into a record that does not fit.
 
+import { create } from "../../../../engine/program/acts.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { e1_1_1 } from "./element.ts";
 import { predictNextMoveRule } from "./1.1.1.2-analyze-and-evaluate-competition/new-signals.ts";
 import { identifySocialAndCulturalChangesRule } from "./1.1.1.7-identify-social-and-cultural-changes/identify-social-and-cultural-changes.ts";
@@ -325,7 +327,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: [ICPS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation, search: (f) => aim(f, "laws, licences and standards for selling software", toOneCell) }),
         "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: [INDUSTRIES] }),
-        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
+        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", act: create(Request), reads: [IndustryAnatomy], fills: ["id", "wants", "about", "from", "basis", "raised", "status"], prompt: prompts.raiseObligations }),
         "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: INDUSTRIES, question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
     }),
@@ -371,7 +373,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: [COMPETITORS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty, search: (f) => aim(f, "patents and trademarks on software", toOneCell) }),
         "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: [INDUSTRIES] }),
-        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
+        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", act: create(Request), reads: [IndustryAnatomy], fills: ["id", "wants", "about", "from", "basis", "raised", "status"], prompt: prompts.raiseInfringements }),
         "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: INDUSTRIES, question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),

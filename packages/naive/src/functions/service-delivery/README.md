@@ -26,14 +26,19 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [document-contents.json](./document-contents.json) | The document register: for each activity, and each process with no activities, the document it produces, the published source its contents come from, and for each content the record field that holds it or the record that should. `node packages/naive/src/checks/check-document-contents.ts` holds it to the schemas; the counts in its head may only improve. |
 | [records-test.ts](./records-test.ts) | What this function's own records must be able to hold, one case per thing its documents need, with the shapes they must refuse |
 | [what-silent-activities-write.ts](./what-silent-activities-write.ts) | A specification a person agreed on December 26: for each activity that names no record type that exists, the record it should write and from which fields, and what it does with an input that is missing, not good enough, changed or taken back |
-| [what-silent-activities-write-test.ts](./what-silent-activities-write-test.ts) | Whether that specification is whole and true to the records. With `--accept`, one acceptance test per activity on the real runner, which fails until the activity is built |
+| [what-silent-activities-write-test.ts](./what-silent-activities-write-test.ts) | Whether that specification is whole and true to the records |
+| [raises.ts](./raises.ts) | How an activity raises a request or a decision, written once for all of them |
+| [run-an-activity-for-tests.ts](./run-an-activity-for-tests.ts) | Runs one activity alone on the real runner and router, and says everything it leaves that is not as its case has it. Each process's `program-test.ts` holds its activities to their rows with it |
+| [run-an-activity-for-tests-test.ts](./run-an-activity-for-tests-test.ts) | Proves that runner: thirteen activities built wrongly, each caught |
 | [record-types-test.ts](./record-types-test.ts) | What the four record types have to take, refuse, point at and be moved by, as a person agreed them, and that every way to weaken one is caught |
 
 ## What the silent activities should write
 
 26 of the 57 activities name no record type as an output.
 9 of them rightly store nothing, because their result is worked out on every read.
-The other 17, and 5.3.1 and 5.3.4, raise a request or a decision: these 19 are not built.
+The other 17, and 5.3.1 and 5.3.4, raise a request or a decision.
+Each says in its program only which ones its records call for, and [`raises.ts`](./raises.ts) does the rest: it writes what is missing, writes an open one again when an input changes, asks a person before one is withdrawn, and leaves an answered one alone.
+Only 5.1.1.4 is built, and the other 18 are not built.
 
 ```mermaid
 flowchart LR
@@ -48,7 +53,7 @@ flowchart LR
   decide --> person
 ```
 
-What an activity does to a record a person has already approved is not settled, and each row leaves such a record alone.
+A record a person has approved, refused or answered is left as it stands, whatever its inputs do afterwards.
 
 ## Its APQC elements as code
 

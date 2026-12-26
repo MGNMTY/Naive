@@ -145,7 +145,8 @@
         "purpose/competitor"
       ],
       "acts": [
-        "competitor"
+        "competitor",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -363,6 +364,12 @@
         "strategy/problem",
         "strategy/vision"
       ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -428,6 +435,12 @@
         "governance/ownership",
         "strategy/constraints",
         "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4832,14 +4845,25 @@
         {
           "id": "5.1.1.4",
           "title": "Solicit feedback from customer on service delivery satisfaction",
-          "tasks": []
+          "tasks": [
+            "5.1.1.4.N1",
+            "5.1.1.4.N2",
+            "5.1.1.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",

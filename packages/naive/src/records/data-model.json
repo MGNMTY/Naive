@@ -7185,12 +7185,12 @@
         {
           "field": "offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         }
       ],
       "note": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer.",
@@ -7655,32 +7655,32 @@
         {
           "field": "offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].fixed_asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "replaces",
           "to": "service-system",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         }
       ],
       "note": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready.",
@@ -7704,37 +7704,37 @@
         {
           "field": "offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "system",
           "to": "service-system",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "sales_order",
           "to": "sales-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "shortfall.service_level",
           "to": "service-level",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "confirmed_by",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         }
       ],
       "note": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement.",
@@ -7758,52 +7758,52 @@
         {
           "field": "voice",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "opportunity",
           "to": "opportunity",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "engagement",
           "to": "service-engagement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "source.interaction",
           "to": "interaction",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "source.document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "questions[].interaction",
           "to": "interaction",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "agreed.by",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "agreed.interaction",
           "to": "interaction",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "replaces",
           "to": "customer-requirement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         }
       ],
       "note": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",
@@ -7827,117 +7827,117 @@
         {
           "field": "replaces",
           "to": "service-solution",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "opportunity",
           "to": "opportunity",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "engagement",
           "to": "service-engagement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "meets[].requirement",
           "to": "customer-requirement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "setting[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].process",
           "to": "process",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].configuration_item",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "steps[].role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "steps[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "steps[].skill",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "takes.people[].role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "takes.agreed[].by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "takes.suppliers[]",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "assumptions[].owner",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "previews[].artifact",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "shortfalls[].evidence",
           "to": "evidence",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "shortfalls[].owner",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "shortfalls[].decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].requisition",
           "to": "requisition",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "parts[].handoff",
           "to": "handoff",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "rests_on[].artifact",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         },
         {
           "field": "takes.people[].skill",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-references.ts"
         }
       ],
       "note": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",

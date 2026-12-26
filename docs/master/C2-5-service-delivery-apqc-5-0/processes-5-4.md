@@ -27,8 +27,8 @@ Definition: Opens a customer's engagement from the agreed terms: reads the contr
 | Trigger | a customer agreement is signed or a sales order for a service offer is recorded |
 | End state | an active engagement with every deliverable assigned and holding an acceptance test, and a plan a person approved |
 | Primary output | service-engagement |
-| Outputs | service-engagement (Stored) |
-| Inputs | customer-contract (boundary); sales-order (boundary); service-offer (function); service-level (function); service-system (function); people (boundary); obligation (boundary); relationship (boundary) |
+| Outputs | service-engagement (Stored); customer-requirement (Stored) |
+| Inputs | customer-contract (boundary); sales-order (boundary); service-offer (function); service-level (function); service-system (function); people (boundary); obligation (boundary); relationship (boundary); customer-requirement (boundary) |
 | Controls | function switch (5.0 on); legal-or-terms decision class (the terms are signed outside, recorded here); decision rights |
 | Mechanisms | service delivery agent (generate, judge); code (store, compute, compile); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | days from signature to active; deliverables without an acceptance test (should be 0) |
@@ -55,8 +55,8 @@ Definition: Builds and hands over each deliverable: analyses the need, defines a
 | Trigger | an engagement is active and a deliverable is due to start, or a change is raised |
 | End state | each deliverable accepted with evidence, or a change approved before any work on it |
 | Primary output | service-engagement |
-| Outputs | service-engagement (Stored); decision: proceed with change (Decision); request: buy solution part (Request) |
-| Inputs | service-engagement (own); service-offer (function) |
+| Outputs | service-engagement (Stored); customer-requirement (Stored); service-solution (Stored); decision: proceed with change (Decision); request: buy solution part (Request) |
+| Inputs | service-engagement (own); service-offer (function); customer-requirement (boundary); service-solution (boundary) |
 | Controls | function switch (5.0 on); legal-or-terms decision class (a change to terms); spend-money decision class; public-commitment decision class (sending a deliverable) |
 | Mechanisms | service delivery agent (generate, judge); code (store, compute, compile); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | deliverables accepted on time; changes worked before approval (should be 0) |

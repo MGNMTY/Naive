@@ -9,6 +9,8 @@
 // 1.1.4.3 raises two requests, one for each owner the contract names (RO1): Marketing and Sales owns the marketing
 // message, External Relationships the stakeholder update. Code raises them, because the words are the vision's own.
 
+import { create } from "../../../../engine/program/acts.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { e1_1_4 } from "./element.ts";
 import { E1_1_1, E1_1_4_3 } from "../../handles.ts";
 import { activity, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
@@ -106,7 +108,7 @@ export const program = process(e1_1_4, {
       entry: both(has(VISION), met("1.1.4.1")),
       exit: bothAsked,
       tasks: {
-        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [VISION, REQUESTS], writes: REQUESTS, compute: askToTell }),
+        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", act: create(Request, "id", { ids: ["vision-"] }), reads: [Vision], mayRead: [Request], compute: askToTell }),
       },
     }),
   },

@@ -16,6 +16,9 @@
 // An investment and a wind down are corporate transactions too, and neither is one of the ways 1.1.5 evaluates, so the
 // program leaves those records alone.
 
+import { CorporateTransaction } from "../../../../records/types/corporate-transaction.record.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { e1_1_5 } from "./element.ts";
 import { E1_1_1, E1_1_4 } from "../../handles.ts";
 import { activity, every, has, met, process, task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
@@ -168,7 +171,7 @@ export const program = process(e1_1_5, {
         "1.1.5.3.4": task.worker.judge({ title: "Evaluate divesture options", judges: DEALS, question: prompts.divestitureFits, answers: ANSWERS }),
         "1.1.5.3.N1": task.person({ title: "Decide to pursue the deal", reads: [DEALS], writes: DEALS, asks: prompts.pursueDeal, confirm: { status: "active" }, only: (r, f) => toPursue(f)?.id === r.id }),
         "1.1.5.3.N2": task.person({ title: "Decide to cancel the deals still open", reads: [DEALS], writes: DEALS, asks: prompts.dropDeals, confirm: { status: "cancelled" }, only: isOpen }),
-        "1.1.5.3.N3": task.code.compute({ title: "Ask Finance to carry the deal out", reads: [DEALS, REQUESTS], writes: REQUESTS, compute: carryOut }),
+        "1.1.5.3.N3": task.code.compute({ title: "Ask Finance to carry the deal out", act: create(Request, "id", { ids: ["carry-out-"] }), reads: [CorporateTransaction], mayRead: [Request], compute: carryOut }),
         "1.1.5.3.N4": task.hole("Ask External Relationships to carry its side of the deal out", "a person owes the record type to ask for: the view sends a request to External Relationships when a deal goes ahead (RO2) and names no record type it wants"),
       },
     }),
