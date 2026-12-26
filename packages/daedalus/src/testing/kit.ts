@@ -46,8 +46,8 @@ export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
   canary: {
     script: "packages/daedalus/src/testing/cli.ts",
     argv: ["canary"],
-    since: "0.3.0",
-    why: "a kit before 0.3.0 reads every model from one docs/master/models folder, which the split into the views (EE-361) removed, so it cannot list the tree's models at all",
+    since: "0.3.8",
+    why: "a kit before 0.3.8 holds cases for the eleven models that left with the kernel (EE-539), so it reports each one as missed; Torian allowed this once on 2026-12-26 (EE-451)",
   },
 };
 

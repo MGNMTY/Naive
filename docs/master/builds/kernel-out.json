@@ -35,7 +35,7 @@
     "acceptance": [
       "scripts/kernel-left-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2d3d4152ca0cbf12788527540c27421a9d3fc867",
     "frozen": [
       "scripts/kernel-left-test.ts"
     ],
