@@ -130,7 +130,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to the venture, because both functions write it (EE-601), and so does [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json). They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
+This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to the venture, because both functions write it (EE-602), and so does [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json). They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
 
 The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` is the draft's `stakeholder-agreement`, kept for 12's own counterparty roles, owner 12.4 as above. Record types the re-derivation binds and no contract here holds yet: `meeting-obligation`, `engagement-program` and 12's part of the out log (Open work).
 
@@ -217,7 +217,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The connections view | Mail, calendar and conferencing reach the parties (`C5:connection`). |
 | The meetings view | Meetings with 12's counterparties are of the meeting kind (`C4:meeting`); the investor obligation is owned here. |
 | The venture view | Owns the relationship kind, the board and its meetings (`C1:board-meeting`), and rules R1 to R10. |
-| The Risk and compliance view | Holds the contract of the legal matter (`C2.11:legal-matter`), which the venture owns (EE-601). Owns obligations, audits and filings, and the disclose program's kind (`C2.11:disclosure`). |
+| The Risk and compliance view | Holds the contract of the legal matter (`C2.11:legal-matter`), which the venture owns (EE-602). Owns obligations, audits and filings, and the disclose program's kind (`C2.11:disclosure`). |
 | The Finance view | Owns the raise, statements, ownership and the money summary. |
 | The relationships view and the stakeholder list view | The relationship kind with its roles, and the list derived from it. |
 | The needs view | The page on placing a thing, which records the four widenings. |

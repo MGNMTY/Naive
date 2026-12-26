@@ -73,7 +73,7 @@ The widenings follow the table of the needs view's page on placing a thing, whic
 | Input | audit-finding | Risk and compliance (11.0) | 3 (code) | 12.2.2, 12.3.2 |
 | Input | filing | Risk and compliance (11.0) | 1 (code) | 12.2.2, 12.4.4 |
 | Input | policy | 0 | 26 (code) | 12.4.1, 12.4.3, 12.4.6, 12.4.8 |
-| Input | legal-matter | venture (0), EE-601 | 2 (11.3.4 and 12.4.5.1) | 12.4.5, 12.4.7, 12.4.8 |
+| Input | legal-matter | venture (0), EE-602 | 2 (11.3.4 and 12.4.5.1) | 12.4.5, 12.4.7, 12.4.8 |
 | Input | board | venture (0) | 1 (code) | 12.3.1, 12.3.2, 12.4.2 |
 | Input | decision-rights | venture (0) | 1 (code) | 12.4.2 |
 | Input | delegation | venture (0) | 1 (code) | 12.4.2 |
@@ -111,7 +111,7 @@ Inbound: a process imports a record that does not exist yet.
 | RQ16 | policy | 12.4.3 | Risk and compliance (11.0) | joins the first policy request (B8: one request per missing record) |
 | RQ17 | policy | 12.4.6 | Risk and compliance (11.0) | joins the first policy request (B8: one request per missing record) |
 | RQ18 | policy | 12.4.8 | Risk and compliance (11.0) | joins the first policy request (B8: one request per missing record) |
-| RQ19 | legal-matter | 12.4.5 | the venture (0) | 11.3.4 opens it; 12.4.5.1 writes the facts, the question and the tasks onto it (EE-601) |
+| RQ19 | legal-matter | 12.4.5 | the venture (0) | 11.3.4 opens it; 12.4.5.1 writes the facts, the question and the tasks onto it (EE-602) |
 | RQ20 | legal-matter | 12.4.7 | the venture (0) | joins the first legal-matter request (B8: one request per missing record) |
 | RQ21 | legal-matter | 12.4.8 | the venture (0) | joins the first legal-matter request (B8: one request per missing record) |
 | RQ22 | ip-asset | 12.4.6 | Products (2.0) | moved there (E4); 0 writers there until C2.2 is re-derived |
@@ -208,7 +208,7 @@ Membership tests (B5 part 4), run on this table by hand before the widening rule
 | 2. Every boundary row was a handoff | Each is now a B8 request to the record type's owner by T5 and T8: filing, audit and audit-finding to Risk and compliance (RQ), statements and raise to Finance (RQ), and twenty outbound requests (RO1 to RO20). No process writes another function's record. |
 | 3. Relationship roles and their owners | One relationship kind with a role field is decided, owned by the venture, which agrees with C6. 12 writes its roles (section 4); customer is written by Marketing and sales, employee, cofounder and advisor by Human capital, supplier by Supply chain. The stakeholder list stays a venture-level derived record. |
 | 4. 12.1.3 shareholder register | Restated as need N4: the shareholder list is derived from ownership (Finance), whose only writer is the intake step. 12.1.3 imports it with a request to Finance (RQ ownership). |
-| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter (EE-601) and board-meeting go to the venture, ip-asset to Products; contract keeps only 12's counterparty roles (owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
+| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter (EE-602) and board-meeting go to the venture, ip-asset to Products; contract keeps only 12's counterparty roles (owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
 | 6. Prospecting investors and lenders | Lenders: resolved inside 12.1.1 (MT1). Investors: 12.1.3 is widened to equity investors, current and prospective (section 4a), and need N5 is met by it. |
 | added. The two added processes | The processes added on 2026-12-15 for investors and directors are replaced by widenings of 12.1.3, 12.3.1, 12.3.2 and 12.4.2 (section 4a), under the rule of 2026-12-21. |
 

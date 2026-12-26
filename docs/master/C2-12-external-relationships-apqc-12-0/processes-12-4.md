@@ -96,7 +96,7 @@ Definition: Decides when outside counsel is needed and engages them, while the m
 
 | Activity | What it adds |
 |---|---|
-| 12.4.5.1 Assess problem and determine work requirements | the facts, the question and the tasks, written onto the legal matter (EE-601) |
+| 12.4.5.1 Assess problem and determine work requirements | the facts, the question and the tasks, written onto the legal matter (EE-602) |
 | 12.4.5.2 Engage/Retain outside counsel if necessary | the decision to engage or retain counsel, and a request to Risk and compliance to open the matter |
 | 12.4.5.3 Receive strategy/budget | a request to Finance for the matter's budget |
 | 12.4.5.4 Receive work product and manage/monitor case and work performed | counsel's work product routed to the matter's owner |
