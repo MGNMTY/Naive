@@ -35,3 +35,13 @@ export const NO_TYPE: readonly NoType[] = [
     insteadOn: [{ type: "inventory-item", field: "pack", holds: "The pack's form, size, material and how it opens. Supply Chain owns the inventory item.", forActivities: [E3_3_7_3] }],
   },
 ];
+
+/** Fields another function asks for on a record of ours. A person agrees each one before it is added. */
+export const ASKED_OF_US: readonly { readonly by: string; readonly type: string; readonly field: string; readonly holds: string; readonly spares: string; readonly forActivities: readonly string[] }[] = [
+  {
+    by: "finance", type: "interaction", field: "invoices",
+    holds: "The bills a letter or a call to a customer was about, each by reference.",
+    spares: "Finance then needs no record of its own for each step of collecting a debt.",
+    forActivities: ["9.2.4.2", "9.2.4.3", "9.2.4.5", "9.2.4.7"],
+  },
+];
