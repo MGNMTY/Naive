@@ -1,7 +1,8 @@
 // Which records a section reads, when it must not read every record of its type. Proposed and not built: this file
 // is the shape, the bodies are empty, and the build record docs/master/builds/section-filter.json lists what the
-// owner has not chosen. Until it is built every function here answers as the code behaves today: nothing is
-// selected, nothing is kept out and nothing is refused.
+// owner has not chosen. Until it is built every function here fails with `NotBuilt`, whose message is
+// `not built (section-filter)`: a pure function throws it and `selected` fails with it. Nothing calls this file yet,
+// so no document changes, and a caller added before the build is told at once instead of reading every record.
 //
 // Today a section reads every record of its type (./document-sources.ts), and the only limit on a render is the
 // clearance of each field for the audience (./render-document.ts, `levelsOf`). Four threads met the same gap:
@@ -34,10 +35,20 @@
 // Who is outside and what is about a party are not decided here: ../checks/check-document-exposure.ts reads both
 // from the audience catalog and the data model's refs, and `findingsFor` takes them as arguments.
 
-import { Effect } from "effect";
+import { Data, Effect } from "effect";
 import { type Is, type Kept, Records, type Session } from "../store/postgres/records.ts";
 import type { Section } from "./document-sources.ts";
 import type { Kind } from "./documents.ts";
+
+/** The open build that fills this file (docs/master/builds/section-filter.json). */
+const BUILD = "section-filter";
+/**
+ * What every body here fails with until the build fills it. The message is `not built (<build>)`, the one failure
+ * the step in the root test.ts takes as owed (packages/daedalus/src/testing/owed-by-build.ts). A builder removes each
+ * use as it fills a body, and this class with the last one.
+ */
+export class NotBuilt extends Data.TaggedError("NotBuilt")<{ readonly build: string; readonly message: string }> {}
+const notBuilt = (): NotBuilt => new NotBuilt({ build: BUILD, message: `not built (${BUILD})` });
 
 /** One comparison of one of the record's own columns. All the conditions of a section must hold. */
 export type Condition =
@@ -78,7 +89,7 @@ export type SubjectOf =
  * more than one reader, or a reader that is not a path under `parties/` gives no subject. Pure. Not built.
  */
 export function subjectOf(record: DocumentRecord | null): SubjectOf {
-  return { _tag: "NoSubject", why: "no-document-record" };
+  throw notBuilt();
 }
 
 /**
@@ -109,7 +120,7 @@ export type Model = {
  * as today. Pure. Not built.
  */
 export function selectionOf(section: SelectingSection, type: string, model: Model): Selection | null {
-  return null;
+  throw notBuilt();
 }
 
 /** One question for the store: the match `only(who, type, match)` takes. */
@@ -122,7 +133,7 @@ export type Related = Readonly<Record<string, readonly string[]>>;
  * They are asked first, inside the same transaction as the rest. Pure. Not built.
  */
 export function relatedAsks(selection: Selection, subject: Subject): readonly { readonly type: string; readonly match: Ask }[] {
-  return [];
+  throw notBuilt();
 }
 
 /**
@@ -131,15 +142,15 @@ export function relatedAsks(selection: Selection, subject: Subject): readonly { 
  * answers. A selection with a bound field and no subject has no question at all, never every record. Pure. Not built.
  */
 export function asksOf(selection: Selection, subject: Subject | null, related: Related): readonly Ask[] {
-  return [];
+  throw notBuilt();
 }
 
 /**
  * Whether one record's body is among the records a selection reads: the same answer the store gives, for the render
- * that reads a business folder (./render-document.ts). Pure. Not built: today every record is kept.
+ * that reads a business folder (./render-document.ts). Pure. Not built.
  */
 export function keeps(selection: Selection, subject: Subject | null, related: Related, body: unknown): boolean {
-  return true;
+  throw notBuilt();
 }
 
 /** The rules a catalog's selecting sections are held to. */
@@ -167,7 +178,7 @@ export type Finding = { readonly document: string; readonly section: string; rea
  *   subject-field-not-a-party   the bound field points at neither a party nor a relationship record
  *   empty-list                  `in` with no value, which would read nothing
  *
- * Pure. Not built: today nothing is found.
+ * Pure. Not built.
  */
 export function findingsFor(
   kinds: readonly SelectingKind[],
@@ -175,7 +186,7 @@ export function findingsFor(
   outside: readonly string[],
   about: (type: string) => string | null,
 ): readonly Finding[] {
-  return [];
+  throw notBuilt();
 }
 
 /** Why a render is refused before any record is read. */
@@ -184,10 +195,10 @@ export type Refusal = { readonly rule: "no-subject" | Rule; readonly message: st
 /**
  * Whether a render of one kind is refused: a kind with a section bound to the subject and no subject is refused with
  * `no-subject`, and a kind with a finding is refused with that finding's rule. Null means the render may go on.
- * Pure. Not built: today no render is refused for this.
+ * Pure. Not built.
  */
 export function refusalFor(kind: SelectingKind, subject: SubjectOf, findings: readonly Finding[]): Refusal | null {
-  return null;
+  throw notBuilt();
 }
 
 /** The line a selected section shows when no record matched. It names no party and owes nobody anything. */
@@ -201,14 +212,15 @@ export type Empty = { readonly _tag: "Omitted" } | { readonly _tag: "Says"; read
  * any other says `NONE_LINE` and is not listed under "Still to prepare", because nothing is owed. Pure. Not built.
  */
 export function whenEmpty(section: SelectingSection): Empty {
-  return { _tag: "Omitted" };
+  throw notBuilt();
 }
 
 /**
  * The records one selection reads, asked of the store as one person: the related records first, then one `only` per
- * question, all inside one transaction, and never `list`. Not built: it asks nothing and returns no record.
+ * question, all inside one transaction, and never `list`. Not built: it fails with `NotBuilt` and asks nothing.
  */
 export const selected = Effect.fn("selected")(function* (who: Session, selection: Selection, subject: Subject | null) {
   yield* Records;
-  return [] as readonly Kept[];
+  const owed: Effect.Effect<readonly Kept[], NotBuilt> = Effect.fail(notBuilt());
+  return yield* owed;
 });
