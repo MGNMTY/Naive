@@ -1,0 +1,70 @@
+{
+  "id": "older-inputs-by-whom",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-543"
+  ],
+  "no_design": "It completes what a program is told under the agreed rule 8.2 of the Programs view: who changed an input, what a person was shown, and what a handoff rests on beside its page. It touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "an input the activity changed itself names that activity, and one that somebody changed after it names nobody",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-design.cfg",
+        "case": "what a person filled in rests on the records their task names beside it",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-design.cfg",
+        "case": "an answer rests on what stood when the person was asked, not on what changed before they answered",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person's answer does not hide that a step worked from an older input",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a step that is worked out again does not hide that a person's words rest on the older input, and the entry says it was",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "once the work is done again and the person has said yes again, nothing is shown",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a handoff rests on what it was written from, though its page is written after it",
+        "test": "packages/naive/src/engine/program/behind-who-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "on Postgres, an input says which activity changed it, and an approval rests on what its task names",
+        "test": "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/behind-who-test.ts",
+      "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
+    ],
+    "skeleton": "c621cbddefc30c39795a9e1b49383c5e2e510507",
+    "frozen": [
+      "packages/naive/src/engine/program/behind-who-test.ts",
+      "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
+    ],
+    "agreed_by": "EE-543"
+  }
+}

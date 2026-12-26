@@ -28,8 +28,8 @@ export type Writer = { readonly run: string; readonly task: string; readonly act
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
 
-/** The last thing one task wrote in one record that went live, and the version of each record it was worked out from. */
-export type Rested = { readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
+/** The last thing one task wrote in one record that went live, the version of each record it was worked out from, and whether that task wrote the version that stands now. */
+export type Rested = { readonly stands?: true; readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
 
 type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
