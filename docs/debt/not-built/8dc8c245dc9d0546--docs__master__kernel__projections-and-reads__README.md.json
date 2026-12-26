@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/projections-and-reads/README.md",
-  "anchor": "8dc8c245dc9d0546",
-  "owner": "F-master",
-  "text": "- Projector port, whole-box as-of, periodic checkpoints, cached effective state (not built)."
-}
