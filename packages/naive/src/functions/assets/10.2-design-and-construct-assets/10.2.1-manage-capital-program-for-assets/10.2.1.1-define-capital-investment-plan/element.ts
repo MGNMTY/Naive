@@ -29,7 +29,10 @@ export const e10_2_1_1: Element = {
     progress: proposed({ computed: CapitalProgramVarianceComputation, from: E10_2_1_2 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CapitalPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: CapitalPlan, type: "stored", place: "inside" },
+    { record: MaintenancePlan, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Goal, place: "inside" },
