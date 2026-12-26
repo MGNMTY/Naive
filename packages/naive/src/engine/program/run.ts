@@ -946,8 +946,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
    *
    * It also asks about the new records that a task before it left to a person (./ask-first.ts), which are written nowhere
    * until the yes. A no to one leaves no record, and one that rests on something that changed is worked out again first.
+   *
+   * With `lacking`, what the activity's check lacks, only the door wants a yes (`askToLetThrough`). A no then says why, for
+   * the task that writes it again, and the words it was said to are not asked about twice.
    */
-  const person = Effect.fnUntraced(function* (aid: string, tid: string, t: PersonTask, records: ReadonlyMap<string, readonly Rec[]>, changing = false) {
+  const person = Effect.fnUntraced(function* (aid: string, tid: string, t: PersonTask, records: ReadonlyMap<string, readonly Rec[]>, changing = false, lacking?: string) {
     const yes = t.confirm;
     const confirmed = (r: Rec) => !changing && hasYes(t, r);
     const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
@@ -1004,7 +1007,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const along = [...c.drafts].filter(([f, d]) => !d.asks && waitsFor(c.drafts, f).some((x) => asked.includes(x))).map(([f]) => nameOfDraft(f));
       const goes = along.length ? `\nWaiting with ${left.length === 1 ? "it" : "them"}, and taken back with a no: ${along.join(", ")}` : "";
       const question: Question = { kind: "confirm", text: t.asks.text, type: typeAt(t.writes), schema: t.act?.record.schema ?? null, fill: [...(t.fill ?? []), ...(t.mayFill ?? [])], ...(t.mayFill?.length ? { mayFill: t.mayFill } : {}), why: !changing && (t.reject?.length ?? 0) > 0, ...(t.whyNo && !changing ? { whyNeeded: t.whyNo } : {}), ...(t.partsStay ? { partsStay: t.partsStay } : {}), ...(along.length ? { along } : {}), records: askedOf };
-      c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}`), wait, question });
+      c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}${lacking === undefined ? "" : `. Until then: ${lacking}`}`), wait, question });
       // What the person is shown beside the record they answer for, as it stands while they are asked.
       const shown = basedOnOf(at.now, t.reads.filter((x) => x !== t.writes)), besides = (from: readonly string[]) => { const nameOf = (f: string) => f.slice(0, f.lastIndexOf("@")), named = new Set(from.map(nameOf)); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
       const said = yield* DurableDeferred.await(confirmPoint(wait));
@@ -1055,8 +1058,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (one.why?.trim()) c.undrafted.set(kept.task, `${said.by} said no: ${one.why.trim()}`);
           continue;
         }
-        if (one.answer === "reject" && !t.reject) {
+        if (one.answer === "reject" && !t.reject && (lacking === undefined || one.why?.trim())) {
           done.add(was.id);
+          const draft = lacking !== undefined ? c.drafts.get(was.held ?? "") : undefined;
+          if (draft) { c.turnedDown.set(`${t.writes}/${was.id}`, JSON.stringify(draft.value)); c.undrafted.set(draft.task, `${said.by} said no: ${one.why!.trim()}`); }
           tell(`${said.by} rejected ${was.id}, so nothing is written`);
           if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
           continue;
@@ -1264,6 +1269,35 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return ruleFails;
   });
 
+  /** The records as they would be if every draft of this run that waits were live. */
+  const asIfLive = (all: ReadonlyMap<string, readonly Rec[]>): Facts => ({ ...factsOf(new Map([...all].map(([place, rs]) => {
+    const waiting = rs.filter((r) => r.held !== undefined && c.drafts.has(r.held));
+    return [place, [...rs.filter((r) => r.held === undefined && !waiting.some((w) => w.id === r.id)), ...waiting.map(({ id, value }): Rec => ({ id, value }))]] as const;
+  })), c), verdicts: c.verdicts });
+
+  /**
+   * Asks a person to let through what the door holds of these tasks, when their yes is all that is missing: the check
+   * fails, and would pass if the drafts were live. More tries would write the same and wait the same. A person task of the
+   * activity that asks about such a record says itself when it does, so nothing is asked over its head. Answers whether
+   * anybody was asked, so the check is made again.
+   */
+  const askToLetThrough = Effect.fnUntraced(function* (aid: string, tasks: readonly string[], lacking: string, passes: (_f: Facts) => boolean) {
+    const asks = new Set(Object.values(p.activities[aid]!.tasks).flatMap((t) => (t.kind === "person" ? [t.writes] : [])));
+    const waiting = () => [...c.drafts].filter(([, d]) => d.asks && tasks.includes(d.task) && !asks.has(d.type));
+    for (const [file, d] of waiting()) if (c.turnedDown.get(`${d.type}/${d.id}`) === JSON.stringify(d.value)) yield* takeBack(file, "a person said no to these same words, so nobody is asked again");
+    let left = waiting(), before = Infinity;
+    if (!left.length || !passes(asIfLive(yield* readAll()))) return false;
+    // One that was built on another is asked about once that one is live, so it goes on while an answer moves something.
+    for (; left.length && left.length < before; left = waiting()) {
+      before = left.length;
+      for (const place of new Set(left.map(([, d]) => d.type))) {
+        const files = new Set(left.map(([file]) => file)), what = typeAt(place).replaceAll("-", " "), by = left.find(([, d]) => d.type === place)![1].task;
+        yield* person(aid, by, { kind: "person", title: `Let the ${what} through`, reads: [place], writes: place, asks: { id: "let-through", text: `Do you approve this ${what}? The work goes on once you do.` }, confirm: {}, whyNo: true, only: (r) => r.held !== undefined && files.has(r.held) }, seenBy(yield* readAll(), []), false, lacking);
+      }
+    }
+    return true;
+  });
+
   /** A person's answer to try again or end, asked once the tries of an activity or of a called task are used up. */
   const askToRetry = Effect.fnUntraced(function* (aid: string, at: string, why: string | null, tasks: readonly Task[], records: ReadonlyMap<string, readonly Rec[]>) {
     const n = (c.waits.get(at) ?? 0) + 1;
@@ -1309,7 +1343,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       // What it leaves to a person is asked for by the task that completes it, so the caller gets the whole record.
       const rest = leavesOf(t) === null || failed !== null ? null : completerOf(p.activities[aid]!, tid);
       if (rest) yield* taskOnce(aid, rest.id, rest.task, null);
-      const got = yield* made();
+      let got = yield* made();
+      if (failed === null && got === null && (yield* askToLetThrough(aid, [tid], `there is no ${act.record.id} about ${asks.about}`, (f) => (f.records.get(act.place) ?? []).some((r) => aboutOf(act, r) === asks.about)))) got = yield* made();
       const records = yield* readAll(), v = "check" in t && t.check ? t.check.check(liveFacts(records)) : null;
       reason = failed ?? (got === null ? `it left no ${act.record.id} about ${asks.about}` : v && !v.ok ? v.why : null);
       if (reason === null && got) return end({ outcome: "done", why: `${act.place}/${got.id} is made`, made: { place: act.place, id: got.id } });
@@ -1352,7 +1387,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         return;
       }
       const ruleFails = did;
-      const records = yield* readAll(), v = exit.check(liveFacts(records));
+      let records = yield* readAll(), v = exit.check(liveFacts(records));
+      if (!ruleFails.length && !v.ok && (yield* askToLetThrough(aid, tasks.map(([id]) => id), v.why, (f) => exit.check(f).ok))) { records = yield* readAll(); v = exit.check(liveFacts(records)); }
       const news = appearedSince(c, tasks, liveFacts(records));
       const other = [...ruleFails, ...(v.ok ? [] : [v.why, ...[...c.undrafted.values()].map((e) => `what the model wrote was refused: ${inWords(e)}`)])];
       const why = [...other, ...(news.length ? [cameSince(news)] : [])].join("; ");

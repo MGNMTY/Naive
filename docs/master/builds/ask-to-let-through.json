@@ -1,0 +1,60 @@
+{
+  "id": "ask-to-let-through",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-543"
+  ],
+  "no_design": "The held draft keeps the statechart of section 8.13 of the Programs view and its model: held, then live on a yes or taken back on a no. What is new is only that the run asks when no task of the activity does. It touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/B15-programs/models/held-chain/hc-design.cfg",
+        "case": "the person is asked once for their yes, and the activity goes on after it",
+        "test": "packages/naive/src/engine/program/gated-writes-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/held-chain/hc-orphan.cfg",
+        "case": "a no says why, the work is done again with that reason, and the person is asked about the new words",
+        "test": "packages/naive/src/engine/program/gated-writes-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/held-chain/hc-asis.cfg",
+        "case": "words a person said no to are not asked about again: work that gives the same again ends at try again",
+        "test": "packages/naive/src/engine/program/gated-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "work that would not be right with a yes either is tried again first, and nobody is asked for a yes to it",
+        "test": "packages/naive/src/engine/program/gated-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "on Postgres, a record type the business approves itself: the run asks once for the yes, and is done after it",
+        "test": "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "on Postgres, a no leaves nothing, and nobody is asked again about the same words",
+        "test": "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/gated-writes-test.ts",
+      "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
+    ],
+    "skeleton": "2d70ebbed3d1981becd60897c626f7137d0943b5",
+    "frozen": [
+      "packages/naive/src/engine/program/gated-writes-test.ts",
+      "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
