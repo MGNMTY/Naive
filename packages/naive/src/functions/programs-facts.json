@@ -145,7 +145,8 @@
         "purpose/competitor"
       ],
       "acts": [
-        "competitor"
+        "competitor",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -363,6 +364,12 @@
         "strategy/problem",
         "strategy/vision"
       ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -428,6 +435,12 @@
         "governance/ownership",
         "strategy/constraints",
         "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
