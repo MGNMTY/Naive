@@ -4,11 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PricingAnalysis, PricingPerformanceComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { Competitor } from "../../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 
 // APQC PCF 8.0, element 19999, name: "Establish pricing targets"
 // APQC PCF 8.0, element 19999, definition: "Determining optimum prices for individual products or services on the basis of the cost of producing, distributing and marketing the offerings, pricing analysis and general pricing strategy."
@@ -26,12 +29,18 @@ export const e3_2_3_3: Element = {
     serves: proposed({ record: Goal }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PricingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: PricingStrategyDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: DecisionRecord, place: "inside" },
     { record: PricingAnalysis, place: "inside" },
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
+    { record: Competitor, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

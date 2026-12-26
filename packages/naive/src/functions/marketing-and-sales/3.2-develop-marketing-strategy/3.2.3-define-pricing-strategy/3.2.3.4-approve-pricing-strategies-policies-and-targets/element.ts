@@ -4,9 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, PricingAnalysis, PricingAnalysisComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
+import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 import { ValueProposition } from "../../../../../records/types/value-proposition.record.ts";
 
 // APQC PCF 8.0, element 10125, name: "Approve pricing strategies/policies and targets"
@@ -25,11 +27,19 @@ export const e3_2_3_4: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: PriceList }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PricingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: PricingStrategyDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: DecisionRecord, place: "inside" },
     { record: PricingStrategyDecision, place: "inside" },
     { record: PricingAnalysis, place: "inside" },
+    { record: PriceList, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
+    { record: ValueProposition, place: "inside" },
+    { record: Goal, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_2_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

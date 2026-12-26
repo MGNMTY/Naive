@@ -4,9 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerAccount, CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
+import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
 
 // APQC PCF 8.0, element 16633, name: "Monitor customer loyalty program benefits to the enterprise and the customer"
 // APQC PCF 8.0, element 16633, definition: "Surveying and tracking the benefits of customer loyalty programs both for the company and for customers. Compare with comparable loyalty programs instituted in competitor companies. Propose changes as needed to keep up with market trends."
@@ -23,14 +25,18 @@ export const e3_2_7_4: Element = {
     causes: proposed({ none: "no record says why members use the program more or less than planned" }, TEMPLATE_DRAFT),
     answer: proposed({ record: LoyaltyProgram }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: LoyaltyPerformance, type: "computed", place: "inside", by: LoyaltyPerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: LoyaltyPerformance, type: "computed", place: "inside", by: LoyaltyPerformanceComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: LoyaltyProgram, place: "inside" },
     { record: CustomerAccount, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: CustomerMeasures, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: SurveyResponse, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

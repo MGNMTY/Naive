@@ -7,6 +7,7 @@ import { ChannelPerformance, ChannelPerformanceComputation, MarketingAndSalesAge
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 
 // APQC PCF 8.0, element 16575, name: "Monitor and report events influencing factors"
 // APQC PCF 8.0, element 16575, definition: "Analyzing the factors and circumstances that influence desired outcomes. Communicate core findings to relevant parties."
@@ -24,12 +25,17 @@ export const e3_2_5_3: Element = {
     reached: proposed({ computed: ChannelPerformanceComputation, from: E3_2_5_3 }, TEMPLATE_DRAFT),
     stale_when: proposed({ none: "no record says when an old event stops explaining a channel's results" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ChannelPerformance, place: "inside" },
+    { record: Channel, place: "inside" },
     { record: Interaction, place: "inside" },
     { record: Campaign, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

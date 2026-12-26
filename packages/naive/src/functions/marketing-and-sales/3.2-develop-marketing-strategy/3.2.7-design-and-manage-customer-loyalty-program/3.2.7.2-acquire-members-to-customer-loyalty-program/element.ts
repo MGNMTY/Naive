@@ -5,8 +5,11 @@ import { CustomerTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerAccount, CustomerMeasuresComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { Channel } from "../../../../../records/types/channel.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
+import { Segment } from "../../../../../records/types/segment.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
@@ -26,12 +29,17 @@ export const e3_2_7_2: Element = {
     content: proposed({ none: "no record says how content a member is with the program" }, TEMPLATE_DRAFT),
     promised: proposed({ record: LoyaltyProgram }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Campaign, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: LoyaltyProgram, place: "inside" },
     { record: CustomerAccount, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: Segment, place: "inside" },
+    { record: Channel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

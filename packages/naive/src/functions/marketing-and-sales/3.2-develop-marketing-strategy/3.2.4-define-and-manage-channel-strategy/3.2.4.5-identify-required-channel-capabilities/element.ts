@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from ".
 import { ChannelCapabilityRequest, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20003, name: "Identify required channel capabilities"
 // APQC PCF 8.0, element 20003, definition: "Determining the maximum output rate required from a distribution channel to optimally market and deliver the products and services the company offers or would like to offer. Ideally, a channel should be able to adapt to a certain degree of variability in the demand for the offerings, and able scale up if needed."
@@ -23,7 +24,11 @@ export const e3_2_4_5: Element = {
     shortfall: proposed({ none: "no record says what is lost when a channel cannot carry the demand" }, TEMPLATE_DRAFT),
     owner: proposed({ record: Channel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChannelCapabilityRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: ChannelCapabilityRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Channel, place: "inside" },

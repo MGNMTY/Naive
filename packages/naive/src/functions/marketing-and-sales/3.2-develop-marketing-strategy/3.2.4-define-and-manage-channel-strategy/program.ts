@@ -2,6 +2,7 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_2_4 } from "./element.ts";
+import { sizable, toolTasks, toolsAsked } from "./3.2.4.5-identify-required-channel-capabilities/channel-tools.ts";
 import { orchestrateSeamlessCustomerExperienceAcrossSupportedChannelsRule } from "./3.2.4.7-orchestrate-seamless-customer-experience-across-supported-channels/more-than-one-channel.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
@@ -37,9 +38,9 @@ export const program = process(e3_2_4, {
     }),
     "3.2.4.5": activity({
       title: "Identify required channel capabilities",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: sizable,
+      exit: toolsAsked,
+      tasks: toolTasks,
     }),
     "3.2.4.6": activity({
       title: "Evaluate channel attributes and potential partners",
