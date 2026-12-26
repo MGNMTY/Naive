@@ -5,7 +5,6 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-058",
     "EE-306"
   ],
   "no_design": "a fix: the rule and its model are on main (docs/master/B6-decisions/models/decision/Decision.tla, ByPerson), naive decide already refuses a role and a name nobody here has, and the router's own write of a decided decision asked only that some name be there",
