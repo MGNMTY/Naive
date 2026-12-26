@@ -11,7 +11,17 @@
     {
       "paths": "packages/naive/src/functions/metamodel/record-changed*",
       "verdict": "add",
-      "why": "The types and the two pure signatures, with empty bodies, and the frozen acceptance tests."
+      "why": "The types and the two pure signatures, each body failing with the error not built (run-again-on-change), and the frozen acceptance tests, whose assertions never say it."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/owed-by-build*",
+      "verdict": "add",
+      "why": "The rule that holds an open build's failing acceptance tests in the green list only while each fails by the skeleton's thrown error, and its test."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/README.md",
+      "verdict": "keep",
+      "why": "Names the rule and its test."
     },
     {
       "paths": "packages/naive/src/checks/check-inputs-on-change*",
