@@ -5,7 +5,7 @@
 // Each set says the lowest margin, the way each kind of offering is priced and the deepest discount in fixed words, and why
 // says the costs it rests on. That is how code tells which rules no longer hold when a cost, a buyer or a kind changes.
 import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
+import { ofOwn, task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
@@ -14,7 +14,7 @@ import { besideTheirs, drawnUp, isTheirs, ours, type Candidate } from "../../../
 import { all, thisMoment } from "../../../what-a-run-reads.ts";
 import { says } from "../../../what-a-text-says.ts";
 import { PROPOSER, proposeBeside } from "../../one-open-question.ts";
-import { STRATEGY, costedPoints, discountOf, isBeingDrawnUp, keeps, marginOf, names, strategyOf } from "../pricing-question.ts";
+import { costedPoints, discountOf, isBeingDrawnUp, keeps, marginOf, mine, names, STRATEGY, strategyOf } from "../pricing-question.ts";
 
 const streams = (f: Facts): readonly string[] => (all(f, BusinessModel)[0]?.revenue_streams ?? []).map((s) => s.name);
 /** The groups that price matters much to. */
@@ -69,14 +69,14 @@ export const anyRecord: Guard = {
   reads: [BusinessModel, Segment, ValidationPricing].map(placeOf),
   holds: () => true,
 };
-export const rulesDrawnUp: Check = {
+export const rulesDrawnUp: Check = ofOwn("3.2.3", {
   says: "there is a set of rules to choose from, and what is on offer keeps to the records as they are",
   reads: [DecisionRecord, BusinessModel, Segment, ValidationPricing].map(placeOf),
   check: (f) => {
     const why = staleRules(f) ?? (staleAnswer(f) !== null && f.undrafted?.has("3.2.3.2.N3") ? `nothing waits beside the answer yet: ${staleAnswer(f)}` : null);
     return why === null ? { ok: true, why: "the rules on offer keep to the records as they are" } : { ok: false, why };
   },
-};
+}, mine);
 
 const RULES = `Each set is whole by itself. label says it as a person would follow it, in this order: what every price has to cover, with the words "a margin of at least N percent"; for every one of the kinds shown, by its name, one way it is priced, in exactly one of these wordings and once for each kind: ${WAYS.join("; ")}; and then "No discount goes over N percent" or "No discount is given". Say nothing of kinds when none are shown. why says what the set rests on: for every price shown, what the thing costs and what it was tested at, in the numbers shown. A set holds to its own margin even after its own deepest discount, at every price shown. When none_costed is true there is one set, it gives no discount until costs are known, and why says so. When groups are shown and prices are costed, offer a second, looser set that wins first orders from them, and let its why name the group. evidence holds the ids of the records the set rests on, out of ${BusinessModel.id}, ${ValidationPricing.id} and the ids of the groups shown. Give each set a short id, and proposed_by with kind agent.`;
 export const prompts = {
@@ -101,12 +101,12 @@ const reads = [BusinessModel, Segment, ValidationPricing] as const;
 
 export const rulesTasks = {
   "3.2.3.2.N1": task.worker.generate({
-    title: "Draw up the rules that every price and discount could follow", act: create(DecisionRecord, "id", names), reads: [], mayRead: [...reads, DecisionRecord], fills: ["id", "candidates"], prompt: prompts.draw, refuse, finish,
+    title: "Draw up the rules that every price and discount could follow", act: create(DecisionRecord, "id", names), reads: [], mayRead: reads, fills: ["id", "candidates"], prompt: prompts.draw, refuse, finish,
     each: (f) => strategyOf(f) ? [] : [{ about: STRATEGY, inputs: shown(f), fixed: { question: "Which pricing strategy does the business follow?", decides: { record: "price-list" }, status: "deferred" } }],
   }),
   // Rules drawn up again put an open question off in the same write: its targets were set for the old ones.
   "3.2.3.2.N2": task.worker.generate({
-    title: "Draw the rules up again from the records as they are now", act: modify(DecisionRecord, ["candidates", "status"], names), reads: [DecisionRecord], mayRead: reads, fills: ["id", "candidates"], prompt: prompts.again, refuse, finish,
+    title: "Draw the rules up again from the records as they are now", act: modify(DecisionRecord, ["candidates", "status"], names), reads: [], mayRead: reads, fills: ["id", "candidates"], prompt: prompts.again, refuse, finish,
     each: (f) => { const d = strategyOf(f), why = staleRules(f); return d && why !== null ? [{ about: STRATEGY, inputs: { ...shown(f), now: ours(d).map(({ id, label, why: because, evidence }) => ({ id, label, why: because, evidence })), no_longer_holds: why }, fixed: { status: "deferred" } }] : []; },
   }),
   "3.2.3.2.N3": proposeBeside({

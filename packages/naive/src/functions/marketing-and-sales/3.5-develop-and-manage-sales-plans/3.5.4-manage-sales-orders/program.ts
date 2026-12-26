@@ -5,8 +5,8 @@ import { e3_5_4 } from "./element.ts";
 import { anyReady, dated, undated, waiting } from "./3.5.4.3-determine-availability/the-day-to-promise.ts";
 import { REQUESTS, accepted, routed, toRaise, toReword, unasked } from "./3.5.4.4-determine-fulfillment-process/who-fills-an-order.ts";
 import { needs, nothingWrong } from "../../what-a-run-reads.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -53,11 +53,11 @@ export const program = process(e3_5_4, {
     "3.5.4.4": activity({
       title: "Determine fulfillment process",
       entry: needs("a person has accepted an order", [SalesOrder], (f) => accepted(f).length > 0),
-      exit: nothingWrong("every accepted order says how it is filled, and whoever fills it is asked", [SalesOrder, Product, ServiceOffer, InventoryItem, Process, Request], unasked),
+      exit: ofOwn("3.5.4", nothingWrong("every accepted order says how it is filled, and whoever fills it is asked", [SalesOrder, Product, ServiceOffer, InventoryItem, Process, Request], unasked), own(Request, REQUESTS)),
       tasks: {
-        "3.5.4.4.N1": task.code.compute({ title: "Put the way each accepted order is filled on it", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, Process, Request], act: modify(SalesOrder, ["fulfilment"]), compute: routed }),
-        "3.5.4.4.N2": task.code.compute({ title: "Bring a request nobody has answered in line with its order", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, Request], act: modify(Request, ["about", "basis"], { ids: REQUESTS }), compute: toReword }),
-        "3.5.4.4.N3": task.code.compute({ title: "Ask whoever fills each order for its work and its goods", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, Request], act: create(Request, "id", { ids: REQUESTS }), compute: toRaise }),
+        "3.5.4.4.N1": task.code.compute({ title: "Put the way each accepted order is filled on it", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, Process, own(Request, REQUESTS)], act: modify(SalesOrder, ["fulfilment"]), compute: routed }),
+        "3.5.4.4.N2": task.code.compute({ title: "Bring a request nobody has answered in line with its order", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, own(Request, REQUESTS)], act: modify(Request, ["about", "basis"], { ids: REQUESTS }), compute: toReword }),
+        "3.5.4.4.N3": task.code.compute({ title: "Ask whoever fills each order for its work and its goods", reads: [SalesOrder], mayRead: [Product, ServiceOffer, InventoryItem, own(Request, REQUESTS)], act: create(Request, "id", { ids: REQUESTS }), compute: toRaise }),
       },
     }),
     "3.5.4.5": activity({

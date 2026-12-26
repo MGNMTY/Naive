@@ -4,6 +4,7 @@
 // Naive and a person can each put it off, and the record tells the two apart. Every set of rules holds when it was drawn up,
 // and the first reason names the time of the rules it was written for. Put off with the same time on both, a person did it,
 // and nothing on it is touched until they take it up. Any other one that is put off is still being drawn up.
+import { own } from "../../../../engine/program/acts.ts";
 import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
@@ -14,6 +15,8 @@ import { says } from "../../what-a-text-says.ts";
 
 export const STRATEGY = "pricing-strategy";
 export const names = { ids: [STRATEGY] } as const;
+/** The one decision this process reads. Another process that writes a decision gives it nothing to do. */
+export const mine = own(DecisionRecord, names.ids);
 
 export const strategyOf = (f: Facts): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === STRATEGY);
 export const setsOf = (d: DecisionRecord | undefined): readonly Candidate[] => liveCandidates(d ?? {});

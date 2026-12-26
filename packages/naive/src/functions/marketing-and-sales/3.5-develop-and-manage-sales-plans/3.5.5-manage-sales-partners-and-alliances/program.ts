@@ -7,7 +7,7 @@ import { review } from "./3.5.5.3-evaluate-partner-alliance-results/what-to-chan
 import { activePartners } from "./active-partners.ts";
 import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { notShown } from "../words-the-records-hold.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -60,17 +60,17 @@ export const program = process(e3_5_5, {
       exit: nothingWrong("every partner there is a piece for has been sent what a person picked", [Partner, PublicAssets, PublishTerms, Interaction], notSent),
       tasks: {
         "3.5.5.2.N1": task.worker.generate({ title: "Open a note for each partner, with what the pieces are for", reads: [Partner, PublicAssets, PublishTerms], mayRead: [Interaction], act: sends.opens, fills: ["about"], each: toSend, refuse: (r, f) => typeof r.value["about"] === "string" && r.value["about"].trim() ? notShown(r.value["about"], [toSend(f).find((b) => b.about === r.id)?.inputs]) : "it does not say what the pieces are for", prompt: prompts.piecesFor }),
-        "3.5.5.2.N2": task.person({ title: "Say which pieces went to the partner", reads: [Interaction, PublicAssets, PublishTerms], act: sends.tells(["by", "materials", "happened_at", "kind"]), asks: prompts.piecesSent, fill: ["by", "materials"], mayFill: ["happened_at", "kind"], only: sends.waits, shows: choice, refuses: notAllowed, restsOn: (_r, f) => JSON.stringify([allowed(f), privateNames(f)]), confirm: {} }),
+        "3.5.5.2.N2": task.person({ title: "Say which pieces went to the partner", reads: [PublicAssets, PublishTerms], act: sends.tells(["by", "materials", "happened_at", "kind"]), asks: prompts.piecesSent, fill: ["by", "materials"], mayFill: ["happened_at", "kind"], only: sends.waits, shows: choice, refuses: notAllowed, restsOn: (_r, f) => JSON.stringify([allowed(f), privateNames(f)]), confirm: {} }),
       },
     }),
     "3.5.5.3": activity({
       title: "Evaluate partner/alliance results",
       entry: needs("a partner is active", [Partner], (f) => activePartners(f).length > 0),
-      exit: nothingWrong("the question what changes for each partner is asked, and what it says rests on the records there are", [Partner, DecisionRecord], (f) => review.wrong(f, ["3.5.5.3.N1", "3.5.5.3.N2", "3.5.5.3.N3"])),
+      exit: ofOwn("3.5.5", nothingWrong("the question what changes for each partner is asked, and what it says rests on the records there are", [Partner, DecisionRecord], (f) => review.wrong(f, ["3.5.5.3.N1", "3.5.5.3.N2", "3.5.5.3.N3"])), review.mine),
       tasks: {
-        "3.5.5.3.N1": task.worker.generate({ title: "Draft the open question again from the records as they are now", reads: [Partner, DecisionRecord], mayRead: [Contract, Opportunity, SalesOrder], ...review.again, prompt: prompts.reviewAgain }),
-        "3.5.5.3.N2": task.worker.generate({ title: "Put what fits now beside an answer a person gave", reads: [Partner, DecisionRecord], mayRead: [Contract, Opportunity, SalesOrder], ...review.propose, prompt: prompts.proposeChange }),
-        "3.5.5.3.N3": task.worker.generate({ title: "Ask what changes for each partner until the next review", reads: [Partner], mayRead: [Contract, Opportunity, SalesOrder, DecisionRecord], ...review.ask, prompt: prompts.reviewPartner }),
+        "3.5.5.3.N1": task.worker.generate({ title: "Draft the open question again from the records as they are now", reads: [Partner], mayRead: [Contract, Opportunity, SalesOrder], ...review.again, prompt: prompts.reviewAgain }),
+        "3.5.5.3.N2": task.worker.generate({ title: "Put what fits now beside an answer a person gave", reads: [Partner], mayRead: [Contract, Opportunity, SalesOrder], ...review.propose, prompt: prompts.proposeChange }),
+        "3.5.5.3.N3": task.worker.generate({ title: "Ask what changes for each partner until the next review", reads: [Partner], mayRead: [Contract, Opportunity, SalesOrder], ...review.ask, prompt: prompts.reviewPartner }),
       },
     }),
     "3.5.5.4": activity({

@@ -2,7 +2,7 @@
 // person who took part says the rest. 3.5.2.3 keeps the account reviews this way, 3.5.2.4 the contacts that look after a
 // customer, and 3.5.5.2 what a partner was sent. A note no person has finished counts as nothing held, made or sent, and
 // while one waits no second one is opened for the same party.
-import { create, modify, type FieldOf } from "../../../engine/program/acts.ts";
+import { create, modify, own, type FieldOf } from "../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../engine/program/program.ts";
 import { withoutContacts } from "../../../platform/redact.ts";
 import { Interaction } from "../../../records/types/interaction.record.ts";
@@ -17,21 +17,23 @@ export type Kind = { readonly prefix: string; readonly told: (_n: Note) => boole
 export const exchanges = ({ prefix, told }: Kind) => {
   const names = { ids: [prefix] as const };
   const idOf = (f: Facts, whom: string): string => `${prefix}${whom}-${f.today}`;
-  const mine = (f: Facts, whom: string): readonly Note[] => under(all(f, Interaction), `${prefix}${whom}`);
+  const notesWith = (f: Facts, whom: string): readonly Note[] => under(all(f, Interaction), `${prefix}${whom}`);
   return {
+    /** The notes of this kind, as a guard or a check reads back only them. */
+    mine: own(Interaction, names.ids),
     idOf,
     /** What code settles of a new note, whoever it is with. */
     settled: (f: Facts, whom: string) => ({ id: idOf(f, whom), happened_at: thisMoment(), direction: "outbound" as const }),
     opens: create(Interaction, "id", names),
     tells: (fields: readonly [FieldOf<Interaction>, ...FieldOf<Interaction>[]]) => modify(Interaction, fields, names),
     /** Whether a note is to be opened today: none waits for a person, and none was opened today. */
-    isDue: (f: Facts, whom: string): boolean => !mine(f, whom).some((n) => !told(n) || n.id === idOf(f, whom)),
+    isDue: (f: Facts, whom: string): boolean => !notesWith(f, whom).some((n) => !told(n) || n.id === idOf(f, whom)),
     /** Whether a person has still to finish this note. */
     waits: (r: Rec): boolean => r.id.startsWith(prefix) && !told({ ...(r.value as unknown as Interaction), id: r.id }),
     /** What is still to happen to the note with this party, or null when a person has finished it. */
     unfinished: (f: Facts, whom: string): string | null => {
-      const open = mine(f, whom).find((n) => !told(n));
-      return open ? `nobody has told ${open.id} yet` : mine(f, whom).some((n) => n.id === idOf(f, whom)) ? null : `no note is open for ${whom}`;
+      const open = notesWith(f, whom).find((n) => !told(n));
+      return open ? `nobody has told ${open.id} yet` : notesWith(f, whom).some((n) => n.id === idOf(f, whom)) ? null : `no note is open for ${whom}`;
     },
   };
 };

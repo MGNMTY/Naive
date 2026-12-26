@@ -1,7 +1,7 @@
 // 3.5.3.8 "Identify staffing requirements": asks the owner of the team plan for each role a bid needs and nobody fills. A role
 // the plan has open is asked for under its own id, and all the roles the plan does not have are asked for in one request.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
@@ -56,22 +56,22 @@ const poorAsk = (d: Rec, f: Facts): string | null => {
 export const askForPeople = activity({
   title: "Identify staffing requirements",
   entry: { says: "a sale (opportunity) that is not lost says how the buyer will judge us and when the deal should close, which whoever works the sale is asked for", reads: [placeOf(Opportunity)], holds: (f) => toStaff(f).length > 0 },
-  exit: {
+  exit: ofOwn("3.5.3", {
     says: "each role a bid needs and nobody fills is asked for",
     reads: [Opportunity, Request, TeamPlan].map(placeOf),
     check: (f) => {
       const waiting = needs(f).filter((n) => n.asked).map((n) => n.asked?.id);
       return verdict(refusedIn(f, T.again, T.ask), waiting.length ? `asked for with ${waiting.join(", ")}` : "the work needs nobody the team plan has not filled", [without(f, TeamPlan, "who fills which role")]);
     },
-  },
+  }, own(Request, IDS.ids)),
   tasks: {
     // What waits is gone through before a new request is written, so no words are gone through in the run that wrote them.
     [T.again]: task.worker.generate({
-      title: "Go through a request nobody has answered", act: modify(Request, ["about", "basis"], IDS), reads: [Request, Opportunity], mayRead: [TeamPlan], fills: ["id", "about"], prompt: prompts.again, refuse: poorAsk,
+      title: "Go through a request nobody has answered", act: modify(Request, ["about", "basis"], IDS), reads: [Opportunity], mayRead: [TeamPlan], fills: ["id", "about"], prompt: prompts.again, refuse: poorAsk,
       each: (f): readonly Brief[] => needs(f).flatMap((n) => n.asked && isWaiting(n.asked) ? [{ about: n.asked.id, inputs: { ...inputsOf(f, n.o), role: n.role, stands: n.asked.about }, fixed: { basis: basisOf(f, n.o) } }] : []),
     }),
     [T.ask]: task.worker.generate({
-      title: "Ask for the roles nobody fills", act: create(Request, "id", IDS), reads: [Opportunity], mayRead: [TeamPlan, Request], fills: ["id", "about"], prompt: prompts.ask, refuse: poorAsk,
+      title: "Ask for the roles nobody fills", act: create(Request, "id", IDS), reads: [Opportunity], mayRead: [TeamPlan], fills: ["id", "about"], prompt: prompts.ask, refuse: poorAsk,
       each: (f): readonly Brief[] => toStaff(f).flatMap((o) => {
         const requests = needs(f).filter((n) => n.o.id === o.id).flatMap((n) => n.next === null ? [] : [{ id: n.next, role: n.role, answered: n.asked ? { about: n.asked.about, status: n.asked.status } : null }]);
         return requests.length ? [{ inputs: { ...inputsOf(f, o), requests }, fixed: { wants: TeamPlan.id, from: E3_5_3_8, basis: basisOf(f, o), raised: f.today, status: "requested" } }] : [];

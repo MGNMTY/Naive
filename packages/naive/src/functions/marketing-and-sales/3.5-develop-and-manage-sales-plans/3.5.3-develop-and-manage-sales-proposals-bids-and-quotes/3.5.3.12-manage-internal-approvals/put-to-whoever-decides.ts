@@ -1,7 +1,7 @@
 // 3.5.3.12 "Manage internal approvals": completes the question 3.5.3.10 started, of whether a quote may go out, and puts it to
 // whoever decides. A person approves every quote. One nobody reviewed goes to them too, marked as not reviewed.
-import { modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
@@ -21,7 +21,7 @@ Each reason is one plain sentence that a person understands without opening a re
 When stands shows reasons that are there already, every one still holds and none is missing, answer with an empty array. Otherwise write all of them again, and keep what still holds word for word.` },
 };
 
-const IDS = { ids: [ISSUE] } as const, T = { reasons: "3.5.3.12.N1", who: "3.5.3.12.N2" } as const;
+const IDS = { ids: [ISSUE] } as const, REVIEWS = own(Meeting, ["quote-review"]), T = { reasons: "3.5.3.12.N1", who: "3.5.3.12.N2" } as const;
 /** The class of decision that sends something outside in the name of the business (governance/decision-rights.json), and who decides when no class is written. */
 const OUTSIDE = "public-commitment", FOUNDER = "founder";
 
@@ -68,11 +68,11 @@ const settled = (f: Facts, c: Case): Partial<Pick<DecisionRecord, "class" | "due
 
 export const putToWhoeverDecides = activity({
   title: "Manage internal approvals",
-  entry: {
+  entry: ofOwn("3.5.3", {
     says: "a question of whether a quote may go out (a decision record) that nobody has answered or put off, on a quote of ours that says its terms, which whoever wrote it is asked for, on a sale (opportunity) that is not lost, and no review (a meeting) that is still to be held or says to fix the quote first",
     reads: [DecisionRecord, Quote, Opportunity, Meeting].map(placeOf), holds: (f) => toApprove(f).length > 0,
-  },
-  exit: {
+  }, own(DecisionRecord, IDS.ids), REVIEWS),
+  exit: ofOwn("3.5.3", {
     says: "each question of whether a quote may go out has its reasons and is put to whoever decides",
     reads: [DecisionRecord, Quote, Opportunity, Meeting].map(placeOf),
     check: (f) => {
@@ -80,16 +80,16 @@ export const putToWhoeverDecides = activity({
       return verdict([...refusedIn(f, T.reasons), ...toApprove(f).filter(({ d }) => d.status !== "open" || !d.reasons?.length || !text(d.assigned_to)).map(({ d }) => `${d.id} is put to nobody yet`)], "each quote that is ready is put to whoever decides",
         [waits.length ? `${waits.join(", ")} waits for the reviewers' yes` : null, bare.length ? `${bare.join(", ")} goes to the approver marked as not reviewed` : null]);
     },
-  },
+  }, own(DecisionRecord, IDS.ids), REVIEWS),
   tasks: {
     // One write gives the reasons, who decides and by when, and opens the question, so nobody is asked before it is whole.
     [T.reasons]: task.worker.generate({
-      title: "Write the reasons and put the question to whoever decides", act: modify(DecisionRecord, ["reasons", "class", "assigned_to", "due", "status"], IDS), reads: [DecisionRecord, Quote], mayRead: [Opportunity, Obligation, DecisionRights, Meeting],
+      title: "Write the reasons and put the question to whoever decides", act: modify(DecisionRecord, ["reasons", "class", "assigned_to", "due", "status"], IDS), reads: [Quote], mayRead: [Opportunity, Obligation, DecisionRights, Meeting],
       fills: ["id", "reasons"], prompt: prompts.reasons, refuse: poorReasons,
       each: (f): readonly Brief[] => toApprove(f).map((c) => ({ about: c.d.id, inputs: inputsOf(f, c), fixed: { ...settled(f, c), status: "open" } })),
     }),
     [T.who]: task.code.compute({
-      title: "Bring who decides and by when up to date", act: modify(DecisionRecord, ["class", "assigned_to", "due"], IDS), reads: [DecisionRecord, Quote], mayRead: [Opportunity, DecisionRights, Meeting],
+      title: "Bring who decides and by when up to date", act: modify(DecisionRecord, ["class", "assigned_to", "due"], IDS), reads: [own(DecisionRecord, IDS.ids), Quote], mayRead: [Opportunity, DecisionRights, REVIEWS],
       compute: (f) => toApprove(f).filter(({ d }) => d.status === "open").map((c) => { const { class: _class, assigned_to: _who, due: _due, ...rest } = c.d; return { id: c.d.id, value: { ...rest, ...settled(f, c) } }; }),
     }),
   },

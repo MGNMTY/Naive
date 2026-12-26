@@ -2,8 +2,8 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_3_2 } from "./element.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MarketingPlan } from "../../../../records/types/marketing-plan.record.ts";
@@ -46,7 +46,7 @@ export const program = process(e3_3_2, {
     "3.3.2.4": activity({
       title: "Determine projected ROI for marketing investment",
       entry: needs("a marketing plan that is not retired says how much money it asks for", [MarketingPlan], (f) => plansAsking(f).length > 0),
-      exit: nothingWrong("each marketing plan that asks for money has one question about that sum, with reasons that rest on the plan and the cash as they are now", [MarketingPlan, DecisionRecord], spendingWrong("3.3.2.4.N1", "3.3.2.4.N2")),
+      exit: ofOwn("3.3.2", nothingWrong("each marketing plan that asks for money has one question about that sum, with reasons that rest on the plan and the cash as they are now", [MarketingPlan, DecisionRecord], spendingWrong("3.3.2.4.N1", "3.3.2.4.N2")), own(DecisionRecord, SPENDING.ids)),
       // What is there is brought up to date before anything new is drafted, so a question is never drafted twice in one run.
       tasks: {
         "3.3.2.4.N1": task.worker.generate({
@@ -59,7 +59,7 @@ export const program = process(e3_3_2, {
         }),
         "3.3.2.4.N3": task.code.compute({
           title: "Put a new answer beside one that was given for another sum", act: modify(DecisionRecord, ["proposed"], SPENDING),
-          reads: [MarketingPlan], compute: toProposeAgain,
+          reads: [MarketingPlan], mayRead: [own(DecisionRecord, SPENDING.ids)], compute: toProposeAgain,
         }),
       },
     }),

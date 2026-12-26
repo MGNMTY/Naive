@@ -5,7 +5,7 @@
 // The id of a line says what it is about: a set and an item, or the item alone when the target is the same under every set.
 // Lines a person answered, and lines of a question a person put off, stay as they are.
 import { modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
+import { ofOwn, task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -14,7 +14,7 @@ import { ValidationPricing } from "../../../../../records/types/validation-prici
 import { type Candidate } from "../../../reasons-and-choices.ts";
 import { all } from "../../../what-a-run-reads.ts";
 import { numbersIn, says } from "../../../what-a-text-says.ts";
-import { STRATEGY, costedPoints, isBeingDrawnUp, keeps, marginOf, names, setsOf, strategyOf, type Point } from "../pricing-question.ts";
+import { costedPoints, isBeingDrawnUp, keeps, marginOf, mine, names, setsOf, STRATEGY, strategyOf, type Point } from "../pricing-question.ts";
 
 type Outcome = NonNullable<DecisionRecord["outcomes"]>[number];
 /** One thing on offer: what it asks now, when it asks a price, and the tested prices a cost stands behind. */
@@ -67,7 +67,7 @@ const owed = (f: Facts): { readonly decision: DecisionRecord; readonly why: stri
   return d && why !== null ? { decision: d, why } : null;
 };
 
-export const hasRules: Guard = {
+export const hasRules: Guard = ofOwn("3.2.3", {
   says: "the decision on the pricing strategy holds a set of rules, and there is a product being made or sold, or a service with a price",
   reads: [DecisionRecord, Product, ServiceOffer].map(placeOf),
   lacks: (f) => {
@@ -75,12 +75,12 @@ export const hasRules: Guard = {
     return [...(stands ? [] : [d?.status === "withdrawn" ? "a decision on the pricing strategy that nobody withdrew" : "a set of rules to price by (the decision pricing-strategy)"]), ...(items(f).length ? [] : ["a product being made or sold, or a service with a price"])].join(" and ");
   },
   holds: (f) => { const d = strategyOf(f); return d !== undefined && d.status !== "withdrawn" && setsOf(d).length > 0 && items(f).length > 0; },
-};
-export const targetsSet: Check = {
+}, mine);
+export const targetsSet: Check = ofOwn("3.2.3", {
   says: "every product and service on offer has its target price under each set of rules, or a line that says what is missing",
   reads: [DecisionRecord, Product, ServiceOffer, ValidationPricing, Competitor].map(placeOf),
   check: (f) => { const o = owed(f); return o ? { ok: false, why: o.why } : { ok: true, why: "every item on offer has its line under the rules on offer" }; },
-};
+}, mine);
 
 export const prompts = {
   set: {
@@ -90,7 +90,7 @@ export const prompts = {
 } as const;
 
 export const setTargets = task.worker.generate({
-  title: "Say what price each item would aim for under each set of rules", act: modify(DecisionRecord, ["outcomes"], names), reads: [DecisionRecord], mayRead: [Product, ServiceOffer, ValidationPricing, Competitor],
+  title: "Say what price each item would aim for under each set of rules", act: modify(DecisionRecord, ["outcomes"], names), reads: [], mayRead: [Product, ServiceOffer, ValidationPricing, Competitor],
   fills: ["id", "outcomes"], prompt: prompts.set,
   each: (f) => { const o = owed(f); return !o || !items(f).length ? [] : [{ about: STRATEGY, inputs: { sets: setsOf(o.decision).map((s) => ({ id: s.id, label: s.label })), items: items(f).map(({ id, name, price, currency }) => ({ id, name, ...(price === undefined ? {} : { asks_now: price, currency }) })), tested_prices: { of: all(f, ValidationPricing)[0]?.product, points: costedPoints(f) }, rivals: rivals(f), now: o.decision.outcomes ?? [], no_longer_holds: o.why } }]; },
   refuse: (r: Rec, f) => { const d = strategyOf(f); return d ? wrongWith((r.value as Partial<DecisionRecord>).outcomes ?? [], setsOf(d), f) : "there is no decision to add targets to"; },

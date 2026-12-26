@@ -2,8 +2,8 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_3_3 } from "./element.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
@@ -29,6 +29,8 @@ export const prompts = {
 
 /** The requests of 3.3.3.10 in this process, by how their ids begin. */
 const APPROVALS = { ids: ["wants-filing-"] as [string] };
+/** The notices 3.3.3.9 keeps of what each customer was told, by how their ids begin. */
+const NOTICES = { ids: ["price-notice-"] as [string] };
 
 export const program = process(e3_3_3, {
   title: "Develop and manage pricing",
@@ -84,19 +86,19 @@ export const program = process(e3_3_3, {
     "3.3.3.9": activity({
       title: "Communicate and implement price changes",
       entry: needs("an approved price list that replaces another changes the price of something a named customer bought", [PriceList, SalesOrder], someoneToTell),
-      exit: nothingWrong("each customer who bought something whose price changes was told, as a person says", [PriceList, SalesOrder, Interaction], unsaid),
+      exit: ofOwn("3.3.3", nothingWrong("each customer who bought something whose price changes was told, as a person says", [PriceList, SalesOrder, Interaction], unsaid), own(Interaction, NOTICES.ids)),
       tasks: {
         // The person is asked about the list, because the exchange is not there until they say it took place.
         "3.3.3.9.N1": task.person({
-          title: "Say that the notices of each new price list were sent", act: modify(PriceList, ["updated"]), reads: [PriceList, SalesOrder], mayRead: [Interaction], asks: prompts.priceNoticesSent,
-          only: waitsForAWord, shows: noticesToSend, restsOn: noticesToSend, confirm: () => ({}), puts: [{ act: create(Interaction, "id", { ids: ["price-notice-"] }), records: exchanges }],
+          title: "Say that the notices of each new price list were sent", act: modify(PriceList, ["updated"]), reads: [PriceList, SalesOrder], asks: prompts.priceNoticesSent,
+          only: waitsForAWord, shows: noticesToSend, restsOn: noticesToSend, confirm: () => ({}), puts: [{ act: create(Interaction, "id", NOTICES), records: exchanges }],
         }),
       },
     }),
     "3.3.3.10": activity({
       title: "Achieve regulatory approval for pricing",
       entry: needs("a price list in use or in preparation holds a price an authority sets, for something that is still sold", [PriceList], (f) => controlled(f).length > 0),
-      exit: nothingWrong("each price an authority sets has a request to apply for its approval, as the price is now", [PriceList, Request], unasked("3.3.3.10.N1", "3.3.3.10.N2")),
+      exit: ofOwn("3.3.3", nothingWrong("each price an authority sets has a request to apply for its approval, as the price is now", [PriceList, Request], unasked("3.3.3.10.N1", "3.3.3.10.N2")), own(Request, APPROVALS.ids)),
       // A request that waits is brought up to date before a new one is raised, so none is written twice in one run.
       tasks: {
         "3.3.3.10.N1": task.worker.generate({

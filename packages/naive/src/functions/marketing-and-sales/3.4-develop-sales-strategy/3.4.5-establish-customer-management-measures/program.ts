@@ -7,8 +7,8 @@
 import { e3_4_5 } from "./element.ts";
 import { ACTS, CASES, MEASURES, NO_NEED, NO_TARGET, TARGET, customerDecision, customerEvidence, customerInputs, customerProblem, measuresQuestion, needsNewTarget, newTargetInputs, newTargetProblem, withNewTarget } from "./customer-measures.ts";
 import { listWhatTheRecordsCanCountRule } from "./what-the-records-can-count.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
@@ -39,25 +39,25 @@ export const program = process(e3_4_5, {
     "3.4.5.N1": activity({
       title: "Ask how the keeping of customers is to be measured",
       entry: always,
-      exit: nothingWrong("the business has its question on the customer measures, and its choices rest on what customers need and on the cases as they are", [Segment, SupportCase, DecisionRecord], (f) => {
+      exit: ofOwn("3.4.5", nothingWrong("the business has its question on the customer measures, and its choices rest on what customers need and on the cases as they are", [Segment, SupportCase, DecisionRecord], (f) => {
         const d = customerDecision(f), wrong = d?.status === "open" ? customerProblem(d, f) : null;
         return !d ? [`no decision ${MEASURES} is there`] : [...(wrong === null ? [] : [`${d.id}: ${wrong}`]), ...(needsNewTarget(f) ? [`${d.id} offers no choice for what customers need now`] : [])];
-      }),
+      }), own(DecisionRecord, [MEASURES])),
       tasks: {
         "3.4.5.N1.N1": task.worker.generate({
-          title: "Ask which measures to keep", act: create(DecisionRecord, "id", { ids: [MEASURES] }), reads: [], mayRead: [Segment, SupportCase, DecisionRecord], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
+          title: "Ask which measures to keep", act: create(DecisionRecord, "id", { ids: [MEASURES] }), reads: [], mayRead: [Segment, SupportCase], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => customerDecision(f) ? [] : [{ about: MEASURES, inputs: customerInputs(f), fixed: { id: MEASURES, question: measuresQuestion, status: "open", decides: { record: "metric" }, provenance: DRAFTED } }],
           refuse: (r, f) => customerProblem(drafted(DecisionRecord, r), f),
           finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined, () => ({ evidence: customerEvidence(f) })) } }),
         }),
         "3.4.5.N1.N2": task.worker.generate({
-          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates"], { ids: [MEASURES] }), reads: [DecisionRecord], mayRead: [Segment, SupportCase], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
+          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates"], { ids: [MEASURES] }), reads: [], mayRead: [Segment, SupportCase], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => { const d = customerDecision(f); return d?.status === "open" && customerProblem(d, f) !== null ? [{ about: MEASURES, inputs: { ...customerInputs(f), choices_now: d.candidates }, fixed: { id: MEASURES } }] : []; },
           refuse: (r, f) => customerProblem(drafted(DecisionRecord, r), f),
           finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), customerDecision(f), () => ({ evidence: customerEvidence(f) })) } }),
         }),
         "3.4.5.N1.N3": task.worker.generate({
-          title: "Offer the choice a person made with its new target", act: modify(DecisionRecord, ["candidates", "proposed"], { ids: [MEASURES] }), reads: [DecisionRecord, Segment], mayRead: [SupportCase], fills: ["id", "candidates"], prompt: prompts.offerNewTarget,
+          title: "Offer the choice a person made with its new target", act: modify(DecisionRecord, ["candidates", "proposed"], { ids: [MEASURES] }), reads: [Segment], mayRead: [SupportCase], fills: ["id", "candidates"], prompt: prompts.offerNewTarget,
           each: (f) => { const d = needsNewTarget(f); return d ? [{ about: MEASURES, inputs: newTargetInputs(f, d), fixed: { id: MEASURES } }] : []; },
           refuse: (r, f) => newTargetProblem(drafted(DecisionRecord, r), f),
           finish: (r, f) => ({ ...r, value: withNewTarget(drafted(DecisionRecord, r), f) }),

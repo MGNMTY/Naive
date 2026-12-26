@@ -6,8 +6,8 @@
 //   questionTasks(topic)   the three tasks: draw an open question up again, propose beside an answer, open a new one
 //   questionAsked(topic)   the exit check
 //   proposeBeside(...)     the second of the three by itself, for a question that is drawn up another way, as 3.2.3's is
-import { create, modify, placeOf, type FieldOf } from "../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type GenerateTask, type Prompt, type Rec } from "../../../engine/program/program.ts";
+import { create, modify, own, placeOf, type FieldOf } from "../../../engine/program/acts.ts";
+import { ofOwn, task, type Check, type Facts, type GenerateTask, type Prompt, type Rec } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { besideTheirs, drawnUp, newOn, tooFew, wrongNextAnswer, type Candidate, type Reason } from "../reasons-and-choices.ts";
@@ -81,7 +81,7 @@ export const proposeBeside = (t: {
   const standing = (id: string, f: Facts): DecisionRecord | undefined => t.answered(f).find((a) => a.stands.id === id)?.stands;
   return task.worker.generate({
     title: "Put what would now be proposed beside the answer a person gave", act: t.addsChoices ? modify(DecisionRecord, ["proposed", "candidates"], t.names) : modify(DecisionRecord, ["proposed"], t.names),
-    reads: [DecisionRecord, ...t.reads], mayRead: t.mayRead, fills: ["id", "proposed", ...(t.addsChoices ? ["candidates"] : [])], prompt: t.prompt,
+    reads: t.reads, mayRead: t.mayRead, fills: ["id", "proposed", ...(t.addsChoices ? ["candidates"] : [])], prompt: t.prompt,
     each: (f) => t.answered(f).map(({ stands: { id, question, candidates = [], reasons = [], answer }, shown, no_longer_holds }) => ({ about: id, inputs: { ...shown, answered: { question, candidates, reasons, answer }, no_longer_holds } })),
     refuse: (d, f) => {
       const stands = standing(d.id, f), draft = d.value as Partial<DecisionRecord>, next = draft.proposed?.answer;
@@ -115,7 +115,7 @@ export const questionTasks = (t: Topic): Readonly<Record<string, GenerateTask>> 
   const drawn = { refuse, finish };
   return {
     [ids.again]: task.worker.generate({
-      title: "Draw an open question up again from the records as they are now", act: modify(DecisionRecord, ["question", "candidates", "reasons"], names), reads: [...t.reads, DecisionRecord], mayRead,
+      title: "Draw an open question up again from the records as they are now", act: modify(DecisionRecord, ["question", "candidates", "reasons"], names), reads: t.reads, mayRead,
       fills: ["id", ...words], prompt: t.prompts.again, ...drawn,
       each: (f) => t.occasions(f).filter(toRedraw).map((o) => ({ about: o.stands!.id, inputs: { ...o.shown, now: wordsOf(o.stands!, o.stands), ...(isStale(o) ? { no_longer_holds: isStale(o) } : {}) }, fixed: o.settled.question === undefined ? {} : { question: o.settled.question } })),
     }),
@@ -124,7 +124,7 @@ export const questionTasks = (t: Topic): Readonly<Record<string, GenerateTask>> 
       answered: (f) => t.occasions(f).filter(toPropose).map((o) => ({ stands: o.stands!, shown: o.shown, no_longer_holds: isStale(o) })),
     }),
     [ids.open]: task.worker.generate({
-      title: "Open the question", act: create(DecisionRecord, "id", names), reads: t.reads, mayRead: [...mayRead, DecisionRecord],
+      title: "Open the question", act: create(DecisionRecord, "id", names), reads: t.reads, mayRead,
       fills: ["id", ...words], prompt: t.prompts.open, ...drawn,
       each: (f) => t.occasions(f).filter(toOpen).map((o) => ({ ...(o.id === null ? {} : { about: o.id }), inputs: o.shown, fixed: { ...o.settled, status: "open" } })),
     }),
@@ -132,7 +132,7 @@ export const questionTasks = (t: Topic): Readonly<Record<string, GenerateTask>> 
 };
 
 /** The exit check: every question owed is there, and each open one rests on the records. */
-export const questionAsked = (t: Topic, asked: (_f: Facts) => string | null = () => null): Check => ({
+export const questionAsked = (t: Topic, asked: (_f: Facts) => string | null = () => null): Check => ofOwn(t.at.split(".").slice(0, 3).join("."), {
   says: "each question that is owed is open or answered, and what an open one says rests on the records as they are",
   reads: [...t.reads, ...(t.mayRead ?? []), DecisionRecord].map(placeOf),
   check: (f) => {
@@ -143,4 +143,4 @@ export const questionAsked = (t: Topic, asked: (_f: Facts) => string | null = ()
           : toPropose(o) && refused(ids.propose) ? [`${o.stands!.id} has nothing beside its answer yet`] : []);
     return why.length ? { ok: false, why: why.join("; ") } : { ok: true, why: "every question that is owed is asked", ...(lowers ? { lowers } : {}) };
   },
-});
+}, own(DecisionRecord, t.ids));

@@ -1,7 +1,7 @@
 // 3.5.3.10 "Conduct profitability analysis": starts the one question of whether a quote may go out, with a case for each
 // choice. 3.5.3.12 completes it and puts it to a person. What the work costs is on no record yet, so no choice is recommended.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
@@ -60,7 +60,7 @@ const poorProposal = (d: Rec, f: Facts): string | null => {
 export const whetherItPays = activity({
   title: "Conduct profitability analysis",
   entry: { says: "a quote of ours that has not gone out has a total and a price on every line, which whoever prices the work (3.5.3.9) is asked for", reads: [placeOf(Quote)], holds: (f) => toWeigh(f).length > 0 },
-  exit: {
+  exit: ofOwn("3.5.3", {
     says: "each priced quote of ours has its question of whether it may go out, with a case for each choice",
     reads: [Quote, DecisionRecord, MoneySummary].map(placeOf),
     check: (f) => {
@@ -68,17 +68,17 @@ export const whetherItPays = activity({
       return verdict([...refusedIn(f, T.again, T.start, T.propose), ...toWeigh(f).filter((q) => { const d = questionOn(f, q); return !d || !hasChoices(d, CHOICES); }).map((q) => `nobody has weighed quote ${q.id} yet`)], "each priced quote is weighed",
         [without(f, MoneySummary, "what cash we have"), unpriced.length ? `${unpriced.join(", ")} waits for whoever prices the work, because its price is not whole` : null]);
     },
-  },
+  }, own(DecisionRecord, IDS.ids)),
   tasks: {
     // What is there is gone through before a new question is written, so no words are gone through in the run that wrote them.
     [T.again]: task.worker.generate({
-      title: "Go through the choices of a question nobody has answered", act: modify(DecisionRecord, ["candidates"], IDS), reads: [DecisionRecord, Quote], mayRead: [MoneySummary],
+      title: "Go through the choices of a question nobody has answered", act: modify(DecisionRecord, ["candidates"], IDS), reads: [Quote], mayRead: [MoneySummary],
       fills: ["id", "candidates"], prompt: prompts.again, refuse: poorCases,
       each: (f): readonly Brief[] => asked(f, isUnanswered).map(({ q, d }) => ({ about: d.id, inputs: { ...inputsOf(f, q), stands: d.candidates ?? [] } })),
       finish: (d, f) => ({ ...d, value: { ...d.value, candidates: besideTheirs(d.value, all(f, DecisionRecord).find((x) => x.id === d.id)) } }),
     }),
     [T.start]: task.worker.generate({
-      title: "Start the question of whether a quote may go out", act: create(DecisionRecord, "id", IDS), reads: [Quote], mayRead: [MoneySummary, DecisionRecord],
+      title: "Start the question of whether a quote may go out", act: create(DecisionRecord, "id", IDS), reads: [Quote], mayRead: [MoneySummary],
       fills: ["id", "candidates"], prompt: prompts.start, refuse: poorCases,
       each: (f): readonly Brief[] => toWeigh(f).filter((q) => !questionOn(f, q)).map((q) => ({ about: idFor(q), inputs: inputsOf(f, q), fixed: {
         question: `May quote ${q.id} go to the customer?`, decides: { record: Quote.id, path: fileOf(Quote, q.id) }, status: "deferred", provenance: { drafted_by: AGENT },
@@ -86,7 +86,7 @@ export const whetherItPays = activity({
       finish: (d) => ({ ...d, value: { ...d.value, candidates: besideTheirs(d.value, undefined) } }),
     }),
     [T.propose]: task.worker.generate({
-      title: "Put the choice that fits now beside an answer", act: modify(DecisionRecord, ["candidates", "proposed"], IDS), reads: [DecisionRecord, Quote], mayRead: [MoneySummary],
+      title: "Put the choice that fits now beside an answer", act: modify(DecisionRecord, ["candidates", "proposed"], IDS), reads: [Quote], mayRead: [MoneySummary],
       fills: ["id", "candidates", "proposed"], prompt: prompts.propose, refuse: poorProposal,
       each: (f): readonly Brief[] => asked(f, isAnswered).map(({ q, d }) => ({ about: d.id, inputs: { ...inputsOf(f, q), answer: d.answer, answered_on: d.decided_at, choices: d.candidates, proposed: d.proposed, new_id_ends_in: f.today } })),
       finish: (d, f) => {

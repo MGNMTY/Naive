@@ -13,7 +13,7 @@
 // A model never takes an option off that a person put there or withdrew, never says who proposed one, and never answers.
 
 import { liveCandidates } from "../../../engine/decision-candidates.ts";
-import { create, modify } from "../../../engine/program/acts.ts";
+import { create, modify, own } from "../../../engine/program/acts.ts";
 import type { Brief, Facts, GenerateTask, Rec } from "../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { AGENT, besideTheirs, isTheirs, newOn, wrongNextAnswer, wrongReasons, type Candidate } from "../reasons-and-choices.ts";
@@ -98,5 +98,5 @@ export const questions = (prefix: string, due: (_f: Facts) => readonly Due[]) =>
     }),
     ...refusedIn(f, ...tasks),
   ];
-  return { ask, again, propose, wrong } satisfies { ask: Partial<GenerateTask>; again: Partial<GenerateTask>; propose: Partial<GenerateTask>; wrong: unknown };
+  return { ask, again, propose, wrong, mine: own(DecisionRecord, names.ids) } satisfies { ask: Partial<GenerateTask>; again: Partial<GenerateTask>; propose: Partial<GenerateTask>; wrong: unknown; mine: unknown };
 };

@@ -2,8 +2,8 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_3_7 } from "./element.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
@@ -44,6 +44,7 @@ export const prompts = {
 
 /** The questions of this process, by how their ids begin: each product's first one, and each whether to change its package. */
 const FIRSTS = { ids: [FIRST] as [string] }, CHANGES = { ids: [CHANGE] as [string] }, CARRIED = { ids: ["wants-product-"] as [string] };
+const DECISIONS = own(DecisionRecord, [FIRST, CHANGE]), REQUESTS = own(Request, CARRIED.ids);
 /** What an option may be built from. The question is put without any of them, so none is waited for. */
 const MADE_FROM = [ServiceOffer, ValidationPricing, Segment, MarketingBrand, PriceList];
 
@@ -53,7 +54,7 @@ export const program = process(e3_3_7, {
     "3.3.7.1": activity({
       title: "Plan packaging strategy",
       entry: needs("a product is being built or on sale", [Product], (f) => toPackage(f).length > 0),
-      exit: nothingWrong("each product being built or on sale has a question how to package it, and until a person answers its options fit the records as they are now", [Product, DecisionRecord], optionsWrong("3.3.7.1.N1", "3.3.7.1.N2")),
+      exit: ofOwn("3.3.7", nothingWrong("each product being built or on sale has a question how to package it, and until a person answers its options fit the records as they are now", [Product, DecisionRecord], optionsWrong("3.3.7.1.N1", "3.3.7.1.N2")), DECISIONS),
       // What is there is brought up to date before anything new is drafted, so a question is never drafted twice in one run.
       tasks: {
         "3.3.7.1.N1": task.worker.generate({
@@ -66,40 +67,40 @@ export const program = process(e3_3_7, {
         }),
         "3.3.7.1.N3": task.code.compute({
           title: "Bring the change each option of an opened question carries up to date with its price list", act: modify(DecisionRecord, ["candidates"], FIRSTS),
-          reads: [Product], mayRead: [PriceList], compute: withPatches,
+          reads: [Product], mayRead: [PriceList, DECISIONS], compute: withPatches,
         }),
       },
     }),
     "3.3.7.2": activity({
       title: "Test packaging options",
-      entry: needs("a packaging decision with at least two options waits, and a test planned for it has results", [DecisionRecord, PreRegistration], (f) => toWeigh(f).length > 0),
-      exit: nothingWrong("each packaging decision whose tests have results is put to a person with what they showed", [DecisionRecord, PreRegistration], untold("3.3.7.2.N1")),
+      entry: ofOwn("3.3.7", needs("a packaging decision with at least two options waits, and a test planned for it has results", [DecisionRecord, PreRegistration], (f) => toWeigh(f).length > 0), DECISIONS),
+      exit: ofOwn("3.3.7", nothingWrong("each packaging decision whose tests have results is put to a person with what they showed", [DecisionRecord, PreRegistration], untold("3.3.7.2.N1")), DECISIONS),
       tasks: {
         "3.3.7.2.N1": task.worker.generate({
           title: "Write what the tests showed on each packaging decision, and open it to a person", act: modify(DecisionRecord, ["reasons", "status"], FIRSTS),
-          reads: [DecisionRecord, PreRegistration], mayRead: [Product, Segment], fills: ["id", "reasons"], prompt: prompts.packagingFindings, each: toOpen, refuse: wrongFinding,
+          reads: [PreRegistration], mayRead: [Product, Segment], fills: ["id", "reasons"], prompt: prompts.packagingFindings, each: toOpen, refuse: wrongFinding,
         }),
       },
     }),
     "3.3.7.3": activity({
       title: "Execute packaging strategy",
-      entry: needs("a person has chosen a new package for a product that has a record and is not retired", [DecisionRecord, Product], chosen),
-      exit: nothingWrong("each package a person chose has a request to put it on its product, in the words of the answer as it is now", [DecisionRecord, Product, Request], unasked),
+      entry: ofOwn("3.3.7", needs("a person has chosen a new package for a product that has a record and is not retired", [DecisionRecord, Product], chosen), DECISIONS, REQUESTS),
+      exit: ofOwn("3.3.7", nothingWrong("each package a person chose has a request to put it on its product, in the words of the answer as it is now", [DecisionRecord, Product, Request], unasked), DECISIONS, REQUESTS),
       tasks: {
         "3.3.7.3.N1": task.code.compute({
           title: "Say in each request nobody has answered what the decision says now", act: modify(Request, ["about"], CARRIED),
-          reads: [DecisionRecord, Product], compute: reworded,
+          reads: [DECISIONS, Product], mayRead: [REQUESTS], compute: reworded,
         }),
         "3.3.7.3.N2": task.code.compute({
           title: "Ask Products to put each chosen package on its product", act: create(Request, "id", CARRIED),
-          reads: [DecisionRecord, Product], compute: toSendOn,
+          reads: [DECISIONS, Product], mayRead: [REQUESTS], compute: toSendOn,
         }),
       },
     }),
     "3.3.7.4": activity({
       title: "Refine packaging",
-      entry: needs("a person has chosen a package and a customer has met trouble", [DecisionRecord, SupportCase], someTrouble),
-      exit: nothingWrong("each question whether to change a package rests on the cases there are, and no new trouble with a package is left unread", [DecisionRecord, SupportCase], changeWrong("3.3.7.4.N1", "3.3.7.4.N2", "3.3.7.4.N3")),
+      entry: ofOwn("3.3.7", needs("a person has chosen a package and a customer has met trouble", [DecisionRecord, SupportCase], someTrouble), DECISIONS),
+      exit: ofOwn("3.3.7", nothingWrong("each question whether to change a package rests on the cases there are, and no new trouble with a package is left unread", [DecisionRecord, SupportCase], changeWrong("3.3.7.4.N1", "3.3.7.4.N2", "3.3.7.4.N3")), DECISIONS),
       tasks: {
         "3.3.7.4.N1": task.worker.generate({
           title: "Write each question nobody has answered again from the package and the cases as they are now", act: modify(DecisionRecord, ["candidates", "reasons", "outcomes"], CHANGES),

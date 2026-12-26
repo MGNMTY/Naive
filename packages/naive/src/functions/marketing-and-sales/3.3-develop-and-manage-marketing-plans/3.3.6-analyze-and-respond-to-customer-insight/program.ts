@@ -2,8 +2,8 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_3_6 } from "./element.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
@@ -70,7 +70,7 @@ export const program = process(e3_3_6, {
     "3.3.6.5": activity({
       title: "Monitor effectiveness of personalized offers and adjust offers accordingly",
       entry: needs("an approved price list holds an offer rule that is in force", [PriceList], (f) => offers(f).length > 0),
-      exit: nothingWrong("each offer in force has a question about it this month or one that still waits, whose reasons rest on the records there are, and each request to mend one names what it rests on", [PriceList, DecisionRecord, Request], reviewWrong("3.3.6.5.N1", "3.3.6.5.N2", "3.3.6.5.N3", "3.3.6.5.N4", "3.3.6.5.N5")),
+      exit: ofOwn("3.3.6", nothingWrong("each offer in force has a question about it this month or one that still waits, whose reasons rest on the records there are, and each request to mend one names what it rests on", [PriceList, DecisionRecord, Request], reviewWrong("3.3.6.5.N1", "3.3.6.5.N2", "3.3.6.5.N3", "3.3.6.5.N4", "3.3.6.5.N5")), own(DecisionRecord, REVIEWS.ids), own(Request, MENDS.ids)),
       // The question comes before the request, because the request is raised from what the question holds against the offer.
       // In each pair what is there is brought up to date before anything new is drafted, so nothing is drafted twice in one run.
       tasks: {

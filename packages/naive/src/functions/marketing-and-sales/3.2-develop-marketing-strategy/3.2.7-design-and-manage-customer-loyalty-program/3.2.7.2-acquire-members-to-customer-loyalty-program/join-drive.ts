@@ -5,8 +5,8 @@
 // Until a person starts the campaign it is brought up to date on every run, because it does not say which promise it was
 // drawn from. One a person started or called off stays as it is. A new one is drafted beside it when the program has
 // another name or opens on a later day than that campaign did.
-import { create, modify, placeOf, type FieldOf } from "../../../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf, type FieldOf } from "../../../../../engine/program/acts.ts";
+import { ofOwn, task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { addDays, daysBetween } from "../../../../../platform/clock.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
@@ -95,14 +95,15 @@ export const open: Guard = {
   lacks: (f) => namesUnready(f) || "a loyalty program that can be joined",
   holds: (f) => programs(f).some(canBeJoined),
 };
-export const invited: Check = {
+const names = { ids: ["join-"] } as const;
+export const invited: Check = ofOwn("3.2.7", {
   says: "each program that can be joined has a campaign that invites people, and one nobody has started follows from the records as they are",
   reads: [LoyaltyProgram, Campaign, Segment, Channel].map(placeOf),
   check: (f) => {
     const wrong = drivesOf(f).flatMap((d) => { const w = unfit(d, f); return w === null ? [] : [`${d.id}: ${w}`]; }), asked = namesUnready(f);
     return wrong.length ? { ok: false, why: wrong.join("; ") } : { ok: true, why: "every program that can be joined has its invitation", ...(asked ? { lowers: asked } : {}) };
   },
-};
+}, own(Campaign, names.ids));
 
 const RULES = "audience is the id of one group shown in groups, the one to ask first: whoever is in it has to be able to join by who_can_join. channels holds the ids of the channels shown where those people can be asked. offer is why to join now, in words a buyer will read, and it promises nothing beyond what earns and redeems say. ends is the last day of the drive: long enough for people to hear of it, and a whole month unless something speaks for another length. targets holds one entry on how many members to bring in: a short id, the measure in words, target as a number that is honest for the size of that group and never above it, unit people, and by, a day no later than ends. Leave audience out when no group is shown, channels when no channel is shown, and targets when the group has no count.";
 export const prompts = {
@@ -111,7 +112,6 @@ export const prompts = {
 } as const;
 
 const told = ["audience", "channels", "offer", "ends", "targets"] as const satisfies readonly FieldOf<Campaign>[];
-const names = { ids: ["join-"] } as const;
 const shown = (d: Drive, f: Facts) => {
   const { id, name, who_can_join, earns, redeems, tiers, terms, ends } = d.program;
   return {
@@ -133,13 +133,13 @@ const finish = (r: Rec, f: Facts): Rec => {
 /** The two tasks: bring a campaign nobody has started up to date, and draft one for a program that has none. */
 export const joinTasks = {
   "3.2.7.2.N1": task.worker.generate({
-    title: "Bring an invitation nobody has started up to date with the program", act: modify(Campaign, REDRAWN, names), reads: [LoyaltyProgram, Campaign], mayRead: [Segment, Channel],
+    title: "Bring an invitation nobody has started up to date with the program", act: modify(Campaign, REDRAWN, names), reads: [LoyaltyProgram], mayRead: [Segment, Channel],
     fills: ["id", ...told], prompt: prompts.again, refuse, finish,
     // A second try of the same run asks only about the ones the check refused.
     each: (f) => drivesOf(f).filter((d) => d.draft && ((f.tried?.get("3.2.7.2") ?? 1) === 1 || unfit(d, f) !== null)).map((d) => ({ about: d.id, inputs: { ...shown(d, f), now: Object.fromEntries(told.map((k) => [k, d.draft![k]])) } })),
   }),
   "3.2.7.2.N2": task.worker.generate({
-    title: "Draft a campaign that invites people to join", act: create(Campaign, "id", names), reads: [LoyaltyProgram], mayRead: [Segment, Channel, Campaign],
+    title: "Draft a campaign that invites people to join", act: create(Campaign, "id", names), reads: [LoyaltyProgram], mayRead: [Segment, Channel],
     fills: ["id", ...told], prompt: prompts.draw, refuse, finish,
     each: (f) => drivesOf(f).filter((d) => !d.draft).map((d) => ({ about: d.id, inputs: shown(d, f), fixed: d.settled })),
   }),

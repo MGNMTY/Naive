@@ -1,7 +1,7 @@
 // 3.5.3.11 "Manage internal reviews": plans one meeting to review a finished quote, with who reads which part and when, and
 // asks a person what the review found once it was held. No worker writes any of it. 3.5.3.12 reads the verdict.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
@@ -96,7 +96,7 @@ const unclear = (r: Rec): string | null => {
 export const reviewTheQuote = activity({
   title: "Manage internal reviews",
   entry: { says: "a quote of ours that has not gone out has a total and a price on every line, which whoever prices the work is asked for, and its sale (opportunity) is not lost", reads: [placeOf(Quote)], holds: (f) => toReview(f).length > 0 },
-  exit: {
+  exit: ofOwn("3.5.3", {
     says: "each finished quote that somebody else can read was reviewed as it stands",
     reads: [Quote, Opportunity, Risk, Obligation, Meeting].map(placeOf),
     check: (f) => {
@@ -104,19 +104,19 @@ export const reviewTheQuote = activity({
       return verdict(toReview(f).filter((q) => waiting(f, q) !== undefined || (owed(f, q) !== null && planFor(f, q) !== null)).map((q) => `the review of quote ${q.id} has not been held`), "each finished quote is reviewed",
         [alone.length ? `${alone.join(", ")} goes unreviewed, because nobody but whoever wrote it could read it in time` : null, unpriced.length ? `${unpriced.join(", ")} waits for whoever prices the work, because its price is not whole` : null]);
     },
-  },
+  }, own(Meeting, IDS.ids)),
   tasks: {
     [T.plan]: task.code.compute({
-      title: "Plan the review a quote is owed", act: create(Meeting, "id", IDS), reads: [Quote], mayRead: [Opportunity, Risk, Obligation, Meeting],
+      title: "Plan the review a quote is owed", act: create(Meeting, "id", IDS), reads: [Quote], mayRead: [Opportunity, Risk, Obligation, own(Meeting, IDS.ids)],
       compute: (f) => toReview(f).flatMap((q) => { const n = owed(f, q), plan = n === null ? null : planFor(f, q); return n === null || plan === null ? [] : [newReview(q, n, plan)]; }),
     }),
     [T.replan]: task.code.compute({
-      title: "Bring the plan of a review not held yet up to date", act: modify(Meeting, PLAN, IDS), reads: [Quote, Meeting], mayRead: [Opportunity, Risk, Obligation],
+      title: "Bring the plan of a review not held yet up to date", act: modify(Meeting, PLAN, IDS), reads: [Quote, own(Meeting, IDS.ids)], mayRead: [Opportunity, Risk, Obligation],
       compute: (f) => toReview(f).flatMap((q) => { const m = waiting(f, q), plan = m && !isUpToDate(f, q, m) ? replanned(f, q, m) : null; return m && plan ? [write(m, plan)] : []; }),
     }),
     // A review whose plan went out of date while the question stood is planned again first, so nobody answers for the old one.
     [T.held]: task.person({
-      title: "Say what the review found", act: modify(Meeting, ["opened_at", "closed_at", "minutes", "outcome", "status", "agenda"], IDS), reads: [Meeting], mayRead: [Quote, Opportunity, Risk, Obligation],
+      title: "Say what the review found", act: modify(Meeting, ["opened_at", "closed_at", "minutes", "outcome", "status", "agenda"], IDS), reads: [], mayRead: [Quote, Opportunity, Risk, Obligation],
       asks: prompts.held, fill: ["opened_at", "closed_at", "minutes", "outcome"], shows: summaryOf, refuses: unclear,
       only: (r, f) => toReview(f).some((q) => { const m = waiting(f, q); return m?.id === r.id && isUpToDate(f, q, m); }),
       confirm: (r) => ({ status: "closed", agenda: (r.value as unknown as Meeting).agenda.map((a) => ({ ...a, status: "done" })) }),

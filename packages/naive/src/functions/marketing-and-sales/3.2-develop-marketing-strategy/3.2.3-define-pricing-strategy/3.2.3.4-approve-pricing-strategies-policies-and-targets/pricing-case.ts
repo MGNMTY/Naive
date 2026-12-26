@@ -3,7 +3,7 @@
 // it once. A worker writes the reasons. Code gives the other choice and the state, notes which rules the reasons were
 // written for, and sends back a price or a cost that no record holds.
 import { modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
+import { ofOwn, task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
@@ -13,7 +13,7 @@ import { citedIn, type Reason } from "../../../reasons-and-choices.ts";
 import { all } from "../../../what-a-run-reads.ts";
 import { numbersIn, says } from "../../../what-a-text-says.ts";
 import { citesWrongly } from "../../what-a-reason-cites.ts";
-import { STRATEGY, costedPoints, drawnAt, isBeingDrawnUp, isWritten, isWrittenFor, names, setsOf, strategyOf, writtenFor } from "../pricing-question.ts";
+import { costedPoints, drawnAt, isBeingDrawnUp, isWritten, isWrittenFor, mine, names, setsOf, STRATEGY, strategyOf, writtenFor } from "../pricing-question.ts";
 
 const lists = (f: Facts): readonly PriceList[] => all(f, PriceList).filter((l) => l.status === "approved");
 const goals = (f: Facts): readonly Goal[] => all(f, Goal).filter((g) => g.status === "active");
@@ -64,17 +64,17 @@ const owed = (f: Facts): { readonly decision: DecisionRecord; readonly why: stri
   return why === null ? null : { decision: d, why };
 };
 
-export const hasTargets: Guard = {
+export const hasTargets: Guard = ofOwn("3.2.3", {
   says: "the decision on the pricing strategy holds its sets of rules and the targets for each",
   reads: [placeOf(DecisionRecord)],
   lacks: (f) => { const d = strategyOf(f); return d?.status === "withdrawn" ? "a decision on the pricing strategy that nobody withdrew" : d && setsOf(d).length ? "the target prices for each set of rules (3.2.3.3 adds them)" : "a set of rules to approve (the decision pricing-strategy)"; },
   holds: (f) => { const d = strategyOf(f); return d !== undefined && d.status !== "withdrawn" && isPriced(d); },
-};
-export const caseMade: Check = {
+}, mine);
+export const caseMade: Check = ofOwn("3.2.3", {
   says: "the decision on the pricing strategy is open with its case, written for the rules on it, or a person has it in hand",
   reads: [DecisionRecord, PriceList, ValidationPricing, ValueProposition, Goal].map(placeOf),
   check: (f) => { const o = owed(f); return o ? { ok: false, why: o.why } : { ok: true, why: "the founder has the whole case, or has answered it, put it off or withdrawn it" }; },
-};
+}, mine);
 
 export const prompts = {
   write: {
@@ -86,7 +86,7 @@ export const prompts = {
 /** What a worker may have copied of the note on the first reason is code's to give, so it is taken off and put on again. */
 const plain = (r: Reason): Reason => ({ ...r, ...(r.citations ? { citations: r.citations.filter((c) => !isWrittenFor(c)) } : {}) });
 export const makeCase = task.worker.generate({
-  title: "Say what speaks for and against the rules and their target prices, and open the question", act: modify(DecisionRecord, ["options", "reasons", "status"], names), reads: [DecisionRecord], mayRead: [PriceList, ValidationPricing, ValueProposition, Goal],
+  title: "Say what speaks for and against the rules and their target prices, and open the question", act: modify(DecisionRecord, ["options", "reasons", "status"], names), reads: [], mayRead: [PriceList, ValidationPricing, ValueProposition, Goal],
   fills: ["id", "reasons"], prompt: prompts.write,
   each: (f) => {
     const o = owed(f);

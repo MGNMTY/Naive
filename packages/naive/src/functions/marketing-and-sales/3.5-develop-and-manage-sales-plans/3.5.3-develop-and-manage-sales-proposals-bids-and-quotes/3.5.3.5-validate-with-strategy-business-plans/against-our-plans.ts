@@ -1,7 +1,7 @@
 // 3.5.3.5 "Validate with strategy/business plans": adds the choices to the question 3.5.3.3 started, each with its case from
 // our goals and our cash, and puts it to a person. It starts no question and answers none.
-import { modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
@@ -49,17 +49,17 @@ const poorWeighing = (r: Rec, f: Facts): string | null => {
 
 export const againstOurPlans = activity({
   title: "Validate with strategy/business plans",
-  entry: { says: "a question of whether to bid (a decision record) that nobody has answered or put off, on a sale (opportunity) that is not lost", reads: [DecisionRecord, Opportunity].map(placeOf), holds: (f) => toWeigh(f).length > 0 },
-  exit: {
+  entry: ofOwn("3.5.3", { says: "a question of whether to bid (a decision record) that nobody has answered or put off, on a sale (opportunity) that is not lost", reads: [DecisionRecord, Opportunity].map(placeOf), holds: (f) => toWeigh(f).length > 0 }, own(DecisionRecord, IDS.ids)),
+  exit: ofOwn("3.5.3", {
     says: "each question of whether to bid has both choices, with a case for each, and is put to a person",
     reads: [DecisionRecord, Opportunity, Goal, MoneySummary].map(placeOf),
     check: (f) => verdict([...refusedIn(f, WEIGH), ...toWeigh(f).filter(({ d }) => d.status !== "open" || !hasChoices(d, CHOICES)).map(({ d }) => `${d.id} has no choices yet, so nobody is asked`)],
       "each question of whether to bid is put to a person", [without(f, Goal, "what we aim for"), without(f, MoneySummary, "what cash we have")]),
-  },
+  }, own(DecisionRecord, IDS.ids)),
   tasks: {
     // One write gives the choices and opens the question, so a run that stops halfway never leaves one that looks put off.
     [WEIGH]: task.worker.generate({
-      title: "Write the choices and put the question to a person", act: modify(DecisionRecord, ["candidates", "outcomes", "status"], IDS), reads: [DecisionRecord, Opportunity], mayRead: [Goal, MoneySummary],
+      title: "Write the choices and put the question to a person", act: modify(DecisionRecord, ["candidates", "outcomes", "status"], IDS), reads: [Opportunity], mayRead: [Goal, MoneySummary],
       fills: ["id", "candidates", "outcomes"], prompt: prompts.choices, refuse: poorWeighing,
       each: (f): readonly Brief[] => toWeigh(f).map(({ d, o }) => ({ about: d.id, inputs: inputsOf(f, d, o), fixed: { status: "open" } })),
       finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(r.value, all(f, DecisionRecord).find((d) => d.id === r.id)) } }),

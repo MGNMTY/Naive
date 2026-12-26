@@ -21,6 +21,12 @@ export const needs = (says: string, on: readonly RecordHandle[], holds: Guard["h
 /** A guard of an activity that can always be done, because what it says when a record is missing is part of its work. */
 export const always: Guard = needs("it can be done with whatever is on record", [], () => true);
 
+// What our processes read of the types that many processes write, such as a decision. A guard, a check or a code task that
+// only looks for what its own process wrote says so with `ofOwn` and `own`, so another process's decision gives it nothing
+// to do. A task that a model or a person does cannot say it. The runner hands every task the type it writes, so such a
+// task leaves that type out of what it reads, and finds its own by their names. One that needs another process's record
+// of the type, such as the last exchange with a customer (3.5.2.4), names the type.
+
 /** An exit check's answer from all that is still wrong. `left` says what the work had to do without. */
 export const verdict = (wrong: readonly string[], fine: string, left: readonly (string | null)[] = []): Verdict => {
   const lowers = left.filter((x) => x !== null).join("; ");

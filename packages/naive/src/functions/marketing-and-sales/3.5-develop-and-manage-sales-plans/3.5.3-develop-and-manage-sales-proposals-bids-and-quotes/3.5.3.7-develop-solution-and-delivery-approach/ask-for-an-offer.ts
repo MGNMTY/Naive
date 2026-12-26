@@ -1,7 +1,7 @@
 // 3.5.3.7 "Develop solution and delivery approach": asks for a new service offer when none we have covers what one buyer
 // wants to achieve. Whether one does is the worker's reading, and an empty answer says that one does.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -55,23 +55,23 @@ const poorAsk = (d: Rec, f: Facts): string | null =>
 export const askForAnOffer = activity({
   title: "Develop solution and delivery approach",
   entry: { says: "a sale (opportunity) that is not lost says what its buyer wants to achieve, which whoever works the sale is asked for", reads: [placeOf(Opportunity)], holds: (f) => toServe(f).length > 0 },
-  exit: {
+  exit: ofOwn("3.5.3", {
     says: "each buyer who says what they want is covered by an offer we have, or a request asks for one",
     reads: [Opportunity, Request, ServiceOffer].map(placeOf),
     check: (f) => {
       const covered = toServe(f).filter((o) => !askedFor(f, o)).map((o) => o.id);
       return verdict(refusedIn(f, T.again, T.ask), covered.length ? `nothing was asked for ${covered.join(", ")}, because an offer we have covers the buyer` : "a request stands for each buyer", [covered.length ? without(f, ServiceOffer, "what we offer") : null]);
     },
-  },
+  }, own(Request, IDS.ids)),
   tasks: {
     // What waits is gone through before a new request is written, so no words are gone through in the run that wrote them.
     [T.again]: task.worker.generate({
-      title: "Go through a request nobody has answered", act: modify(Request, ["about", "basis"], IDS), reads: [Request, Opportunity], mayRead: [ServiceOffer, Product, ProductCapability],
+      title: "Go through a request nobody has answered", act: modify(Request, ["about", "basis"], IDS), reads: [Opportunity], mayRead: [ServiceOffer, Product, ProductCapability],
       fills: ["id", "about"], prompt: prompts.again, refuse: poorAsk, finish: withBasis,
       each: (f): readonly Brief[] => toServe(f).flatMap((o) => { const r = askedFor(f, o); return r && isWaiting(r) ? [{ about: r.id, inputs: { ...inputsOf(f, o), stands: r.about } }] : []; }),
     }),
     [T.ask]: task.worker.generate({
-      title: "Ask for an offer none we have covers", act: create(Request, "id", IDS), reads: [Opportunity], mayRead: [ServiceOffer, Product, ProductCapability, Request],
+      title: "Ask for an offer none we have covers", act: create(Request, "id", IDS), reads: [Opportunity], mayRead: [ServiceOffer, Product, ProductCapability],
       fills: ["id", "about"], prompt: prompts.ask, refuse: poorAsk, finish: withBasis,
       each: (f): readonly Brief[] => toServe(f).flatMap((o) => {
         const was = askedFor(f, o), id = nextId(raisedFor(f, o), nameFor(o), f.today);

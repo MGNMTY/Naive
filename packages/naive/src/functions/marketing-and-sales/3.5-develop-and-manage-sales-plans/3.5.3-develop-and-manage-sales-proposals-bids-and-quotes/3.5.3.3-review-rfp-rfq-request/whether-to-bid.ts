@@ -1,7 +1,7 @@
 // 3.5.3.3 "Review RFP/RFQ request": starts the one question of whether to bid on a buyer's formal request, with where our
 // answer is strong and where it is weak. 3.5.3.5 adds the choices and puts it to a person.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { activity, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { activity, ofOwn, task, type Brief, type Facts, type Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
@@ -70,21 +70,21 @@ const poorProposal = (d: Rec, f: Facts): string | null => {
 export const whetherToBid = activity({
   title: "Review RFP/RFQ request",
   entry: { says: "a sale (opportunity) we said to pursue carries the buyer's formal request for an offer", reads: [placeOf(Opportunity)], holds: (f) => toReview(f).length > 0 },
-  exit: {
+  exit: ofOwn("3.5.3", {
     says: "each formal request on a sale we pursue has its question of whether to bid, with reasons that cite records",
     reads: [Opportunity, DecisionRecord, ProductCapability, Risk].map(placeOf),
     check: (f) => verdict([...refusedIn(f, T.again, T.start, T.propose), ...toReview(f).filter((o) => !bidOn(f, o)?.reasons?.length).map((o) => `nobody has reviewed the request on ${o.id} yet`)],
       "each formal request is reviewed", [without(f, ProductCapability, "what our product can do"), without(f, Risk, "what could go wrong")]),
-  },
+  }, own(DecisionRecord, IDS.ids)),
   tasks: {
     // What is there is gone through before a new question is written, so no words are gone through in the run that wrote them.
     [T.again]: task.worker.generate({
-      title: "Go through the reasons of a question nobody has answered", act: modify(DecisionRecord, ["reasons"], IDS), reads: [DecisionRecord, Opportunity], mayRead: [ProductCapability, Risk],
+      title: "Go through the reasons of a question nobody has answered", act: modify(DecisionRecord, ["reasons"], IDS), reads: [Opportunity], mayRead: [ProductCapability, Risk],
       fills: ["id", "reasons"], prompt: prompts.again, refuse: poorReasons,
       each: (f): readonly Brief[] => asked(f, isUnanswered).map(({ o, d }) => ({ about: d.id, inputs: { ...inputsOf(f, o), stands: d.reasons ?? [] } })),
     }),
     [T.start]: task.worker.generate({
-      title: "Start the question of whether to bid", act: create(DecisionRecord, "id", IDS), reads: [Opportunity], mayRead: [ProductCapability, Risk, DecisionRecord],
+      title: "Start the question of whether to bid", act: create(DecisionRecord, "id", IDS), reads: [Opportunity], mayRead: [ProductCapability, Risk],
       fills: ["id", "reasons"], prompt: prompts.start, refuse: poorReasons,
       each: (f): readonly Brief[] => toReview(f).filter((o) => !bidOn(f, o)).map((o) => ({ about: idFor(o), inputs: inputsOf(f, o), fixed: {
         status: "deferred", decides: { record: Opportunity.id, path: fileOf(Opportunity, o.id) }, provenance: { drafted_by: AGENT },
@@ -93,11 +93,11 @@ export const whetherToBid = activity({
       } })),
     }),
     [T.due]: task.code.compute({
-      title: "Bring the day the offer is due up to date", act: modify(DecisionRecord, ["due"], IDS), reads: [DecisionRecord, Opportunity],
+      title: "Bring the day the offer is due up to date", act: modify(DecisionRecord, ["due"], IDS), reads: [own(DecisionRecord, IDS.ids), Opportunity],
       compute: (f) => asked(f, isUnanswered).map(({ o, d }) => { const { due: _was, ...rest } = d; return { id: d.id, value: { ...rest, ...dueOf(o) } }; }),
     }),
     [T.propose]: task.worker.generate({
-      title: "Put another choice beside an answer that no longer fits", act: modify(DecisionRecord, ["proposed"], IDS), reads: [DecisionRecord, Opportunity], mayRead: [ProductCapability, Risk],
+      title: "Put another choice beside an answer that no longer fits", act: modify(DecisionRecord, ["proposed"], IDS), reads: [Opportunity], mayRead: [ProductCapability, Risk],
       fills: ["id", "proposed"], prompt: prompts.propose, refuse: poorProposal,
       each: (f): readonly Brief[] => asked(f, isAnswered).map(({ o, d }) => ({ about: d.id, inputs: { ...inputsOf(f, o), answer: d.answer, answered_on: d.decided_at, choices: liveCandidates(d), reasons_they_saw: d.reasons, proposed: d.proposed } })),
       finish: (d) => ({ ...d, value: { ...d.value, proposed: { answer: (d.value as DecisionRecord).proposed?.answer, drafted_by: AGENT } } }),

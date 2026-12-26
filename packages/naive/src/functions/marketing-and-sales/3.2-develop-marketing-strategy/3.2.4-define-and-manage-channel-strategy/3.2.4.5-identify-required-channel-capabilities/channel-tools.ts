@@ -6,8 +6,8 @@
 // A place where people meet needs no tool unless it names one. A capacity that rests on anything but a tool, such as a
 // count or a partner's word, was put there by somebody else and stays as it is. A request a person answered stays too, and
 // a new one goes beside it only when the channel has to do more than that one asked for.
-import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
-import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
+import { create, modify, own, placeOf } from "../../../../../engine/program/acts.ts";
+import { ofOwn, task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
@@ -82,7 +82,7 @@ export const sizable: Guard = {
   lacks: (f) => namesUnknown(f) || "a channel in use",
   holds: (f) => sized(f).length > 0 || (used(f).length > 0 && used(f).every((u) => u.unknown === null)),
 };
-export const toolsAsked: Check = {
+export const toolsAsked: Check = ofOwn("3.2.4", {
   says: "each channel carries what its tool says it can, and a tool is asked for wherever a channel has none or needs more",
   reads: [Channel, Connection, Request].map(placeOf),
   check: (f) => {
@@ -93,7 +93,7 @@ export const toolsAsked: Check = {
     ], unknown = namesUnknown(f);
     return why.length ? { ok: false, why: why.join("; ") } : { ok: true, why: "every channel that can be sized is sized, and every tool it lacks is asked for", ...(unknown ? { lowers: unknown } : {}) };
   },
-};
+}, own(Request, [IDS]));
 
 const WORDING = "about says in two short sentences what the tool must be able to do for this channel, by the channel's name, and what the present one does. Its first number is what the channel must reach, out of must_reach. When must_reach is empty, quote what the channel must achieve in the words of its aims. Then say how much the present tool carries today and what it could grow to, as its note says, or that the channel has none. Use no other number, and name no tool to buy.";
 export const prompts = {
@@ -121,11 +121,11 @@ export const toolTasks = {
     finish: (r, f) => { const u = sized(f).find((x) => x.channel.id === r.id), capacity = (r.value as Partial<Channel>).capacity; return u?.tool && capacity ? { ...r, value: { ...r.value, capacity: { ...capacity, evidence: u.tool.id } } } : r; },
   }),
   [`${AT}.N3`]: task.worker.generate({
-    title: "Word an unanswered request again from the records as they are now", act: { ...modify(Request, ["about", "basis"], names), raisedHere: true }, reads: [Channel, Request], mayRead: [Connection], fills: ["id", "about"], prompt: prompts.again, refuse,
+    title: "Word an unanswered request again from the records as they are now", act: { ...modify(Request, ["about", "basis"], names), raisedHere: true }, reads: [Channel], mayRead: [Connection], fills: ["id", "about"], prompt: prompts.again, refuse,
     each: (f) => asks(f).flatMap((a) => a.waits && stale(a, f) !== null ? [{ about: a.id, inputs: { ...shown(a.u, f), now: a.waits.about, no_longer_holds: stale(a, f) }, fixed: { basis: basisOf(a.u) } }] : []),
   }),
   [`${AT}.N4`]: task.worker.generate({
-    title: "Ask for the tool a channel lacks", act: create(Request, "id", names), reads: [Channel], mayRead: [Connection, Request], fills: ["id", "about"], prompt: prompts.ask, refuse,
+    title: "Ask for the tool a channel lacks", act: create(Request, "id", names), reads: [Channel], mayRead: [Connection], fills: ["id", "about"], prompt: prompts.ask, refuse,
     each: (f) => asks(f).filter((a) => !a.waits).map((a) => ({ about: a.id, inputs: shown(a.u, f), fixed: { wants: Connection.id, from: AT, basis: basisOf(a.u), raised: f.today, status: "requested" } })),
   }),
 };

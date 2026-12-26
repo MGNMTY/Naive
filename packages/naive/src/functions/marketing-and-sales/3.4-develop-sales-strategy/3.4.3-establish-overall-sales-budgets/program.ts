@@ -6,8 +6,8 @@
 
 import { e3_4_3 } from "./element.ts";
 import { calculateProductMarketShareRule } from "./3.4.3.1-calculate-product-market-share/serviceable-market-known.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, asWhen, ofOwn, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -60,18 +60,18 @@ export const program = process(e3_4_3, {
     "3.4.3.6": activity({
       title: "Create budget",
       entry: always,
-      exit: nothingWrong("Finance is asked for the selling money of the next quarter, by the budget and the orders as they are, or a budget plans that quarter", [Budget, SalesOrder, Request], (f) => {
+      exit: ofOwn("3.4.3", nothingWrong("Finance is asked for the selling money of the next quarter, by the budget and the orders as they are, or a budget plans that quarter", [Budget, SalesOrder, Request], (f) => {
         const now = owed(f);
         return now === "raise" ? (quarterIsPlanned(f) ? [] : ["Finance was not asked for the selling money of the next quarter"]) : now === "redraw" ? [`${requestsSoFar(f).at(-1)?.id} does not say what the budget and the orders say now`] : [];
-      }),
+      }), own(Request, [LINE])),
       tasks: {
         "3.4.3.6.N1": task.worker.generate({
-          title: "Ask Finance for the sales budget line", act: create(Request, "id", { ids: [LINE] }), reads: [], mayRead: [Budget, SalesOrder, Request], fills: ["id", "about"], prompt: prompts.askForLine,
+          title: "Ask Finance for the sales budget line", act: create(Request, "id", { ids: [LINE] }), reads: [], mayRead: [Budget, SalesOrder], fills: ["id", "about"], prompt: prompts.askForLine,
           each: (f) => { const now = owed(f), id = nextRequest(f); return id !== null && (now === "raise" || now === "raise-if-named") ? [{ about: id, inputs: { ...lineInputs(f), must_name_an_amount: now === "raise-if-named" }, fixed: { wants: Budget.id, from: "3.4.3.6", basis: basisOf(f), raised: f.today, status: "requested" } }] : []; },
           refuse: (r, f) => draftProblem(drafted(Request, r).about, f, owed(f) === "raise-if-named"),
         }),
         "3.4.3.6.N2": task.worker.generate({
-          title: "Bring a request nobody has answered up to date", act: modify(Request, ["about", "basis"], { ids: [LINE] }), reads: [Request], mayRead: [Budget, SalesOrder], fills: ["id", "about"], prompt: prompts.askForLine,
+          title: "Bring a request nobody has answered up to date", act: modify(Request, ["about", "basis"], { ids: [LINE] }), reads: [], mayRead: [Budget, SalesOrder], fills: ["id", "about"], prompt: prompts.askForLine,
           each: (f) => { const now = owed(f), last = requestsSoFar(f).at(-1); return last && (now === "redraw" || now === "read-again") ? [{ about: last.id, inputs: lineInputs(f), fixed: { basis: basisOf(f) } }] : []; },
           refuse: (r, f) => draftProblem(drafted(Request, r).about, f, false),
           // The budget was read again and still has no line for selling: the request stands word for word.

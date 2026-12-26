@@ -10,8 +10,8 @@
 // and who sent a message and how. The partner, the customer and the campaign records are read here and never made.
 
 import { e3_4_2 } from "./element.ts";
-import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, changed, process, reaches, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { create, modify, own } from "../../../../engine/program/acts.ts";
+import { activity, changed, ofOwn, process, reaches, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
@@ -81,6 +81,8 @@ export const prompts = {
 
 /** The decision each activity may write, by how its id begins, so no two of them meet on one. */
 const names = { program: { ids: [PROGRAM] }, selection: { ids: [SELECTION] }, renewal: { ids: [RENEWAL] }, planning: { ids: [PLANNING] }, notice: { ids: [NOTICE] } } as const;
+/** Every question this process puts to a person. The choice of a partner rests on what was chosen for the partner program. */
+const QUESTIONS = own(DecisionRecord, [PROGRAM, SELECTION, RENEWAL]);
 
 export const program = process(e3_4_2, {
   title: "Develop sales partner/alliance relationships",
@@ -96,20 +98,20 @@ export const program = process(e3_4_2, {
     "3.4.2.2": activity({
       title: "Design alliance programs and methods for selecting and managing relationships",
       entry: needs("a channel that reaches buyers through a partner is in use or proposed", [Channel], (f) => partnerChannels(f).length > 0),
-      exit: nothingWrong("the business has its question on the partner program, and while it is open its choices and reasons rest on the records as they are", [Channel, Segment, Product, DecisionRecord], (f) => {
+      exit: ofOwn("3.4.2", nothingWrong("the business has its question on the partner program, and while it is open its choices and reasons rest on the records as they are", [Channel, Segment, Product, DecisionRecord], (f) => {
         const d = programQuestionOf(f), wrong = d?.status === "open" ? programProblem(d, f) : null;
         return d ? wrong === null ? [] : [`${d.id}: ${wrong}`] : [`no decision ${PROGRAM} is there`];
-      }),
+      }), QUESTIONS),
       tasks: {
         "3.4.2.2.N1": task.worker.generate({
-          title: "Ask how to choose partners and work with them", act: create(DecisionRecord, "id", names.program), reads: [Channel], mayRead: [Segment, Product, DecisionRecord],
+          title: "Ask how to choose partners and work with them", act: create(DecisionRecord, "id", names.program), reads: [Channel], mayRead: [Segment, Product],
           fills: ["id", "candidates", "reasons"], prompt: prompts.designProgram,
           each: (f) => programQuestionOf(f) ? [] : [{ about: PROGRAM, inputs: programInputs(f), fixed: { id: PROGRAM, question: programQuestion, status: "open", provenance: DRAFTED } }],
           refuse: (r, f) => programProblem(drafted(DecisionRecord, r), f),
           finish: (r) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined) } }),
         }),
         "3.4.2.2.N2": task.worker.generate({
-          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.program), reads: [Channel, DecisionRecord], mayRead: [Segment, Product],
+          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.program), reads: [Channel], mayRead: [Segment, Product],
           fills: ["id", "candidates", "reasons"], prompt: prompts.designProgram,
           each: (f) => { const d = programQuestionOf(f); return d?.status === "open" && programProblem(d, f) !== null ? [{ about: PROGRAM, inputs: { ...programInputs(f), choices_now: d.candidates, reasons_now: d.reasons }, fixed: { id: PROGRAM } }] : []; },
           refuse: (r, f) => programProblem(drafted(DecisionRecord, r), f),
@@ -120,20 +122,20 @@ export const program = process(e3_4_2, {
     "3.4.2.3": activity({
       title: "Select alliances",
       entry: needs("a partner channel stands, and a partner still proposed says what the relationship would be for", [Channel, Partner], canChoose),
-      exit: nothingWrong("each partner put forward is up for a person's choice, and every open question rests on the records as they are", [Channel, Partner, DecisionRecord, Risk], (f) => selections(f).flatMap((s) => {
+      exit: ofOwn("3.4.2", nothingWrong("each partner put forward is up for a person's choice, and every open question rests on the records as they are", [Channel, Partner, DecisionRecord, Risk], (f) => selections(f).flatMap((s) => {
         const wrong = s.now?.status === "open" ? selectionProblem(s.now, f, s) : null;
         return s.now === undefined ? [`no question ${s.id} asks about ${s.up.map((p) => p.id).join(", ")}`] : wrong === null ? [] : [`${s.id}: ${wrong}`];
-      })),
+      })), QUESTIONS),
       tasks: {
         "3.4.2.3.N1": task.worker.generate({
-          title: "Ask which partner to take on next", act: create(DecisionRecord, "id", names.selection), reads: [Channel, Partner], mayRead: [DecisionRecord, Risk],
+          title: "Ask which partner to take on next", act: create(DecisionRecord, "id", names.selection), reads: [Channel, Partner], mayRead: [Risk],
           fills: ["id", "candidates", "reasons"], prompt: prompts.weighCandidates,
           each: (f) => selections(f).filter((s) => s.now === undefined).map((s) => ({ about: s.id, inputs: selectionInputs(f, s), fixed: { question: selectionQuestion(s.kind), status: "open", options: [NONE], provenance: DRAFTED } })),
           refuse: (r, f) => { const s = selections(f).find((x) => x.id === r.id); return s ? selectionProblem(drafted(DecisionRecord, r), f, s) : `${r.id} is no question that is owed`; },
           finish: (r) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined, (c) => ({ evidence: candidateFiles(c) })) } }),
         }),
         "3.4.2.3.N2": task.worker.generate({
-          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.selection), reads: [Channel, Partner, DecisionRecord], mayRead: [Risk],
+          title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.selection), reads: [Channel, Partner], mayRead: [Risk],
           fills: ["id", "candidates", "reasons"], prompt: prompts.weighCandidates,
           each: (f) => selections(f).filter((s) => s.now?.status === "open" && selectionProblem(s.now, f, s) !== null).map((s) => ({ about: s.id, inputs: selectionInputs(f, s) })),
           refuse: (r, f) => { const s = selections(f).find((x) => x.id === r.id); return s ? selectionProblem(drafted(DecisionRecord, r), f, s) : `${r.id} is no question that is owed`; },
@@ -156,17 +158,17 @@ export const program = process(e3_4_2, {
     "3.4.2.6": activity({
       title: "Conduct planning activities for major trade customers",
       entry: needs("a trade program (a campaign) that names a customer on record has its first day and an owner", [Campaign, Customer], (f) => planned(f).some((p) => p.customer !== undefined)),
-      exit: nothingWrong("each promotion still to open has its planning meeting with each customer it names, on an agreed day before it opens", [Campaign, Customer, SalesOrder, Meeting], (f) => [
+      exit: ofOwn("3.4.2", nothingWrong("each promotion still to open has its planning meeting with each customer it names, on an agreed day before it opens", [Campaign, Customer, SalesOrder, Meeting], (f) => [
         ...unknown(planned(f)),
         ...sessions(f).flatMap((s) => {
           if (!s.now) return [`no meeting ${s.id} is called`];
           const wrong = s.now.status === "planned" ? planningProblem(s.now, f, s) : null;
           return [...(wrong === null ? [] : [`${s.id}: ${wrong}`]), ...(lacksDay(s.now, f) ? [`${s.id} has no agreed day before ${s.campaign.starts}`] : [])];
         }),
-      ]),
+      ]), own(Meeting, names.planning.ids)),
       tasks: {
         "3.4.2.6.N1": task.worker.generate({
-          title: "Call the planning meeting for each promotion and customer", act: create(Meeting, "id", names.planning), reads: [Campaign, Customer], mayRead: [SalesOrder, Meeting],
+          title: "Call the planning meeting for each promotion and customer", act: create(Meeting, "id", names.planning), reads: [Campaign, Customer], mayRead: [SalesOrder],
           fills: ["id", "goal", "agenda"], prompt: prompts.planMeeting,
           each: (f) => sessions(f).filter((s) => !s.now).map((s) => ({
             about: s.id, inputs: planningInputs(f, s),
@@ -175,13 +177,13 @@ export const program = process(e3_4_2, {
           refuse: (r, f) => { const s = sessions(f).find((x) => x.id === r.id); return s ? planningProblem(drafted(Meeting, r), f, s) : `${r.id} is no meeting that is owed`; },
         }),
         "3.4.2.6.N2": task.worker.generate({
-          title: "Bring the goal and the agenda of a meeting nobody has opened up to date", act: modify(Meeting, ["goal", "agenda"], names.planning), reads: [Campaign, Customer, Meeting], mayRead: [SalesOrder],
+          title: "Bring the goal and the agenda of a meeting nobody has opened up to date", act: modify(Meeting, ["goal", "agenda"], names.planning), reads: [Campaign, Customer], mayRead: [SalesOrder],
           fills: ["id", "goal", "agenda"], prompt: prompts.planMeeting,
           each: (f) => sessions(f).filter((s) => planningMoved(f, s)).map((s) => ({ about: s.id, inputs: planningInputs(f, s) })),
           refuse: (r, f) => { const s = sessions(f).find((x) => x.id === r.id); return s ? planningProblem(drafted(Meeting, r), f, s) : `${r.id} is no meeting that is owed`; },
         }),
         "3.4.2.6.N3": task.person({
-          title: "Give the day agreed with the customer", act: modify(Meeting, ["scheduled_for"], names.planning), reads: [Meeting, Campaign], mayRead: [Customer], asks: prompts.agreeDay,
+          title: "Give the day agreed with the customer", act: modify(Meeting, ["scheduled_for"], names.planning), reads: [Campaign], mayRead: [Customer], asks: prompts.agreeDay,
           fill: ["scheduled_for"], confirm: () => ({}), only: (r, f) => lacksDay(drafted(Meeting, r), f),
           shows: (r, f) => { const m = drafted(Meeting, r), s = sessions(f).find((x) => x.id === m.id); return `${m.title}. ${m.goal}. The promotion opens on ${s?.campaign.starts}.${m.scheduled_for ? ` The day agreed before was ${m.scheduled_for}, and the promotion now opens before it.` : ""}`; },
           refuses: (r, f) => { const s = sessions(f).find((x) => x.id === r.id); return s ? dayProblem(drafted(Meeting, r), s.campaign.starts) : null; },
@@ -191,20 +193,20 @@ export const program = process(e3_4_2, {
     "3.4.2.7": activity({
       title: "Develop partner and alliance management strategies",
       entry: needs("a sales partner in use has a renewal date still to come", [Partner], (f) => renewals(f).length > 0),
-      exit: nothingWrong("each renewal still to come has its question, with its last day and reasons as the records are, and a choice beside one whose plan has changed", [Partner, Contract, Risk, DecisionRecord], (f) => renewals(f).flatMap((r) => [
+      exit: ofOwn("3.4.2", nothingWrong("each renewal still to come has its question, with its last day and reasons as the records are, and a choice beside one whose plan has changed", [Partner, Contract, Risk, DecisionRecord], (f) => renewals(f).flatMap((r) => [
         ...(r.now ? [] : [`no question ${r.id} is there`]),
         ...(renewalMoved(f, r) && r.now ? [`${r.id}: ${renewalProblem(r.now, f, r) ?? "its last day to choose is another one now"}`] : []),
         ...changedPlans(f, r).map((x) => `${r.id} offers no choice with the new plan of ${x.id}`),
-      ])),
+      ])), QUESTIONS),
       tasks: {
         "3.4.2.7.N1": task.worker.generate({
-          title: "Ask what should happen at each renewal", act: create(DecisionRecord, "id", names.renewal), reads: [Partner], mayRead: [Contract, Risk, DecisionRecord],
+          title: "Ask what should happen at each renewal", act: create(DecisionRecord, "id", names.renewal), reads: [Partner], mayRead: [Contract, Risk],
           fills: ["id", "reasons"], prompt: prompts.askRenewal,
           each: (f) => renewals(f).filter((r) => !r.now).map((r) => { const due = dueOf(f, r); return { about: r.id, inputs: renewalInputs(f, r), fixed: { question: renewalQuestion(r), status: "open", options: OPTIONS, ...(due ? { due } : {}), provenance: DRAFTED } }; }),
           refuse: (d, f) => { const r = renewals(f).find((x) => x.id === d.id); return r ? renewalProblem(drafted(DecisionRecord, d), f, r) : `${d.id} is no renewal still to come`; },
         }),
         "3.4.2.7.N2": task.worker.generate({
-          title: "Bring the last day and the reasons of an open question up to date", act: modify(DecisionRecord, ["due", "reasons"], names.renewal), reads: [Partner, DecisionRecord], mayRead: [Contract, Risk],
+          title: "Bring the last day and the reasons of an open question up to date", act: modify(DecisionRecord, ["due", "reasons"], names.renewal), reads: [Partner], mayRead: [Contract, Risk],
           fills: ["id", "reasons"], prompt: prompts.askRenewal,
           each: (f) => renewals(f).filter((r) => renewalMoved(f, r)).map((r) => ({ about: r.id, inputs: renewalInputs(f, r) })),
           refuse: (d, f) => { const r = renewals(f).find((x) => x.id === d.id); return r ? renewalProblem(drafted(DecisionRecord, d), f, r) : `${d.id} is no renewal still to come`; },
@@ -212,7 +214,7 @@ export const program = process(e3_4_2, {
           finish: (d, f) => { const r = renewals(f).find((x) => x.id === d.id), due = r && dueOf(f, r), { due: _was, ...rest } = d.value; return { ...d, value: { ...rest, ...(due ? { due } : {}) } }; },
         }),
         "3.4.2.7.N3": task.worker.generate({
-          title: "Offer the same choice with the new plan beside the one a person made", act: modify(DecisionRecord, ["candidates", "proposed"], names.renewal), reads: [Partner, DecisionRecord, Risk], mayRead: [Contract],
+          title: "Offer the same choice with the new plan beside the one a person made", act: modify(DecisionRecord, ["candidates", "proposed"], names.renewal), reads: [Partner, Risk], mayRead: [Contract],
           fills: ["id", "candidates"], prompt: prompts.offerNewPlan,
           each: (f) => renewals(f).filter((r) => changedPlans(f, r).length > 0).map((r) => ({ about: r.id, inputs: newPlanInputs(f, r) })),
           refuse: (d, f) => { const r = renewals(f).find((x) => x.id === d.id); return r ? newPlanProblem(drafted(DecisionRecord, d), f, r) : `${d.id} is no renewal still to come`; },
@@ -252,13 +254,13 @@ export const program = process(e3_4_2, {
     "3.4.2.12": activity({
       title: "Communicate planning information to customer teams",
       entry: needs("a trade program (a campaign) that a person has started has its days and names a customer on record", [Campaign, Customer], (f) => toTell(f).some((p) => p.customer !== undefined)),
-      exit: nothingWrong("each customer of each promotion under way was told its days, and somebody said who sent it and how", [Campaign, Customer, Interaction], (f) => [
+      exit: ofOwn("3.4.2", nothingWrong("each customer of each promotion under way was told its days, and somebody said who sent it and how", [Campaign, Customer, Interaction], (f) => [
         ...unknown(toTell(f)),
         ...notices(f).filter((n) => !n.now || isUnsent(n.now, f)).map((n) => `nobody has said that ${n.who} was told of ${n.campaign.id} from ${n.campaign.starts} to ${n.campaign.ends}`),
-      ]),
+      ]), own(Interaction, names.notice.ids)),
       tasks: {
         "3.4.2.12.N1": task.worker.generate({
-          title: "Word what each customer is to be told", act: create(Interaction, "id", names.notice), reads: [Campaign, Customer], mayRead: [Interaction],
+          title: "Word what each customer is to be told", act: create(Interaction, "id", names.notice), reads: [Campaign, Customer],
           fills: ["id", "about"], prompt: prompts.wordNotice,
           each: (f) => notices(f).filter((n) => !n.now).map((n) => ({
             about: n.id, inputs: { promotion: n.campaign.name, starts: n.campaign.starts, ends: n.campaign.ends },
@@ -268,7 +270,7 @@ export const program = process(e3_4_2, {
           refuse: (r, f) => { const n = notices(f).find((x) => x.id === r.id); return n ? aboutProblem(drafted(Interaction, r).about, n) : `${r.id} is no message that is owed`; },
         }),
         "3.4.2.12.N2": task.person({
-          title: "Say that the message went out, who sent it and how", act: modify(Interaction, ["by", "channel"], names.notice), reads: [Interaction, Campaign, Customer], asks: prompts.sayItWentOut,
+          title: "Say that the message went out, who sent it and how", act: modify(Interaction, ["by", "channel"], names.notice), reads: [Campaign, Customer], asks: prompts.sayItWentOut,
           fill: ["by", "channel"], confirm: {}, only: (r, f) => isUnsent(drafted(Interaction, r), f),
           shows: (r) => { const x = drafted(Interaction, r); return `To ${x.customer}: ${x.about}`; },
         }),
