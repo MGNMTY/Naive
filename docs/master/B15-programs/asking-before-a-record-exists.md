@@ -95,7 +95,7 @@ The model leaves out several records in one question, a model that fails, and a 
 
 ## Runtime view: a project needs a sponsor
 
-Trigger: the activity opens. The run is a row of the table `run` on Postgres, or a file of the folder. It was run on a folder; it was not run on Postgres.
+Trigger: the activity opens. The run is a row of the table `run` on Postgres, or a file of the folder. [`ask-first-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/ask-first-on-postgres-test.ts) runs it on a real Postgres, each step in a program of its own.
 
 ```mermaid
 sequenceDiagram

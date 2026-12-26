@@ -84,7 +84,7 @@
       "packages/naive/src/engine/program/ask-first-test.ts",
       "packages/naive/src/checks/check-programs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "31f4754259667689d1d22edeaa27dc332fd78fbe",
     "frozen": [
       "packages/naive/src/engine/program/ask-first-test.ts"
     ],
