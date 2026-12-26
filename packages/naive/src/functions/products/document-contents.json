@@ -4,10 +4,10 @@
  "function": "products",
  "baseline": {
   "items": 467,
-  "held": 67,
+  "held": 68,
   "partly": 34,
-  "absent": 366,
-  "noHolder": 1,
+  "absent": 365,
+  "noHolder": 0,
   "uncovered": 0
  },
  "rows": [
@@ -4526,29 +4526,36 @@
    "alternative": "Claim code table with repair times",
    "basis": "sourced",
    "source": "https://prevostcar.com/sites/default/files/2026-04/Prevost%20Warranty%20Procedure%200426.pdf",
-   "writes": [],
+   "writes": [
+    "warranty-claim-code"
+   ],
    "contents": [
     {
      "item": "The claim types and the cover each one falls under: standard, extended, campaign and parts",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record; support-policy.reasons is the list of contact reasons a case is tagged with, and no field sets out claim types or ties one to a warranty.",
+     "note": "The activity writes only warranty-claim-code; support-policy.reasons is the list of contact reasons a case is tagged with, and no field sets out claim types or ties one to a warranty.",
      "fields": [],
      "holder": "support-policy"
     },
     {
      "item": "The coverage list, and the fault, repair and trouble codes with the repair time allowed for each",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "The activity writes no record; support-policy.reasons is a flat list of words and support-case.reason one of them, so no existing type can hold a code table with a time per code; it would be a reference list of warranty claim codes, kept as its own record type.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One record a code: kind says whether it names a fault, a repair or a trouble, means what it stands for, cover the cover it falls under and repair_minutes the repair time allowed.",
+     "fields": [
+      "warranty-claim-code.code",
+      "warranty-claim-code.kind",
+      "warranty-claim-code.means",
+      "warranty-claim-code.cover",
+      "warranty-claim-code.repair_minutes"
+     ]
     },
     {
      "item": "What a claim must state: the unit, the failed part, the fault found and the labour spent",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record; support-case.summary, reason and capability describe a contact, and no field holds a serial number, a part or the hours of labour claimed.",
+     "note": "The activity writes only warranty-claim-code; support-case.summary, reason and capability describe a contact, and no field holds a serial number, a part or the hours of labour claimed.",
      "fields": [],
      "holder": "support-case"
     },
@@ -4556,7 +4563,7 @@
      "item": "The routing rules: who handles which claim and what sends one to a person",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; support-policy.escalate_when says what sends a case to a person at once and targets[].resolution_hours how fast it must be settled.",
+     "note": "The activity writes only warranty-claim-code; support-policy.escalate_when says what sends a case to a person at once and targets[].resolution_hours how fast it must be settled.",
      "fields": [],
      "holder": "support-policy"
     },
@@ -4564,7 +4571,7 @@
      "item": "What is reimbursed on an accepted claim and how soon it is paid",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record; support-policy.refunds.rule and refunds.limit.amount cover a refund to a customer, and no field sets what a repairer is paid for parts, labour and other costs.",
+     "note": "The activity writes only warranty-claim-code; support-policy.refunds.rule and refunds.limit.amount cover a refund to a customer, and no field sets what a repairer is paid for parts, labour and other costs.",
      "fields": [],
      "holder": "support-policy"
     },
@@ -4572,7 +4579,7 @@
      "item": "How the failed parts are tagged, returned and received",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; return-authorisation.lines[].item and lines[].condition list what comes back and in what state, and return-authorisation.received the day it arrived.",
+     "note": "The activity writes only warranty-claim-code; return-authorisation.lines[].item and lines[].condition list what comes back and in what state, and return-authorisation.received the day it arrived.",
      "fields": [],
      "holder": "return-authorisation"
     },
@@ -4580,7 +4587,7 @@
      "item": "How a change to the rules and codes is rolled out, and when they were last reviewed",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; knowledge-article.reviewed and review_due date the last and next reading of a written procedure, and knowledge-article.status moves it through approval.",
+     "note": "The activity writes only warranty-claim-code; knowledge-article.reviewed and review_due date the last and next reading of a written procedure, and knowledge-article.status moves it through approval.",
      "fields": [],
      "holder": "knowledge-article"
     }

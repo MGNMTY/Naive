@@ -5557,6 +5557,29 @@ export type IndustryAnatomy = {
   };
 };
 
+/** One reading of one initiative against its baseline, with the explanation a person gave: the initiative, the metric it was read on and the day. It is appended once and never edited, so a later reading is a later record. The gap itself is the target less the reading, worked out on read and never kept here. At <business>/strategy/initiative-performance/<id>.json (OMB Circular A-11 section 250). */
+export type InitiativePerformance = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The strategic initiative id read */
+  initiative: string;
+  /** The metric id it was read on */
+  metric: string;
+  /**
+   * The day the reading is for
+   * @format date
+   */
+  as_of: string;
+  /** Why it stands where it does, as a person explained it */
+  explanation: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One check performed against a named acceptance standard: what was inspected, the procedure followed, the sample taken, the verdict and the certificate behind it. It covers an incoming or final quality check, a commissioning check and an equipment calibration. It is appended once and never edited. At <business>/supply-chain/inspections/<id>.json (ISO 2859-1 sampling by attributes; ISO 9001:2015 clause 8.6 release of products and services; ISO/IEC 17025 for a calibration certificate). */
 export type Inspection = {
   /** The business this record belongs to */
@@ -7474,6 +7497,31 @@ export type MarketingSitemap = {
     [key: string]: unknown;
   };
   [key: string]: unknown;
+};
+
+/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/strategy/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
+export type MaterialTopic = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The topic, in plain words */
+  name: string;
+  /** Which of the three it is */
+  pillar: "environmental" | "social" | "governance";
+  /** Where the topic sits: with suppliers, in the business's own work, or with customers and after */
+  value_chain: ("upstream" | "own-operations" | "downstream")[];
+  /** The impact the business has on it; left out while the topic is listed and not yet scored */
+  impact?: {
+    /** How large the impact is, the higher the larger */
+    score: number;
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One meeting (EE-200), at operations/meetings/<id>.json (route operations/meeting/[id]): a goal, the outcome that shows it was reached, who attends (people and agents), an agenda worked in order, the minutes, the outcome and what each attendee takes away. A meeting may walk a function workflow (`workflow`), with one agenda item per step. It follows the practice that a meeting states its purpose and desired outcome before it starts and ends with decisions and owned actions recorded (Lencioni, Death by Meeting, 2004; Rogelberg, The Surprising Science of Meetings, 2019). Status: planned, then open, then closed or abandoned. A closed meeting has its outcome and the time it closed, and no agenda item is still pending. Closed meetings are what agents read as shared memory: an app derives each attendee's memory from them, and nothing copies a meeting into a second record. A meeting spans functions, so the type names none (function null); the gate and the team plan decide who writes it. */
@@ -9890,6 +9938,45 @@ export type PriceList = {
   policy?: string;
   /** The price list id this one replaces */
   supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here. At <business>/strategy/prioritization-models/<id>.json (DCLG Multi-criteria analysis: a manual (2009), criteria, weights and scales with anchors). */
+export type PrioritizationModel = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What an initiative is scored on, one line a criterion */
+  criteria: {
+    /** The criterion's id, which a score names */
+    id: string;
+    /** What the criterion means, in words */
+    definition: string;
+    /** How much it counts, read against the sum of the weights */
+    weight: number;
+    /** The scores the criterion can get */
+    scale: {
+      /** The lowest score it can get */
+      lowest: number;
+      /** The highest score it can get */
+      highest: number;
+    };
+    /** What a score on it means, one line a score */
+    anchors: {
+      /** One score on the scale */
+      score: number;
+      /** What that score means, so two people give the same one */
+      means: string;
+    }[];
+  }[];
+  /** Who set the weights */
+  set_by: string;
   /**
    * When it last changed
    * @format date
@@ -14945,6 +15032,30 @@ export type Vision = {
   horizon?: number | string;
   /**
    * When a person last changed it
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One code a warranty claim is sorted by: whether it names a fault, a repair or a trouble, what it means, the cover it falls under and the repair time allowed for it. Claims are read against the list, one record a code, so a code is added or retired without a new version of the promise to customers. At <business>/product/warranty-claim-codes/<id>.json (Prevost warranty procedure, April 2026, claim codes with allowed repair times). */
+export type WarrantyClaimCode = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The code as a claim writes it, such as R-204 */
+  code: string;
+  /** What the code names: what is wrong, what is done about it, or what the customer sees */
+  kind: "fault" | "repair" | "trouble";
+  /** What the code stands for, in words */
+  means: string;
+  /** The cover it falls under, in words; left out for a code under no cover */
+  cover?: string;
+  /** The repair time allowed, in whole minutes; left out for a code with no repair */
+  repair_minutes?: number;
+  /**
+   * When it last changed
    * @format date
    */
   updated?: string;

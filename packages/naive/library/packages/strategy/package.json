@@ -46,7 +46,10 @@
     "packages/naive/src/records/requirement.schema.json",
     "packages/naive/src/records/exit-criteria.schema.json",
     "packages/naive/src/records/constraints.schema.json",
-    "packages/naive/src/records/corporate-transaction.schema.json"
+    "packages/naive/src/records/corporate-transaction.schema.json",
+    "packages/naive/src/records/prioritization-model.schema.json",
+    "packages/naive/src/records/material-topic.schema.json",
+    "packages/naive/src/records/initiative-performance.schema.json"
   ],
   "checks": [
     "packages/naive/src/checks/check-telos.ts",
@@ -67,7 +70,10 @@
     }
   ],
   "records": [
-    "corporate-transaction"
+    "corporate-transaction",
+    "prioritization-model",
+    "material-topic",
+    "initiative-performance"
   ],
   "layer": "purpose"
 }

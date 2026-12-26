@@ -4,10 +4,10 @@
  "function": "strategy",
  "baseline": {
   "items": 466,
-  "held": 40,
+  "held": 46,
   "partly": 59,
-  "absent": 367,
-  "noHolder": 7,
+  "absent": 361,
+  "noHolder": 1,
   "uncovered": 0
  },
  "rows": [
@@ -1932,24 +1932,29 @@
    "basis": "standard",
    "source": "https://www.efrag.org/system/files/sites/webpublishing/Meeting%20Documents/2403220955409424/04-02%20SR%20TEG%20240411%20MAIG%20updated_clean%20without%20FAQ23%2020240411.pdf",
    "writes": [
-    "value-proposition"
+    "value-proposition",
+    "material-topic"
    ],
    "contents": [
     {
      "item": "The environmental, social and governance topics across the business and its value chain",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no ESG topic record exists at all; a material-topic record is needed",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "One record a topic: name says it, pillar which of the three it is, and value_chain where it sits: upstream, in the business's own operations or downstream.",
+     "fields": [
+      "material-topic.name",
+      "material-topic.pillar",
+      "material-topic.value_chain"
+     ]
     },
     {
      "item": "Each topic scored for the impact the business has",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no impact score field",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "impact.score is the size of the impact; a topic listed and not yet scored leaves impact out.",
+     "fields": [
+      "material-topic.impact.score"
+     ]
     },
     {
      "item": "Each topic scored for the money it stands to gain or lose",
@@ -2227,7 +2232,7 @@
      "item": "The priority commitments drawn from the material topics",
      "state": "absent",
      "fix": "other-record",
-     "note": "long-term-strategy has no schema, and no material-topic record exists to draw from",
+     "note": "long-term-strategy has no schema, and this activity does not write material-topic, which holds the topics the commitments are drawn from",
      "fields": [],
      "holder": "goal"
     },
@@ -4075,32 +4080,39 @@
    "basis": "standard",
    "source": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/7612/1132618.pdf",
    "writes": [
-    "strategic-initiative"
+    "strategic-initiative",
+    "prioritization-model"
    ],
    "contents": [
     {
      "item": "The criteria and what each means",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "there is no scoring model record type. product-capability.rice is the nearest: it fixes Intercom's four criteria and defines none of them, and it is per capability. Add a prioritization-model record with criteria[].id and criteria[].definition.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "criteria[].id names each criterion and criteria[].definition says in words what it means.",
+     "fields": [
+      "prioritization-model.criteria[].id",
+      "prioritization-model.criteria[].definition"
+     ]
     },
     {
      "item": "Their weights and who set them",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "add prioritization-model.criteria[].weight and set_by. requirement.weight is a weight on one requirement, not on a criterion; the rubric records that carry weights are about document language and visibility.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "criteria[].weight is read against the sum of the weights, and set_by names who set them.",
+     "fields": [
+      "prioritization-model.criteria[].weight",
+      "prioritization-model.set_by"
+     ]
     },
     {
      "item": "The scale and the anchor for each score",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "add prioritization-model.criteria[].scale and anchors. Nothing anywhere defines what a score of 3 means.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "criteria[].scale is the lowest and the highest score a criterion can get, and criteria[].anchors[] says what a score on it means.",
+     "fields": [
+      "prioritization-model.criteria[].scale",
+      "prioritization-model.criteria[].anchors"
+     ]
     },
     {
      "item": "Every initiative scored against every criterion",
@@ -4122,7 +4134,7 @@
      "item": "The sensitivity test that shows which change of weight would change the order",
      "state": "absent",
      "fix": "add-field",
-     "note": "add prioritization-model.sensitivity. No schema has a sensitivity field. It is a computation over the model and belongs beside it.",
+     "note": "It is a computation over prioritization-model.criteria[].weight and the scores, worked out on read and stored nowhere, so no field may hold it. This register has no way yet to say that a content is computed.",
      "fields": [],
      "holder": null
     }
@@ -4312,7 +4324,7 @@
      "item": "Each initiative with its indicator",
      "state": "absent",
      "fix": "other-record",
-     "note": "initiative-performance has no schema at all: shared/owed.ts declares it owed, 'a derived record type with no module yet', and so is its computation. Every item of this document is absent for that reason. metric with kind indicator holds the indicator.",
+     "note": "initiative-performance.initiative and .metric name the two for one reading. metric with kind indicator holds the indicator itself, and this activity does not write it.",
      "fields": [],
      "holder": "metric"
     },
@@ -4342,11 +4354,12 @@
     },
     {
      "item": "The gap explained",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "the element declares gap as computed by InitiativePerformanceComputation, which shared/owed.ts says has no module. Add initiative-performance.gap and .explanation when the record is built.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "explanation is why the initiative stands where it does, as a person gave it. The gap itself is the target less the reading, worked out on read and stored nowhere.",
+     "fields": [
+      "initiative-performance.explanation"
+     ]
     },
     {
      "item": "The actions agreed to close it",
