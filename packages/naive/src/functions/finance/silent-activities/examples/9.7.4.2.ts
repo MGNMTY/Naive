@@ -13,7 +13,7 @@ const EVERYDAY = "Holds the test everyday account", RULE = "Deal only with a fir
 const business = [
   rec(Party, { id: "test-broker", kind: "organization", name: "Test Broker", legal_name: "Test Broker LLC", country: "US", identifiers: [{ scheme: "test-register", value: "TR-0042" }] }),
   rec(Partner, { id: "test-broker-relationship", status: "active", party: "test-broker", kind: "partner", purpose: EVERYDAY, contacts: [{ party: "test-contact", role: "Account manager" }] }),
-  rec(Raise, { id: "test-loan-raise", title: "Test loan for a workshop", status: "open", ask: ask("debt"), milestone: "Open the test workshop" }),
+  rec(Raise, { id: "test-loan-raise", title: "Test loan for a workshop", status: "open", ask: ask("debt"), milestone: "Open the test workshop", targets: [{ investor: "test-broker", status: "to-contact" }] }),
   rec(Policy, { id: "test-investment-policy", status: "approved", title: "Test investment policy", topic: "treasury", purpose: "Deal with sound firms", scope: "Banks and brokers", owner: "test-founder", rules: [{ id: "registered", text: RULE }], effective_from: "2026-01-01", review_date: "2027-01-01" }),
 ];
 const question = (use = "debt", rule: string | null = RULE, number = "TR-0042"): Rec => rec(DecisionRecord, {
@@ -23,7 +23,7 @@ const question = (use = "debt", rule: string | null = RULE, number = "TR-0042"):
 /** What the record says of the firm today, or why there is none to go by. */
 const has = (purpose: string, contact = "The contact is the Account manager."): string => `The record now says: ${purpose}. ${contact}`;
 const request = (use = "debt", now = has(EVERYDAY)): Rec => rec(Request, {
-  id: "partner-test-broker-2026-03-02", wants: "partner", from: "9.7.4.2", raised: "2026-03-02", status: "requested", basis: ["test-broker", ...(use === "everyday services" ? [] : ["test-loan-raise"]), "firm-test-broker"],
+  id: "wants-partner-test-broker", wants: "partner", from: "9.7.4.2", raised: "2026-03-02", status: "requested", basis: ["test-broker", ...(use === "everyday services" ? [] : ["test-loan-raise"]), "firm-test-broker"],
   about: `Put Test Broker on record as proposed for ${use}, until the founder approves it. ${now}`,
 });
 const leaves = (...all: readonly Rec[]): Result => ({ leaves: all, says: {} });

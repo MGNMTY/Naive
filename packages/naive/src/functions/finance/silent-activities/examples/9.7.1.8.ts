@@ -24,7 +24,7 @@ const business = [
 ];
 /** The request as it is raised. The risk and the ceiling are left out when there is none to go by. */
 const request = (risk: string | null, most: number | null, account = "Test main account", none = "No risk of our own was listed, so these are the usual rules."): Rec => rec(Request, {
-  id: "connection-bank-link-2026-03-02", wants: "connection", from: "9.7.1.8", raised: "2026-03-02", status: "requested", basis: ["test-main", ...(risk === null ? [] : ["test-stolen-sign-in"])],
+  id: "wants-connection-test-main", wants: "connection", from: "9.7.1.8", raised: "2026-03-02", status: "requested", basis: ["test-main", ...(risk === null ? [] : ["test-stolen-sign-in"])],
   about: [`Set up the link to ${account} so that nobody signs in with a password alone and nobody releases a payment they prepared.`, risk === null ? none : `This answers the risk: ${risk}.`, ...(most === null ? [] : [`Let no payment above ${most} USD leave.`])].join(" "),
 });
 const TITLE = "A stolen test sign in";
