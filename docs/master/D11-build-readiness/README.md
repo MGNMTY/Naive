@@ -131,7 +131,7 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 - Base-commit reads in `packages/daedalus/scripts/preflight.ts` use `git show <base>:<path>` so head-branch edits to views, five-step files, or decisions cannot bypass gates 1 to 3.
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
 - Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
-  A build that writes tests and no code names as its skeleton the commit that holds the written tests, not a commit of stubs.
+  A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
 - Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
