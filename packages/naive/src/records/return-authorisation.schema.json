@@ -100,6 +100,50 @@
       "type": "string",
       "format": "date"
     },
+    "decision": {
+      "type": "string",
+      "description": "The decision id a person authorised or refused the return with"
+    },
+    "valid_until": {
+      "type": "string",
+      "description": "The last day the goods can be sent back under this authorisation",
+      "format": "date"
+    },
+    "send_back": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the goods travel back",
+      "properties": {
+        "to": {
+          "type": "string",
+          "description": "The business's own place the goods go to, such as a warehouse or a returns desk"
+        },
+        "method": {
+          "type": "string",
+          "description": "How they travel, such as a prepaid label, a carrier collection or drop-off"
+        },
+        "paid_by": {
+          "description": "Who pays for the return shipping",
+          "enum": [
+            "business",
+            "customer"
+          ]
+        },
+        "instructions": {
+          "type": "string",
+          "description": "How to pack and mark the goods, including where the return number goes"
+        }
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "description": "The confirmed reason as one entry of the support policy's reasons list, so returns can be counted by cause; reason keeps the customer's words",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "recall": {
+      "type": "string",
+      "description": "The recall id the goods came back under, so units recovered can be counted from the returns"
+    },
     "updated": {
       "type": "string",
       "format": "date",
