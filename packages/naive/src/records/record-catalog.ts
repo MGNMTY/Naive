@@ -34,7 +34,9 @@ export type CatalogEntry = {
   standard: string;
   properties: Record<string, SchemaFragment>;
   required?: string[];
-  /** `checked_by` is the check that reads the reference in a business. */
+  /** Fields of which a record needs at least one, such as the plan of either kind an exercise drills. None of them is in `required`. */
+  at_least_one_of?: string[];
+  /** The fields that name another record. checked_by is a narrower check that already follows the field; without it, nameCheck (record-references.ts) names the shared one. */
   refs?: { field: string; to: string; checked_by?: string }[];
   decision_class?: string;
   writer?: "function" | "person";
@@ -138,6 +140,7 @@ export function schemaOf(e: CatalogEntry, shapes: Shapes): SchemaFragment {
     description: `${e.description} At <business>/${e.folder}/<id>.json (${e.standard}).`,
     type: "object",
     required: ["id", ...(e.required ?? []).filter((r) => r !== "id")],
+    ...(e.at_least_one_of ? { anyOf: e.at_least_one_of.map((field) => ({ required: [field] })) } : {}),
     additionalProperties: false,
     properties: { ...COMMON(e, shape), ...e.properties, updated: { type: "string", format: "date", description: "When it last changed" } },
     ...(shape ? { transitions: [blockOf(e, shape)] } : {}),
@@ -199,6 +202,10 @@ export function catalogProblems(c: Catalog, shapes: Shapes, known: Set<string>, 
     if (c.function !== "shared" && fn !== c.function) out.push(`${at}: folder ${e.folder} belongs to ${fn ?? "no function"}, not ${c.function}`);
     for (const r of e.refs ?? []) if (!known.has(r.to) && !c.types.some((t) => t.id === r.to)) out.push(`${at}: ref ${r.field} names ${r.to}, which is no record type`);
     for (const r of e.required ?? []) if (r !== "id" && !(r in e.properties)) out.push(`${at}: required ${r} is not one of its properties`);
+    for (const r of e.at_least_one_of ?? []) {
+      if (!(r in e.properties)) out.push(`${at}: at_least_one_of ${r} is not one of its properties`);
+      if (e.required?.includes(r)) out.push(`${at}: at_least_one_of ${r} is always required, so it is no choice`);
+    }
     for (const k of ["venture", "id", "status", "updated"]) if (k in e.properties) out.push(`${at}: ${k} is a field every catalog record carries; leave it out`);
     for (const [p, v] of Object.entries(e.need_now)) if (typeof v !== "number" || v < 0 || v > 1) out.push(`${at}: need_now.${p} is a share from 0 to 1`);
   }

@@ -58,7 +58,7 @@
         "effective_to": { "type": "string", "format": "date" },
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
-      "refs": [{ "field": "offer", "to": "service-offer", "checked_by": "packages/naive/src/checks/check-references.ts" }, { "field": "customer", "to": "customer", "checked_by": "packages/naive/src/checks/check-references.ts" }],
+      "refs": [{ "field": "offer", "to": "service-offer" }, { "field": "customer", "to": "customer" }],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
       "why": "Once the business delivers a service for money, what it promised has to be written somewhere other than a sales conversation, because that is what a missed target is read against"
@@ -150,12 +150,12 @@
         "owner": { "type": "string", "description": "The person or role who answers for the whole system" }
       },
       "refs": [
-        { "field": "offer", "to": "service-offer", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "parts[].connection", "to": "connection", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "parts[].fixed_asset", "to": "fixed-asset", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "parts[].lease", "to": "lease", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "parts[].supplier", "to": "supplier", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "replaces", "to": "service-system", "checked_by": "packages/naive/src/checks/check-references.ts" }
+        { "field": "offer", "to": "service-offer" },
+        { "field": "parts[].connection", "to": "connection" },
+        { "field": "parts[].fixed_asset", "to": "fixed-asset" },
+        { "field": "parts[].lease", "to": "lease" },
+        { "field": "parts[].supplier", "to": "supplier" },
+        { "field": "replaces", "to": "service-system" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
       "why": "A sold service fails on the part nobody owned, so the parts are listed and tried before the first paying customer depends on them"
@@ -244,13 +244,13 @@
         "confirmed_on": { "type": "string", "format": "date", "description": "The day they said so" }
       },
       "refs": [
-        { "field": "offer", "to": "service-offer", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "system", "to": "service-system", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "customer", "to": "customer", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "sales_order", "to": "sales-order", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "supplier", "to": "supplier", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "shortfall.service_level", "to": "service-level", "checked_by": "packages/naive/src/checks/check-references.ts" },
-        { "field": "confirmed_by", "to": "party", "checked_by": "packages/naive/src/checks/check-references.ts" }
+        { "field": "offer", "to": "service-offer" },
+        { "field": "system", "to": "service-system" },
+        { "field": "customer", "to": "customer" },
+        { "field": "sales_order", "to": "sales-order" },
+        { "field": "supplier", "to": "supplier" },
+        { "field": "shortfall.service_level", "to": "service-level" },
+        { "field": "confirmed_by", "to": "party" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.9, "platform": 0.8 },
       "why": "Without a record of each visit or session, a missed one is only known when the customer complains, and no service level can be worked out"
