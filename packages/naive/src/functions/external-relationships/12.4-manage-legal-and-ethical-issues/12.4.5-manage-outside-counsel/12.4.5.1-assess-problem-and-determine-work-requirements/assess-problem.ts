@@ -44,8 +44,10 @@ export const keptFromModels = (f: Facts, m: Matter): string | null => {
   return texts.some((t) => t !== undefined && mayName(f, t, [m.forum ?? "", ...notices.map((n) => n.authority)])) ? "what it rests on may name a person" : null;
 };
 
+/** A text without the full stop at its end, to put inside a sentence. */
+const inside = (t: string): string => t.trim().replace(/[.]+$/, "");
 /** A text as a sentence, with one full stop at its end. */
-const stop = (t: string): string => `${t.trim().replace(/[.]+$/, "")}.`;
+const stop = (t: string): string => `${inside(t)}.`;
 /** The parts code settles from the records, for each one the matter does not say yet. */
 const settledPart = (f: Facts, m: Matter): Pick<Matter, "facts" | "turns_on" | "dates"> => {
   const { risk, notices, duties, contracts } = known(f, m);
@@ -143,7 +145,7 @@ export const draftMatter = task.worker.generate({
 /** A matter as the person who agrees it reads it. */
 export const matterInWords = (r: Rec, f: Facts): string => {
   const m = r.value as Matter, staff = people(f);
-  const by = (t: Tasks[number]): string => t.done_by === "outside-counsel" ? `for a lawyer${t.knowledge ? ` who knows ${t.knowledge}` : ""}` : t.person ? `for ${staff.find((p) => p.id === t.person)?.name ?? t.person}` : "for the business, and nobody is named yet";
+  const by = (t: Tasks[number]): string => t.done_by === "outside-counsel" ? `for a lawyer${t.knowledge ? `, who must know this: ${inside(t.knowledge)}` : ""}` : t.person ? `for ${staff.find((p) => p.id === t.person)?.name ?? t.person}` : "for the business, and nobody is named yet";
   return [
     "What happened:", ...(m.facts ?? []).map((x) => `- ${x.fact}${x.evidence?.length ? ` (${named(x.evidence)})` : ""}`), `The question: ${m.question}`,
     ...(m.could_lose ? [`What the business could lose: ${m.could_lose}`] : []), ...(m.could_win ? [`What it could win: ${m.could_win}`] : []),

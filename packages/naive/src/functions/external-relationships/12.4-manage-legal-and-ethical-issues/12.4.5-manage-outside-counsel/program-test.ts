@@ -389,6 +389,13 @@ test("each question shows what it is about in words", async () => {
   await b.close();
 });
 
+test("a question to a person ends each sentence once, whatever full stop the model wrote", async () => {
+  const b = business(matter("m1"), () => ({ ...DRAFT, tasks: [{ ...TASKS[1], what: "Say whether it can end.", knowledge: "Contract law." }] }));
+  const asked = await b.runFor("m1"), note = asked.lines.findLast((l) => l.wait === asked.waitsOn)?.note ?? "";
+  assert.match(note, /It is for a lawyer, who must know this: Contract law\. Nobody has said/); assert.doesNotMatch(note, /\.\./);
+  await b.close();
+});
+
 test("a matter names the business's own contract with the other side, and no draft or cancelled one", async () => {
   const paper = (id: string, over = {}): Files => ({ [`relationships/contracts/${id}.json`]: { id, title: "Wholesale agreement", counterparty: "north-roasters", contract_type: "reseller", status: "issued", ...over } });
   const b = business({ ...matter("m1"), ...paper("whole"), ...paper("old", { status: "void" }), ...paper("new", { status: "draft" }), ...paper("else", { counterparty: "ruiz" }) });
