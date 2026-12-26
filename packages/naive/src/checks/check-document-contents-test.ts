@@ -1,7 +1,7 @@
 // Every rule of the contents check, broken on a copy of one row.
 //   node packages/naive/src/checks/check-document-contents-test.ts
 import { readDataModel } from "../records/index.ts";
-import { definesPath, findingsFor, holdersByFunction, splitField, type Item, type Row } from "./check-document-contents.ts";
+import { definesPath, findingsFor, holdersByFunction, splitField, unitsOf, type Item, type Row } from "./check-document-contents.ts";
 
 const known = new Set(readDataModel().records.map((r) => r.id));
 let pass = 0, fail = 0;
@@ -50,6 +50,16 @@ const counted = holdersByFunction(
 ok("only the items that name a holder are counted", counted.named === 2, counted.named);
 ok("a holder is counted under the function that owns its record", counted.byFunction.get("capabilities") === 1, [...counted.byFunction]);
 ok("a holder whose record has no function is counted as none", counted.byFunction.get("none") === 1, [...counted.byFunction]);
+
+ok("a type whose schema is filed under another name is read through the data model", definesPath("icp", "name") || definesPath("icp", "id"));
+
+const framework = [
+  { id: "9.0", level: 1 }, { id: "9.1", level: 2 }, { id: "9.1.1", level: 3 }, { id: "9.1.1.1", level: 4 }, { id: "9.1.1.2", level: 4 },
+  { id: "9.1.2", level: 3 }, { id: "9.1.1.1.1", level: 5 }, { id: "8.1.1", level: 3 },
+];
+ok("a register must cover every activity and every process with no activity under it", JSON.stringify(unitsOf("9", framework)) === JSON.stringify(["9.1.1.1", "9.1.1.2", "9.1.2"]), unitsOf("9", framework));
+ok("a process that has activities is covered through them, not by a row of its own", !unitsOf("9", framework).includes("9.1.1"));
+ok("another function's elements are not this function's to cover", !unitsOf("9", framework).includes("8.1.1"));
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
