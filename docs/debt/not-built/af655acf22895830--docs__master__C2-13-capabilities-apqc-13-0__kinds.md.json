@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/kinds.md",
+  "anchor": "af655acf22895830",
+  "owner": "F-master",
+  "text": "| 1 | open | A stored record whose state a changed lifecycle no longer has is refused at its next write, so nothing moves wrongly ([the record door](../../../packages/naive/src/engine/kinds/record-kind.ts)). Moving stored records to a changed lifecycle is not built (owner F-master) |"
+}

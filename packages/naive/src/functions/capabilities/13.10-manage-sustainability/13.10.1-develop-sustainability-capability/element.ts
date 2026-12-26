@@ -17,8 +17,10 @@ import { MetricReading } from "../../../../records/types/metric-reading.record.t
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SustainabilityStrategyAccepted = owed("sustainability-strategy-accepted", "trigger", "an event with no module yet", "Strategy's sustainability strategy is accepted");
@@ -27,7 +29,7 @@ const DisclosureDutyArisen = owed("disclosure-duty-arisen", "trigger", "an event
 // APQC PCF 8.0, element 21589, name: "Develop sustainability capability"
 // APQC PCF 8.0, element 21589, definition: "Developing sustainability (ESG) capabilities for the organization. Understand and communicate legal, regulatory, and social/environmental requirements. Establish policies, objectives, guidelines and approaches for ESG efforts and reporting."
 // Ours, printed from the slots below, name: "Develop the capability for meeting sustainability duties and goals"
-// Ours, printed from the slots below, definition: "Develop the capability for meeting sustainability duties and goals, so that the business can do what meeting sustainability duties and goals asks of it when it is needed. What it lets the business do is stated by the sustainability policy decision. How well it can do it today is stated by the metric reading record. How well it needs to is stated by the obligation record and the goal record. It rests on a sustainability project request that activity 13.10.1.5 raises and the metric record. What the shortfall costs is stated by nothing, because nobody has put a price on falling short of these duties and goals. Who answers for it is stated by the sustainability policy decision. It starts when Strategy's sustainability strategy is accepted or a disclosure duty arises. It reads the long term strategy, obligation, supplier, relationship and money summary records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the metric record. It records the sustainability policy decision. It raises a sustainability goals request, a disclosure obligations request and a sustainability project request."
+// Ours, printed from the slots below, definition: "Develop the capability for meeting sustainability duties and goals, so that the business can do what meeting sustainability duties and goals asks of it when it is needed. What it lets the business do is stated by the sustainability policy decision. How well it can do it today is stated by the metric reading record. How well it needs to is stated by the obligation record and the goal record. It rests on a sustainability project request that activity 13.10.1.5 raises and the metric record. What the shortfall costs is stated by nothing, because nobody has put a price on falling short of these duties and goals. Who answers for it is stated by the sustainability policy decision. It starts when Strategy's sustainability strategy is accepted or a disclosure duty arises. It reads the long term strategy, obligation, supplier, relationship and money summary records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the metric, project step and sustainability topic records. It records the sustainability policy decision. It raises a sustainability goals request, a disclosure obligations request and a sustainability project request."
 export const e13_10_1: Element = {
   id: "13.10.1", level: 3, parent: E13_10,
   pcf_id: 21589,
@@ -46,6 +48,8 @@ export const e13_10_1: Element = {
     { record: DisclosureObligationsRequest, type: "stored", place: "inside" },
     { record: SustainabilityProjectRequest, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
+    { record: ProjectStep, type: "stored", place: "inside" },
+    { record: SustainabilityTopic, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

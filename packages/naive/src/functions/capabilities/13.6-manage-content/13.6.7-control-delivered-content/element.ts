@@ -5,6 +5,7 @@ import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, CapabilitiesAgent, ContentAuditComputation, DeleteContentDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ContentReview } from "../../../../records/types/content-review.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Publications } from "../../../../records/types/publications.record.ts";
@@ -15,7 +16,7 @@ const ArticleRetentionEnded = owed("article-retention-ended", "trigger", "a sche
 // APQC PCF 8.0, element 21683, name: "Control delivered content"
 // APQC PCF 8.0, element 21683, definition: "Controlling the use, evaluation, retention, and disposition of delivered content to ensure continued relevance, compliance, and value over time. Includes monitoring content quality and semantic coherence."
 // Ours, printed from the slots below, name: "Run the process for reviewing articles in use and retiring old ones"
-// Ours, printed from the slots below, definition: "Run the process for reviewing articles in use and retiring old ones, so that reviewing articles in use and retiring old ones comes out the same way each time, whoever does the work. What starts it is stated by the knowledge article record. What it takes in is stated by the knowledge article record, the publications record and the obligation record. The steps are stated by the access and retention decision. The rules it is held to are stated by the access and retention decision and the obligation record. What comes out is stated by the knowledge article record and the publications record. Whether it goes right is seen from content audit, which activity 13.6.4.5 computes. Who answers for it is stated by the knowledge article record. It starts when an article's review date falls due or an article's retention ends. It reads the knowledge article, publications and obligation records. It is held to the access and retention record. The capabilities agent performs it. It writes the knowledge article and publications records. It records the delete content decision."
+// Ours, printed from the slots below, definition: "Run the process for reviewing articles in use and retiring old ones, so that reviewing articles in use and retiring old ones comes out the same way each time, whoever does the work. What starts it is stated by the knowledge article record. What it takes in is stated by the knowledge article record, the publications record and the obligation record. The steps are stated by the access and retention decision. The rules it is held to are stated by the access and retention decision and the obligation record. What comes out is stated by the knowledge article record and the publications record. Whether it goes right is seen from content audit, which activity 13.6.4.5 computes. Who answers for it is stated by the knowledge article record. It starts when an article's review date falls due or an article's retention ends. It reads the knowledge article, publications and obligation records. It is held to the access and retention record. The capabilities agent performs it. It writes the knowledge article, publications and content review records. It records the delete content decision."
 export const e13_6_7: Element = {
   id: "13.6.7", level: 3, parent: E13_6,
   pcf_id: 21683,
@@ -33,6 +34,7 @@ export const e13_6_7: Element = {
     { record: KnowledgeArticle, type: "stored", place: "inside" },
     { record: Publications, type: "stored", place: "inside" },
     { record: DeleteContentDecision, type: "stored", place: "inside" },
+    { record: ContentReview, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

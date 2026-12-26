@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "000214e29151a087",
+  "owner": "F-master",
+  "text": "- Not built (owner F-master): a timer on a date of these records (`next_review`, `due`, `review_due`, `report.due_at`, `judge_on`), so a day that passes reminds nobody."
+}

@@ -22,7 +22,7 @@ Definition: Finds how the business's products, services and operations affect th
 | Trigger | a new product, site, asset or supplier, or the yearly EHS review |
 | End state | every impact registered as a risk by request and an audit requested |
 | Primary output | request: register EHS risk |
-| Outputs | request: register EHS risk (Request); request: EHS audit (Request) |
+| Outputs | environmental-aspect (Stored); request: register EHS risk (Request); request: EHS audit (Request) |
 | Inputs | product (boundary); fixed-asset (boundary); lease (boundary); supplier (boundary); hazardous-substance (boundary); risk (boundary); obligation (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -47,7 +47,7 @@ Definition: Sets the business's EHS policy from its requirements and risks, and 
 | Trigger | the EHS impacts are known, or an EHS event happens |
 | End state | the policy decided; every event recorded |
 | Primary output | decision: EHS policy |
-| Outputs | decision: EHS policy (Decision); ehs-event (Stored); request: EHS obligations and risks (Request) |
+| Outputs | decision: EHS policy (Decision); ehs-event (Stored); sustainability-topic (Stored); request: EHS obligations and risks (Request) |
 | Inputs | obligation (boundary); risk (boundary); ehs-event (own) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -74,7 +74,7 @@ Definition: Runs the EHS program: weighs its costs and benefits, reports its per
 | Trigger | the EHS reporting period ends, or an event crosses a line |
 | End state | the report compiled and every program and training need requested |
 | Primary output | ehs-report |
-| Outputs | ehs-report (Compiled); request: EHS process (Request); request: EHS training (Request); measure (Stored, its own definition) |
+| Outputs | emergency-plan (Stored); ehs-report (Compiled); request: EHS process (Request); request: EHS training (Request); measure (Stored, its own definition) |
 | Inputs | ehs-event (own); measure-reading (function); money-summary (boundary); obligation (boundary) |
 | Controls | the EHS policy (13.9.2) |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |

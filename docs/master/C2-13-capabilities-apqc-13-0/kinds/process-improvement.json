@@ -1,0 +1,199 @@
+{
+  "kind": "process-improvement",
+  "machine": {
+    "from_schema": "process-improvement"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "process-improvement",
+      "sender": "code"
+    },
+    {
+      "kind": "apply",
+      "payload": "process-improvement",
+      "sender": "person"
+    },
+    {
+      "kind": "measure",
+      "payload": "process-improvement",
+      "sender": "code"
+    },
+    {
+      "kind": "keep",
+      "payload": "process-improvement",
+      "sender": "person"
+    },
+    {
+      "kind": "revert",
+      "payload": "process-improvement",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/process-improvement.schema.json: false for an agent on every event (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Improvement.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Improvement.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft process-improvement",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write process-improvement",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "process-improvement",
+      "route": "<business>/capabilities/process-improvements/<id>.json",
+      "writer": "13.1.5.1, 13.1.5.4, 13.4.4.3, 13.5.3.3, 13.5.4.1 and 13.7.2.4",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "ready to be measured",
+      "formula": "status is applied and judge_on is on or before today",
+      "examples": [
+        {
+          "inputs": {
+            "status": "applied",
+            "judge_on": "2026-12-20",
+            "today": "2026-12-23"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "status": "applied",
+            "judge_on": "2026-12-31",
+            "today": "2026-12-23"
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Improvement-anyone.cfg, carried to a person's act: an agent fires apply on a process-improvement that is proposed",
+      "end_state": "the process-improvement stays proposed: the attempt is held for a person"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft process-improvement",
+      "prompt": "the questions of packages/naive/src/engine/generators/process-improvement.ts (describe), answered from the records the writing activity reads and from what the person said",
+      "output": "process-improvement",
+      "check": "catalogGenerator(\"process-improvement\").draft validates the answer against packages/naive/src/records/process-improvement.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/functions/capabilities/writes-run-for-tests.ts: a stand-in for the model answers each activity that writes a record"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "nowIso() in packages/naive/src/platform/clock.ts, for ready to be measured; no timer starts from it"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+  },
+  "terms": [
+    "process improvement",
+    "process",
+    "project",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/process-improvement.schema.json",
+      "packages/naive/src/engine/generators/process-improvement.ts"
+    ],
+    "non_goals": [
+      "the work and the money when it is run as a project: the project holds them",
+      "the figures before and after: they are read from the metric's readings",
+      "putting a change back by itself after two readings with no move: the guard is condition CP-8 of the view",
+      "ending an improvement a person turned down before it was applied: the agreed lifecycle has no row for it (gap table, row 5)",
+      "the timers its dates would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

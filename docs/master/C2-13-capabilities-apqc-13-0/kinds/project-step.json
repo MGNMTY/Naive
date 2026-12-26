@@ -1,0 +1,182 @@
+{
+  "kind": "project-step",
+  "machine": {
+    "from_schema": "project-step"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "project-step",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "project-step",
+      "sender": "person"
+    },
+    {
+      "kind": "pause",
+      "payload": "project-step",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "project-step",
+      "sender": "person"
+    },
+    {
+      "kind": "complete",
+      "payload": "project-step",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "project-step",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/project-step.schema.json: false for an agent on every event (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft project-step",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write project-step",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "project-step",
+      "route": "<business>/capabilities/project-steps/<id>.json",
+      "writer": "13.2.3.3, 13.2.3.4, 13.5.4.1, 13.10.1.5 and 13.10.2.2",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Program-anyone.cfg, carried to a person's act: an agent fires activate on a project-step that is proposed",
+      "end_state": "the project-step stays proposed: the attempt is held for a person"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft project-step",
+      "prompt": "the questions of packages/naive/src/engine/generators/project-step.ts (describe), answered from the records the writing activity reads and from what the person said",
+      "output": "project-step",
+      "check": "catalogGenerator(\"project-step\").draft validates the answer against packages/naive/src/records/project-step.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/functions/capabilities/writes-run-for-tests.ts: a stand-in for the model answers each activity that writes a record"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+  },
+  "terms": [
+    "project step",
+    "project",
+    "milestone",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/project-step.schema.json",
+      "packages/naive/src/engine/generators/project-step.ts"
+    ],
+    "non_goals": [
+      "the project's purpose, money and milestones: the project holds them",
+      "a stored project plan: it is drawn from the steps",
+      "the timers its dates would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of project-step is computed from its other fields; every field is written"
+    }
+  ]
+}

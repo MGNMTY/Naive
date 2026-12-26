@@ -1,0 +1,182 @@
+{
+  "kind": "organizational-change",
+  "machine": {
+    "from_schema": "organizational-change"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "organizational-change",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "organizational-change",
+      "sender": "person"
+    },
+    {
+      "kind": "pause",
+      "payload": "organizational-change",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "organizational-change",
+      "sender": "person"
+    },
+    {
+      "kind": "complete",
+      "payload": "organizational-change",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "organizational-change",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/organizational-change.schema.json: false for an agent on every event (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft organizational-change",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write organizational-change",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "organizational-change",
+      "route": "<business>/capabilities/changes/<id>.json",
+      "writer": "13.4.1.3, 13.4.1.4, 13.4.1.5, 13.4.1.7, 13.4.1.9, 13.4.1.11, 13.4.1.13, 13.4.1.14, 13.4.2.2, 13.4.2.5, 13.4.3.3, 13.5.1.8, 13.5.3.3, 13.6.1.6 and 13.7.2.5",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Program-anyone.cfg, carried to a person's act: an agent fires activate on a organizational-change that is proposed",
+      "end_state": "the organizational-change stays proposed: the attempt is held for a person"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft organizational-change",
+      "prompt": "the questions of packages/naive/src/engine/generators/organizational-change.ts (describe), answered from the records the writing activity reads and from what the person said",
+      "output": "organizational-change",
+      "check": "catalogGenerator(\"organizational-change\").draft validates the answer against packages/naive/src/records/organizational-change.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/functions/capabilities/writes-run-for-tests.ts: a stand-in for the model answers each activity that writes a record"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+  },
+  "terms": [
+    "organizational change",
+    "project",
+    "project step",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/organizational-change.schema.json",
+      "packages/naive/src/engine/generators/organizational-change.ts"
+    ],
+    "non_goals": [
+      "the project's purpose, people in charge, dates and money: the project holds them",
+      "what the change does to one group: that group's stakeholder entry holds it",
+      "the timers its dates would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of organizational-change is computed from its other fields; every field is written"
+    }
+  ]
+}

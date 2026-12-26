@@ -85,7 +85,7 @@ Definition: Capabilities is how the business runs its own work: it keeps the pro
 | 13.5 Develop and manage enterprise-wide knowledge management (KM) capability | the knowledge management strategy and approaches (decisions), and the assessment of how well knowledge is reused |
 | 13.6 Manage Content | the knowledge articles, the taxonomy (glossary), where content lives, and what is published |
 | 13.7 Measure and benchmark | the measures, their readings and benchmark comparisons |
-| 13.8 Develop, manage, and deliver analytics | answers to stakeholders' questions from data, through computed data sets, models and reports |
+| 13.8 Develop, manage, and deliver analytics | answers to stakeholders' questions from data, through stored data sets and analysis results, computed models and compiled reports |
 | 13.9 Manage environmental health and safety (EHS) | the EHS policy, the EHS events and the EHS performance report |
 | 13.10 Manage sustainability | the sustainability policy and the sustainability statement |
 
@@ -126,7 +126,7 @@ Definition: Says what quality means for each output, checks outputs against it, 
 | 13.3.1 Establish quality requirements | the quality plan: critical-to-quality characteristics, controls, sampling and measurement methods |
 | 13.3.2 Evaluate performance to requirements | a computed evaluation of outputs against the plan, and a person's disposition of each non-conforming result |
 | 13.3.3 Manage non-conformance | a postmortem per non-conformance, with corrective and preventive actions |
-| 13.3.4 Implement and maintain the enterprise quality management system (EQMS) | the quality strategy, policy, scope and targets in the quality plan, and an assessment of the quality system |
+| 13.3.4 Implement and maintain the enterprise quality management system (EQMS) | the quality strategy, policy, scope and targets in the quality plan, and an assessment on record of the quality system |
 
 APQC note (verbatim): "Managing organizational attributes that are closely associated with the quality of output. Determine the quality requirements. Evaluate the correspondence between the quality performance and requirements. Manage non-conformance activities. Ensure implementation and maintenance of the enterprise quality management system."
 
@@ -145,12 +145,12 @@ APQC note (verbatim): "Planning, designing, and implementing the change. Ensure 
 
 ### 13.5 Develop and manage enterprise-wide knowledge management (KM) capability (APQC 11073)
 
-Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record: its results are decisions, an assessment, and requests to the owners of articles, funding, people and systems. (drafted, person confirms)
+Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record, because the assessment it writes is owned at 13.0: its other results are decisions and requests to the owners of articles, funding, people and systems. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 13.5.1 Develop KM strategy | the KM strategy (a decision), with requests for funding, IT, training and measures |
-| 13.5.2 Assess KM capabilities | a computed assessment of KM maturity and gaps, with requests to 13.6 for missing articles |
+| 13.5.2 Assess KM capabilities | an assessment on record of KM maturity and gaps, with requests to 13.6 for missing articles |
 | 13.5.3 Design and implement KM capabilities | decisions on new KM approaches, with requests to carry them out |
 | 13.5.4 Evolve and sustain KM capabilities | decisions that change the approaches, with requests to sustain them |
 
@@ -186,16 +186,16 @@ APQC note (verbatim): "Defining and managing measurement and benchmarking. Measu
 
 ### 13.8 Develop, manage, and deliver analytics (APQC 20959)
 
-Definition: Answers a stakeholder's question from data: it scopes the question as a project, tests hypotheses, prepares data, builds and reviews models, reports and names remedial actions. It owns no stored record: data sets, models and reports are derived and reproducible from code and sources. (drafted, person confirms)
+Definition: Answers a stakeholder's question from data: it scopes the question as a project, tests hypotheses, prepares data, builds and reviews models, reports and names remedial actions. It owns two stored records, the data set and the analysis result: models and reports are derived from them. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 13.8.1 Identify needs from stakeholders | the question and its date, as a request to 13.2.3 for an analytics project |
 | 13.8.2 Scope analytics project | the analytics project's scope, as a request to 13.2.3 |
 | 13.8.3 Develop and manage hypotheses | hypotheses, as requests to Strategy to add or revise bets |
-| 13.8.4 Collect data | a computed data set from named sources |
-| 13.8.5 Prepare data | a computed, cleaned data set with every cleaning step |
-| 13.8.6 Analyze data | a computed analysis result |
+| 13.8.4 Collect data | a data set on record, from named sources |
+| 13.8.5 Prepare data | a cleaned data set on record, with every cleaning step |
+| 13.8.6 Analyze data | an analysis result on record |
 | 13.8.7 Create data models | a computed data model |
 | 13.8.8 Review data models with stakeholders | a person's decision that the model answers the question |
 | 13.8.9 Refine data models | the refined data model |
@@ -218,7 +218,7 @@ APQC note (verbatim): "Determining the impacts of environmental health and safet
 
 ### 13.10 Manage sustainability (APQC 21588)
 
-Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: goals, obligations and projects are asked of their owners. (drafted, person confirms)
+Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the sustainability topics and project steps it writes are owned at 13.0, and goals, obligations and projects are asked of their owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

@@ -29,8 +29,9 @@ const ok = (what: string, wrong: readonly string[]) => {
 
 type Row = { readonly activity: string; readonly writes: readonly string[]; readonly contents: readonly Item[] };
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as { readonly rows: readonly Row[] };
+const rows = new Map(register.rows.map((r) => [r.activity, r] as const));
+/** The activities whose element names no record yet. One whose element names what it is to write stays specified until it is built. */
 const silent = register.rows.filter((r) => r.writes.length === 0);
-const rows = new Map(silent.map((r) => [r.activity, r] as const));
 const reach = functionAgent("capabilities").writes.map((w) => w.replace(/\/\*$/, ""));
 const mayWrite = (place: string) => reach.some((r) => place === r || place.startsWith(`${r}/`) || r.startsWith(`${place}/`));
 
@@ -147,7 +148,8 @@ const problems = (id: string, s: Specification): readonly string[] => {
     if (w.only_when !== undefined && s.writes.every((x) => x.only_when !== undefined)) out.push("nothing it writes is due every time");
     for (const n of w.closes) {
       const item = contents[n - 1];
-      const holder = item?.holder ?? null;
+      const held = item?.state === "held" ? item.fields.map((f) => splitField(f)?.type) : [];
+      const holder = held.includes(type) ? type : item?.holder ?? held[0] ?? null;
       const by = type === "request" ? w.example["wants"] : type;
       if (!item) out.push(`it closes content ${n}, and the row has ${contents.length}`);
       else if (holder !== by && holder !== type) out.push(`content ${n}, "${item.item}", is held by ${holder ?? "a type that does not exist yet"}, not ${String(by)}`);

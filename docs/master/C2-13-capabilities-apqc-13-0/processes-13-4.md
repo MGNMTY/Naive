@@ -35,7 +35,7 @@ Definition: Plans a change: who it touches, how ready they are, what it covers, 
 | Trigger | a request for change (13.7.2.5), a process redesign, or a project of kind process change |
 | End state | a change plan scoped from current to future state and accepted |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); project-stakeholder-register (Stored); request: register risk (Request); measure (Stored, its own definition) |
+| Outputs | change-plan (Stored); project-stakeholder-register (Stored); performance-assessment (Stored); organizational-change (Stored); project (Stored); request: register risk (Request); measure (Stored, its own definition) |
 | Inputs | project (venture); process (function); people (boundary); team-plan (boundary); goal (boundary); risk (boundary) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -65,8 +65,8 @@ Definition: Designs how a change will land on people: the change management, com
 | Trigger | the change plan is accepted |
 | End state | the change plan's design sections accepted and every request raised |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); request: training and roles (Request); request: change budget (Request); measure (Stored, its own definition) |
-| Inputs | change-plan (own); strategic-initiative (boundary); project (venture); budget (boundary) |
+| Outputs | change-plan (Stored); organizational-change (Stored); project (Stored); request: training and roles (Request); request: change budget (Request); measure (Stored, its own definition) |
+| Inputs | organizational-change (function); change-plan (own); strategic-initiative (boundary); project (venture); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | design sections complete |
@@ -91,8 +91,8 @@ Definition: Carries a change out: gets commitment, has the processes and systems
 | Trigger | the change plan's design is accepted |
 | End state | adoption reached per its measures, or the change stopped by a person |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); change-adoption (Computed); change-report (Compiled); request: revise process (Request); request: IT change (Request); request: role transition (Request) |
-| Inputs | change-plan (own); measure-reading (function); process (function); connection (boundary) |
+| Outputs | change-plan (Stored); organizational-change (Stored); change-adoption (Computed); change-report (Compiled); request: revise process (Request); request: IT change (Request); request: role transition (Request) |
+| Inputs | organizational-change (function); change-plan (own); measure-reading (function); process (function); connection (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | adoption against target; days from commitment to adoption |
@@ -115,8 +115,8 @@ Definition: Keeps a change from sliding back: watches performance after it, capt
 | Trigger | adoption is reached, then on the change plan's review dates |
 | End state | performance held for the review window, or a corrective action taken |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); sustained-performance (Computed); request: lesson learned (Request) |
-| Inputs | change-plan (own); measure-reading (function); postmortem (function) |
+| Outputs | change-plan (Stored); process-improvement (Stored); sustained-performance (Computed); request: lesson learned (Request) |
+| Inputs | organizational-change (function); change-plan (own); measure-reading (function); postmortem (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | changes still at target after 90 days |

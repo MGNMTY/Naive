@@ -9,13 +9,14 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ClassificationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { AmendmentDecision, CapabilitiesAgent, ImprovementOpportunities, MembershipTestControl, Need, ProcessFrameworkDocument, ShippedElementModulesControl } from "../../../shared/owed.ts";
+import { AmendmentDecision, CapabilitiesAgent, MembershipTestControl, Need, ProcessFrameworkDocument, ShippedElementModulesControl } from "../../../shared/owed.ts";
 import { E4_2_4, E4_3_2 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { ElementRetirement } from "../../../../records/types/element-retirement.record.ts";
 import { Pcf } from "../../../../records/types/pcf.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { ProcessImprovement } from "../../../../records/types/process-improvement.record.ts";
 
 const NeedReachedProposal = owed("need-reached-proposal", "trigger", "an event with no module yet", "a need reaches a proposal");
 const ElementRetirementRequested = owed("element-retirement-requested", "trigger", "a request with no module yet", "a person asks to retire an element");
@@ -24,7 +25,7 @@ const FrameworkImprovementFound = owed("framework-improvement-found", "trigger",
 // APQC PCF 8.0, element 16384, name: "Define and manage process frameworks"
 // APQC PCF 8.0, element 16384, definition: "Determining and organizing the structural composition of business processes. Design, establish, and administer the framework. Identify any cross-functional processes that are mandatory for achieving business excellence."
 // Ours, printed from the slots below, name: "Define the classification of work the business does"
-// Ours, printed from the slots below, definition: "Define the classification of work the business does, so that two people put the same work the business does in the same group. The groups are stated by the pcf record and the process framework record. Which group is part of which is stated by the pcf record. What puts a thing in a group is stated by the pcf record. Who relies on it is stated by the process record. It is changed only by the amendment to the process framework decision and the element retirement record. It starts when a need reaches a proposal, a person asks to retire an element or Improve processes finds an improvement that changes the framework. It reads the need, process, element retirement and improvement opportunities records. It is held to the shipped element modules, membership test and decision rights records. The capabilities agent performs it. It writes the element retirement and process records. It records the amendment to the process framework decision. It compiles process framework."
+// Ours, printed from the slots below, definition: "Define the classification of work the business does, so that two people put the same work the business does in the same group. The groups are stated by the pcf record and the process framework record. Which group is part of which is stated by the pcf record. What puts a thing in a group is stated by the pcf record. Who relies on it is stated by the process record. It is changed only by the amendment to the process framework decision and the element retirement record. It starts when a need reaches a proposal, a person asks to retire an element or Improve processes finds an improvement that changes the framework. It reads the need, process, element retirement and process improvement records. It is held to the shipped element modules, membership test and decision rights records. The capabilities agent performs it. It writes the element retirement and process records. It records the amendment to the process framework decision. It compiles process framework."
 export const e13_1_2: Element = {
   id: "13.1.2", level: 3, parent: E13_1,
   pcf_id: 16384,
@@ -47,7 +48,7 @@ export const e13_1_2: Element = {
     { record: Need, place: "inside" },
     { record: Process, place: "inside" },
     { record: ElementRetirement, place: "inside" },
-    { record: ImprovementOpportunities, place: "inside" },
+    { record: ProcessImprovement, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: ShippedElementModulesControl, source: E13 },

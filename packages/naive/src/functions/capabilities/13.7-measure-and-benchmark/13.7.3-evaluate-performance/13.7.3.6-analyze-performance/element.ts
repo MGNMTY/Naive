@@ -3,14 +3,15 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, ImprovementRequest, PerformanceReportDocument, PerformanceTrends, PerformanceTrendsComputation } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, ImprovementRequest, PerformanceReportDocument, PerformanceTrendsComputation } from "../../../../shared/owed.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
+import { PerformanceAssessment } from "../../../../../records/types/performance-assessment.record.ts";
 
 // APQC PCF 8.0, element 10274, name: "Analyze performance"
 // APQC PCF 8.0, element 10274, definition: "Evaluating the gaps between achieved and benchmarked performance. Analyze how performance differs from the optimal or expected performance."
 // Ours, printed from the slots below, name: "Analyze the performance of work that missed its target"
-// Ours, printed from the slots below, definition: "Analyze the performance of work that missed its target, so that where work that missed its target falls short is seen while there is still time to act. What was expected is stated by the metric record. What happened is stated by the metric reading record. How far apart the two are is performance trends, which activity 13.7.3.5 computes. Why they differ is stated by the performance report record. What is done about it is stated by an improvement request that activity 13.7.3.8 raises. It starts when the metric record is written, the metric reading record is written or the performance trends record is written. It reads the metric, metric reading and performance trends records. The capabilities agent performs it. It compiles performance report."
+// Ours, printed from the slots below, definition: "Analyze the performance of work that missed its target, so that where work that missed its target falls short is seen while there is still time to act. What was expected is stated by the metric record. What happened is stated by the metric reading record. How far apart the two are is performance trends, which activity 13.7.3.5 computes. Why they differ is stated by the performance report record. What is done about it is stated by an improvement request that activity 13.7.3.8 raises. It starts when the metric record is written or the metric reading record is written. It reads the metric, metric reading and performance assessment records. The capabilities agent performs it. It writes the performance assessment record. It compiles performance report."
 export const e13_7_3_6: Element = {
   id: "13.7.3.6", level: 4, parent: E13_7_3,
   pcf_id: 10274,
@@ -22,12 +23,12 @@ export const e13_7_3_6: Element = {
     causes: proposed({ record: PerformanceReportDocument }, TEMPLATE_DRAFT),
     answer: proposed({ request: ImprovementRequest, raised_by: E13_7_3_8 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PerformanceReportDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: PerformanceReportDocument, type: "compiled", place: "inside" }, { record: PerformanceAssessment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Metric, place: "inside" },
     { record: MetricReading, place: "inside" },
-    { record: PerformanceTrends, place: "inside" },
+    { record: PerformanceAssessment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),

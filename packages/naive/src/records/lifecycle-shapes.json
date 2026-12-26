@@ -408,6 +408,64 @@
         "fail": "The runner reports that {id} failed.",
         "cancel": "Only a person cancels {id}."
       }
+    },
+    "improvement": {
+      "start": "proposed",
+      "absorbing": [
+        "kept",
+        "reverted"
+      ],
+      "rows": [
+        {
+          "event": "apply",
+          "from": "proposed",
+          "to": "applied",
+          "who": "person"
+        },
+        {
+          "event": "measure",
+          "from": "applied",
+          "to": "measured",
+          "who": "code-or-person"
+        },
+        {
+          "event": "measure",
+          "from": "measured",
+          "to": "measured",
+          "who": "code-or-person"
+        },
+        {
+          "event": "keep",
+          "from": "measured",
+          "to": "kept",
+          "who": "person"
+        },
+        {
+          "event": "revert",
+          "from": "applied",
+          "to": "reverted",
+          "who": "code-or-person"
+        },
+        {
+          "event": "revert",
+          "from": "measured",
+          "to": "reverted",
+          "who": "code-or-person"
+        }
+      ],
+      "stages": {
+        "proposed": "proposed",
+        "applied": "open",
+        "measured": "open",
+        "kept": "done",
+        "reverted": "gone"
+      },
+      "why": {
+        "apply": "Only a person puts {id} into the way the work is done.",
+        "measure": "Naive's code or a person marks {id} measured, once the days to compare have passed. An agent's try waits for a person.",
+        "keep": "Only a person decides that {id} is kept.",
+        "revert": "Naive's code or a person marks {id} put back, because it made a figure worse or twice moved nothing. An agent's try waits for a person."
+      }
     }
   }
 }
