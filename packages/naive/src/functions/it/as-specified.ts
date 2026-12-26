@@ -36,12 +36,22 @@ export type Part = {
   readonly prompt: string;
   /** The records the work calls for today, each with the inputs it rests on. Code works this out and never a model. */
   readonly items: (_read: Read, _f: Facts) => readonly Item[];
+  /** What it means that nothing calls for one, where that is a good answer, such as "every release was approved". Left out, the activity is not done until something does. */
+  readonly none?: string;
   /** What is wrong with a draft that neither its schema nor its references can say, or null. */
   readonly refuse?: (_draft: Fields, _item: Item) => string | null;
   /** The question a person is asked for what only they can say. */
   readonly question?: string;
   /** The fields their yes sets besides what they fill in, such as the state a decision reaches. */
   readonly yes?: (_r: Rec, _f: Facts, _by: string) => Fields;
+  /** The day a field takes where it is not the day of the run, such as the end of a period or the day to look back. */
+  readonly days?: Readonly<Record<string, (_f: Facts, _item: Item) => string>>;
+  /**
+   * Whether a record already holds what the model adds, and what the person says. A filled field counts where these are left
+   * out. They are for a list that may hold lines of somebody else, and for a field that is filled before the work begins.
+   */
+  readonly written?: (_r: Rec, _item: Item) => boolean;
+  readonly said?: (_r: Rec, _item: Item) => boolean;
 };
 export type How = { readonly title: string; readonly parts: Readonly<Record<string, Part>> };
 
@@ -93,6 +103,26 @@ const ruleAt = (w: Write, at: string): readonly [string, readonly string[]] | nu
   const p = Object.keys(w.fields).filter((f) => at === f || at.startsWith(`${f}.`) || at.startsWith(`${f}[]`)).toSorted((x, y) => y.length - x.length)[0];
   return p === undefined ? null : [p, w.fields[p]!.from];
 };
+/** The list a field is a part of, as `classes[]`, or null when it is part of none. */
+const listOf = (p: string): string | null => p.includes("[].") ? p.slice(0, p.lastIndexOf("[].") + 2) : null;
+/** Whether a day follows what a person says, so it is set with their yes: the day they signed, or a day in a line that only they fill. */
+const followsYes = (w: Write, p: string): boolean => {
+  const list = listOf(p), beside = list === null ? [] : Object.entries(w.fields).filter(([q]) => q !== p && listOf(q) === list);
+  return isSignedOn(p) || (beside.length > 0 && beside.every(([, x]) => settles(x.from) === "person"));
+};
+/** Sets one field in every line of its list that `take` picks, or in the record itself. */
+const setIn = (value: Json | undefined, steps: readonly string[], to: Json, take: (_line: Readonly<Record<string, Json>>) => boolean): Json | undefined => {
+  const [k, ...more] = steps;
+  if (Array.isArray(value)) return value.map((x) => setIn(x, steps, to, take)!);
+  if (k === undefined || (value !== undefined && !isJson(value))) return value;
+  const o: Record<string, Json> = isJson(value) ? value : {};
+  if (more.length === 0) return take(o) ? { ...o, [k]: to } : o;
+  // A list with no line gets none for the sake of a day.
+  const next = setIn(o[k], more, to, take);
+  return next === undefined ? o : { ...o, [k]: next };
+};
+const empty = (v: unknown): boolean => v === undefined || v === null || v === "";
+
 /** What is wrong with the references of a draft, or null: each names a record the work was shown. */
 const strays = (w: Write, item: Item, draft: Rec): string | null => {
   for (const [at, given] of leavesOf(draft.value)) {
@@ -102,6 +132,8 @@ const strays = (w: Write, item: Item, draft: Rec): string | null => {
     if (by !== "reference" && by !== "model") continue;
     const own = by === "reference" ? mayName(item, rule[1]) : to === undefined ? [] : mayName(item, [to === "people" ? "people.people[].id" : `${to}.id`]);
     const may = own.length === 0 && by === "reference" && at.endsWith("citations[].ref") ? shownIds(item) : own;
+    // A field that also takes plain words may say what no record holds yet.
+    if (by === "model" && given.trim().includes(" ")) continue;
     if (may.length && !may.includes(given)) return `${at} names ${JSON.stringify(given)}, and it may name only ${may.join(", ")}`;
   }
   return null;
@@ -123,25 +155,52 @@ const over = (w: Write, stood: Json | undefined, given: Json, at: string): Json 
   return { ...stood, ...Object.fromEntries(Object.entries(given).flatMap(([k, x]) => { const to = at ? `${at}.${k}` : k; return ruleAt(w, to) || Object.keys(w.fields).some((p) => p.startsWith(`${to}.`) || p.startsWith(`${to}[]`)) ? [[k, over(w, stood[k], x, to)] as const] : stood[k] === undefined ? [[k, x] as const] : []; })) };
 };
 
+/** The line of a list that stood, by its id, or by its place where the lines have none. */
+const lineOf = (line: Json, n: number, stood: readonly Json[]): Json | undefined =>
+  isJson(line) && typeof line["id"] === "string" ? stood.find((x) => isJson(x) && x["id"] === line["id"]) : stood[n];
+/** A value whose field at one path says what it said where it stood, line by line, and is left out where nothing stood. */
+const asStood = (value: Json, stood: Json | undefined, steps: readonly string[]): Json | undefined => {
+  if (steps.length === 0) return stood;
+  if (Array.isArray(value)) return value.map((x, n) => asStood(x, lineOf(x, n, Array.isArray(stood) ? stood : []), steps) ?? x);
+  if (!isJson(value)) return value;
+  const [k, ...more] = steps as [string, ...string[]], was = isJson(stood) ? stood[k] : undefined, { [k]: now, ...rest } = value;
+  const next = more.length === 0 ? was : now === undefined ? undefined : asStood(now, was, more);
+  return next === undefined ? rest : { ...rest, [k]: next };
+};
+
 /** What code settles in a draft that passed: the day, what has nothing to name, a first state, and that nobody has said the person's part yet. */
-const settled = (s: Writing, w: Write, item: Item, d: Rec, f: Facts, was: Rec | undefined): Rec => {
+const settled = (s: Writing, w: Write, part: Part, item: Item, d: Rec, f: Facts, was: Rec | undefined): Rec => {
   let v = d.value as Record<string, Json>;
   // Beside the fields it writes, what stood in a record stays.
   if (was) for (const k of new Set(Object.keys(w.fields).map(top))) {
     const stood = was.value[k] as Json | undefined;
     if (stood !== undefined && v[k] !== undefined) v = { ...v, [k]: over(w, stood, v[k], k) };
   }
-  for (const p of fieldsBy(w, "clock")) v = isSignedOn(p) ? cut(w, v, p) : put(v, p, dayFor(nodeAt(w.record, p), f.today)) as Record<string, Json>;
+  for (const p of fieldsBy(w, "clock")) {
+    const to = dayFor(nodeAt(w.record, p), part.days?.[p]?.(f, item) ?? f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
+    if (followsYes(w, p)) { if (list === null) v = cut(w, v, p); continue; }
+    // A line that stood keeps its day.
+    const stood = list === null || !was ? [] : leavesOf(was.value).filter(([at]) => at === p).map(([, x]) => x);
+    v = list === null ? put(v, p, to) as Record<string, Json> : setIn(v, stepsIn(p), to, (line) => empty(line[k]) || !stood.includes(line[k]!)) as Record<string, Json>;
+  }
   for (const p of fieldsBy(w, "reference")) if (!mayName(item, w.fields[p]!.from).length && !p.endsWith("citations[].ref")) v = cut(w, v, p);
   // A record of a type the work reads and does not have can't be named either.
   for (const [at] of leavesOf(v)) { const to = pointsAt(w.record.id, at), rule = ruleAt(w, at); if (to !== undefined && rule && settles(rule[1]) === "model" && s.inputs.some((i) => i.record.id === to) && !item.from.some(([r, rs]) => r.id === to && rs.length)) v = cut(w, v, rule[0]); }
   for (const p of w.later ?? []) v = without(v, [p]) as Record<string, Json>;
   for (const p of fieldsBy(w, "person")) if (p !== "status") {
-    const stood = was?.value[top(p)] as Json | undefined;
-    v = cut(w, v, p);
-    if (stood !== undefined) for (const [at, x] of leavesOf(stood, top(p))) if (at === p || at.startsWith(`${p}.`) || at.startsWith(`${p}[]`)) v = put(v, at, x) as Record<string, Json>;
+    const k = top(p), stood = was?.value[k] as Json | undefined;
+    if (stood === undefined) { v = cut(w, v, p); continue; }
+    if (v[k] === undefined) continue;
+    const next = { ...v, [k]: asStood(v[k]!, stood, stepsIn(p).slice(1)) } as Record<string, Json>;
+    // A new line that can't stand without the person's part waits for them, and the lines that stood are kept.
+    v = wrongWith(w.record, next).length > wrongWith(w.record, was!.value as Json).length ? { ...v, [k]: stood } : next;
   }
-  if ("status" in w.fields && (was ? settles(w.fields["status"]!.from) === "person" : true)) v = { ...v, status: (was?.value["status"] ?? firstOf(w.record, "status")) as Json };
+  if ("status" in w.fields) {
+    const { status, ...rest } = v, stood = was?.value["status"] as Json | undefined;
+    if (!was) v = { ...rest, status: firstOf(w.record, "status")! };
+    else if (settles(w.fields["status"]!.from) === "person") v = stood === undefined ? rest : { ...rest, status: stood };
+    else v = status === undefined ? rest : { ...rest, status };
+  }
   return { ...d, value: { ...v, ...(item.settled as Record<string, Json> | undefined) } };
 };
 
@@ -190,12 +249,17 @@ export const asSpecified = (s: Writing, how: How): Activity => {
   const opens = new Set(s.inputs.flatMap((i) => i.changed.does === "open again" || i.takenBack.does === "open again" ? [i.record.id] : []));
   /** The fields a record still lacks that code and the model owe, and the ones a person owes. */
   const lacksOf = (w: Write, item: Item, r: Rec, by: "worker" | "person"): readonly string[] => w.act === "ask" ? [] : Object.entries(w.fields).filter(([p, x]) => {
-    const who = settles(x.from), theirs = who === "person" || (who === "clock" && isSignedOn(p));
+    const who = settles(x.from), theirs = who === "person" || (who === "clock" && followsYes(w, p));
     if (theirs !== (by === "person") || (by === "worker" && w.later?.includes(top(p)))) return false;
     if (who === "reference" && !mayName(item, x.from).length && !p.endsWith("citations[].ref")) return false;
     return !filled(r.value, p);
   }).map(([p]) => p);
-  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || behind({ f, place: placeOf(kept(w)), id: r.id, opens }) || lacksOf(w, item, r, "worker").length > 0; };
+  /** The same, with what the activity's own folder says of a record whose fields may be filled before the work is done. */
+  const leftOf = (w: Write, item: Item, r: Rec, by: "worker" | "person"): readonly string[] => {
+    const left = lacksOf(w, item, r, by), own = w.act === "ask" ? undefined : by === "worker" ? partOf(w).written : partOf(w).said;
+    return left.length || !own || own(r, item) ? left : [by === "worker" ? "word yet of what this work adds" : "word yet from a person"];
+  };
+  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || behind({ f, place: placeOf(kept(w)), id: r.id, opens }) || leftOf(w, item, r, "worker").length > 0; };
 
   const tasks: Record<string, Task> = {}, add = (t: Task): void => { tasks[`${s.activity}.N${Object.keys(tasks).length + 1}`] = t; };
   for (const w of s.writes) {
@@ -214,42 +278,51 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     const record = w.record as TypedHandle<Record<string, unknown>>, mine = [...new Set(Object.entries(w.fields).filter(([p, x]) => !(settles(x.from) === "person" && p === "status") && !w.later?.includes(top(p))).map(([p]) => top(p)))] as [string, ...string[]];
     const checks = {
       refuse: (d: Rec, f: Facts): string | null => { const item = itemAt(d.id, f); return item === undefined ? `${d.id} is not called for` : strays(w, item, d) ?? part.refuse?.(d.value, item) ?? null; },
-      finish: (d: Rec, f: Facts): Rec => { const item = itemAt(d.id, f)!; return settled(s, w, item, d, f, standing(w, item, f)); },
+      finish: (d: Rec, f: Facts): Rec => { const item = itemAt(d.id, f)!; return settled(s, w, part, item, d, f, standing(w, item, f)); },
     };
     const mayMake = w.act === "create" || s.inputs.some((i) => i.record.id === w.record.id && i.missing.does === "go on" && onlyIdOf(placeOf(w.record)) !== null);
     if (mayMake) add(task.worker.generate({ title: `Write the ${w.record.id}`, prompt, act: create(record), reads: [], mayRead: [w.record, ...others], fills: [...new Set(["id", ...requiredOf(w.record), ...mine])], ...checks, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, "status" in w.fields ? { status: firstOf(w.record, "status") } : undefined)) }));
     if (mine.length) add(task.worker.generate({ title: w.act === "modify" ? `Fill in the ${w.record.id}` : `Write the ${w.record.id} again`, prompt, act: modify(record, mine), reads: [w.record], mayRead: others, fills: ["id", ...mine], ...checks, each: (f) => itemsOf(w, f).flatMap((x) => standing(w, x, f) && due(w, x, f) ? [brief(x, f)] : []) }));
-    const theirs = fieldsBy(w, "person"), signed = Object.keys(w.fields).filter(isSignedOn), signs = "status" in w.fields && settles(w.fields["status"]!.from) === "person";
+    const theirs = fieldsBy(w, "person"), signed = fieldsBy(w, "clock").filter((p) => followsYes(w, p)), signs = "status" in w.fields && settles(w.fields["status"]!.from) === "person";
     if (theirs.length || part.yes) {
       const fill = [...new Set(theirs.filter((p) => p !== "status" && !isSigner(p)).map(top))];
       const sets = [...new Set([...fill, ...theirs.filter(isSigner).map(top), ...signed.map(top), ...("status" in w.fields || part.yes ? ["status"] : [])])] as [string, ...string[]];
+      // The states in which it still waits for them: the first one, and the one that called for the work.
+      const waits = new Set<unknown>([firstOf(w.record, "status"), ...(w.act === "modify" ? [s.inputs.find((i) => i.record.id === w.record.id)?.calls?.["status"]] : [])]);
       add(task.person({
         title: `Ask a person about the ${w.record.id}`, act: modify(record, sets), reads: [w.record], mayRead: others, fill,
         asks: { id: `it/${s.activity}/${w.record.id}`, text: part.question ?? `Only you can say this about the ${w.record.id}: ${theirs.map((p) => w.fields[p]!.says).join(". ")}.` },
         confirm: (r, f, by) => {
-          const by$ = theirs.filter(isSigner).reduce<Json>((v, p) => put(v, p, by), r.value as Record<string, Json>), all = signed.reduce<Json>((v, p) => put(v, p, dayFor(nodeAt(w.record, p), f.today)), by$) as Record<string, Json>;
+          const by$ = theirs.filter(isSigner).reduce<Json>((v, p) => put(v, p, by), r.value as Record<string, Json>), all = signed.reduce<Json>((v, p) => {
+            const to = dayFor(nodeAt(w.record, p), f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
+            if (list === null) return put(v, p, to);
+            // In a list the day goes to the lines the person has filled and that have none yet.
+            const theirs$ = Object.keys(w.fields).filter((q) => q !== p && listOf(q) === list).map((q) => stepsIn(q).at(-1)!);
+            return setIn(v, stepsIn(p), to, (line) => empty(line[k]) && theirs$.every((q) => !empty(line[q])))!;
+          }, by$) as Record<string, Json>;
           return { ...Object.fromEntries([...theirs.filter(isSigner), ...signed].map((p) => [top(p), all[top(p)]])), ...part.yes?.(r, f, by) };
         },
-        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (lacksOf(w, item, r, "person").length > 0 || (signs && r.value["status"] === firstOf(w.record, "status"))); },
+        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (leftOf(w, item, r, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
       }));
     }
     if (w.later) {
-      const later = w.later, ready = (r: Rec, item: Item): boolean => !lacksOf(w, item, r, "person").length && later.some((k) => !filled(r.value, k));
+      const later = w.later, ready = (r: Rec, item: Item): boolean => !lacksOf(w, item, r, "person").length && laterLeft(w, r).length > 0;
       add(task.worker.generate({ title: `Write what followed on the ${w.record.id}`, prompt: { id: `${prompt.id}-later`, text: [part.prompt, PLAIN, "What each field holds:", ...Object.entries(w.fields).filter(([p]) => later.includes(top(p))).map(([p, x]) => `- ${p}: ${x.says}`)].join("\n") }, act: modify(record, later), reads: [w.record], mayRead: others, fills: ["id", ...later], refuse: checks.refuse, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && ready(r, x) ? [brief(x, f)] : []; }) }));
     }
   }
 
   const begins = (i: InputRule, f: Facts): boolean => { const rs = of(f, i.record); return rs.length === 0 ? i.missing.does === "go on" : i.weak.does === "go on" || rs.some((r) => good(i, r)); };
+  const laterLeft = (w: Write, r: Rec): readonly string[] => Object.keys(w.fields).filter((p) => w.later?.includes(top(p)) && !filled(r.value, p));
   /** What is still missing of one write, and whether the whole record is. */
   const whole = (w: Write, f: Facts): { readonly why: string; readonly absent: boolean } | null => {
     const items = itemsOf(w, f), name = w.act === "ask" ? `request for a ${w.record.id}` : w.record.id;
     const rule = w.act === "modify" ? s.inputs.find((i) => i.record.id === w.record.id) : undefined, there = of(f, w.record);
     if (!items.length && rule && rule.weak.does !== "go on" && there.length && !there.some((r) => rule.enough.fields.every((p) => filled(r.value, p)))) return { why: `${w.record.id}: ${rule.weak.says}`, absent: false };
-    if (!items.length) return w.onlyIf === undefined ? { why: `nothing calls for a ${name} yet`, absent: true } : null;
+    if (!items.length) return w.onlyIf === undefined && partOf(w).none === undefined ? { why: `nothing calls for a ${name} yet`, absent: true } : null;
     for (const item of items) {
       const r = standing(w, item, f);
       if (!r) return { why: `there is no ${name} ${idFor(w, item)}`, absent: true };
-      const left = [...lacksOf(w, item, r, "worker"), ...lacksOf(w, item, r, "person"), ...(w.later ?? []).filter((k) => !filled(r.value, k))];
+      const left = [...leftOf(w, item, r, "worker"), ...leftOf(w, item, r, "person"), ...laterLeft(w, r)];
       if (left.length) return { why: `${r.id} has no ${left.join(" and no ")}`, absent: false };
     }
     return null;
@@ -265,6 +338,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     },
     exit: { says: s.done, reads, check: (f) => {
       const left = s.writes.flatMap((w) => { const why = whole(w, f); return why === null ? [] : [{ w, ...why }]; }), short = left.find((x) => x.w.onlyIf === undefined || !x.absent);
+      if (!left.length && s.writes.every((w) => !itemsOf(w, f).length)) return { ok: true, why: s.writes.map((w) => partOf(w).none).find((x) => x !== undefined) ?? "nothing calls for this today", lowers: "nothing called for this, so nothing was written" };
       // What is owed only sometimes does not hold the rest up, and the run says that it is still to come.
       return short ? { ok: false, why: short.why } : { ok: true, why: s.done, ...(left.length ? { lowers: left.map((x) => x.why).join("; ") } : {}) };
     } },
