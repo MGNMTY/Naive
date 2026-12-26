@@ -101,6 +101,10 @@ export const specification: Specification = {
       { input: Goal, set: { status: "dropped" }, leaves: [rec(DecisionRecord, { ...asked, reasons: [known, hours(10), open] })] },
       { input: Opportunity, set: { pipeline_stage: "lost" }, leaves: [rec(DecisionRecord, { ...asked, reasons: [known, hours(10), aim] })] },
     ],
-    answered: [{ record: DecisionRecord, set: decided, then: { input: Segment, set: { priority: "primary" }, leaves: [rec(DecisionRecord, { ...asked, ...decided, proposed: { answer: "by-buyer-group", drafted_by: agent } })] } }],
+    answered: [
+      { record: DecisionRecord, set: decided, then: { input: Segment, set: { priority: "primary" }, leaves: [rec(DecisionRecord, { ...asked, ...decided, proposed: { answer: "by-buyer-group", drafted_by: agent } })] } },
+      // The model has new reasons ready too, and the ones the person saw stay.
+      { record: DecisionRecord, set: decided, then: { input: Segment, set: { priority: "primary" }, modelSays: [rec(DecisionRecord, { ...asked, candidates: [byGroup, together, bySale], reasons: bothFirst.reasons, proposed: { answer: "by-open-sale", drafted_by: agent } })], leaves: [rec(DecisionRecord, { ...asked, ...decided, candidates: [byGroup, together, bySale], proposed: { answer: "by-open-sale", drafted_by: agent } })] } },
+    ],
   },
 };

@@ -18,13 +18,14 @@ import { faultsOf, problemsOf } from "./run-one-activity-for-tests.ts";
 import { TEST_NOW, input, rec, writes, type Specification } from "./what-an-activity-writes.ts";
 
 const CAMPAIGNS = placeOf(Campaign);
-const open = (f: Facts): readonly Rec[] => (f.records.get(CAMPAIGNS) ?? []).filter((r) => r.value["status"] !== "cancelled");
+const isOurs = (r: Rec): boolean => r.value["status"] !== "cancelled" && r.value["kind"] !== "trade-program";
+const open = (f: Facts): readonly Rec[] => (f.records.get(CAMPAIGNS) ?? []).filter(isOurs);
 const dated = (r: { readonly value: Readonly<Record<string, unknown>> }): boolean => typeof r.value["starts"] === "string" && Array.isArray(r.value["channels"]) && r.value["channels"].length > 0;
 const ready: Guard = { says: "every campaign has a first day and a channel", reads: [CAMPAIGNS], holds: (f) => open(f).every(dated) };
 /** Lines that start before the campaign does were drawn up for days it no longer has. */
 const early = (v: Readonly<Record<string, unknown>>): boolean => Array.isArray(v["schedule"]) && v["schedule"].some((l: { readonly on?: string }) => String(l.on) < String(v["starts"]));
 const built = (entry: Guard, picks: (f: Facts) => readonly Rec[], own: readonly ["schedule", ...("name" | "schedule")[]] = ["schedule"]): Program => programOf(e3_2_6, { title: "A stand-in", maxTries: 1, activities: { "3.2.6.1": activity({
-  title: "Draw up the calendar", entry, exit: every(CAMPAIGNS, "has its lines", (r) => r.value["status"] === "cancelled" || (Array.isArray(r.value["schedule"]) && !early(r.value)) ? null : "has no lines for its days"),
+  title: "Draw up the calendar", entry, exit: every(CAMPAIGNS, "has its lines", (r) => !isOurs(r) || (Array.isArray(r.value["schedule"]) && !early(r.value)) ? null : "has no lines for its days"),
   tasks: { "3.2.6.1.N1": task.worker.generate({ title: "Write the lines", act: modify(Campaign, own), reads: [Campaign], mayRead: [MarketingPlan], fills: ["id", ...own], prompt: { id: "lines", text: "LINES" }, each: (f) => picks(f).map((r) => ({ about: r.id, inputs: { campaign: r.value, period: (f.records.get(placeOf(MarketingPlan)) ?? [])[0]?.value["period"] } })), check: every(CAMPAIGNS, "has lines", () => null) }) },
 }) } });
 const element = { ...e3_2_6_1, outputs: [{ record: Campaign, type: "stored", place: "inside" }] } as unknown as typeof e3_2_6_1;
@@ -78,12 +79,12 @@ const made: Specification = {
   example: {
     business: [rec(Campaign, party)], leaves: [rec(DecisionRecord, asks("Test fair")), rec(Interaction, talk)],
     missing: [{ input: Campaign, set: null }], notGoodEnough: [{ input: Campaign, set: { starts: undefined } }], takenBack: [{ input: Campaign, set: { status: "cancelled" } }],
-    changed: [{ input: Campaign, set: { name: "Old fair" }, leaves: [rec(DecisionRecord, asks("Old fair")), rec(Interaction, talk)] }],
+    changed: [{ input: Campaign, set: { name: "Old fair" }, leaves: [rec(DecisionRecord, asks("Old fair")), rec(Interaction, talk)] }, { input: Campaign, set: { owner: "test-other-founder" }, leaves: [rec(DecisionRecord, asks("Test fair")), rec(Interaction, talk)] }],
     answered: [{ record: DecisionRecord, set: { status: "decided", answer: "Yes" }, then: { input: Campaign, set: { name: "Old fair" }, leaves: [] } }],
   },
 };
 const DECISIONS = placeOf(DecisionRecord), TALKS = placeOf(Interaction);
-type Faults = { readonly overwrites?: true; readonly blind?: true; readonly lazy?: true; readonly invents?: true; readonly adds?: true; readonly meddles?: true };
+type Faults = { readonly overwrites?: true; readonly blind?: true; readonly lazy?: true; readonly invents?: true; readonly adds?: true; readonly meddles?: true; readonly nags?: true; readonly forgets?: true };
 const stand = (x: Faults): Program => {
   const live = (f: Facts): readonly Rec[] => (f.records.get(CAMPAIGNS) ?? []).filter((r) => r.value["status"] !== "cancelled");
   const mine = (f: Facts): Rec | undefined => (f.records.get(DECISIONS) ?? []).find((r) => r.id === "fair-test-fair");
@@ -91,14 +92,14 @@ const stand = (x: Faults): Program => {
   const shows = (f: Facts) => live(f).map((r) => ({ about: "fair-test-fair", inputs: { fair: x.blind ? "a fair" : r.value["name"] }, fixed: { id: "fair-test-fair", question: "Do we go to the fair again?", ...(x.lazy ? {} : { status: "open" }) } }));
   return programOf(e3_2_6, { title: "A stand-in", maxTries: 1, activities: { "3.2.6.1": activity({
     title: "Ask", entry: { says: "a fair with a first day", reads: [CAMPAIGNS], holds: (f) => live(f).length > 0 && live(f).every((r) => typeof r.value["starts"] === "string") },
-    exit: { says: "asked", reads: [CAMPAIGNS, DECISIONS, TALKS], check: (f) => mine(f) !== undefined && !stale(f) && (f.records.get(TALKS) ?? []).some((t) => t.value["outcome"] !== undefined) ? { ok: true, why: "asked" } : { ok: false, why: "not asked yet" } },
+    exit: { says: "asked", reads: [CAMPAIGNS, DECISIONS, TALKS], check: (f) => !x.forgets && mine(f) !== undefined && !stale(f) && (f.records.get(TALKS) ?? []).some((t) => t.value["outcome"] !== undefined) ? { ok: true, why: "asked" } : { ok: false, why: "not asked yet" } },
     tasks: {
       "3.2.6.1.N1": task.worker.generate({ title: "Ask", act: create(DecisionRecord), reads: [Campaign], mayRead: [DecisionRecord], fills: ["id", "reasons"], prompt: { id: "ask", text: "ASK" }, each: (f) => mine(f) ? [] : shows(f) }),
       "3.2.6.1.N2": task.worker.generate({ title: "Ask again", act: modify(DecisionRecord, ["reasons"]), reads: [Campaign, DecisionRecord], fills: ["id", "reasons"], prompt: { id: "again", text: "AGAIN" }, each: (f) => stale(f) ? shows(f) : [] }),
       "3.2.6.1.N3": task.code.compute({ title: "Note the talk", act: create(Interaction), reads: [Campaign], mayRead: [Interaction], compute: (f) => live(f).map((r) => ({ id: talk.id, value: { id: talk.id, kind: "meeting", about: "The fair", happened_at: `${f.today}T09:00:00Z`, by: String(r.value["owner"]), ...(x.invents ? { outcome: talk.outcome } : {}) } })) }),
       ...(x.adds ? { "3.2.6.1.N5": task.code.compute({ title: "Ask for money too", act: create(Request), reads: [Campaign], mayRead: [Request], compute: (f) => live(f).map(() => ({ id: "wants-budget-test-fair", value: { id: "wants-budget-test-fair", wants: "budget", about: "Money for the fair", from: "3.2.6.1", basis: [], raised: f.today, status: "requested" } })) }) } : {}),
       ...(x.meddles ? { "3.2.6.1.N6": task.code.compute({ title: "Move the last day", act: modify(Campaign, ["ends"]), reads: [Campaign], compute: (f) => live(f).filter((r) => r.value["ends"] !== "2026-04-19").map((r) => ({ id: r.id, value: { ...r.value, ends: "2026-04-19" } })) }) } : {}),
-      "3.2.6.1.N4": task.person({ title: "Say how it went", act: modify(Interaction, ["outcome"]), reads: [Interaction], asks: { id: "went", text: "What did they say?" }, fill: ["outcome"], only: (r) => r.value["outcome"] === undefined, confirm: {} }),
+      "3.2.6.1.N4": task.person({ title: "Say how it went", act: modify(Interaction, ["outcome"]), reads: [Interaction], asks: { id: "went", text: "What did they say?" }, fill: ["outcome"], only: (r) => x.nags === true || r.value["outcome"] === undefined, confirm: {} }),
     },
   }) } });
 };
@@ -113,6 +114,8 @@ for (const [says, fault, found] of [
   ["leaves to the model what code settles", { lazy: true }, /with every input in order: (no decision-record fair-test-fair was written|decision-record fair-test-fair: status is undefined)/],
   ["writes a record of a type its specification does not name", { adds: true }, /with every input in order: operations\/requests\/wants-budget-test-fair\.json was written too/],
   ["changes a field of a record it only reads", { meddles: true }, /with every input in order: campaign test-fair: ends is "2026-04-19" and not "2026-04-18"/],
+  ["asks a person again for what they have said", { nags: true }, /after campaign changed: the run asks a person again, and nothing is left for them to say/],
+  ["does not see that its work is done", { forgets: true }, /with every input in order: the run tried again until it gave up/],
   ["makes up what only a person can say", { invents: true }, /with nobody answering: outcome of interaction talk-test-fair was filled in/],
 ] as const) test(`a run that ${says} is found`, async () => { assert.match((await problemsOf(made, both2, stand(fault))).join("\n"), found); });
 

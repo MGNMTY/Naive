@@ -132,6 +132,9 @@ export const specification: Specification = {
       { input: Opportunity, set: { solicitation: { kind: "rfq", reference: "TEST-14", due_at: "2026-04-17T12:00:00Z" } }, leaves: becomes({ due: "2026-04-17T12:00:00Z" }) },
       { input: Obligation, set: { basis: "Test food rule 5" }, leaves: becomes({ reasons: [late, why, dutyOf("What is in each loaf has to be labelled, under Test food rule 5."), verdict] }) },
       { input: DecisionRights, set: { classes: outside("test-sales-lead") }, leaves: becomes({ assigned_to: "test-sales-lead" }) },
+      // The reasons still hold, so the model answers with nothing, and who decides and by when move all the same.
+      { input: DecisionRights, set: { classes: outside("test-sales-lead") }, modelSays: [], leaves: becomes({ assigned_to: "test-sales-lead" }) },
+      { input: Opportunity, set: { solicitation: { kind: "rfq", reference: "TEST-14", due_at: "2026-04-17T12:00:00Z" } }, modelSays: [], leaves: becomes({ due: "2026-04-17T12:00:00Z" }) },
       { input: Meeting, set: { closed_at: "2026-03-11T09:20:00Z" }, now: "2026-03-12T09:00:00Z", leaves: becomes({ reasons: [late, why, duty, { ...verdict, claim: "The reviewers found it ready for approval on 2026-03-11." }] }) },
     ],
     takenBack: [

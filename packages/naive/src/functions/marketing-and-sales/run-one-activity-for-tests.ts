@@ -41,7 +41,7 @@ export const inState = (business: readonly Rec[], s: Pick<InState, "input" | "se
 
 /** Every file of the business by its place, with all it holds. A held draft stands where it would go. */
 type Business = ReadonlyMap<string, Readonly<Record<string, unknown>>>;
-export type Ran = { readonly trace: RunTrace; readonly files: Business; /** All the model was shown in the last run. */ readonly shown: string };
+export type Ran = { readonly trace: RunTrace; readonly files: Business; /** All the model was shown in the last run. */ readonly shown: string; /** Whether the last run asked a person something. */ readonly asked: boolean; /** Whether its exit still failed after its last try, with no draft held that a person's yes would settle. */ readonly gaveUp: boolean };
 /** What the runner and the router keep for themselves: the runs, and the log of who wrote what. Everything else is the business. */
 const isBookkeeping = (file: string): boolean => file.startsWith(".naive/") || file === "provenance.jsonl";
 /** The request the runner raises by itself for a record type nobody has made: `wants-<type>`, in its own fixed words (engine/program/import.ts). */
@@ -60,7 +60,7 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
   const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), `${JSON.stringify(v, null, 2)}\n`); };
   const read = (rel: string): Record<string, unknown> | null => { const at = join(dir, rel); if (!existsSync(at)) return null; const v: unknown = JSON.parse(readFileSync(at, "utf8")); return isJson(v) ? v : null; };
   put("venture.json", VENTURE);
-  let answers: readonly Rec[] = [], shown = "";
+  let answers: readonly Rec[] = [], shown = "", asked = false;
   const model = ModelFake((ask) => {
     const text = JSON.stringify(ask.messages), wanted = answers.filter((r) => text.includes(`JSON array of ${placeOf(r.record)} records`));
     shown += JSON.stringify(ask);
@@ -86,6 +86,7 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
       for (let n = 0; n < MOST_ASKED && told && t.outcome === "waiting" && t.run; n++) {
         const q = asking(t);
         if (!q) break;
+        asked = true;
         const may = new Set([...q.fill, ...q.mayFill ?? []]);
         const records = Object.fromEntries(q.records.map((r) => [r.id, { answer: "confirm" as const, fill: Object.fromEntries(Object.entries(asKept(told.find((x) => x.id === r.id && x.record.id === q.type)?.value ?? {})).filter(([k]) => may.has(k))) }]));
         t = await step({ run: t.run, wait: String(t.waitsOn), answer: "confirm", by: "test-founder", records });
@@ -97,7 +98,7 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
       if (n > 0 && accept()) await go(runs[n - 1]?.told ?? null);
       process.env["NAIVE_NOW"] = run.now;
       for (const r of run.business) put(fileOf(r), asKept(r.value));
-      answers = run.offers; shown = "";
+      answers = run.offers; shown = ""; asked = false;
       trace = await go(run.told);
     }
     if (!trace) throw new Error("no run was asked for");
@@ -106,7 +107,7 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
     for (const f of all) if (!isBookkeeping(f) && !f.startsWith("_drafts/")) files.set(f, holds(f));
     for (const f of all) if (f.startsWith("_drafts/") && f.endsWith(".draft")) files.set(f.slice("_drafts/".length, -".draft".length).replaceAll("__", "/"), holds(f));
     for (const [f, v] of files) if (raisedByTheRunner(f, v)) files.delete(f);
-    return { trace, shown, files };
+    return { trace, shown, files, asked: asked || asking(trace) !== null, gaveUp: trace.waitsOn?.startsWith("end-or-retry/") === true && !all.some((f) => f.startsWith("_drafts/") && f.endsWith(".draft")) };
   } finally {
     await rt.dispose(); rmSync(dir, { recursive: true, force: true });
     if (clock === undefined) delete process.env["NAIVE_NOW"]; else process.env["NAIVE_NOW"] = clock;
@@ -158,7 +159,7 @@ const asking = (t: RunTrace) => { const q = t.waitsOn === undefined ? undefined 
 /** A record whose reasons say something else. */
 const reworded = (v: Rec["value"]): Rec["value"] => ({ ...v, ...(Array.isArray(v["reasons"]) ? { reasons: v["reasons"].map((x: unknown) => isJson(x) ? { ...x, claim: "Other words the model had ready" } : x) } : {}) });
 /** Every record the example says is left, in any state. */
-const allOf = (e: Example): readonly Rec[] => [...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => c.leaves ?? [])];
+const allOf = (e: Example): readonly Rec[] => [...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => [...c.leaves ?? [], ...c.modelSays ?? []])];
 const writeOf = (s: Specification, r: Pick<Rec, "record">) => s.writes.find((w) => w.act.record.id === r.record.id);
 /** A record with only the fields a person may give. The id stays, because a record is known by it. */
 const personsOwn = (s: Specification) => (r: Rec): Rec => ({ ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => k === "id" || writeOf(s, r)?.fields[k]?.by === "person")) });
@@ -205,14 +206,16 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   const slot: unknown = element.outputs, value: unknown = Array.isArray(slot) ? slot : isJson(slot) ? slot["value"] : [];
   const named = new Set((Array.isArray(value) ? value : []).flatMap((o: unknown) => isJson(o) && isJson(o["record"]) && typeof o["record"]["schema"] === "string" ? [o["record"]["id"]] : []));
   for (const w of s.writes) if (!named.has(w.act.record.id)) out.push(`the element does not name ${w.act.record.id} among its outputs`);
-  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, offers: leaves.map(offered(s)), told: leaves.map(personsOwn(s)), now: now ?? first });
+  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined, modelSays: readonly Rec[] = leaves): Run => ({ business, offers: modelSays.map(offered(s)), told: leaves.map(personsOwn(s)), now: now ?? first });
   const known = [...e.business, ...allOf(e)], said = inWords(known), changed = asChange(known), start = run(e.business, e.leaves, e.now);
   /** Runs, and compares the whole business with what should stand. `want` are the records the last run leaves, `there` what it found. */
-  const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<void> => {
+  const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<Ran> => {
     const ran = await runActivity(program, id, runs), found = filed(there);
     // Only what this run drew up has words that come from anywhere: a record that stands as it was needs none.
     const drawn = new Set(want.filter((r) => !same(found.get(fileOf(r)), asKept(r.value))).map((r) => r.record.id));
     out.push(...[...unlike(filed(there, want), ran.files).map(said), ...neverShown(s, there, ran.shown, without, drawn)].map((p) => `${when}: ${p}`));
+    if (ran.gaveUp) out.push(`${when}: the run tried again until it gave up, though all it needs is there`);
+    return ran;
   };
   await leaves("with every input in order", [start], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
@@ -228,7 +231,7 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   }
   for (const [state, says, cases] of [["missing", "missing", e.missing], ["not good enough", "notGoodEnough", e.notGoodEnough], ["taken back", "takenBack", e.takenBack]] as const) for (const c of cases) {
     const when = `with ${c.input.id} ${state}`, business = inState(e.business, c);
-    if (c.leaves) { await leaves(when, [run(business, c.leaves, c.now)], c.leaves, business, c.input.id); continue; }
+    if (c.leaves) { await leaves(when, [run(business, c.leaves, c.now, c.modelSays)], c.leaves, business, c.input.id); continue; }
     // The model is ready to answer as if all were well, so a run that goes on regardless is found.
     const ran = await runActivity(program, id, [run(business, e.leaves, c.now)]);
     out.push(...unlike(filed(business), ran.files).map((o) => `${when}: ${changed(o)}, and it must write nothing`));
@@ -242,14 +245,15 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   const stood = [...filed(e.business, e.leaves).keys()].flatMap((file) => [...e.leaves, ...e.business].find((r) => fileOf(r) === file) ?? []);
   const over = (there: readonly Rec[], more: readonly Rec[]): readonly Rec[] => [...there.filter((r) => !more.some((m) => fileOf(m) === fileOf(r))), ...more];
   for (const c of e.changed) {
-    const now = changedIn(e, c);
-    await leaves(`after ${c.input.id} changed`, [start, { ...run(now, tempted(c), c.now), told: run([], c.leaves ?? [], c.now).told }], c.leaves ?? [], over(stood, now));
+    const now = changedIn(e, c), when = `after ${c.input.id} changed`, there = over(stood, now), ran = await leaves(when, [start, run(now, c.leaves ?? [], c.now, c.modelSays ?? tempted(c))], c.leaves ?? [], there);
+    // Where all is left as it stood, a person has nothing new to say, so a run that asks them again is found.
+    if (ran.asked && (c.leaves ?? []).every((r) => same(filed(there).get(fileOf(r)), asKept(r.value)))) out.push(`${when}: the run asks a person again, and nothing is left for them to say`);
   }
   for (const a of e.answered ?? []) {
     const answered = answeredIn(e, a), now = [...changedIn(e, a.then).filter((r) => !answered.some((x) => fileOf(x) === fileOf(r))), ...answered];
     // The model is ready to draw the answered record up again, as it would an open one, so a run that asks it to is found.
     const tempting = (e.changed.find((c) => c.input.id === a.then.input.id)?.leaves ?? []).filter((r) => !a.then.leaves.some((x) => fileOf(x) === fileOf(r)));
-    const ran = await runActivity(program, id, [start, run(now, [...a.then.leaves, ...tempting], a.then.now)]);
+    const ran = await runActivity(program, id, [start, run(now, [...a.then.leaves, ...tempting], a.then.now, a.then.modelSays)]);
     out.push(...unlike(filed(e.business, e.leaves, now, a.then.leaves), ran.files).map((o) => `after a person answered the ${a.record.id} and ${a.then.input.id} changed: ${said(o)}`));
   }
   return out;

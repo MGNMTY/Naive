@@ -14,9 +14,10 @@ const Relationship = owed("relationship", "record-type", "the function views nam
 
 const reseller: Partner = { id: "test-reseller", status: "active", party: "test-reseller-company", kind: "reseller", purpose: "Sells the test workshop to shops we do not reach" };
 const photo = { path: "public/test-photo.jpg", source: "A test photographer", license: "all-rights-reserved", decorative: true };
+const named = { path: "public/test-private-name.pdf", source: "Made by the test business", license: "owned", decorative: true };
 const files: PublicAssets = { version: "1", assets: [
   { path: "public/test-brochure-1.pdf", source: "Made by the test business", license: "owned", decorative: true },
-  { path: "public/test-private-name.pdf", source: "Made by the test business", license: "owned", decorative: true },
+  named,
   photo,
 ] };
 const terms: PublishTerms = { marks: [{ name: "test-private-name", private: true, why: "This test customer has not agreed to be named" }] };
@@ -37,7 +38,7 @@ export const specification: Specification = {
     }),
     input(PublicAssets, ["assets"], {
       missing: { answer: "wait", days: 14, says: "There is no piece to send yet, so it waits for the first one and asks for it after 14 days." },
-      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "no piece has a licence that lets others use it", says: "Passing on a piece we may not share is a breach. Such a piece is left out, and when no other is left, whoever added them is asked for one the partner may use." },
+      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "no piece has a licence that lets others use it and is free of private names", says: "Passing on a piece we may not share, or one that names somebody who has not agreed to it, is a breach. Such a piece is left out, and when no other is left, whoever added them is asked for one the partner may use." },
       changed: { answer: "start-again", says: "A new version of a piece is sent as a new interaction. The one before it stays as it was written." },
       takenBack: { answer: "wait", days: 14, says: "A piece that was taken down is not sent, so it waits for another." },
     }),
@@ -76,7 +77,10 @@ export const specification: Specification = {
     notGoodEnough: [
       { input: Partner, set: { status: "proposed" } },
       { input: PublicAssets, set: { assets: [photo] } },
+      { input: PublicAssets, set: { assets: [named] } },
+      { input: PublicAssets, set: { assets: [{ ...named, path: "public/test-poster.pdf", source: "A picture of Test Private Name" }] } },
       { input: PublishTerms, set: { marks: [{ name: "test-private-name" }] }, leaves: stands },
+      { input: PublishTerms, set: { marks: [{ name: "test-private-name" }, { name: "test-brochure-1" }] }, modelSays: stands, leaves: [] },
     ],
     changed: [
       { input: Partner, set: { purpose: "Sells the test workshop to test schools" }, leaves: stands },

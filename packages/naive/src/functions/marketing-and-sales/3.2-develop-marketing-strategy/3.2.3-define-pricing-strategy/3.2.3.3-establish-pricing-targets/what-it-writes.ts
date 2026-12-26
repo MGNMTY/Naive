@@ -34,6 +34,8 @@ const whole: Outcomes = [...loaf(), ...session()];
 const coverOnly = { candidates: rules.example.leaves.flatMap((r) => (r.value as DecisionRecord).candidates ?? []).filter((c) => c.id === "cover-the-cost") };
 /** Opened by 3.2.3.4 and then put off by a person, who took the looser set off the table. */
 const putOff = { ...coverOnly, status: "deferred", reasons: [{ claim: "Test bread sells for 4 USD a loaf today", kind: "context", citations: [writtenFor(TEST_NOW)] }] };
+/** The targets for the one set that is left. The model has them ready, and a question a person answered or put off is not given them. */
+const redone = left([...covered("Test bread", 5, asks), ...session()]);
 const answered = { status: "decided", answer: "cover-the-cost" };
 
 export const specification: Specification = {
@@ -95,8 +97,8 @@ export const specification: Specification = {
     ],
     changed: [
       { input: DecisionRecord, set: coverOnly, leaves: left([...covered("Test bread", 5, asks), ...session()], coverOnly) },
-      { input: DecisionRecord, set: { ...answered, ...coverOnly }, leaves: left(whole, { ...answered, ...coverOnly }) },
-      { input: DecisionRecord, set: putOff, leaves: left(whole, putOff) },
+      { input: DecisionRecord, set: { ...answered, ...coverOnly }, modelSays: redone, leaves: left(whole, { ...answered, ...coverOnly }) },
+      { input: DecisionRecord, set: putOff, modelSays: redone, leaves: left(whole, putOff) },
       { input: Product, set: { name: "Test rye" }, leaves: left([...loaf("Test rye"), ...session()]) },
       { input: ServiceOffer, set: { price: 45 }, leaves: left([...loaf(), ...session(45)]) },
       { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 7, cost: 4, currency: "USD" }] }, leaves: left([...loaf("Test bread", 7, 4), ...session()]) },

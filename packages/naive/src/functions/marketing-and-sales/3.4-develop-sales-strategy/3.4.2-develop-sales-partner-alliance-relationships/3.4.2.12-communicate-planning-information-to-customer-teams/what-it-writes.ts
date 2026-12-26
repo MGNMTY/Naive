@@ -10,9 +10,9 @@ import { E3_4_2_12 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const harvest: Campaign = { id: "trade-test-harvest", name: "Test harvest shelf", kind: "trade-program", status: "active", starts: "2026-09-21", ends: "2026-10-18", owner: "test-founder", channels: ["test-email"], trade_terms: { open_to: { customers: ["test-corner-shop"] } } };
-const shop: Customer = { id: "test-corner-shop", name: "Test corner shop", party: "test-corner-shop" };
+const shop: Customer = { id: "test-corner-shop", name: "Test corner shop", party: "test-shop-company" };
 
-const told: Interaction = { id: "trade-notice-trade-test-harvest-test-corner-shop-2026-09-21-2026-10-18", happened_at: "2026-08-25T09:00:00Z", kind: "message", direction: "outbound", about: "The Test harvest shelf runs from 2026-09-21 to 2026-10-18", customer: "test-corner-shop", party: "test-corner-shop", campaign: "trade-test-harvest", channel: "test-email", by: "test-founder" };
+const told: Interaction = { id: "trade-notice-trade-test-harvest-test-corner-shop-2026-09-21-2026-10-18", happened_at: "2026-08-25T09:00:00Z", kind: "message", direction: "outbound", about: "The Test harvest shelf runs from 2026-09-21 to 2026-10-18", customer: "test-corner-shop", party: "test-shop-company", campaign: "trade-test-harvest", channel: "test-email", by: "test-founder" };
 const toldAgain: Interaction = { ...told, id: "trade-notice-trade-test-harvest-test-corner-shop-2026-09-28-2026-10-18", happened_at: "2026-09-01T09:00:00Z", about: "The Test harvest shelf runs from 2026-09-28 to 2026-10-18" };
 
 export const specification: Specification = {
@@ -62,7 +62,7 @@ export const specification: Specification = {
     ],
     changed: [
       { input: Campaign, set: { starts: "2026-09-28" }, now: "2026-09-01T09:00:00Z", leaves: [rec(Interaction, told), rec(Interaction, toldAgain)] },
-      { input: Customer, set: { party: "test-corner-shop-company" }, leaves: [rec(Interaction, told)] },
+      { input: Customer, set: { party: "test-other-company" }, leaves: [rec(Interaction, told)] },
     ],
     takenBack: [{ input: Campaign, set: { status: "cancelled" } }, { input: Customer, set: null }],
   },

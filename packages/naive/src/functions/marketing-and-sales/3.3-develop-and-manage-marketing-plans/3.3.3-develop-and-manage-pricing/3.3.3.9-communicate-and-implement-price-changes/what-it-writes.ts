@@ -52,6 +52,7 @@ export const specification: Specification = {
     changed: [
       { input: PriceList, set: { status: "superseded" }, leaves: [rec(Interaction, told)] },
       { input: SalesOrder, set: { status: "settled" }, leaves: [rec(Interaction, told)] },
+      { input: SalesOrder, set: { status: "settled" }, now: "2026-03-09T09:00:00Z", leaves: [rec(Interaction, told)] },
     ],
     takenBack: [{ input: PriceList, set: { status: "retired" } }, { input: SalesOrder, set: { status: "void" } }],
   },

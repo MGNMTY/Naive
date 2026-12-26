@@ -61,6 +61,10 @@ const againForRolls: Meeting = {
   ...again, minutes: [{ ...left, at: second, text: "Left out: the school now asks for rolls too, and the quote has none." }, { ...noOven, at: second }, { ...labelled, at: second }],
   outcome: { reached: "yes", summary: "Fix and review again. The quote leaves out the rolls.", follow_up: `test-seller adds the rolls, and ${bakerFixes}.` },
 };
+/** Held a day sooner, because the offer is due before a review two working days on would begin. */
+const sooner = (m: Meeting, day: string): Meeting => JSON.parse(JSON.stringify(m).replaceAll(String(m.scheduled_for).slice(0, 10), day)) as Meeting;
+/** The first review before it was held: planned, with every part pending and nothing a person gives. */
+const planned = { status: "planned", agenda: review.agenda.map((a) => ({ ...a, status: "pending" })), opened_at: undefined, closed_at: undefined, minutes: undefined, outcome: undefined };
 const nextWeek = "2026-03-09T09:00:00Z", amended = { solicitation: { ...sale.solicitation, amendments: [{ issued_on: "2026-03-06", change: "Rolls are asked for too" }] } };
 
 export const specification: Specification = {
@@ -133,6 +137,7 @@ export const specification: Specification = {
     changed: [
       { input: Quote, set: { lines: [...quote.lines, { id: "no-gluten", description: "Test loaves without gluten. On a day with no oven a test neighbour bakes for us", quantity: 20, amount: { value: 60, currency: "USD" } }], total: { value: 860, currency: "USD" }, updated: "2026-03-06" }, now: nextWeek, leaves: [rec(Meeting, review), rec(Meeting, again)] },
       { input: Opportunity, set: amended, now: nextWeek, leaves: [rec(Meeting, review), rec(Meeting, againForRolls)] },
+      { input: Opportunity, set: { solicitation: { ...amended.solicitation, due_at: "2026-03-11T08:00:00Z" } }, now: nextWeek, leaves: [rec(Meeting, review), rec(Meeting, sooner(againForRolls, "2026-03-10"))] },
       { input: Risk, set: { consequence: "No bread is baked for two days" }, now: nextWeek, leaves: [rec(Meeting, review)] },
       { input: Obligation, set: { due_date: "2026-08-01" }, now: nextWeek, leaves: [rec(Meeting, review)] },
     ],
@@ -142,6 +147,10 @@ export const specification: Specification = {
       { input: Risk, set: { status: "closed" }, leaves: [rec(Meeting, withoutRisk)] },
       { input: Obligation, set: { status: "not-applicable" }, leaves: [rec(Meeting, withoutDuty)] },
     ],
-    answered: [{ record: Meeting, set: { status: "closed" }, then: { input: Opportunity, set: amended, now: nextWeek, leaves: [rec(Meeting, againForRolls)] } }],
+    answered: [
+      { record: Meeting, set: { status: "closed" }, then: { input: Opportunity, set: amended, now: nextWeek, leaves: [rec(Meeting, againForRolls)] } },
+      { record: Meeting, set: planned, then: { input: Risk, set: { title: "The only test oven stops" }, now: "2026-03-03T09:00:00Z", leaves: [rec(Meeting, { ...review, agenda: [asked, { ...danger, title: "What could go wrong: The only test oven stops" }, duty] })] } },
+      { record: Meeting, set: planned, then: { input: Opportunity, set: { solicitation: { ...sale.solicitation, due_at: "2026-03-04T08:00:00Z" } }, leaves: [rec(Meeting, { ...review, scheduled_for: "2026-03-03T09:00:00Z" })] } },
+    ],
   },
 };

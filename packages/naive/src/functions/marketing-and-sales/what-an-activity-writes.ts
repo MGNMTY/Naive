@@ -62,6 +62,8 @@ export type InState = {
   readonly set: Readonly<Record<string, unknown>> | null;
   /** What the activity leaves when its answer lets it go on or start again. Unset when the answer holds. */
   readonly leaves?: readonly Rec[];
+  /** What the model has ready, when that is not what should be left: nothing, because it finds that its words still hold, or a new draft of something the run may not ask it for. */
+  readonly modelSays?: readonly Rec[];
   /** The business's time when it runs in this state, when that is not the example's own. */
   readonly now?: string;
 };

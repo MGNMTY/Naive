@@ -77,6 +77,8 @@ export const specification: Specification = {
     ],
     changed: [
       { input: Channel, set: bigger, leaves: [rec(Channel, more), rec(Channel, { ...stall, ...bigger }), rec(Request, { ...ask, about: about(3000, 500) })] },
+      // The tool is cut off after it was read, so its capacity goes and the request says that the channel has none.
+      { input: Connection, set: { status: "revoked", note: undefined }, leaves: [rec(Channel, email), rec(Request, first)] },
       { input: Channel, set: { capacity: counted }, leaves: [rec(Channel, { ...email, capacity: counted }), rec(Channel, { ...stall, capacity: counted }), rec(Request, ask)] },
       {
         input: Connection, set: { note: "Sends 800 emails a day. The next test plan sends 2000 a day and takes 2 days to start." },
