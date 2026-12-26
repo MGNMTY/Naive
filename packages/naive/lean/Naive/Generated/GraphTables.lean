@@ -226,6 +226,32 @@ def change_request : Table := {
 }
 /-- The channel kind's table, as describe in machine.ts gives it. -/
 def channel : Table := access_grant
+/-- The component kind's table, as describe in machine.ts gives it. -/
+def component : Table := {
+  states := [
+    { name := "void", stage := .absent, absorbing := false },
+    { name := "empty", stage := .absent, absorbing := false },
+    { name := "derived", stage := .absent, absorbing := false },
+    { name := "waiting", stage := .proposed, absorbing := false },
+    { name := "held", stage := .done, absorbing := false },
+    { name := "stale", stage := .«open», absorbing := false }
+  ],
+  events := [
+    { kind := "fill", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "approve", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "compute", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "bound-record-changed", cls := .reaction, fire := .system "projector", agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "empty", event := "fill", to := some "waiting", guards := ["has-a-record"] },
+    { src := "stale", event := "fill", to := some "waiting", guards := ["has-a-record"] },
+    { src := "waiting", event := "approve", to := some "held", guards := ["within-its-limit"] },
+    { src := "derived", event := "compute", to := some "held", guards := ["has-a-record"] },
+    { src := "stale", event := "compute", to := some "held", guards := ["has-a-record"] },
+    { src := "waiting", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] },
+    { src := "held", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] }
+  ]
+}
 /-- The configuration-item kind's table, as describe in machine.ts gives it. -/
 def configuration_item : Table := access_grant
 /-- The conformance kind's table, as describe in machine.ts gives it. -/
