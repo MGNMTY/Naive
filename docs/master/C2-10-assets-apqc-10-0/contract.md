@@ -20,7 +20,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | hazardous-substance | 10.4.8, 10.4.11.1, 10.4.11.3 | 10.4 | 10.4 | assets/asset-end-of-life.json, section |
 | waste-manifest | 10.4.11.7, 10.4.11.8 | 10.4.11 | 10.4 (lifted) | assets/asset-end-of-life/waste-manifests/, one file per entry |
 | property-strategy (schema not built) | 10.1.1.1, 10.1.1.2, 10.1.2.1 | 10.1 | 10.1 | assets/asset-acquisition.json, section |
-| capital-plan (schema not built) | 10.2.1.1, 10.2.1.3 | 10.2.1 | 10.2 (lifted) | assets/asset-construction.json, section |
+| capital-plan (no type of its own: the maintenance plan holds it, Torian 2026-12-26) | 10.2.1.1, 10.2.1.3 | 10.2.1 | 10.2 (lifted) | assets/asset-construction.json, section |
 | construction-plan (schema not built) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 10.2 | 10.2 | assets/asset-construction/construction-plans/, one file per entry |
 | take-back-route (schema not built) | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/asset-end-of-life.json, section |
 | part-disposition (schema not built) | 10.4.5, 10.4.6, 10.4.7 | 10.4 | 10.4 | assets/asset-end-of-life/part-dispositions/, one file per entry |
