@@ -2,7 +2,7 @@
   "id": "hosted-platform",
   "product": "naive",
   "phase": 3,
-  "title": "The hosted Naive platform on Cloudflare",
+  "title": "The hosted Naive platform on Neon",
   "after": [
     "core-view-1-box-and-zones",
     "durability"
@@ -17,8 +17,8 @@
   ],
   "waits_on": {
     "person": "Torian",
-    "for": "a Cloudflare account"
+    "for": "a yes to use the Neon project"
   },
-  "scope": "The move to Cloudflare, taken out of build-method step 8 (EE-361).",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "scope": "The move to Neon (EE-546), taken out of build-method step 8 (EE-361).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP"
 }

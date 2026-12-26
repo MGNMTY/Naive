@@ -18,6 +18,16 @@ A view's folder holds the view, its node kind contracts in `kinds/`, and the TLA
 
 The plan from today to the end state is [the master roadmap](roadmap/README.md), generated from `docs/master/roadmap/`: each product's phases, exit rows and items in derived order, and what waits on a person (EE-418).
 
+## Decided, and still to be written into the views
+
+These decisions are newer than the views beside them. Where a view disagrees with one, the decision holds. Each view is rewritten once a real walk through Discovery has run, and its row then leaves this table.
+
+| Decision | What it changes | Views it makes out of date |
+|---|---|---|
+| [EE-550](../decisions/EE-550.json) | We own the Naive platform, built from open-source parts, with BPMN, DMN and SHACL each doing one job. | [Programs](B15-programs/README.md), [Levels in Effect](D1-the-levels-in-effect/README.md), [Inputs](B8-inputs-import-fail-request/README.md), [Authority and threat model](B12-authority-and-threat-model/README.md), [Web app](D10-the-web-app/README.md) |
+| [EE-551](../decisions/EE-551.json) | A new business starts from one of nine places, and no order is fixed for everyone. | [The venture and the 13 functions](C1-the-venture-and-the-13-functions/README.md), [Strategy](C2-1-strategy-apqc-1-0/README.md) |
+| [EE-552](../decisions/EE-552.json) | Every layer is tested against the real system underneath it. | [Build readiness](D11-build-readiness/README.md), [The outside](A3-the-outside-boundary-roles-system-of-record-capabi/README.md) |
+
 ## Daedalus
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
@@ -100,7 +110,7 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | D10-the-web-app/models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
 | D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z; gate table and merge queue decided 13:32Z, EE-339) | daedalus/models/build (Build.tla, derived.cfg passes, cached.cfg fails) | yes | partly |
 | D12 | [Roadmap state](D12-roadmap-state/README.md) | design definition | analysis (Torian verified 21:46Z) | daedalus/models/roadmap (Roadmap.tla, derived.cfg passes, stored.cfg fails) | yes | partly |
-| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z, Cloudflare rewrite 21:42Z) | D13-hosted-platform/models/box-lifecycle (BoxLifecycleDO.tla, design.cfg passes, deleteall.cfg, keyinpitr.cfg and noexport.cfg fail) | no | no |
+| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z, moved to Neon 2026-12-25 09:48Z) | D13-hosted-platform/models/box-lifecycle (BoxLifecycleDO.tla, design.cfg passes, deleteall.cfg, keyinpitr.cfg and noexport.cfg fail) | no | no |
 | D14 | [The build method in Effect](D14-the-build-method-in-effect/README.md) | design definition | analysis (decided by Torian on cards 2026-12-17 00:17Z to 01:25Z, verified 02:34Z) | daedalus/models/arch-graph (design.cfg holds, registry.cfg fails), daedalus/models/spec-life (design.cfg holds, latecleanup.cfg and nopin.cfg fail), daedalus/models/extension (design.cfg holds, nomigrate.cfg and nogate.cfg fail) | no | no |
 
 ## Gap table

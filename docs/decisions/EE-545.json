@@ -1,0 +1,25 @@
+{
+  "id": "EE-545",
+  "date": "2026-12-25",
+  "decision": "A process states its inputs and outputs, and nothing inside it can add to either. Each element inside runs its own logic as soon as its inputs let it, side by side with the others, and each output is handed on the moment it is recorded. The run of the process keeps the version, the budget and the log, and holds no element's logic. There is one engine: these rules go into the runner on main, one at a time, each with a test that runs Strategy's first process. Not built.",
+  "why": "Torian agreed on 2026-12-25 09:48Z (cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP), after saying on 2026-12-24 23:49Z (cmsg_01TRojivaFzywKqAKrsycdv8MGbD5hSuc8qNKVhFgAPaqE) that inputs and outputs belong to the process itself. The Programs view said both that an element is its own logic and that a process's program is data one runner reads.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-543",
+    "EE-544"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/grammar-and-packs.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An activity that reads a record its process does not state, a second engine beside the runner, or an element's logic kept in the runner. The tests of rules PE-1 to PE-6 replace this judgment as they are built.",
+    "owner": "F-master"
+  }
+}

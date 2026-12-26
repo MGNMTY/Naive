@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD1 (one live model of the business), FD3 (only a person decides what the business offers) |
+| Serves | FD1 (one live model of the business), FD3 (who decides what the business offers) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; the Bug model in [`models/bug/`](models/bug/Bug.tla) and the Register model in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) by TLC |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |

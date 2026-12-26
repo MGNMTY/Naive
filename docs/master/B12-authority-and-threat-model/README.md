@@ -83,7 +83,7 @@ What this view provides to the views written against it, and what it requires, o
 
 | Aspect | Provided | Required |
 |---|---|---|
-| Purpose | The rule that only a person decides, stated once for every view to cite (EE-387). | None: the business's goals and weights are records owned by the Decisions view. |
+| Purpose | The rule on who decides, stated once for every view to cite ([part 5.1](#51-who-may-act), EE-542). | None: the business's goals and weights are records owned by the Decisions view. |
 | Function | The door's admission: an entry, its signer and the box's policy in; admitted, held or refused with a named reason out, by the checks of part 5.2 in their order. | The statechart table of each kind, so a move it lacks is refused: the element contract (`B1:element`). |
 | Authority | Who may act (part 5.1), the three entry classes (part 5.2.1), the key rules (part 5.5) and the clearance ladder for anything that leaves (part 5.7). | Roles and their holdings: `B14:role`. A security-loosening ask is a decision: `B6:decision`. |
 | Behavior | The lifecycles of the `permission` and `signing-key` kinds (part 5.6), and a worker's reach ending in the act that suspends it (part 8.1). | A worker's lifecycle: `D4:worker`. A wait on a person is a person step of a program run: `B15:workflow-run`. |
@@ -110,6 +110,8 @@ How the door meets each face, one row per aspect, then the parts that say it. Ea
 ### 5.1 Who may act
 
 People sign acts; roles bound reach ([B14](../B14-operators/README.md)); workers write within reach while active; relays, models, and connectors never sign or decide. Details in [white-box details](white-box-details.md#51-who-may-act).
+
+**Who decides (EE-542).** Naive decides and acts on its own within limits the business sets. It stops for a person only where the law needs one, or where the business has said so. Every decision records who or what made it, on which inputs, and under which limit. Not built (owner F-master): the limits, so today the door still holds an agent's decision for a person.
 
 Not built: a mechanism slot that names a role, and holdings for Naive's own builders (owner F-master).
 

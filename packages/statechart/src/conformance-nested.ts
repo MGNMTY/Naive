@@ -62,7 +62,7 @@ export const conformanceNested: NodeKind<NestedState, NestedData, NestedEvents> 
     { from: "high", on: "finish", to: "top" },
     // The child's row beats its ancestor's: `begin` goes to `climb`, and any other state of the path arrives.
     { from: "begin", on: "skip", to: "climb" },
-    { from: "path", on: "skip", to: "arrived" },
+    { from: "path", on: "skip", to: "arrived", internal: true },
     { from: "path", on: "rewind", to: "begin", internal: true },
     { from: "climb", on: "again", to: "climb" },
     // Both regions may leave `live` on one event. The path comes first in the chart, so its row is the one taken.

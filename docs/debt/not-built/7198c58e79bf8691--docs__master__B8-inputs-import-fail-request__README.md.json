@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B8-inputs-import-fail-request/README.md",
-  "anchor": "7198c58e79bf8691",
-  "owner": "F-master",
-  "text": "| 9 | open | \"The many ways this is communicated, and its edge cases, get a section of their own (not written)\", so how a request reaches a person or an outside party, and what of it leaves the box, is not designed. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |"
-}

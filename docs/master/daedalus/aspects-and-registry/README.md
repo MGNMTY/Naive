@@ -6,7 +6,7 @@ Up: [the master design](../../README.md)
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Architecture framework (the standard Daedalus holds and Naive inherits) |
 | Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are Naive platform data (M1) |
-| Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice in the effects aspect |
+| Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice, the runtime all eight aspects run on |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: TLA+ models [`vendor-fact`](../models/vendor-fact/VendorFact.tla) and [`recommendation`](../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../models/vendor-fact/README.md), [recommendation](../models/recommendation/README.md)) say |
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
@@ -63,9 +63,9 @@ A system's concerns are called **aspects**, the word ArchiMate uses. ArchiMate 3
 | structure | what exists: records, node kinds, the levels, the graph's shape | active and passive structure | ArchiMate, BFO, JSON Schema |
 | behavior | how a thing changes over time. State is part of behavior | behavior | ArchiMate, SCXML (mapped), TLA+ (EE-364) |
 | function | what an element transforms, as an IDEF0 box (inputs, controls, outputs, mechanisms) | ours | IDEF0, APQC PCF, Gero FBS (background) |
-| effects | input and output, failure, concurrency and services, run only at entry points | ours | none. Effect is a vendor choice here |
+| effects | outside effects: what an element changes outside the business, such as an email sent or a payment made (EE-542) | ours | none. Effect the runtime is not this aspect: all eight aspects run on it |
 | derivation | stored, computed or compiled outputs | ours. ArchiMate's "derivation" means deriving relationships, another meaning | none |
-| authority | who may act, signed acts, decision rights. Only a person decides | ours | [OWASP ASVS](ref:owasp-asvs) |
+| authority | who may act, signed acts, decision rights, within the limits the business sets | ours | [OWASP ASVS](ref:owasp-asvs) |
 | observation | what we can see happened: traces, logs, metrics, provenance, the timeline | ours | OpenTelemetry (mapped), PROV-O, CloudEvents |
 | purpose | why: goals, objectives, drivers, values | motivation | ArchiMate motivation, OMG BMM (mapped) |
 
@@ -73,7 +73,7 @@ Gero's function, behavior, structure ontology is a research ontology, not a stan
 
 #### The core rule, naming every aspect
 
-> Everything we build is described in eight aspects, and each has one home. Structure is records and node kinds on one graph. Behavior is each kind's statechart, driven by one event stream. Function is each element's IDEF0 contract. Effects are Effect programs that run only at entry points. Derivation is computed or compiled outputs, never stored twice. Authority is signed acts through the one door, and only a person decides. Observation is the timeline, provenance and OpenTelemetry traces. Purpose is signed goals and weights that decisions read. A design names its choice for every aspect, or says "none" with a reason, and the coverage check holds it to that.
+> Everything we build is described in eight aspects, and each has one home. Structure is records and node kinds on one graph. Behavior is each kind's statechart, driven by one event stream. Function is each element's IDEF0 contract. Outside effects are what an element changes outside the business, such as an email sent or a payment made. All eight aspects run on Effect. Derivation is computed or compiled outputs, never stored twice. Authority is signed acts through the one door, within the limits the business sets. Observation is the timeline, provenance and OpenTelemetry traces. Purpose is signed goals and weights that decisions read. A design names its choice for every aspect, or says "none" with a reason, and the coverage check holds it to that.
 
 This wording replaces the project's "state machines plus Effect" rule once the project instruction is changed (a person's act, not built).
 
@@ -95,7 +95,7 @@ A **reference profile** is a published, sourced set of recommended choices per a
 | product | effects runtime (effects, technology) | Effect | EE-125 |
 | product | language (structure and behavior, technology) | TypeScript | EE-087 |
 | product | runtime (effects, technology) | Node 22.19 or later | EE-158 |
-| product | hosting and compute (effects, technology) | Cloudflare Workers and Durable Objects; Fly.io plus Neon is the fallback | EE-344 |
+| product | hosting and compute (effects, technology) | Neon Functions, Postgres and Object Storage | EE-546 |
 | product | connector tokens (authority, technology) | Nango | EE-362 |
 | product | sign-in (authority, technology) | Better Auth, self-hosted | EE-363 |
 | product | telemetry (observation, technology) | OpenTelemetry over OTLP; the backend is open | Observability view |
@@ -126,7 +126,7 @@ Vendors of physical engineering tools (Siemens, PTC, Dassault, Ansys and others)
 
 ### Authority
 
-- Only a person decides a slot; an agent's attempt to decide is held as a draft (`agent.cfg` bug path in `Recommendation.tla`).
+- A person decides a slot of our own stack; an agent's attempt to decide is held as a draft (`agent.cfg` bug path in `Recommendation.tla`).
 - Every vendor is Naive platform data, never hardcoded in application code outside `packages/naive/src/interfaces/` (EE-395).
 - A business's own re-checked vendor fact stays inside its box and never flows upstream into the shared registry by itself.
 
@@ -148,7 +148,7 @@ From answers to a ranking in eight steps:
 
 | Part | Owner | Lives in |
 |---|---|---|
-| The eight aspects and the core rule | Daedalus (the architecture standard) | this view; the encoded aspect list in `packages/daedalus/src/standard/` (not built) |
+| The eight aspects and the core rule | Daedalus (the architecture standard) | this view; the encoded aspect list in [`shape.ts`](../../../../packages/daedalus/src/standard/shape.ts) |
 | Catalog records for standards | Naive's standards catalog | `packages/naive/src/terms/standards/` |
 | Slots, factors, questions, fact kinds, vendors | the registry, Naive platform data shipped with Naive | `packages/naive/library/` (not built) |
 | Our slot decisions | the company | `docs/decisions/` (EE records with a `chooses` list, not built) |
@@ -204,7 +204,10 @@ Bind the eight-aspect vocabulary into Daedalus's standard package and bind the r
 
 ### Function
 
-- The encoded aspect list will live in `packages/daedalus/src/standard/` (not built) alongside `coverage.ts` and feed `check-view-sections.ts` and the profile coverage check (not built).
+- The encoded aspect list lives in `packages/daedalus/src/standard/shape.ts` with the shape every design is written in (EE-556): every place a change touches, times the eight aspects, times five questions, each cell a requirement or a reason it does not apply.
+- `packages/daedalus/src/checks/check-design-grid.ts` refuses by name a blank cell, a place left out, a sentence that fills two cells, and a part or a proof that is not in the code.
+- A design is not done while an outside service was only played by a stand-in, which the check finds from the code. A real run counts only with ids the service gave out.
+- That list will feed `check-view-sections.ts` and the profile coverage check (not built).
 - The scorer folds into the Decisions view's scoring engine so one Effect program ranks options across every slot, computing score sums, top-flip sensitivity, and value-of-information question ordering (not built).
 - The vendor lint will extend the dependency rule checks (`packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`) to reject vendor ids outside `packages/naive/src/interfaces/` (not built). Binding: `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`, `packages/daedalus/src/checks/check-view-sections.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`.
 
@@ -327,6 +330,7 @@ ArchiMate (adopted, with our four aspects as an extension), TOGAF (building bloc
 | Id | Decision | Enforcer |
 |---|---|---|
 | EE-394 | The eight aspects, ArchiMate adopted with our four as an extension, and the core rule names every aspect | the profile coverage check (not built) |
+| [EE-556](../../../decisions/EE-556.json) | A design answers five questions in each aspect of each layer and connection it touches, and the grid feeds the twelve gap questions | `packages/daedalus/src/checks/check-design-grid.ts` |
 | EE-395 | Vendors are Naive platform data; code names none. Narrows EE-222 | the vendor lint (not built) |
 | EE-396 | The stack register is generated from the profiles; its 26 undecided rows move onto one backfill decision | `check-stack-register.ts` once generated (not built) |
 | EE-397 | Reference profiles, narrow scope and the registry's place in Daedalus | the profile coverage check (not built) |
@@ -351,12 +355,12 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | 9 | answered | Nothing leaves the box: a recommendation is a draft until a person decides, and connecting a vendor is a separate person act |
 | 10 | open | Two decisions on one slot at once are not modeled; one open decision per system and slot is the rule and its check is not built |
 | 11 | answered | A withdrawn slot decision leaves the profile row `undeclared` or `left-over`, which the coverage check reports ([Black box: Derivation](#derivation)) |
-| 12 | answered | Code ranks, and only a person decides (agent.cfg bug path refused) |
+| 12 | answered | Code ranks, and a person decides a slot (agent.cfg bug path refused) |
 
 ## Open work
 
 In roadmap order (item `aspects-registry`, after build method step 8):
-1. The aspects as an encoded list in `packages/daedalus/src/standard/`, the five catalog records, and the term engine admitting the six nouns. Not built.
+1. The five catalog records, and the term engine admitting the six nouns. Not built.
 2. The five-step pass over the language rubric, the visibility rubric and the stack register. Not built.
 3. The builds: the scorer fold into the Decisions view, the registry records for our two profiles, the profile-row kind, reference profiles, the coverage check and the vendor lint. Not built.
 4. One slot decision per Daedalus overlap row above. Not built.

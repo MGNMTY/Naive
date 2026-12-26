@@ -8,7 +8,7 @@ import { Cause, Effect, Exit } from "effect";
 import { existsSync, readFileSync } from "node:fs";
 import { confidenceCall, writerRule } from "../engine/gate.ts";
 import { askGate } from "../engine/gate-service.ts";
-import { blockedWriteEffect, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
+import { blockedWriteEffect, foreignLinksEffect, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
 import type { Override, OverrideRecord } from "../engine/prerequisites.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
@@ -99,6 +99,18 @@ export function reachOfWrite({ dir, r, route, projector, actor = "agent", acting
   const v = reachRefusal({ role, route, table: r.route, dir });
   return v ? { ok: false, error: v.why, gate_rule: v.rule, refused_by: v.source, may_write: v.writes } : null;
 }
+
+/**
+ * An agent's page addresses, refused where a process fills the record from Naive's own web search (foreignLinksEffect in
+ * packages/naive/src/engine/prerequisites.ts, WS-3, EE-547). The run's own write passes, and so does a person's.
+ */
+export const harnessLinksOf = Effect.fnUntraced(function* ({ dir, r, file, input, actor = "agent", acting = false, projector = false, ofRun = false }: {
+  dir: string; r: GateRoute; file: string; input: unknown; actor?: string; acting?: boolean; projector?: boolean; ofRun?: boolean;
+}): Effect.fn.Return<Refusal | null, NaiveError, "kernel/Files"> {
+  if (projector || ofRun || (actor === "person" && !acting)) return null;
+  const why = yield* foreignLinksEffect(dir, { table: r.route, file, input });
+  return why === null ? null : { ok: false, error: why, gate_rule: "only-our-search", refused_by: "packages/naive/src/engine/program/search.ts" };
+});
 
 /**
  * Why a call that says it is a person does not count as one, checked before a write is judged: the name it gives, as

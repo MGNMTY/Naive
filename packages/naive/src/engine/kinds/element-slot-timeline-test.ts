@@ -59,7 +59,7 @@ test("judge proposal succeeds and emits an element-slot event to the timeline", 
   assert.equal(tl.events.length, 1);
   assert.equal(tl.events[0]?.node, slotNode("9.2.1", "outputs"));
   assert.equal(tl.events[0]?.kind, "propose");
-  assert.deepEqual(tl.events[0]?.payload, proposal);
+  assert.deepEqual(tl.events[0]?.payload, { ...proposal, event_version: 1 }, "a line read back carries the version of its event");
 });
 
 test("non-judge actors are rejected with SlotTransitionRefused and emit nothing to the timeline", () => {

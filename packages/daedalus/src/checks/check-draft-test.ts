@@ -7,7 +7,7 @@ import { readViews } from "./check-design-docs-baseline.ts";
 import { checkDraft, draftReport, inDraft, landingOf, parseArgs, printed, type Draft, type DraftReport, type Ground } from "./check-draft.ts";
 import { readAllPartitionViews } from "./check-view-sections.ts";
 
-const GROUND: Ground = { drivers: new Set(["FD1"]), modules: new Set(["Effect"]), folders: new Map([["B9", "B9-x"], ["daedalus/y", "daedalus/y"]]), viewsWithTable: new Set(["B9"]), present: new Set() };
+const GROUND: Ground = { drivers: new Set(["FD1"]), modules: new Set(["Effect"]), folders: new Map([["B9", "B9-x"], ["daedalus/y", "daedalus/y"]]), viewsWithTable: new Set(["B9"]), present: new Set(), designs: new Map([["packages/x.design.ts", { lacks: [], untested: [] }]]), older: false };
 const draft = (text: string, over: Partial<Draft> = {}): Draft => ({ file: "/tmp/draft.md", text, lands: null, page: false, ...over });
 const of = (r: DraftReport, rule: string): string[] => r.findings.filter((f) => f.rule === rule).map((f) => f.message);
 const table = (row = "| 1 | answered | [here](#x) |"): string => ["## Gap table", "", "| # | State | Answer |", "|---|---|---|", row, ...Array.from({ length: 11 }, (_, i) => `| ${i + 2} | answered | [here](#x) |`)].join("\n");
@@ -17,6 +17,18 @@ test("a draft outside docs/master is held to the thirteen sections: an empty one
   const r = draftReport(draft("# A design\n\nWords.\n"), GROUND);
   assert.equal(of(r, "sections").length, 13);
   assert.match(of(r, "sections")[0]!, /^no header table/);
+});
+test("a draft with no running code is refused, and so is one whose design skipped its groundwork", () => {
+  const bare = draftReport(draft("# A design\n"), { ...GROUND, designs: new Map() });
+  assert.match(of(bare, "running code")[0]!, /links no \*\.design\.ts module/);
+  const skipped = draftReport(draft("# A design\n"), { ...GROUND, designs: new Map([["packages/x.design.ts", { lacks: ["earlier decision: EE-412 is not answered"], untested: ["effects: Kill it halfway."] }]]) });
+  assert.deepEqual(of(skipped, "running code"), ["packages/x.design.ts: earlier decision: EE-412 is not answered"]);
+  assert.match(printed(draft("# A design\n"), skipped).join("\n"), /1 of the eight aspect tests is not there yet:\n {4}effects: Kill it halfway\./);
+});
+test("a file main already holds is excused only while it links no design, and the report says so", () => {
+  const d = draft("# A design\n"), r = draftReport(d, { ...GROUND, designs: new Map(), older: true });
+  assert.deepEqual(of(r, "running code"), []);
+  assert.match(printed(d, r).join("\n"), /excused only because main already holds this file/);
 });
 test("the header rows are read once the draft has a header table", () => {
   const r = draftReport(draft("# A\n\n| Field | Value |\n|---|---|\n| Viewpoint | Logical |\n"), GROUND);
@@ -84,6 +96,6 @@ test("every view on main, read as a draft of itself, misses no section, and a Na
 test("a page under a Daedalus view may be covered by that view's gap table", async () => {
   await runMain(Effect.gen(function* () {
     const { report } = yield* checkDraft(new URL("../../../../docs/master/daedalus/build-method-program/skills.md", import.meta.url).pathname, { as: "daedalus/build-method-program", page: true });
-    assert.deepEqual(report.findings, []);
+    assert.deepEqual(report.findings.filter((f) => f.rule !== "running code"), []);
   }));
 });

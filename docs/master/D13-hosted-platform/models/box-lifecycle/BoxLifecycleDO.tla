@@ -1,17 +1,17 @@
 ---- MODULE BoxLifecycleDO ----
-\* One business's box on the hosted Naive platform on Cloudflare (EE-344).
-\* The box is one Durable Object. Its SQLite keeps 30 days of point-in-time
-\* recovery (PITR), so a deleteAll leaves restorable history behind. R2 holds
+\* One business's box on the hosted Naive platform on Neon (EE-546).
+\* The box is its rows in Postgres. The database keeps a history of up to 30 days that can be
+\* restored (PITR), so deleting the rows leaves restorable history behind. Object Storage (r2 here) holds
 \* blobs and the nightly signed archives. Record payloads are encrypted in the
 \* application under the box's data key; the wrapped data key lives in a key store.
 EXTENDS Naturals
-CONSTANTS AppEncrypt,    \* payloads in SQLite and R2 encrypted under the box key
+CONSTANTS AppEncrypt,    \* payloads in Postgres and Object Storage encrypted under the box key
           KeyStorePitr,  \* the key store itself keeps restorable history
           ExportOn
 VARIABLES state, data, keys, exported, graceLeft
 vars == <<state, data, keys, exported, graceLeft>>
 
-\* data copies: live SQLite, its PITR history, R2 blobs and archives
+\* data copies: the live rows (sqlite here), their PITR history, blobs and archives
 \* key copies: the live wrapped key, and (if the key store has PITR) its history
 Init == /\ state = "none" /\ data = {} /\ keys = {} /\ exported = FALSE /\ graceLeft = 0
 
@@ -25,15 +25,15 @@ Export == state \in {"active", "suspended", "closing"} /\ exported' = TRUE /\ UN
 Close == state \in {"active", "suspended"} /\ state' = "closing" /\ graceLeft' = 2 /\ UNCHANGED <<data, keys, exported>>
 Cancel == state = "closing" /\ state' = "active" /\ graceLeft' = 0 /\ UNCHANGED <<data, keys, exported>>
 Tick == state = "closing" /\ graceLeft > 0 /\ graceLeft' = graceLeft - 1 /\ UNCHANGED <<state, data, keys, exported>>
-\* deleteAll on the object, delete the R2 prefix, delete the live wrapped key.
-\* PITR history of the object (and of the key store, if it has one) remains for 30 days.
+\* Delete the box's rows, its files and the live wrapped key.
+\* PITR history of the rows (and of the key store, if it has one) remains for 30 days.
 Delete == /\ state = "closing" /\ graceLeft = 0
           /\ (ExportOn => exported)
           /\ state' = "deleted"
           /\ data' = {"pitr"}
           /\ keys' = keys \ {"live"}
           /\ UNCHANGED <<exported, graceLeft>>
-\* someone restores the object from a PITR bookmark (an operator error or an attacker with account access)
+\* someone restores the rows from the PITR history (an operator error or an attacker with account access)
 Restore == /\ state = "deleted" /\ "pitr" \in data
            /\ data' = data \cup {"sqlite"}
            /\ keys' = IF "keyhist" \in keys THEN keys \cup {"live"} ELSE keys

@@ -38,6 +38,12 @@ export type ProgramFact = {
   readonly mechanism?: string;
   /** The record routes its tasks write and those it carries from the workflow it replaced, sorted. */
   readonly writes: readonly string[];
+  /** The places a written activity waits on that no earlier activity of the program makes, sorted. Left out when it is empty. */
+  readonly needs?: readonly string[];
+  /** The places its tasks make a first record of, sorted. A task that reads the place it writes only adds to what is there. Left out when it is empty. */
+  readonly makes?: readonly string[];
+  /** The places its tasks fill from Naive's own web search, sorted. No other agent may write a page's address there (EE-547). Left out when it is empty. */
+  readonly searches?: readonly string[];
   /**
    * The record types the program's agent writes itself, sorted: those a generate, label or compute task has an act on.
    * A person task's act is written as the person and a carried type has no task yet, so neither counts. A function
@@ -88,6 +94,20 @@ const writesOf = (p: Program, names: Names): string[] => [...new Set([
 /** The places a task reads. Pure. */
 const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
 
+/** The places a task makes a first record of: those it writes and does not read, or creates by its act. Pure. */
+const madeBy = (t: Task): readonly string[] => { const reads = readsOf(t); return t.kind === "person" ? [] : writesOfTask(t).map((w) => w.replace(/\/\[id\]$/, "")).filter((w) => ("act" in t && t.act?.act === "create") || !reads.includes(w)); };
+
+/** What a program waits on from elsewhere, and what it makes. An activity that waits on a record an earlier one makes waits on nobody else. Pure. */
+export const suppliesOf = (p: Program): Pick<ProgramFact, "needs" | "makes"> => {
+  const makes = new Set<string>(), needs = new Set<string>();
+  for (const a of Object.values(p.activities)) {
+    if (a.entry === unwritten) continue;
+    for (const r of a.entry.reads) if (!makes.has(r)) needs.add(r);
+    for (const t of Object.values(a.tasks)) for (const w of madeBy(t)) makes.add(w);
+  }
+  return { ...(needs.size ? { needs: [...needs].toSorted() } : {}), ...(makes.size ? { makes: [...makes].toSorted() } : {}) };
+};
+
 /** What a program runs once for: the type's place, and the places its intake reads beside it, sorted. Pure. */
 const subjectOf = (p: Program, names: Names): Pick<ProgramFact, "subject"> => {
   if (!p.subject) return {};
@@ -107,6 +127,9 @@ const actsOf = (p: Program): string[] => [...new Set(
   Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => ((t.kind === "generate" || t.kind === "label" || t.kind === "compute") && t.act ? [t.act.record.id] : t.kind === "repository" ? [t.act.record.id, t.keeps.record.id] : []))),
 )].toSorted();
 
+/** The places a task that searches the web writes, sorted. Pure. */
+const searchesOf = (p: Program): string[] => [...new Set(Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => t.kind === "generate" && t.search ? writesOfTask(t).map((w) => w.replace(/\/\[id\]$/, "")) : [])))].toSorted();
+
 /** One trigger as the readers name it: a record state's handle becomes the place its records are read from. Pure. */
 const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind === "record-state" ? { ...t, type: names.placeOf(t.type) } : t;
 
@@ -115,7 +138,7 @@ const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind =
  * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
  */
 export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
-  const mechanism = names.roleOf?.(p.id) ?? null, acts = actsOf(p), models = (["intake", "subject"] as const).filter((run) => asksModel(p, run) || unwrittenIn(p, run));
+  const mechanism = names.roleOf?.(p.id) ?? null, acts = actsOf(p), searches = searchesOf(p), models = (["intake", "subject"] as const).filter((run) => asksModel(p, run) || unwrittenIn(p, run));
   const intake = new Map(p.subject ? partsOf(p, "intake").map((x) => [x.id, x.finishes ? true as const : "part" as const]) : []);
   return {
     key: `${fn}/${p.id}`,
@@ -128,6 +151,8 @@ export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
     ...subjectOf(p, names),
     ...(mechanism === null ? {} : { mechanism }),
     writes: writesOf(p, names),
+    ...suppliesOf(p),
+    ...(searches.length ? { searches } : {}),
     ...(acts.length ? { acts } : {}),
     ...(models.length ? { asks_model: models } : {}),
   };

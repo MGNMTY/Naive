@@ -16,7 +16,7 @@ Daedalus is the general architecture framework and build kit used to design, ver
 | Implemented | mostly built (`company/daedalus.json`, `packages/daedalus/src/extension.ts`, `packages/daedalus/scripts/check-extensions.ts`, `packages/daedalus/src/placement.ts`). Per-PR bootstrapping from a `>=0.3.0` tag and external repository package publishing are not built |
 | Sources | [EE-353](../../../decisions/EE-353.json), [EE-358](../../../decisions/EE-358.json), [EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-368](../../../decisions/EE-368.json), [EE-392](../../../decisions/EE-392.json), [EE-406](../../../decisions/EE-406.json), [EE-420](../../../decisions/EE-420.json), [EE-451](../../../decisions/EE-451.json), [EE-452](../../../decisions/EE-452.json), [EE-491](../../../decisions/EE-491.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-451 and EE-452 |
-| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (who decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

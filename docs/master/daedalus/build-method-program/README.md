@@ -16,7 +16,7 @@ Daedalus runs our build method (ground, sketch, agree, build, verify, ship) as a
 | Implemented | not built (roadmap item `daedalus-method-program`). Built pieces it calls: preflight agreement check, claim lock and release pin |
 | Sources | [EE-369](../../../decisions/EE-369.json), [EE-392](../../../decisions/EE-392.json), [EE-393](../../../decisions/EE-393.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-413](../../../decisions/EE-413.json), [EE-445](../../../decisions/EE-445.json), [EE-446](../../../decisions/EE-446.json), [EE-447](../../../decisions/EE-447.json), [EE-448](../../../decisions/EE-448.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-445 to EE-448 |
-| Serves | FD1 (stateful objects on one graph), FD2 (workflows are Effect programs, skills are prompt text) and FD3 (only a person decides), [A0](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (stateful objects on one graph), FD2 (workflows are Effect programs, skills are prompt text) and FD3 (who decides), [A0](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

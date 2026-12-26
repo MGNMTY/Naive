@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "77fd20a0dea7b978",
+  "owner": "F-master",
+  "text": "Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. A decision within a limit the business set may be Naive's own (EE-542; the limits are not built). Until then only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer."
+}

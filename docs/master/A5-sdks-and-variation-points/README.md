@@ -197,7 +197,7 @@ The model is [models/extension](../daedalus/models/extension/README.md). TLC hol
 ```mermaid
 sequenceDiagram
   actor P as Person (IT holder)
-  box Hosted (the Naive platform, one Durable Object per box)
+  box Hosted (the Naive platform)
     participant D as door
     participant X as build-method extension
     participant C as connection port
@@ -239,7 +239,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 9 | answered | Connector sends follow A3's approval classes, and the outside tool's system-of-record state is a person's choice ([section 3](#3-connectors-by-record-class-and-industry)). |
 | 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3, the lifecycle](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#the-lifecycle-a-node-kind-per-record-type)). |
 | 11 | answered | Disabling an extension keeps its nodes and records read-only, and re-enabling resumes them; retiring it follows a final export ([section 6](#6-the-extension-sdk)). Revoking a client key follows the retire act. |
-| 12 | answered | A client acts with the key of a person or worker, and only a person decides; variation points name the role that may change each one ([section 2](#2-variation-points)). |
+| 12 | answered | A client acts with the key of a person or worker, within the business's limits (EE-542); variation points name the role that may change each one ([section 2](#2-variation-points)). |
 
 ## 9. Gap table for `extension-install`
 

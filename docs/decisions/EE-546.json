@@ -1,0 +1,29 @@
+{
+  "id": "EE-546",
+  "date": "2026-12-25",
+  "decision": "The hosted Naive platform runs on Neon: Neon Functions run the code, Neon Postgres holds the records, the timeline and the journal of long jobs, and Neon Object Storage holds files. The logic and the long jobs are TypeScript on Effect, whose workflow engine saves each step to Postgres. Every row carries its box's id and Postgres refuses a row of another box. Sign-in stays our own Better Auth and email stays with Cloudflare. Wrapped box keys stay outside Neon, in a store with no restorable history. Open: one database for every box or one each (one is recommended), where the screens are hosted, and where telemetry is viewed. Nothing has run on Neon, and no account is used or anything published without Torian's yes. Superseded: EE-344 (Cloudflare Durable Objects, with Fly.io as the fallback), held until commit db3f61291d.",
+  "why": "Torian agreed the stack on 2026-12-24 04:12Z (cmsg_01TRojivaFzywKqAKrsycdv82n3A6Y7QZjkp88fimMD5su), after asking whether our own storage was needed when Postgres does the same, and agreed on 2026-12-25 09:48Z (cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP) to bring the design in line with it. Nothing about how it behaves on Neon is proved yet: the tests of rules HP-1 to HP-6 do that.",
+  "status": "in-force",
+  "supersedes": [
+    "EE-344"
+  ],
+  "related": [
+    "EE-125",
+    "EE-363",
+    "EE-386",
+    "EE-389"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or code path that keeps a hosted box's records outside Postgres, runs its programs on Durable Objects, or keeps a box's key where a restore of the database brings it back. The tests of rules HP-1 to HP-6 replace this judgment as they are built.",
+    "owner": "F-master"
+  }
+}

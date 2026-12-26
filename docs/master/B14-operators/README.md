@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Implemented | partly: the role, worker and permission node kinds and the role library exist; the rest is listed in Open work |
 | Sources | fold thread 2026-12-15 11:42Z to 12:08Z (Torian's definition of operators); 14:47Z and 14:49Z (yes to all five recommendations; founder-only start; operators added on need or projection; digital workers as early employees; separation of duties through compensating controls); the 12-15 roles and mechanisms draft (folded in here); [B12](../B12-authority-and-threat-model/README.md) section 2; [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) section 2; EE-235, EE-300, EE-308, EE-309, EE-342, EE-348 |
 | Fold pass | new 2026-12-15, verified by Torian 14:49Z; 13-section spec pass 2026-12-19 |
-| Serves | FD3 (signed acts, one door; only a person decides), FD6 (decisions), FD1 (one graph) in [A0](../A0-architecture-drivers/README.md) |
+| Serves | FD3 (signed acts, one door; who decides), FD6 (decisions), FD1 (one graph) in [A0](../A0-architecture-drivers/README.md) |
 
 ## 1. Stakeholders and concerns
 

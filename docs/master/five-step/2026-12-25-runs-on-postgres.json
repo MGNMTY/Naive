@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-25-runs-on-postgres",
+  "date": "2026-12-25",
+  "about": "Plans three builds that land one after another: a run and its questions kept on Postgres (EE-546), Naive's sign-in page where a person answers (EE-554), and Gmail connected through Nango (EE-553, EE-555). Preflight reads a build's five-step lines from main, so this entry lands first. Question: must anything run on Neon to prove this? No: every rule is tested on a real Postgres on one machine, and one short check on Neon comes before a real founder's records go there. Delete: the second runner and the second set of run tables from the trial of 2026-12-24; the one runner stays. Simplify: one port under the runner, with a folder and Postgres behind it, so a process is written once. Accelerate: the three builds go side by side, and each test starts its own database. Automate: the tests run in CI and the rules of the design pages name them.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/store/postgres/**",
+      "verdict": "add",
+      "why": "The tables, which hold who may do what, and the one place that reads and changes records on Postgres. The tests that attack them sit beside them."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "The one runner. What it reads, holds and writes goes through one port, with the folder and Postgres behind it."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/**",
+      "verdict": "keep",
+      "why": "The real process the tests run on Postgres, and the test that it leaves the same records as on a folder."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "The command, the MCP server and the question in a harness work on the business the caller's key opens. The page a person answers on is served from here or from the hosted package."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The rule for when a record must name its business, now written once for both stores."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "Uses that one rule in place of its own copy."
+    },
+    {
+      "paths": "packages/naive/src/store/README.md",
+      "verdict": "keep",
+      "why": "Names the new folder."
+    },
+    {
+      "paths": "packages/naive/src/engine/connections*",
+      "verdict": "add",
+      "why": "The connection port and its Nango adapter, for Gmail only."
+    },
+    {
+      "paths": "packages/hosted/**",
+      "verdict": "add",
+      "why": "The sign-in page with a passkey, moved from the trial's storage onto Postgres."
+    },
+    {
+      "paths": "packages/daedalus/scripts/*.json",
+      "verdict": "keep",
+      "why": "The layer of each new folder and the entry of each new technology."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Effect's Postgres client, at Effect's own pinned version."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The same."
+    },
+    {
+      "paths": "packages/naive/src/engine/workflow-wait-test.ts",
+      "verdict": "keep",
+      "why": "Two of its cases wait a fixed number of seconds, which the Postgres tests of this build make too short when one runner carries both. This build gives them something to wait for instead."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests."
+    },
+    {
+      "paths": ".github/workflows/**",
+      "verdict": "keep",
+      "why": "Only if a runner lacks the Postgres the tests start."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "The rules on running on Neon, on talking with a harness and on reaching an outside tool name their tests as they are built."
+    }
+  ]
+}

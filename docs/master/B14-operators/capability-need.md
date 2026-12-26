@@ -86,6 +86,8 @@ The need is a read of the role's tools, not a second declaration. B2's connectio
 
 **Shape B, the need on the element.** An element's outside inputs, outputs and mechanism carry the requirement (record type and operation, as B2 and B15 say), and a cluster is computed from them. The role's `tools` stays only as the ceiling, and `required` either loses its meaning or is computed as the union over the elements that name the role. The cost: no map from record type and operation to a cluster exists, no slot is at place outside, 1,963 mechanisms are holes, and it goes against the item's agreed scope.
 
+EE-544 adds the narrowing for a task that calls out: the task names its kind of tool, so only that task waits and not the whole element ([what a run lacks](../B8-inputs-import-fail-request/what-a-run-lacks.md)).
+
 Shape A was chosen: it is the agreed scope, most of it is built, and Shape B has no data. An element's outside slots can narrow it later without a new stored fact.
 
 ## 4. The answer

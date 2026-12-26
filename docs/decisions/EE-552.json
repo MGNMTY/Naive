@@ -1,0 +1,26 @@
+{
+  "id": "EE-552",
+  "date": "2026-12-25",
+  "decision": "Every layer has a full test suite that runs against the real system underneath it. The suite covers every success, every error, the edge cases and work that happens at the same time. A stand-in may make a quick test quicker, and it never counts as proof that a layer works. The suites are written once the layers and the outside systems each one touches are defined. A test founder may be made at random to walk Discovery from each starting point (EE-551), and each run can be repeated exactly. Only what a founder brings or chooses is made at random. What comes from the outside world comes from the real system, an interview or a customer's answer is never invented, and a run that needs a real customer stops and says so. Test founders are labelled and kept apart from real businesses. This narrows EE-223: its synthetic customers, competitors and simulated tools no longer count as proof, and the rest of EE-223 stands. Open: the test accounts, the cost and how often each suite runs. Not built.",
+  "why": "Torian on 2026-12-25 at 18:30Z: \"We need actual tests for all of our systems. That includes all of the errors, all of the successes, the edge cases, the concurrencies\", and \"For every layer, we need full testing suites\" (cmsg_01TRojivaFzywKqAKrsycdv8BA4XygvsC8XqahTo4Wr6ta). He asked for the random walk at 18:24Z (cmsg_01TRojivaFzywKqAKrsycdv82r423V1YeqdWJxwyMbmnZf). On 2026-12-24 at 23:27Z he had asked for real failures and real wiring in place of simulations (cmsg_01TRojivaFzywKqAKrsycdv8QacXYtPuo1wGNdR2vAifUS). The limits on what may be random follow from that. They are the agent's, and were put to Torian before his 18:30Z message.",
+  "status": "in-force",
+  "related": [
+    "EE-223",
+    "EE-547",
+    "EE-550",
+    "EE-551"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A layer called done on tests that only ran against a stand-in, an invented customer answer used as evidence, or a test founder's records beside a real business's. The suites replace this judgment as they are built.",
+    "owner": "F-master"
+  }
+}

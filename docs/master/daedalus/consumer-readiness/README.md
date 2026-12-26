@@ -16,7 +16,7 @@ Two rules of the build kit over one derived node. **Named first consumer**: ever
 | Implemented | not built. What it reads that is built: the placement check, the four derived kinds, the corpus, the health run, the pin, `kitRun` and the view interface check |
 | Sources | Torian 2026-12-17 10:07Z and 22:06Z; the design spec; [EE-437](../../../decisions/EE-437.json) to [EE-444](../../../decisions/EE-444.json) |
 | Fold pass | new 2026-12-18 from the spec Torian verified 2026-12-17 22:06Z (cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp); its own fold pass is not run |
-| Serves | FD1 (a stateful thing is a node with a derived state) and FD3 (only a person decides), [A0](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (a stateful thing is a node with a derived state) and FD3 (who decides), [A0](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

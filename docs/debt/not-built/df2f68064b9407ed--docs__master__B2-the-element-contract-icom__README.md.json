@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B2-the-element-contract-icom/README.md",
+  "anchor": "df2f68064b9407ed",
+  "owner": "F-master",
+  "text": "| Effects | The contract is the type of the element's own Effect: its inputs, controls, outputs and mechanisms are what that Effect needs, checks, returns and calls (EE-542). Not built (owner F-master): today a program file and one runner hold the logic. | A run of the generated program: `B15:workflow-run`. A missing input raises a request by type: `B8:request`. An outside mechanism reaches its system through `C5:connection`. |"
+}

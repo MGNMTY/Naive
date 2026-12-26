@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Naive platform and the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
 | Verification method | [TLA+](ref:tla-plus) model checking on referenced channel, setup, and harness-retirement models; per-harness probes (What ships per harness) |
-| Evidence | `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`, `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.tla`, `docs/master/B15-programs/models/retire/Retire.tla` |
+| Evidence | `docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person/AskingAPerson.tla`, `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`, `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.tla`, `docs/master/B15-programs/models/retire/Retire.tla` |
 | Encoded as schema | no |
 | Implemented | no (channel bridges, MCP plugin packaging, `naive agent setup`, and per-harness probes are open work) |
 | Sources | 14 1. Goal; 14 2. Piece 1: the channel (decided); 15 2. The pattern every serious `platform` uses |
@@ -167,9 +167,13 @@ Keeping it working: plugins auto-update; marketplace entries pin a git ref or sh
 2. The command detects installed harnesses on the machine (Claude Code, Codex, Cursor, VS Code, Devin, Grok Build).
 3. For each harness with a supported plugin format (`.claude-plugin` or Agent Plugins 1.0), it installs the pinned plugin bundle; for harnesses without plugin support, it falls back to registering the remote MCP server plus skills.
 
+### 7.4 A step needs the founder, and the window closes
+
+[The founder closes the window](talking-with-a-harness.md#9-runtime-view-the-founder-closes-the-window), with how a harness and Naive talk in both directions. `ap-window-only.cfg`, `ap-accept.cfg`, `ap-stranger.cfg`, `ap-no-mail.cfg` and `ap-twice.cfg` break their rules, and `ap-design.cfg` holds ([the model](talking-with-a-harness.md#10-model)).
+
 ## 8. Models
 
-This context view relies on three referenced [TLA+](ref:tla-plus) model suites verified with `node packages/daedalus/scripts/tla.ts` (11 configs total):
+This context view has one model of its own, [asking a person](models/asking-a-person/README.md) (6 configs), and relies on three referenced [TLA+](ref:tla-plus) model suites verified with `node packages/daedalus/scripts/tla.ts` (11 configs total):
 
 | Model folder | Configs verified | Result | What it proves for A4 |
 |---|---|---|---|

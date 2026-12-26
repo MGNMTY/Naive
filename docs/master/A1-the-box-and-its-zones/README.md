@@ -365,7 +365,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 7 | open | A wrong line is corrected by a new line (EE-384); a mirrored record that disagrees with its outside source raises a reconciliation item for a person, and that item is not built (EE-390). |
 | 8 | answered | Per-box limits and cost in [D13 part 5](../D13-hosted-platform/README.md#5-limits-and-cost). |
 | 9 | answered | Only snapshots, sends and messages leave, each after a person's act ([7.1](#71-an-investors-question-reaches-finance-and-the-answer-goes-back-out)). |
-| 10 | answered | One door per box puts every act in one order ([D13 part 1](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 10 | answered | One door per box puts every act in one order ([D13 part 1](../D13-hosted-platform/README.md#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 11 | answered | Close, export and delete in [D13 part 4](../D13-hosted-platform/README.md#4-export-close-and-delete); erasing one person by key deletion (EE-386). |
 | 12 | answered | Only a person's signed act decides (EE-387); who may act is the permission kind in [B12](../B12-authority-and-threat-model/README.md). |
 

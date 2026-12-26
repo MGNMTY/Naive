@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/aspects-and-registry/README.md",
-  "anchor": "5e9e3cb21104ab56",
-  "owner": "F-master",
-  "text": "- The encoded aspect list will live in `packages/daedalus/src/standard/` (not built) alongside `coverage.ts` and feed `check-view-sections.ts` and the profile coverage check (not built)."
-}

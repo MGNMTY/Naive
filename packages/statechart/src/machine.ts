@@ -26,7 +26,7 @@
 
 import { Data, Schema } from "effect";
 import { createHash } from "node:crypto";
-import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
+import { chartOf, configAt, enabled, legal, macrostep, partings, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
 import { unknownWords, type Use } from "./vocabulary.ts";
 import type { Word } from "./word.ts";
 import type { SideEffect } from "./program.ts";
@@ -485,7 +485,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     }
     return null;
   };
-  const blocked = microstep(k.chart, from, event.kind, (t) => failed(t) === null) === null;
+  const blocked = !enabled(k.chart, from, event.kind, (t) => failed(t) === null);
   const overridden = blocked && mayPass && ctx.passes === undefined;
   if (blocked && !overridden) return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null }, guards);
   if (!ctx.admitted && !mayFire(spec.by, ctx)) {
@@ -501,7 +501,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   const out = macrostep(k.chart, from, event.kind, (t) => (overridden && t.on === event.kind) || failed(t) === null, (on, did) => {
     const cause = on === event.kind ? event : { kind: on, payload: null };
     for (const s of did.trace.exited) act(kind.states[s as S]?.exit, cause);
-    const at = placed(k, did.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
+    const at = placed(k, { active: did.active, history: from.history }) as { readonly s: S; readonly cfg?: Configuration<S> };
     const waiting = now.waiting;
     now = { ...at, data: now.data, causes: now.causes };
     if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
@@ -509,7 +509,8 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
   });
   if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null }, guards);
-  return { to: now, moved: true, held: false, refused: null, guards };
+  const rest = placed(k, out.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
+  return { to: { ...now, ...rest }, moved: true, held: false, refused: null, guards };
 }
 
 /** The two events that change a node's content and keep its state: `revise` once a person has approved it, `amend` before. */
@@ -847,7 +848,9 @@ function treeProblems(id: KindId, { states, moves }: MachineTable, initial: stri
     if (done !== null && typeOf(done) !== "compound" && typeOf(done) !== "parallel") out.push(`${id}: the row ${m.from} on ${m.on} waits for ${m.on}, which is never raised: ${done} holds no states`);
     if (m.history && !(to?.type === "compound" && to.history) && !(to?.type === "parallel")) out.push(`${id}: the row ${m.from} on ${m.on} goes to the history of ${m.to}, which keeps none`);
   }
-  return out;
+  // A chart is read only once its tree and its rows hold together.
+  if (out.length || initial === null || moves.some((m) => !shape.has(m.from) || (m.to !== "same" && !shape.has(m.to)))) return out;
+  return partings(chartOf({ states: Object.fromEntries(shape) as Record<string, StateShape<string>>, initial, moves })).map((why) => `${id}: ${why}`);
 }
 
 /** The rules of the states' timers. A timer fires while its state is active, so a row must take its event there. */

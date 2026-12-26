@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Implemented | partly: level 2 computed ICOM fit check runs in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts); holdings check, contract versions in program hash and parsed definition schema remain open (see Open work) |
 | Sources | 17 3. From an APQC definition to ICOM; 17 5. Example: Finance 9.2 (shape only); 16 4. Operating against management and support; 1 5. Types (sketch) (moved from B4) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; complete-spec shape and the mechanism binding added 2026-12-17, spec pass 2026-12-19, not yet verified |
-| Serves | FD1 (every element contract is a stateful graph boundary), FD3 (a person confirms level 1 contracts and parses, and only a person decides), FD4 (levels 0 to 6 each carry an ICOM contract) |
+| Serves | FD1 (every element contract is a stateful graph boundary), FD3 (a person confirms level 1 contracts and parses, and who decides), FD4 (levels 0 to 6 each carry an ICOM contract) |
 
 ## 2. Stakeholders and concerns
 
@@ -77,11 +77,11 @@ What this view provides to the views written against it, and what it requires, o
 |---|---|---|
 | Purpose | Each element's purpose slot: the outputs it exists to make. | None: goals and weights are the Decisions view's records, which steps that rank read. |
 | Function | The ICOM of every element: authored at levels 1 and 3, computed at level 2, refined below (["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from)). | The element tree and its slots: `B1:element`. |
-| Authority | A level 1 contract and every parse are confirmed by a person; the mechanism names a role, never an actor, and only a person holder decides (["Mechanism"](#mechanism-a-role-bound-to-an-actor-by-a-holding)). | Roles and their holdings: `B14:role`. Every confirmation is an act the door admits: `B12:permission`. |
+| Authority | A level 1 contract and every parse are confirmed by a person; the mechanism names a role, never an actor, and a holder decides within the business's limits (["Mechanism"](#mechanism-a-role-bound-to-an-actor-by-a-holding)). | Roles and their holdings: `B14:role`. Every confirmation is an act the door admits: `B12:permission`. |
 | Behavior | A new contract version on every change, live runs draining on the old one ([Contract versions](#contract-versions-r5)); a parse waiting on a person is a person wait. | Each slot's states (hole, proposed, declared, verified): `B1:element-slot`. |
 | Structure | The box, its four arrow kinds and their endpoints ([Types](#types-sketch)); the graph edges reads, governed-by, writes and performed-by. | The element tree: `B1:element`. |
 | Derivation | A level 2 contract computed from its processes and checked against level 1; each arrow's default kind from the PCF category (["Operating against management and support"](#operating-against-management-and-support)). | None. |
-| Effects | None: a contract is data and runs nowhere; the program generated from it runs as a run. | A run of the generated program: `B15:workflow-run`. A missing input raises a request by type: `B8:request`. An outside mechanism reaches its system through `C5:connection`. |
+| Effects | The contract is the type of the element's own Effect: its inputs, controls, outputs and mechanisms are what that Effect needs, checks, returns and calls (EE-542). Not built (owner F-master): today a program file and one runner hold the logic. | A run of the generated program: `B15:workflow-run`. A missing input raises a request by type: `B8:request`. An outside mechanism reaches its system through `C5:connection`. |
 | Observation | Each confirmation and each contract version is an act on the timeline, with the person who made it. | None: the timeline is the store's. |
 
 ## 5. White box
@@ -96,7 +96,7 @@ How the contract meets each face, one row per aspect. Each row names its binding
 | Behavior | A slot moves hole, proposed, declared, verified; a person verifies a level 1 slot. Binding: [the element-slot contract](../B1-levels-0-to-6/kinds/element-slot.json). |
 | Structure | The Element schema, which encodes the slots of [the explicit element](#the-explicit-element), and the endpoint and parsed definition of the [types sketch](#types-sketch). Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
 | Derivation | The level 2 fit check computes each process group's contract from its processes. Binding: [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts). |
-| Effects | Binding: none: a contract is data and has no effect of its own. |
+| Effects | Whatever the element changes outside the business, such as an email sent. Binding: none: the element's own Effect is not built (owner F-master). |
 | Observation | Binding: none: confirmations are acts the store's timeline already keeps; this view adds no trace. |
 
 ### The explicit element

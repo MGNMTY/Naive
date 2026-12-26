@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { addressProblem, notRead, SourceReader, SourceReaderLive, urlProblem } from "./sources.ts";
+import { addressProblem, MOST_WORDS, notRead, SourceReader, SourceReaderFake, SourceReaderLive, urlProblem, wordsOf } from "./sources.ts";
 
 test("public addresses pass, and every non-public range is refused", () => {
   for (const a of ["93.184.216.34", "8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700::1111"]) assert.equal(addressProblem(a), null, a);
@@ -40,4 +40,20 @@ test("a page that is there and refuses programs is said to be there, and one tha
   for (const s of [401, 403, 429, 451]) assert.match(notRead(s) ?? "", /is there, and the site does not let a program read it.*a person has to open it/, String(s));
   for (const s of [404, 410]) assert.match(notRead(s) ?? "", /is not there/, String(s));
   assert.match(notRead(503) ?? "", /could not be read \(status 503\)/);
+});
+
+test("a page's words are what somebody reads on it: no markup, script or comment, cut at a length, and an unclosed page ends", () => {
+  assert.equal(wordsOf('<html><head><title>Acme</title><style>p{x}</style><script>var a = "<p>no</p>"</script></head><body><!-- <b>no</b> --><p>Rents&nbsp;kilns &amp; more</p>\n<p>$9 &#38; up</p></body></html>'), "Acme Rents kilns & more $9 & up");
+  assert.equal(wordsOf("<p>said</p><script>never closed"), "said");
+  assert.equal(wordsOf(`<p>${"word ".repeat(MOST_WORDS)}</p>`).length <= MOST_WORDS, true);
+  const from = performance.now(); wordsOf("<script".repeat(400_000)); wordsOf("<script><".repeat(200_000));
+  assert.ok(performance.now() - from < 2_000, "a hostile page does not hold the run up");
+});
+
+test("a page is known by its words, so markup that differs on every read is no change, and a page that shows none is not read (WS-18)", async () => {
+  const read = (page: string) => Effect.runPromise(Effect.gen(function* () { return yield* (yield* SourceReader).read("https://a.example"); }).pipe(Effect.provide(SourceReaderFake({ "https://a.example": page }))));
+  const [one, two] = [await read('<p nonce="1">Rents kilns</p><script>1</script>'), await read('<p nonce="2">Rents kilns</p><script>2</script>')];
+  assert.ok(one.ok && two.ok); assert.equal(one.sha256, two.sha256);
+  const none = await read('<div id="app"></div><script src="/a.js"></script>');
+  assert.match("why" in none ? none.why : "read", /shows no words/);
 });

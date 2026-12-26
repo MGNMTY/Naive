@@ -58,7 +58,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: the hosted Naive platform runs a box, level 7 (our business's box runs on it (the business product's stage 0 uses it)), unmet
 
 - `durability`: Durability: effect/workflow and cluster (waiting, until every item it comes after is done)
-- `hosted-platform`: The hosted Naive platform on Cloudflare (waiting, until every item it comes after is done)
+- `hosted-platform`: The hosted Naive platform on Neon (waiting, until every item it comes after is done)
 - `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `harness-tools`: The door's tools per harness (waiting, until every item it comes after is done)
 - `agent-packs`: Agent packs compiled per harness from the graph (waiting, until every item it comes after is done)
@@ -87,7 +87,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `preflight`: Preflight guards every build (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-4-view-sections`: Build method 4: the 13-section view check (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
@@ -111,7 +111,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
@@ -176,7 +176,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
 - `git-observed` waits on Torian to accept Daedalus's module, view and check states come out the same from its own timeline as from the repository at the same commit
 - `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
-- `hosted-platform` waits on Torian for a Cloudflare account
+- `hosted-platform` waits on Torian for a yes to use the Neon project
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
 - `naive-on-kernel` waits on Torian to accept Naive runs on the kernel: its words and kinds move out of the machine in one wave

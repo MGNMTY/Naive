@@ -41,6 +41,7 @@
     "packages/naive/src/checks/check-types.ts": "repository tooling"
   },
   "paths": {
+    ".claude/skills": "C",
     "company/agents": "D",
     "company/site": "C",
     "packages/create-venture": "C",

@@ -1,18 +1,19 @@
-// The architecture graph's four node kinds (EE-354, C2.8 section 10.1, D14): module, view, check and standard. All
-// four are derived on every read and never stored, so nothing can go stale. Each state is a pure rule over typed facts,
-// and each kind's `derive` reads those facts off the edges the machine hands it. The Lean mirror of the four rules is
-// packages/naive/lean/Naive/ArchGraph.lean.
+// The architecture graph's node kinds (EE-354, C2.8 section 10.1, D14): module, view, check, standard and requirement.
+// All are derived on every read and never stored, so nothing can go stale. Each state is a pure rule over typed facts,
+// and each kind's `derive` reads those facts off the edges the machine hands it. The Lean mirror of the first four rules
+// is packages/naive/lean/Naive/ArchGraph.lean; the requirement rule is held to docs/master/daedalus/models/requirement-state.
 //
 //   moduleState(facts)    absent, declared, scaffolded, built, misplaced or orphan (docs/master/daedalus/models/arch-graph)
 //   viewState(facts)      undesigned, designed, verified, built or done
 //   checkState(facts)     written, registered, required or failing
 //   standardState(facts)  recorded, checked or unchecked
+//   requirementState(facts)  not-built, built, waiting, stale, failing, stand-in or passing
 //
 // The edges each kind reads:
 //   module    realizes  the views its manifest names, as `daedalus:view/<id>` nodes; a view gone is stage absent or gone
 //             contains  its folders, as `folder/<path>` nodes whose own state is `here` (inside its zone's folder) or
 //                       `away`, and whose data says whether it holds code
-//   view, check, standard
+//   view, check, standard, requirement
 //             cites     the one record node the kind is about, whose data holds the facts read from that record
 
 import type { DaedalusEdge } from "./words.ts";
@@ -78,6 +79,21 @@ export interface StandardFacts {
   readonly checked: string | null;
 }
 
+export const REQUIREMENT_STATES = ["not-built", "built", "waiting", "stale", "failing", "stand-in", "passing"] as const;
+export type RequirementState = typeof REQUIREMENT_STATES[number];
+/** What a requirement's state is derived from: the code it names, what proves it, and the recorded runs of that proof. */
+export interface RequirementFacts {
+  /** The code it names is in the tree. */
+  readonly coded: boolean;
+  /** What proves it: a command that runs here, one that runs here against a stand-in for an outside service, one that
+   *  needs a service nobody runs yet, or nothing. */
+  readonly proof: "runs" | "stands-in" | "waits" | "none";
+  /** The newest run of its proof on the code as it is now, or null. A run that passed no test is `empty`. */
+  readonly current: "passed" | "failed" | "empty" | null;
+  /** Its proof ran before, on code that has changed since. */
+  readonly ranBefore: boolean;
+}
+
 /** The module rule, pure, mirroring `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla. */
 export function moduleState(f: ModuleFacts): ModuleState {
   if (!f.declared) return f.here || f.away ? "orphan" : "absent";
@@ -107,6 +123,20 @@ export function standardState(f: StandardFacts): StandardState {
   return f.checked === null ? "unchecked" : "checked";
 }
 
+/**
+ * The requirement rule, pure, mirroring `State` of docs/master/daedalus/models/requirement-state/RequirementState.tla.
+ * Only a run on the code as it is now says passing or failing, and a run against a stand-in never says passing. An older run says stale, whatever it came to.
+ */
+export function requirementState(f: RequirementFacts): RequirementState {
+  if (!f.coded) return "not-built";
+  if (f.proof === "none") return "built";
+  if (f.proof === "waits") return "waiting";
+  if (f.current === "failed") return "failing";
+  if (f.current === "passed") return f.proof === "stands-in" ? "stand-in" : "passing";
+  if (f.current === "empty") return "built";
+  return f.ranBefore ? "stale" : "built";
+}
+
 /** The facts a module's edges carry, read back for the rule. Pure. */
 export function moduleFacts(depends: (edge: EdgeKind) => readonly Effective[]): ModuleFacts {
   const folders = depends("contains").filter((d) => d.id.startsWith(FOLDER));
@@ -127,6 +157,7 @@ export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[]
 const NO_VIEW: ViewFacts = { onMain: false, verified: false, implemented: "no", openNotBuilt: 0 };
 const NO_CHECK: CheckFacts = { registered: false, required: false, lastRun: null };
 const NO_STANDARD: StandardFacts = { adopted: false, checked: null };
+const NO_REQUIREMENT: RequirementFacts = { coded: false, proof: "none", current: null, ranBefore: false };
 
 const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
 
@@ -170,5 +201,17 @@ export const standard: DerivedKind<StandardState, StandardFacts, EdgeKind> = {
   derive: (depends) => { const f = recordFacts(depends, NO_STANDARD); return { s: standardState(f), data: f }; },
 };
 
-/** The four kinds, in the order the machine derives them. */
-export const KINDS = [view, check, standard, module] as const;
+export const requirement: DerivedKind<RequirementState, RequirementFacts, EdgeKind> = {
+  id: kindId("requirement"),
+  source: "edges",
+  states: {
+    "not-built": { stage: "proposed" }, built: { stage: "open" }, waiting: { stage: "open" }, stale: { stage: "open" },
+    failing: { stage: "open" }, "stand-in": { stage: "open" }, passing: { stage: "done" },
+  },
+  reads: ["naive:cites"],
+  after: [],
+  derive: (depends) => { const f = recordFacts(depends, NO_REQUIREMENT); return { s: requirementState(f), data: f }; },
+};
+
+/** The kinds, in the order the machine derives them. */
+export const KINDS = [view, check, standard, requirement, module] as const;

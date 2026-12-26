@@ -10,7 +10,11 @@
   "builds": [
     "roadmap-plan",
     "roadmap-acceptance",
-    "roadmap-tested-gate"
+    "roadmap-tested-gate",
+    "live-state-plan",
+    "live-state",
+    "live-designs-plan",
+    "live-designs"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt"
 }

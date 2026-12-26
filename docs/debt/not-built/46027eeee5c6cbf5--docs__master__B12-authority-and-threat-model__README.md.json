@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "46027eeee5c6cbf5",
+  "owner": "F-master",
+  "text": "**Who decides (EE-542).** Naive decides and acts on its own within limits the business sets. It stops for a person only where the law needs one, or where the business has said so. Every decision records who or what made it, on which inputs, and under which limit. Not built (owner F-master): the limits, so today the door still holds an agent's decision for a person."
+}

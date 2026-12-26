@@ -16,7 +16,7 @@ Daedalus designs, simulates, plans and tracks physical systems as well as softwa
 | Implemented | not built (roadmap item `physical-realization-ports` designs the eight port contracts; no adapter is built until a real user needs one) |
 | Sources | [EE-373](../../../decisions/EE-373.json), [EE-406](../../../decisions/EE-406.json), [EE-423](../../../decisions/EE-423.json), [EE-455](../../../decisions/EE-455.json), [EE-456](../../../decisions/EE-456.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-455 and EE-456 |
-| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (who decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

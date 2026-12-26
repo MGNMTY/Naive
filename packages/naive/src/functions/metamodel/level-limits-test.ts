@@ -82,7 +82,7 @@ const prompt = { id: "p", text: "t" };
 
 test("every task kind the grammar expands passes the operation-to-engine rule", () => {
   const p = process(el("1.1.1", 3, "1.1"), { activities: { "1.1.1.1": activity({ title: "a", entry: unwritten, exit: unchecked, tasks: {
-    "1.1.1.1.N1": task.worker.generate({ title: "g", reads: ["a"], writes: "b", schema: "b", prompt, fetches: ["c"] }),
+    "1.1.1.1.N1": task.worker.generate({ title: "g", reads: ["a"], writes: "b", schema: "b", prompt, search: () => null }),
     "1.1.1.1.N2": task.worker.judge({ title: "j", judges: "b", question: prompt, answers: ["yes", "no"] }),
     "1.1.1.1.N3": task.code.compute({ title: "c", reads: ["a"], writes: "b", compute: () => [] }),
     "1.1.1.1.N4": task.code.rule("r", body),

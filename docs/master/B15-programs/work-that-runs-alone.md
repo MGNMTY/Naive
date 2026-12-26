@@ -10,9 +10,9 @@ At the task level a verb is a function over a record type, never a word beside i
 
 | Act | Needs | Refuses when | Leaves |
 |---|---|---|---|
-| create | every required input | the record exists, and then it answers with the one that exists | the record in its kind's first state |
+| create | every input whose answer holds the element until it is there (EE-543) | the record exists, and then it answers with the one that exists | the record in its kind's first state |
 | modify | the record, and the inputs it reads | the record does not exist, or the change touches a field the task does not own | the owned fields changed, and the event its kind names |
-| decide | the options and what they were scored on | anyone but a person answers | a decision record |
+| decide | the options and what they were scored on | the decision is outside the business's limits, or left to a person who hasn't answered | a decision record |
 | send | an approved message and a live connection | no person approved it, or the same message was already sent | a send record with the outside system's receipt |
 | end | the record, and the reason | its kind allows no end from its state | the record in its end state, by the one retire act |
 
@@ -35,7 +35,7 @@ Nobody declares a task callable. The contracts decide it:
 1. A call names a record type and what the record is about. It never names a task.
 2. The door finds the task that creates that type. A task that only modifies it is never asked.
 3. With one creator, the call reaches it. With several, the call reaches the one whose contract matches what the record is about. If more than one still matches, the call waits at the record type's owner until a person picks, as [a request with several writers](what-an-action-sets-off.md#whom-a-request-asks) already does. With none, it becomes a need. The call made again names the task they picked.
-4. The call goes to the process's program, because the program owns the order, the version and the budget. The program fires that one task and nothing beside it.
+4. The call goes to the process's program, because the program holds the version and the budget. It fires that one task and nothing beside it, and the task's own inputs say when it may start.
 
 ## 4. What a call does and does not do
 

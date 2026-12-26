@@ -13,7 +13,7 @@
 // rules nobody thought to write down. A chart's guards are not in the model, so a kind's row is taken here as if its guard holds.
 
 import { conformanceNested } from "./conformance-nested.ts";
-import { type Chart, chartOf, type Config, initialConfig, legal, type Macro, macrostep, type StateNode, type Trace, type Transition } from "./macrostep.ts";
+import { type Chart, chartOf, type Config, initialConfig, legal, type Macro, macrostep, partings, type StateNode, type Trace, type Transition } from "./macrostep.ts";
 
 export const STATECHART_CASES = "packages/naive/lean/Naive/Generated/StatechartCases.lean";
 
@@ -62,7 +62,7 @@ const work = chartOf<string, string>({
 const conformance: AnyChart = chartOf<string, string>({ states: conformanceNested.states, initial: conformanceNested.initial.s, moves: [...conformanceNested.moves, ...conformanceNested.done ?? []] });
 
 /** Two regions whose transitions leave the same states. The first region's stands, however deep the other's source
- *  is, and on `inner` a source inside the other's source replaces it, whichever was picked first. */
+ *  is. */
 const conflict: AnyChart = {
   root: "root",
   states: {
@@ -73,14 +73,12 @@ const conflict: AnyChart = {
   },
   transitions: [
     { from: "d1", on: "go", to: "outB" }, { from: "l1", on: "go", to: "outA" },
-    { from: "live", on: "inner", to: "outA" }, { from: "d1", on: "inner", to: "d2" },
     { from: "d1", on: "both", to: "d2" }, { from: "l1", on: "both", to: "l1", stay: true },
     { from: "outA", on: "back", to: "d2" }, { from: "outB", on: "back", to: "live" },
   ],
 };
 
-/** A compound that moves inside itself, with and without `internal`, to itself, and to its own history, which is
- *  written as it leaves and read as it comes back. */
+/** A compound that moves inside itself, with and without `internal`, and to itself, and one that is left and resumed. */
 const inside: AnyChart = {
   root: "root",
   states: {
@@ -88,15 +86,13 @@ const inside: AnyChart = {
   },
   transitions: [
     { from: "box", on: "keep", to: "two", internal: true }, { from: "box", on: "leave", to: "two" },
-    { from: "box", on: "again", to: "box" }, { from: "box", on: "renew", to: "box", history: true }, { from: "box", on: "out", to: "away" },
+    { from: "box", on: "again", to: "box" }, { from: "box", on: "out", to: "away" },
     { from: "away", on: "resume", to: "box", history: true }, { from: "away", on: "enter", to: "box" },
-    { from: "one", on: "own", to: "box", history: true }, { from: "two", on: "own", to: "box", history: true },
     { from: "away", on: "keep", to: "one", internal: true },
   ],
 };
 
-/** Shallow and deep history over the same shape, and a leaf that goes to the history of a state two levels above it,
- *  whose remembered leaf shares a nearer parent with it. */
+/** Shallow and deep history over the same shape. */
 const memory: AnyChart = {
   root: "root",
   states: {
@@ -110,7 +106,6 @@ const memory: AnyChart = {
     { from: "deep", on: "swap", to: "flat", history: true }, { from: "flat", on: "swap", to: "deep", history: true },
     { from: "deep", on: "off", to: "off" }, { from: "flat", on: "off", to: "off" },
     { from: "off", on: "deep", to: "deep", history: true }, { from: "off", on: "flat", to: "flat", history: true }, { from: "off", on: "fresh", to: "deep" },
-    { from: "b1", on: "recall", to: "deep", history: true }, { from: "b2", on: "recall", to: "deep", history: true },
   ],
 };
 
@@ -126,7 +121,7 @@ const nested: AnyChart = {
   },
   transitions: [
     { from: "x1", on: "finish", to: "x2" }, { from: "y1", on: "finish", to: "y2" }, { from: "x1", on: "left", to: "x2" },
-    { from: "z1", on: "last", to: "z2" }, { from: "z1", on: "deep", to: "x2" },
+    { from: "z1", on: "last", to: "z2" },
     { from: "all", on: "done.all", to: "end" }, { from: "end", on: "back", to: "y2" },
   ],
 };
@@ -173,6 +168,10 @@ const order: AnyChart = {
   ],
 };
 
+/** A chart with the rows a kind may have: each row that gives the chart a shape `partings` refuses is left out. */
+export const accepted = (c: AnyChart): AnyChart =>
+  ({ ...c, transitions: c.transitions.reduce<readonly Row[]>((kept, t) => (partings({ ...c, transitions: [...kept, t] }).length ? kept : [...kept, t]), []) });
+
 /** A small random chart: up to three levels, every type of state, both histories, and transitions of every form. */
 const randomChart = (seed: number): AnyChart => {
   let r = seed * 7919;
@@ -201,7 +200,7 @@ const randomChart = (seed: number): AnyChart => {
     return { from, on, to, ...toHistory(to), ...(next() < 0.3 ? { internal: true as const } : {}) };
   });
   const dones = sources.filter((s) => states[s]!.type !== "atomic" && next() < 0.5).map((s): Row => { const to = pick(all); return { from: s, on: `done.${s}`, to, ...toHistory(to) }; });
-  return { root: "s", states, transitions: [...rows, ...dones] };
+  return accepted({ root: "s", states, transitions: [...rows, ...dones] });
 };
 
 /** Every chart the Lean model is checked on, by the name its Lean definition has. */

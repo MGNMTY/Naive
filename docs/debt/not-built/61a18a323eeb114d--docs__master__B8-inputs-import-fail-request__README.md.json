@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B8-inputs-import-fail-request/README.md",
+  "anchor": "61a18a323eeb114d",
+  "owner": "F-master",
+  "text": "- A cycle (A waits on B and B waits on A) never resolves by itself. Naive asks the founder to state the missing record, and a static check refuses only a cycle in which no person may state one (EE-544). Not built: the check today refuses every cycle."
+}

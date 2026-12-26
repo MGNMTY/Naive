@@ -232,7 +232,7 @@ expect("naive blocked lists every program of the venture's functions, in phase t
 expect("each row says what unblocks it first", rows.filter((r) => !r.met).every((r) => r.first !== null && r.first.why.length > 0));
 const cli = node([join(repo, "packages/naive/src/engine/prerequisites.ts"), dir, "--json"]);
 const cliRows = JSON.parse(cli.stdout) as { blocked: number; workflows: { workflow: string; met: boolean }[] };
-expect("the command answers the same, and counts what is blocked", cli.status === 0 && cliRows.blocked === rows.filter((r) => !r.met).length, cli.stderr);
+expect("the command answers the same, and counts what is blocked", cli.status === 0 && cliRows.blocked === rows.filter((r) => !r.met || r.lacks.length > 0).length, cli.stderr);
 
 // What is due, and what the loop would do: blocked, never started.
 const flows: DueProgram[] = [{ key: "products/2.1.1", function: "products", title: "Manage product and service portfolio", triggers: [{ kind: "schedule", every: "once" }] }];

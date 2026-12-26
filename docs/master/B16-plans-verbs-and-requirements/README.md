@@ -90,7 +90,7 @@ Agreed 2026-12-15 22:24Z to 2026-12-16 00:27Z (message cmsg_01TRojivaFzywKqAKrsy
 | Structure | Plan classes (stored versions/assumptions, computed state/variance, compiled documents), verb-frame catalog rows on the Naive platform, element Effect declarations (Success, Failures, Requirements), and encumbrance allocations per budget line. |
 | Derivation | Funded state is derived on every read from live balance facts (cash fetched from bank + policy inflows - committed spend), never stored (`NoUncoveredStart`). Balance origin sets grade: bank-fetched is "original", person-stated is "funded (stated)", harness-claimed never counts. Plan as a whole is a derived union of its classes. |
 | Effects | Door-admitted signed acts commit plan versions, serialize allocations on a budget line, and raise typed `B8:request` nodes for missing inputs (`RecordMissing`), obligations (E5) and infringements (E7); a request to amend a committed plan when an item is retired is a proposed rule, not decided. Cited URLs are fetched and SHA-256 hashed on read (E8). |
-| Observation | Plan versions record input versions for staleness ([B15](../B15-programs/README.md)); variance against actuals triggers replanning; source hashes record `sha256`, `fetched` and `changed` status; losing competing items keep their recorded decision reason; lower-graded outcomes (none-found, stated balance, missing optional inputs, rescoped projects) carry explicit grades. |
+| Observation | Plan versions record input versions for staleness ([B15](../B15-programs/README.md)); variance against actuals triggers replanning; source hashes record `sha256`, `fetched` and `changed` status; losing competing items keep their recorded decision reason; lower-graded outcomes (none-found, stated balance, inputs the element went on without, rescoped projects) carry explicit grades. |
 
 ## 4. White box
 
@@ -140,7 +140,7 @@ Each element's verb either specializes its parent's ("is a kind of", MIT Process
 |---|---|
 | 1 to 2 | governance verbs: manage, develop, govern |
 | 3 process | catalog verb classes: plan, design, produce, deliver, monitor, assess, decide; manage only when the process's activities cover the whole cycle (plan, do, check, act) |
-| 4 activity | outcome verbs only, because an activity performs nothing and states what must be true |
+| 4 activity | outcome verbs only, because an activity's result is what must be true once its tasks have run |
 | 5 task | one performer and one act: draft, compute, compile, decide, approve, request |
 | 6 step | the closed step grammar: read, write, compute, compile, generate, judge, ask a person, fetch, send, wait |
 
@@ -168,7 +168,7 @@ Every element declares all of its effects:
   - silence past a deadline counts as a failure;
   - two runs on the same subject;
   - compensation: the vendored `effect/workflow` has no compensation helper, so undo would be our code or an Effect contribution;
-  - a success that is met with optional inputs missing is graded lower.
+  - a success reached by going on without an input is graded lower (EE-543).
 
 The B8 rule covers a missing input. The import fails with `RecordMissing`, a request goes to the owner, and the element waits.
 

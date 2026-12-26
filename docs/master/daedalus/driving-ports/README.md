@@ -15,7 +15,7 @@ Daedalus is reached today only by naming a file: one entry point per check. This
 | Implemented | no. Nothing in this view exists in `packages/daedalus/src/`: the ports, the capability table, the contract document and the run are not built |
 | Sources | The ports design spec and architect pass, 2026-12-17, read against [the Interfaces standard](../interfaces/README.md), [the architecture standard](../architecture-standard/README.md), [physical realization ports](../physical-realization-ports/README.md), [the build method in Effect](../../D14-the-build-method-in-effect/README.md) and the two package READMEs it names |
 | Fold pass | new 2026-12-17, verified by Torian 2026-12-17 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ) |
-| Serves | FD2 (every read and run is an Effect program), FD3 (only a person decides; a write is a person's act), FD7 (outside parties reach the box through a named surface) |
+| Serves | FD2 (every read and run is an Effect program), FD3 (who decides; a write is a person's act), FD7 (outside parties reach the box through a named surface) |
 
 ## Stakeholders and concerns
 
@@ -206,7 +206,7 @@ The gray box value is a property of the verify edge, not a view of its own, so e
 | part of, realizes | this view; the eight modules above, once built | [Daedalus](../README.md); the black box's provided faces, row by row in the white box table |
 | uses | this view | [the Interfaces standard](../interfaces/README.md) for the contract shape, [the architecture standard](../architecture-standard/README.md) for the eight aspects and section list, [testing and releases](../testing-and-releases/README.md) for the pin and corpus |
 | uses | this view | [the build method in Effect](../../D14-the-build-method-in-effect/README.md) for the kit's Effect binding, with these models' runtime views |
-| allocation, satisfy, verify | the function aspect's outputs, the two authority rules, the nine rules | the white box's modules; FD3, that only a person decides; the two models |
+| allocation, satisfy, verify | the function aspect's outputs, the two authority rules, the nine rules | the white box's modules; FD3, on who decides; the two models |
 | derive | the nine rules | the inherited requirements of the views above, read by hand because the inherits command is not built |
 | verify | [whole-system verification](../whole-system-verification/record.md) | checked by WSV-1, WSV-2, WSV-3 and WSV-5 |
 

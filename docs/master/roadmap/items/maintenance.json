@@ -72,13 +72,27 @@
     "canary-at-once",
     "folder-per-element",
     "canary-planned-time",
+    "planned-step-times",
     "element-folders",
     "canary-moved-files",
     "program-runner",
     "canary-any-count",
     "release-idle-connection",
     "daedalus-pin-0-3-6",
-    "daedalus-pin-0-3-6-legacy-alias"
+    "daedalus-pin-0-3-6-legacy-alias",
+    "daedalus-pin-0-3-7",
+    "daedalus-pin-0-3-7-legacy-alias",
+    "what-a-run-lacks",
+    "declared-tools",
+    "web-search-design",
+    "levels-shown",
+    "outside-tool-design",
+    "harness-and-email-design",
+    "on-postgres-plan",
+    "done-suite-plan",
+    "done-suite",
+    "done-rows-design",
+    "done-report"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

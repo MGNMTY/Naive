@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Replay records the earliest timer a state still owes](../../../../../packages/statechart/src/machine.ts#L560-L565), what the host's alarm in `Fire` wakes for.
+- [Replay records the earliest timer a state still owes](../../../../../packages/statechart/src/machine.ts#L561-L566), what the host's alarm in `Fire` wakes for.
 - [The key of the work a timer starts](../../../../../packages/statechart/src/timers.ts#L60), the variables `KEYED` and `DUE`.

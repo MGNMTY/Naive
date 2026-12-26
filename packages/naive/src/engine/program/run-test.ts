@@ -10,7 +10,8 @@ import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
-import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
+import { MemoryFs, nodeFs, VentureFs } from "../../core/effect/fs.ts";
+import { readProgramFacts } from "./read-facts.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
 import { activity, every, has, judged, met, process, task } from "./program.ts";
@@ -78,10 +79,14 @@ const run = async (files: Record<string, string>, drafts: string[], verdicts: st
 };
 
 test("no activity opens before the records it reads exist (NeverOpenWithoutInputs)", async () => {
+  // The business is held in memory, and the facts of every program are in the package on disk.
+  await Effect.runPromise(readProgramFacts().pipe(Effect.provideService(VentureFs, nodeFs)));
   const { first, calls } = await run({}, [good], ["cited"]);
   assert.equal(first.outcome, "waiting");
-  assert.match(first.why, /1\.1\.1\.1 waits on strategy\/problem exists/);
-  assert.equal(calls.length, 0);
+  const asks = first.lines.findLast((l) => l.wait === first.waitsOn)?.question;
+  assert.ok(asks?.kind === "lacks", "a person is asked for what is missing");
+  assert.deepEqual(asks.records.map((r) => r.place).toSorted(), ["strategy/problem"]);
+  assert.deepEqual(calls.map((c) => c.route.split("/").slice(0, -1).join("/")), ["operations/requests"], "the only write is the request itself");
 });
 
 test("an unmet activity goes back to its tasks with the reason, then meets, and the next one opens (UnmetCanRetry)", async () => {
@@ -101,6 +106,22 @@ test("a draft that fails its schema is refused and asked for again, and only the
   assert.equal(first.outcome, "done");
   assert.ok(first.lines.some((l) => l.op === "validate" && l.note.startsWith("refused: draft 1")));
   assert.equal(calls.length, 1);
+});
+
+test("the model is shown the shape its record has to have, with what that shape refers to, and not only the schema's name", async () => {
+  const asked: string[] = [];
+  useRouter(door([]));
+  const seen = ModelFake((ask) => { const said = ask.messages[0]?.content ?? ""; asked.push(said); return { text: said.startsWith("DRAFT") ? good : "cited", calls: [], usage: null, model: "fake" }; });
+  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs({ [`${DIR}/strategy/problem.json`]: problem }), model: seen }, layerMemory));
+  try { await rt.runPromise(runProgram(program, DIR)); } finally { await rt.dispose(); }
+  assert.match(asked[0]!, /Its published price, as stated on the page read/, "a field and what it means");
+  assert.match(asked[0]!, /signal\.schema\.json#\/\$defs\/address":\{/, "what it refers to in another schema");
+});
+
+test("a hash the model writes on a page is not kept, because only code that read the page knows it", async () => {
+  const forged = JSON.stringify([{ id: "acme", name: "Acme", offering: "An app", sources: [{ url: "https://acme.example.com", read: "2026-01-01", sha256: "a".repeat(64), fetched: "2026-01-01" }] }]);
+  const { calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [forged], ["cited"]);
+  assert.deepEqual((calls[0]?.input as { sources?: unknown }).sources, [{ url: "https://acme.example.com", read: "2026-01-01" }]);
 });
 
 test("a model that keeps getting one record wrong loses that record and no other, and a person is told in words", async () => {

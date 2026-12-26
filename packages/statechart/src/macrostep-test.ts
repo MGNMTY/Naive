@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { initialConfig, legal, macrostep, type Chart } from "./macrostep.ts";
+import { initialConfig, legal, macrostep, partings, type Chart } from "./macrostep.ts";
+import { accepted } from "./statechart-cases.ts";
 // A run: compound `working` (history) with steps a -> b; `paused` outside it; `checks` parallel to `working` inside `live`.
 type S = "root" | "live" | "working" | "a" | "b" | "fin" | "checks" | "c1" | "c2" | "c2done" | "paused" | "ended";
 const chart: Chart<S, "next" | "pause" | "resume" | "pass" | "finish"> = {
@@ -93,17 +94,18 @@ for (const ev of ["go", "next", "pause", "resume"] as const) { const m = macrost
 assert.deepEqual([...g.active].sort(), ["drafting", "root", "work"]);
 console.log("history: a plain move does not resume");
 
-// A child that moves to its own parent's history stays inside the parent, so what the parent remembers is not overwritten.
-type P = "root" | "box" | "one" | "two" | "away";
-const own: Chart<P, "next" | "leave" | "enter" | "back"> = { root: "root", states: {
-  root: { type: "compound", parent: null, initial: "box" }, box: { type: "compound", parent: "root", initial: "one", history: "shallow" },
-  one: { type: "atomic", parent: "box" }, two: { type: "atomic", parent: "box" }, away: { type: "atomic", parent: "root" } },
-  transitions: [{ from: "one", on: "next", to: "two" }, { from: "box", on: "leave", to: "away" }, { from: "away", on: "enter", to: "box" }, { from: "one", on: "back", to: "box", history: true }] };
-let o = initialConfig(own);
-for (const ev of ["next", "leave", "enter"] as const) { const m = macrostep(own, o, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") o = m.cfg; }
-const back = macrostep(own, o, "back");
-assert.deepEqual(back._tag === "Moved" && back.trace, [{ exited: ["one"], entered: ["two"], done: [] }]);
-console.log("history: a child's move to its parent's history stays inside the parent");
+// The three shapes on which XState and the standard part ways, each named by its row, and a chart with none.
+const parted = (row: Chart<string, string>["transitions"][number]): readonly string[] => partings({ root: "root", states: {
+  root: { type: "compound", parent: null, initial: "both" }, both: { type: "parallel", parent: "root" }, away: { type: "atomic", parent: "root" },
+  left: { type: "compound", parent: "both", initial: "l1", history: "shallow" }, l1: { type: "atomic", parent: "left" }, l2: { type: "atomic", parent: "left" },
+  right: { type: "compound", parent: "both", initial: "r1" }, r1: { type: "atomic", parent: "right" } },
+  transitions: [{ from: "both", on: "leave", to: "away" }, { from: "l1", on: "next", to: "l2" }, { from: "r1", on: "next", to: "r1" }, { from: "left", on: "back", to: "l1", internal: true }, row] });
+assert.deepEqual(parted({ from: "away", on: "resume", to: "left", history: true }), []);
+assert.match(parted({ from: "l1", on: "cross", to: "r1" }).join(), /^the row l1 on cross goes to r1 across the regions of both/);
+assert.match(parted({ from: "left", on: "cross", to: "l2" }).join(), /^the row left on cross goes to l2 across the regions of both/);
+assert.match(parted({ from: "l2", on: "recall", to: "left", history: true }).join(), /^the row l2 on recall goes to the history of left, which l2 is in/);
+assert.match(parted({ from: "l1", on: "leave", to: "l2" }).join(), /^l1 and both both have a row on leave, with a parallel state between them/);
+console.log("shapes: the three on which XState and the standard differ are refused");
 
 /**
  * The oracle: SCXML 1.0 Appendix D (https://www.w3.org/TR/scxml/), written procedure by procedure under the standard's
@@ -191,7 +193,7 @@ const appendixD = (c: Any, before: readonly string[], history: History, event: s
 };
 
 let charts = 0, steps = 0, resumed = 0, dones = 0;
-for (let seed = 1; seed <= 600; seed++) {
+for (let seed = 1; seed <= 3000; seed++) {
   let r = seed * 7919;
   const rnd = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 2 ** 32; };
   const pick = <X>(xs: readonly X[]): X => xs[Math.floor(rnd() * xs.length)]!;
@@ -211,7 +213,7 @@ for (let seed = 1; seed <= 600; seed++) {
     ...Array.from({ length: all.length + 5 }, () => { const to = pick(all); return { from: pick(from), on: pick(["e1", "e2", "e3"]), to, ...history(to), ...(rnd() < 0.3 ? { internal: true as const } : {}), ...guard() }; }),
     ...from.filter((s) => states[s]!.type !== "atomic" && rnd() < 0.4).map((s) => { const to = pick(all); return { from: s, on: `done.${s}` as const, to, ...history(to) }; }),
   ];
-  const c: Any = { root: "s", states, transitions };
+  const c: Any = accepted({ root: "s", states, transitions });
   let ours = initialConfig(c);
   const held: History = new Map();
   charts++;

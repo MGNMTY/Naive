@@ -11,7 +11,7 @@ The state rules every node kind runs on: the statechart machine, its timers, pro
 | Path | Holds |
 |---|---|
 | [`src/machine.ts`](./src/machine.ts) | The interpreter. Node ids (`nodeId`, `parseNodeId`), actors and principals (a system actor is one of the systems the kernel's and the products' words name), the five stages, the cause list (`raiseCauses`, `clearCauses`, `standingOf`), the edge kinds, a kind's table (`NodeKind`, `DerivedKind`, `Move`, `EventSpec`, `Authority`), what its nodes depend on (`Producer`), `mayFire`, `step`, `replay`, `describe` and `kindProblems`, which holds kinds to the words it is given. |
-| [`src/macrostep.ts`](./src/macrostep.ts) | The Harel statechart machine with SCXML's algorithm: `microstep`, `macrostep`, `initialConfig`, `legal`, and `chartOf`, which puts a flat kind on it. Tested by [`macrostep-test.ts`](./src/macrostep-test.ts), which also holds it to SCXML's own procedures on seeded random charts. `step` and `replay` over a kind with nested states are tested by [`machine-statechart-test.ts`](./src/machine-statechart-test.ts). The Lean model in [`Statechart.lean`](../naive/lean/Naive/Graph/Statechart.lean) proves that every configuration it reaches is legal. |
+| [`src/machine/macrostep.ts`](./src/macrostep.ts) | The Harel statechart machine, run by XState: `macrostep`, `enabled`, `initialConfig`, `legal`, `chartOf`, which puts a flat kind on it, `configOf`, which writes a chart as XState and Stately Studio read one, and `partings`, the shapes no kind may have. Tested by [`macrostep-test.ts`](./src/macrostep-test.ts), which also holds it to SCXML's own procedures on seeded random charts. `step` and `replay` over a kind with nested states are tested by [`machine-statechart-test.ts`](./src/machine-statechart-test.ts). The Lean model in [`Statechart.lean`](../naive/lean/Naive/Graph/Statechart.lean) proves that every configuration it reaches is legal. |
 | [`src/timers.ts`](./src/timers.ts) | Which timers run after a macrostep, firing what is due, the dates a release compares and the key of the work a timer starts. The machine runs `timersAfter` for a state's timers. Tested by [`timers-test.ts`](./src/timers-test.ts) and [`machine-timers-test.ts`](./src/machine-timers-test.ts), which holds the timers of nested states on `replay` |
 | [`src/propagate.ts`](./src/propagate.ts) | Propagation over edges, pure. `Edge` and `OwnView`, `edgeRules`, which reads the rule each edge word declares off a list of words, `propagate` to a least fixpoint over a graph that has cycles, `whatIf` for what one node moving would do downstream, and `graphStates`, which resolves the derived kinds in `after` order and then runs the fixpoint. |
 | [`src/words.ts`](./src/words.ts) | The words the machine is typed in: the kernel's, and those each product adds to `WordTypes` by declaration merging, so the kernel names no product |
@@ -30,11 +30,11 @@ The state rules every node kind runs on: the statechart machine, its timers, pro
 ## Run and test
 
 - `node packages/statechart/src/machine-test.ts` runs the machine's tests, and `node packages/daedalus/scripts/graph-lean.ts --check` holds every kind's cases to the Lean model.
-- `node packages/statechart/src/macrostep-xstate-test.ts` and `node packages/statechart/src/done-order-test.ts` compare it with XState's interpreter.
+- `node packages/statechart/src/macrostep-test.ts` holds the machine to SCXML's own procedures on random charts, and `node packages/statechart/src/done-order-test.ts` runs the two faults the Lean model found.
 - `node packages/statechart/src/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 
 ## How it connects
 
 - Called by: every kind, door and reader in [`packages/naive/src/engine/`](../naive/src/engine/README.md) and [`packages/naive/src/platform/graph/`](../naive/src/platform/graph/README.md), [`packages/daedalus/src/kinds.ts`](../daedalus/src/kinds.ts), and the scripts in [`packages/daedalus/`](../daedalus/README.md).
-- Calls: Effect, at the version `tools/repos/effect` vendors.
+- Calls: Effect, at the version `tools/repos/effect` vendors, and XState, which only [`src/macrostep.ts`](./src/macrostep.ts) imports ([EE-549](../../docs/decisions/EE-549.json)).
