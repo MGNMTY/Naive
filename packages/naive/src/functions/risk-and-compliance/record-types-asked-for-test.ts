@@ -1,114 +1,68 @@
 // The record types this function asks for (record-types-asked-for.ts), as acceptance tests.
 //   node packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts
 //
-// The first part holds the specification to the register and the data model, and passes. Every case marked "has to" fails
-// today, because no type is written: a person agrees the specification first. Every value here is a test value.
+// Every case fails today, because no type is written: a person agrees the specification first. A type has to have the whole
+// schema the specification writes out, so one whose fields are there by name but take anything does not pass.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import type { Item, Register } from "../../checks/check-document-contents.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { runSync } from "../../core/effect/run.ts";
-import { isFieldPath, parseFieldPath, schemaHasPath } from "../../core/field-path.ts";
 import { schemaOf, validate } from "../../engine/generators/generate.ts";
-import { readDataModel, ROOT } from "../../records/index.ts";
+import { ROOT } from "../../records/index.ts";
+import { blockOf, statesOf, type SchemaFragment, type Shapes } from "../../records/record-catalog.ts";
 import { elements } from "./elements.ts";
-import { ASKED_FOR, CHANGES, CHOICES, OWNED_ELSEWHERE, REFUSED, type AskedFor, type Content, type Kind } from "./record-types-asked-for.ts";
+import { ASKED_FOR, CHANGES, type Change } from "./record-types-asked-for.ts";
+import { itemOf, named, plain, pointsAt, readRegister, recordOf, typeOf, wholeSchema, wrongOf } from "./record-types-asked-for-values.ts";
 
-const register: Register = runSync(readJson(join(ROOT, "packages/naive/src/functions/risk-and-compliance/document-contents.json"))) as Register;
-const named = (c: Content): string => `${c.activity} content ${c.at}`;
-const itemOf = (c: Content): Item => {
-  const item = register.rows.find((r) => r.activity === c.activity)?.contents[c.at];
-  assert.ok(item, `the register has ${named(c)}`);
-  return item;
-};
-const typeOf = (id: string) => readDataModel().records.find((r) => r.id === id);
-
-const pointsAt = (k: Kind): string | null => (typeof k === "string" ? null : "id" in k ? k.id : "ids" in k ? k.ids : null);
-/** A test value of one kind. */
-const sample = (k: Kind): unknown => {
-  if (typeof k !== "string") return "one_of" in k ? k.one_of[0] : "ids" in k ? ["test-a"] : "test-a";
-  switch (k) {
-    case "text": return "Test words";
-    case "texts": return ["Test words"];
-    case "day": return "2027-05-20";
-    case "number": return 0.1;
-    case "money": return { value: 100, currency: "USD" };
-    case "yes-no": return true;
-    case "country": return "US";
-    case "evidence-ids": return ["e1"];
-  }
-};
-/** Puts a value at a field path, making each object and list of one on the way. */
-const put = (record: Record<string, unknown>, path: string, value: unknown): void => {
-  const names = (parseFieldPath(path) ?? []).flatMap((s, i, all) => (s.k === "field" ? [{ name: s.name, list: all[i + 1]?.k === "each" }] : []));
-  let at = record;
-  for (const [i, { name, list }] of names.entries()) {
-    if (i === names.length - 1) { at[name] = value; return; }
-    const next: Record<string, unknown> = list
-      ? ((at[name] ??= [{}]) as Record<string, unknown>[])[0]!
-      : ((at[name] ??= {}) as Record<string, unknown>);
-    at = next;
-  }
-};
-/** A whole test record of the type, leaving out one field or putting something else in it. */
-const recordOf = (t: AskedFor, change: { readonly without?: string; readonly set?: readonly [string, unknown] } = {}): Record<string, unknown> => {
-  const out: Record<string, unknown> = { id: "test-a" };
-  for (const [path, [kind]] of Object.entries(t.fields)) {
-    if (change.without !== undefined && (path === change.without || path.startsWith(`${change.without}[]`))) continue;
-    put(out, path, change.set?.[0] === path ? change.set[1] : sample(kind));
-  }
-  return out;
-};
-
-const placed: readonly Content[] = [...ASKED_FOR.flatMap((t) => [...t.holds, ...t.lends]), ...[...REFUSED, ...OWNED_ELSEWHERE, ...CHOICES].flatMap((x) => x.contents)];
-
-test("every content that waits for a record type is placed once: asked for, refused, another function's, or a person's choice", () => {
-  const waiting = register.rows.flatMap((r) => r.contents.flatMap((i, at) => (i.fix === "add-field" && !i.holder ? [named({ activity: r.activity, at })] : [])));
-  const names = placed.map(named);
-  assert.equal(new Set(names).size, names.length, "none is placed twice");
-  assert.deepEqual(waiting.filter((w) => !names.includes(w)), [], "none is left out");
-  for (const c of placed) itemOf(c);
-});
-
-test("each type states a fact, its class and why, and names only fields and types that hold together", () => {
-  for (const t of ASKED_FOR) {
-    for (const f of Object.keys(t.fields)) assert.ok(isFieldPath(f), `${t.type}.${f} is a field path`);
-    const tops = Object.keys(t.fields).map((f) => f.split(/[.[]/)[0]);
-    for (const r of t.required) assert.ok(r in t.fields || tops.includes(r), `${t.type} requires ${r}, which it defines`);
-    for (const h of t.holds) for (const f of h.fields) assert.ok(f in t.fields, `${t.type}.${f} is one of its fields`);
-    for (const c of Object.keys(t.computed)) assert.ok(!(c in t.fields), `${t.type}.${c} is worked out, so it is not stored`);
-    for (const [f, [kind]] of Object.entries(t.fields)) {
-      const to = pointsAt(kind);
-      assert.ok(to === null || typeOf(to) || ASKED_FOR.some((x) => x.type === to), `${t.type}.${f} points at a type that exists: ${to}`);
-    }
-    assert.ok(elements.some((e) => e.id === t.writer), `${t.writer} is an activity of this function`);
-  }
-});
+const register = runSync(readRegister);
+const { shapes } = runSync(readJson(join(ROOT, "packages/naive/src/records/lifecycle-shapes.json"))) as { readonly shapes: Shapes };
 
 for (const t of ASKED_FOR) {
   test(`${t.type} has to be in the data model as ${t.class}, owned by ${t.for_others === undefined ? "this function" : "the business"}, with each pointer declared`, () => {
     const type = typeOf(t.type);
     assert.ok(type, `${t.type} is a record type`);
     assert.equal(type.data, t.class);
+    assert.equal("route" in type ? type.route : undefined, t.folder);
     assert.equal(type.function, t.for_others === undefined ? "risk-and-compliance" : null);
     const declared = (type.refs ?? []).map((r) => `${r.field.replace(/\[\]$/, "")} ${r.to}`).toSorted();
     assert.deepEqual(declared, Object.entries(t.fields).flatMap(([f, [k]]) => { const to = pointsAt(k); return to === null ? [] : [`${f} ${to}`]; }).toSorted());
   });
 
-  test(`${t.type} has to have a schema that takes a whole record and refuses a wrong one`, () => {
+  test(`${t.type} has to have the schema the specification writes out, and no field more`, () => {
     assert.ok(typeOf(t.type), `${t.type} is a record type`);
-    const schema = schemaOf(t.type);
-    for (const f of Object.keys(t.fields)) assert.ok(schemaHasPath(schema, parseFieldPath(f)!), `its schema defines ${f}`);
-    const whole = validate(t.type, recordOf(t));
-    assert.deepEqual(whole.errors, []);
-    for (const r of t.required) assert.equal(validate(t.type, recordOf(t, { without: r })).ok, false, `a record with no ${r} is refused`);
+    const own = wholeSchema(t);
+    const common = { venture: { type: "string" }, id: { type: "string", pattern: "^[a-z0-9-]+$" }, updated: { type: "string", format: "date" } };
+    const { $schema: _schema, $id: _id, title: _title, transitions: _transitions, ...built } = schemaOf(t.type) as SchemaFragment;
+    assert.deepEqual(plain(built), plain({
+      ...own,
+      required: ["id", ...(own["required"] as readonly string[])],
+      properties: { ...common, ...(t.lifecycle === null ? {} : { status: { enum: statesOf(shapes[t.lifecycle]!) } }), ...(own["properties"] as object) },
+    }));
+  });
+
+  test(`${t.type} has to ${t.lifecycle === null ? "have no lifecycle, because it is written once" : `follow the ${t.lifecycle} lifecycle, with the same people making each move`}`, () => {
+    assert.ok(typeOf(t.type), `${t.type} is a record type`);
+    const { transitions = [] } = schemaOf(t.type) as { readonly transitions?: readonly SchemaFragment[] };
+    if (t.lifecycle === null) return assert.deepEqual(transitions, []);
+    const { says: _asked, ...asked } = blockOf({
+      id: t.type, title: t.type, description: t.fact, folder: t.folder, data: t.class, lifecycle: t.lifecycle, standard: t.standard,
+      properties: {}, need_now: { discovery: 0, validation: 0, beachhead: 0, scale: 0, platform: 0 }, why: t.why_class,
+    }, shapes[t.lifecycle]!);
+    assert.deepEqual(transitions.map(({ says: _says, ...rest }) => rest), [asked]);
+  });
+
+  test(`${t.type} has to take a whole record and refuse each wrong one`, () => {
+    assert.ok(typeOf(t.type), `${t.type} is a record type`);
+    const ok = (record: Record<string, unknown>): boolean => validate(t.type, record).ok;
+    assert.deepEqual(validate(t.type, recordOf(t)).errors, []);
+    for (const r of t.required) assert.equal(ok(recordOf(t, [r, (h, n) => { delete h[n]; }])), false, `a record with no ${r} is refused`);
+    for (const l of t.not_empty) assert.equal(ok(recordOf(t, [l, (h, n) => { h[n] = []; }])), false, `a record with nothing in ${l} is refused`);
     for (const [f, [kind]] of Object.entries(t.fields)) {
-      if (typeof kind !== "string" && "one_of" in kind) assert.equal(validate(t.type, recordOf(t, { set: [f, "test-of-no-such-value"] })).ok, false, `${f} refuses a word that is not in its list`);
-      if (kind === "day") assert.equal(validate(t.type, recordOf(t, { set: [f, "last week"] })).ok, false, `${f} refuses what is not a day`);
+      for (const w of wrongOf(kind)) assert.equal(ok(recordOf(t, [f, (h, n) => { h[n] = w; }])), false, `${f} refuses ${JSON.stringify(w)}`);
+      assert.equal(ok(recordOf(t, [f, (h) => { h["test_unknown"] = "Test words"; }])), false, `an unknown field beside ${f} is refused`);
     }
-    for (const c of Object.keys(t.computed)) if (isFieldPath(c)) assert.equal(schemaHasPath(schema, parseFieldPath(c)!), false, `${c} is worked out and never stored`);
   });
 
   test(`${t.type} has to be written by ${t.writer}`, () => {
@@ -120,32 +74,45 @@ for (const t of ASKED_FOR) {
 
   test(`${t.type} has to close ${t.holds.length + t.lends.length} contents of the register`, () => {
     for (const h of t.holds) {
-      const item = itemOf(h);
+      const item = itemOf(register, h);
       assert.equal(item.state, "held", `${named(h)}: ${item.item}`);
       for (const f of h.fields) assert.ok(item.fields.includes(`${t.type}.${f}`), `${named(h)} names ${t.type}.${f}`);
     }
-    for (const l of t.lends) assert.equal(itemOf(l).holder, t.type, `${named(l)} names ${t.type} as its holder: ${itemOf(l).item}`);
+    for (const l of t.lends) assert.equal(itemOf(register, l).holder, t.type, `${named(l)} names ${t.type} as its holder: ${itemOf(register, l).item}`);
   });
 }
+
+/** Holds the fields a change adds to the schema the specification writes out, and the rest of the type to what it requires today. */
+const adds = (change: Change, requiredToday: readonly string[]): void => {
+  const asked = wholeSchema(change)["properties"] as Readonly<Record<string, unknown>>;
+  const built = schemaOf(change.type);
+  for (const [name, schema] of Object.entries(asked)) assert.deepEqual(plain(built.properties[name]), plain(schema), `${change.type}.${name}`);
+  assert.deepEqual([...(built.required ?? [])].toSorted(), [...requiredToday].toSorted(), `${change.type} asks for what it asks for today`);
+};
 
 /** An exercise as its schema asks for it today, with no plan yet. Test values. */
 const exercise = { id: "test-a", objective: "Test words", kind: "full" };
 test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_emergency_plan.change}`, () => {
   assert.deepEqual(validate("exercise", { ...exercise, plan: "test-plan" }).errors, [], "a drill of a continuity plan is taken, as today");
   assert.equal(validate("exercise", exercise).ok, false, "a drill of no plan is refused, as today");
+  adds(CHANGES.drills_of_an_emergency_plan, ["id", "kind", "objective"]);
   assert.deepEqual(validate("exercise", { ...exercise, emergency_plan: "test-plan" }).errors, [], "a drill of an emergency plan is taken");
+  assert.equal(validate("exercise", { ...exercise, emergency_plan: "Not an id" }).ok, false, "a plan that is not an id is refused");
+  const refs = (typeOf("exercise")?.refs ?? []).map((r) => `${r.field} ${r.to}`);
+  for (const ref of ["plan continuity-plan", "emergency_plan emergency-plan"]) assert.ok(refs.includes(ref), `the pointer is declared: ${ref}`);
 });
 
+/** The topics a policy can be filed under today. */
+const TOPICS_TODAY = ["treasury", "accounting", "budget", "pricing", "risk", "security", "privacy", "ethics", "labour", "partner", "service-delivery", "maintenance", "knowledge", "compliance", "it", "other"];
 test(`policy has to take the topic quality: ${CHANGES.a_policy_on_quality.change}`, () => {
-  const topics: readonly unknown[] = (schemaOf("policy").properties["topic"] as { readonly enum?: readonly unknown[] }).enum ?? [];
-  assert.ok(topics.includes("other"), "the topics are the list a policy is filed under");
-  assert.ok(topics.includes("quality"), "quality is one of the topics");
+  const topics = (schemaOf("policy").properties["topic"] as { readonly enum?: readonly unknown[] }).enum ?? [];
+  assert.deepEqual([...topics].toSorted(), [...TOPICS_TODAY, "quality"].toSorted(), "the topics are today's and quality");
 });
 
 test(`control has to say how long its proof is kept: ${CHANGES.how_long_proof_is_kept.change}`, () => {
-  for (const f of ["evidence_kept_for.years", "evidence_kept_for.rule"]) assert.ok(schemaHasPath(schemaOf("control"), parseFieldPath(f)!), `control defines ${f}`);
+  adds(CHANGES.how_long_proof_is_kept, ["id", "name", "objective", "kind", "owner"]);
 });
 
 test(`audit has to say what it could not see: ${CHANGES.what_an_audit_could_not_see.change}`, () => {
-  assert.ok(schemaHasPath(schemaOf("audit"), parseFieldPath("limitations")!), "audit defines limitations");
+  adds(CHANGES.what_an_audit_could_not_see, ["id", "title", "kind", "objective", "scope"]);
 });

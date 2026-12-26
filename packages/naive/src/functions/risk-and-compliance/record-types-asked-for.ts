@@ -7,8 +7,12 @@
 // A record is a fact the business asserts. What can be worked out from records already held is left out and named in
 // `computed`, and a paper drawn from records gets no type.
 
-/** What one field holds: a word for a plain value, the id of another record, or one of a fixed set. */
-export type Kind = "text" | "texts" | "day" | "number" | "money" | "yes-no" | "country" | "evidence-ids"
+/**
+ * What one field holds: a word for a plain value, the id of another record, or one of a fixed set. A `chance` runs from
+ * 0 to 1, an `amount` is a number that is never below 0, a `place` is an ISO 3166 code such as US or US-TX, and
+ * `evidence-ids` names at least one. `record-types-asked-for-values.ts` writes out the schema of each.
+ */
+export type Kind = "text" | "texts" | "day" | "chance" | "amount" | "years" | "currency" | "money" | "yes-no" | "country" | "place" | "web-address" | "evidence-ids"
   | { readonly id: string } | { readonly ids: string } | { readonly one_of: readonly [string, ...string[]] };
 
 /** One content of the register, by its activity and its place in that activity's list, counted from 0. */
@@ -25,7 +29,10 @@ export type AskedFor = {
   readonly lifecycle: "document" | "case" | "register" | null;
   readonly folder: string;
   readonly standard: string;
+  /** Fields a record must have. One inside a group or a list is asked for wherever that group or that item is written. */
   readonly required: readonly string[];
+  /** Lists that must hold at least one item. Any other list may be empty, and an empty one says that none was found. */
+  readonly not_empty: readonly string[];
   readonly fields: Readonly<Record<string, readonly [Kind, string]>>;
   /** Contents the writer's own document holds once the type exists, and the fields that hold them. */
   readonly holds: readonly (Content & { readonly fields: readonly string[] })[];
@@ -49,7 +56,8 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "It is one dated look. The next look is a new record that follows it.",
     writer: "11.1.3.3", lifecycle: "document", folder: "legal/insurance-reviews",
     standard: "ISO 31000:2018 clause 6.5, risk treatment; APQC PCF 8.0 element 18129",
-    required: ["reviewed_on", "losses", "policies"],
+    required: ["reviewed_on", "losses", "losses[].risk", "losses[].cover", "policies", "policies[].contract", "required_cover[].what", "required_cover[].asked_by"],
+    not_empty: ["losses"],
     fields: {
       "reviewed_on": ["day", "The day the cover was looked at. Every statement here is as of this day"],
       "previous": [{ id: "insurance-review" }, "The look this one follows"],
@@ -88,7 +96,8 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "It is one inquiry that opens and closes.",
     writer: "11.3.5", lifecycle: "case", folder: "legal/damage-studies",
     standard: "IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205",
-    required: ["started_from", "damage", "investigated_by", "began_on"],
+    required: ["started_from", "damage", "damage[].what", "investigated_by", "began_on", "country_facts[].fact", "country_facts[].source", "evidence[].id", "evidence[].kind", "evidence[].what", "causes[].kind", "causes[].what", "causes[].evidence", "ruled_out[].what", "ruled_out[].why"],
+    not_empty: ["damage", "investigated_by"],
     fields: {
       "started_from": ["text", "The incident, postmortem, support case or audit finding that showed the harm, as a record route"],
       "investigated_by": ["texts", "Who did the study, by people record id or by the name of the firm"],
@@ -137,7 +146,8 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "It is one dated look back, written once.",
     writer: "11.1.3.6", lifecycle: null, folder: "legal/risk-activity-reviews",
     standard: "ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk",
-    required: ["risk", "reviewed_on", "reviewed_by", "activities", "conclusion"],
+    required: ["risk", "reviewed_on", "reviewed_by", "activities", "activities[].what", "untreated.likelihood.low", "untreated.likelihood.high", "untreated.impact.low", "untreated.impact.high", "untreated.impact.currency", "changes[].act", "changes[].what", "changes[].why", "conclusion"],
+    not_empty: ["activities"],
     fields: {
       "risk": [{ id: "risk" }, "The risk looked back on. How likely and how costly it is now stays on the risk"],
       "reviewed_on": ["day", "The day of the review"],
@@ -146,11 +156,11 @@ export const ASKED_FOR: readonly AskedFor[] = [
       "activities[].control": [{ id: "control" }, "The control, when it is a standing one. Its tests say whether it works"],
       "activities[].worth_it": ["yes-no", "Whether it is worth what it costs"],
       "activities[].why": ["text", "Why it is or is not worth keeping"],
-      "untreated.likelihood.low": ["number", "The low end of the chance with none of the activities, as a probability"],
-      "untreated.likelihood.high": ["number", "The high end"],
-      "untreated.impact.low": ["number", "The low end of the cost with none of the activities"],
-      "untreated.impact.high": ["number", "The high end"],
-      "untreated.impact.currency": ["text", "The three letter currency code"],
+      "untreated.likelihood.low": ["chance", "The low end of the chance with none of the activities, as a probability"],
+      "untreated.likelihood.high": ["chance", "The high end"],
+      "untreated.impact.low": ["amount", "The low end of the cost with none of the activities"],
+      "untreated.impact.high": ["amount", "The high end"],
+      "untreated.impact.currency": ["currency", "The three letter currency code"],
       "changes[].act": [{ one_of: ["added", "changed", "stopped"] }, "What kind of change it is"],
       "changes[].what": ["text", "What was added, changed or stopped"],
       "changes[].why": ["text", "Why"],
@@ -181,7 +191,8 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "The same rule is judged again when the business or the rule changes, and each judgment is kept.",
     writer: "11.2.2.2", lifecycle: "document", folder: "legal/obligation-assessments",
     standard: "ISO 37301:2021 clauses 4.5 and 4.6",
-    required: ["rule", "assessed_on", "assessed_by", "asks", "reach.holds", "reach.why"],
+    required: ["rule", "assessed_on", "assessed_by", "asks", "reach", "reach.holds", "reach.why", "touches[].kind"],
+    not_empty: [],
     fields: {
       "rule": ["text", "The rule judged, cited so a reader can find it"],
       "assessed_on": ["day", "The day it was judged"],
@@ -226,13 +237,14 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline.",
     writer: "11.2.2.3", lifecycle: "register", folder: "legal/rule-watches",
     standard: "ISO 37301:2021 clause 4.5",
-    required: ["subject", "sources", "how_often"],
+    required: ["subject", "sources", "sources[].name", "sources[].url", "rule_makers[].name", "how_often", "last_read.on", "last_read.obligations"],
+    not_empty: ["sources"],
     fields: {
       "subject": ["text", "The subject of law watched, in the business's own words"],
       "rule_makers[].name": ["text", "A government or agency whose rules count, by name"],
-      "rule_makers[].jurisdiction": ["text", "Where its rules reach, as an ISO 3166 code such as US or US-TX"],
+      "rule_makers[].jurisdiction": ["place", "Where its rules reach, as an ISO 3166 code such as US or US-TX"],
       "sources[].name": ["text", "Where its rules are read, by name"],
-      "sources[].url": ["text", "The address it is read at"],
+      "sources[].url": ["web-address", "The address it is read at"],
       "reader": [{ id: "role" }, "The role that reads the sources"],
       "how_often": [{ one_of: ["weekly", "monthly", "quarterly", "annual"] }, "How often they are read"],
       "last_read.on": ["day", "The day they were last read"],
@@ -255,13 +267,14 @@ export const ASKED_FOR: readonly AskedFor[] = [
     why_class: "It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
     writer: "11.3.4", lifecycle: null, folder: "legal/legal-opinions",
     standard: "ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051",
-    required: ["question", "facts", "laws", "answer", "sureness", "given_by", "given_on", "privileged"],
+    required: ["question", "facts", "laws", "laws[].law", "liable[].who", "liable[].ground", "owed[].kind", "choices[].choice", "answer", "sureness", "given_by", "given_on", "privileged"],
+    not_empty: ["facts", "laws"],
     fields: {
       "question": ["text", "The legal question, in a sentence"],
       "asked_by": [{ id: "people" }, "Who asked"],
       "matter": [{ id: "legal-matter" }, "The legal matter it was asked under"],
       "facts": ["texts", "The facts it rests on, one in each line. If one is wrong the answer may not hold"],
-      "place": ["text", "The country or state whose law applies, as an ISO 3166 code such as US or US-TX. The draft left this out"],
+      "place": ["place", "The country or state whose law applies, as an ISO 3166 code such as US or US-TX. The draft left this out"],
       "laws[].law": ["text", "A law that bears on it, cited to its section"],
       "laws[].asks": ["text", "What it asks for here"],
       "laws[].obligation": [{ id: "obligation" }, "The duty, when it is in the register"],
@@ -361,27 +374,42 @@ export const CHOICES: readonly Choice[] = [
 ];
 
 /** A change to a record type this function has today, asked for by a document that cannot say what it must. Not agreed, not built. */
-export type Change = { readonly type: string; readonly asked_by: string; readonly change: string; readonly why: string };
+export type Change = {
+  readonly type: string; readonly asked_by: string; readonly change: string; readonly why: string;
+  /** The fields it adds, and which of them a record must have, read as an asked-for type's are. */
+  readonly fields: AskedFor["fields"]; readonly required: readonly string[];
+};
 
 export const CHANGES = {
   drills_of_an_emergency_plan: {
     type: "exercise", asked_by: "capabilities",
     change: "Add `emergency_plan`, and require either it or `plan`",
-    why: "A fire drill tests the emergency plan of a place and not a continuity plan. It waits for the emergency-plan type, which Capabilities specifies in pull request 1847.",
+    fields: { "emergency_plan": [{ id: "emergency-plan" }, "The emergency plan the drill tests"] }, required: [],
+    why: "A fire drill tests the emergency plan of a place and not a continuity plan. The catalog cannot say `one of these two` yet, so `record-catalog.ts` has to learn it first. It waits for the emergency-plan type, which Capabilities specifies in pull request 1847.",
   },
   a_policy_on_quality: {
     type: "policy", asked_by: "capabilities",
     change: "Add `quality` to the topics",
+    fields: {}, required: [],
     why: "The policy on how quality work is done can only be filed under `other` today, where nobody finds it by topic.",
   },
   what_an_audit_could_not_see: {
     type: "audit", asked_by: "it",
     change: "Add `limitations`: what was taken for granted, what could not be looked at, and how sure the assessors are",
+    fields: {
+      "limitations.taken_for_granted": ["texts", "What was taken as true and not checked"],
+      "limitations.not_looked_at": ["texts", "What could not be looked at, and why"],
+      "limitations.sureness": [{ one_of: ["high", "medium", "low"] }, "How sure the assessors are of what they found"],
+    }, required: [],
     why: "A reader cannot tell how far to trust a finding without it. With it, IT needs no record type of its own for a threat assessment.",
   },
   how_long_proof_is_kept: {
     type: "control", asked_by: "risk-and-compliance",
     change: "Add `evidence_kept_for` with the years and the rule that asks for them",
+    fields: {
+      "evidence_kept_for.years": ["years", "How many years the proof is kept"],
+      "evidence_kept_for.rule": ["text", "The rule that asks for it, cited, or the obligation as a record route"],
+    }, required: ["evidence_kept_for.years", "evidence_kept_for.rule"],
     why: "It closes the one content that regulatory-record was drafted for.",
   },
 } as const satisfies Readonly<Record<string, Change>>;
