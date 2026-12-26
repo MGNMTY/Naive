@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "8b371f3a6eeed7a4",
-  "owner": "F-sandbox-mcp",
-  "text": "- **Not built:** a run of the bridge against a real OpenShell. Every test uses a stand-in, and the documented commands differ from the ones the bridge sends."
-}

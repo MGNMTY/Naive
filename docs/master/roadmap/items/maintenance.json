@@ -90,6 +90,7 @@
     "outside-tool-design",
     "harness-and-email-design",
     "sandbox-sync-killed",
+    "openshell-documented-commands",
     "revoked-connection-cut",
     "on-postgres-plan",
     "done-suite-plan",

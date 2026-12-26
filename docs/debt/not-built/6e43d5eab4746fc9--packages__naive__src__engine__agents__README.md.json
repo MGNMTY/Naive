@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/agents/README.md",
+  "anchor": "6e43d5eab4746fc9",
+  "owner": "F-sandbox-mcp",
+  "text": "A worker's sandbox follows that table. Nothing is added to the worker's states. The sandbox id and generation are lines in `.naive/sandboxes.jsonl`, never fields of the worker record. `naive workers sandbox sync` applies each pending line once. Hosted, it refuses when no `agent` hook is registered. A laptop calls the `openshell` CLI, and `NAIVE_AGENT_CMD` stays as it is. A person decides every network rule, so once a sandbox is made its settings are read, and one whose gateway approves rules by itself is deleted before anything runs in it. A create that fails after its sandbox exists deletes that sandbox before it reports the failure, and a resume deletes the stopped sandbox it replaces, so neither path leaves a sandbox behind once sync has run (the TLA+ model in [`docs/master/D4-durability-cluster-and-workers/models/hosted-worker/`](../../../../../docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla)). The bridge runs only when `naive workers sandbox sync` runs, so until then a sandbox keeps the state it had; running it on every status change is not built."
+}

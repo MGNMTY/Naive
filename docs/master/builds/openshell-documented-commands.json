@@ -75,7 +75,7 @@
       "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
       "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "50faa25bbcc78b7aff29af68bc485e51a950d583",
     "frozen": [
       "packages/naive/src/engine/agents/openshell-bridge-test.ts",
       "packages/naive/src/engine/agents/openshell-proposals-test.ts",

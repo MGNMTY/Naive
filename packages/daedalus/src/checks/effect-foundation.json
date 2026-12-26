@@ -90,7 +90,7 @@
     "packages/naive/src/engine/agents/brief.ts": { "fs-sync": 7, "run-effect": 1 },
     "packages/naive/src/engine/agents/function-spec.ts": { "fs-sync": 9, "throw-error": 10 },
     "packages/naive/src/engine/agents/lead-spec.ts": { "fs-sync": 5, "throw-error": 3 },
-    "packages/naive/src/engine/agents/openshell-bridge.ts": { "fs-sync": 4, "throw-error": 2, "async-fn": 9, "spawn-sync": 5 },
+    "packages/naive/src/engine/agents/openshell-bridge.ts": { "fs-sync": 4, "throw-error": 1, "async-fn": 8, "spawn-sync": 5 },
     "packages/naive/src/engine/agents/reach.ts": { "fs-sync": 2, "run-effect": 1 },
     "packages/naive/src/engine/agents/run.ts": { "throw-error": 7, "run-effect": 3, "async-fn": 1, "spawn-sync": 1, "console": 9 },
     "packages/naive/src/engine/agents/teams.ts": { "fs-sync": 5 },

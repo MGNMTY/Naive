@@ -262,7 +262,7 @@ sequenceDiagram
 - **Where each step runs:** the record and the bridge on the Naive platform; Maya and OpenShell outside.
 - **Reads and writes:** each log line of a sandbox carries the hash of its policy and the connections it may reach, in the bridge's own log. A sync whose hash is the same does nothing.
 - **Person decisions:** the revoke. A network rule a person allowed on that sandbox is allowed again after the new policy, unless its host is the revoked tool's.
-- **Failure paths:** `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` ([the model](models/plugin-setup/running-sandbox/README.md)). [`connection-revoked-test.ts`](../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks them over a stand-in for OpenShell.
+- **Failure paths:** `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` ([the model](models/plugin-setup/running-sandbox/README.md)). [`connection-revoked-test.ts`](../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks them over a stand-in for OpenShell, and [`openshell-real.ts`](../../../packages/naive/src/interfaces/tests/openshell-real.ts) walks the revoke over a real one, by hand.
 - **End state:** the worker still runs, or waits for a new sandbox, and nothing it runs in reaches the bank.
 - **Not built:** a revoke that starts the sync itself. Until someone runs `naive workers sandbox sync`, a running sandbox still reaches the tool.
 

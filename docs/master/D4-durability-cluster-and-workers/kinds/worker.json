@@ -525,7 +525,7 @@
     },
     {
       "path": "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
-      "scenario": "sandbox-sync SyncLateLog.cfg and SyncNoLock.cfg: a sync killed halfway, and two at once, over a stand-in host",
+      "scenario": "sandbox-sync SyncLateLog.cfg, SyncNoWait.cfg and SyncNoLock.cfg: a sync killed halfway, one killed while the host is asked, and two at once, over a stand-in host",
       "end_state": "one running sandbox, named by the log, and none after the worker ends"
     },
     {

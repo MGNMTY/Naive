@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "0233ecbb6136de9b",
+  "owner": "F-sandbox-mcp",
+  "text": "- **Not built:** a provider on the OpenShell gateway for each worker. Every worker's policy binds the provider `naive-api`, and a gateway keeps one by that name, so two workers on one gateway would call Naive with one token."
+}
