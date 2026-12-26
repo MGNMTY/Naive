@@ -62,8 +62,8 @@ nor a row, because both are written in one transaction. 13 of 13 hold.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 276 record types become a table with 2,350
-columns of their own and 689 fields kept whole beside them, and 35 are owed, because the record type has no schema yet,
+prints what it would make and, for each type it cannot make yet, the reason: 281 record types become a table with 2,391
+columns of their own and 710 fields kept whole beside them, and 35 are owed, because the record type has no schema yet,
 because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
 would keep the same fact twice. Nothing is skipped quietly.
 
@@ -72,6 +72,9 @@ history: every one of them loads with its copy. Loading the whole set is what fo
 not: a field named after one of Postgres's own words, such as `case` in a survey response or `primary` in a customer
 profile; a field named after one of our own columns, such as `business`; and two fields that would ask for one column
 name. Each now moves aside or is kept whole instead of being lost.
+
+A table takes its record type's name. One does not: the table of `consent` is `consent_answer`, because the guest's consent
+tables (EE-563) use the name `consent` (`TABLE_NAMES` in `table-from-schema.ts`).
 
 ## Erasing, and the files on disk
 
