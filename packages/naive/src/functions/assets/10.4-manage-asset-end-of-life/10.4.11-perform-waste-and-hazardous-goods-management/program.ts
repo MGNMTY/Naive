@@ -2,9 +2,14 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e10_4_11 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { askForAnAudit } from "./10.4.11.4-manage-compliance-audits/ask-for-an-audit.ts";
+import { chooseHowItLeaves } from "./10.4.11.6-determine-disposition-and-associated-processing/choose-how-it-leaves.ts";
+import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
 
 export const program = process(e10_4_11, {
   title: "Perform waste and hazardous goods management",
@@ -27,24 +32,14 @@ export const program = process(e10_4_11, {
       exit: unchecked,
       tasks: {},
     }),
-    "10.4.11.4": activity({
-      title: "Manage compliance audits",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "10.4.11.4": askForAnAudit,
     "10.4.11.5": activity({
       title: "Recognize need to disposition hazardous materials/waste",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "10.4.11.6": activity({
-      title: "Determine disposition and associated processing",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "10.4.11.6": chooseHowItLeaves,
     "10.4.11.7": activity({
       title: "Manage disposition, disposal, reprocessing activities",
       entry: unwritten,
@@ -58,7 +53,6 @@ export const program = process(e10_4_11, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  triggers: [{ kind: "request" }, changed(HazardousSubstance, ["hazard_classes", "quantity", "expires", "location", "status"]), changed(Obligation, ["basis", "status"]), changed(Supplier, ["status"]), changed(WasteManifest, ["received", "discrepancy"])],
   requires: { meetings: [E10_1_1] },
-  writes: [DecisionRecord],
 });

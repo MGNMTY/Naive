@@ -13291,6 +13291,40 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/hazardous-substances",
+          "fields": [
+            "hazard_classes",
+            "quantity",
+            "expires",
+            "location",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "basis",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "fields": [
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/waste-manifests",
+          "fields": [
+            "received",
+            "discrepancy"
+          ]
         }
       ],
       "requires": {
@@ -13317,7 +13351,11 @@
         {
           "id": "10.4.11.4",
           "title": "Manage compliance audits",
-          "tasks": []
+          "tasks": [
+            "10.4.11.4.N1",
+            "10.4.11.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "10.4.11.5",
@@ -13327,7 +13365,11 @@
         {
           "id": "10.4.11.6",
           "title": "Determine disposition and associated processing",
-          "tasks": []
+          "tasks": [
+            "10.4.11.6.N1",
+            "10.4.11.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "10.4.11.7",
@@ -13341,7 +13383,20 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "assets/hazardous-substances",
+        "legal/obligations"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",

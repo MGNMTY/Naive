@@ -10749,10 +10749,22 @@
           "activity": "10.4.11.3"
         },
         {
-          "id": "10.4.11.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "10.4.11.4"
+          "id": "10.4.11.4.N1",
+          "do": "Ask for an audit of how hazardous materials are kept",
+          "engine": "generate",
+          "activity": "10.4.11.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.4.N2",
+          "do": "Ask for an audit of how hazardous materials are kept, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.4.11.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "10.4.11.5.N0",
@@ -10761,10 +10773,22 @@
           "activity": "10.4.11.5"
         },
         {
-          "id": "10.4.11.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "10.4.11.6"
+          "id": "10.4.11.6.N1",
+          "do": "Put to a person how the material leaves",
+          "engine": "generate",
+          "activity": "10.4.11.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.6.N2",
+          "do": "Put to a person how the material leaves, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.4.11.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "10.4.11.7.N0",
