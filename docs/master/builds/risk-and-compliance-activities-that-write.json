@@ -26,6 +26,14 @@
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-programs-triggers-test.ts",
+        "at": "7e6f3cb1e68b1a7dd1bfa3e7aa048acad67ea24b",
+        "what": "The list of shipped programs that a record's state starts has a fourth, 11.3.3, which an answered decision starts. The three before it are still checked word for word.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+      }
+    ]
   }
 }
