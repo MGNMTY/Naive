@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Availability, AvailabilityComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
@@ -25,13 +26,17 @@ export const e3_5_4_3: Element = {
     cost: proposed({ none: "no record says what the goods or hours for one order cost" }, TEMPLATE_DRAFT),
     short: proposed({ none: "no record says what happens when an order cannot be filled in time" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Availability, type: "computed", place: "inside", by: AvailabilityComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: SalesOrder, type: "stored", place: "inside" },
+    { record: Availability, type: "computed", place: "inside", by: AvailabilityComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SalesOrder, place: "inside" },
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },
     { record: ServiceEngagement, place: "inside" },
+    { record: InventoryItem, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

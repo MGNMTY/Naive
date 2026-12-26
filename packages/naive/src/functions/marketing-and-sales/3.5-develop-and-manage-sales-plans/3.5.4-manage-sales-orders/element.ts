@@ -12,10 +12,13 @@ import { E4_1_4, E4_3_1, E4_3_2, E4_4_3, E4_4_4 } from "../../../supply-chain/ha
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
@@ -48,6 +51,7 @@ export const e3_5_4: Element = {
     { record: Interaction, type: "stored", place: "inside" },
     { record: Availability, type: "computed", place: "inside", by: AvailabilityComputation },
     { record: FulfilOrderRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -59,6 +63,8 @@ export const e3_5_4: Element = {
     { record: ServiceOffer, place: "inside" },
     { record: ServiceEngagement, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: InventoryItem, place: "inside" },
+    { record: Process, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

@@ -118,8 +118,8 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | Trigger | a customer accepts a quote, or places an order directly |
 | End state | the order accepted and fulfilment requested; Finance's 9.2.2 imports the order to invoice it |
 | Primary output | sales-order |
-| Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request) |
-| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
+| Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request); request (Stored) |
+| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary); inventory-item (boundary); process (boundary) |
 | Controls | decision class legal-or-terms; only a person accepts an order or commits a relationship (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from acceptance to fulfilment request; orders amended after acceptance |
