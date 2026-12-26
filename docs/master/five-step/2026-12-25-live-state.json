@@ -24,6 +24,16 @@
       "why": "Its tests, on a small repository of their own: break the code, watch the state change, put it back."
     },
     {
+      "paths": "packages/daedalus/scripts/design-requirements.ts",
+      "verdict": "add",
+      "why": "Reads the requirements of a design written as code (EE-556) as the same requirements the rules of a kind contract are. Kept apart from requirement-state.ts, which works out the state and does not care where a requirement comes from."
+    },
+    {
+      "paths": "packages/daedalus/scripts/design-requirements-test.ts",
+      "verdict": "add",
+      "why": "Its tests: a stand-in never reads as real, a real service that gave nothing back proves nothing, and a typed receipt counts for nothing."
+    },
+    {
       "paths": "packages/daedalus/scripts/roadmap-state.ts",
       "verdict": "keep",
       "why": "Gains the flag, and reads its files side by side."
@@ -67,6 +77,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Runs the new tests."
+    },
+    {
+      "paths": "packages/daedalus/src/done/**",
+      "verdict": "keep",
+      "why": "Its open list loses each item these builds finish."
     }
   ]
 }
