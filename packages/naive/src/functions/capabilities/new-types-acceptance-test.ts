@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registryOf } from "../../records/validate.ts";
+import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
 import { proposal } from "./new-record-types.ts";
 import { built, closesOf, contentOf, missing, missingAsk, missingField, named, type Node, type World } from "./new-types-check-for-tests.ts";
@@ -12,8 +13,7 @@ import { built, closesOf, contentOf, missing, missingAsk, missingField, named, t
 const registry = registryOf();
 const outputs = (activity: string): readonly string[] => {
   const e = elements.find((x) => x.id === activity);
-  if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-  return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => (o.record && o.record.owed === undefined ? [o.record.id] : []));
+  return (e ? valueOf(e.outputs) ?? [] : []).flatMap((o) => (o.record && !("owed" in o.record && o.record.owed) ? [o.record.id] : []));
 };
 const today: World = { type: (id) => built.find((t) => t.id === id), schema: (id) => registry.get(`${id}.schema.json`) as Node | undefined, writes: outputs, content: contentOf };
 const none = (m: readonly string[]): void => assert.ok(!m.length, `${m.slice(0, 3).join("; ")}${m.length > 3 ? `; and ${m.length - 3} more` : ""}`);

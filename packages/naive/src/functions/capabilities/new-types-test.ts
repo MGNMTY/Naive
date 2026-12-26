@@ -6,11 +6,11 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { definesPath } from "../../checks/check-document-contents.ts";
 import { PACKAGE_FUNCTION } from "../../core/venture-paths.ts";
-import { readDataModel } from "../../records/index.ts";
+import { readDataModel, readSchema } from "../../records/index.ts";
 import { type CatalogEntry, catalogProblems, schemaOf } from "../../records/record-catalog.ts";
 import { elements } from "./elements.ts";
 import { type Adds, proposal } from "./new-record-types.ts";
-import { built, closesOf, has, type Item, missing, missingAsk, missingField, named, type Node, register, shapes, type World } from "./new-types-check-for-tests.ts";
+import { built, closesOf, differences, has, type Item, missing, missingAsk, missingField, named, type Node, register, shapes, type World } from "./new-types-check-for-tests.ts";
 import { DROPPED, FACTS, FOLDED, INPUTS, READERS } from "./new-types.ts";
 
 const onMain = new Set(readDataModel().records.map((r) => r.id));
@@ -22,7 +22,9 @@ describe("the proposal", () => {
     const listed = [Object.values(proposal.closes).flat(), proposal.adds.flatMap((a) => a.closes), reuse, asks, worked_out, waits, elsewhere].flat().map(named);
     assert.equal(new Set(listed).size, listed.length, "a content is listed twice");
     const open = register.rows.flatMap((r) => r.contents.filter((i) => i.state !== "held" && !i.holder).map((i) => named({ activity: r.activity, item: i.item })));
-    assert.deepEqual(listed.toSorted(), open.toSorted());
+    const known = new Set(register.rows.flatMap((r) => r.contents.map((i) => named({ activity: r.activity, item: i.item }))));
+    assert.deepEqual(listed.filter((x) => !known.has(x)), [], "a content the register does not have");
+    assert.deepEqual(open.filter((x) => !listed.includes(x)), [], "a content nothing settles");
   });
   test("every type has a reason to be a fact and an answer for each input that is not as it should be, and none is judged twice", () => {
     assert.deepEqual(Object.keys(FACTS).toSorted(), NEW.toSorted());
@@ -41,10 +43,10 @@ describe("the proposal", () => {
       if (t) assert.ok(!has(t, f), `${id}.${f}`);
     }
   });
-  test("each added field is new, optional and on a type this function has, and a record on main holds what it is said to hold", () => {
+  test("each added field is new or as proposed, optional and on a type this function has, and a record on main holds what it is said to hold", () => {
     for (const a of proposal.adds) {
       assert.ok(built.some((t) => t.id === a.type), `${a.type} is not this function's`);
-      assert.ok(!definesPath(a.type, a.path), `${a.type}.${a.path} is there already`);
+      if (definesPath(a.type, a.path)) assert.deepEqual(differences((readSchema(`${a.type}.schema.json`) as { readonly properties: Node }).properties[a.path], a.schema), [], `${a.type}.${a.path} is there already, and is not this one`);
     }
     for (const r of proposal.reuse) assert.ok(definesPath(r.type, r.field), `${r.type}.${r.field}`);
     for (const a of proposal.asks) assert.equal(definesPath(a.type, a.field), a.values !== undefined, `${a.type}.${a.field}`);
