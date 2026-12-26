@@ -85,7 +85,7 @@ export const SPECIFIED: readonly Specified[] = [
     inputs: [
       { record: Goal, gives: "what the business is after, and by when", missing: "waits", missingSays: "With no goal there is nothing a place could serve.", poor: { when: "the goal is only proposed", fields: { status: "proposed" }, does: "waits" }, restarts: ["statement", "due", "status"], takenBack: dropped },
       { record: StrategicInitiative, gives: "planned work that needs room", missing: "goes on", missingSays: "The need rests on the goal alone.", poor: { when: "it has no dates", fields: { starts: null, ends: null }, does: "goes on" }, restarts: ["starts", "ends", "status"], takenBack: dropped },
-      { record: TeamPlan, gives: "how many people need a seat", missing: "goes on", missingSays: "The need is written for the founder alone, and says so.", poor: { when: "no role in it is held by a person", fields: { roles: [{ id: "test-role", occupant: "agent", needed_by: "scale", status: "open" }] }, does: "goes on" }, restarts: ["roles"] },
+      { record: TeamPlan, gives: "how many people need a seat", missing: "goes on", missingSays: "The need says that how many people it seats is not on record.", poor: { when: "no role in it is held by a person", fields: { roles: [{ id: "test-role", occupant: "agent", needed_by: "scale", status: "open" }] }, does: "goes on" }, restarts: ["roles"] },
     ],
     writes: [ask("requirement", "what the place must do, in one sentence, and the date the goal gives it", "the goal, and the initiative and team plan when they were read")],
   },

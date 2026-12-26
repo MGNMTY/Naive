@@ -69,7 +69,7 @@ export const RUNS: readonly Run[] = [
       return [asked("10.1.1.1", "requirement", words(
         `A place that serves "${say(goal, "statement")}" by ${say(goal, "due")}.`,
         work ? say(work, "starts") ? `It has room for ${say(work, "name")} from ${say(work, "starts")}.` : `It has room for ${say(work, "name")}, which has no dates yet.` : "No planned work needs room.",
-        seats ? `It seats ${seats}.` : "It is for the founder alone.",
+        seats ? `It seats ${seats}.` : h["team-plan"] ? "It is for the founder alone." : "How many people it seats is not on record.",
       ), h, say(goal, "id"), ["goal", "strategic-initiative", "team-plan"])];
     },
     changed: {

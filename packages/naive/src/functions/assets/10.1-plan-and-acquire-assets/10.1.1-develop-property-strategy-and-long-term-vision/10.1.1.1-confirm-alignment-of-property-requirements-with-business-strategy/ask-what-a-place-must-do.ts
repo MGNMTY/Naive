@@ -38,9 +38,9 @@ const wants: Wants = (f) => goals(f).map((goal) => {
     mustSay: [
       `"${String(goal["statement"])}" ${typeof goal["due"] === "string" ? `by ${goal["due"]}` : "with no due date on record"}`,
       ...(work.length ? work.map(roomFor) : [none]),
-      seats ? `It seats ${seats}.` : "It is for the founder alone.",
+      seats ? `It seats ${seats}.` : plans.length ? "It is for the founder alone." : "How many people it seats is not on record.",
     ],
-    onlyWhile: ["No planned work needs room.", "No planned work for this goal needs room.", "It is for the founder alone.", "with no due date on record"],
+    onlyWhile: ["No planned work needs room.", "No planned work for this goal needs room.", "It is for the founder alone.", "How many people it seats is not on record.", "with no due date on record"],
   };
 });
 const ask = asking({
