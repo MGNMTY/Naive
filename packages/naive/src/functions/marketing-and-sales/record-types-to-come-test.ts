@@ -49,7 +49,7 @@ void test("a type built to its specification has nothing missing, and one built 
 });
 
 // The types another function specifies. An activity of ours that needs one waits for that function's draft.
-const OTHERS: readonly string[] = ["relationship", "interest-declaration", "employee-communication", "customer-requirement", "service-solution"];
+const OTHERS: readonly string[] = ["relationship", "ranking", "interest-declaration", "employee-communication", "customer-requirement", "service-solution"];
 void test("every type an activity waits for is specified here or belongs to another function", () => {
   const needed = [...LEFT.flatMap((l) => l.why === "type-to-come" ? l.needs : []), ...SPECIFIED.flatMap((s) => (s.stillNeeds ?? []).map((n) => n.type))].filter((n) => !n.includes("."));
   assert.deepEqual([...new Set(needed)].filter((n) => !TYPES_TO_COME.some((t) => t.entry.id === n) && !OTHERS.includes(n)).toSorted(), []);
