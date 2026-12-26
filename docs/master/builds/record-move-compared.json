@@ -40,15 +40,39 @@
         "source": "EE-305",
         "case": "a write killed between the record and its provenance line leaves a state the table has, and the next move goes on from it",
         "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "a connection a person revoked, a worker they ended and a permission record they replaced stay so when a write judged before that lands after it",
+        "test": "packages/naive/src/interfaces/tests/door-race-test.ts"
+      },
+      {
+        "source": "EE-305",
+        "case": "a write killed while it holds every lock, before its text is in place, changes nothing, and the next write takes the locks over at once",
+        "test": "packages/naive/src/interfaces/tests/record-race-test.ts"
+      },
+      {
+        "source": "EE-037",
+        "case": "an item's lock whose process died is taken over at once, and one whose process lives is not",
+        "test": "packages/naive/src/store/connectors/item-lock-test.ts"
+      },
+      {
+        "source": "EE-037",
+        "case": "an item's lock from another host is taken over only once it is thirty seconds old",
+        "test": "packages/naive/src/store/connectors/item-lock-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/interfaces/tests/record-race-test.ts"
+      "packages/naive/src/interfaces/tests/record-race-test.ts",
+      "packages/naive/src/interfaces/tests/door-race-test.ts",
+      "packages/naive/src/store/connectors/item-lock-test.ts"
     ],
-    "skeleton": "b750ce320690d486bfa5f68d085baa0d12b633e5",
+    "skeleton": "d482fec56f44fcd9910a74276671a2b26ff91849",
     "frozen": [
       "packages/naive/src/interfaces/tests/record-race-test.ts",
-      "packages/naive/src/interfaces/tests/moving-records.ts"
+      "packages/naive/src/interfaces/tests/moving-records.ts",
+      "packages/naive/src/interfaces/tests/door-race-test.ts",
+      "packages/naive/src/store/connectors/item-lock-test.ts"
     ],
     "agreed_by": "not agreed yet"
   }
