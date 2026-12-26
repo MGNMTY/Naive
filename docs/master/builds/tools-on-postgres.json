@@ -1,0 +1,57 @@
+{
+  "id": "tools-on-postgres",
+  "realizes": [
+    "A4",
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-554"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a harness is offered a tool that cannot work on Postgres",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "two assistants change one version of a record at the same moment",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "an assistant changes a record it has not read",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a harness that holds a person's own key writes, and it does not count as that person's",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "an assistant asks for a type its person may not read, or for another business",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a caller over HTTP asks for a business with the server's own key",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+    ],
+    "skeleton": "adbc9fbf8642945a3e99e257cd7f26894e5f3edf",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

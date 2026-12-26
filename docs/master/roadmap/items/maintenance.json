@@ -90,7 +90,8 @@
     "runs-on-postgres",
     "done-suite-plan",
     "done-suite",
-    "no-held-call"
+    "no-held-call",
+    "tools-on-postgres"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
