@@ -5,11 +5,13 @@ import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PricingAnalysis, PricingStrategyDecision } from "../../../../shared/owed.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
+import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 
 // APQC PCF 8.0, element 10124, name: "Establish guidelines for applying pricing and discounting of products/services"
 // APQC PCF 8.0, element 10124, definition: "Creating a framework that allows for a uniform methodology while determining the price of individual offerings. Devise a blueprint for establishing the pricing of specific products/services. Create guidelines that factor in the cost of production/servicing, price sensitivity, product lifecycle, and the price of competing/substitute products."
@@ -28,12 +30,16 @@ export const e3_2_3_2: Element = {
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     review: proposed({ none: "the pricing decision has no date on which it is read again" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PricingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: PricingStrategyDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PricingAnalysis, place: "inside" },
     { record: BusinessModel, place: "inside" },
     { record: Segment, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
