@@ -94,7 +94,8 @@ const copy = await app.runPromise(Effect.gen(function* () {
   const r = yield* Records;
   return yield* documentFrom(yield* r.connect(KEY), "support-policy", { at, business: "Magnanimity" });
 }).pipe(Effect.orDie));
-for (const words of ["email", "Test refund rule", "complaint"]) {
+for (const words of ["email", "Test refund rule", "complaint", "Test other way in", "Test promise one", "Test promise two", "Test meaning of a complaint", "Test way to complain", "Test first step", "Test outside body", "Test ask",
+  "Who answers for this policy"]) {
   ok(`the support policy document shows "${words}"`, copy.markdown.includes(words), copy.markdown);
 }
 ok("the document cites the one version it was made of", copy.cited.length === 1 && copy.cited[0]?.type === "support-policy" && copy.cited[0]?.n === 1, copy.cited);

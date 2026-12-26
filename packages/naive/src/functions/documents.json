@@ -5223,6 +5223,22 @@
           ]
         },
         {
+          "id": "other-ways",
+          "title": "If those do not work for you",
+          "from": "support/policy.json",
+          "field": "assisted_access",
+          "optional": true
+        },
+        {
+          "id": "commitments",
+          "title": "What we promise",
+          "from": "support/policy.json",
+          "as": "list",
+          "items": "commitments",
+          "field": "promise",
+          "optional": true
+        },
+        {
           "id": "targets",
           "title": "Response times",
           "from": "support/policy.json",
@@ -5254,6 +5270,49 @@
           "field": "refunds.rule"
         },
         {
+          "id": "complaint-covers",
+          "title": "What counts as a complaint",
+          "from": "support/policy.json",
+          "field": "complaints.covers",
+          "optional": true
+        },
+        {
+          "id": "complaint-how",
+          "title": "How to make a complaint",
+          "from": "support/policy.json",
+          "field": "complaints.how_to_complain",
+          "optional": true
+        },
+        {
+          "id": "complaint-stages",
+          "title": "What happens to a complaint",
+          "from": "support/policy.json",
+          "as": "table",
+          "items": "complaints.stages",
+          "columns": [
+            {
+              "title": "Step",
+              "field": "name"
+            },
+            {
+              "title": "Who handles it",
+              "field": "handled_by"
+            },
+            {
+              "title": "Answer within (working days)",
+              "field": "answer_days"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "complaint-next",
+          "title": "If you are still unhappy",
+          "from": "support/policy.json",
+          "field": "complaints.outside_review",
+          "optional": true
+        },
+        {
           "id": "reasons",
           "title": "What clients contact us about",
           "from": "support/policy.json",
@@ -5272,6 +5331,21 @@
           "id": "escalation-path",
           "title": "Who handles an escalated case",
           "hole": "Who each escalation reason goes to, how fast, and what the client is told meanwhile, which no record type holds; a field per reason on the support policy would hold it."
+        },
+        {
+          "id": "customer-asks",
+          "title": "What we ask of you",
+          "from": "support/policy.json",
+          "as": "list",
+          "field": "customer_conduct.asks",
+          "optional": true
+        },
+        {
+          "id": "owner",
+          "title": "Who answers for this policy",
+          "from": "support/policy.json",
+          "field": "owner",
+          "optional": true
         },
         {
           "id": "notes",
@@ -5330,7 +5404,7 @@
         {
           "id": "questions",
           "title": "Questions and answers",
-          "hole": "The approved questions and their answers, which no record type holds; a message record of an faq kind, drafted from the support cases, would hold them."
+          "hole": "The questions and answers customers may read. A knowledge article holds each one; a section cannot yet show only the articles that are approved and meant for customers, so binding them all would show drafts and internal ones."
         },
         {
           "id": "includes",
