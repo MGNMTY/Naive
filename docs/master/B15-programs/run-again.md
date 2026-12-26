@@ -120,13 +120,13 @@ stateDiagram-v2
 
 | Config | What it changes | Result |
 |---|---|---|
-| `bs-design` | nothing | holds, 118 states |
-| `bs-overwrites` | the new version never waits | `InForceUntilYes` breaks |
-| `bs-forgets` | the new version is only what the step works out | `KeepsTheirWords` breaks |
-| `bs-anybodys` | the step replaces a record somebody else made | `OnlyItsOwn` breaks |
-| `bs-twice` | a run picked up again does not look for the version it left waiting | `OneWaits` breaks |
-| `bs-nags` | a version waits though the work came out as before | `AsksOnlyForNews` breaks |
-| `bs-stuck` | the run ends only once somebody answered | `Ends` breaks |
+| `bs-design.cfg` | nothing | holds, 118 states |
+| `bs-overwrites.cfg` | the new version never waits | `InForceUntilYes` breaks |
+| `bs-forgets.cfg` | the new version is only what the step works out | `KeepsTheirWords` breaks |
+| `bs-anybodys.cfg` | the step replaces a record somebody else made | `OnlyItsOwn` breaks |
+| `bs-twice.cfg` | a run picked up again does not look for the version it left waiting | `OneWaits` breaks |
+| `bs-nags.cfg` | a version waits though the work came out as before | `AsksOnlyForNews` breaks |
+| `bs-stuck.cfg` | the run ends only once somebody answered | `Ends` breaks |
 
 The model has one record, so what is built on a waiting version is left to [`HeldChain.tla`](models/held-chain/HeldChain.tla).
 
