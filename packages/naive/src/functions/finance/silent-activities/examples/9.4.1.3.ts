@@ -35,7 +35,7 @@ const question = (id: Id, reasons: readonly Reason[], amount: number = PROJECTS[
     outcomes: [{ id: "benefit-1", projected: `${p.what}, to reach ${p.target}`, by, measure: p.metric }, ...(income === null ? [] : [{ id: "money", projected: `${income} USD of income, as the forecast expects`, by }])],
   });
 };
-const open = (id: Id, answer: string, decision: string): Rec => rec(Request, { id: `open-project-${id}`, wants: "project", about: `Open the project ${PROJECTS[id].name}, starting on ${PROJECTS[id].starts}. What was agreed: ${answer}.`, from: "9.4.1.3", basis: [`project/${id}`, `decision-record/${decision}`], raised: "2026-03-02", status: "requested" });
+const open = (id: Id, answer: string, decision: string): Rec => rec(Request, { id: `wants-project-${id}`, wants: "project", about: `Open the project ${PROJECTS[id].name}, starting on ${PROJECTS[id].starts}. What was agreed: ${answer}.`, from: "9.4.1.3", basis: [`project/${id}`, `decision-record/${decision}`], raised: "2026-03-02", status: "requested" });
 const VAN = "test-van-agreed", PRESS = "invest-test-press", van = open("test-van", "Approve 8000 USD", VAN), press = question("test-press", [EARNS, HELD, RULE]);
 const left = (leaves: readonly Rec[], amount: number | null = 3000) => ({ leaves, says: { [LEAVES]: amount === null ? null : { "test-press": amount } } });
 const noBudget = left([question("test-press", [EARNS, ["No budget sets money aside for it", "against", "project/test-press"], RULE]), van], null);

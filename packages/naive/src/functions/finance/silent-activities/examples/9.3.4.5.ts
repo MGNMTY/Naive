@@ -18,7 +18,7 @@ const meeting = rec(BoardMeeting, { id: "test-spring-meeting", status: "proposed
 const lines = (amount: number) => ({ lines: [{ account: "test-doubtful-debts", debit: usd(amount) }, { account: "test-receivables", credit: usd(amount) }] });
 const entry = rec(JournalEntry, { id: "test-doubtful-debt-entry", status: "issued", entry_date: "2025-12-31", period: "2025-12", source: "adjustment", adjustment_kind: "accrual", memo: "Test debt that may not be paid", explanation: "The test cafe has closed", ...lines(500) });
 const ask = (day: string, to: string): Rec => rec(Request, {
-  id: "board-meeting-2025-12-31-2026-03-02", wants: "board-meeting", about: `Put the profit-or-loss statement of test-business for the period to 2025-12-31 before the board on ${day}, to look at and to approve. ${to}`,
+  id: "wants-board-meeting-test-year-statement", wants: "board-meeting", about: `Put the profit-or-loss statement of test-business for the period to 2025-12-31 before the board on ${day}, to look at and to approve. ${to}`,
   from: "9.3.4.5", basis: ["test-year-statement"], raised: "2026-03-02", status: "requested",
 });
 const BOTH = "The papers go to test-founder and test-director.";

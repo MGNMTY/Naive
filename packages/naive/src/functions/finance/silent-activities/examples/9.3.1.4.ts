@@ -19,7 +19,7 @@ const rights = rec(DecisionRights, { register: "decision-rights", classes: class
 const lines = rec(Constraints, { must_not: [{ id: "no-cash", statement: "Never pay a test supplier in cash" }] });
 const RULE = "It must keep to this line: Never pay a test supplier in cash.";
 const ask = (amount: number, above: string, rule: string): Rec => rec(Request, {
-  id: "delegation-2026-03-02", wants: "delegation", about: `Give a right to approve Purchases (purchase) up to ${amount} USD. Above that, ${above} decides. ${rule}`.trim(),
+  id: "wants-delegation-test-spending-policy", wants: "delegation", about: `Give a right to approve Purchases (purchase) up to ${amount} USD. Above that, ${above} decides. ${rule}`.trim(),
   from: "9.3.1.4", basis: ["test-spending-policy"], raised: "2026-03-02", status: "requested",
 });
 const says = { [LACKS]: ["refund"] };

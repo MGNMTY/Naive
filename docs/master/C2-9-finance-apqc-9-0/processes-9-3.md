@@ -14,19 +14,19 @@ Definition: Sets the accounting policies, publishes them, and asks for the appro
 
 | Activity | What it adds |
 |---|---|
-| 9.3.1.1 Negotiate service-level agreements | a request to Supply chain, owner of supplier contracts, for the service levels of outside finance providers |
+| 9.3.1.1 Negotiate service-level agreements | a request for a written promise of service from each connected finance tool that has none, in words a model writes |
 | 9.3.1.2 Establish accounting policies | the accounting policies |
 | 9.3.1.3 Publish accounting policies | the policies published (policy state) |
-| 9.3.1.4 Set and enforce approval limits | a request to the venture for approval limits (delegation, a person's act) |
-| 9.3.1.5 Establish common financial systems | a request to IT for the accounting, billing and bank connections |
+| 9.3.1.4 Set and enforce approval limits | a request for the right to approve up to each agreed limit (delegation, a person's act) |
+| 9.3.1.5 Establish common financial systems | a request to IT for one official source for the bills, the books and the payments |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, or the business changes its basis, its systems or its people |
 | End state | accounting policies published, and the limits and systems requested |
 | Primary output | policy |
-| Outputs | policy (Stored); request: approval limits (Request); request: financial systems (Request); request: service levels (Request) |
-| Inputs | constraints (boundary); obligation (boundary); connection (boundary); ledger-account (function) |
+| Outputs | policy (Stored); request (Request, for approval limits, financial systems and service levels) |
+| Inputs | constraints (boundary); obligation (boundary); connection (boundary); ledger-account (function); contract (boundary) |
 | Controls | decision rights; delegation |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | policies older than their review date |
@@ -71,21 +71,21 @@ Definition: Accounts for the business's fixed assets: their cost, changes, upkee
 | Activity | What it adds |
 |---|---|
 | 9.3.3.1 Establish fixed-asset policies and procedures | the fixed-asset accounting policy |
-| 9.3.3.2 Maintain fixed-asset master data files | a request to Assets, owner of the fixed-asset register, to fix master data |
+| 9.3.3.2 Maintain fixed-asset master data files | a request to Assets, owner of the fixed-asset register, for each asset, bill or lease the register has wrong |
 | 9.3.3.3 Process and record fixed-asset additions and retires | entries for additions and retirements |
 | 9.3.3.4 Process and record fixed-asset adjustments, enhancements, revaluations, and transfers | entries for adjustments, revaluations and transfers |
 | 9.3.3.5 Process and record fixed-asset maintenance and repair expenses | entries for maintenance and repair expense |
 | 9.3.3.6 Calculate and record depreciation expense | computed depreciation and its entries |
 | 9.3.3.7 Reconcile fixed-asset ledger | the computed reconciliation of the register to the ledger |
-| 9.3.3.8 Track fixed-assets including physical inventory | a request to Assets for a physical count |
-| 9.3.3.9 Provide fixed-asset data to support tax, statutory, and regulatory reporting | the compiled fixed-asset schedule for tax and statutory reports |
+| 9.3.3.8 Track fixed-assets including physical inventory | a request to Assets for the yearly count, and one for a finding on each lost asset |
+| 9.3.3.9 Provide fixed-asset data to support tax, statutory, and regulatory reporting | the assets that came and left in the year and its depreciation, computed on every read |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | an asset is added, changed or disposed of in Assets' register, or a period closes |
 | End state | every register change posted and depreciation run for the period |
 | Primary output | journal-entry |
-| Outputs | journal-entry (Stored); policy (Stored); depreciation (Computed); fixed-asset tax schedule (Compiled); request: asset register (Request) |
+| Outputs | journal-entry (Stored); policy (Stored); depreciation (Computed); fixed-asset tax schedule (Compiled); request (Request, to correct or count the asset register) |
 | Inputs | fixed-asset (boundary); lease (boundary); purchase-order (boundary); invoice (function); ledger-account (function) |
 | Controls | fixed-asset policy |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
@@ -102,11 +102,11 @@ Definition: Issues the financial statements for each period and compiles the rep
 |---|---|
 | 9.3.4.1 Prepare business unit financial statements | statements per business unit |
 | 9.3.4.2 Prepare consolidated financial statements | consolidated statements |
-| 9.3.4.3 Perform business unit reporting/review management reports | the compiled management report per unit |
-| 9.3.4.4 Perform consolidated reporting/review of cost management reports | the compiled consolidated cost management report |
-| 9.3.4.5 Prepare statements for board review | the compiled board financial pack, with a request to the venture for board review |
-| 9.3.4.6 Produce quarterly/annual filings and shareholder reports | compiled shareholder reports and filings, with requests to External relationships and Risk and compliance |
-| 9.3.4.7 Produce regulatory reports | compiled regulatory reports, with a request to Risk and compliance to file |
+| 9.3.4.3 Perform business unit reporting/review management reports | how each unit did in the month that ended, against its plan, computed on every read |
+| 9.3.4.4 Perform consolidated reporting/review of cost management reports | what the whole business spent in the month that ended, by unit and against its plan, computed on every read |
+| 9.3.4.5 Prepare statements for board review | a request to put each statement in review before the board, with the figures it will ask about |
+| 9.3.4.6 Produce quarterly/annual filings and shareholder reports | requests to file each report with its authority and to send it to the people who own shares |
+| 9.3.4.7 Produce regulatory reports | a request to file each return a regulator wants, with the amount for each line of its form |
 | 9.3.4.8 Perform legal and management consolidation | legal and management consolidated statements |
 
 | Contract (drafted, person confirms) | Value |
@@ -114,8 +114,8 @@ Definition: Issues the financial statements for each period and compiles the rep
 | Trigger | a period closes |
 | End state | statements issued for the period, and each report compiled and requested |
 | Primary output | financial-statement |
-| Outputs | financial-statement (Stored); management report (Compiled); board financial pack (Compiled); shareholder report (Compiled); regulatory report (Compiled); request: deliver report (Request); request: file (Request) |
-| Inputs | journal-entry (function); ledger-account (function); trial-balance (computed); exchange-rate (function); ownership (function); board (venture); goal (boundary); obligation (boundary) |
+| Outputs | financial-statement (Stored); management report (Compiled); board financial pack (Compiled); shareholder report (Compiled); regulatory report (Compiled); request (Request, to hold the board review, deliver a report or file it) |
+| Inputs | journal-entry (function); ledger-account (function); trial-balance (computed); exchange-rate (function); ownership (function); board (venture); goal (boundary); obligation (boundary); budget (function); forecast (function); policy (function); board-meeting (venture); risk (boundary); tax-registration (function) |
 | Controls | publication policy; accounting policies |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | days from period end to issued statements |

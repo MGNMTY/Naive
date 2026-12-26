@@ -1,19 +1,33 @@
 // finance 9.3.1 "Manage financial policies and procedures". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// Three activities ask for what the books cannot do without: a promise from each provider, a right to approve, and the tools (EE-543).
 
 import { e9_3_1 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { askedAndSaid, asksInCode, asksInWords, opensToAsk } from "../../figures-and-requests.ts";
+import { missingForPromises, promisesWanted, unpromisedTools } from "./9.3.1.1-negotiate-service-level-agreements/service-promises.ts";
+import { kindsWithoutLimit, missingForLimits, rightsWanted } from "./9.3.1.4-set-and-enforce-approval-limits/approval-limits.ts";
+import { financeToolsWanted, kindsWithoutOneSource } from "./9.3.1.5-establish-common-financial-systems/official-sources.ts";
+
+const PROMISE = "The request asks an outside provider for a written promise of how fast and how well its finance tool works. Say which tool needs the promise, by its title. Say what stops in the business when the tool is down. Say what the contract holds today, or that it has no terms about the work. Write plain short sentences a founder can read, and use every text listed under 'must be in the words, as written here' word for word. Never invent a term, a number, a date, a price or a level of service, and never say that a promise was made.";
+const TOOLS = "The request asks for finance tools to be connected or mended, so that each kind of money record has one official source. Say which kinds need one, by the names the input gives them. Where a tool is failing or was disconnected, name it by its id, say what goes stale or what it used to hold, and ask for it to be mended or replaced. Where two tools claim one kind, name both and ask which one stays the source. Say what each accounting rule asks of the tool, or that no accounting rules were read. When there is no list of accounts yet, say one is needed before the first entry, and when two accounts share a code, name the code and ask for that to be settled first. Write plain short sentences a founder can read, and use every text listed under 'must be in the words, as written here' word for word. Never recommend a product by name, and never invent a rule, a tool, a price or a date.";
+/** What the model is asked. It writes only what a request says. Its id, the record it wants, what it rests on, its day and its state are code's. */
+export const prompts = {
+  askForPromise: { id: "askForPromise", text: `Read the tool and its contract. Write about, the words of one new request. ${PROMISE}` },
+  askForPromiseAgain: { id: "askForPromiseAgain", text: `Read the tool and its contract. One of them changed after the request was raised. Write about anew, from what they say now and from nothing else. ${PROMISE}` },
+  askForTools: { id: "askForTools", text: `Read the kinds of money record to ask for, the finance tools, the accounting rules and the account codes. Write about, the words of one new request. ${TOOLS}` },
+  askForToolsAgain: { id: "askForToolsAgain", text: `Read the kinds of money record to ask for, the finance tools, the accounting rules and the account codes. One of them changed after the request was raised. Write about anew, from what they say now and from nothing else. ${TOOLS}` },
+} as const;
 
 export const program = process(e9_3_1, {
   title: "Manage financial policies and procedures",
   activities: {
     "9.3.1.1": activity({
       title: "Negotiate service-level agreements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: opensToAsk(promisesWanted),
+      exit: askedAndSaid(promisesWanted, unpromisedTools, missingForPromises),
+      tasks: asksInWords(promisesWanted, { ask: prompts.askForPromise, askAgain: prompts.askForPromiseAgain }),
     }),
     "9.3.1.2": activity({
       title: "Establish accounting policies",
@@ -29,18 +43,19 @@ export const program = process(e9_3_1, {
     }),
     "9.3.1.4": activity({
       title: "Set and enforce approval limits",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: opensToAsk(rightsWanted),
+      exit: askedAndSaid(rightsWanted, kindsWithoutLimit, missingForLimits),
+      tasks: asksInCode(rightsWanted),
     }),
     "9.3.1.5": activity({
       title: "Establish common financial systems",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: opensToAsk(financeToolsWanted),
+      exit: askedAndSaid(financeToolsWanted, kindsWithoutOneSource),
+      tasks: asksInWords(financeToolsWanted, { ask: prompts.askForTools, askAgain: prompts.askForToolsAgain }),
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A schedule and no record trigger: this process reads and writes requests, and so does Strategy, with no order between them (check-programs, B15 AE-1 and AE-3).
+  // Weekly: a promise, a limit or a lost tool can wait some days.
+  triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord],
 });

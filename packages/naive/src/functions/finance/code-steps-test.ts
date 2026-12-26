@@ -15,7 +15,6 @@ import * as f1 from "./9.10-manage-international-funds-consolidation/9.10.1-moni
 import * as f2 from "./9.10-manage-international-funds-consolidation/9.10.3-monitor-currency-exposure-hedge-currency/measure-the-exposure.ts";
 import * as f3 from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.2-maintain-fixed-asset-master-data-files/asset-master-data.ts";
 import * as f4 from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.6-calculate-and-record-depreciation-expense/asset-in-use-with-useful-life.ts";
-import * as f5 from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.8-track-fixed-assets-including-physical-inventory/asset-held-by-another.ts";
 import * as f6 from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/what-the-rules-read.ts";
 import * as f7 from "./9.3-perform-general-accounting-and-reporting/9.3.4-perform-financial-reporting/9.3.4.5-prepare-statements-for-board-review/has-a-board.ts";
 import * as f8 from "./9.3-perform-general-accounting-and-reporting/9.3.4-perform-financial-reporting/9.3.4.6-produce-quarterly-annual-filings-and-shareholder-reports/outside-holders-or-a-filing.ts";
@@ -31,11 +30,10 @@ import * as f17 from "./more-than-one-currency.ts";
 import * as f18 from "./ownership-is-shared.ts";
 import * as f19 from "./what-the-rules-read.ts";
 
-const own = { ...f0, ...f1, ...f2, ...f3, ...f4, ...f5, ...f6, ...f7, ...f8, ...f9, ...f10, ...f11, ...f12, ...f13, ...f14, ...f15, ...f16, ...f17, ...f18, ...f19 };
+const own = { ...f0, ...f1, ...f2, ...f3, ...f4, ...f6, ...f7, ...f8, ...f9, ...f10, ...f11, ...f12, ...f13, ...f14, ...f15, ...f16, ...f17, ...f18, ...f19 };
 import { codeStep, keyOf } from "../../engine/program/code.ts";
 
-const { assetHeldByAnother,
-  assetInUseWithUsefulLife,
+const { assetInUseWithUsefulLife,
   assetsRecorded,
   atLeast,
   beachheadOrRecurringSpend,
@@ -114,35 +112,28 @@ const empty = on({}, assetsRecorded(true)(ctx("finance/9-1-4-perform-cost-manage
 expect("with neither register holding anything there is no asset to work on", !empty.holds && /hold nothing/.test(empty.why) && /lease register/.test(empty.why), empty);
 const leased = on({ "/v/assets/leases/van.json": { id: "van" } }, assetsRecorded(true)(ctx("finance/9-1-4-perform-cost-management", "asset-utilization")));
 expect("a lease alone holds for the step that asks about both registers", leased.holds && /1 in the lease register/.test(leased.why), leased);
-const leasedOnly = on({ "/v/assets/leases/van.json": { id: "van" } }, assetsRecorded(false)(ctx("finance/9-3-3-perform-fixed-asset-accounting", "asset-master-data")));
-expect("a lease alone does not hold for the step that asks only about what the venture owns", !leasedOnly.holds && !/lease register/.test(leasedOnly.why), leasedOnly);
-
 const lived = on(asset("rack"), assetInUseWithUsefulLife(ctx("finance/9-3-3-perform-fixed-asset-accounting", "depreciation")));
 const unlived = on(asset("rack", { useful_life_months: 0 }), assetInUseWithUsefulLife(ctx("finance/9-3-3-perform-fixed-asset-accounting", "depreciation")));
 expect("depreciation's test holds for an asset in use with a useful life and not for one without",
   lived.holds && /rack \(48 months\)/.test(lived.why) && !unlived.holds && /nothing to depreciate/.test(unlived.why), [lived, unlived]);
 
-const people = { "/v/people/people.json": { people: [{ id: "p-maya", name: "Maya", founder_file: "founders/maya.md" }, { id: "p-daniel", name: "Daniel" }] } };
-const byFounder = on({ ...people, ...asset("rack") }, assetHeldByAnother(ctx("finance/9-3-3-perform-fixed-asset-accounting", "track-assets")));
-const byOther = on({ ...people, ...asset("rack", { custodian: "p-daniel" }) }, assetHeldByAnother(ctx("finance/9-3-3-perform-fixed-asset-accounting", "track-assets")));
-expect("track-assets holds only when an asset in use is held by somebody the people record does not mark a founder",
-  !byFounder.holds && byOther.holds && /rack \(p-daniel\)/.test(byOther.why), [byFounder, byOther]);
-const noFounder = on(asset("rack"), assetHeldByAnother(ctx("finance/9-3-3-perform-fixed-asset-accounting", "track-assets")));
-expect("with no founder recorded the test does not hold and says why rather than guessing", !noFounder.holds && /names no founder/.test(noFounder.why), noFounder);
-
 // ---- 9.3.4, the reporting tests.
 const board = on({ "/v/governance/board.json": { boards: [{ id: "b", kind: "formal", seats: [{ id: "s1", type: "founder", appointed_by: "board" }] }] } }, hasABoard(ctx("finance/9-3-4-perform-financial-reporting", "board-statements")));
+const notAsked = on({}, hasABoard(ctx("finance/9-3-4-perform-financial-reporting", "board-statements")));
 const noBoard = on({ "/v/governance/board.json": { boards: [] } }, hasABoard(ctx("finance/9-3-4-perform-financial-reporting", "board-statements")));
-expect("board-statements holds with a board recorded and not with an empty board record",
-  board.holds && /b \(formal, 1 seat\)/.test(board.why) && !noBoard.holds && /holds no board/.test(noBoard.why), [board, noBoard]);
+expect("board-statements holds with a board recorded or with no board record to say so, and not with an empty one",
+  notAsked.holds && /nobody has said/.test(notAsked.why) && board.holds && /b \(formal, 1 seat\)/.test(board.why) && !noBoard.holds && /holds no board/.test(noBoard.why), [board, notAsked, noBoard]);
 
 const inside = { "/v/governance/ownership.json": { holders: [{ id: "p-maya", name: "Maya", kind: "founder" }] } };
 const filings = (files: Record<string, unknown>) => on(files, outsideHoldersOrAFiling(ctx("finance/9-3-4-perform-financial-reporting", "filings-and-shareholder-reports")));
 const closelyHeld = filings(inside);
 const outside = filings({ "/v/governance/ownership.json": { holders: [{ id: "p-maya", name: "Maya", kind: "founder" }, { id: "angel", name: "An angel", kind: "investor" }] } });
+const staff = filings({ "/v/governance/ownership.json": { holders: [{ id: "p-maya", name: "Maya", kind: "founder" }, { id: "p-daniel", name: "Daniel", kind: "employee" }] } });
+const report = filings({ ...inside, "/v/legal/obligations/r.json": { id: "yearly-report", kind: "report", authority: "Companies office", status: "upcoming" } });
 const owed = filings({ ...inside, "/v/legal/obligations/f.json": { id: "form-1099", kind: "filing", authority: "IRS", status: "upcoming" } });
-expect("filings holds for an outside holder or a filing obligation, and not for a business that has neither",
-  !closelyHeld.holds && /every holder in the ownership record is of the venture/.test(closelyHeld.why) && outside.holds && /angel, investor/.test(outside.why) && owed.holds && /1 filing obligation \(form-1099\)/.test(owed.why), [closelyHeld, outside, owed]);
+expect("filings holds for a holder who is no founder or a duty to file or report, and not for a business that has neither",
+  staff.holds && report.holds &&
+  !closelyHeld.holds && /every holder in the ownership record is a founder/.test(closelyHeld.why) && outside.holds && /angel, investor/.test(outside.why) && owed.holds && /1 duty to file or report \(form-1099\)/.test(owed.why), [closelyHeld, outside, staff, report, owed]);
 
 // ---- finance/intake.
 const account = { "/v/money/checking.json": { id: "checking", balance: { currency: "USD", amount: 100 } } };
@@ -187,19 +178,18 @@ expect("the coaching venture is in beachhead, so every intake step to consider h
   live(beachheadOrSomethingToPlan(ctx("finance/intake", "draft-budget", coaching))).holds &&
   live(beachheadOrSomethingToSummarize(ctx("finance/intake", "summarize", coaching))).holds);
 expect("the coaching venture has money accounts and is an LLC", live(hasAnAccount(ctx("finance/intake", "ask-accounts", coaching))).holds && live(ownershipIsShared(ctx("finance/intake", "ask-ownership", coaching))).holds);
-expect("the coaching venture has assets in use with a useful life, all held by its founder",
-  live(assetsRecorded(false)(ctx("finance/9-3-3-perform-fixed-asset-accounting", "asset-master-data", coaching))).holds &&
-  live(assetInUseWithUsefulLife(ctx("finance/9-3-3-perform-fixed-asset-accounting", "depreciation", coaching))).holds &&
-  !live(assetHeldByAnother(ctx("finance/9-3-3-perform-fixed-asset-accounting", "track-assets", coaching))).holds);
-expect("the coaching venture has no board and one filing obligation",
-  !live(hasABoard(ctx("finance/9-3-4-perform-financial-reporting", "board-statements", coaching))).holds &&
+expect("the coaching venture has assets in use with a useful life",
+  live(assetsRecorded(true)(ctx("finance/9-3-3-perform-fixed-asset-accounting", "asset-master-data", coaching))).holds &&
+  live(assetInUseWithUsefulLife(ctx("finance/9-3-3-perform-fixed-asset-accounting", "depreciation", coaching))).holds);
+expect("nobody has said whether the coaching venture has a board, and it has one duty to file",
+  live(hasABoard(ctx("finance/9-3-4-perform-financial-reporting", "board-statements", coaching))).holds &&
   live(outsideHoldersOrAFiling(ctx("finance/9-3-4-perform-financial-reporting", "filings-and-shareholder-reports", coaching))).holds);
 const coachingTaxes = live(monitorTaxCompliance(ctx("finance/9-9-2-process-taxes", "monitor-tax-compliance", coaching)));
 expect("the tax monitor reads the coaching venture's three obligations and reports against today",
   coachingTaxes.ok && new RegExp(`3 tax and filing obligations checked against ${today}`).test(coachingTaxes.why), coachingTaxes);
 
 // ---- CODE_STEPS runs functions this file exports, each from a finance step, and names no step and kind twice. The two
-// asset steps run what the exported assetsRecorded builds: one counts the lease register and one does not.
+// asset steps run what the exported assetsRecorded builds, and both count the lease register.
 const exported = new Set<unknown>(Object.values(own).filter((v) => typeof v === "function"));
 const keys = CODE_STEPS.map(keyOf);
 const built = ["asset-utilization", "asset-master-data"];
@@ -212,7 +202,7 @@ const holdsFor = (from: string, step: string): boolean | null => {
 };
 const utilization = holdsFor("finance/9-1-4-perform-cost-management", "asset-utilization");
 const masterData = holdsFor("finance/9-3-3-perform-fixed-asset-accounting", "asset-master-data");
-expect("asset-utilization counts a lease and asset-master-data does not", utilization === true && masterData === false, [utilization, masterData]);
+expect("asset-utilization and asset-master-data both count a lease, because what is leased may be missing from the register", utilization === true && masterData === true, [utilization, masterData]);
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("all passing");

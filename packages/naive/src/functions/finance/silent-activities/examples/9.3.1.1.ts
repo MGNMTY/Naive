@@ -18,7 +18,7 @@ const contract = rec(Contract, {
   terms: [{ id: "keep-books", kind: "obligation", on: "them", text: "Keep the books of the test business" }],
 });
 const ask = (about: string, status: "requested" | "withdrawn" = "requested"): Rec => rec(Request, {
-  id: "service-level-test-books-tool-2026-03-02", wants: "service-level", about, from: "9.3.1.1", basis: ["test-books-tool", "test-books-contract"], raised: "2026-03-02", status,
+  id: "wants-service-level-test-books-tool", wants: "service-level", about, from: "9.3.1.1", basis: ["test-books-tool", "test-books-contract"], raised: "2026-03-02", status,
 });
 const FIRST = "Test Books Online for the books needs a written promise of how fast and how well it works. Closing the month stops when it is down. Test books contract says only: Keep the books of the test business.";
 const without = { leaves: [ask(FIRST)], says: { [NONE]: ["test-books-tool"] } };

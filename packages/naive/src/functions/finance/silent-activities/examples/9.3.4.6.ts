@@ -15,9 +15,9 @@ const founder = { id: "test-founder", name: "Test Founder", kind: "founder" as c
 const holders = (kind: "investor" | "employee") => ({ holders: [founder, { id: "test-holder", name: "Test Holder", kind }], grants: [held, { holder: "test-holder", class: "ordinary", amount: 200 }] });
 const ownership = rec(Ownership, { updated: "2025-12-31", unit: "shares", classes: [{ id: "ordinary", name: "Test ordinary shares", kind: "common", rights: ["information"] }], ...holders("investor") });
 const risk = rec(Risk, { id: "test-kiln-risk", title: "The test kiln fails", cause: "It is old", consequence: "No test mugs for a month", category: "operational", owner: "test-founder", likelihood: { low: 0.1, high: 0.3 }, impact: { low: 500, high: 2000, currency: "USD", source: "Test repair bills" }, treatment: "reduce", status: "open", review_date: "2026-06-01" });
-const request = (id: string, wants: string, about: string, basis: string[]): Rec => rec(Request, { id: `${id}-2026-03-02`, wants, about, from: "9.3.4.6", basis, raised: "2026-03-02", status: "requested" });
-const file = (day: string, risks: string): Rec => request("filing-test-yearly-report", "filing", `Sign Test yearly report for the period to 2025-12-31 and file it with Test Companies Office by ${day}.${risks}`, ["test-yearly-report", "test-year-statement"]);
-const send = (kind: string): Rec => request("stakeholder-update-2025-12-31", "stakeholder-update", `Approve the report for 2025-01-01 to 2025-12-31 and send it to each ${kind} who holds Test ordinary shares.`, ["test-year-statement"]);
+const request = (id: string, wants: string, about: string, basis: string[]): Rec => rec(Request, { id: `wants-${id}`, wants, about, from: "9.3.4.6", basis, raised: "2026-03-02", status: "requested" });
+const file = (day: string, risks: string): Rec => request("filing-test-yearly-report-2025-12", "filing", `Sign Test yearly report for the period to 2025-12-31 and file it with Test Companies Office by ${day}.${risks}`, ["test-yearly-report", "test-year-statement"]);
+const send = (kind: string): Rec => request("stakeholder-update-2025-12", "stakeholder-update", `Approve the report for 2025-01-01 to 2025-12-31 and send it to each ${kind} who holds Test ordinary shares.`, ["test-year-statement"]);
 const KILN = " It names this risk: The test kiln fails.";
 const says = { [MOVES]: { Sales: { money: 2000, percent: 20 } } }, later = { due_date: "2026-05-31" };
 
