@@ -24,6 +24,25 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `inventory-item` (`supply-chain/items/[id]`), `stock-count` (`supply-chain/stock-counts/[id]`), `shipment` (`supply-chain/shipments/[id]`), `bill-of-materials` (`supply-chain/bills-of-materials/[id]`), `requisition` (`supply-chain/requisitions/[id]`), `procurement-plan` (`supply-chain/procurement-plans/[id]`), `production-order` (`supply-chain/production-orders/[id]`), `lot` (`supply-chain/lots/[id]`), `inspection` (`supply-chain/inspections/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document each of the 121 activities produces, what it must contain with the source for it, and which record field holds each item or which record would. `node packages/naive/src/checks/check-document-contents.ts` checks it against the record definitions |
+| [silent-activities.ts](./silent-activities.ts) | What each of the 49 activities that write no record should write. A specification, not yet agreed by a person. [silent-activities-test.ts](./silent-activities-test.ts) runs it on a real Postgres and is red today |
+
+### The activities that write nothing
+
+18 of the 49 could write a record of a type that exists today: 14 ask a person for something and 4 put a decision to one.
+12 wait for a record type nobody has written, and 19 are worked out on each read, so they store nothing.
+No activity below writes its record yet (not built).
+
+```mermaid
+flowchart LR
+  read[Read the records it names] --> enough{Enough to go on?}
+  enough -- no --> nothing[Write nothing]
+  enough -- yes --> there{Already asked?}
+  there -- same words --> nothing
+  there -- no --> ask[Request or decision, waiting]
+  there -- figure moved --> second[Second request that names the first]
+  ask --> person{A person answers}
+  second --> person
+```
 
 ## Its APQC elements as code
 
