@@ -1,5 +1,5 @@
-// What is owed when a record an element read gets a new version. Proposed and not built: this file is the shape, the
-// bodies are empty, and the build record docs/master/builds/run-again-on-change.json lists what the owner has not chosen.
+// What is owed when a record an element read gets a new version. Proposed and not built: this file is the shape, each
+// body fails as not built, and the build record docs/master/builds/run-again-on-change.json lists what the owner has not chosen.
 //
 // A master record is kept as dated versions (B7 4.8), so "the record this element read has a newer version" is a fact
 // the store can state. Each input says beside itself what its element does then (`changed` on InputOnChange, element.ts).
@@ -11,7 +11,13 @@
 // type, apart from the inputs. A is chosen: the answer has one owner, the input it is about, so an input cannot be
 // removed and leave its answer behind, and a reader of the element needs no second place to look (EE-543).
 import type { ElementId } from "../../core/element-id.ts";
+import { CannotRun } from "../../core/effect/errors.ts";
 import type { InputOnChange, OnChange } from "./element.ts";
+
+/** The message every body here fails with until the build fills it. The test runner holds the acceptance tests' step by it. */
+export const NOT_BUILT = "not built (run-again-on-change)";
+/** The failure of a body that is not built: the repository's tagged error for work that cannot run, with that message. */
+export const notBuilt = (): CannotRun => new CannotRun({ message: NOT_BUILT });
 
 /** The answer an input gives when it states none. Proposed: the owner has not chosen the default (open choice a). */
 export const PROPOSED_DEFAULT: OnChange = "raise-at-gate";
@@ -61,10 +67,10 @@ export type Owed =
 
 /**
  * This record changed: what is owed for each element that read it, one answer per reading and in the readings' order.
- * Pure. Not built: the body is empty, and the acceptance tests in record-changed-test.ts say what it must return.
+ * Pure. Not built: the body fails as not built, and the acceptance tests in record-changed-test.ts say what it must return.
  */
 export function owedOnChange(change: RecordChange, readings: readonly Reading[]): readonly Owed[] {
-  return [];
+  throw notBuilt();
 }
 
 /** A person's answer to a raised item at a phase gate: run the element again, keep what is there, or skip. Each is recorded. */
@@ -77,8 +83,8 @@ export interface GateAnswer {
 
 /**
  * The raised items no answer covers, in the order raised. The business may leave a phase only when this is empty; a
- * skip is an answer, so a skip never blocks (C1 3.1). Pure. Not built: the body is empty.
+ * skip is an answer, so a skip never blocks (C1 3.1). Pure. Not built: the body fails as not built.
  */
 export function unanswered(raised: readonly Owed[], answers: readonly GateAnswer[]): readonly Owed[] {
-  return [];
+  throw notBuilt();
 }
