@@ -19,7 +19,7 @@ import { elements } from "./elements.ts";
 import { CASES, typeAt } from "./silent-activities-cases-for-tests.ts";
 import { expect, finish, problemsOf } from "./silent-activities-for-tests.ts";
 import { NEW_TYPES } from "./new-types.ts";
-import { AHEAD_DAYS, ASKED_OF_OURSELVES, GROUND_GONE, LEFT, NOT_CALLED_FOR, SPECIFIED, type Specified } from "./silent-activities.ts";
+import { AHEAD_DAYS, ASKED_OF_OURSELVES, GROUND_GONE, LEFT, NEEDS_WORDS, NOT_CALLED_FOR, SPECIFIED, type Specified } from "./silent-activities.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 const model = readDataModel();
@@ -34,7 +34,7 @@ expect(`each of the ${silent.length} activities that write nothing is specified 
   // One of the new types is written by the activity's program once it is built, so naming it as the writer says nothing about today.
   ...named.filter((a) => !silent.includes(a) && !NEW_TYPES.some((t) => t.writers.includes(a))).map((a) => `${a} already writes a record`),
 ]);
-expect("every type and field the specification names exists, and every request says what it asks for", SPECIFIED.flatMap((s) => [
+expect("every type and field the specification names exists, and every request says what it asks for", [...SPECIFIED, ...NEEDS_WORDS].flatMap((s) => [
   ...s.writes.flatMap((w) => [
     ...Object.keys(w.fields).filter((f) => !definesPath(w.record.id, f)).map((f) => `${s.activity} fills ${w.record.id}.${f}`),
     ...(w.record.id === "request" && !typeNamed.has(w.wants ?? "") ? [`${s.activity} asks for ${w.wants}`] : []),
@@ -42,6 +42,10 @@ expect("every type and field the specification names exists, and every request s
   ...s.inputs.flatMap((i) => i.reads.filter((f) => !definesPath(i.record.id, f)).map((f) => `${s.activity} reads ${i.record.id}.${f}`)),
 ]));
 const wrongIn = (type: string, value: unknown): readonly string[] => { const got = validateValue(`${type}.schema.json`, value); return got.status === 0 ? [] : [(got.stdout || got.stderr).trim()]; };
+expect("each activity that waits for a person's words says what it does with them, and no other does", (() => {
+  const wait = LEFT.filter((l) => l.waits === "person-words").map((l) => l.activity).join(), said = NEEDS_WORDS.map((s) => s.activity).join();
+  return wait === said ? [] : [`${wait} wait, and ${said} say what they do`];
+})());
 expect("every specified activity has a case, and every record in it fits its schema", [
   ...SPECIFIED.filter((s) => !CASES[s.activity]).map((s) => `${s.activity} has no case`),
   ...Object.entries(CASES).flatMap(([a, c]) => [c.business, c.leaves, c.second?.put ?? {}, c.second?.leaves ?? {}, ...c.tried.flatMap((t) => [t.put, t.leaves, t.startsWith ?? {}])].flatMap((files) => Object.entries(files).flatMap(([f, v]) => v === null ? [] : wrongIn(typeAt(f) ?? "", v).map((p) => `${a} ${f}: ${p}`)))),
@@ -74,7 +78,7 @@ const namedBy = (id: string): ReadonlySet<string> => {
   const controls = "value" in e.controls && Array.isArray(e.controls.value) ? e.controls.value as readonly { readonly ref: { readonly id: string } }[] : [];
   return new Set([...inputs.map((i) => i.record.owed === "decision" ? "decision-record" : i.record.id), ...controls.map((c) => c.ref.id)]);
 };
-expect("an input the element does not name today is said to be one, and no other is", SPECIFIED.flatMap((s) => {
+expect("an input the element does not name today is said to be one, and no other is", [...SPECIFIED, ...NEEDS_WORDS].flatMap((s) => {
   const has = namedBy(s.activity), said = Object.keys(s.notOnTheElement ?? {}), extra = s.inputs.map((i) => i.record.id).filter((i) => !has.has(i));
   return [...extra.filter((i) => !said.includes(i)).map((i) => `${s.activity} reads ${i}, which its element does not name`), ...said.filter((i) => !extra.includes(i)).map((i) => `${s.activity} says ${i} is not named, and it is`)];
 }));

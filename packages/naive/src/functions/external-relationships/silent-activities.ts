@@ -4,7 +4,8 @@
 //   SPECIFIED   the record type exists on main today, so what the activity writes can be said now: the type, the
 //               fields and where each comes from, and what the activity does about each input that is missing, not good
 //               enough, changed or taken back
-//   LEFT        why it cannot be said yet
+//   LEFT        why it cannot be said yet. NEEDS_WORDS proposes what those do that wait for a person's words, in the same
+//               form; nobody has agreed it
 //
 // silent-activities-test.ts holds both to the register and the schemas, and passes. silent-activities-acceptance-test.ts
 // runs each specified activity's own program and fails until it is written. What an
@@ -16,12 +17,14 @@
 // element contracts name. A yes to a request, and the answer to a decision, are always a person's.
 
 import type { RecordHandle } from "../../records/record-type.ts";
+import { AdviceGiven } from "../../records/types/advice-given.record.ts";
 import { Contract } from "../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Delegation } from "../../records/types/delegation.record.ts";
 import { IpAsset } from "../../records/types/ip-asset.record.ts";
 import { LegalMatter } from "../../records/types/legal-matter.record.ts";
 import { Obligation } from "../../records/types/obligation.record.ts";
+import { Party } from "../../records/types/party.record.ts";
 import { Partner } from "../../records/types/partner.record.ts";
 import { People } from "../../records/types/people.record.ts";
 import { Policy } from "../../records/types/policy.record.ts";
@@ -61,7 +64,7 @@ export type Specified = {
   readonly notOnTheElement?: Readonly<Record<string, string>>;
 };
 
-export type Left = { readonly activity: string; readonly waits: "relationship" | "new-type" | "computed" | "written"; readonly why: string };
+export type Left = { readonly activity: string; readonly waits: "relationship" | "new-type" | "person-words" | "computed" | "written"; readonly why: string };
 
 /** How many days ahead a date is acted on. An unvalidated prior. */
 export const AHEAD_DAYS = 90;
@@ -96,7 +99,6 @@ export const SPECIFIED: readonly Specified[] = [
         missing: "the people record is asked for, because there is nobody to choose from", poor: "with one person the question is still put, because taking a duty on is that person's act",
         changed: ASK_AGAIN, takenBack: "a person who has left is no longer an option of an open decision" },
     ],
-    notOnTheElement: { obligation: "the element starts when an obligation names an authority, and names the owed relationship as what it reads" },
   },
   {
     activity: "12.2.3.1",
@@ -110,7 +112,6 @@ export const SPECIFIED: readonly Specified[] = [
         missing: "nothing opens: no group is proposed", poor: "a group with no purpose is asked about once the purpose is stated, because nobody can judge a membership that is for nothing; one with no fee is asked about, without a reason against",
         changed: ASK_AGAIN, takenBack: PERSON_WITHDRAWS },
     ],
-    notOnTheElement: { partner: "the element names the owed relationship, whose place partner holds until it folds into it" },
   },
   {
     activity: "12.2.3.3",
@@ -127,7 +128,6 @@ export const SPECIFIED: readonly Specified[] = [
         missing: "the record of the group is asked for", poor: "with no fee stated the agreement is asked for and the payment is not, because a sum is never guessed",
         changed: REWORD, takenBack: DO_NOTHING },
     ],
-    notOnTheElement: { partner: "the element names the owed relationship, whose place partner holds until it folds into it" },
   },
   {
     activity: "12.4.1",
@@ -231,11 +231,41 @@ const ON_RELATIONSHIP = "it writes the venture's relationship record and nothing
 const WRITTEN = "its program is written on the agreed types, and 12.4.5's own program-test.ts beside it holds what it leaves; it is not specified a second time here";
 const COMPUTED = "its output is worked out from other records each time it is read, so it stores nothing by design";
 
+const PERSON_WORDS = "Its question, its advisor and their stake are a person's words, the record cannot be written without them, and a person task asks only about a record that is there already. NEEDS_WORDS says what it does once one can ask for them";
+
+/** Advice from one side of the business. Nothing here is worded by code, because a question, a stake and an answer are only ever a person's. */
+const advice = (activity: string, side: string, advisor: SilentInput, notOnTheElement: Readonly<Record<string, string>>): Specified => ({
+  activity,
+  when: `a person says they want advice from somebody ${side} the business on its dealings with government. No record says that they do, so a person starts it`,
+  writes: [{ record: AdviceGiven, id: "not agreed: a question is a sentence, and nothing agreed names it", fields: {
+    question: "a person's words", advisor: `a person's choice: {${advisor.record.id}.${advisor.reads[0]}}`, stake: "a person's words, or that the advisor stands to gain nothing", status: "open",
+    said: "a person's words, once the advice is heard", heard_on: "the day a person says it was heard", done: "a person's words, once they say what came of it",
+  } }],
+  inputs: [
+    advisor,
+    { record: AdviceGiven, required: false, reads: ["question", "advisor", "stake", "said", "done", "status"],
+      missing: "with no question a person wants answered, nobody is asked", poor: "an advisor whose stake nobody has stated is asked for it before the advice counts",
+      changed: "a changed question is a new record, because the old answer was to the old question", takenBack: "advice its giver takes back is kept, and done says it was not followed because it was taken back" },
+  ],
+  notOnTheElement: { ...notOnTheElement, "advice-given": "the element names it as what the activity writes; it reads back what is still open" },
+});
+
+/** Proposed and not agreed: what the activities that wait for a person's words do. Their cases are not written: a case has no place for what a person answers. */
+export const NEEDS_WORDS: readonly Specified[] = [
+  advice("12.2.1.4", "inside", { record: People, required: true, reads: ["people[].id"],
+    missing: "the people record is asked for, because there is nobody to choose from", poor: "with one person there is nobody else inside to ask, so nobody is asked",
+    changed: "a person who joined can be chosen for the next question; advice already asked for stays with who was asked", takenBack: "advice a person gave before they left is kept, because it was given" }, {}),
+  advice("12.2.1.5", "outside", { record: Party, required: true, reads: ["id"],
+    missing: "the party is asked for, because the advice has to name who gave it", poor: "one that is somebody inside the business is asked under 12.2.1.4",
+    changed: "advice already asked for stays with who was asked", takenBack: "advice a party gave is kept when its record is removed, because it was given" },
+  { party: "the element names it as who the feedback comes from, and not among what it reads" }),
+];
+
 export const LEFT: readonly Left[] = [
   { activity: "12.2.1.1", waits: "relationship", why: `${ON_RELATIONSHIP}. The judgement itself is relationship-assessment` },
   { activity: "12.2.1.3", waits: "computed", why: COMPUTED },
-  { activity: "12.2.1.4", waits: "new-type", why: "what an advisor inside the business says is advice-given; an interaction is only ever with somebody outside" },
-  { activity: "12.2.1.5", waits: "new-type", why: "what an outside advisor says is advice-given; an interaction holds that they spoke, and not the question, their stake or what was done with the answer" },
+  { activity: "12.2.1.4", waits: "person-words", why: `what an advisor inside the business says is advice-given; an interaction is only ever with somebody outside. ${PERSON_WORDS}` },
+  { activity: "12.2.1.5", waits: "person-words", why: `what an outside advisor says is advice-given; an interaction holds that they spoke, and not the question, their stake or what was done with the answer. ${PERSON_WORDS}` },
   { activity: "12.2.2.1", waits: "relationship", why: ON_RELATIONSHIP },
   { activity: "12.2.2.3", waits: "relationship", why: ON_RELATIONSHIP },
   { activity: "12.2.3.2", waits: "computed", why: COMPUTED },
