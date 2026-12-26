@@ -5,12 +5,14 @@
 // It needs a Postgres it may make databases on, at NAIVE_OWNER_URL. With none it starts one of its own, and removes it.
 import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { inspect } from "node:util";
 import { PgClient } from "@effect/sql-pg";
 import { Effect, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import "../../engine/agents/workers.ts"; // hands every kind's door to `admitWrite`
 import { BLOCKS } from "../../engine/kinds/blocks.ts";
+import { decisionAdmission } from "../../engine/kinds/decision.ts";
 import { admitWrite } from "../../platform/graph/admit.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
 import { found, makeTables } from "./tables.ts";
@@ -40,6 +42,8 @@ const live = (type: string, id: string): Promise<Value | undefined> => app.runPr
     return (yield* sql<{ value: Value }>`select value from version where type = ${type} and id = ${id} order by n desc limit 1`)[0]?.value;
   }));
 }));
+/** Whether an act was refused in these words. The driver keeps Postgres's own words under the error it gives. */
+const refused = (act: Promise<unknown>, words: RegExp): Promise<void> => assert.rejects(act, (e) => { assert.match(inspect(e, { depth: 8 }), words); return true; });
 let made = 0;
 /** What becomes of an assistant's write over a record a person left like `was`. */
 const tries = async (type: string, was: Value | null, now: Value, via?: string): Promise<"waits" | "live"> => {
@@ -53,7 +57,7 @@ const tries = async (type: string, was: Value | null, now: Value, via?: string):
 const open: Value = { question: "Test value: what do we charge?", status: "open", answer: "Test value: ten a month", provenance: { drafted_by: { kind: "agent" } } };
 const signed = { drafted_by: { kind: "agent" }, approved_by: "test-founder", approved_at: "2026-12-01T09:00:00Z", phase: "discovery" };
 const settled: Value = { ...open, status: "decided", provenance: signed };
-const meeting = (status: string, topic = "Test value: prices", more: readonly Value[] = []): Value => ({ status: "scheduled", agenda: [{ id: "a", topic, status }, ...more] });
+const meeting = (status: string, topic = "Test value: prices"): Value => ({ status: "open", agenda: [{ id: "a", topic, status }] });
 const part = { id: "p", slot: { record: "test" }, origin: { kind: "original" }, value: "Test value" }, theirs = { ...part, accepted_by: "test-founder", accepted_at: "2026-12-01" };
 const target = (...parts: readonly Value[]): Value => ({ parts });
 
@@ -97,14 +101,21 @@ describe("a yes that is a person's stays a person's", () => {
   });
   for (const [what, was, now] of [
     ["a new part of the target nobody accepted", target(theirs), target(theirs, { ...part, id: "q" })],
-    ["other words in a part nobody accepted", target(part, theirs), target({ ...part, value: "Test value, changed" }, theirs)],
+    ["other words in a part nobody accepted", target({ ...part, id: "q" }, theirs), target({ ...part, id: "q", value: "Test value, changed" }, theirs)],
   ] as const) test(`${what} is still an assistant's to write`, async () => assert.equal(await tries("target-architecture", was, now), "live"));
+
+  // An agenda item is anybody's to work, but only along its steps: one that is done stays done.
+  test("an agenda item that was done is not opened again by an assistant, and one that is pending is its to work", async () => {
+    assert.equal(await tries("meeting", meeting("done"), meeting("pending")), "waits");
+    assert.equal(await tries("meeting", meeting("done"), { status: "open", agenda: [{ topic: "Test value", status: "done" }] }), "waits", "an item that names no id cannot be judged");
+    assert.equal(await tries("meeting", meeting("pending"), meeting("done")), "live");
+  });
 
   // What Naive's own code may put forward, an assistant may not: on files its write is held, and so it is here.
   test("a move that is Naive's code's or a person's waits when an assistant makes it, and is live from a program", async () => {
-    const quote = BLOCKS.find((b) => b.record === "policy")!, move = quote.moves.find((m) => quote.events[m.on]?.by === "code-or-person" && [m.from].flat().includes("absent"));
+    const policy = BLOCKS.find((b) => b.record === "policy")!, move = policy.moves.find((m) => policy.events[m.on]?.by === "code-or-person" && [m.from].flat().includes("absent"));
     assert.ok(move, "a policy is put forward by code or a person");
-    const now = { [quote.at]: move.to };
+    const now = { [policy.at]: move.to };
     assert.equal(await tries("policy", null, now), "waits", "written with the assistant's own key");
     assert.equal(await tries("policy", null, now, "program:13.1.1"), "live", "written by a program that speaks for the founder");
   });
@@ -117,14 +128,14 @@ describe("a yes that is a person's stays a person's", () => {
   test("an active permission given more reach waits for a person", async () =>
     assert.equal(await tries("permission", { status: "active", writes: ["finance/*"] }, { status: "active", writes: ["*"] }), "waits"));
   test("a record type the tables have no list for is refused, from an assistant and from a program", async () => {
-    await assert.rejects(change("key-ai", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }), /test-new-type/);
-    await assert.rejects(change("key-founder", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }, "program:4.2.4"), /test-new-type/);
+    await refused(change("key-ai", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }), /know no record type test-new-type/);
+    await refused(change("key-founder", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }, "program:4.2.4"), /know no record type test-new-type/);
   });
   for (const [what, type, value] of [["a decision the founder decided", "decision-record", settled], ["a target with a part the founder accepted", "target-architecture", target(theirs)]] as const)
     test(`${what} is not an assistant's to take back`, async () => {
       const id = `test-back-${++made}`;
       assert.ok((await change("key-founder", type, id, 0, { ...value, id })).saved);
-      for (const [key, via] of [["key-ai", null], ["key-founder", "program:4.2.4"]] as const) await assert.rejects(app.runPromise(Effect.gen(function* () {
+      for (const [key, via] of [["key-ai", null], ["key-founder", "program:4.2.4"]] as const) await refused(app.runPromise(Effect.gen(function* () {
         const sql = yield* SqlClient.SqlClient;
         yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${key}, ${via})`, sql`select take_back(${type}, ${id}, 1, 'Test value')`));
       })), /only a person/);
@@ -135,6 +146,8 @@ describe("a yes that is a person's stays a person's", () => {
     ["other words for an open decision", "decision-record", open, { ...open, answer: "Test value: nine a month" }],
     ["an open decision set aside", "decision-record", open, { ...open, status: "deferred" }],
     ["a goal proposed", "goal", null, { statement: "Test value", status: "proposed" }],
+    ["a new document nobody signed", "artifact", null, { title: "Test value" }],
+    ["other words in a document nobody signed", "artifact", { title: "Test value" }, { title: "Test value, changed" }],
     ["a record type with no lifecycle", "competitor", { name: "Test rival" }, { name: "Test rival, renamed" }],
   ] as const) test(`${what} is still an assistant's to write`, async () => assert.equal(await tries(type, was, now), "live"));
 
@@ -149,7 +162,9 @@ test("every move the files' door keeps from an assistant or a program waits here
   const asks: { readonly type: string; readonly who: "assistant" | "program"; readonly was: Value | null; readonly now: Value; readonly live: boolean }[] = [];
   const ask = (type: string, was: Value | null, now: Value): void => {
     for (const who of ["assistant", "program"] as const) {
-      const said = admitWrite(type, was, now, { actor: "agent", acting: true, id: null, program: who === "program" });
+      const call = { actor: "agent", acting: true, id: null, program: who === "program" };
+      // A decision's door is asked by its own name, because the router measures a late answer with it.
+      const said = type === "decision-record" ? decisionAdmission(was, now, call, { late: false, override: null }) : admitWrite(type, was, now, call);
       assert.ok(said, `${type} has a door`);
       // What only the runner itself may report, that an exercise finished say, waits here: the tables cannot tell the runner from another program.
       const reports = said.then === "pass" && said.events.some((e) => typeof BLOCKS.find((b) => b.record === type)?.events[e.kind]?.by === "object");
@@ -157,8 +172,8 @@ test("every move the files' door keeps from an assistant or a program waits here
     }
   };
   for (const b of BLOCKS) {
-    const wrap = (s: string): Value => (b.list === null ? { id: "x", [b.at]: s } : { id: "x", status: "scheduled", [b.list]: [{ [b.part_id ?? "id"]: "one", [b.at]: s }] });
-    for (const from of [null, ...Object.keys(b.states)]) for (const to of Object.keys(b.states)) ask(b.record, from === null ? (b.list === null ? null : { id: "x", status: "scheduled" }) : wrap(from), wrap(to));
+    const wrap = (s: string): Value => (b.list === null ? { id: "x", [b.at]: s } : { id: "x", status: "open", [b.list]: [{ [b.part_id ?? "id"]: "one", [b.at]: s }] });
+    for (const from of [null, ...Object.keys(b.states)]) for (const to of Object.keys(b.states)) ask(b.record, from === null ? (b.list === null ? null : { id: "x", status: "open" }) : wrap(from), wrap(to));
   }
   for (const from of [null, "open", "deferred", "decided", "withdrawn"]) for (const to of ["open", "deferred", "decided", "withdrawn"]) ask("decision-record", from === null ? null : { id: "x", status: from }, { id: "x", status: to });
   const parts: readonly Value[] = [part, theirs, { ...part, value: "Test value, changed" }, { ...theirs, value: "Test value, changed" }];
