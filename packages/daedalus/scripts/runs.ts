@@ -95,7 +95,9 @@ export const treeNow = Effect.fn("runs.treeNow")(function* (root: string) {
   const dir = yield* fs.makeTempDirectory("daedalus-tree-").pipe(Effect.mapError(failed("the working folder's tree")));
   return yield* Effect.gen(function* () {
     const copy = join(dir, "index");
-    yield* fs.writeText(copy, yield* fs.readBytes(index)).pipe(Effect.mapError(failed("the working folder's tree")));
+    // The copy keeps the index's own time. git compares it with each file's to catch an edit of the same size in the same second.
+    const copied = yield* runProcess({ feature: FEATURE, command: "cp", args: ["-p", index, copy], cwd: root });
+    if (copied.status !== 0) return yield* new CannotRun({ message: `the working folder's tree: ${copied.stderr.trim()}` });
     const env = { GIT_INDEX_FILE: copy };
     yield* git(root, ["add", "--all", "--", ".", ":(exclude,glob)**/.env*"], env);
     return (yield* git(root, ["write-tree"], env)).trim();
