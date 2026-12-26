@@ -1,0 +1,46 @@
+{
+  "id": "model-says-why",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544"
+  ],
+  "no_design": "It repairs three faults in one adapter that EE-544 already designed: which reason a failed call gives, an answer cut off half way, and a call that left no span. It adds no kind, port, table or screen.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: a model or a search that is asked too often does not answer for now, and the founder is not told that it refused them",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: an answer that was cut off is not taken for a whole one, and the model itself can still be used",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-12: each call to a model is a span with its tokens and the name of what went wrong, and holds no key and none of the words",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: a call that is given up is ended",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/core/effect/model-answers-test.ts"
+    ],
+    "skeleton": "44014f9da7f8369b5d83aedad0811417595f7064",
+    "frozen": [
+      "packages/naive/src/core/effect/model-answers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

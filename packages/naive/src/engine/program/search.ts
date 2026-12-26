@@ -85,7 +85,7 @@ export const serviceNames = (): string => Object.keys(SERVICES).join(", ").repla
 
 /** Which of the five reasons a status means, or null when the search ran. Exa answers 402 to a call with no key. Pure. */
 export const reasonOf = (status: number): ToolLack["reason"] | null =>
-  status >= 200 && status < 300 ? null : status === 401 || status === 402 ? "not-signed-in" : status === 408 || status >= 500 ? "not-answering" : "refused";
+  status >= 200 && status < 300 ? null : status === 401 || status === 402 ? "not-signed-in" : status === 408 || status === 429 || status >= 500 ? "not-answering" : "refused";
 
 /** What a service said when it turned a call down, in its own words. Pure. */
 const wordsOf = (body: unknown): string => {
