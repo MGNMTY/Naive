@@ -61,7 +61,7 @@ Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../p
 7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
 8. **Ending a run part way.** A person may end a run (section 5). The run and its drafted outputs are marked abandoned under the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)), confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
 
-Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run. A send step's hold is released only by a person's approval act.
+Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run. A send step's hold is released by a person's approval act, or by a limit the business set (EE-542).
 
 ### 8.5 Every wait on a person is a person step
 
@@ -290,7 +290,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
 | 8 | answered | [8.4](#84-the-other-rules) rule 7 |
-| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
+| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves it or a limit allows it) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
