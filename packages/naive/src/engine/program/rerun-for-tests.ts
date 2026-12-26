@@ -1,6 +1,6 @@
 // The process the tests of a rerun use (./rerun-test.ts and ../../interfaces/tests/rerun-on-postgres-test.ts). It asks no
-// model. Its first activity reads what its third one makes, as the first one of process 1.1.1 does, and its last one asks
-// a person, so a run can be ended at a question. Every name in it is made up.
+// model. Its first activity reads what its third one makes, which no process Naive ships does today, and its last one
+// asks a person, so a run can be ended at a question. Every name in it is made up.
 
 import { ReturnAuthorisation } from "../../records/types/return-authorisation.record.ts";
 import { PurchaseOrder } from "../../records/types/purchase-order.record.ts";
@@ -14,6 +14,20 @@ export const CASES = placeOf(SupportCase), SUPPLIERS = placeOf(Supplier), ORDERS
 export const RETURN = "4.2.4.1", SUPPLIER = "4.2.4.2", ORDER = "4.2.4.3", APPROVE = "4.2.4.4";
 export const wants: Rec["value"] = { id: "case-1", opened: "2026-12-20T10:00:00Z", channel: "email", kind: "request", summary: "TEST ONLY boxes", status: "open" };
 export const boxes: Rec["value"] = { id: "sup-1", name: "TEST Boxes", supplies: ["boxes"], status: "approved" };
+
+/** A process that runs once for each case, so a rerun of it is for the case its run was for. */
+export const SORT = "4.2.6.1", REPLY = "4.2.6.2";
+export const caring = process({ id: "4.2.6", level: 3 }, {
+  maxTries: 1, subject: SupportCase,
+  activities: {
+    [SORT]: activity({ title: "Sort the case", entry: has(CASES), exit: every(CASES, "has a severity", (r) => (r.value["severity"] ? null : "has none")), tasks: {
+      [`${SORT}.N1`]: task.code.compute({ title: "Say how soon", act: modify(SupportCase, ["severity"]), reads: [SupportCase], compute: (f) => (f.records.get(CASES) ?? []).map((c) => ({ id: c.id, value: { ...c.value, severity: "P3" } })) }),
+    } }),
+    [REPLY]: activity({ title: "Close the case", entry: has(CASES), exit: every(CASES, "is closed", (r) => (r.value["status"] === "closed" ? null : "is open")), tasks: {
+      [`${REPLY}.N1`]: task.person({ title: "Say it is closed", act: modify(SupportCase, ["status"]), reads: [SupportCase], asks: { id: "close", text: "Is this case closed?" }, confirm: { status: "closed" } }),
+    } }),
+  },
+});
 
 export const buying = process({ id: "4.2.4", level: 3 }, {
   maxTries: 1,

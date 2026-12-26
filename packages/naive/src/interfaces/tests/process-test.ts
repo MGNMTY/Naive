@@ -112,6 +112,31 @@ test("a no is recorded, and a process can be ended at any question it asks", asy
   assert.match(naive(other, ["no", await codeFor(other, NONE_FOUND), "--by", "Rosa Marin", "--why", "I know of one", "--fixtures", NOBODY]).text, /^Your no is recorded, Rosa Marin\./);
 });
 
+test("a person runs an ended process again from one of its steps, and what still passes is not done again", async () => {
+  const dir = business(KNOWN), rosa = ["--by", "Rosa Marin"], given = ["--fixtures", NOBODY];
+  await here(dir, ["1.1.1", ...given]);
+  await here(dir, ["yes", await codeFor(dir, NONE_FOUND), ...rosa, ...given]);
+  const left = await asked(dir);
+  const ended = naive(dir, ["end", left[0]!.code, ...rosa]), run = /naive process rerun ([\w-]+)/.exec(ended.text)?.[1] ?? "";
+  assert.ok(run, ended.text);
+  const refused = async (args: readonly string[], why: RegExp) => { const r = await here(dir, args); assert.ok(r.refused, r.text); assert.match(r.text, why); };
+  const steps = await here(dir, ["rerun", run]);
+  assert.match(steps.text, /1\.1\.1\.1 {2}Identify competitors\n/); assert.match(steps.text, /1\.1\.1\.4 {2}Identify economic trends, which that run did not finish/);
+  await refused(["rerun"], /named by its id/);
+  await refused(["rerun", "nobody"], /no finished run nobody/);
+  await refused(["rerun", run, "--from", "1.1.1.4"], /say who asks/);
+  await refused(["rerun", run, "--from", "1.1.1.4", "--by", "Ana"], /Ana is nobody this business knows/);
+  await refused(["rerun", run, "--from", "1.1.1.99", ...rosa], /1\.1\.1 has no step 1\.1\.1\.99/);
+  await refused(["rerun", run, "--from", "1.1.1.4", "--for", "x", ...rosa], /takes one finished run/);
+  await refused(["1.1.1", "--from", "1.1.1.4"], /--from goes with rerun/);
+  const agent = naive(dir, ["rerun", run, "--from", "1.1.1.4", ...rosa], { MENTURA_ACTOR: "agent" });
+  assert.equal(agent.code, 2); assert.match(agent.text, /^Not run again: only a person runs one again/);
+  await assert.rejects(runPromise(processForAssistant(dir, { process: `rerun ${run}` })), /there is no process/, "an assistant has no way to it");
+  const again = naive(dir, ["rerun", run, "--from", "1.1.1.4", ...rosa, ...given]);
+  assert.match(again.text, /^Running it again from "Identify economic trends", Rosa Marin\. Taken over as they stand: "Identify competitors"/, again.text);
+  await refused(["rerun", run, "--from", "1.1.1.4", ...rosa], /under way already/);
+});
+
 test("a question Naive asked under an older version of the process can only be ended, and says so", async () => {
   const dir = business(KNOWN);
   await here(dir, ["1.1.1", "--fixtures", NOBODY]);

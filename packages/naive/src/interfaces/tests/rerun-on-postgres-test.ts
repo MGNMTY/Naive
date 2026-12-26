@@ -17,7 +17,7 @@ import { runPromise } from "../../core/effect/run.ts";
 import { Keeper } from "../../engine/program/keeper.ts";
 import { process as programFor } from "../../engine/program/program.ts";
 import { answerTo, openQuestions } from "../../engine/program/questions.ts";
-import { APPROVE, boxes, buying, CASES, ORDER, RETURN, SUPPLIER, SUPPLIERS, wants } from "../../engine/program/rerun-for-tests.ts";
+import { APPROVE, boxes, buying, caring, CASES, ORDER, REPLY, RETURN, SORT, SUPPLIER, SUPPLIERS, wants } from "../../engine/program/rerun-for-tests.ts";
 import { startRun, type Started } from "../../engine/program/start.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
@@ -41,6 +41,9 @@ const child = async ([key, does, a, b, by]: readonly string[]): Promise<void> =>
     }
     if (does === "rerun") return tell(yield* startRun(buying, dir, { rerun: { run: a!, step: b!, by: by ?? who.person }, saved: {} }));
     if (does === "rerun-other") return tell(yield* startRun(other, dir, { rerun: { run: a!, step: b!, by: who.person }, saved: {} }));
+    if (does === "case") return tell(yield* startRun(caring, dir, { subject: a!, saved: {} }));
+    if (does === "case-ends") { const at = yield* startRun(caring, dir, { subject: a!, saved: {} }); if (at.kind === "ran") return tell(yield* startRun(caring, dir, { subject: a!, saved: {}, answer: { run: at.trace.run!, wait: at.trace.waitsOn!, answer: "end" } })); }
+    if (does === "rerun-case") return tell(yield* startRun(caring, dir, { rerun: { run: a!, step: b!, by: who.person }, saved: {} }));
     if (does === "start") return tell(yield* startRun(buying, dir, { saved: {} }));
     const [q] = yield* openQuestions(dir, { process: buying.id });
     // The questions of a process are read from the programs Naive ships, so this made-up one is answered by its wait.
@@ -135,6 +138,25 @@ describe("running a process again on Postgres", { concurrency: 2 }, () => {
     assert.match((await b.does(FOUNDER, "rerun", b.old, ORDER, "somebody-else")).refused ?? "", /only a person runs a process again/);
     assert.match((await b.does(READER, "rerun", b.old, ORDER)).refused ?? "", /no finished run/);
     assert.equal((await b.rows("select 1 from run")).length, 1);
+  });
+
+  test("a process that runs once for each record is run again for the record its run was for, and not once that has ended", async () => {
+    const b = await business(), first = await b.does(FOUNDER, "case", "case-1");
+    assert.ok(first.waitsOn, JSON.stringify(first));
+    const old = await b.does(FOUNDER, "case-ends", "case-1");
+    const next = await b.does(FOUNDER, "rerun-case", old.run!, REPLY);
+    assert.deepEqual([next.outcome, next.carried], ["waiting", [SORT]], JSON.stringify(next));
+    assert.deepEqual(await b.rows("select name from run order by opened"), [{ name: "4.2.6#case-1" }, { name: "4.2.6#case-1" }]);
+    const again = await b.does(FOUNDER, "case-ends", "case-1");
+    await b.does(FOUNDER, "put", CASES, JSON.stringify({ ...wants, severity: "P3", status: "closed" }));
+    assert.match((await b.does(FOUNDER, "rerun-case", again.run!, REPLY)).refused ?? "", /case-1 has ended/);
+  });
+
+  test("the database takes the mark of a rerun with the opening, and never changes it after", async () => {
+    const b = await ended();
+    await b.does(FOUNDER, "rerun", b.old, ORDER);
+    await assert.rejects(b.rows("do $$ begin set local role naive_app; update run set rerun = null; end $$"), (e: unknown) => /permission denied for table run/.test(JSON.stringify(e, Object.getOwnPropertyNames(e)) + String((e as { cause?: { cause?: unknown } }).cause?.cause)));
+    assert.equal((await b.rows("select 1 from run where rerun is not null")).length, 1);
   });
 
   test("two people ask at once: one run is opened (OneRunOpen)", async () => {

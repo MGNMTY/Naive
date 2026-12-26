@@ -1,7 +1,7 @@
 ---- MODULE Rerun ----
 \* A person runs a process again from one of its steps. The old run is over. Its steps are Look, Plan, Price and Write, in
-\* the order of the program, and the person names Write. Look is listed first and reads what Write makes, as "Identify
-\* competitors" reads a later activity of process 1.1.1. Price is worked out from what Plan makes. The records of a step may stop passing its check at any time
+\* the order of the program, and the person names Write. Look is listed first and reads what Write makes, which
+\* no process that ships does today and nothing forbids. Price is worked out from what Plan makes. The records of a step may stop passing its check at any time
 \* before the new run looks, somebody else may start the same process, and the process that drives the run may die once.
 EXTENDS Naturals
 CONSTANTS Together, Recheck, Follow, Chain, Claim, PersonOnly, NewRun

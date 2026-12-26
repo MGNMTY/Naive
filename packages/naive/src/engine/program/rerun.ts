@@ -34,8 +34,8 @@ const restingOn = (p: Program, steps: readonly string[]): ReadonlyMap<string, Re
 };
 
 /**
- * Which of these steps `step` was worked out from. In process 1.1.1 the first activity reads what the third one writes,
- * so it follows the third. Two that rest on each other keep the order of the program. Pure.
+ * Which of these steps `step` was worked out from. Two that rest on each other, as the first and the third activity of
+ * process 1.1.1 do, keep the order of the program. Pure.
  */
 const followsOf = (p: Program, steps: readonly string[]) => {
   const on = restingOn(p, steps);

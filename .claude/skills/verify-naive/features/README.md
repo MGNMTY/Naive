@@ -8,6 +8,7 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 |---|---|---|
 | [Start a business](./start-a-business.md) | `start-a-business.use.ts` | works |
 | [Answer what a process asks](./answer-a-question.md) | `answer-a-question.use.ts` | works |
+| [Run a process again](./run-again.md) | `run-again.use.ts` | not on main: works on its draft pull request |
 | [Invite a person to an interview](./invite-a-person.md) | `invite-a-person.use.ts`, in the folder of process 1.1.2 | not built: 6 of 7 steps fail |
 
 A feature that is not in this table was never played. Say so, and do not report it as verified because another one was.

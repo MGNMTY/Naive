@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { useRouter } from "../../core/effect/router-port.ts";
-import type { WorkflowRun } from "../due.ts";
+import { due, type WorkflowRun } from "../due.ts";
 import { runStateOf } from "../kinds/workflow-run.ts";
 import type { Instant } from "../../../../statechart/src/machine.ts";
 import { process as programFor, activity, every, met, has } from "./program.ts";
@@ -123,6 +123,12 @@ test("a rerun is refused while a run is open, and whoever carries an open rerun 
       assert.ok(line.steps!.includes(SUPPLIER) && line.steps!.includes(ORDER));
     } finally { await rt.dispose(); }
   } finally { await b.stop(); }
+});
+
+test("a rerun that finished is the last run of its process, so the schedule does not ask for one more", () => {
+  const line: WorkflowRun = { workflow: "f/p", at: "2026-06-10T00:00:00.000Z", outcome: "done", by: "f-agent", rerun: { from: "old", step: ORDER }, carried: [SUPPLIER] };
+  const [entry] = due([{ key: "f/p", function: "f", title: "P", triggers: [{ kind: "schedule", every: "weekly" }] }], [{ ...line, at: "2026-06-01T00:00:00.000Z", outcome: "failed", rerun: undefined }, line], [], "2026-06-11T00:00:00.000Z");
+  assert.deepEqual([entry?.status, entry?.last_done], ["not-due", line.at]);
 });
 
 test("the workflow-run kind reads the line as a rerun that settled what it took over", () => {

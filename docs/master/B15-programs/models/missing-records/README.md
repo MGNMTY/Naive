@@ -16,9 +16,9 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `FindsItMissing`: [the runner names what the closed guards read](../../../../../packages/naive/src/engine/program/run.ts#L1325-L1326), once nothing is left that a person is asked for (EE-544), and [`runLine` records it incomplete, never failed](../../../../../packages/naive/src/engine/program/start.ts#L55-L64).
-- `IsDueAgain`, and what `FromEnd` decides: [`shortOf` in due.ts counts a write from when the run began, and leaves out the run's own](../../../../../packages/naive/src/engine/due.ts#L331-L334).
-- `row` and what `Bounds` decides: [the runs in a row since the last write by hand](../../../../../packages/naive/src/engine/due.ts#L333-L336), after which [the loop asks](../../../../../packages/naive/src/engine/loop.ts#L201).
+- `FindsItMissing`: [the runner names what the closed guards read](../../../../../packages/naive/src/engine/program/run.ts#L1341-L1342), once nothing is left that a person is asked for (EE-544), and [`runLine` records it incomplete, never failed](../../../../../packages/naive/src/engine/program/start.ts#L58-L67).
+- `IsDueAgain`, and what `FromEnd` decides: [`shortOf` in due.ts counts a write from when the run began, and leaves out the run's own](../../../../../packages/naive/src/engine/due.ts#L333-L336).
+- `row` and what `Bounds` decides: [the runs in a row since the last write by hand](../../../../../packages/naive/src/engine/due.ts#L335-L338), after which [the loop asks](../../../../../packages/naive/src/engine/loop.ts#L201).
 
 The bound is three in the code and two in the model. The model leaves out clock slots: a program with a schedule also comes round at its next one.
 

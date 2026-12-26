@@ -5,6 +5,7 @@
 //   naive process yes <question> --by <you> [--set <field>=<value>]...
 //   naive process no <question> --by <you> [--why "<your words>"]
 //   naive process retry|end <question> --by <you>
+//   naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps
 //
 // A process is named by its id, such as 6.2.2. One that runs once for each record of a type is started for every record
 // that is due, or for the one `--for` names by its name or id. A question is named by the code printed beside it. The code
@@ -36,7 +37,7 @@ import { typesOf, unwritten, type Program } from "../../engine/program/program.t
 import { answerTo, fillOf, linesOf, missing, openQuestions, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
 import { routeOf, typeAt } from "../../engine/program/records.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
-import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { programKey, versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
 import { programFacts } from "../../engine/agents/function-spec.ts";
@@ -52,6 +53,7 @@ const USAGE = `usage: naive process                              every question 
        naive process yes <question> --by <you> [--set <field>=<value>]...
        naive process no <question> --by <you> [--why "<your words>"]
        naive process retry|end <question> --by <you>
+       naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps, or see its steps
        naive process now                          only what cannot wait, such as a system that is down
        naive process answers [<id>]               what you answered before and may change
        naive process change <answer>              be asked one of those again; the old answer stands until you give a new one
@@ -185,7 +187,7 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
   if (t.waitsOn && t.version !== versionOf(p)) return `Naive has changed ${what} since it asked this, so your answer was not taken and the run cannot go on. End it, then start the process again.`;
   if (t.waitsOn) return null;
   if (t.subjectEnded) return `Closed: ${what}. The record it was for has ended, so nobody is asked any more.`;
-  if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}.`;
+  if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}${t.run ? `, or from one of its steps with naive process rerun ${t.run}` : ""}.`;
   if (!Object.keys(p.activities).length) return `${what} did nothing, because its steps are not written yet.`;
   if (t.outcome === "waiting") return stoppedText(p, t, what);
   return [`Done: ${what}.`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
@@ -445,6 +447,34 @@ const change = Effect.fnUntraced(function* (c: Call, code: string): Effect.fn.Re
   return codeOf(ran);
 });
 
+/** Runs a finished run again from the step a person names, or lists its steps when they name none. */
+const rerun = Effect.fnUntraced(function* (c: Call, run: string, step: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
+  const line = yield* (yield* Keeper)(c.dir).runs.ran(run);
+  if (!line) return yield* new CannotRun({ message: `there is no finished run ${run} here` });
+  const p = line.program ? allPrograms.find((x) => programKey(x) === line.workflow) : undefined;
+  if (!p) return yield* new CannotRun({ message: `run ${run} is a run of ${line.workflow}, which is no process of this version of Naive` });
+  if (step === undefined) {
+    const steps = activitiesOf(p, line.for ? "subject" : "intake"), done = new Set(line.steps);
+    if (c.json) yield* out(JSON.stringify({ run, process: p.id, steps: steps.map((s) => ({ step: s, title: p.activities[s]!.title, met: done.has(s) })) }, null, 2));
+    else yield* out([`${p.title} (${p.id}). Name the step to run it again from:`, ...steps.map((s) => `  ${s}  ${p.activities[s]!.title}${done.has(s) ? "" : ", which that run did not finish"}`), "", `  naive process rerun ${run} --from <step> --by <you>`].join("\n"));
+    return 0;
+  }
+  const who = yield* personOf(c.dir, c.by);
+  if ("why" in who) return yield* new CannotRun({ message: `not run again: ${who.why.replace("only a person answers a process", "only a person runs one again").replace("who is answering", "who asks")}` });
+  const ran = yield* startRun(p, c.dir, { rerun: { run, step, by: who.by }, saved: c.saved }), about = { process: p.id, subject: line.for };
+  const questions = yield* openQuestions(c.dir, about);
+  if (c.json) { yield* out(JSON.stringify({ runs: [{ subject: line.for ?? null, started: ran }], questions }, null, 2)); return codeOf(ran); }
+  if (ran.kind === "ran") {
+    const kept = [...new Set(ran.trace.lines.filter((l) => l.carried).map((l) => l.activity))];
+    yield* out(`Running it again from "${p.activities[step]!.title}", ${who.by}. ${kept.length ? `Taken over as they stand: ${kept.map((s) => `"${p.activities[s]!.title}"`).join(", ")}.` : "Nothing before it could be taken over, so every step runs again."}`);
+  }
+  const told = outcomeText(p, ran, ""), made = yield* madeText(c.dir, p, ran);
+  if (told) yield* out(told);
+  if (made) yield* out(made);
+  yield* show(c, questions, true);
+  return codeOf(ran);
+});
+
 /** Gives one answer from the flags. */
 const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
   const found = (yield* openQuestions(c.dir)).filter((q) => q.code === code.toLowerCase()), [q] = found;
@@ -472,7 +502,7 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--json" || a === "--quiet") values.set(a, []);
-    else if (["--for", "--by", "--why", "--set", "--fixtures"].includes(a)) {
+    else if (["--for", "--from", "--by", "--why", "--set", "--fixtures"].includes(a)) {
       const v = args[++i];
       if (v === undefined) return yield* usage(`${a} needs something after it.`);
       values.set(a, [...(values.get(a) ?? []), v]);
@@ -482,6 +512,11 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
   const one = (k: string): string | undefined => values.get(k)?.at(-1), [first, second, ...more] = words;
   const file = one("--fixtures"), saved = file === undefined ? undefined : (yield* readJson(file)) as SavedAnswers;
   const json = values.has("--json"), c: Call = { dir, by: one("--by") ?? process.env.MENTURA_PERSON, saved, json, prompt: json ? null : prompt };
+  if (first === "rerun") {
+    if (!second || more.length || ["--set", "--why", "--for"].some((k) => values.has(k))) return yield* usage("rerun takes one finished run, named by its id.");
+    return yield* rerun(c, second, one("--from"));
+  }
+  if (values.has("--from")) return yield* usage("--from goes with rerun.");
   if (isAnswer(first)) {
     if (!second || more.length || values.has("--for")) return yield* usage(`${first} answers one question, named by its code.`);
     const typed = values.get("--set") ?? [], changes = typed.map(changeOf), bad = typed.find((_, i) => changes[i] === null);
