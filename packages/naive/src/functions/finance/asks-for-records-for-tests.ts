@@ -15,7 +15,7 @@ export const factsOf = (...all: readonly Rec[]): Facts => {
     equal(checked.status, 0, `${r.record.id} ${r.id}: ${checked.stdout}${checked.stderr}`);
     records.set(placeOf(r.record), [...records.get(placeOf(r.record)) ?? [], { id: r.id, value: { ...r.value } }]);
   }
-  return { today: TEST_NOW, records };
+  return { today: TEST_NOW, records, met: new Set(), verdicts: new Map() };
 };
 /** The requests code would raise now, and those it would bring up to date, by id with their words. */
 export const asks = (a: Asker, f: Facts): { readonly raised: Readonly<Record<string, unknown>>; readonly updated: Readonly<Record<string, unknown>> } => {
