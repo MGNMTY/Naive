@@ -11,7 +11,7 @@ import { readDataModel, recordsIn } from "../records/index.ts";
 import { naiveScript } from "../core/scripts.ts";
 import type { Board, DataModel, DecisionRights, Department, DepartmentCatalog, Evidence, Exit, FounderAgreement, Goal, Handoff, Integration, KnowledgeSources, Layer, LeadPlan, Ownership, Product, ProductCapability, PublicationPolicy, TeamPlan, Team, Telos, ValidationProblem, ValidationProductMarketFit, Venture, VersionScope, WhereUsed } from "../records/types/records.d.ts";
 
-// A library package's package.json has no schema: the fields these tests change.
+// A library package's package.json (venture-packages.schema.json): the fields these tests change.
 type PackageManifest = { department?: string, use_model?: { step: string, inputs: string[] }[] };
 // Each broken copy is made by a function that changes the copied folder.
 type Change = (dir: string) => void;

@@ -3,9 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, MarketingMatrixControl, StakeholderProfile } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, StakeholderProfile } from "../../../../shared/owed.ts";
 import { CustomerJourney } from "../../../../../records/types/customer-journey.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { MarketingMatrix } from "../../../../../records/types/marketing-matrix.record.ts";
 import { MarketingMessage } from "../../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../../records/types/marketing-sitemap.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
@@ -39,7 +40,7 @@ export const e3_2_4_9: Element = {
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: PublicationPolicy, source: E3_2_4 },
-    { ref: MarketingMatrixControl, source: E3_2_4 },
+    { ref: MarketingMatrix, source: E3_2_4 },
   ], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),

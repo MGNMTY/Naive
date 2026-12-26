@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase.schema.json",
+  "title": "Phase",
+  "description": "One of the five phases of a business, in order (EE-012). A record that names a phase refers to this. The phase a business is in is venture.json phase, which is its state on the graph (packages/naive/src/engine/kinds), and the phases themselves are the phase modules in packages/naive/src/phases.",
+  "type": "string",
+  "enum": [
+    "discovery",
+    "validation",
+    "beachhead",
+    "scale",
+    "platform"
+  ]
+}

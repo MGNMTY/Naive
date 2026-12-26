@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "document-passages.schema.json",
+  "title": "Document passages",
+  "description": "The words of one document that no other record holds, at <business>/documents/<kind>.md (EE-282): each written section and each filled hole under its heading, with the section's id in an HTML comment. The kinds and their sections are packages/naive/src/functions/documents.json, and packages/naive/src/engine/documents.ts writes the text and reads a section back from it.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The whole document in Markdown, with the comments that name its sections"
+    }
+  }
+}

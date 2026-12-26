@@ -11,7 +11,7 @@ export function frontmatter(text: string): { meta: Meta, body: string } {
   if (!m) return { meta: {}, body: text };
   const meta: Meta = {}; let key: string | null = null;
   for (const line of m[1].split("\n")) {
-    const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/), item = line.match(/^\s+-\s+(.*)$/);
+    const kv = line.match(/^([A-Za-z_-]+):\s*(.*)$/), item = line.match(/^\s+-\s+(.*)$/);
     if (kv) {
       key = kv[1]; const v = kv[2].trim();
       meta[key] = v.startsWith("[") ? v.slice(1, -1).split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean)

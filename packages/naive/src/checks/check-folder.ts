@@ -8,8 +8,8 @@
 //
 //   conventions   .naive/conventions.json names a conventions version this Naive knows and the business id
 //   route         the data model claims every file: a record type's path, or a file it allows beside records
-//   schema        every record decodes against its record type's schema. A record in draft may lack required fields
-//                 (EE-496): they are listed as still to fill (`folderToFill`), and every other error fails
+//   schema        every record decodes against its record type's schema, a text file as its front matter and
+//                 text. A record in draft may lack required fields (EE-496): they are listed as still to fill (`folderToFill`), and every other error fails
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
 //   decision      a decision under a function's folder decides something that function owns, when the record names
 //                 what it decides, and no two files hold one decision id
@@ -43,10 +43,11 @@ import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
-import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, decisionPlace, functionOfFolder, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
+import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, decisionPlace, functionOfFolder, inFolder, isJsonPath, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
 import { decision } from "../engine/kinds/decision.ts";
 import { KINDS } from "../engine/kinds/index.ts";
 import { checkDraft, inDraft, proposedStates } from "../engine/record-draft.ts";
+import { textRecord } from "../engine/text-record.ts";
 import { pathKind, readDataModel, venturePaths } from "../records/index.ts";
 import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { validateValue } from "../records/validate.ts";
@@ -154,7 +155,8 @@ export function schemaProblems(path: string, content: unknown, kinds: readonly K
   if (content === undefined) return [{ file: path, line: null, rule: "schema", why: "the file is not valid JSON" }];
   const schema = schemaForPath(path);
   if (!schema) return [];
-  const r = drafted(path, content, kinds) ? checkDraft(schema, content) : validateValue(schema, content);
+  const record = typeof content === "string" && !isJsonPath(path) ? textRecord(schema, content) : content;
+  const r = drafted(path, content, kinds) ? checkDraft(schema, record) : validateValue(schema, record);
   if (r.status === 0) return [];
   if (r.status === 2) return [{ file: path, line: null, rule: "schema", why: `could not check against ${schema}: ${r.stderr.trim()}` }];
   return r.stdout.trim().split("\n").map((why) => ({ file: path, line: null, rule: "schema" as const, why: `${schema}: ${why}` }));

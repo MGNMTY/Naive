@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "idea-map.schema.json",
+  "title": "Idea map",
+  "description": "The idea dump mapped onto Naive's conventions, at <business>/ideas/map.mdx (EE-059): one <Idea> element for each idea, its text unchanged, tagged with the functions it is about, the records it feeds and whether the thing exists. Each idea names the raw captures it came from, and packages/naive/src/checks/check-data-packages.ts holds those ids to raw/.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The whole map in MDX, front matter included"
+    }
+  }
+}

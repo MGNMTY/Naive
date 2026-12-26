@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research-program.schema.json",
+  "title": "Research program",
+  "description": "One function's research program, at <business>/programs/<function>.md: the instructions its researcher reads, which only a person writes. In the file, every field but the text is front matter. packages/naive/src/engine/research-programs.ts reads the methods.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "research-method.schema.json"
+      },
+      "description": "The research methods the researcher may use (EE-233). Left out, it works every method"
+    },
+    "type": {
+      "type": "string",
+      "const": "research-program",
+      "description": "What kind of note this is, as the starter program says it"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The starter program's tags"
+    },
+    "ai-model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The model that helped write the starter program"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the starter program was written"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who wrote the starter program: a person, a model or both"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The program in Markdown, without the front matter"
+    }
+  }
+}

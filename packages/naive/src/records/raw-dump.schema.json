@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "raw-dump.schema.json",
+  "title": "Raw capture",
+  "description": "One capture in the founder's own words, at <business>/raw/dump/<id>.md (EE-070). It is never rewritten: a new capture is a new record. In the file, every field but the text is front matter. A file a person dropped in by hand has the text alone.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The time of the capture and a short suffix, as packages/naive/src/engine/generators/raw-dump.ts makes it"
+    },
+    "captured": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was captured"
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where it came from, such as naive capture or a push to raw/"
+    },
+    "person": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Whose words these are, as a person id"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The founder's words, verbatim, without the front matter"
+    }
+  }
+}

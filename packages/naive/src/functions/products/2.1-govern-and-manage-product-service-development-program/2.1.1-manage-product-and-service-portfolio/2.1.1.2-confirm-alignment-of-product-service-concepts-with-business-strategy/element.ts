@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_1, E2_1_1_2 } from "../../../handles.ts";
-import { AnatomyInput, ConceptSelectionDecision, PortfolioAlignment, PortfolioAlignmentComputation, ProductsAgent } from "../../../../shared/owed.ts";
+import { ConceptSelectionDecision, PortfolioAlignment, PortfolioAlignmentComputation, ProductsAgent } from "../../../../shared/owed.ts";
+import { AnatomyInput } from "../../../../../records/types/anatomy-input.record.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";

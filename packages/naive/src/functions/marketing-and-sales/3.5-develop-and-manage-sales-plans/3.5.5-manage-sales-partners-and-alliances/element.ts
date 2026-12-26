@@ -6,9 +6,10 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { MarketingContent } from "../../../../records/types/marketing-content.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";

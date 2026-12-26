@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pillar.schema.json",
+  "title": "Pillar",
+  "description": "One of the business's three pillars (product, brand or business), in prose, at <business>/pillars/<pillar>.md: what the pillar covers and a link to its guide, which ships with Naive at packages/naive/template/governance/pillars/.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The whole text, as the file holds it, front matter included"
+    }
+  }
+}

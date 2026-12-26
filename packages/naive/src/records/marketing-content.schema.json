@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "marketing-content.schema.json",
+  "title": "Marketing content",
+  "description": "One public variant of an internal record, in the business's public words, at <business>/marketing/content/<page>/<item>.mdx (EE-064). In the file, every field but the text is front matter. packages/naive/src/engine/check-public.ts is the gate: it refuses a variant that copies the internal record, and packages/naive/src/engine/publish.ts builds a channel from the approved ones.",
+  "type": "object",
+  "required": [
+    "variant_of",
+    "audience",
+    "publish",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "variant_of": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The internal record this is a public variant of, as its path in the business folder, or one field of it after a #, such as strategy/problem.json#statement"
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who it is for: one audience id (audience.schema.json), or several separated by commas"
+    },
+    "publish": {
+      "type": "boolean",
+      "description": "Whether it may be published"
+    },
+    "approved_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person who approved it. Only a person approves (EE-025)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When that person approved it"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The marketing message whose approved words it carries, as its path in the business folder"
+    },
+    "channel": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The publication channels it goes to, each a channel id in governance/publication-policy.json"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The public claim it makes, which packages/naive/src/checks/lint-legal.ts requires a source for"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What its claims rest on, each a file in the business folder or a web address"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The source of its claim, when there is one. lint-legal.ts reads it before sources"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The content in MDX, without the front matter"
+    }
+  },
+  "if": {
+    "required": [
+      "publish"
+    ],
+    "properties": {
+      "publish": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "approved_by"
+    ]
+  }
+}

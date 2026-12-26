@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "need-now.schema.json",
+  "title": "Need-now priors",
+  "description": "For each record type a business holds, how probable it is that a business needs it in each phase, raised or lowered by facts about the business (EE-028), at packages/naive/src/engine/need-now.json. packages/naive/src/engine/need-now.ts reads it to say what to work on now, what comes soon and what to hold back, and the route table and the phase modules derive when a record type starts from it. packages/naive/src/checks/test.ts checks that it names every record type of level venture and no other. Its $defs hold the priors and the condition the venture packages use too.",
+  "type": "object",
+  "required": [
+    "suggest",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "The version of these priors. 0.x means they are ours and unevaluated"
+    },
+    "note": {
+      "type": "string",
+      "description": "What the file holds and how to read it"
+    },
+    "suggest": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The line a record is suggested at: at or above it in the current phase the record is suggested now, and at or above it in the next phase it is coming soon (EE-028)"
+    },
+    "records": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/record"
+      },
+      "description": "The priors, keyed by record type id (packages/naive/src/records/data-model.json)"
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "base",
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/base",
+          "description": "The probability in each phase, before any condition"
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "description": "Conditions that raise or lower the probability, applied in the order they are listed"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why a business needs the record at those phases, shown beside the suggestion"
+        }
+      },
+      "description": "One record type's priors"
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "discovery",
+        "validation",
+        "beachhead",
+        "scale",
+        "platform"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "discovery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability in the discovery phase"
+        },
+        "validation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability in the validation phase"
+        },
+        "beachhead": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability in the beachhead phase"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability in the scale phase"
+        },
+        "platform": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability in the platform phase"
+        }
+      },
+      "description": "The probability that it is needed in each of the five phases (EE-012). packages/naive/src/checks/check-phases.ts fails a record type with no prior for a phase"
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "if"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "if": {
+          "type": "string",
+          "pattern": "^[a-z_]+(:.+|>=[0-9]+)?$",
+          "description": "The fact tested: a fact's name (true when the fact holds), name:value (true when the fact is that value or its list holds it) or name>=n (true when the fact is at least that number). The facts are those factsOf gives in packages/naive/src/engine/need-now.ts and, for a package, the ones the question matrix sets"
+        },
+        "phase": {
+          "$ref": "phase.schema.json",
+          "description": "The one phase the condition applies in. Left out, it applies in every phase"
+        },
+        "at_least": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "When the fact holds, the probability is raised to this if it is lower"
+        },
+        "at_most": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "When the fact holds, the probability is lowered to this if it is higher"
+        }
+      },
+      "description": "One fact about the business that raises or lowers a prior"
+    }
+  }
+}

@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerInsightComputation, MarketingAndSalesAgent, MarketingContent, PublishGateControl, SiteReadingCopyDocument } from "../../../../shared/owed.ts";
+import { CustomerInsightComputation, MarketingAndSalesAgent, PublishGateControl, SiteReadingCopyDocument } from "../../../../shared/owed.ts";
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";
+import { MarketingContent } from "../../../../../records/types/marketing-content.record.ts";
 import { MarketingMessage } from "../../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../../records/types/marketing-sitemap.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

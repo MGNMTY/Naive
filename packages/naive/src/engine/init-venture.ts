@@ -32,7 +32,7 @@ import { checkFolder, claimFolder, release, undo } from "./start-claim.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { Venture, VentureLayer, VentureTypes } from "../records/types/records.d.ts";
 
-// scaffold/defaults.json has no schema (record type scaffold): its shape is the one this script reads.
+// scaffold/defaults.json (scaffold.schema.json), as much of it as this script reads.
 type Defaults = { layers: Record<string, string[] | undefined>; formalized: string[]; departments: string[]; pillars: { guides: string; stubs: Record<string, string> }; readme: Record<string, string> };
 // The venture.json being drafted, before the schema checks it: phase and legal form are the command line's strings until
 // then, a layer is keyed by its name, and a function's owner is null until create-venture or the founder names one.

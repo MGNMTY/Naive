@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anatomy-input.schema.json",
+  "title": "Product Anatomy input",
+  "description": "What the products of one business are judged on in Product Anatomy, held as one file: the business, its core product, its products and what flows between them, at <business>/product/anatomy/<id>.json (process 2.1.1.2 in docs/master/C2-2-products-apqc-2-0, which fixes the core product here). A business whose venture.json and product cards already say this needs no such file. The answers are the anatomy-answers record.",
+  "type": "object",
+  "required": [
+    "venture",
+    "core",
+    "products"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "object",
+      "description": "The business the products belong to, as far as judging them needs it",
+      "required": [
+        "name",
+        "phase"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The business's id, when it has one"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The business's name"
+        },
+        "phase": {
+          "$ref": "phase.schema.json",
+          "description": "How far the business has come (EE-012). Phases after it are projections from today's answers"
+        },
+        "team": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who does the work, in plain words"
+        },
+        "current_state": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What exists and what is in use today"
+        },
+        "standing_decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Decisions already in force that bear on which product may lead"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Where the facts in this file come from"
+        }
+      }
+    },
+    "core": {
+      "type": "object",
+      "description": "The core product every product is judged against. The same fields as venture.json core, and where they were taken from",
+      "required": [
+        "promise"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the core was taken from: the document and its date"
+        },
+        "promise": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What anyone can claim from this business"
+        },
+        "promised_to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who the promise is made to"
+        },
+        "must_not": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the business must never deliver under its name"
+        },
+        "competence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The core competence that makes the promise deliverable (Prahalad and Hamel)"
+        },
+        "unfair_advantage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the business has that cannot be easily copied or bought (Lean Canvas, Maurya 2012)"
+        }
+      }
+    },
+    "products": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The product's name"
+          },
+          "faces": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who the product faces: the people or organizations that meet it"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the product is and does"
+          },
+          "status": {
+            "enum": [
+              "idea",
+              "building",
+              "live",
+              "retired"
+            ],
+            "description": "Where the product stands, as on its product card"
+          },
+          "allowed_from": {
+            "enum": [
+              "validation",
+              "beachhead",
+              "scale",
+              "platform"
+            ],
+            "description": "The first phase in which it may lead, as on its product card"
+          },
+          "allowed_from_reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it may not lead sooner: the standing decision that holds it back"
+          },
+          "part_of": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The products here that it is bundled into, by id"
+          }
+        }
+      },
+      "description": "The products to judge, keyed by product id"
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The id of the product that sends"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The id of the product that receives"
+          },
+          "carries": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What flows: users, data or revenue, in plain words"
+          }
+        }
+      },
+      "description": "What one product sends another. Spillover is counted from these"
+    }
+  }
+}
