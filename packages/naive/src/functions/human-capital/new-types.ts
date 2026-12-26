@@ -6,7 +6,7 @@
 //                 writes them and the contents of document-contents.json each one settles
 //   FOLDED        a draft that is part of another record, and where its fields go
 //   WORKED_OUT    a draft, or a field of one, that code works out, so nothing stores it
-//   CHOICES       both answers work, so a person picks. Nothing here picks
+//   CHOICES       both answers work, so a person picks. Each has our recommendation
 //   ELSEWHERE     a type our documents wait for that another function's draft, or a shared one, owns. We do not add it
 //
 // new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
@@ -50,21 +50,24 @@ export const WORKED_OUT: Readonly<Record<string, string>> = {
   "recruiting-event.brought": "who applied, was interviewed and was taken on is counted from the requisition's candidates",
 };
 
-export const CHOICES: Readonly<Record<string, { readonly question: string; readonly either: string; readonly or: string }>> = {
+export const CHOICES: Readonly<Record<string, { readonly question: string; readonly either: string; readonly or: string; readonly recommend: string }>> = {
   "employment-contract": {
     question: "Where are the terms of an employee's work kept?",
     either: "In today's contract, which already has the kind employment. It would gain pay, benefits, hours and what an offer depends on, and it belongs to External Relationships.",
     or: "In a record of its own under people/, which only those who may see pay can read, while contract keeps contractors.",
+    recommend: "A record of its own. Reading rights go by record type, so whoever may read supplier contracts in one shared type could read everyone's pay.",
   },
   "compensation-plan": {
-    question: "Is what the business pays one record or several?",
-    either: "One plan holds the pay levels, the benefits and the programs, and a person puts all of it in force at once, as with a budget or a policy.",
+    question: "Is what the business pays its people one record or several?",
+    either: "One plan holds the pay levels and the benefits, paid leave and other leave rights among them, and a person puts both in force at once, as with a budget or a policy. Each program is a people-program of its own, which then needs a field for its cost.",
     or: "Each pay level and each benefit is a record of its own, so a benefit can change without a new plan, and an enrollment points at the benefit itself.",
+    recommend: "One plan, with each program apart. Pay levels and benefits stand all year, while a program starts, ends and is approved on its own. Capabilities agrees.",
   },
   "job-description": {
     question: "Where are a job's tasks and what they take kept?",
     either: "On the role, because they are facts about it. The job description is then a document drawn from the role.",
     or: "In a record of its own, with versions the holder and the manager agree to, while the role keeps only its name and authority.",
+    recommend: "On the role. The tasks are facts about the job, and a record is not a document.",
   },
 };
 
