@@ -4,6 +4,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerAccount, Founder, TradeCalendarDocument } from "../../../../shared/owed.ts";
+import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 
@@ -23,11 +25,16 @@ export const e3_4_2_12: Element = {
     effect: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: PublicationPolicy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: CustomerAccount, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },
     { record: TradeCalendarDocument, place: "inside" },
+    { record: Campaign, place: "inside" },
+    { record: Customer, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E3_4_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

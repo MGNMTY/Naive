@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE
 import { AllianceProgramDecision, Founder, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -41,7 +42,10 @@ export const e3_4_2_2: Element = {
       owner: proposed({ record: Partner }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AllianceProgramDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: AllianceProgramDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Channel, place: "inside" },
