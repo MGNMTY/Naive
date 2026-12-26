@@ -13,6 +13,7 @@ import { runSync } from "../../core/effect/run.ts";
 import { schemaOf, validate } from "../../engine/generators/generate.ts";
 import { ROOT } from "../../records/index.ts";
 import { blockOf, statesOf, type SchemaFragment, type Shapes } from "../../records/record-catalog.ts";
+import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
 import { ASKED_FOR, CHANGES, CHOICES, type Change } from "./record-types-asked-for.ts";
 import { itemOf, named, plain, pointsAt, readRegister, recordOf, typeOf, wholeSchema, wrongOf } from "./record-types-asked-for-values.ts";
@@ -69,7 +70,7 @@ for (const t of ASKED_FOR) {
   test(`${t.type} has to be written by ${t.writer}`, () => {
     const element = elements.find((e) => e.id === t.writer);
     assert.ok(element);
-    const outputs = "value" in element.outputs ? element.outputs.value : [];
+    const outputs = valueOf(element.outputs);
     assert.ok(outputs?.some((o) => "record" in o && (o.record as { readonly id: string }).id === t.type), `${t.writer} names ${t.type} among its outputs`);
   });
 
