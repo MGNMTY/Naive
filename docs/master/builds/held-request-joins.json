@@ -1,0 +1,58 @@
+{
+  "id": "held-request-joins",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-345"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B8-inputs-import-fail-request, models/import-request/ImportRequest.tla, OneRequest), and the join read only a request that had landed, so a second ask replaced the first while it waited as a draft",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/requests.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "ImportRequest.tla OneRequest",
+        "case": "a second ask joins the request that waits as a draft, which keeps who asked and for what",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "the joined request is the one a person accepts",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a business that keeps rival drafts side by side still has one request",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "an ask for another record type under the id that waits is refused, and the first stands",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a third ask joins both the request that landed and what waits on it",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "an ask the gate does not hold lands without the words nobody accepted",
+        "test": "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+    ],
+    "skeleton": "e90e29872720cc22f170c91b1e5cacb2b52195ee",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/request-join-held-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
