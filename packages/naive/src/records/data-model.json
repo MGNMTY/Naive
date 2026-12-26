@@ -7908,6 +7908,10 @@
       "reason": "The capabilities released with no consumer uses edge after N releases, a list that may only shrink, decoded by packages/daedalus/src/consumer-readiness/check.ts (EE-437 to EE-444); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/done/open.json",
+      "reason": "EE-409: the agreed items that are not done and the tests and checks nothing runs, a list that may only shrink, read by packages/daedalus/src/done/cli.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/placement.json",
       "reason": "The modules that failed the placement check when it was built, a list that may only shrink, read by packages/daedalus/src/placement.ts (EE-354); repository tooling, not a record"
     },
