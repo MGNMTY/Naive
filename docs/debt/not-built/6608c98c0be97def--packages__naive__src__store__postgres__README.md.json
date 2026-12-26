@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/store/postgres/README.md",
-  "anchor": "6608c98c0be97def",
-  "owner": "L4",
-  "text": "| [`begin.ts`](./begin.ts) | `beginBusiness` begins a business in one write or not at all: its row, its founder with their keys, and its own `venture` record, in Discovery, with the functions it starts with. It founds as the tables' owner and writes the record as the app's role, signed in as the founder. Sign-up does not call it yet: not built. |"
-}
