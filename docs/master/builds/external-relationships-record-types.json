@@ -1,0 +1,19 @@
+{
+  "id": "external-relationships-record-types",
+  "realizes": ["C2.12"],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": ["packages/naive/src/functions/external-relationships/new-types-test.ts"],
+    "skeleton": "be56c23244b927409f3c097a406959299afc2d71",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/new-types-test.ts",
+      "packages/naive/src/functions/external-relationships/new-types.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
