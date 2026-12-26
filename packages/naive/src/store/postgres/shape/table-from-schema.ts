@@ -125,7 +125,8 @@ const quote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
 
 /**
  * The copy that fills the table: after a version of this type is kept, its newest value becomes the row. The table is
- * never written by anything else, so what is true now can never disagree with the history.
+ * never written by anything else, so what is true now can never disagree with the history. It fires on an update of a
+ * version as well, because erasing a person's details rewrites the versions in place, and the row has to lose them too.
  */
 export const copyStatements = (t: Table): readonly string[] => {
   const names = t.columns.map((c) => c.name);
@@ -144,7 +145,7 @@ export const copyStatements = (t: Table): readonly string[] => {
     "end $copy$;",
   ].join("\n"),
     `drop trigger if exists fill_${t.name} on version;`,
-    `create trigger fill_${t.name} after insert on version for each row when (new.type = ${quote(t.type)}) execute function copy_${t.name}();`,
+    `create trigger fill_${t.name} after insert or update on version for each row when (new.type = ${quote(t.type)}) execute function copy_${t.name}();`,
   ];
 };
 

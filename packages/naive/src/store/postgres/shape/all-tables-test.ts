@@ -5,8 +5,8 @@ import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../../core/effect/fs.ts";
 import { startPostgres } from "../postgres-for-tests.ts";
-import { makeTables } from "../tables.ts";
-import { shapeOfRecords, statementsFor } from "./all-tables.ts";
+import { makeRecordTables, makeTables } from "../tables.ts";
+import { shapeOfRecords } from "./all-tables.ts";
 
 type Row = Record<string, unknown>;
 const DB = `naive_all_${process.pid}`, OWNER = "naive_all_owner";
@@ -18,14 +18,14 @@ await admin(`create database ${DB} owner ${OWNER}`);
 const owner = ManagedRuntime.make(Layer.merge(PgClient.layer({ url: Redacted.make(pg.url("owner", DB)), startupParameters: { role: OWNER } }), NodeFs));
 const asOwner = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q)));
 await owner.runPromise(makeTables);
+await owner.runPromise(makeRecordTables);
 
 const { tables, owed } = shapeOfRecords();
+// makeRecordTables above made them all; this says which, if any, it could not.
 const refused: { readonly type: string; readonly words: string }[] = [];
 for (const t of tables) {
-  for (const statement of statementsFor(t)) {
-    try { await asOwner(statement); }
-    catch (e) { const c = e as { cause?: { cause?: { message?: string }; message?: string } }; refused.push({ type: t.type, words: String(c.cause?.cause?.message ?? c.cause?.message ?? (e as Error).message).slice(0, 200) }); break; }
-  }
+  const there = await asOwner(`select count(*)::int as n from pg_tables where schemaname = 'public' and tablename = '${t.name}'`);
+  if (Number(there[0]?.n) !== 1) refused.push({ type: t.type, words: `no table ${t.name}` });
 }
 for (const r of refused) console.log(`FAIL  ${r.type}: ${r.words}`);
 

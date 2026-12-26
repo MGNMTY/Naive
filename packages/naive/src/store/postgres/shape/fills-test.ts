@@ -6,8 +6,8 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../../core/effect/fs.ts";
 import { Records, RecordsLive } from "../records.ts";
 import { startPostgres } from "../postgres-for-tests.ts";
-import { found, makeTables } from "../tables.ts";
-import { copyStatements, tableFor, tableSql } from "./table-from-schema.ts";
+import { found, makeRecordTables, makeTables } from "../tables.ts";
+import { tableFor } from "./table-from-schema.ts";
 import { readFileSync } from "node:fs";
 
 type Row = Record<string, unknown>;
@@ -23,15 +23,12 @@ const asOwner = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClie
 const history = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
   sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe<Row>(q)))));
 await owner.runPromise(makeTables);
+await owner.runPromise(makeRecordTables);
 await owner.runPromise(found({ business: { id: B, name: "Magnanimity" }, people: [{ id: `${B}-ada`, name: "Test founder", role: "owner", key: "test-key-ada" }], rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [] }));
 
+// makeTables has already made every record type's table and its copy; this one is the competitor's.
 const schema = JSON.parse(readFileSync(new URL("../../../records/competitor.schema.json", import.meta.url), "utf8"));
 const table = tableFor("competitor", schema);
-await asOwner(tableSql(table));
-for (const statement of copyStatements(table)) await asOwner(statement);
-await asOwner(`grant select on ${table.name} to naive_app`);
-await asOwner(`alter table ${table.name} enable row level security`);
-await asOwner(`create policy see on ${table.name} for select using (business = (select here()) and (select types('read')) && array['competitor', '*'])`);
 
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
 const write = (id: string, base: number, value: Record<string, unknown>) => app.runPromise(Effect.gen(function* () {
@@ -123,6 +120,14 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const history = await asOwner("select 1");
     return Number(after[0]?.n) === 0 && history.length === 1 && Number(before[0]?.n) >= 1;
   }, "the version and its row are written in one transaction, so both go or neither"],
+  ["a person erased from the history is erased from the table too", async () => {
+    const name = `Testname Zyxwv${process.pid}`;
+    await write("gone", 0, { id: "rival", name: "A rival", kind: "competitor", basis: "guess", stance: `${name} said to watch it` });
+    await asOwner(`do $erase$ begin\n${readFileSync(new URL("../erase.sql", import.meta.url), "utf8")}\nend $erase$`).catch(() => undefined);
+    await asOwner(`select * from erase('${B}', '${B}-ada', array['${name}'])`);
+    const rows = await asOwner(`select stance from ${table.name} where id = 'gone'`);
+    return typeof rows[0]?.stance === "string" && !String(rows[0]?.stance).includes("Zyxwv") && String(rows[0]?.stance).includes("[erased]");
+  }, "the copy fires on an erased version as well, so the row loses the name with it"],
   ["nothing but the copy may write the table", async () => {
     const out = await app.runPromise(Effect.exit(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(`insert into ${table.name} (business, id, n, name) values ('${B}', 'z', 1, 'Made up')`))));
     return out._tag === "Failure";

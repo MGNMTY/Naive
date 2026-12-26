@@ -55,7 +55,7 @@ const cases: readonly (readonly [string, () => void])[] = [
     const sql = copySql(tableFor("competitor", schema("competitor") as never));
     assert.ok(sql.includes("jsonb_array_elements_text"), "a list of words");
     assert.ok(sql.includes("'price'"), "price is kept in rest");
-    assert.ok(sql.includes("after insert on version for each row when (new.type = 'competitor')"));
+    assert.ok(sql.includes("after insert or update on version for each row when (new.type = 'competitor')"), "an erased version must refresh the row too");
   }],
   ["the copy never goes backwards", () => {
     assert.ok(copySql(tableFor("competitor", schema("competitor") as never)).includes("n <= excluded.n"));

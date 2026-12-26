@@ -50,3 +50,14 @@ history: 281 of 281 load with their copies. Loading the whole set is what found 
 not: a field named after one of Postgres's own words, such as `case` in a survey response or `primary` in a customer
 profile; a field named after one of our own columns, such as `business`; and two fields that would ask for one column
 name. Each now moves aside or is kept whole instead of being lost.
+
+## Erasing, and the files on disk
+
+A person who asks to be forgotten is forgotten here too. Erasing rewrites the versions in place, and the copy fires on
+an update as well as an insert, so the row loses the person's details with the version it came from
+(`fills-test.ts`, "a person erased from the history is erased from the table too").
+
+What the row loses, the file still holds until the table is vacuumed, as it does for the history. So the operator step
+that erase.sql names, `vacuum (full, analyze) version` and the same for draft, answer and document, has to name every
+record table the words were found in as well. That list belongs where a business's database is set up, which is why
+`makeRecordTables` is a step of its own and not part of `makeTables`.

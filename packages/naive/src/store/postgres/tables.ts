@@ -4,6 +4,8 @@ import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { VentureFs } from "../../core/effect/fs.ts";
 import { sha256 } from "./records.ts";
+import { shapeOfRecords, statementsFor } from "./shape/all-tables.ts";
+import { needsExtensions } from "./shape/table-from-schema.ts";
 
 export type Can = "read" | "write" | "approve";
 export type Founding = {
@@ -19,6 +21,25 @@ export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
   yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
+});
+
+/**
+ * Beside the history, every record type's own table and the copy that fills it, worked out from the data model
+ * (./shape/all-tables.ts). A reader reads these; `version` stays the one place a record is written.
+ *
+ * It is a step of its own, not part of makeTables, because erasing a person's details has to clear these tables' files
+ * as well, and that list of tables is settled where a database is set up, not here. See ./shape/README.md.
+ */
+export const makeRecordTables = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  for (const extension of needsExtensions) yield* sql.unsafe(`create extension if not exists ${extension}`);
+  for (const table of shapeOfRecords().tables) {
+    for (const statement of statementsFor(table)) yield* sql.unsafe(statement);
+    yield* sql.unsafe(`grant select on ${table.name} to naive_app`);
+    yield* sql.unsafe(`alter table ${table.name} enable row level security`);
+    yield* sql.unsafe(`drop policy if exists see on ${table.name}`);
+    yield* sql.unsafe(`create policy see on ${table.name} for select using (business = (select here()) and (select types('read')) && array['${table.type}', '*'])`);
+  }
 });
 
 export const found = Effect.fn("found")(function* (f: Founding) {
