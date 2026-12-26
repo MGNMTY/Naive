@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/naive/src/terms/evals-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "349c6d12de029a31c212ace2df6bdf8d45e9b77b",
     "frozen": [
       "packages/naive/src/terms/evals-test.ts"
     ],

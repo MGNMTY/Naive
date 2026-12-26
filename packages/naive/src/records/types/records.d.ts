@@ -3353,7 +3353,7 @@ export type EvalPlanPoints = EvalPlanTime[];
 /** The projected route pattern the recipe makes, as its file path without .recipe.ts: competitors/[id]/signals, market/rounds */
 export type EvalPlanPattern = string;
 
-/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Fits the existing packages/naive/test/evals/*.json files. */
+/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Naive keeps no suites of its own (EE-402). */
 export type EvalSuite = {
   skill_name?: string;
   /** Product or skill id the suite tests, when not a skill */

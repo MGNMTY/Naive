@@ -1,15 +1,5 @@
 [
   {
-    "id": "ee-evals",
-    "name": "Repo evals",
-    "layer": "evidence",
-    "role": "skill and harness evals in packages/naive/test/evals",
-    "interfaces": [
-      "files"
-    ],
-    "status": "in-use"
-  },
-  {
     "id": "github-checks",
     "name": "GitHub checks",
     "layer": "evidence",
