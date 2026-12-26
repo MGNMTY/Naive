@@ -12,10 +12,16 @@
       "required": ["kind", "summary"],
       "properties": {
         "asset": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The register item the work is on, by id (assets/register/<id>), when it is on one item" },
+        "site": { "type": "string", "description": "The place the work is at, by the short name the business uses for it, when it is on a place and not on one item. The address stays in the lease document" },
+        "reason": { "type": "string", "description": "Why the work is worth doing. For a fault, what it stops or puts at risk and whether the item is safe to go on using" },
         "kind": { "enum": ["preventive", "corrective", "inspection", "construction", "modification", "defect-rectification"], "description": "The EN 13306 maintenance types, plus the construction and defect work of APQC 10.2" },
         "summary": { "type": "string", "minLength": 1, "description": "What is to be done, in plain words" },
+        "follows": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The earlier work order this one was raised from, by id, such as the service that found the fault or the temporary repair it makes good" },
         "priority": { "enum": ["immediate", "high", "normal", "low"], "description": "immediate means work stops until it is done" },
         "requested_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who raised it, by people record id" },
+        "requested_on": { "type": "string", "format": "date", "description": "The day the work was asked for" },
+        "assigned_to": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The person who will do the job, by people record id, when it is done in house" },
+        "planned_start": { "type": "string", "format": "date", "description": "The day the work is planned to begin, which can move without changing the day it is needed by" },
         "due": { "type": "string", "format": "date", "description": "The date the work is needed by" },
         "supplier": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The supplier who does it, by id, when it is not done in house" },
         "licensed_work": { "type": "boolean", "description": "True when it needs a licence or a qualification, so nobody in the venture may do it (mains electrical, gas, pressure, work above head height)" },
@@ -26,6 +32,20 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "spend": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spend register line that paid for it, by id (finance/spend/<id>)" },
+        "decision": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The decision in which a person approved the work and its cost, by decision record id" },
+        "documents": {
+          "type": "array",
+          "description": "The papers and pictures of the job, from the photo of the fault to the certificates handed over at the end. Manuals and drawings are not kept here",
+          "items": {
+            "type": "object", "required": ["id", "kind", "kept_at"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "kind": { "enum": ["photo", "service-report", "certificate", "receipt", "other"] },
+              "name": { "type": "string", "description": "What it is, in a few words" },
+              "kept_at": { "type": "string", "minLength": 1, "description": "Where it is kept" }
+            }
+          }
+        },
         "failure": {
           "type": "object", "additionalProperties": false,
           "description": "Why the item failed, for corrective work (ISO 14224 7.2 failure data). Repeat failures on one item are read from these",
@@ -43,6 +63,36 @@
             "finished": { "type": "string", "format": "date" },
             "by": { "type": "string", "description": "Who did it: a people record id, or the supplier's name where a supplier did it" },
             "hours": { "type": "number", "minimum": 0, "description": "Maintenance hours spent" },
+            "labour_cost": { "type": "number", "minimum": 0, "description": "What the labour came to, in the currency of the job's cost" },
+            "checks": {
+              "type": "array",
+              "description": "Each check or task done and what it showed, so one can be set beside the last",
+              "items": {
+                "type": "object", "required": ["id", "check", "result"], "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+                  "check": { "type": "string", "minLength": 1, "description": "What was looked at or done" },
+                  "result": { "enum": ["ok", "adjusted", "needs-repair", "not-applicable"] },
+                  "by": { "type": "string" },
+                  "on": { "type": "string", "format": "date" }
+                }
+              }
+            },
+            "parts_fitted": {
+              "type": "array",
+              "description": "The parts fitted, one line each, where the number, the quantity or the price matters. parts holds them in plain words",
+              "items": {
+                "type": "object", "required": ["id", "part"], "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+                  "part": { "type": "string", "minLength": 1, "description": "The part or material" },
+                  "part_number": { "type": "string", "description": "The maker's or seller's number for it" },
+                  "quantity": { "type": "number", "minimum": 0 },
+                  "unit_price": { "type": "number", "minimum": 0, "description": "The price of one, in the currency of the job's cost" }
+                }
+              }
+            },
+            "temporary": { "type": "boolean", "description": "True when the repair only gets the item going and a lasting one is still owed" },
             "downtime_days": { "type": "number", "minimum": 0, "description": "Days the item was out of use" },
             "parts": { "type": "array", "items": { "type": "string" }, "description": "The parts fitted, in plain words" },
             "result": { "type": "string", "description": "What was found and what was done" },
@@ -51,15 +101,22 @@
         },
         "defects": {
           "type": "array",
-          "description": "The defect list for construction work (APQC 10.2.4). The final payment waits until every line is closed",
+          "description": "What fell short and must be put right, for construction work (APQC 10.2.4), a failed quality check or the state a leased place is left in. The final payment waits until every line is closed",
           "items": {
             "type": "object", "required": ["id", "breach"], "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "location": { "type": "string" },
               "breach": { "type": "string", "minLength": 1, "description": "What the specification said and what was built instead" },
+              "clause": { "type": "string", "description": "The clause of the lease, specification or rule it breaks" },
+              "found": { "type": "string", "format": "date" },
+              "remedy": { "type": "string", "description": "What has to be done to put it right" },
+              "cost": { "type": "number", "minimum": 0, "description": "What putting it right costs, in the currency of the job's cost" },
+              "due": { "type": "string", "format": "date", "description": "The day it is to be put right by" },
+              "response": { "type": "string", "description": "What the party asked to put it right says: agreed, disputed and why, or already done" },
               "owner": { "type": "string", "description": "Who puts it right" },
-              "closed": { "type": "string", "format": "date" }
+              "closed": { "type": "string", "format": "date" },
+              "confirmed_by": { "type": "string", "description": "Who checked that it was put right, never the one who did the work" }
             }
           }
         }
@@ -87,6 +144,8 @@
       "properties": {
         "name": { "type": "string", "minLength": 1 },
         "scope": { "type": "string", "minLength": 1, "description": "Which assets or which site it covers, in a sentence" },
+        "goals": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The goals the whole plan serves, by id (strategy/goals/<id>)" },
+        "assumptions": { "type": "array", "items": { "type": "string" }, "description": "What the predicted work takes for granted, such as hours of use or price rises, one sentence each" },
         "period": {
           "type": "object", "required": ["from", "to"], "additionalProperties": false,
           "properties": { "from": { "type": "string", "format": "date" }, "to": { "type": "string", "format": "date" } }
@@ -100,7 +159,9 @@
               "asset_class": { "enum": ["computer", "phone", "peripheral", "furniture", "production-equipment", "lab-equipment", "vehicle", "other"], "description": "A category of the asset register" },
               "policy": { "enum": ["run-to-failure", "calendar", "condition-based", "replace-on-cycle"] },
               "interval_months": { "type": "integer", "minimum": 1, "description": "How often, where the policy is on a calendar or a cycle" },
-              "why": { "type": "string", "minLength": 1, "description": "What the loss of the function costs, which is what chose the policy" }
+              "why": { "type": "string", "minLength": 1, "description": "What the loss of the function costs, which is what chose the policy" },
+              "basis": { "type": "string", "description": "The maker's manual, law or lease clause that sets how this class is kept" },
+              "done_by": { "enum": ["own-people", "supplier", "maker", "landlord"], "description": "Who does the work on this class as a rule" }
             }
           }
         },
@@ -112,6 +173,7 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "measure": { "type": "string", "minLength": 1, "description": "Such as days out of use, repeat failures on one item, or cost per item per year" },
+              "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric that defines the measure and how it is computed, by id" },
               "target": { "type": "number" },
               "unit": { "type": "string" },
               "current": { "type": "number", "description": "The figure the records give today" }
@@ -138,6 +200,20 @@
           }
         },
         "budget": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The budget the lines are held against, by id (finance/budget/<id>)" },
+        "priority_rules": {
+          "type": "array",
+          "description": "What each priority of a work order means, one line per level",
+          "items": {
+            "type": "object", "required": ["id", "priority", "test"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "priority": { "enum": ["immediate", "high", "normal", "low"] },
+              "test": { "type": "string", "minLength": 1, "description": "What puts a job here, with an example" },
+              "respond_within_hours": { "type": "number", "minimum": 0, "description": "How fast it is answered" },
+              "raise_when": { "type": "string", "description": "What moves it up a level" }
+            }
+          }
+        },
         "owner": { "type": "string", "description": "The person or role who answers for the plan" },
         "review_due": { "type": "string", "format": "date", "description": "When the plan is read again" }
       },
@@ -164,6 +240,7 @@
         "kind": { "enum": ["building", "electrical", "plumbing", "mechanical", "fire", "sign", "occupancy", "landlord-consent", "insurance-endorsement", "other"] },
         "authority": { "type": "string", "minLength": 1, "description": "The body that grants it, such as the city building department, the fire marshal, the landlord or the insurer" },
         "work": { "type": "string", "minLength": 1, "description": "What it covers, in plain words" },
+        "applicant": { "type": "string", "description": "Who applies and signs, by people record id, or by party id where they are from outside" },
         "site": { "type": "string", "description": "The place it covers, by the short name the venture uses for it. The address stays in the lease document" },
         "lease": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The lease on the place, by id (assets/leases/<id>)" },
         "asset": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The register item it covers, by id, where it is one piece of equipment" },
@@ -178,6 +255,18 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "reference": { "type": "string", "description": "The permit or consent number the authority gives back" },
+        "building_facts": {
+          "type": "array",
+          "description": "The facts of the building the code is read against, as declared on the application",
+          "items": {
+            "type": "object", "required": ["id", "fact", "value"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "fact": { "enum": ["construction-type", "occupancy-group", "finished-area", "unfinished-area", "floors", "sprinklers"] },
+              "value": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "issued": { "type": "string", "format": "date" },
         "expires": { "type": "string", "format": "date", "description": "A permit usually lapses if the work does not start or finish in time" },
         "inspections": {
@@ -220,9 +309,13 @@
         "supplier": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who supplies it, by supplier id" },
         "un_number": { "type": "string", "pattern": "^UN[0-9]{4}$", "description": "The UN number for transport (GHS section 14), such as UN3480 for lithium ion batteries" },
         "shipping_name": { "type": "string", "description": "The proper shipping name a carrier asks for (GHS section 14)" },
+        "transport_class": { "type": "string", "description": "The transport class and packing group, such as 3, PG II, which are not the GHS class (section 14)" },
+        "emergency_phone": { "type": "string", "description": "The number answered at all times while it is being shipped" },
         "hazard_classes": { "type": "array", "items": { "type": "string" }, "description": "The GHS hazard class and category (section 2), such as Flammable liquid category 2" },
         "hazard_statements": { "type": "array", "items": { "type": "string", "pattern": "^H[0-9]{3}[A-Za-z]*$" }, "description": "The H codes of the sheet (section 2)" },
         "storage": { "type": "string", "description": "What the sheet requires for storage and incompatible materials (section 7)" },
+        "handling": { "type": "string", "description": "How it is used safely, and what is never done with it (section 7)" },
+        "emergency_steps": { "type": "string", "description": "The first aid, firefighting and spill steps the sheet gives (sections 4 to 6)" },
         "protection": { "type": "string", "description": "The protective equipment and controls the sheet requires (section 8)" },
         "controls_held": { "type": "array", "items": { "enum": ["labelling", "storage", "protective-equipment", "spill-kit", "training"] }, "description": "What is actually on the shelf, not what the sheet asks for. The gap between the two is the finding" },
         "sds": {
@@ -239,6 +332,7 @@
           "properties": { "amount": { "type": "number", "minimum": 0 }, "unit": { "enum": ["kg", "l", "units"] } }
         },
         "location": { "type": "string", "description": "Where it is kept" },
+        "used_in": { "type": "array", "items": { "type": "string" }, "description": "The places it is used, by the short names the business uses for them, because that is where people are exposed" },
         "expires": { "type": "string", "format": "date", "description": "When it must leave, by its own shelf life or by a rule on how long it may be held" }
       },
       "refs": [{ "field": "supplier", "to": "supplier" }],
@@ -267,7 +361,21 @@
           }
         },
         "transporter": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who carries it, by supplier id. Confirm the handler is licensed for this material before anything moves" },
+        "other_transporters": {
+          "type": "array",
+          "description": "Each transporter after the first, in the order they carry the load (item 7)",
+          "items": {
+            "type": "object", "required": ["id", "transporter"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "transporter": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "By supplier id" },
+              "epa_id": { "type": "string", "description": "Its EPA identification number" }
+            }
+          }
+        },
         "facility": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The designated receiving facility, by supplier id" },
+        "shipped_from": { "type": "string", "description": "The place the load leaves from, and who the facility calls if it turns the load away (item 5)" },
+        "emergency_phone": { "type": "string", "description": "The number that answers day and night while the waste is on the road (item 3)" },
         "wastes": {
           "type": "array", "minItems": 1,
           "description": "What is in the shipment, one line per waste (items 9 to 13)",
@@ -301,7 +409,8 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "spend": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spend register line that paid for it, by id" },
-        "evidence": { "type": "string", "description": "Where the signed copy, the weight receipt and any certificate of destruction are kept. These are asked for years later" }
+        "evidence": { "type": "string", "description": "Where the signed copy, the weight receipt and any certificate of destruction are kept. These are asked for years later" },
+        "keep_until": { "type": "string", "format": "date", "description": "The day until which the signed copy and its proofs must be kept, under the longest rule that applies" }
       },
       "refs": [
         { "field": "transporter", "to": "supplier" },
@@ -331,9 +440,13 @@
         "site": { "type": "string", "description": "The place it opens, by the short name the venture uses for it" },
         "lease": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The lease on that place, by id (assets/leases/<id>)" },
         "areas": { "type": "array", "items": { "type": "string" }, "description": "Which areas it reaches, such as the main door, the studio or the server cupboard" },
+        "reason": { "type": "string", "description": "What the holder needs it for" },
+        "hours": { "type": "string", "description": "The days and hours it works, or that it works at all times" },
         "identifier": { "type": "string", "description": "The number stamped on the key, fob or badge. Never the code itself: a door or alarm code is a secret and is never written in a record" },
         "issued": { "type": "string", "format": "date" },
         "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who issued it, by people record id" },
+        "approved_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who approved it before it was issued, by people record id" },
+        "acknowledged": { "type": "string", "format": "date", "description": "The day the holder signed for it and accepted the rules" },
         "expires": { "type": "string", "format": "date", "description": "When it should stop working, where it is time limited" },
         "returned": {
           "type": "object", "additionalProperties": false,
@@ -366,6 +479,8 @@
       "properties": {
         "name": { "type": "string", "minLength": 1, "description": "What to call it, such as the Oak Street studio" },
         "kind": { "enum": ["premises", "coworking", "sublet", "virtual-office", "storage", "remote"], "description": "remote is the option of taking no space, costed beside the others" },
+        "tenure": { "enum": ["stay", "lease", "buy", "build", "none"], "description": "How the business would hold the place under this option" },
+        "plans": { "type": "array", "items": { "type": "string" }, "description": "Where the floor plan, map and photographs of the place are kept" },
         "location": { "type": "string", "description": "The area or building as the public listing names it" },
         "area": {
           "type": "object", "required": ["amount", "unit"], "additionalProperties": false,
@@ -378,7 +493,8 @@
           "properties": {
             "value": { "type": "number", "minimum": 0 },
             "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-            "cadence": { "enum": ["monthly", "quarterly", "annual"] }
+            "cadence": { "enum": ["monthly", "quarterly", "annual"] },
+            "escalation": { "type": "string", "description": "How the asking rent rises over the term, such as 3% each year" }
           }
         },
         "other_costs": {

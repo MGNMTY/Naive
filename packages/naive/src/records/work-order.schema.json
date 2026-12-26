@@ -35,6 +35,14 @@
       "pattern": "^[a-z0-9-]+$",
       "description": "The register item the work is on, by id (assets/register/<id>), when it is on one item"
     },
+    "site": {
+      "type": "string",
+      "description": "The place the work is at, by the short name the business uses for it, when it is on a place and not on one item. The address stays in the lease document"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the work is worth doing. For a fault, what it stops or puts at risk and whether the item is safe to go on using"
+    },
     "kind": {
       "enum": [
         "preventive",
@@ -51,6 +59,11 @@
       "minLength": 1,
       "description": "What is to be done, in plain words"
     },
+    "follows": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The earlier work order this one was raised from, by id, such as the service that found the fault or the temporary repair it makes good"
+    },
     "priority": {
       "enum": [
         "immediate",
@@ -64,6 +77,21 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "Who raised it, by people record id"
+    },
+    "requested_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the work was asked for"
+    },
+    "assigned_to": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The person who will do the job, by people record id, when it is done in house"
+    },
+    "planned_start": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the work is planned to begin, which can move without changing the day it is needed by"
     },
     "due": {
       "type": "string",
@@ -108,6 +136,48 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "The spend register line that paid for it, by id (finance/spend/<id>)"
     },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision in which a person approved the work and its cost, by decision record id"
+    },
+    "documents": {
+      "type": "array",
+      "description": "The papers and pictures of the job, from the photo of the fault to the certificates handed over at the end. Manuals and drawings are not kept here",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "kept_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "service-report",
+              "certificate",
+              "receipt",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is, in a few words"
+          },
+          "kept_at": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is kept"
+          }
+        }
+      }
+    },
     "failure": {
       "type": "object",
       "additionalProperties": false,
@@ -149,6 +219,90 @@
           "minimum": 0,
           "description": "Maintenance hours spent"
         },
+        "labour_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What the labour came to, in the currency of the job's cost"
+        },
+        "checks": {
+          "type": "array",
+          "description": "Each check or task done and what it showed, so one can be set beside the last",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "check",
+              "result"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "check": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What was looked at or done"
+              },
+              "result": {
+                "enum": [
+                  "ok",
+                  "adjusted",
+                  "needs-repair",
+                  "not-applicable"
+                ]
+              },
+              "by": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "parts_fitted": {
+          "type": "array",
+          "description": "The parts fitted, one line each, where the number, the quantity or the price matters. parts holds them in plain words",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "part"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "part": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The part or material"
+              },
+              "part_number": {
+                "type": "string",
+                "description": "The maker's or seller's number for it"
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit_price": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The price of one, in the currency of the job's cost"
+              }
+            }
+          }
+        },
+        "temporary": {
+          "type": "boolean",
+          "description": "True when the repair only gets the item going and a lasting one is still owed"
+        },
         "downtime_days": {
           "type": "number",
           "minimum": 0,
@@ -174,7 +328,7 @@
     },
     "defects": {
       "type": "array",
-      "description": "The defect list for construction work (APQC 10.2.4). The final payment waits until every line is closed",
+      "description": "What fell short and must be put right, for construction work (APQC 10.2.4), a failed quality check or the state a leased place is left in. The final payment waits until every line is closed",
       "items": {
         "type": "object",
         "required": [
@@ -195,6 +349,32 @@
             "minLength": 1,
             "description": "What the specification said and what was built instead"
           },
+          "clause": {
+            "type": "string",
+            "description": "The clause of the lease, specification or rule it breaks"
+          },
+          "found": {
+            "type": "string",
+            "format": "date"
+          },
+          "remedy": {
+            "type": "string",
+            "description": "What has to be done to put it right"
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What putting it right costs, in the currency of the job's cost"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is to be put right by"
+          },
+          "response": {
+            "type": "string",
+            "description": "What the party asked to put it right says: agreed, disputed and why, or already done"
+          },
           "owner": {
             "type": "string",
             "description": "Who puts it right"
@@ -202,6 +382,10 @@
           "closed": {
             "type": "string",
             "format": "date"
+          },
+          "confirmed_by": {
+            "type": "string",
+            "description": "Who checked that it was put right, never the one who did the work"
           }
         }
       }

@@ -18,6 +18,10 @@ export type AccessGrant = {
   lease?: string;
   /** Which areas it reaches, such as the main door, the studio or the server cupboard */
   areas?: string[];
+  /** What the holder needs it for */
+  reason?: string;
+  /** The days and hours it works, or that it works at all times */
+  hours?: string;
   /** The number stamped on the key, fob or badge. Never the code itself: a door or alarm code is a secret and is never written in a record */
   identifier?: string;
   /**
@@ -26,6 +30,13 @@ export type AccessGrant = {
   issued?: string;
   /** Who issued it, by people record id */
   issued_by?: string;
+  /** Who approved it before it was issued, by people record id */
+  approved_by?: string;
+  /**
+   * The day the holder signed for it and accepted the rules
+   * @format date
+   */
+  acknowledged?: string;
   /**
    * When it should stop working, where it is time limited
    * @format date
@@ -3991,23 +4002,50 @@ export type FixedAsset = {
   category: "computer" | "phone" | "peripheral" | "furniture" | "production-equipment" | "lab-equipment" | "vehicle" | "other";
   /** The maker's serial number */
   serial?: string;
+  /** The maker and the model as marked on it, which parts and manuals are found by */
+  model?: string;
   /** True when the device stores venture or customer data, so it must be wiped before it leaves (NIST SP 800-88) */
   holds_data: boolean;
   /** The person who holds it, by people record id, or null when it is in storage */
   custodian: string | null;
   /** Where it is kept, such as home office or the workshop */
   location?: string;
+  /** Who signed each time it changed hands. location and custodian say where it is now */
+  handovers?: {
+    id: string;
+    /**
+     * @format date
+     */
+    date: string;
+    /** Who handed it over, by people record id */
+    released_by?: string;
+    /** Who took it over, by people record id */
+    accepted_by?: string;
+  }[];
+  /** The supplier who services it, by id */
+  serviced_by?: string;
   /**
    * The date the venture bought, leased or received it
    * @format date
    */
   acquired: string;
+  /**
+   * The day use stopped, which can be long before it leaves
+   * @format date
+   */
+  out_of_service?: string;
+  /** The register item it took the place of, by id */
+  replaces?: string;
+  /** The project that built, installed or bought it, by id */
+  project?: string;
   /** What it cost to acquire, in currency */
   cost: number;
   /** ISO 4217 code */
   currency: string;
   /** contributed: a founder gave it to the venture, which is an ownership matter; borrowed: the venture uses it and someone else owns it */
   ownership: "owned" | "leased" | "contributed" | "borrowed";
+  /** Who owns it when the business leases or borrows it, by party id */
+  owner?: string;
   /** True when finance books it as an asset and depreciates it; false when it was expensed under the capitalization threshold */
   capitalized?: boolean;
   /** How long the venture expects to use it */
@@ -4018,6 +4056,8 @@ export type FixedAsset = {
   warranty_end?: string | null;
   /** The spend register line that paid for it, by id (finance/spend/<id>), when it was bought */
   spend?: string;
+  /** The order it was bought on, by id */
+  purchase_order?: string;
   /** The lease it is held under, by id (assets/leases/<id>), when leased */
   lease?: string;
   status: "in-use" | "in-storage" | "in-repair" | "disposed";
@@ -4030,6 +4070,8 @@ export type FixedAsset = {
     method: "sold" | "traded" | "recycled" | "scrapped" | "returned" | "lost";
     /** True when its data was wiped before it left, null when it held no data */
     wiped: boolean | null;
+    /** Who took it, by party id: the buyer, the dealer, the recycler or the owner it went back to */
+    recipient?: string;
     /** Where the wipe or sale is proved: a receipt, a certificate or an evidence record */
     evidence?: string;
     proceeds?: number;
@@ -5056,12 +5098,20 @@ export type HazardousSubstance = {
   un_number?: string;
   /** The proper shipping name a carrier asks for (GHS section 14) */
   shipping_name?: string;
+  /** The transport class and packing group, such as 3, PG II, which are not the GHS class (section 14) */
+  transport_class?: string;
+  /** The number answered at all times while it is being shipped */
+  emergency_phone?: string;
   /** The GHS hazard class and category (section 2), such as Flammable liquid category 2 */
   hazard_classes?: string[];
   /** The H codes of the sheet (section 2) */
   hazard_statements?: string[];
   /** What the sheet requires for storage and incompatible materials (section 7) */
   storage?: string;
+  /** How it is used safely, and what is never done with it (section 7) */
+  handling?: string;
+  /** The first aid, firefighting and spill steps the sheet gives (sections 4 to 6) */
+  emergency_steps?: string;
   /** The protective equipment and controls the sheet requires (section 8) */
   protection?: string;
   /** What is actually on the shelf, not what the sheet asks for. The gap between the two is the finding */
@@ -5082,6 +5132,8 @@ export type HazardousSubstance = {
   };
   /** Where it is kept */
   location?: string;
+  /** The places it is used, by the short names the business uses for them, because that is where people are exposed */
+  used_in?: string[];
   /**
    * When it must leave, by its own shelf life or by a rule on how long it may be held
    * @format date
@@ -6281,6 +6333,17 @@ export type Lease = {
   kind: "premises" | "coworking" | "equipment" | "vehicle";
   /** The landlord, coworking operator or lessor */
   counterparty: string;
+  /** Each space the lease lets. The street address stays in the lease document */
+  premises?: {
+    id: string;
+    name: string;
+    area?: number;
+    unit?: "sqft" | "sqm" | "desks";
+    /** What the lease allows it to be used for */
+    permitted_use?: string;
+    /** Shared areas and special rights that come with it */
+    rights?: string;
+  }[];
   /**
    * @format date
    */
@@ -6298,12 +6361,48 @@ export type Lease = {
     escalation?: string;
   };
   deposit?: number;
+  /** What the deposit and any guarantee secure, any cap, and when each is released */
+  security_terms?: string;
+  /** Each charge the tenant pays beside the rent, in the rent's currency */
+  other_charges?: {
+    id: string;
+    /** Such as service charge, insurance or property tax */
+    name: string;
+    amount?: number;
+    cadence?: "one-off" | "monthly" | "quarterly" | "annual";
+  }[];
+  /** What the landlord gives to win the lease */
+  incentives?: {
+    id: string;
+    /** Such as a rent-free period or a payment toward the fit-out */
+    what: string;
+    /** What it is worth, in the rent's currency */
+    value?: number;
+    /**
+     * The day it ends
+     * @format date
+     */
+    until?: string;
+  }[];
   /** True when the term renews unless notice is given */
   auto_renews: boolean;
   /** Days of notice the venture must give to end the lease or not renew it */
   notice_days: number;
   /** When and how the venture may end early, and at what cost */
   break_clause?: string;
+  /** Each right to renew that the business must claim. auto_renews covers a term that renews by itself */
+  renewal_options?: {
+    id: string;
+    /** How long it adds */
+    months: number;
+    /** How the rent of the new term is set */
+    rent?: string;
+    /**
+     * The day by which it must be claimed
+     * @format date
+     */
+    notice_by?: string;
+  }[];
   /** True when a founder personally guarantees the rent. Signing one is always a founder decision */
   personal_guarantee: boolean;
   /** Cover the lease requires the venture to hold */
@@ -6312,6 +6411,22 @@ export type Lease = {
   spend?: string;
   /** Where the signed lease is kept */
   document?: string;
+  /** The place given back at the end */
+  handback?: {
+    /** The last reading of each utility meter */
+    meter_readings?: {
+      id: string;
+      meter: string;
+      /** The last figure, with its unit */
+      reading: string;
+      /**
+       * @format date
+       */
+      read_on?: string;
+    }[];
+    /** How much of the deposit came back, in the rent's currency */
+    deposit_returned?: number;
+  };
   /** proposed waits on the founder's decision to sign */
   status: "proposed" | "active" | "notice-given" | "ended";
   note?: string;
@@ -6821,6 +6936,10 @@ export type MaintenancePlan = {
   name: string;
   /** Which assets or which site it covers, in a sentence */
   scope: string;
+  /** The goals the whole plan serves, by id (strategy/goals/<id>) */
+  goals?: string[];
+  /** What the predicted work takes for granted, such as hours of use or price rises, one sentence each */
+  assumptions?: string[];
   period?: {
     /**
      * @format date
@@ -6840,12 +6959,18 @@ export type MaintenancePlan = {
     interval_months?: number;
     /** What the loss of the function costs, which is what chose the policy */
     why: string;
+    /** The maker's manual, law or lease clause that sets how this class is kept */
+    basis?: string;
+    /** Who does the work on this class as a rule */
+    done_by?: "own-people" | "supplier" | "maker" | "landlord";
   }[];
   /** What the plan is measured by (ISO 55001 6.2.1). Only a person sets a target */
   targets?: {
     id: string;
     /** Such as days out of use, repeat failures on one item, or cost per item per year */
     measure: string;
+    /** The metric that defines the measure and how it is computed, by id */
+    metric?: string;
     target?: number;
     unit?: string;
     /** The figure the records give today */
@@ -6874,6 +6999,17 @@ export type MaintenancePlan = {
   }[];
   /** The budget the lines are held against, by id (finance/budget/<id>) */
   budget?: string;
+  /** What each priority of a work order means, one line per level */
+  priority_rules?: {
+    id: string;
+    priority: "immediate" | "high" | "normal" | "low";
+    /** What puts a job here, with an example */
+    test: string;
+    /** How fast it is answered */
+    respond_within_hours?: number;
+    /** What moves it up a level */
+    raise_when?: string;
+  }[];
   /** The person or role who answers for the plan */
   owner?: string;
   /**
@@ -9133,6 +9269,8 @@ export type Permit = {
   authority: string;
   /** What it covers, in plain words */
   work: string;
+  /** Who applies and signs, by people record id, or by party id where they are from outside */
+  applicant?: string;
   /** The place it covers, by the short name the venture uses for it. The address stays in the lease document */
   site?: string;
   /** The lease on the place, by id (assets/leases/<id>) */
@@ -9152,6 +9290,12 @@ export type Permit = {
   };
   /** The permit or consent number the authority gives back */
   reference?: string;
+  /** The facts of the building the code is read against, as declared on the application */
+  building_facts?: {
+    id: string;
+    fact: "construction-type" | "occupancy-group" | "finished-area" | "unfinished-area" | "floors" | "sprinklers";
+    value: string;
+  }[];
   /**
    * @format date
    */
@@ -10078,6 +10222,10 @@ export type PropertyOption = {
   name: string;
   /** remote is the option of taking no space, costed beside the others */
   kind: "premises" | "coworking" | "sublet" | "virtual-office" | "storage" | "remote";
+  /** How the business would hold the place under this option */
+  tenure?: "stay" | "lease" | "buy" | "build" | "none";
+  /** Where the floor plan, map and photographs of the place are kept */
+  plans?: string[];
   /** The area or building as the public listing names it */
   location?: string;
   area?: {
@@ -10091,6 +10239,8 @@ export type PropertyOption = {
     value: number;
     currency: string;
     cadence: "monthly" | "quarterly" | "annual";
+    /** How the asking rent rises over the term, such as 3% each year */
+    escalation?: string;
   };
   /** Everything beside the rent: service charge, utilities, insurance, parking, moving. Costing the rent alone is the trap this field exists to close */
   other_costs?: {
@@ -14595,8 +14745,20 @@ export type WasteManifest = {
   };
   /** Who carries it, by supplier id. Confirm the handler is licensed for this material before anything moves */
   transporter?: string;
+  /** Each transporter after the first, in the order they carry the load (item 7) */
+  other_transporters?: {
+    id: string;
+    /** By supplier id */
+    transporter: string;
+    /** Its EPA identification number */
+    epa_id?: string;
+  }[];
   /** The designated receiving facility, by supplier id */
   facility?: string;
+  /** The place the load leaves from, and who the facility calls if it turns the load away (item 5) */
+  shipped_from?: string;
+  /** The number that answers day and night while the waste is on the road (item 3) */
+  emergency_phone?: string;
   /** What is in the shipment, one line per waste (items 9 to 13) */
   wastes: {
     id: string;
@@ -14643,6 +14805,11 @@ export type WasteManifest = {
   spend?: string;
   /** Where the signed copy, the weight receipt and any certificate of destruction are kept. These are asked for years later */
   evidence?: string;
+  /**
+   * The day until which the signed copy and its proofs must be kept, under the longest rule that applies
+   * @format date
+   */
+  keep_until?: string;
   /**
    * When it last changed
    * @format date
@@ -14694,14 +14861,32 @@ export type WorkOrder = {
   status?: "draft" | "submitted" | "approved" | "rejected" | "fulfilled" | "cancelled";
   /** The register item the work is on, by id (assets/register/<id>), when it is on one item */
   asset?: string;
+  /** The place the work is at, by the short name the business uses for it, when it is on a place and not on one item. The address stays in the lease document */
+  site?: string;
+  /** Why the work is worth doing. For a fault, what it stops or puts at risk and whether the item is safe to go on using */
+  reason?: string;
   /** The EN 13306 maintenance types, plus the construction and defect work of APQC 10.2 */
   kind: "preventive" | "corrective" | "inspection" | "construction" | "modification" | "defect-rectification";
   /** What is to be done, in plain words */
   summary: string;
+  /** The earlier work order this one was raised from, by id, such as the service that found the fault or the temporary repair it makes good */
+  follows?: string;
   /** immediate means work stops until it is done */
   priority?: "immediate" | "high" | "normal" | "low";
   /** Who raised it, by people record id */
   requested_by?: string;
+  /**
+   * The day the work was asked for
+   * @format date
+   */
+  requested_on?: string;
+  /** The person who will do the job, by people record id, when it is done in house */
+  assigned_to?: string;
+  /**
+   * The day the work is planned to begin, which can move without changing the day it is needed by
+   * @format date
+   */
+  planned_start?: string;
   /**
    * The date the work is needed by
    * @format date
@@ -14720,6 +14905,17 @@ export type WorkOrder = {
   };
   /** The spend register line that paid for it, by id (finance/spend/<id>) */
   spend?: string;
+  /** The decision in which a person approved the work and its cost, by decision record id */
+  decision?: string;
+  /** The papers and pictures of the job, from the photo of the fault to the certificates handed over at the end. Manuals and drawings are not kept here */
+  documents?: {
+    id: string;
+    kind: "photo" | "service-report" | "certificate" | "receipt" | "other";
+    /** What it is, in a few words */
+    name?: string;
+    /** Where it is kept */
+    kept_at: string;
+  }[];
   /** Why the item failed, for corrective work (ISO 14224 7.2 failure data). Repeat failures on one item are read from these */
   failure?: {
     /** How the item failed to do its job, such as will not start or leaks */
@@ -14745,6 +14941,33 @@ export type WorkOrder = {
     by?: string;
     /** Maintenance hours spent */
     hours?: number;
+    /** What the labour came to, in the currency of the job's cost */
+    labour_cost?: number;
+    /** Each check or task done and what it showed, so one can be set beside the last */
+    checks?: {
+      id: string;
+      /** What was looked at or done */
+      check: string;
+      result: "ok" | "adjusted" | "needs-repair" | "not-applicable";
+      by?: string;
+      /**
+       * @format date
+       */
+      on?: string;
+    }[];
+    /** The parts fitted, one line each, where the number, the quantity or the price matters. parts holds them in plain words */
+    parts_fitted?: {
+      id: string;
+      /** The part or material */
+      part: string;
+      /** The maker's or seller's number for it */
+      part_number?: string;
+      quantity?: number;
+      /** The price of one, in the currency of the job's cost */
+      unit_price?: number;
+    }[];
+    /** True when the repair only gets the item going and a lasting one is still owed */
+    temporary?: boolean;
     /** Days the item was out of use */
     downtime_days?: number;
     /** The parts fitted, in plain words */
@@ -14757,18 +14980,37 @@ export type WorkOrder = {
      */
     next_due?: string;
   };
-  /** The defect list for construction work (APQC 10.2.4). The final payment waits until every line is closed */
+  /** What fell short and must be put right, for construction work (APQC 10.2.4), a failed quality check or the state a leased place is left in. The final payment waits until every line is closed */
   defects?: {
     id: string;
     location?: string;
     /** What the specification said and what was built instead */
     breach: string;
+    /** The clause of the lease, specification or rule it breaks */
+    clause?: string;
+    /**
+     * @format date
+     */
+    found?: string;
+    /** What has to be done to put it right */
+    remedy?: string;
+    /** What putting it right costs, in the currency of the job's cost */
+    cost?: number;
+    /**
+     * The day it is to be put right by
+     * @format date
+     */
+    due?: string;
+    /** What the party asked to put it right says: agreed, disputed and why, or already done */
+    response?: string;
     /** Who puts it right */
     owner?: string;
     /**
      * @format date
      */
     closed?: string;
+    /** Who checked that it was put right, never the one who did the work */
+    confirmed_by?: string;
   }[];
   /**
    * When it last changed

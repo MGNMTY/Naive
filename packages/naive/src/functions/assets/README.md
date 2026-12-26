@@ -23,6 +23,8 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [function.json](./function.json) | The function's manifest: purpose, intake, measures and capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `work-order` (`assets/work-orders/[id]`), `maintenance-plan` (`assets/plans/[id]`), `permit` (`assets/permits/[id]`), `hazardous-substance` (`assets/hazardous-substances/[id]`), `waste-manifest` (`assets/waste-manifests/[id]`), `access-grant` (`assets/access/[id]`), `property-option` (`assets/property-options/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [document-contents.json](./document-contents.json) | The document register: for each of the 64 activities, and each of the 8 processes with no activity under it, the document it must produce, the published source its contents come from, and whether a field holds each content. `node packages/naive/src/checks/check-document-contents.ts` holds it against the record schemas. An item with no holder names in its note the record type it needs, and those types are not built on main. |
+| [test-records.ts](./test-records.ts) | One filled test record of each of the nine types this function owns. [`document-contents-test.ts`](./document-contents-test.ts) holds the register's fields against them, and [`on-its-own-tables-test.ts`](./on-its-own-tables-test.ts) writes them through the door on a real Postgres. |
 
 ## Its APQC elements as code
 

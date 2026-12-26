@@ -55,10 +55,45 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "Who carries it, by supplier id. Confirm the handler is licensed for this material before anything moves"
     },
+    "other_transporters": {
+      "type": "array",
+      "description": "Each transporter after the first, in the order they carry the load (item 7)",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "transporter"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "transporter": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "By supplier id"
+          },
+          "epa_id": {
+            "type": "string",
+            "description": "Its EPA identification number"
+          }
+        }
+      }
+    },
     "facility": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "The designated receiving facility, by supplier id"
+    },
+    "shipped_from": {
+      "type": "string",
+      "description": "The place the load leaves from, and who the facility calls if it turns the load away (item 5)"
+    },
+    "emergency_phone": {
+      "type": "string",
+      "description": "The number that answers day and night while the waste is on the road (item 3)"
     },
     "wastes": {
       "type": "array",
@@ -197,6 +232,11 @@
     "evidence": {
       "type": "string",
       "description": "Where the signed copy, the weight receipt and any certificate of destruction are kept. These are asked for years later"
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day until which the signed copy and its proofs must be kept, under the longest rule that applies"
     },
     "updated": {
       "type": "string",
