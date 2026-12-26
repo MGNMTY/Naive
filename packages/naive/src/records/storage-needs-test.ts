@@ -49,6 +49,8 @@ expect("SN-2: a listed id with no record type fails", gone.length === 1 && gone[
 expect("SN-3: the store values are the page's table: the business folder at rest", show(BusinessFolder) === show({ id: "business-folder", provides: { volume: "many", together: false, numbering: "unique", lookup: "scan", largeContent: true, erasable: false }, takesWrites: false }), show(BusinessFolder));
 expect("SN-3: the store values are the page's table: the file store the code has today", show(FileStore) === show({ id: "file-store", provides: { volume: "many", together: false, numbering: "unique", lookup: "scan", largeContent: true, erasable: false }, takesWrites: true }), show(FileStore));
 expect("SN-3: the store values are the page's table: the hosted box", show(HostedBox) === show({ id: "hosted-box", provides: { volume: "stream", together: true, numbering: "gapless", lookup: "indexed", largeContent: true, erasable: true }, takesWrites: true }), show(HostedBox));
+const described = readFileSync(new URL("./stores/hosted-box.store.ts", import.meta.url), "utf8");
+expect("SN-3: the hosted box is described as the page's table describes it, in Neon Postgres (EE-546)", /Neon Postgres/.test(described) && !/Durable Object|SQLite/.test(described), described.slice(0, 300));
 expect("SN-3: a master type with the defaults fits the folder and the file store", fits(customer, BusinessFolder) === "fits" && fits(customer, FileStore) === "fits");
 expect("SN-3: a transactional type with the defaults fits the file store", fits(ticket, FileStore) === "fits");
 expect("SN-3: every type with stated needs fits the hosted box", [customer, glossary, ticket, bulk, invoice, payment].every((t) => fits(t, HostedBox) === "fits"));

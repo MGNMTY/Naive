@@ -1,0 +1,31 @@
+{
+  "id": "hosted-box-store",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-26-hosted-box-store",
+  "decisions": [
+    "EE-546"
+  ],
+  "no_design": "It corrects the description of a store whose values already match the storage needs page.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "HB-1: if the hosted box is described as anything but rows in Neon Postgres, then the test fails and shows the description",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/storage-needs-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/storage-needs-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
