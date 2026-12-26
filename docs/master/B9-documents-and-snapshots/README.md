@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; Phase A send log implemented |
 | Serves | FD5 (documents are compiled views of records), FD3 (only a person commits the business in public) |
 | Verification method | analysis and test (Phase A) |
-| Evidence | [Snapshot](models/snapshot/Snapshot.tla), [Copy](models/copy/Copy.tla), [Publish](models/publish/Publish.tla), [AiShare](models/ai-share/AiShare.tla), [Component](models/component/README.md), [document](kinds/document.json), [copy-element](kinds/copy-element.json), [publication](kinds/publication.json), [component](kinds/component.json) |
+| Evidence | [Snapshot](models/snapshot/Snapshot.tla), [Copy](models/copy/Copy.tla), [Publish](models/publish/Publish.tla), [AiShare](models/ai-share/AiShare.tla), [document](kinds/document.json), [copy-element](kinds/copy-element.json), [publication](kinds/publication.json) |
 | Encoded as schema | partial (document, copy-element, and publication kinds encoded) |
 | Implemented | partial (Phase A send log, router, gate, decisions, delegation, and read-back built) |
 | Sources | Two kinds of document and snapshots (2026-12-14); EE-308; EE-376; EE-379; EE-380; EE-381; EE-400; EE-401 |
@@ -185,7 +185,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## 12.1 Gap table for the `component` kind
 
-The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
+The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
 
 | # | State | Answer |
 |---|---|---|
