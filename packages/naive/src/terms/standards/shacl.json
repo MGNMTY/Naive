@@ -16,5 +16,5 @@
   "gaps": [
     "It judges the graph it is given at one moment. Two writes at once can each be right alone and wrong together, so what may never happen also needs a guard where the records are kept."
   ],
-  "note": "Opened on 2026-12-26: a language for validating RDF graphs against conditions, which is what EE-550 uses it for. SHACL 1.2 Core is a W3C Working Draft of 17 December 2026, and is not what this record names. Added because EE-550 gives SHACL one job. No code on main runs it yet."
+  "note": "Opened on 2026-12-26: a language for validating RDF graphs against conditions, which is what EE-550 uses it for. Added because EE-550 gives SHACL one job. No code on main runs it yet."
 }

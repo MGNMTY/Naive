@@ -74,8 +74,8 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`iso-37000.json`](./iso-37000.json) | ISO 37000, mapped: the governance of organizations, the source of the noun governance (EE-488). Coverage unproven: from free sources only. |
 | [`iso-9000.json`](./iso-9000.json) | ISO 9000, mapped: the vocabulary of quality management, the source of the nouns business environment, vision, competence and stakeholder (EE-495). Coverage unproven: from free sources only. |
 | [`wipo-convention.json`](./wipo-convention.json) | The WIPO Convention, mapped: article 2(viii), the source of the noun intellectual property (EE-495). Coverage unproven: only that article was read. |
-| [`bpmn.json`](./bpmn.json) | BPMN 2.0.2, adopted (EE-550): the order of the activities inside one process. Not yet confirmed at its url. |
-| [`dmn.json`](./dmn.json) | DMN 1.6, adopted (EE-550): decisions held as tables. Not yet confirmed at its url. |
+| [`bpmn.json`](./bpmn.json) | BPMN 2.0, adopted (EE-550): the order of the activities inside one process. Not yet confirmed at its url. |
+| [`dmn.json`](./dmn.json) | DMN, adopted (EE-550): decisions held as tables. Not yet confirmed at its url. |
 | [`shacl.json`](./shacl.json) | SHACL, adopted (EE-550): what must be true of the records. |
 | [`check-adopted.ts`](./check-adopted.ts) | The check that refuses a standard the master design adopts when no adopted record here matches it (EE-356, EE-357). |
 | [`check-adopted-test.ts`](./check-adopted-test.ts) | Breaks each of its rules on an in-memory tree. |
