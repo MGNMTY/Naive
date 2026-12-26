@@ -7,6 +7,7 @@
   "decisions": [
     "EE-544"
   ],
+  "no_design": "It repairs three faults in one adapter that EE-544 already designed: which reason a failed call gives, an answer cut off half way, and a call that left no span. It adds no kind, port, table or screen.",
   "spec": {
     "version": 1,
     "kinds": [],
