@@ -6,7 +6,7 @@
     {
       "paths": "packages/naive/src/engine/document-selection*",
       "verdict": "add",
-      "why": "The types and the pure signatures, with empty bodies, and the frozen acceptance tests."
+      "why": "The types and the pure signatures, with bodies that fail as not built, and the frozen acceptance tests."
     },
     {
       "paths": "packages/naive/src/checks/check-document-exposure*",

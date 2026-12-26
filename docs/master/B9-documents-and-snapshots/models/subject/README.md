@@ -41,11 +41,11 @@ No action has code yet. Each is one empty function of the proposed shape, and th
 
 | Action | The function |
 |---|---|
-| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L80-L80), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L66-L66) |
-| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L172-L177) |
-| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L189-L189) |
-| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L133-L133) |
-| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L211-L211) |
+| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L91), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L77) |
+| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L183-L188) |
+| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L200) |
+| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L144) |
+| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L222) |
 
 `RecordMoves`, `ReaderAsks` and `Again` are the world's and the caller's, and have no function of their own.
 

@@ -27,11 +27,11 @@ Four threads met this on their own:
 | `partner-program#referrals` | partner | sales opportunity, which names its account and customer |
 | `privacy-policy#recipients` | public, customer | supplier, which names its party |
 
-The three are the check's baseline, which may only shrink. A real render shows the leak: the partner program rendered for one test partner of the business Magnanimity lists the opportunity another test partner referred ([`document-selection-test.ts`](../../../packages/naive/src/engine/document-selection-test.ts)).
+The three are the check's baseline, which may only shrink. A real render shows the leak: the partner program rendered for one test partner of the business Magnanimity lists the opportunity another test partner referred, which pull request 1856 showed on main. [`document-selection-test.ts`](../../../packages/naive/src/engine/document-selection-test.ts) holds the build to that render: it passes only when the render is refused with the rule the filter names for it, or when the copy is word for word the copy of a business in which the other partner's sale was never recorded.
 
 ## 3. The proposed filter
 
-One filter for the four cases. The shape is [`document-selection.ts`](../../../packages/naive/src/engine/document-selection.ts), with empty bodies.
+One filter for the four cases. The shape is [`document-selection.ts`](../../../packages/naive/src/engine/document-selection.ts), and until the build every body in it fails with the error `NotBuilt`, so nothing can call it and read every record by mistake.
 
 A section carries `where`, a list of conditions that must all hold. Each condition names one field of the record's own columns and compares it with one of three things:
 
