@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/risk-and-compliance/README.md",
+  "anchor": "9e5c42c6a6c9cd17",
+  "owner": "F-workflows",
+  "text": "| [what-the-activities-write-on-postgres-test.ts](./what-the-activities-write-on-postgres-test.ts) | Runs each of the eleven in its program with the records on a real Postgres 18. A `when` rule that reads the business's tables is not built, so there 11.1.1.5, 11.1.2.7 and 11.1.2.8 never open, and the test marks them todo. |"
+}
