@@ -8,7 +8,7 @@
 // What is kept: only the sha256 of each token, in <venture>/.naive/worker-tokens.json with mode 0600, never the token.
 // `.naive/` is never synced and no route serves it. The token is shown once, when it is issued.
 //
-//   issueToken(dir, worker, { by, expires })   the token, once, and its entry; the caller checks the worker is active
+//   issueToken(dir, worker, { by, expires })   the token, once, and its entry; refused when the worker is not live
 //   revokeTokens(dir, { worker } | { id }, by) the entries it revoked
 //   listTokens(dir)                           every entry, without its hash
 //   tokenWorker(dir, token, now)              { ok, worker, id } or { ok: false, error } for a token the API was sent
@@ -17,16 +17,23 @@
 // A token answers for a worker only while the token is not revoked, has not passed its expiry and the worker's record
 // says active and unexpired (workerLive), so a token outlives neither its worker nor its deployment. Who may issue one,
 // a person, is the CLI's rule (naive workers token in packages/naive/src/engine/agents/workers.ts), since this file is
-// the record store's and knows no roles. The token is a bearer secret: whoever holds it acts as the worker.
+// the record store's and knows no roles. Issuing and revoking read, change and write the file under one lock, and an
+// issue asks whether the worker is live under it, so no entry is lost and no token issued while its worker ends is
+// missed by the revocation that follows the end. The token is a bearer secret: whoever holds it acts as the worker.
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { Effect } from "effect";
+import { IoError, Refused } from "../core/effect/errors.ts";
+import { withLockFileEffect } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { nowIso } from "./clock.ts";
 
 /** Where a venture keeps the hashes of its worker tokens. */
 export const TOKENS = ".naive/worker-tokens.json";
+/** The lock an issue or a revocation holds from its read of the tokens to its write. */
+export const TOKENS_LOCK = ".naive/worker-tokens.lock";
 /** Every token starts with this, so a secret scanner and the redactor can name it. */
 export const PREFIX = "nwt_";
 /** The whole of a worker token: the prefix and 43 base64url characters (redact.ts finds one inside text). */
@@ -94,29 +101,42 @@ export function readTokens(dir: string): TokenStore {
   return v && typeof v === "object" && Array.isArray((v as TokenStore).tokens) ? (v as TokenStore) : { tokens: [] };
 }
 
-function writeTokens(dir: string, store: TokenStore): void {
-  const file = join(dir, TOKENS);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(store, null, 2) + "\n", { mode: 0o600 });
-  chmodSync(file, 0o600);
-}
+/** Writes the whole store, under the lock its caller holds. */
+const writeTokens = (dir: string, store: TokenStore): Effect.Effect<void, IoError> => Effect.try({
+  try: () => {
+    const file = join(dir, TOKENS);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(store, null, 2) + "\n", { mode: 0o600 });
+    chmodSync(file, 0o600);
+  },
+  catch: (cause) => new IoError({ path: join(dir, TOKENS), op: "write", cause }),
+});
 
-/** Issues a token to a worker and keeps its hash. The token is returned once and stored nowhere. */
-export function issueToken(dir: string, worker: string, opts: { by: string; expires?: string | null; at?: string }): { token: string; entry: TokenEntry } {
-  const token = newToken();
-  const hash = hashToken(token);
-  const entry: TokenEntry = { id: hash.slice(0, 12), hash, worker, issued_at: opts.at ?? nowIso(), issued_by: opts.by, expires: opts.expires ?? null };
-  const store = readTokens(dir);
-  writeTokens(dir, { tokens: [...store.tokens, entry] });
-  return { token, entry };
-}
+/** The store, read under the lock its caller holds. */
+const heldTokens = (dir: string): Effect.Effect<TokenStore, IoError> =>
+  Effect.try({ try: () => readTokens(dir), catch: (cause) => new IoError({ path: join(dir, TOKENS), op: "read", cause }) });
+
+/** Issues a token to a live worker and keeps its hash. The token is returned once and stored nowhere. */
+export const issueToken = Effect.fn("issueToken")(function* (dir: string, worker: string, opts: { by: string; expires?: string | null; at?: string }): Effect.fn.Return<{ token: string; entry: TokenEntry }, IoError | Refused, "kernel/Files"> {
+  return yield* withLockFileEffect(join(dir, TOKENS_LOCK), Effect.gen(function* () {
+    const at = opts.at ?? nowIso();
+    const dead = yield* Effect.sync(() => workerLive(dir, worker, at));
+    if (dead) return yield* new Refused({ rule: "token-live-worker", message: `no token for ${worker}: ${dead}`, hint: `a person activates it first: naive workers activate ${worker} --by <person>` });
+    const token = newToken(), hash = hashToken(token);
+    const entry: TokenEntry = { id: hash.slice(0, 12), hash, worker, issued_at: at, issued_by: opts.by, expires: opts.expires ?? null };
+    yield* writeTokens(dir, { tokens: [...(yield* heldTokens(dir)).tokens, entry] });
+    return { token, entry };
+  }));
+});
 
 /** Revokes every live token of a worker, or the one token an id names. */
-export function revokeTokens(dir: string, sel: { worker?: string; id?: string }, by: string, at?: string): TokenEntry[] {
-  const { store, revoked } = revokePlan(readTokens(dir), sel, by, at ?? nowIso());
-  if (revoked.length) writeTokens(dir, store);
-  return revoked;
-}
+export const revokeTokens = Effect.fn("revokeTokens")(function* (dir: string, sel: { worker?: string; id?: string }, by: string, at?: string): Effect.fn.Return<TokenEntry[], IoError, "kernel/Files"> {
+  return yield* withLockFileEffect(join(dir, TOKENS_LOCK), Effect.gen(function* () {
+    const { store, revoked } = revokePlan(yield* heldTokens(dir), sel, by, at ?? nowIso());
+    if (revoked.length) yield* writeTokens(dir, store);
+    return revoked;
+  }));
+});
 
 /** Every entry, without its hash. */
 export const listTokens = (dir: string): Omit<TokenEntry, "hash">[] => readTokens(dir).tokens.map(({ hash: _hash, ...rest }) => rest);

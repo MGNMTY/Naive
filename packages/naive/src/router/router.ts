@@ -66,7 +66,7 @@ import { versionScopeCommits } from "../engine/version-scopes.ts";
 // Loading the workers module registers the worker and the target part with the door (EE-300). The
 // router already imported it, so the kinds load with no new edge from this file into the kinds.
 import "../engine/agents/workers.ts";
-import { admitWrite, blockDoor, inProposedStage, leaveDraftRefusal, readerFor } from "../platform/graph/admit.ts";
+import { admitWrite, afterWriteOf, blockDoor, inProposedStage, leaveDraftRefusal, readerFor } from "../platform/graph/admit.ts";
 import { timeBoxSpan } from "../engine/time-box-span.ts";
 import { configOf, hold } from "../engine/gate.ts";
 // The one write past a decision class (EE-531): a program's run keeps working on a record that is only proposed.
@@ -737,7 +737,10 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // before the schema. The kind refuses an ended worker, a widened reach, a rewritten deployment and an agent
   // that activates, resumes or moves the expiry, with the sentences the record already returned.
   if (r.record === "worker" && inp && !remote) {
-    const storedWorker = (yield* fs.exists(ventureFile(dir, file))) ? (yield* readJson(ventureFile(dir, file))) as Worker : null;
+    // The bytes it is judged by are the write's base, so a worker that moved in between is not written over.
+    const storedText = yield* liveText(dir, file);
+    claimBase = storedText === null ? null : blobSha(storedText);
+    const storedWorker = storedText === null ? null : yield* Effect.try({ try: () => JSON.parse(storedText) as Worker, catch: (cause) => new ParseError({ path: file, cause }) });
     const admission = admitWrite("worker", storedWorker, inp, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
     if (!admission) return { ok: false, error: "the worker kind is not loaded, so a worker write is refused", gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
@@ -1081,6 +1084,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const committed = yield* (locks && !held2 ? withRecordLockEffect(dir, file, commit) : commit);
   if (committed.refused) return committed.refused;
   const entry = committed.entry;
+  // What the kind says follows its record's write (registerAfterWrite, packages/naive/src/platform/graph/admit.ts), once the write is on disk.
+  const follows = held2 ? undefined : afterWriteOf(r.record);
+  if (follows) yield* follows(dir, rec);
   const detector = ledger ? yield* Effect.promise(() => ledger.after(entry.hash)) : null;
   let briefOut = {};
   if (briefFile && briefText !== null) {

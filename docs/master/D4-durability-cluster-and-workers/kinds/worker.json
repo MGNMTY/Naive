@@ -199,7 +199,7 @@
     {
       "name": "a token answers only before the end",
       "tla": "TokenUnrevokedOnlyBeforeEnd",
-      "predicate": "issueWorkerToken refuses unless workerLive, and move revokes every token and key when the worker ends (packages/naive/src/engine/agents/workers.ts)"
+      "predicate": "issueToken refuses unless workerLive, asked under the lock a revocation holds (packages/naive/src/platform/worker-tokens.ts); settleEnded revokes every token and key when the worker ends, after move and after the router's write of the record alike, and expireAll finishes an end that was killed first (packages/naive/src/engine/agents/workers.ts; End.tla)"
     },
     {
       "name": "every live sandbox is logged",
@@ -338,7 +338,7 @@
           "recovery": "fail"
         }
       ],
-      "idempotency_key": "the worker record's version per worker; an ended worker is skipped, so a second sweep changes nothing",
+      "idempotency_key": "the worker record's version per worker; an ended worker is skipped once it holds no live token or key, so a second sweep changes nothing",
       "span": "expireAll",
       "attributes": [
         "at",
@@ -519,6 +519,11 @@
       "end_state": "ended, with no live sandbox: resume deleted generation 1 and end deleted generation 2"
     },
     {
+      "path": "packages/naive/src/interfaces/tests/worker-end-test.ts",
+      "scenario": "worker-end EndNoLock.cfg, EndNoSweep.cfg and EndNoCompare.cfg: ended through the router, killed before it revoked, and raced by an issue, a key write and an older copy",
+      "end_state": "ended, with no unrevoked token and no unrevoked key"
+    },
+    {
       "path": "packages/naive/src/interfaces/tests/workers-test.ts",
       "scenario": "D4 5.3: deployed by its agent, activated and suspended by a person, ended by itself when its run finishes",
       "end_state": "ended, ended_how finished"
@@ -537,7 +542,7 @@
       "issueWorkerToken: the worker is live now"
     ],
     "ordering_key": "the worker record's version (blob sha) under compare-on-write; the provenance log's order for the sandbox bridge",
-    "concurrent_writes": "two moves of one worker from one read: the second is refused as worker-moved (team-seat/Move.tla, MoveFixed.cfg); deployments run one at a time under .naive/workers.lock, and a seat is taken under the team record's compare (team-seat/Team.tla)"
+    "concurrent_writes": "two moves of one worker from one read: the second is refused as worker-moved (team-seat/Move.tla, MoveFixed.cfg), and so is a write of the record through the router judged by an older version (worker-end/End.tla); deployments run one at a time under .naive/workers.lock, and a seat is taken under the team record's compare (team-seat/Team.tla)"
   },
   "terms": [
     "digital worker",

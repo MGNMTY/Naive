@@ -24,7 +24,7 @@ import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, No
 import { parseNodeId } from "../../../../statechart/src/machine.ts";
 import { extensionOf } from "../extensions/extension.ts";
 import type { Effect } from "effect";
-import type { IoError, ParseError } from "../../core/effect/errors.ts";
+import type { IoError, NaiveError, ParseError } from "../../core/effect/errors.ts";
 
 export type { Actor, Authority, Instant };
 
@@ -209,6 +209,25 @@ export function registerReader(record: string, read: RecordReader): void {
 export function readerFor(record: string): RecordReader | undefined {
   return READERS.get(record);
 }
+
+/**
+ * What follows a record's write once it is on disk with its provenance line, such as revoking the tokens and keys of a
+ * worker that ended. A kind registers its own beside its decoder, so the act has one effect whichever way it came in.
+ * It never runs for a held draft, which is not the record yet; the write that accepts the draft runs it.
+ */
+export type AfterWrite = (dir: string, after: unknown) => Effect.Effect<void, NaiveError, "kernel/Files">;
+const AFTER = new Map<string, AfterWrite>();
+
+/** Registers what follows a write of one record type. Registering twice replaces. */
+export function registerAfterWrite(record: string, then: AfterWrite): void {
+  AFTER.set(record, then);
+}
+
+/** What follows a write of one record type, or undefined when nothing does. */
+export function afterWriteOf(record: string): AfterWrite | undefined {
+  return AFTER.get(record);
+}
+
 /**
  * How one record type becomes the intents the door admits. A kind registers its own. `where` is what the caller
  * read for a decoder whose rule is measured against that business's own records.

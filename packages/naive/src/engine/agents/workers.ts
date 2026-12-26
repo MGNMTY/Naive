@@ -60,8 +60,8 @@ import { runPromise, runSync } from "../../core/effect/run.ts";
 import { actingAgent, agentFromEnv, entriesEffect, withLockFileEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { validateValue } from "../../records/validate.ts";
-import { writeRecordEffect } from "../../store/record-write.ts";
-import { KEYS, readIdentity } from "../../core/identity.ts";
+import { programWriter, writeRecordEffect } from "../../store/record-write.ts";
+import { IDENTITY_LOCK, KEYS, readIdentity } from "../../core/identity.ts";
 import { blobSha } from "../../store/connectors/contract.ts";
 import { catalog } from "../departments.ts";
 import { approve, decisionFile, founderName, merge, notVenturePerson, propose, refusedPerson } from "../decisions.ts";
@@ -77,7 +77,7 @@ import { connectionAdmission } from "../kinds/connection.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
-import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
+import { admit, actorOf, registerAfterWrite, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
 import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.ts";
 import { nodeId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
@@ -94,7 +94,7 @@ import type { AnatomyParts, AnatomyProfiles, AnatomyProfilesPerformer, Delegatio
 
 export { WORKERS, readWorker, workerOfAgent, workerReach } from "./reach.ts";
 import { now as clockNow } from "../../platform/clock.ts";
-import { issueToken, listTokens, revokeTokens, workerLive } from "../../platform/worker-tokens.ts";
+import { issueToken, listTokens, revokeTokens } from "../../platform/worker-tokens.ts";
 
 /** Naive's defaults: unvalidated priors a venture overrides under `workers` in naive.config.json. */
 export const DEFAULTS = "packages/naive/src/engine/workers.json";
@@ -560,42 +560,61 @@ export const move = Effect.fn("move")(function* (dir: string, id: string, input:
     if (controls) return yield* new Refused({ rule: "controls-cell", message: controls, hint: "An element a person performs, or a controls cell that is built or verified, can be activated." });
   }
   const stored = yield* store(dir, plan.record, by, by !== "" && isPerson(dir, by), `${id}: ${rec.status} to ${plan.record.status} (${input.event} by ${by})`, read.base);
-  // An ended worker's tokens are revoked as it ends, so none outlives it even if its record is later rewritten.
-  if (stored.status === "ended") yield* Effect.sync(() => revokeTokens(dir, { worker: id }, by || "naive-workers", input.at ? stamp(input.at) : undefined));
-  // So are its signing keys (the model in docs/master/B12-authority-and-threat-model/models/identity/): an ended worker signs nothing again.
-  if (stored.status === "ended") yield* revokeWorkerKeys(dir, id, by || "naive-workers", input.at ? stamp(input.at) : stamp());
+  if (stored.status === "ended") yield* settleEnded(dir, id, by || "naive-workers", input.at ? stamp(input.at) : stamp());
   return stored;
 });
 
 /**
+ * What a worker's end takes from it, whichever way it ended: its tokens, so none outlives it even if its record is
+ * later rewritten, and its signing keys (the model in docs/master/B12-authority-and-threat-model/models/identity/), so it signs nothing again.
+ * Doing it again changes nothing, so an end killed before this finished is finished by the next expiry sweep.
+ */
+const settleEnded = Effect.fnUntraced(function* (dir: string, worker: string, by: string, at: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
+  yield* revokeTokens(dir, { worker }, by, at);
+  yield* revokeWorkerKeys(dir, worker, by, at);
+});
+
+/** The router's write of a worker's record ends it as `move` does. */
+const afterWorkerWrite = Effect.fnUntraced(function* (dir: string, after: unknown): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
+  if (!isObject(after) || after.status !== "ended" || typeof after.id !== "string") return;
+  yield* settleEnded(dir, after.id, typeof after.ended_by === "string" && after.ended_by ? after.ended_by : "naive-workers", stamp());
+});
+
+/**
  * Revokes every key an ended worker holds. This is the worker's end and not a person revoking a key at the door, so it
- * writes the key record directly with its provenance line, as the worker record itself is written (store, above), and
- * names the worker's end as the reason; keep-last guards person keys only, so it never applies here.
+ * writes the key record directly, as the worker record itself is written (store, above), and names the worker's end as
+ * the reason and who ended it. The provenance line is this program's: a person signed the end and not this write; keep-last guards person keys only, so it never applies here.
+ * It holds the identity lock a key write at the door holds, from its read of the keys to its last write, so a key a
+ * person changes at that moment is read as they left it and never written over.
  */
 const revokeWorkerKeys = Effect.fnUntraced(function* (dir: string, worker: string, by: string, at: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
-  const facts = yield* readIdentity(dir);
-  for (const k of facts.keys.filter((x) => x.holder.kind === "worker" && x.holder.id === worker && x.status !== "revoked")) {
-    const next: SigningKey = { ...k, status: "revoked", revoked: { person: by, at, why: `worker ${worker} ended` } };
-    yield* writeRecordEffect(dir, `${KEYS}/${k.id}.json`, next, { route: `${KEYS}/${k.id}`, activity: "write",
-      agent: agentFromEnv("person", "cli", { id: by }), note: `${k.id} revoked: worker ${worker} ended` });
-  }
+  yield* withLockFileEffect(ventureFile(dir, IDENTITY_LOCK), Effect.gen(function* () {
+    for (const k of (yield* readIdentity(dir)).keys.filter((x) => unrevokedKeyOf(x, worker))) {
+      const next: SigningKey = { ...k, status: "revoked", revoked: { person: by, at, why: `worker ${worker} ended` } };
+      yield* writeRecordEffect(dir, `${KEYS}/${k.id}.json`, next, { route: `${KEYS}/${k.id}`, activity: "write",
+        agent: programWriter("naive-workers"), note: `${k.id} revoked: worker ${worker} ended` });
+    }
+  }));
 });
+
+const unrevokedKeyOf = (k: SigningKey, worker: string): boolean => k.holder.kind === "worker" && k.holder.id === worker && k.status !== "revoked";
 
 /** Issues a worker token to an active worker. Only a person issues one; it expires with the worker. */
 export function issueWorkerToken(dir: string, id: string, by: string): { token: string; id: string; worker: string; expires: string | null } {
   if (!by || !isPerson(dir, by)) throw new Refused({ rule: "token-by-person", message: `only a person of the venture issues a worker token${by ? `, and ${by} is not one` : ""}`, hint: `naive workers token ${id} --by <person>` });
-  const dead = workerLive(dir, id, clockNow().toISOString());
-  if (dead) throw new Refused({ rule: "token-live-worker", message: `no token for ${id}: ${dead}`, hint: `a person activates it first: naive workers activate ${id} --by <person>` });
-  const w = readWorker(dir, id) as Worker;
-  const { token, entry } = issueToken(dir, id, { by, expires: w.expires ?? null });
+  const w = readWorker(dir, id);
+  const { token, entry } = runSync(issueToken(dir, id, { by, expires: w?.expires ?? null }));
   return { token, id: entry.id, worker: id, expires: entry.expires };
 }
 
-/** Ends every worker whose expiry has passed, as the expiry sweep. */
+/** Ends every worker whose expiry has passed, as the expiry sweep, and finishes any end that stopped before it took the worker's tokens and keys. */
 export const expireAll = Effect.fnUntraced(function* (dir: string, at?: string): Effect.fn.Return<Worker[], NaiveError, "kernel/Files"> {
   const now = stamp(at);
   const out: Worker[] = [];
-  for (const w of yield* readWorkers(dir)) {
+  const workers = yield* readWorkers(dir), keys = (yield* readIdentity(dir)).keys;
+  const held = new Set(listTokens(dir).filter((t) => !t.revoked_at).map((t) => t.worker));
+  for (const w of workers) if (w.status === "ended" && (held.has(w.id) || keys.some((k) => unrevokedKeyOf(k, w.id)))) yield* settleEnded(dir, w.id, "naive-workers", now);
+  for (const w of workers) {
     if (w.status === "ended" || !w.expires || Date.parse(w.expires) > Date.parse(now)) continue;
     // A worker another move changed under the sweep is left for the next sweep, which reads it afresh.
     const moved = yield* move(dir, w.id, { event: "expire", by: "naive-workers", at: now }).pipe(
@@ -793,15 +812,16 @@ export function main(argv: string[]): number | Promise<number> {
   const by = flag("--by") ?? process.env.MENTURA_ACTOR_ID ?? "";
   const out = (v: unknown, text: string): void => console.log(json ? JSON.stringify(v, null, 2) : text);
   const now = clockNow().toISOString();
-  if (cmd === "list") {
-    const all = runSync(readWorkers(dir)).filter((w) => rest.includes("--all") || w.status !== "ended");
+  if (cmd === "list" || cmd === "count") {
+    const workers = runSync(readWorkers(dir));
+    if (cmd === "count") {
+      const c = countWorkers(workers, loadRoles(dir), now);
+      const lines = (o: Record<string, number>) => Object.entries(o).map(([k, n]) => `  ${k}: ${n}`).join("\n") || "  none";
+      out(c, `${c.active} active digital ${c.active === 1 ? "worker" : "workers"}\nby role:\n${lines(c.by_role)}\nby function:\n${lines(c.by_function)}\nby mode:\n${lines(c.by_mode)}`);
+      return 0;
+    }
+    const all = workers.filter((w) => rest.includes("--all") || w.status !== "ended");
     out(all, all.length ? all.map((w) => `${w.id.padEnd(40)} ${w.status.padEnd(9)} ${w.role} (${w.mode}, level ${w.level}), sponsor ${w.sponsor}${w.team ? `, team ${w.team}` : ""}${w.expires ? `, ${Date.parse(w.expires) <= Date.parse(now) && w.status !== "ended" ? "expired" : "until"} ${w.expires}` : ""}`).join("\n") : "no live workers");
-    return 0;
-  }
-  if (cmd === "count") {
-    const c = countWorkers(runSync(readWorkers(dir)), loadRoles(dir), now);
-    const lines = (o: Record<string, number>) => Object.entries(o).map(([k, n]) => `  ${k}: ${n}`).join("\n") || "  none";
-    out(c, `${c.active} active digital ${c.active === 1 ? "worker" : "workers"}\nby role:\n${lines(c.by_role)}\nby function:\n${lines(c.by_function)}\nby mode:\n${lines(c.by_mode)}`);
     return 0;
   }
   if (cmd === "history") {
@@ -832,8 +852,7 @@ export function main(argv: string[]): number | Promise<number> {
     return 0;
   }
   if (cmd === "promotions") {
-    const filed = rest.includes("--propose") ? runSync(proposePromotions(dir)) : [];
-    const p = runSync(promotions(dir));
+    const [filed, p] = runSync(Effect.all([rest.includes("--propose") ? proposePromotions(dir) : Effect.succeed<string[]>([]), promotions(dir)]));
     out({ promotions: p, filed }, [...p.map((x) => `${x.role.padEnd(32)} ${x.deployments} deployed${x.due ? ", due" : ""}${x.decision ? `, decision ${x.decision}` : ""}`), ...filed.map((f) => `filed ${f}`)].join("\n") || "no temporary roles");
     return 0;
   }
@@ -901,7 +920,7 @@ export function main(argv: string[]): number | Promise<number> {
   if (cmd === "revoke") {
     const worker = flag("--worker");
     if (!worker && !positional[0]) { console.error("usage: naive workers revoke (<token id> | --worker <id>) --by <who>"); return 2; }
-    const revoked = revokeTokens(dir, worker ? { worker } : { id: positional[0] }, by || "naive-workers");
+    const revoked = runSync(revokeTokens(dir, worker ? { worker } : { id: positional[0] }, by || "naive-workers"));
     out(revoked.map(({ hash: _hash, ...t }) => t), revoked.length ? revoked.map((t) => `revoked ${t.id} for ${t.worker}`).join("\n") : "no live token matched");
     return revoked.length ? 0 : 1;
   }
@@ -937,6 +956,7 @@ export const defaultSponsor = (dir: string): string => founderName(dir);
  */
 export function loadAuthority(): void {
   registerDecoder("worker", (before, after, actor) => workerAdmission(before as Worker | null, after as Worker, actor));
+  registerAfterWrite("worker", afterWorkerWrite);
   registerDecoder("target-architecture", (before, after, actor) => targetAdmission(before, after, actor));
   registerDecoder("connection", (before, after, actor) => connectionAdmission(before, after, actor));
   registerDecoder("role", (before, after, actor) => roleAdmission(before, after, actor));
