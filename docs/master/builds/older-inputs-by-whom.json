@@ -60,7 +60,7 @@
       "packages/naive/src/engine/program/behind-who-test.ts",
       "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "257a81023d1977e77fce100bc418c898896e421d",
     "frozen": [
       "packages/naive/src/engine/program/behind-who-test.ts",
       "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
