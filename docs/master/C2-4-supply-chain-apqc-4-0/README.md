@@ -113,11 +113,17 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `shipment` | Run | 4.0 (4.1.5, 4.4.2, 4.4.4 and 4.4.5) | [shipment.json](kinds/shipment.json) |
 | `lot` | Register | 4.3 (4.3.2 and 4.3.4) | [lot.json](kinds/lot.json) |
 | `inventory-item` | Register | 4.4 (4.4.2 and 4.4.3) | [inventory-item.json](kinds/inventory-item.json) |
+| `production-strategy` | Document | 4.1 (4.1.1 and 4.1.3) | [production-strategy.json](kinds/production-strategy.json) |
+| `quality-standard` | Document | writer 4.1.8, owner 4.1 | [quality-standard.json](kinds/quality-standard.json) |
+| `distribution-limit` | Register | writer 4.1.6, owner 4.1 | [distribution-limit.json](kinds/distribution-limit.json) |
+| `plant-event` | Case | writer 4.3.2, owner 4.3 | [plant-event.json](kinds/plant-event.json) |
+| `plant-alarm` | Register | writer 4.3.2, owner 4.3 | [plant-alarm.json](kinds/plant-alarm.json) |
+| `request-for-quotation` | Request | writer 4.2.4, owner 4.2 | [request-for-quotation.json](kinds/request-for-quotation.json) |
 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `submit`, `revise`, `retire-proposed`, `cancel-draft`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`approve`, `start`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
+- Every other act (`approve`, `start`, `resolve`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
 The schemas still open the draft events and `start` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
