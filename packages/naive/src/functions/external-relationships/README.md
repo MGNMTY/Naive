@@ -25,7 +25,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document control register: for each activity, and each process with no activity under it, the document it produces, the published template its contents come from, and which record holds each item. [`check-document-contents.ts`](../../checks/check-document-contents.ts) holds it to the schemas, and [`document-contents-test.ts`](./document-contents-test.ts) holds its notes to them too |
 | [silent-activities.ts](./silent-activities.ts) | A proposal nobody has agreed yet: what each activity that writes no record should write, or why that cannot be said. [`silent-activities-acceptance-test.ts`](./silent-activities-acceptance-test.ts) runs each one's program, and fails until it is written (not built) |
-| [new-types.ts](./new-types.ts) | A proposal nobody has agreed yet: the record types this function's documents need, which December 23 drafts are no record type, and the four choices for a person. [`new-types.json`](./new-types.json) holds each type in full. [`new-types-acceptance-test.ts`](./new-types-acceptance-test.ts) fails for each type until it is built exactly so (not built) |
+| [new-types.ts](./new-types.ts) | The seven record types this function's documents needed, agreed on 2026-12-26 and built: which contents each closes, which drafts are no record type, and the two that wait until the business has one to record. [`new-types.json`](./new-types.json) holds each type in full, and [`new-types-acceptance-test.ts`](./new-types-acceptance-test.ts) holds the built types to it |
 
 ## Its APQC elements as code
 

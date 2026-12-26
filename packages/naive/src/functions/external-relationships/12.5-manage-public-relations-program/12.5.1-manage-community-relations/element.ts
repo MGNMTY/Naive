@@ -4,8 +4,9 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../metamodel/d
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EngagementProgram, ExternalRelationshipsAgent, StakeholderProfile } from "../../../shared/owed.ts";
+import { ExternalRelationshipsAgent, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { EngagementProgram } from "../../../../records/types/engagement-program.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";

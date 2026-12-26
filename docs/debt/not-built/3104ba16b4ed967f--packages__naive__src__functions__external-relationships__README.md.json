@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/functions/external-relationships/README.md",
-  "anchor": "3104ba16b4ed967f",
-  "owner": "F-workflows",
-  "text": "| [new-types.ts](./new-types.ts) | A proposal nobody has agreed yet: the record types this function's documents need, which December 23 drafts are no record type, and the four choices for a person. [`new-types.json`](./new-types.json) holds each type in full. [`new-types-acceptance-test.ts`](./new-types-acceptance-test.ts) fails for each type until it is built exactly so (not built) |"
-}
