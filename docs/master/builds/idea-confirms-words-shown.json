@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/engine/idea-words-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "49741cbc3fc09a3fa0a8a92057b2ed610d06dcee",
     "frozen": [
       "packages/naive/src/engine/idea-words-test.ts"
     ],
