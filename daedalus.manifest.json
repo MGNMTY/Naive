@@ -1,6 +1,6 @@
 {
   "owner": "MGNMTY",
-  "daedalusVersion": "0.3.6",
+  "daedalusVersion": "0.3.7",
   "repo": "Naive",
   "canonicalUrl": "https://github.com/MGNMTY/Naive",
   "visibility": "private",
@@ -17,9 +17,14 @@
       "description": "Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491)."
     },
     {
-      "name": "kernel",
-      "path": "packages/kernel",
-      "description": "The shared kernel every product runs on (EE-497, EE-511): its driven ports for errors, files, processes, tracing and running an effect, used by packages/daedalus and packages/naive."
+      "name": "effect-base",
+      "path": "packages/effect-base",
+      "description": "The Effect primitives every package shares (EE-539): tagged errors, files, processes, tracing and running an effect."
+    },
+    {
+      "name": "statechart",
+      "path": "packages/statechart",
+      "description": "The state rules every node kind runs on (EE-539): the statechart machine, timers, propagation over edges and the words they are typed in."
     },
     {
       "name": "create-venture",

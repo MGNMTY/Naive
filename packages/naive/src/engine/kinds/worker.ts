@@ -1,5 +1,5 @@
 // The digital worker as a node kind (EE-235, EE-300): the first real kind on the one machine of
-// packages/kernel/src/machine/machine.ts. It replaces the hand-written statechart that was
+// packages/statechart/src/machine.ts. It replaces the hand-written statechart that was
 // packages/naive/src/engine/agents/worker-state.ts, so a worker's states, events and rows are one table the
 // interpreter reads, the Lean generator writes out and `kindProblems` holds to the rules every kind is held to.
 //
@@ -27,8 +27,8 @@
 import type {
   Actor as GraphActor, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed,
   Principal, RegisteredKind, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer } from "../../../../statechart/src/machine.ts";
 import { role } from "./role.ts";
 
 const id = (s: string): KindId => s as KindId;

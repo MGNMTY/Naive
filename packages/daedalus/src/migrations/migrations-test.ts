@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { NodeFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
 import { compareSemver, MIGRATIONS, runMigrations, selectMigrations } from "./registry.ts";
 import type { MigrationPlan } from "./schema.ts";
 

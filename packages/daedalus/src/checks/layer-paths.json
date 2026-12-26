@@ -1,0 +1,25 @@
+{
+  "says": "The layer of the stack each folder belongs to (packages/daedalus/src/standard/shape.ts). A file takes the longest path here that it is, or is under; one under none belongs to no layer. check-groundwork.ts reads it to say which layers a design reaches through its imports.",
+  "layers": {
+    "packages/naive/src/functions/": "work-catalogue",
+    "packages/naive/src/engine/due.ts": "order",
+    "packages/naive/src/engine/loop.ts": "order",
+    "packages/naive/src/engine/prerequisites.ts": "order",
+    "packages/naive/src/engine/decisions.ts": "decisions",
+    "packages/naive/src/engine/program/": "runtime",
+    "packages/naive/src/engine/kinds/": "state",
+    "packages/naive/src/engine/connections/": "outside-tools",
+    "packages/naive/src/platform/": "records",
+    "packages/naive/src/platform/graph/": "state",
+    "packages/naive/src/records/": "records",
+    "packages/naive/src/store/": "records",
+    "packages/naive/src/router/": "records",
+    "packages/naive/src/interfaces/cli/": "harness",
+    "packages/naive/src/interfaces/mcp/": "harness",
+    "packages/naive/src/interfaces/harness/": "harness",
+    "packages/naive/src/interfaces/page/": "screens",
+    "packages/naive/src/interfaces/page/sign-in.ts": "identity",
+    "packages/naive/src/interfaces/signed-in.ts": "identity",
+    "packages/effect-base/src/tracer.ts": "traces"
+  }
+}
