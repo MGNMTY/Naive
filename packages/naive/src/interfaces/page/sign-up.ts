@@ -25,7 +25,7 @@ const DEPARTMENTS = ["strategy", "products", "marketing-and-sales"], FIRST = "1.
 const words = (most: number) => Schema.String.check(Schema.isMaxLength(most));
 export const AskCode = Schema.Struct({ address: words(254), instead: Schema.NullOr(Schema.String.check(Schema.isUUID())) });
 export const TypedCode = Schema.Struct({ id: Schema.String.check(Schema.isUUID()), code: words(20) });
-export const About = Schema.Struct({ secret: words(64), name: words(400), business: words(200), zone: Schema.NullOr(words(60)) });
+export const About = Schema.Struct({ secret: words(64), name: words(400), business: words(200), zone: Schema.NullOr(words(60)), region: Schema.Literals(["eu", "us"]) });
 
 type Failure = NaiveError | SqlError;
 export type SignUpShape = {
@@ -50,12 +50,12 @@ const idOf = (name: string): string => [name.normalize("NFKD").toLowerCase().rep
 export const beginFor = Effect.fn("page.beginFor")(function* (secret: string) {
   const sql = yield* SqlClient.SqlClient;
   return yield* sql.withTransaction(Effect.gen(function* () {
-    const [c] = yield* sql<{ person: string; name: string; address: string; business: string; zone: string | null; known: boolean }>`select * from sign_in.take(${secret})`;
+    const [c] = yield* sql<{ person: string; name: string; address: string; business: string; zone: string | null; region: string; known: boolean }>`select * from sign_in.take(${secret})`;
     if (!c!.known) {
       // The key writes the first record and is thrown away. The page makes its own each time (`sign_in.keys`).
       const id = idOf(c!.business);
       yield* beginBusiness({ business: { id, name: c!.business, ...(c!.zone === null ? {} : { timeZone: c!.zone }) }, founder: { id: c!.person, name: c!.name, key: randomBytes(32).toString("hex") }, departments: DEPARTMENTS, stays: "1 minute" });
-      yield* sql`select sign_in.join_page(${c!.person}, ${c!.name}, ${c!.address}, ${id})`;
+      yield* sql`select sign_in.join_page(${c!.person}, ${c!.name}, ${c!.address}, ${id}, ${c!.region})`;
     }
     return c!.person;
   })).pipe(Effect.mapError(asRefused));
@@ -82,10 +82,10 @@ export const SignUpLive = (site: Site) => Layer.effect(SignUp, Effect.gen(functi
     if (p.is_ === "ended") return yield* refuse("code-ended", "This code does not work any more. Ask for a new code.");
     return { secret: p.secret, known: p.known };
   });
-  const about: SignUpShape["about"] = Effect.fn("page.about")(function* ({ secret, name, business, zone }) {
+  const about: SignUpShape["about"] = Effect.fn("page.about")(function* ({ secret, name, business, zone, region }) {
     if (!name.trim()) return yield* refuse("incomplete", "Fill in your first name.");
     if (!business.trim()) return yield* refuse("incomplete", "Fill in what your business is called. A working name will do.");
-    yield* sql`select sign_in.about(${secret}, ${name.trim()}, ${business.trim()}, ${zone !== null && isZone(zone) ? zone : null})`.pipe(Effect.mapError(asRefused));
+    yield* sql`select sign_in.about(${secret}, ${name.trim()}, ${business.trim()}, ${zone !== null && isZone(zone) ? zone : null}, ${region})`.pipe(Effect.mapError(asRefused));
     return null;
   });
   const start: SignUpShape["start"] = Effect.fn("page.start")(function* (who) {

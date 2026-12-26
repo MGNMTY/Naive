@@ -3,14 +3,15 @@
 create table sign_in.coming (
   id uuid primary key default gen_random_uuid(), address text not null, person text not null, until timestamptz not null,
   code_sha256 text, wrong int not null default 0, -- no code when the address has an account: its letter says so, and the page does not
-  secret_sha256 text unique, name text, business text, zone text
+  secret_sha256 text unique, name text, business text, zone text, region text check (region in ('eu', 'us'))
 );
 -- Each code that was mailed, for as long as it counts.
 create table sign_in.mailed (address text not null, at timestamptz not null default clock_timestamp());
 create index on sign_in.mailed (at);
 
 -- A business that began here, so that its first process is started once, also when the page stopped before it could.
-create table sign_in.begun (business text primary key references public.business, started timestamptz);
+-- `region` is where its founder wants its records kept. A database cannot be moved, so this is asked before one is made.
+create table sign_in.begun (business text primary key references public.business, region text not null check (region in ('eu', 'us')), started timestamptz);
 
 create function sign_in.hashed(words text) returns text language sql immutable as $f$ select encode(sha256(convert_to(words, 'UTF8')), 'hex') $f$;
 create function sign_in.has_passkey(whose text) returns boolean language sql stable security definer set search_path = public, pg_temp as $f$
@@ -48,9 +49,9 @@ create function sign_in.prove(which uuid, typed text) returns table (is_ text, s
     return query select 'proved', made, c.name is not null;
   end
 $f$;
-create function sign_in.about(its_secret text, called text, their_business text, their_zone text) returns void language plpgsql security definer set search_path = public, pg_temp as $f$
+create function sign_in.about(its_secret text, called text, their_business text, their_zone text, their_region text) returns void language plpgsql security definer set search_path = public, pg_temp as $f$
   begin
-    update sign_in.coming c set name = called, business = their_business, zone = their_zone where c.secret_sha256 = sign_in.hashed(its_secret) and c.until > clock_timestamp() and not exists (select 1 from sign_in."user" u where u."id" = c.person);
+    update sign_in.coming c set name = called, business = their_business, zone = their_zone, region = their_region where c.secret_sha256 = sign_in.hashed(its_secret) and c.until > clock_timestamp() and not exists (select 1 from sign_in."user" u where u."id" = c.person);
     if not found then perform refuse('link-ended', 'Your half hour to sign up is over. Start again with a new code.'); end if;
   end
 $f$;
@@ -59,19 +60,19 @@ create function sign_in.comer(its_secret text) returns table (id text, name text
   select c.person, c.name from sign_in.coming c where c.secret_sha256 = sign_in.hashed(its_secret) and c.until > clock_timestamp() and c.name is not null
 $f$;
 -- Takes somebody in: they are no longer coming. `known` is a person whose business began already, and who only lacks the passkey.
-create function sign_in.take(its_secret text) returns table (person text, name text, address text, business text, zone text, known boolean) language plpgsql security definer set search_path = public, pg_temp as $f$
+create function sign_in.take(its_secret text) returns table (person text, name text, address text, business text, zone text, region text, known boolean) language plpgsql security definer set search_path = public, pg_temp as $f$
   declare c sign_in.coming;
   begin
     delete from sign_in.coming x where x.secret_sha256 = sign_in.hashed(its_secret) and x.until > clock_timestamp() and x.name is not null returning * into c;
     if not found then perform refuse('link-ended', 'Your half hour to sign up is over. Start again with a new code.'); end if;
     perform pg_advisory_xact_lock(hashtextextended('sign up ' || c.address, 0));
     if sign_in.has_passkey(c.address) or exists (select 1 from sign_in."user" u where u."email" = c.address and u."id" <> c.person) then perform refuse('has-account', 'This address signed up in another window. Sign in there, or here with the same passkey.'); end if;
-    return query select c.person, c.name, c.address, c.business, c.zone, exists (select 1 from sign_in."user" u where u."id" = c.person);
+    return query select c.person, c.name, c.address, c.business, c.zone, c.region, exists (select 1 from sign_in."user" u where u."id" = c.person);
   end
 $f$;
-create function sign_in.join_page(who_ text, called text, whose text, their_business text) returns void language sql security definer set search_path = public, pg_temp as $f$
+create function sign_in.join_page(who_ text, called text, whose text, their_business text, their_region text) returns void language sql security definer set search_path = public, pg_temp as $f$
   insert into sign_in."user" ("id", "name", "email", "emailVerified") values (who_, called, whose, true);
-  insert into sign_in.begun (business) values (their_business)
+  insert into sign_in.begun (business, region) values (their_business, their_region)
 $f$;
 -- The businesses of the person a browser is signed in as that began here and have asked nothing yet. Whoever asks first is told to start one (`due`).
 -- One that asked nothing for two minutes is due again, as after a server that stopped.
@@ -89,5 +90,5 @@ $f$;
 
 revoke execute on all functions in schema sign_in from public;
 grant usage on schema sign_in to naive_begin;
-grant execute on function sign_in.code_for(text, uuid), sign_in.prove(uuid, text), sign_in.about(text, text, text, text), sign_in.comer(text), sign_in.unasked(text) to naive_page;
-grant execute on function sign_in.take(text), sign_in.join_page(text, text, text, text) to naive_begin;
+grant execute on function sign_in.code_for(text, uuid), sign_in.prove(uuid, text), sign_in.about(text, text, text, text, text), sign_in.comer(text), sign_in.unasked(text) to naive_page;
+grant execute on function sign_in.take(text), sign_in.join_page(text, text, text, text, text) to naive_begin;

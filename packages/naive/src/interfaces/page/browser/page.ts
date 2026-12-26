@@ -209,6 +209,8 @@ if (location.pathname === "/first") {
     at<HTMLInputElement>("typed").value = "";
     show("code");
   });
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  at<HTMLSelectElement>("region").value = /^(Europe|Arctic)\//.test(zone) ? "eu" : "us";
   const passkeyNext = (): void => { show("first"); };
   onSend("address", () => mailed); onPress("new-code", () => mailed);
   onPress("other-address", () => Effect.sync(() => { show("address"); }));
@@ -219,7 +221,7 @@ if (location.pathname === "/first") {
   }));
   onSend("about", () => Effect.gen(function* () {
     if (!typed("given")) return yield* new PageError({ why: "incomplete", message: "Fill in your first name." });
-    yield* ask("/api/sign-up/about", { secret, name: ["given", "middle", "family"].map(typed).filter((x) => x !== "").join(" "), business: typed("business"), zone: Intl.DateTimeFormat().resolvedOptions().timeZone || null });
+    yield* ask("/api/sign-up/about", { secret, name: ["given", "middle", "family"].map(typed).filter((x) => x !== "").join(" "), business: typed("business"), zone: zone || null, region: at<HTMLSelectElement>("region").value });
     passkeyNext();
   }));
   onPress("add", () => first(secret));
