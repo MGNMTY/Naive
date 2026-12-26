@@ -6,6 +6,8 @@ These four runtime views moved word for word out of [B7](README.md#7-runtime-vie
 
 A fifth, [7.5](#75-the-founder-renames-a-competitor-the-day-after-recording-it), was written here with the dated master record and never stood in the README.
 
+Three model checks, 8.2 to 8.4, moved word for word out of [B7](README.md#8-models) for the same reason and stand [after the scenarios](#model-checks-moved-out-of-the-readme). Each is the model behind one scenario: 8.2 behind 7.5, 8.3 behind 7.2 and 8.4 behind 7.3.
+
 ### 7.1 The founder edits the mission while an agent's values draft is held
 
 Trigger: the strategy agent drafts the values and the gate holds it. Before accepting it, the founder rewrites the mission in the web app.
@@ -210,3 +212,41 @@ Failure paths are the three bug traces, each a different fourth state after the 
 End state: the history holds versions 1 and 2. The `competitor` table holds two rows for `rival`, the periods [day 1, day 2) saying `a` and [day 2, open) saying `b`, so every day from day 1 is covered once. The founder sees `b`. The route `competitor` is open.
 
 Built or waiting: every step above is built, and [`dated-test.ts`](../../../packages/naive/src/store/postgres/shape/dated-test.ts) runs the same path on a real Postgres: the later version closes the earlier period, yesterday still reads as the first value, and the database refuses an overlapping row. Reading the record as it stood on day 1 through the record store, and dating a write to a day other than the day it is written, are the two gaps [section 4.8](README.md#48-a-master-record-keeps-the-period-each-version-held) names.
+
+## Model checks moved out of the README
+
+### 8.2 DatedMasterRecord model check
+
+[The dated master record](models/dated-master-record/README.md) is one master record over application
+time: a first version, later versions that supersede, a second write on the same day, a person confirming
+at a phase gate, and a take-back. Checked on TLC 1.7.4 over three dates and two values.
+
+| Config | Result | Rule |
+|---|---|---|
+| `DatedMasterRecord.cfg` (the design) | no error | NoOverlap, OneCurrent, NoHoles, ConfirmedWasReadable, PastKept |
+| `DatedMasterRecordOverwrite.cfg` | PastKept violated | a write replaces the current version in place, so a date that said one thing a moment ago says another |
+| `DatedMasterRecordTwoOpen.cfg` | NoOverlap violated | a write opens a new period without closing the old, so one fact holds two ways on one day |
+| `DatedMasterRecordGap.cfg` | NoHoles violated | the new period starts the day after the old closes, leaving a date nothing covers |
+
+The overwrite path is the failure scenario, because it breaks nothing a test of the current value would
+notice: four states, no constraint broken and no row deleted, and day one says `a` before the write and
+`b` after it.
+
+### 8.3 OwnerMigration model check
+
+In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
+
+| Config | Result |
+|---|---|
+| [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
+| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
+| [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
+
+### 8.4 PrereqLock model check: a route locked behind itself
+
+[PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
+
+| Config | Result |
+|---|---|
+| [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
+| [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |

@@ -199,23 +199,6 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 | `fileLock.cfg` | NoCrossBlock violated | an agent drafts the mission, the draft is held, and the person's save to the values is refused |
 | `noBase.cfg` | NoLostUpdate violated | two saves from one earlier read: the second overwrites the first without showing it |
 
-### 8.2 DatedMasterRecord model check
-
-[The dated master record](models/dated-master-record/README.md) is one master record over application
-time: a first version, later versions that supersede, a second write on the same day, a person confirming
-at a phase gate, and a take-back. Checked on TLC 1.7.4 over three dates and two values.
-
-| Config | Result | Rule |
-|---|---|---|
-| `DatedMasterRecord.cfg` (the design) | no error | NoOverlap, OneCurrent, NoHoles, ConfirmedWasReadable, PastKept |
-| `DatedMasterRecordOverwrite.cfg` | PastKept violated | a write replaces the current version in place, so a date that said one thing a moment ago says another |
-| `DatedMasterRecordTwoOpen.cfg` | NoOverlap violated | a write opens a new period without closing the old, so one fact holds two ways on one day |
-| `DatedMasterRecordGap.cfg` | NoHoles violated | the new period starts the day after the old closes, leaving a date nothing covers |
-
-The overwrite path is the failure scenario, because it breaks nothing a test of the current value would
-notice: four states, no constraint broken and no row deleted, and day one says `a` before the write and
-`b` after it.
-
 ```mermaid
 stateDiagram-v2
   [*] --> current
@@ -226,24 +209,11 @@ stateDiagram-v2
   note right of held: other sections stay writable
 ```
 
-### 8.3 OwnerMigration model check
+Three model checks moved word for word to [runtime-scenarios.md](runtime-scenarios.md#model-checks-moved-out-of-the-readme), beside the scenarios that walk them:
 
-In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
-
-| Config | Result |
-|---|---|
-| [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
-| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
-| [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
-
-### 8.4 PrereqLock model check: a route locked behind itself
-
-[PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
-
-| Config | Result |
-|---|---|
-| [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
-| [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |
+- [8.2 DatedMasterRecord](runtime-scenarios.md#82-datedmasterrecord-model-check): the design is `DatedMasterRecord.cfg`
+- [8.3 OwnerMigration](runtime-scenarios.md#83-ownermigration-model-check): the design is `om-design.cfg`
+- [8.4 PrereqLock](runtime-scenarios.md#84-prereqlock-model-check-a-route-locked-behind-itself): the design is `PrereqLock.cfg`
 
 ### 8.5 StorageNeed model check
 
