@@ -17,6 +17,7 @@ import { DEFAULT_KEY_ENV, NO_MODEL, type ToolLack } from "../../core/effect/mode
 import { readSchema } from "../../records/index.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import type { ProgramFacts } from "./facts.ts";
+import type { Checked, Fields } from "./looked-at.ts";
 import type { Task } from "./program.ts";
 import { DEFAULT_SERVICE, SERVICES } from "./search.ts";
 import { readProgramFacts } from "./read-facts.ts";
@@ -32,6 +33,8 @@ export type StateAsk = {
   readonly value: Readonly<Record<string, unknown>>; readonly waits: readonly string[];
   /** Whether the record names its business, which the door fills in, so nobody is asked for it. */
   readonly names: boolean;
+  /** The fields the waiting work checks besides those, and what it waits for in its own words (./looked-at.ts). */
+  readonly checks?: readonly Checked[]; readonly until?: readonly string[];
   /** The day the person said they do not have it yet. */
   readonly later?: string;
   /** Why their last answer was not taken. */
@@ -82,6 +85,9 @@ export const stateOf = (place: string): Pick<StateAsk, "place" | "type" | "schem
   const said = (s.required ?? []).filter((f) => f !== "venture" && f !== "id"), of = (f: string): unknown => empty(s.properties?.[f]);
   return { place, type: typeAt(place), schema, names: s.required?.includes("venture") === true, fill: said.filter((f) => of(f) === undefined), value: Object.fromEntries(said.flatMap((f) => { const v = of(f); return v === undefined ? [] : [[f, v]]; })) };
 };
+
+/** The fields of a record, by its schema. */
+export const fieldsOf = (schema: string | null): Fields => (schema === null ? {} : (readSchema(schema) as { readonly properties?: Fields }).properties ?? {});
 
 /** What one field means, in the words of the record's own schema, or null. */
 export const meaningOf = (schema: string | null, field: string): string | null => (schema === null ? null : (readSchema(schema) as Shape).properties?.[field]?.description ?? null);
