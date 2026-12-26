@@ -36,16 +36,6 @@ jobs:
         with:
           node-version: "22.19"
           cache: npm
-      # The quick check runs the tests a change touches, and a test that loads a master record type's table needs
-      # application time, which is in core only from Postgres 18 (test.yml says the same).
-      - name: Postgres 18, which a dated table needs
-        run: |
-          set -euo pipefail
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
-          echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-18
-          sudo systemctl stop postgresql@18-main || true
       - name: Run what the change touches
         env:
           BODY: ${{ github.event.pull_request.body }}

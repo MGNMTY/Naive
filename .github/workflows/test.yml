@@ -204,19 +204,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema
-      # A master record's table keeps a period per version, keyed `primary key (business, id, during without overlaps)`,
-      # which is application time and in core only from Postgres 18. The runner image ships 16, and a test starts its own
-      # cluster from the newest Postgres installed (packages/naive/src/store/postgres/postgres-for-tests.ts), so 18 has to
-      # be here or every test that loads a master record type's table fails.
-      - name: Postgres 18, which a dated table needs
-        run: |
-          set -euo pipefail
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
-          echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-18
-          sudo systemctl stop postgresql@18-main || true
-          /usr/lib/postgresql/18/bin/postgres --version
       - run: npm ci
       # The Daedalus checks that judge this tree run from the release company/daedalus.json pins, never from the
       # branch under test (EE-371, docs/master/daedalus/models/inherit). The tag is checked out as a worktree, the way
