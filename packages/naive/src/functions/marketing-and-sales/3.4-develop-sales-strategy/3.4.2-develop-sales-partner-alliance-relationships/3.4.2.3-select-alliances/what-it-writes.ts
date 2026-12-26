@@ -17,19 +17,24 @@ const slowPay: Risk = { id: "test-late-payment", title: "The test farm shop pays
 
 const agent = { kind: "agent" as const, id: "marketing-and-sales-agent" };
 const FEW = "Take on a few partners, each chosen by the founder for the buyers it reaches", ANY = "Let any partner join that meets written terms";
-/** The decision 3.4.2.2 opens, as a person has answered it. */
-const program: DecisionRecord = { id: "alliance-program", question: "How should the business choose the partners who sell for it, and work with them?", status: "decided", answer: FEW, provenance: { drafted_by: agent, approved_by: "test-founder", approved_at: "2026-02-20T09:00:00Z", phase: "beachhead", wording: "approved" } };
+/** The decision 3.4.2.2 opens, as a person has answered it: the answer is the id of the way they chose. */
+const program: DecisionRecord = {
+  id: "alliance-program", question: "How should the business choose the partners who sell for it, and work with them?", status: "decided", answer: "few-by-hand",
+  candidates: [{ id: "few-by-hand", label: FEW, proposed_by: agent }, { id: "open-to-all", label: ANY, proposed_by: agent }], provenance: { drafted_by: agent, approved_by: "test-founder", approved_at: "2026-02-20T09:00:00Z", phase: "beachhead", wording: "approved" },
+};
 
 const candidate = (p: Partner, purpose = String(p.purpose)) => ({ id: p.id, label: `Take on ${p.party}`, why: `What it is for: ${purpose}.`, proposed_by: agent, evidence: [`relationships/partners/${p.id}.json`] });
-const byProgram = (answer: string) => ({ claim: `The partner program says: ${answer}.`, kind: "context" as const, citations: [{ ref: "alliance-program" }] });
+const byProgram = (way: string) => ({ claim: `The partner program says: ${way}.`, kind: "context" as const, citations: [{ ref: "alliance-program" }] });
 const paysLate = (plan: string) => ({ claim: `Against test-farm-shop: the test farm shop pays late. ${plan}`, kind: "against" as const, citations: [{ ref: "legal/risks/test-late-payment.json" }] });
 const half = paysLate("The plan for it is to ask for half the money with each order.");
 const choice: DecisionRecord = {
-  id: "alliance-selection-reseller-2026-03", question: "Which reseller should the business take on next?", status: "open",
+  id: "alliance-selection-reseller-1", question: "Which reseller should the business take on next?", status: "open",
   options: ["None of them for now"], candidates: [candidate(cornerShop), candidate(farmShop)], reasons: [byProgram(FEW), half], provenance: { drafted_by: agent },
 };
 const noProgram = rec(DecisionRecord, { ...choice, reasons: [half] }), noRisk = rec(DecisionRecord, { ...choice, reasons: [byProgram(FEW)] });
 const FAIRS = "Sell test jam at the school fair";
+/** The next question, for the one partner nobody was asked about in the first. */
+const second: DecisionRecord = { ...choice, id: "alliance-selection-reseller-2", candidates: [candidate(bareName, FAIRS)], reasons: [byProgram(FEW)] };
 
 export const specification: Specification = {
   activity: E3_4_2_3,
@@ -44,10 +49,10 @@ export const specification: Specification = {
     input(Partner, ["party", "kind", "purpose", "status"], {
       missing: { answer: "wait", days: 14, says: "The business has chosen to sell through partners and nobody is put forward yet, so it waits and asks for a candidate after 14 days." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, when: "a candidate does not say what the relationship would be for", says: "A person cannot weigh a bare name, so it is left out and the others are put to them. Only when no candidate says it, whoever put them forward is asked." },
-      changed: { answer: "start-again", says: "The candidates of a question that is still open are brought up to date. A choice already made stands." },
+      changed: { answer: "start-again", says: "The candidates of a question that is still open are brought up to date. A choice already made stands, and a partner put forward after it, even in the same month, gets a question of its own." },
       takenBack: { answer: "stop", says: "With every candidate withdrawn there is nothing to choose. If only one is withdrawn, the others stay." },
     }),
-    input(DecisionRecord, ["status", "answer"], {
+    input(DecisionRecord, ["status", "answer", "candidates"], {
       missing: { answer: "go-on", says: "Candidates can be weighed before the partner program is agreed. The reason that rests on it is left out, because there is no agreed way of choosing to point at." },
       notGoodEnough: { answer: "go-on", when: "the partner program is still an open question", says: "An open question is no rule, so nothing is said to rest on it." },
       changed: { answer: "start-again", says: "A new way of choosing changes how open candidates are weighed. A partner already chosen stays chosen." },
@@ -62,14 +67,14 @@ export const specification: Specification = {
   ],
   notYet: [{ input: owed("relationship", "record-type", "the function views name it; its schema is not built"), meanwhile: "The candidates are the partner records that are still proposed and would sell with the business: a partner, an alliance or a reseller. They are read here and never written." }],
   writes: [writes(create(DecisionRecord, "id", { ids: ["alliance-selection-"] }), DecisionRecord, {
-    id: { by: "code", from: ["partner.kind"], says: "The kind of partner and the month the question is opened. While one for that kind is open, no second one is opened." },
+    id: { by: "code", from: ["partner.kind"], says: "The kind of partner and the next number, so the first question for resellers ends in 1 and the one after it in 2. While one for that kind is open or put off, no second one is opened." },
     question: { by: "code", from: ["partner.kind"], says: "One fixed question, with the kind of partner in it." },
     status: { by: "code", from: [], says: "Open. Only a person chooses a partner." },
     options: { by: "code", from: [], says: "Taking on none of them is always offered, so one candidate is still a choice." },
-    candidates: { by: "worker", from: ["partner.party", "partner.purpose"], says: "One for each proposed partner of that kind that says what it is for. Code refuses a candidate that has no partner record." },
-    reasons: { by: "worker", from: ["decision-record.answer", "risk.title", "risk.treatment_plan", "risk.related[]"], says: "How the agreed program says to choose, and each open risk that names a candidate with how it would be handled." },
+    candidates: { by: "worker", from: ["partner.party", "partner.purpose"], says: "One for each proposed partner of that kind that says what it is for and was in no earlier question a person has answered. Code refuses a candidate that has no partner record." },
+    reasons: { by: "worker", from: ["decision-record.candidates[].label", "risk.title", "risk.treatment_plan", "risk.related[]"], says: "How the agreed program says to choose, in the words of the way a person picked: code finds it by the id in the answer, and shows the model an answer in plain words as it stands. Then each open risk that names a candidate with how it would be handled." },
     provenance: { by: "code", from: [], says: "Says that an agent drafted the wording." },
-  }, { fields: ["candidates", "reasons"], until: "a person has chosen", after: { nothing: "The choice stands. A question of its own, with its month in its id, is opened only for a candidate nobody has been asked about yet." } })],
+  }, { fields: ["candidates", "reasons"], until: "a person has chosen", after: { nothing: "The choice stands. A question of its own, with the next number in its id, is opened only for a candidate nobody has been asked about yet." } })],
   stillNeeds: [{ type: "relationship", says: "What was looked at for each candidate, what it showed, where that came from and on what day; and once a person chooses, that the company is now a partner." }],
   closes: ["Which candidates were chosen and which turned down, by whom and why"],
   example: {
@@ -90,7 +95,7 @@ export const specification: Specification = {
     changed: [
       { input: Channel, set: { status: "proposed" }, leaves: [rec(DecisionRecord, choice)] },
       { input: Partner, set: { purpose: FAIRS }, leaves: [rec(DecisionRecord, { ...choice, candidates: [cornerShop, farmShop, bareName].map((p) => candidate(p, FAIRS)) })] },
-      { input: DecisionRecord, set: { answer: ANY }, leaves: [rec(DecisionRecord, { ...choice, reasons: [byProgram(ANY), half] })] },
+      { input: DecisionRecord, set: { answer: "open-to-all" }, leaves: [rec(DecisionRecord, { ...choice, reasons: [byProgram(ANY), half] })] },
       { input: Risk, set: { treatment_plan: "Ask for all the money with each order" }, leaves: [rec(DecisionRecord, { ...choice, reasons: [byProgram(FEW), paysLate("The plan for it is to ask for all the money with each order.")] })] },
     ],
     takenBack: [
@@ -99,6 +104,9 @@ export const specification: Specification = {
       { input: DecisionRecord, set: { status: "withdrawn" }, leaves: [noProgram] },
       { input: Risk, set: { status: "closed" }, leaves: [noRisk] },
     ],
-    answered: [{ record: DecisionRecord, set: { status: "decided", answer: "test-corner-shop" }, then: { input: Risk, set: { treatment_plan: "Ask for all the money with each order" }, leaves: [] } }],
+    answered: [
+      { record: DecisionRecord, set: { status: "decided", answer: "test-corner-shop" }, then: { input: Risk, set: { treatment_plan: "Ask for all the money with each order" }, leaves: [] } },
+      { record: DecisionRecord, set: { status: "decided", answer: "test-corner-shop" }, then: { input: Partner, set: { purpose: FAIRS }, now: "2026-03-20T09:00:00Z", leaves: [rec(DecisionRecord, second)] } },
+    ],
   },
 };

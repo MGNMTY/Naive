@@ -49,7 +49,7 @@ export const specification: Specification = {
     input(DecisionRecord, ["question", "reasons", "status", "candidates"], {
       missing: { answer: "wait", days: 3, says: "The review of the request starts this question from the same sale, so it waits for it and asks after 3 days. It never starts a second one." },
       notGoodEnough: { answer: "stop", when: "a person has already answered it, or has put it off after the choices were there", says: "The choice is theirs, so nothing is added to it and it is not put to them again." },
-      changed: { answer: "start-again", says: "A new strength or weakness changes the case for a choice, so the choices are drawn up again while the question is open." },
+      changed: { answer: "start-again", says: "A new strength or weakness changes the case for a choice, so the choices are drawn up again while the question is open. One a person has put off since stays put off." },
       takenBack: { answer: "stop", says: "A withdrawn question needs no choices." },
     }),
     input(Opportunity, ["title", "value", "note", "pipeline_stage"], {
@@ -98,6 +98,7 @@ export const specification: Specification = {
       { input: MoneySummary, set: { as_of: "2026-01-15T00:00:00Z" }, leaves: now({ cash: "Our cash was not short on 2026-01-15, the last day on record." }) },
     ],
     changed: [
+      { input: DecisionRecord, set: { status: "deferred" }, leaves: [rec(DecisionRecord, { ...ready, status: "deferred" })] },
       { input: DecisionRecord, set: { status: "open", reasons: settingUp }, leaves: [rec(DecisionRecord, { ...ready, reasons: settingUp, candidates: choices({ fit: "Delivery before 7:00, which it needs, is still being set up." }) })] },
       { input: Opportunity, set: { value: { amount: 500, currency: "USD", cadence: "monthly" } }, leaves: now({ worth: "The sale is put at 500 USD a month." }) },
       { input: Goal, set: { statement: "Have five test customers who order every week" }, leaves: now({ goal: "It would count toward the goal of five test customers who order every week.", without: "The goal of five test customers who order every week is left to other sales." }) },

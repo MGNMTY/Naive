@@ -63,6 +63,7 @@ export const specification: Specification = {
     }),
   ],
   writes: [writes(create(DecisionRecord, "id", { ids: ["bid-or-not"] }), DecisionRecord, {
+    id: { by: "code", from: ["opportunity.id"], says: "It starts with bid-or-not, then the sale, so each sale is asked about once and 3.5.3.5 finds the same question." },
     question: { by: "code", from: ["opportunity.title", "opportunity.solicitation.reference"], says: "Always the same question. It says that the sale is already pursued, and asks only what the formal request adds: whether we bid for all it asks and by its day." },
     decides: { by: "code", from: ["opportunity.id"], says: "The sale the question is about." },
     due: { by: "code", from: ["opportunity.solicitation.due_at"], says: "The moment offers close, as the buyer gave it. Left out when the buyer gave none." },
@@ -71,7 +72,7 @@ export const specification: Specification = {
     provenance: { by: "code", from: [], says: "That an agent drafted the wording." },
   }, {
     fields: ["reasons", "due"], until: "a person has answered the question",
-    after: { field: "proposed", says: "The answer stands. If what it rested on has changed, a new answer waits beside it with the reason in it, and a person approves it or not." },
+    after: { field: "proposed", says: "The answer stands. If what it rested on has changed, the id of the choice that fits now, one of the two 3.5.3.5 added, waits here, and a person approves it or not. What changed is read on the records the reasons cite." },
   })],
   stillNeeds: [
     { type: "customer-requirement", says: "Every requirement in the request, one record for each, with the request it stands in and its number there (source.document, source.number) and the sale (opportunity)." },
@@ -104,8 +105,10 @@ export const specification: Specification = {
       { input: Risk, set: { status: "closed" }, leaves: because(strong, noLoaf) },
     ],
     answered: [(() => {
-      const set = { status: "decided" as const, answer: "Bid", decided_by: "Test Person", decided_at: "2026-03-20T09:00:00Z", provenance: { drafted_by: agent, approved_by: "Test Person", approved_at: "2026-03-20T09:00:00Z" } };
-      const proposed = { answer: "Do not bid as we are: the delivery before 7:00 that the answer rested on has been retired, and the test school asks for bread before 7:30.", drafted_by: agent };
+      // The choices are there because 3.5.3.5 added them before a person was asked.
+      const choices = [{ id: "bid", label: "Bid", proposed_by: agent }, { id: "do-not-bid", label: "Do not bid", proposed_by: agent }];
+      const set = { status: "decided" as const, candidates: choices, answer: "bid", decided_by: "Test Person", decided_at: "2026-03-20T09:00:00Z", provenance: { drafted_by: agent, approved_by: "Test Person", approved_at: "2026-03-20T09:00:00Z" } };
+      const proposed = { answer: "do-not-bid", drafted_by: agent };
       return { record: DecisionRecord, set, then: { input: ProductCapability, set: { status: "retired" }, now: "2026-03-23T09:00:00Z", leaves: [rec(DecisionRecord, { ...question, ...set, proposed })] } };
     })()],
   },

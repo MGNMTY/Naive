@@ -16,12 +16,14 @@ const withDriver = (status: "open" | "filled"): TeamPlan["roles"] => [...team.ro
 
 const about = (day: string, who: string): string => `A test driver for Daily bread for the test school, if we win it: gets the bread there before 7:30 each school day. ${who} A contractor would do until we know that we have won. Needed by ${day}, the day the sale is expected to close.`;
 const nobody = "The team plan has a test baker and no driver.", noPlan = "There is no team plan yet, so nobody is shown to do this.";
-const ask: Request = { id: "staff-for-test-school-bread-driver", wants: "team-plan", about: about("2026-05-01", nobody), from: "3.5.3.8", basis: ["opportunity/test-school-bread", "team-plan/test-business"], raised: "2026-03-02", status: "requested" };
+const ask: Request = { id: "staff-for-test-school-bread-other-roles", wants: "team-plan", about: about("2026-05-01", nobody), from: "3.5.3.8", basis: ["opportunity/test-school-bread", "team-plan/test-business"], raised: "2026-03-02", status: "requested" };
+/** The same need once the plan has the role, so the request carries that role's id. */
+const openRole = rec(Request, { ...ask, id: "staff-for-test-school-bread-test-driver", about: about("2026-05-01", "The team plan has the role of test driver, and it is still open.") });
 const noTeam = [rec(Request, { ...ask, about: about("2026-05-01", noPlan), basis: ["opportunity/test-school-bread"] })];
 
 export const specification: Specification = {
   activity: E3_5_3_8,
-  says: "Working out who a bid needs raises one request to the team plan for each role the work calls for and nobody fills, saying what the person must be able to do, whether to hire or contract, and the day they are needed; roles already filled are read from the team plan and written nowhere else.",
+  says: "Working out who a bid needs raises a request to the team plan for each role the work calls for that the plan has open, and one more for the roles the plan does not have, saying what the person must be able to do, whether to hire or contract, and the day they are needed; roles already filled are read from the team plan and written nowhere else.",
   inputs: [
     input(Opportunity, ["id", "title", "qualification", "expected_close", "pipeline_stage"], {
       missing: { answer: "stop", says: "With no sale on record there is no work to find people for." },
@@ -32,13 +34,14 @@ export const specification: Specification = {
     input(TeamPlan, ["venture", "roles"], {
       missing: { answer: "go-on", says: "Without a team plan nobody can be shown to fill the role, so it is asked for, and the request says that there is no plan yet." },
       notGoodEnough: { answer: "go-on", when: "the plan has the role and it is still open", says: "The role is known and empty, so the request names it and adds the day this work needs it filled." },
-      changed: { answer: "start-again", says: "A role that has come free needs a request. When the role asked for has been filled, the open request says so, and a person can withdraw it." },
+      changed: { answer: "start-again", says: "A role that has come free needs a request. A role the plan has gained and not filled gets a request under its own id. The open request for roles the plan did not have is then drawn up again without it. When no role is left on an open request, because the last was filled or moved, it says so, and a person can withdraw it." },
       takenBack: { answer: "go-on", says: "It is treated as if there were no plan, and the request says so." },
     }),
   ],
   writes: [writes(create(Request, "id", { ids: ["staff-for"] }), Request, {
+    id: { by: "code", from: ["opportunity.id", "team-plan.roles[].id"], says: "It starts with staff-for, then the sale. A role the team plan has open adds the id it has there. All the roles the plan does not have go on one request, which ends in other-roles, so the open one is found again by the sale alone and another wording never raises a second." },
     wants: { by: "code", from: [], says: "Always the team plan, which Human capital owns." },
-    about: { by: "worker", from: ["opportunity.title", "opportunity.qualification.decision_criteria", "opportunity.expected_close", "team-plan.roles[].name", "team-plan.roles[].status"], says: "One role in plain words: what the person does and must be able to do, that nobody fills it, whether to hire or contract, and the day they are needed, as the sale gives it." },
+    about: { by: "worker", from: ["opportunity.title", "opportunity.qualification.decision_criteria", "opportunity.expected_close", "team-plan.roles[].name", "team-plan.roles[].status"], says: "The role in plain words, or each role when the plan does not have them: what the person does and must be able to do, that nobody fills it, whether to hire or contract, and the day they are needed, as the sale gives it." },
     from: { by: "code", from: [], says: "This activity." },
     basis: { by: "code", from: ["opportunity.id", "team-plan.venture"], says: "The records the request rests on." },
     raised: { by: "code", from: [], says: "The day it is raised." },
@@ -58,10 +61,11 @@ export const specification: Specification = {
     ],
     notGoodEnough: [
       { input: Opportunity, set: { qualification: undefined, expected_close: null } },
-      { input: TeamPlan, set: { roles: withDriver("open") }, leaves: [rec(Request, { ...ask, about: about("2026-05-01", "The team plan has the role of test driver, and it is still open.") })] },
+      { input: TeamPlan, set: { roles: withDriver("open") }, leaves: [openRole] },
     ],
     changed: [
       { input: Opportunity, set: { expected_close: "2026-06-01" }, leaves: [rec(Request, { ...ask, about: about("2026-06-01", nobody) })] },
+      { input: TeamPlan, set: { roles: withDriver("open") }, leaves: [rec(Request, { ...ask, about: "The role of test driver for Daily bread for the test school is in the team plan now and has a request of its own, so a person can withdraw this one." }), openRole] },
       { input: TeamPlan, set: { roles: withDriver("filled") }, leaves: [rec(Request, { ...ask, about: "The role of test driver for Daily bread for the test school has been filled since this was asked, so a person can withdraw the request." })] },
     ],
     takenBack: [
@@ -70,7 +74,7 @@ export const specification: Specification = {
     ],
     answered: [{ record: Request, set: { status: "approved" }, then: {
       input: Opportunity, set: { expected_close: "2026-06-01" }, now: "2026-03-09T09:00:00Z",
-      leaves: [rec(Request, { ...ask, id: "staff-for-test-school-bread-driver-2026-03-09", about: about("2026-06-01", nobody), raised: "2026-03-09" })],
+      leaves: [rec(Request, { ...ask, id: "staff-for-test-school-bread-other-roles-2026-03-09", about: about("2026-06-01", nobody), raised: "2026-03-09" })],
     } }],
   },
 };

@@ -39,16 +39,17 @@ const boxWon = { claim: "The gift box reached the result it had to: buyers said 
 const barLost = { claim: "The single bar did not reach its result: buyers said the paper band looked unfinished.", kind: "against" as const, citations: cite("chose-single-bar") };
 const whoTried = { claim: "The people who took part are the ones the package is for.", kind: "context" as const, citations: [{ ref: "segment/test-gift-buyers", locator: "definition" }] };
 const tested: DecisionRecord = { ...drafted, status: "open", reasons: [boxWon, barLost, whoTried] };
+const answered = { status: "decided" as const, answer: "gift-box" };
 const withoutGroup = [rec(DecisionRecord, { ...tested, reasons: [boxWon, barLost] })];
 
 export const specification: Specification = {
   activity: E3_3_7_2,
   says: "Testing the packaging options adds what the test showed for and against each option to the packaging decision, and then puts that decision to a person; the test's plan and results stay on the test's own record.",
   inputs: [
-    input(DecisionRecord, ["id", "status", "candidates", "decides"], {
+    input(DecisionRecord, ["id", "status", "answer", "reasons", "candidates", "decides"], {
       missing: { answer: "stop", says: "A business with nothing to package has no such decision. It starts by itself when 3.3.7.1 has drafted one." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, when: "the decision holds fewer than two options", says: "A choice of one shows nothing, so 3.3.7.1 is asked for another option." },
-      changed: { answer: "start-again", says: "When an option is added before a person has answered, a reason says whether it was tested. Once a person has answered, the decision is not written to again." },
+      changed: { answer: "start-again", says: "When an option is added before a person has answered, a reason says whether it was tested. Once a person has answered, the decision is not written to again. One that is deferred and already has its reasons was put off by a person, so it is left as it is until they take it up." },
       takenBack: { answer: "stop", says: "Nobody needs a test for a question that was withdrawn." },
     }),
     input(PreRegistration, ["id", "status", "decision", "method", "measures", "results"], {
@@ -74,9 +75,9 @@ export const specification: Specification = {
     reasons: {
       by: "worker",
       from: ["decision-record.candidates[].id", "decision-record.candidates[].label", "pre-registration.results[].measure", "pre-registration.results[].verdict", "pre-registration.results[].note", "pre-registration.method.who", "segment.definition"],
-      says: "What drew people to each option and what put them off, and whether the right people were asked, each naming the result it rests on. Code refuses a reason that says an option passed when its result says it failed.",
+      says: "What drew people to each option and what put them off, and whether the right people were asked, each naming the result it rests on. They are written in the same step that opens the question, so a deferred decision with reasons can only be one a person put off. Code refuses a reason that says an option passed when its result says it failed.",
     },
-    status: { by: "code", from: ["decision-record.status"], says: "From deferred, as 3.3.7.1 leaves it, to open once the reasons are on it, which is when a person is first asked. It moves nothing else: only a person settles the decision." },
+    status: { by: "code", from: ["decision-record.status", "decision-record.reasons"], says: "From deferred with no reasons, as 3.3.7.1 leaves it, to open together with the reasons, which is when a person is first asked. A question put off after that has its reasons and stays deferred. It moves nothing else: only a person settles the decision." },
   })],
   closes: ["What drew people in and what put them off"],
   example: {
@@ -96,7 +97,10 @@ export const specification: Specification = {
       { input: Segment, set: { definition: "Anyone" }, leaves: withoutGroup },
     ],
     changed: [
-      { input: DecisionRecord, set: { candidates: [box, single, sleeve] }, leaves: [rec(DecisionRecord, { ...tested, candidates: [box, single, sleeve], reasons: [boxWon, barLost, { claim: "No test of one bar in a card sleeve is on record.", kind: "context", citations: [{ ref: "pre-registration/test-packaging-trial", locator: "measures" }] }, whoTried] })] },
+      { input: DecisionRecord, set: { status: "open", candidates: [box, single, sleeve] }, leaves: [rec(DecisionRecord, { ...tested, candidates: [box, single, sleeve], reasons: [boxWon, barLost, { claim: "No test of one bar in a card sleeve is on record.", kind: "context", citations: [{ ref: "pre-registration/test-packaging-trial", locator: "measures" }] }, whoTried] })] },
+      // Put off by a person, and then answered by one: in both the reasons and the status stay.
+      { input: DecisionRecord, set: { status: "deferred", candidates: [box, single, sleeve] }, leaves: [rec(DecisionRecord, { ...tested, status: "deferred", candidates: [box, single, sleeve] })] },
+      { input: DecisionRecord, set: { ...answered, candidates: [box, single, sleeve] }, leaves: [rec(DecisionRecord, { ...tested, ...answered, candidates: [box, single, sleeve] })] },
       { input: PreRegistration, set: { results: results("fail", "It cost too much for a small gift") }, leaves: [
         rec(DecisionRecord, { ...tested, reasons: [{ ...boxWon, kind: "against", claim: "The gift box did not reach its result: buyers said it cost too much for a small gift." }, barLost, whoTried] }),
       ] },

@@ -60,7 +60,7 @@ export const specification: Specification = {
     }),
   ],
   writes: [writes(modify(SalesOrder, ["delivery"]), SalesOrder, {
-    delivery: { by: "code", from: ["sales-order.issue_date", "sales-order.lines[].product", "sales-order.lines[].quantity", "sales-order.delivery.requested_by", "product.offering", "product.status", "service-offer.product", "service-offer.duration_days", "service-offer.status", "service-engagement.offer", "service-engagement.status", "service-engagement.end", "inventory-item.product", "inventory-item.status", "inventory-item.on_hand", "inventory-item.committed"], says: "Only the promised day is added, and the rest of the delivery stays. It is the day the slowest line can be ready, or the day the customer asked for when that is later. Work starts when the same kind of work under way ends, or on the day of the order when there is none." },
+    delivery: { by: "code", from: ["sales-order.issue_date", "sales-order.lines[].product", "sales-order.lines[].quantity", "sales-order.delivery.requested_by", "product.offering", "product.status", "service-offer.product", "service-offer.duration_days", "service-offer.status", "service-engagement.offer", "service-engagement.status", "service-engagement.end", "inventory-item.product", "inventory-item.status", "inventory-item.on_hand", "inventory-item.committed"], says: "Only the promised day is added, and the rest of the delivery stays. It is the day the slowest line can be ready, or the day the customer asked for when that is later. Work starts when the same kind of work under way ends, or on the day of the order when there is none. Only a draft order gets a day: once a person has accepted it, its day is never touched." },
   })],
   closes: ["The date the customer can be given"],
   example: {
@@ -82,6 +82,8 @@ export const specification: Specification = {
       { input: InventoryItem, set: { on_hand: 12 } },
     ],
     changed: [
+      // A person has accepted the order and agreed another day with the customer, so that day stands.
+      { input: SalesOrder, set: { status: "issued", delivery: { ...wanted, promised_by: "2026-05-20" } }, leaves: [rec(SalesOrder, { ...promised("2026-05-20"), status: "issued" })] },
       { input: SalesOrder, set: { delivery: later }, leaves: [rec(SalesOrder, promised("2026-06-01", later))] },
       { input: Product, set: { status: "live" }, leaves: on("2026-05-18") },
       { input: ServiceOffer, set: { duration_days: 15 }, leaves: on("2026-05-23") },

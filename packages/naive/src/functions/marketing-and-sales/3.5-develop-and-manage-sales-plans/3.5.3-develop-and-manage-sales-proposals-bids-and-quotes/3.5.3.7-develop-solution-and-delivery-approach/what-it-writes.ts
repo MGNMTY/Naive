@@ -57,6 +57,7 @@ export const specification: Specification = {
     }),
   ],
   writes: [writes(create(Request, "id", { ids: ["offer-for"] }), Request, {
+    id: { by: "code", from: ["opportunity.id"], says: "It starts with offer-for, then the sale, so one sale has one open request and another wording never raises a second." },
     wants: { by: "code", from: [], says: "Always a service offer. What the product itself lacks is asked for when the buyer's requirements are refined (3.5.3.2), and people are asked for in 3.5.3.8." },
     about: { by: "worker", from: ["opportunity.qualification.pain", "opportunity.qualification.metrics", "service-offer.name", "service-offer.includes", "product.name", "product-capability.name"], says: "What the offer must do for this buyer, which offer comes nearest and where it falls short, and what it can be built on." },
     from: { by: "code", from: [], says: "This activity." },

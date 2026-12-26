@@ -62,7 +62,7 @@ export const specification: Specification = {
     reasons: { by: "worker", from: ["metric.target.value", "metric-reading.value", "channel.influences[].what", "channel.influences[].weight"], says: "Code gives the result and the target. A worker says what speaks for the channel and what against, each naming its record." },
   }, {
     fields: ["question", "candidates", "reasons"], until: "a person has answered it",
-    after: { field: "proposed", says: "The answer stays in force, and what would now be proposed waits beside it on the same record until a person takes it up or not." },
+    after: { field: "proposed", says: "The answer stays in force, and what would now be proposed waits beside it on the same record until a person takes it up or not, named by the id of its option. Keep, change and close are there already, so no option is added." },
   })],
   closes: ["The judgment on each channel and the reasons for it"],
   example: {
@@ -91,7 +91,7 @@ export const specification: Specification = {
     ],
     answered: [{
       record: DecisionRecord, set: answer,
-      then: { input: Metric, set: { target: { value: 30, direction: "up" } }, now: "2026-05-10T09:00:00Z", leaves: [rec(DecisionRecord, { ...future, ...answer, proposed: { answer: keep.label, drafted_by: by } })] },
+      then: { input: Metric, set: { target: { value: 30, direction: "up" } }, now: "2026-05-10T09:00:00Z", leaves: [rec(DecisionRecord, { ...future, ...answer, proposed: { answer: keep.id, drafted_by: by } })] },
     }],
   },
 };

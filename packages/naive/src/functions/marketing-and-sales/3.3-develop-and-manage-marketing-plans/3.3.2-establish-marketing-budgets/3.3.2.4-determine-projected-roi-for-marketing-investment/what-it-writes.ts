@@ -9,9 +9,10 @@ import { E3_3_2_4 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const plan: MarketingPlan = { id: "test-spring", period: "2026-Q2", status: "in-review", objectives: [{ id: "o1", statement: "Win the first ten test customers", measure: "test customers with a first order", target: 10, by: "2026-06-30" }], budget_request: { value: 600, currency: "USD" } };
-const money: MoneySummary = { source: "records", as_of: "2026-02-20", cash: { amount: 9000, currency: "USD" }, runway_months: 9 };
+// A money summary counts in cents. A reason names whole money, as a person reads it.
+const money: MoneySummary = { source: "records", as_of: "2026-02-20", cash: { amount: 900000, currency: "USD" }, runway_months: 9 };
 const why = { claim: "The money is asked for to win the first ten test customers.", kind: "for" as const, citations: [{ ref: "marketing-plan/test-spring", locator: "objectives" }] };
-const cash = { claim: "The money comes out of the cash the test business lives on, which lasts past the day the objective is due.", kind: "against" as const, citations: [{ ref: "money-summary", locator: "runway_months" }] };
+const cash = { claim: "The money comes out of the 9000 USD the test business holds, which lasts past the day the objective is due.", kind: "against" as const, citations: [{ ref: "money-summary", locator: "runway_months" }] };
 const unseen = { claim: "No money summary is on record, so what the business can afford was not looked at.", kind: "context" as const };
 const spend: DecisionRecord = {
   id: "marketing-spend-test-spring", question: "Should the business spend the 600 USD the marketing plan test-spring asks for, spend less, or put the money elsewhere?", class: "spend-money", status: "open",
@@ -46,7 +47,7 @@ export const specification: Specification = {
     class: { by: "code", from: [], says: "Always spend-money, the class the view holds this work to, so it reaches a person who may spend." },
     status: { by: "code", from: [], says: "It opens as open. Only a person settles it." },
     options: { by: "code", from: [], says: "The same three every time: spend it, spend less, or put it elsewhere." },
-    reasons: { by: "worker", from: ["marketing-plan.objectives[].statement", "money-summary.cash", "money-summary.runway_months", "money-summary.as_of"], says: "What speaks for and against, each naming the record it rests on. The return is pointed to and never typed in." },
+    reasons: { by: "worker", from: ["marketing-plan.objectives[].statement", "money-summary.cash", "money-summary.runway_months", "money-summary.as_of"], says: "What speaks for and against, each naming the record it rests on. A sum of cash is shown in whole money, though the summary counts in cents. The return is pointed to and never typed in." },
     outcomes: { by: "code", from: ["marketing-plan.objectives[].id", "marketing-plan.objectives[].statement", "marketing-plan.objectives[].measure", "marketing-plan.objectives[].by"], says: "What the money is meant to achieve, copied from the plan's objectives, so the forecast can be checked later." },
   }, { fields: ["question", "reasons", "outcomes"], until: "a person has answered the question", after: { field: "proposed", says: "The answer stands for the sum it was given for. When the plan then asks for another sum, a new answer waits for a person to approve, and it goes no further than what was agreed." } })],
   closes: ["Whether to spend, spend less or put the money elsewhere"],
@@ -64,7 +65,7 @@ export const specification: Specification = {
     changed: [
       { input: MarketingPlan, set: { objectives: sooner }, leaves: [rec(DecisionRecord, { ...spend, reasons: [{ ...why, claim: "The money is asked for to win the first five test customers." }, cash], outcomes: [{ id: "o1", projected: "Win the first five test customers", measure: "test customers with a first order", by: "2026-05-31" }] })] },
       { input: MarketingPlan, set: { budget_request: dearer }, leaves: [rec(DecisionRecord, { ...spend, question: "Should the business spend the 900 USD the marketing plan test-spring asks for, spend less, or put the money elsewhere?" })] },
-      { input: MoneySummary, set: { cash: { amount: 2000, currency: "USD" }, runway_months: 2 }, leaves: [rec(DecisionRecord, { ...spend, reasons: [why, { ...cash, claim: "The cash the test business lives on runs out before the day the objective is due." }] })] },
+      { input: MoneySummary, set: { cash: { amount: 200000, currency: "USD" }, runway_months: 2 }, leaves: [rec(DecisionRecord, { ...spend, reasons: [why, { ...cash, claim: "The 2000 USD the test business holds runs out before the day the objective is due." }] })] },
     ],
     takenBack: [
       { input: MarketingPlan, set: { status: "retired" } },

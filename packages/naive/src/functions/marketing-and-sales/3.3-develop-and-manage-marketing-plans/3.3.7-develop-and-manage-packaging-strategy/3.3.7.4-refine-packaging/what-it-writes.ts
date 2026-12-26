@@ -21,6 +21,7 @@ const refine: DecisionRecord = {
   id: "packaging-change-test-soap-2026-06-02", question: "Should the package of test-soap be changed, now that customers have used it?", class: "public-commitment", status: "open", decides,
   candidates: [keep, thicker], reasons: [reason], outcomes: [{ id: "arrives-whole", projected: "The box arrives whole", measure: "No new case says a box arrived crushed" }],
 };
+const tighter = { ...thicker, id: "tighter-box", label: "The same box, cut to fit the bars", why: "The box has room for the bars to move." };
 const roomy = "The box has room for the bars to move";
 const decided = { status: "decided" as const, answer: "thicker-board", decided_by: "Test Founder", decided_at: "2026-06-03T09:00:00Z" };
 
@@ -36,8 +37,8 @@ export const specification: Specification = {
     }),
     input(SupportCase, ["id", "kind", "summary", "root_cause"], {
       missing: { answer: "stop", says: "No trouble with the package is on record, so there is no reason to ask for a change." },
-      notGoodEnough: { answer: "go-on", when: "the case does not say why it happened", says: "What the customer met is reason enough to ask. No change is put forward that would rest on a guess, so the other option is to find the cause first." },
-      changed: { answer: "start-again", says: "A cause that was found or put right can call for another change, so the open question is written again. One a person has answered stays, and a new wording waits beside it." },
+      notGoodEnough: { answer: "go-on", when: "the case does not say why it happened", says: "What the customer met is reason enough to ask. No change is put forward that would rest on a guess, so the other option is to find the cause first. Whoever handles the case in Customer Service finds it and writes it on the case." },
+      changed: { answer: "start-again", says: "A cause that was found or put right can call for another change, so the open question is written again. One a person has answered stays, and a change that answers the cause waits beside it, also when the answer was to find the cause first." },
       takenBack: { answer: "stop", says: "A case that turns out to be about something else gives no reason to change the package." },
     }),
   ],
@@ -47,10 +48,10 @@ export const specification: Specification = {
     class: { by: "code", from: [], says: "Always public-commitment, the class the view holds this work to." },
     status: { by: "code", from: [], says: "It opens as open. Only a person settles it." },
     decides: { by: "code", from: ["decision-record.decides"], says: "The same product as the decision it follows." },
-    candidates: { by: "worker", from: ["decision-record.candidates[].label", "support-case.root_cause", "support-case.summary"], says: "The package as it is, always first, and each change that would answer the cases. When no cause is on record, the other option is to find it." },
+    candidates: { by: "worker", from: ["decision-record.candidates[].label", "support-case.root_cause", "support-case.summary"], says: "The package as it is, always first, and each change that would answer the cases. When no cause is on record, the other option is to find it, and it says that whoever handles the case does so. The ids keep and find-cause are fixed, so 3.3.7.3 knows that neither asks for a new package." },
     reasons: { by: "worker", from: ["support-case.id", "support-case.summary", "support-case.root_cause"], says: "Why a change is worth making now, each naming the cases it comes from. Code refuses a case that does not exist." },
     outcomes: { by: "worker", from: ["support-case.summary"], says: "What should be better afterwards and how it is checked. What happened is recorded later, once the change has been in use." },
-  }, { fields: ["candidates", "reasons", "outcomes"], until: "a person has answered the question", after: { field: "proposed", says: "The answer stands. When a case it rests on is put right, the change that would answer it now waits for a person to approve." } })],
+  }, { fields: ["candidates", "reasons", "outcomes"], until: "a person has answered the question", after: { field: "proposed", says: "The answer stands. When a case it rests on is put right, the change that would answer it now waits for a person to approve, named by the id of its option. When that option is new it is added to the candidates, and the ones there are not touched." } })],
   closes: [
     "The feedback behind it, with the cases it comes from",
     "The package as it is and as it would become",
@@ -64,20 +65,20 @@ export const specification: Specification = {
     notGoodEnough: [
       { input: DecisionRecord, set: { status: "open", answer: undefined } },
       { input: SupportCase, set: { root_cause: undefined }, leaves: [rec(DecisionRecord, {
-        ...refine, candidates: [keep, { id: "find-cause", label: "Find out why the box was crushed before changing it", why: "No cause is on record.", evidence: ["support-case/test-case-2"], proposed_by: by }],
+        ...refine, candidates: [keep, { id: "find-cause", label: "Find out why the box was crushed before changing it", why: "No cause is on record. Whoever handles test-case-2 in Customer Service looks for it and writes it on the case.", evidence: ["support-case/test-case-2"], proposed_by: by }],
         reasons: [{ claim: "A box arrived crushed, and no cause is on record.", kind: "for", citations: [{ ref: "support-case/test-case-2", locator: "summary" }] }],
       })] },
     ],
     changed: [
       { input: DecisionRecord, set: { candidates: [{ id: "gift-box", label: "Three bars in a plain printed box with a ribbon", proposed_by: by }, single] }, leaves: [rec(DecisionRecord, { ...refine, candidates: [{ ...keep, label: "Keep three bars in a plain printed box with a ribbon" }, thicker] })] },
       { input: SupportCase, set: { root_cause: roomy }, leaves: [rec(DecisionRecord, {
-        ...refine, candidates: [keep, { ...thicker, id: "tighter-box", label: "The same box, cut to fit the bars", why: "The box has room for the bars to move." }],
+        ...refine, candidates: [keep, tighter],
         reasons: [{ ...reason, claim: "A box arrived crushed because it has room for the bars to move." }],
       })] },
     ],
     takenBack: [{ input: DecisionRecord, set: { status: "withdrawn" } }, { input: SupportCase, set: { kind: "question", summary: "Where can I buy another test gift box?" } }],
     answered: [{ record: DecisionRecord, set: decided, then: { input: SupportCase, set: { root_cause: roomy }, now: "2026-06-08T09:00:00Z", leaves: [
-      rec(DecisionRecord, { ...refine, ...decided, proposed: { answer: "The same box, cut to fit the bars", options: ["The same box in thicker board", "The same box, cut to fit the bars"], drafted_by: by } }),
+      rec(DecisionRecord, { ...refine, ...decided, candidates: [keep, thicker, tighter], proposed: { answer: "tighter-box", drafted_by: by } }),
     ] } }],
   },
 };

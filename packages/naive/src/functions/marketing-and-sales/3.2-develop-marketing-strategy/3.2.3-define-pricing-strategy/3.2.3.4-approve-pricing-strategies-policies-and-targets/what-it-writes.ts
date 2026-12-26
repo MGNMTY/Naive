@@ -12,7 +12,8 @@ import { ValidationPricing } from "../../../../../records/types/validation-prici
 import { ValueProposition } from "../../../../../records/types/value-proposition.record.ts";
 import { PricingAnalysis } from "../../../../shared/owed.ts";
 import { E3_2_3_4 } from "../../../handles.ts";
-import { input, rec, writes, type Rec, type Specification } from "../../../what-an-activity-writes.ts";
+import { TEST_NOW, input, rec, writes, type Rec, type Specification } from "../../../what-an-activity-writes.ts";
+import { writtenFor } from "../3.2.3.2-establish-guidelines-for-applying-pricing-and-discounting-of-products-services/what-it-writes.ts";
 import { specification as targets } from "../3.2.3.3-establish-pricing-targets/what-it-writes.ts";
 
 const line = (value: number): PriceList["lines"][number] => ({ id: "test-loaf", name: "Test bread", product: "test-bread", price: { value, currency: "USD" }, unit: "loaf" });
@@ -21,7 +22,7 @@ const tested: ValidationPricing = { venture: "test-business", product: "test-bre
 const promise: ValueProposition = { statement: "Fresh bread that a small test cafe can afford every day" };
 const aim: Goal = { id: "test-margin", statement: "Earn enough on bread to pay a second test baker", kind: "function", status: "active" };
 
-type Reason = { readonly claim: string; readonly kind: "for" | "against" | "context"; readonly citations: { readonly ref: string; readonly locator: string }[] };
+type Reason = { readonly claim: string; readonly kind: "for" | "against" | "context"; readonly citations: { readonly ref: string; readonly locator: string; readonly note?: string }[] };
 const reason = (kind: Reason["kind"], claim: string, ref: string, locator: string): Reason => ({ claim, kind, citations: [{ ref, locator }] });
 const target = (now = 4, to = 5): Reason => reason("context", `Test bread sells for ${now} USD a loaf today, and beyond a first order both sets of rules aim for ${to} USD`, "test-list", "lines");
 const noList = reason("context", "No price list is in force, so there is no price of today to compare with", "pricing-strategy", "outcomes");
@@ -33,19 +34,22 @@ const FINEST = "The finest test bread in town, whatever it costs to bake", MANY 
 const serves = reason("for", `A dearer loaf serves the goal: "${aim.statement}"`, "test-margin", "statement");
 const STAY = "Leave prices as they are", WITHOUT = "Set no pricing strategy for now";
 /** The decision as 3.2.3.3 left it, now finished, with whatever else has changed since. */
-const left = (reasons: readonly Reason[], stay = STAY, since: Readonly<Record<string, unknown>> = {}): readonly Rec[] => targets.example.leaves.map((r) => ({ ...r, value: { ...r.value, status: "open", options: [stay], reasons, ...since } }));
+const left = (reasons: readonly Reason[], stay = STAY, since: Readonly<Record<string, unknown>> = {}, drawn = TEST_NOW): readonly Rec[] =>
+  targets.example.leaves.map((r) => ({ ...r, value: { ...r.value, status: "open", options: [stay], reasons: reasons.map((x, n) => n ? x : { ...x, citations: [...x.citations, writtenFor(drawn)] }), ...since } }));
 const all = [target(), covers(), pulls, serves];
-const dearer = { outcomes: targets.example.leaves.flatMap((r) => (r.value as DecisionRecord).outcomes ?? []).map((o) => ({ ...o, projected: o.projected.replaceAll("5 USD", "6 USD") })) };
+/** 3.2.3.2 drew the rules up again and put the question off, and 3.2.3.3 gave them new targets. */
+const AGAIN = "2026-03-09T09:00:00Z";
+const dearer = { status: "deferred", candidates: targets.example.leaves.flatMap((r) => (r.value as DecisionRecord).candidates ?? []).map((c) => ({ ...c, created: AGAIN })), outcomes: targets.example.leaves.flatMap((r) => (r.value as DecisionRecord).outcomes ?? []).map((o) => ({ ...o, projected: o.projected.replaceAll("5 USD", "6 USD") })) };
 const answered = { status: "decided", answer: "cover-the-cost" };
 
 export const specification: Specification = {
   activity: E3_2_3_4,
   says: "Once the rules and the target prices are on the one decision about the pricing strategy, Naive adds leaving prices as they are as a choice, says what speaks for and against the change, and opens the decision for the founder, who answers it once.",
   inputs: [
-    input(DecisionRecord, ["id", "status", "answer", "candidates", "outcomes"], {
+    input(DecisionRecord, ["id", "status", "answer", "candidates", "outcomes", "reasons"], {
       missing: { answer: "wait", days: 14, says: "There is nothing to approve until 3.2.3.2 has drawn up rules, so it waits for them and says so after 14 days." },
       notGoodEnough: { answer: "wait", days: 14, when: "it holds no rules, or 3.2.3.3 has not added the targets for them yet", says: "Opening it half done would ask for a yes to prices nobody can see. One line that says a price cannot be named yet is enough, so no single product holds it up." },
-      changed: { answer: "start-again", says: "New rules or targets need their case written again, and the decision is opened once more if 3.2.3.2 had put it off. Once the founder has answered, nothing on it is changed." },
+      changed: { answer: "start-again", says: "New rules or targets need their case written again, and the decision is opened once more if 3.2.3.2 had put it off, which shows because its rules carry a later time than the one its first reason names. When the two times are the same a person put it off, and it stays as it is until they take it up. Once the founder has answered, nothing on it is changed." },
       takenBack: { answer: "stop", says: "A question a person withdrew is not opened again." },
     }),
     input(PriceList, ["lines", "status"], {
@@ -75,9 +79,9 @@ export const specification: Specification = {
   ],
   notYet: [{ input: PricingAnalysis, meanwhile: "It reads the targets, the prices of today and the costs itself, which is what the analysis is worked out from." }],
   writes: [writes(modify(DecisionRecord, ["options", "reasons", "status"], { ids: ["pricing-strategy"] }), DecisionRecord, {
-    status: { by: "code", from: [], says: "Open, once every set of rules has its targets. 3.2.3.2 made it deferred, and from here on this activity owns it. Only the founder answers, for the rules and the targets together, and may add a condition." },
+    status: { by: "code", from: [], says: "Open, once every set of rules has its targets, in the same write as the reasons. 3.2.3.2 made it deferred, and from here on this activity owns it. One a person put off is not opened. Only the founder answers, for the rules and the targets together, and may add a condition." },
     options: { by: "code", from: ["price-list.status"], says: "The choice beside the sets of rules: leave prices as they are, or set no strategy for now when no price list is in force. So there are always two choices or more." },
-    reasons: { by: "worker", from: ["decision-record.outcomes[].projected", "price-list.lines[].price.value", "validation-pricing.points[].cost", "value-proposition.statement", "goal.statement"], says: "How the targets stand beside today's prices and what a unit costs, and where they fit the promise and the goals or pull against them, each naming its record. A promise or a goal is quoted, so that code can see when a reason is out of date. Code refuses a price or a cost that no record holds." },
+    reasons: { by: "worker", from: ["decision-record.outcomes[].projected", "decision-record.candidates[].created", "price-list.lines[].price.value", "validation-pricing.points[].cost", "value-proposition.statement", "goal.statement"], says: "How the targets stand beside today's prices and what a unit costs, and where they fit the promise and the goals or pull against them, each naming its record. The first one also names the time the rules it was written for were drawn up, which code checks. A promise or a goal is quoted, so that code can see when a reason is out of date. Code refuses a price or a cost that no record holds." },
   })],
   closes: [
     "What the approver is asked to approve",
@@ -102,8 +106,9 @@ export const specification: Specification = {
       { input: Goal, set: { statement: "Open the test shop on Sundays" }, leaves: left([target(), covers(), pulls]) },
     ],
     changed: [
-      { input: DecisionRecord, set: dearer, leaves: left([target(4, 6), covers(6), pulls, serves], STAY, dearer) },
-      { input: DecisionRecord, set: { ...answered, ...dearer }, leaves: left(all, STAY, { ...answered, ...dearer }) },
+      { input: DecisionRecord, set: dearer, leaves: left([target(4, 6), covers(6), pulls, serves], STAY, { ...dearer, status: "open" }, AGAIN) },
+      { input: DecisionRecord, set: { status: "deferred" }, leaves: left(all, STAY, { status: "deferred" }) },
+      { input: DecisionRecord, set: { ...dearer, ...answered }, leaves: left(all, STAY, { ...dearer, ...answered }) },
       { input: PriceList, set: { lines: [line(3)] }, leaves: left([target(3), covers(), pulls, serves]) },
       { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, cost: 6, currency: "USD" }] }, leaves: left([target(), atALoss, pulls, serves]) },
       { input: ValueProposition, set: { statement: FINEST }, leaves: left([target(), covers(), reason("for", `A dearer loaf fits the promise: "${FINEST}"`, "value-proposition", "statement"), serves]) },

@@ -33,6 +33,8 @@ const renewal: DecisionRecord = {
 const unsigned: DecisionRecord = { ...renewal, due: "2026-12-31T00:00:00Z", reasons: [purpose, nothingSigned, shelf] };
 const { due: _due, ...undated } = renewal;
 const nextYear: DecisionRecord = { ...renewal, id: "alliance-renewal-test-corner-shop-2027-12-31", question: "What should happen to the partnership with test-corner-shop when it comes up for renewal on 2027-12-31?", due: "2027-12-01T00:00:00Z" };
+/** The same choice with the new plan, offered beside the one a person made. */
+const keepMonthly = { id: "keep-with-new-plan-2026-03-02", label: "Keep it as it is, with this plan against the rival jam: Agree a tasting day each month", why: "The plan the choice rested on was a tasting day each season, and it has changed since.", proposed_by: agent, evidence: ["legal/risks/test-rival-jam.json"] };
 /** What a person's choice leaves on the question. */
 const chosen = { status: "decided" as const, answer: "Keep it as it is", provenance: { drafted_by: agent, approved_by: "test-founder", approved_at: "2026-03-02T09:00:00Z", phase: "beachhead" as const, wording: "approved" as const } };
 
@@ -65,12 +67,13 @@ export const specification: Specification = {
     question: { by: "code", from: ["partner.party", "partner.renews_on"], says: "One fixed question, with the partner and the renewal date in it. What to do next after a review is a different question, asked by 3.5.5.3." },
     status: { by: "code", from: [], says: "Open. Only a person chooses." },
     options: { by: "code", from: [], says: "The same four each time: keep, widen, narrow or leave." },
+    candidates: { by: "worker", from: ["risk.treatment_plan"], says: "None while the question is open, because the four options are the choices. Once a person has chosen and the plan against a risk has changed, one is added: the same choice with the new plan. Code gives it an id that ends in the day." },
     due: { by: "code", from: ["partner.party", "partner.renews_on", "contract.counterparty", "contract.contract_type", "contract.renewal", "contract.notice_days", "contract.status"], says: "The renewal date less the days of notice in the partner or reseller contract in force with that partner, and the earliest such day when there are several. The renewal date itself when no contract is in force or it does not renew by itself. Left empty when it may renew by itself and the days of notice are not known." },
     reasons: { by: "worker", from: ["partner.purpose", "partner.owner", "contract.renewal", "contract.notice_days", "risk.title", "risk.treatment_plan", "risk.related"], says: "What the partnership is for, how its contract renews, and each open risk that names the partner with the plan against it. Where the days of notice are not known, it says so and names who is asked for them." },
     provenance: { by: "code", from: [], says: "Says that an agent drafted the wording." },
   }, {
     fields: ["due", "reasons"], until: "a person has chosen",
-    after: { field: "proposed", says: "The same choice in new words, when the plan against a risk has changed. The choice in force stays until a person approves the new words. Days of notice that change after the choice need no new words." },
+    after: { field: "proposed", says: "When the plan against a risk has changed, the same choice with the new plan is added to the candidates, and its id waits here. The choice in force stays until a person approves the new words. Days of notice that change after the choice need no new words." },
   })],
   stillNeeds: [{ type: "partner-agreement", says: "The stages the partnership is to go through and what opens each, what would set off winding it down, and what then happens to shared customers and stock." }],
   closes: ["The choice at renewal: keep as is, widen, narrow or leave, and when it must be made"],
@@ -100,7 +103,7 @@ export const specification: Specification = {
       { input: Risk, set: { status: "closed" }, leaves: [rec(DecisionRecord, { ...renewal, reasons: [purpose, terms(30)] })] },
     ],
     answered: [
-      { record: DecisionRecord, set: chosen, then: { input: Risk, set: { treatment_plan: "Agree a tasting day each month" }, leaves: [rec(DecisionRecord, { ...renewal, ...chosen, proposed: { answer: "Keep it as it is, with this plan against the rival jam: Agree a tasting day each month", drafted_by: agent } })] } },
+      { record: DecisionRecord, set: chosen, then: { input: Risk, set: { treatment_plan: "Agree a tasting day each month" }, leaves: [rec(DecisionRecord, { ...renewal, ...chosen, candidates: [keepMonthly], proposed: { answer: keepMonthly.id, drafted_by: agent } })] } },
       { record: DecisionRecord, set: chosen, then: { input: Contract, set: { notice_days: 60 }, leaves: [] } },
     ],
   },
