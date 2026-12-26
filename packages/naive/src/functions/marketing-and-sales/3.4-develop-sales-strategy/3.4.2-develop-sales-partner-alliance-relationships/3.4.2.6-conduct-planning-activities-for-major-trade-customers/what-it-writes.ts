@@ -1,12 +1,13 @@
 // What 3.4.2.6 "Conduct planning activities for major trade customers" writes. A planning meeting is called for each
-// promotion and customer. The customer account waits for its own type.
+// promotion and customer. What it fills on the customer account is in
+// record-types-to-come/customer-account.ts and is not built.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { CustomerAccount } from "../../../../shared/owed.ts";
 import { E3_4_2_6 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -56,7 +57,7 @@ export const specification: Specification = {
     }),
   ],
   notYet: [
-    { input: CustomerAccount, meanwhile: "The major customers are the ones a trade program names under who it is open to. Their name is read from the customer record, a read the design narrows to the relationship and the customer account once those types exist." },
+    { input: CustomerAccount, meanwhile: "The major customers are the ones a trade program names under who it is open to. Their name is read from the customer record, a read the design narrows to the relationship and the customer account once the relationship type exists." },
     { input: owed("relationship", "record-type", "the function views name it; its schema is not built"), meanwhile: "The customer record is read for who the customer is. Nothing says how the relationship stands, so the agenda does not say it either." },
   ],
   writes: [writes(create(Meeting, "id", { ids: ["trade-planning-"] }), Meeting, {
@@ -73,7 +74,6 @@ export const specification: Specification = {
     fields: ["goal", "agenda", "scheduled_for"], until: "a person has opened the meeting",
     after: { nothing: "What was agreed at a meeting that was held stands as it was said. An order that runs late after it goes on the agenda for the next promotion, which has a meeting of its own." },
   })],
-  stillNeeds: [{ type: "customer-account", says: "Each action agreed, which side holds it, when it is due and when it was done, carried from one meeting to the next." }],
   closes: ["The agenda, with who answers for each item", "The date of the next session"],
   example: {
     now: "2026-03-20T09:00:00Z",

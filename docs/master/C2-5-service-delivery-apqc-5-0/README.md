@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind |
@@ -86,7 +86,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | A sold service is delivered as promised, at a margin the business chose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 12 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. | Decisions and their states: `B6:decision`. |
+| Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | The lifecycle of the kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 5 record types, each owned at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
 | Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
@@ -204,7 +204,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
 | The connections view | A service system's parts cite connections (`C5:connection`). |
 | The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
-| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Marketing and sales view | Owner of sales orders and the price list, and the drafter of each contract with a customer, which External relationships owns; the port to the customer. |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |

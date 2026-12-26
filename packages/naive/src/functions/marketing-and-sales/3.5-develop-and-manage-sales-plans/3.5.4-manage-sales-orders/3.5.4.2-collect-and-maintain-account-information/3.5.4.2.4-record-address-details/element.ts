@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, Founder } from "../../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, Founder } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
 import { Connection } from "../../../../../../records/types/connection.record.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
 

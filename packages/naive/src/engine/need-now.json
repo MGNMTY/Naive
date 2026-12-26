@@ -2624,6 +2624,46 @@
         "platform": 0.6
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
+    },
+    "customer-merge": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "The same customer gets written down twice as soon as orders come in from more than one place, and once two accounts are joined someone must be able to see why, and find the old orders"
+    },
+    "loyalty-entry": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "From the first member on, the business owes people something for coming back, and only a dated line for each change can settle what one of them still has"
+    },
+    "partner-course": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Once a partner's people sell for the business, it has to know what each of them was taught and who has finished, before a customer finds out"
+    },
+    "customer-account": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.6,
+        "scale": 0.8,
+        "platform": 0.9
+      },
+      "why": "Once the same customers come back, the business has to know how closely to look after each, whom to speak to there and what was agreed, whoever answers them that day"
     }
   }
 }

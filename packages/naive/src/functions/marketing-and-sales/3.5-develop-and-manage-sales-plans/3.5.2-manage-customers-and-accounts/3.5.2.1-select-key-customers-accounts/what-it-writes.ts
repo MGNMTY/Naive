@@ -1,9 +1,10 @@
-// What 3.5.2.1 "Select key customers/accounts" writes. A person is asked which customers get the closest care. The mark
-// on the customer account waits for that type.
+// What 3.5.2.1 "Select key customers/accounts" writes. A person is asked which customers get the closest care. What
+// it fills on the customer account is in record-types-to-come/customer-account.ts and is not built.
 import { create } from "../../../../../engine/program/acts.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { CustomerAccount, CustomerMeasures } from "../../../../shared/owed.ts";
+import { CustomerMeasures } from "../../../../shared/owed.ts";
 import { E3_5_2_1 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -45,7 +46,6 @@ export const specification: Specification = {
     reasons: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "What the orders show about each customer, with the orders it rests on and no worked out total." },
   }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The id of the option that fits now waits here until a person takes it or leaves it. An option that is new is first added to the candidates, and none is taken off." } })],
   stillNeeds: [
-    { type: "customer-account", says: "Once a person has answered: the level of care each customer was given and the reason, who in the leadership stands behind it, the day the choice is looked at again and what would end it." },
     { type: "ranking", says: "The score of each customer on each criterion, with what it rests on. Capabilities owns that type, so this activity would ask for it and read it." },
   ],
   closes: [],

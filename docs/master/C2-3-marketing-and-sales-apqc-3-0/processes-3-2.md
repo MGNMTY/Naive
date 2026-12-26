@@ -184,7 +184,7 @@ Definition: Designs a program that rewards customers for coming back, enrols mem
 | Trigger | repeat customers cross a line the founder set, or the program's review falls due |
 | End state | a program approved with its published terms recorded as an obligation, or the founder declines one |
 | Primary output | loyalty-program |
-| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); campaign (Stored); decision-record (Stored); loyalty-performance (Computed); request: record obligation (Request) |
+| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); campaign (Stored); decision-record (Stored); loyalty-performance (Computed); request: record obligation (Request); loyalty-entry (Stored) |
 | Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); channel (own); survey-response (boundary); obligation (boundary); customer-measures (computed); money-summary (computed) |
 | Controls | publication policy (venture, person-only); decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

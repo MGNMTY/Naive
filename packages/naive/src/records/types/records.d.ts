@@ -335,9 +335,20 @@ export type AdvocacyPosition = {
   spend?: {
     value: number;
     currency: string;
+    /** Which of the form's three reporting methods the sum was counted under, because they give different sums */
+    method?: "lda-definitions" | "irc-6033-b-8" | "irc-162-e";
   };
   /** The risk id this position is read against, which is where a political risk assessment lives */
   risk?: string;
+  /** Each person who lobbied on it */
+  lobbyists?: {
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** Any covered public office they held before, which the disclosure form asks for */
+    former_office?: string;
+  }[];
+  /** A foreign entity's interest in the issue, or that there is none */
+  foreign_interest?: string;
   /**
    * When it last changed
    * @format date
@@ -402,6 +413,53 @@ export type Alignment = {
   }[];
 };
 
+/** Each product judged against the core product (Product Anatomy): seven answers per product, by whom and when, at <business>/product/anatomy/answers.json (process 2.1.1.1 in docs/master/C2-2-products-apqc-2-0). Six answers are scores from 0 to 3 and one is a probability. Spillover is worked out from the product cards' flows_to and is never an answer here. The weights per phase are packages/naive/src/engine/product-anatomy.json, and packages/naive/src/engine/gap.ts reads an answer as the baseline of a product target's part. */
+export type AnatomyAnswers = {
+  /** Who filled the answers: the model the judge reported, or the reasoning model or person that filled them by hand, in its own words */
+  scorer: string;
+  /**
+   * When the answers were given
+   * @format date-time
+   */
+  scored: string;
+  /** The answers of each product, keyed by the product's id (product/<id>.json) */
+  answers: {
+    [key: string]: AnatomyAnswersProduct;
+  };
+};
+
+/** One product's answers. A score may fall between two levels. */
+export type AnatomyAnswersProduct = {
+  /** How directly people the core promise is made to get it from this product. 0: not at all. 1: only indirectly. 2: part of it directly. 3: the whole promise directly */
+  promise_delivery: number;
+  /** How much the product depends on the core competence. 0: does not use it. 1: uses its outputs now and then. 2: is built on it. 3: is the competence itself, offered as a product */
+  competence_draw: number;
+  /** The probability that the product's normal use delivers what the core product must not deliver */
+  promise_breach: number;
+  /** How strongly its first users feel the problem it solves. 0: a mild preference. 1: a noticeable annoyance. 2: a real pain they already work around. 3: an urgent pain */
+  job_intensity: number;
+  /** How close it is to being usable by real users. 0: an idea. 1: parts exist. 2: most of it exists, or the current team could build it within a few months. 3: real users can use it now */
+  ready: number;
+  /** How strong its own path to revenue is. 0: none that is credible. 1: weak or distant. 2: clear and proven by others in its market. 3: buyers who would pay now */
+  revenue: number;
+  /** How easily the business could back off if it led with this product and was wrong. 0: very hard. 1: hard. 2: moderate. 3: easy */
+  reversibility: number;
+  /** How sure the judge was of promise_delivery. Left out when the answers were filled by hand */
+  promise_delivery_confidence?: number;
+  /** How sure the judge was of competence_draw. Left out when the answers were filled by hand */
+  competence_draw_confidence?: number;
+  /** Always null when a judge answered: promise_breach is itself a probability and carries no separate confidence */
+  promise_breach_confidence?: null;
+  /** How sure the judge was of job_intensity. Left out when the answers were filled by hand */
+  job_intensity_confidence?: number;
+  /** How sure the judge was of ready. Left out when the answers were filled by hand */
+  ready_confidence?: number;
+  /** How sure the judge was of revenue. Left out when the answers were filled by hand */
+  revenue_confidence?: number;
+  /** How sure the judge was of reversibility. Left out when the answers were filled by hand */
+  reversibility_confidence?: number;
+};
+
 /** One cell of a Venture Anatomy Matrix sub-matrix (EE-157). Every sub-matrix uses this shape so one calibration and one visualization serve them all. status is known, estimated or unknown, and unknown is a value, never null. valid_from and valid_to are application time (SQL:2011): when the value was true in the world. When the record knew it is system time, kept by the provenance log and the blob store (readAsOf). */
 export type AnatomyCell = unknown;
 
@@ -437,6 +495,49 @@ export type AnatomyCellEnumCell = {
   valid_to?: string;
   note?: string;
   evidence?: ValidationEvidence[];
+};
+
+/** The Product Anatomy Matrix's weights in each phase (the Succession Matrix), at packages/naive/src/engine/product-anatomy.json. The columns the weights name are the slots of a product's target architecture (packages/naive/src/engine/target.ts, EE-266). The phases themselves, their questions and their gates are the phase modules (EE-012, EE-126). Changing a weight never needs a product scored again. Version 0.x, ours and unevaluated. */
+export type AnatomyFramework = {
+  /** The version of the weights. 0.x means they are unevaluated */
+  version?: string;
+  /** What the file holds, the scale the weights use and where they come from */
+  note?: string;
+  /** How much each column counts in each phase. Discovery has none, because no product is ranked before the core product exists */
+  weights: {
+    /** The weights in the validation phase */
+    validation: AnatomyFrameworkWeights;
+    /** The weights in the beachhead phase */
+    beachhead: AnatomyFrameworkWeights;
+    /** The weights in the scale phase */
+    scale: AnatomyFrameworkWeights;
+    /** The weights in the platform phase */
+    platform: AnatomyFrameworkWeights;
+  };
+  /** What a product must score to hold a portfolio role, by role */
+  must_hold?: {
+    /** What a flagship must meet */
+    flagship?: {
+      /** The lowest promise_delivery score a flagship may have */
+      promise_delivery_at_least?: number;
+      /** The promise_breach answer a flagship must stay below */
+      promise_breach_below?: number;
+      /** Named by the file as something a flagship must hold. No design or code says how it is judged */
+      allowed_in_phase?: boolean;
+    };
+    /** What a revenue engine must meet */
+    revenue_engine?: {
+      /** The lowest revenue score a revenue engine may have (EE-017) */
+      revenue_at_least?: number;
+    };
+  };
+  /** A tie value the file keeps beside the weights. No design or code says how it is applied */
+  tie?: number;
+};
+
+/** One phase's weights, keyed by column id: the columns of the Product Anatomy Matrix, which a product target's slot names (target-architecture.schema.json) */
+export type AnatomyFrameworkWeights = {
+  [key: string]: 1 | 2 | 3;
 };
 
 /** The parts every APQC element in Naive has (EE-302, element anatomy): each part is one cell per element, graded absent, declared, built, verified or not applicable, on two layers, the framework and one business. The catalog sits at packages/naive/src/functions/anatomy-parts.json, with the parts in groups, each part naming where the framework and a business hold it and the element graph's node kinds and edges its cell is read along. packages/naive/src/checks/check-anatomy.ts holds it to itself and to the profiles (anatomy-profiles.schema.json). frameworkCells reads the framework cells along those edges. business.ts reads the business cells from a venture's assignments, workers, runs, connections and provenance. */
@@ -782,6 +883,108 @@ export type BenchmarkComparison = {
    * @format date
    */
   updated?: string;
+};
+
+/** One raw output kept as evidence for the benchmark write-up beside it, at packages/naive/test/benchmarks/<name>.json. The write-up there, JEV_VS_REASONING_MODEL_2026-10-27.md, compares two scorers of delivery methodologies on the same typed questions, and each scorer's output has its own shape: a judge's ranking run, or a reasoning model's answers. No code in this repository writes or reads these files: the tool that made them (ee recommend) is not here. A business's own benchmark against a peer is a different record type (benchmark-comparison). */
+export type Benchmark = BenchmarkRanking | BenchmarkAnswers;
+
+/** One judge's run over one case: every methodology scored and ranked */
+export type BenchmarkRanking = {
+  /** When the run was made */
+  created?: string;
+  /** The judge's versioned model id */
+  model: string;
+  /** The scoring rule that turned the answers into a ranking, by version */
+  scoring: string;
+  /** How many times the judge was asked */
+  repeat: number;
+  /** The case's domain, as the tool wrote it */
+  domain?: string;
+  /** A flag the tool wrote. Nothing in this repository says what it means */
+  unresearched?: boolean;
+  /** The version of the methodology catalog the run scored */
+  catalog_version?: string;
+  /** The file that describes the case, as a path in the tool's own repository */
+  system_file?: string;
+  /** The entity the case belongs to */
+  entity?: string;
+  /** The case scored, by name */
+  system: string;
+  /** What the judge was given */
+  inputs?: {
+    /** The case's name */
+    system?: string;
+    /** What the system is */
+    description?: string;
+    /** The methodology's decision questions with the case's answers, as one text */
+    decision_question_answers?: string;
+  };
+  /** The methodologies, highest score first */
+  ranked: BenchmarkRanked[];
+  /** Decision questions the tool listed under research triggers, each with the case's answer */
+  research_triggers?: {
+    /** The decision question's id */
+    question: string;
+    /** The case's answer to it */
+    answer: string;
+  }[];
+  /** What the whole run cost, in US dollars */
+  usd: number;
+  /** What the run may be used for */
+  note?: string;
+};
+
+/** One methodology's result */
+export type BenchmarkRanked = {
+  /** The methodology's id in the catalog */
+  id: string;
+  /** The methodology's name */
+  name: string;
+  /** Whether the catalog holds the methodology as a candidate, which the write-up marks beside its name */
+  candidate: boolean;
+  /** How well the methodology fits the whole of the case, as the judge answered */
+  whole: number;
+  /** How well it fits a part of the case, as the judge answered */
+  part: number;
+  /** The score the scoring rule gave it */
+  score: number;
+  /** The fits-when conditions that hold for the case */
+  fits_met: BenchmarkCondition[];
+  /** The unfit-when conditions that hold for the case */
+  unfit_met: BenchmarkCondition[];
+  /** The score of each run, one for each repeat */
+  runs: number[];
+  /** The highest run less the lowest */
+  spread: number;
+  /** The group of near scores it falls in, 1 the highest */
+  band: number;
+};
+
+/** One condition of the catalog the judge says holds */
+export type BenchmarkCondition = {
+  /** The condition, in the catalog's words */
+  c: string;
+  /** How probable the judge says it is that the condition holds */
+  p: number;
+};
+
+/** One scorer's answers to the same questions, before any scoring rule */
+export type BenchmarkAnswers = {
+  /** Who answered, and under what conditions */
+  scorer: string;
+  /** The answers, keyed by the methodology's name */
+  answers: {
+    [key: string]: BenchmarkAnswer;
+  };
+};
+
+/** One methodology's answers */
+export type BenchmarkAnswer = {
+  /** How well the methodology fits the whole of the case */
+  whole: number;
+  /** How well it fits a part of the case */
+  part: number;
+  [key: string]: unknown;
 };
 
 /** One strategic claim the venture is betting on, at <venture>/strategy/bets/<id>.json (route strategy/bets/[id], EE-221). A bet is to strategy what a requirement is to a product: one claim, singular and unambiguous, with the observation that would show it wrong and the method that would check it (ISO/IEC/IEEE 29148:2018 characteristics; EARS, Mavin et al. 2009, for a fixed sentence form per kind). Its kind says what sort of claim it is, and what can be done with it: an empirical claim, a forecast, a causal claim, a premise another bet rests on, or a selection rule, which is a value and is never reported as supported by evidence. The claim's parts (population, measure, comparator, threshold, resolves_by) are fields, not prose, so a machine can check that the bet is verifiable without reading the sentence; packages/naive/src/engine/bets.ts statementForm renders the fixed form from them. Naive ships no threshold and no probability: a threshold is the venture's own, and only a person sets a probability or resolves a bet (Tetlock and Gardner 2015 for the probability and the score, Brier 1950 for the score itself). Once a person registers the bet, or a pre-registration that tests it is registered, the claim never changes: a real change is a new bet that supersedes it with a reason, so the old claim and its outcome stay readable (Nosek et al., The preregistration revolution, PNAS 2018). packages/naive/src/engine/bets.ts holds the freeze and the lifecycle, the router applies it to every write, packages/naive/src/checks/check-bets.ts checks the set at rest and naive lint premises attacks each bet's premises. */
@@ -1156,6 +1359,29 @@ export type BusinessModel = {
    * @format date
    */
   updated?: string;
+};
+
+/** The controlled values of a product's business_model (EE-017), at packages/naive/src/records/vocab/business-models.json. The St. Gallen Business Model Navigator's 55 patterns are the block ids of the pattern catalog this file names, so they are written once (EE-268), and extras holds the named models those 55 lack. packages/naive/src/checks/check-ventures.ts warns on any other value, and packages/naive/src/checks/check-patterns.ts fails an extra that repeats a block id. */
+export type BusinessModels = {
+  /** The vocabulary's name, the same as its file's name without .json */
+  vocabulary?: string;
+  /** What the vocabulary holds and which checks read it */
+  note?: string;
+  /** Reference ids of the works the vocabulary rests on */
+  references?: string[];
+  /** The pattern catalog whose block ids are the St. Gallen patterns, as a path from the repository root. check-patterns.ts refuses one outside the pattern library */
+  catalog: string;
+  /** Named models the catalog lacks */
+  extras: {
+    /** The value a product's business_model holds */
+    id: string;
+    /** The model's name */
+    name: string;
+    /** Where the model comes from (EE-268) */
+    source: string;
+    /** Why the catalog's patterns do not cover it */
+    why?: string;
+  }[];
 };
 
 /** One promotion, launch, trade program or run of outreach: what it offers, who it goes to, which channels carry it, when it runs and what came back. A person activates it, because a campaign speaks in public and usually spends money. At <business>/marketing/campaigns/<id>.json (Schema.org Event (name, startDate, endDate, audience, offers); UTM parameters for attribution). */
@@ -2164,7 +2390,7 @@ export type ContinuityPlan = {
   updated?: string;
 };
 
-/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
+/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
 export type Contract = {
   /** The business this record belongs to */
   venture?: string;
@@ -2175,7 +2401,7 @@ export type Contract = {
   /** The party id of the person or organization on the other side */
   counterparty: string;
   /** What kind of agreement it is */
-  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "other";
+  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "investor-rights" | "side-letter" | "membership" | "memorandum" | "grant" | "sponsorship" | "other";
   /** Which side of it the business is on */
   our_role?: "buyer" | "seller" | "employer" | "borrower" | "lender" | "licensor" | "licensee" | "partner";
   /**
@@ -2205,7 +2431,7 @@ export type Contract = {
     kind: "obligation" | "permission" | "prohibition" | "covenant";
     text: string;
     /** Which side the term binds */
-    on?: "us" | "them";
+    on?: "us" | "them" | "both";
     /** The function or role that must meet it */
     owner?: string;
     /** The route of the record the figure comes from, where the term tests one */
@@ -2215,6 +2441,24 @@ export type Contract = {
      * @format date
      */
     due?: string;
+    /** What follows when it is not kept */
+    if_broken?: string;
+    /** The days there are to put a miss right */
+    cure_days?: number;
+    /** Each time a covenant was tested. Whether it was met is worked out from the figures, never typed */
+    tests?: {
+      /**
+       * The day it was tested
+       * @format date
+       */
+      tested_on: string;
+      /** The least the figure had to be */
+      at_least?: number;
+      /** The most it could be */
+      at_most?: number;
+      /** What it was */
+      actual: number;
+    }[];
   }[];
   /** The artifact id or path where the signed file sits; the file itself is kept outside this record */
   document?: string;
@@ -2222,6 +2466,207 @@ export type Contract = {
   governing_law?: string;
   /** The obligation ids risk and compliance opened from its terms */
   obligations?: string[];
+  /** The ids of the intellectual property assets it covers */
+  ip_assets?: string[];
+  /** For a licence or an option, how far the right it gives reaches */
+  grant?: {
+    /** Whether anyone else may hold the same right: exclusive shuts out everyone, sole leaves only the owner */
+    exclusivity?: "exclusive" | "sole" | "non-exclusive";
+    /** What the right may be used for; evaluation alone, for most options */
+    field_of_use?: string;
+    /** Where it reaches */
+    territory?: string;
+    /** Whether it may be passed on */
+    sublicensing?: boolean;
+  };
+  /** How what is paid is worked out, one line per charge */
+  charges?: {
+    /** A sum, a rate per unit, a share of something, or the least that is owed */
+    kind: "fixed" | "rate" | "percent" | "minimum";
+    /** What it pays for: a deliverable, a person or grade of person, an expense, an extension */
+    for?: string;
+    /** The sum, or the price of one unit */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What one unit is, such as hour or month */
+    unit?: string;
+    /** The share, where the charge is one */
+    percent?: number;
+    /** What a share is taken of, or why the rate is fair */
+    basis?: string;
+    /** When it is billed or owed, in the words of the agreement */
+    due?: string;
+  }[];
+  /** For an option, how it is taken up and what follows */
+  option?: {
+    /**
+     * The last day it can be taken up
+     * @format date
+     */
+    exercise_by?: string;
+    /** What the holder must do to take it up */
+    how?: string;
+    /**
+     * The day it was taken up
+     * @format date
+     */
+    exercised_on?: string;
+    /** The id of the contract it became */
+    leads_to?: string;
+  };
+  /** For an insurance policy, what it covers and how far */
+  insurance?: {
+    /** What it covers, one kind of loss per line */
+    covers: string[];
+    /** The most the insurer pays */
+    limit?: {
+      value: number;
+      currency: string;
+    };
+    /** What the business pays first */
+    excess?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** Who signed for each side */
+  signers?: {
+    /** The side they signed for */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** The position they signed in */
+    position?: string;
+    /**
+     * The day they signed
+     * @format date
+     */
+    signed_on?: string;
+  }[];
+  /** Who runs it on each side and who receives notices. No contact detail is kept here */
+  contacts?: {
+    /** Whose person they are */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** What they are the contact for */
+    role: "manages" | "receives-notices";
+  }[];
+  /** What was changed from the standard terms to reach agreement */
+  negotiated?: {
+    /** The clause */
+    clause: string;
+    /** What the standard said */
+    was?: string;
+    /** What it says now */
+    now?: string;
+    /** Which side asked */
+    asked_by?: "us" | "them";
+  }[];
+  /** What is to be supplied, one line per item. Left out where quote names a quote that holds the lines. How a charge is worked out sits in charges */
+  lines?: {
+    /** The good or service */
+    description: string;
+    /** The inventory item id, where the business holds one */
+    item?: string;
+    /** How much of it */
+    quantity?: number;
+    /** What one unit is, such as each, kilogram or hour */
+    unit?: string;
+    /** The price of one unit */
+    unit_price?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** When and how what is owed is paid, in the words of the agreement, such as 30 days from delivery */
+  payment_terms?: string;
+  /** The contract id this one changes, always the one first signed, which is never rewritten. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, a term named in removes is gone, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds */
+  amends?: string;
+  /** The ids of the terms of the contract in amends that no longer hold. Left out when amends is */
+  removes?: string[];
+  /** The contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled */
+  replaces?: string;
+  /** For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one */
+  quote?: string;
+  /** The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty */
+  allowed_by?: string;
+  /** The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back */
+  ending?: {
+    /**
+     * The day the notice was given
+     * @format date
+     */
+    notice_on: string;
+    /** Which side gave it. The business gives notice only after a person decided to */
+    by: "us" | "them";
+    /**
+     * The last day it runs because of the notice, whatever day was signed in ends
+     * @format date
+     */
+    last_day: string;
+    /** Why it is ended, with no personal details */
+    reason?: string;
+  };
+  /** For an agreement with a sales partner, what the two sides set out to do together. Left out for every other kind */
+  selling_together?: {
+    /** The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it */
+    goals?: {
+      /** The goal id */
+      goal: string;
+      /** Whether this partner alone is to reach it, or all partners of the alliance together */
+      set_for: "this-partner" | "whole-alliance";
+      /** The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term */
+      term?: string;
+    }[];
+    /** The product ids the partner may sell. Left out when it covers everything the business sells */
+    products?: string[];
+    /** The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place */
+    regions?: string[];
+    /** The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group */
+    segments?: string[];
+    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met */
+    stages?: {
+      /** A short name for the stage */
+      id: string;
+      /** What the two sides do together in this stage */
+      stage: string;
+      /** What must be true before the stage begins, one condition per line */
+      opens_when: string[];
+    }[];
+    /** How the partnership would be ended in good order */
+    wind_down?: {
+      /** What sets a wind-down off, one event per line */
+      set_off_by?: string[];
+      /** What happens to the customers the two sides share, and who serves them afterwards */
+      customers?: string;
+      /** What happens to stock, materials and anything else the two sides share or hold for each other */
+      assets?: string;
+    };
+    /** How the two sides decide what they must decide together */
+    joint_decisions?: {
+      /** What the decision is about, such as a joint promotion */
+      about: string;
+      /** Who from each side decides it, and how they reach a yes */
+      how: string;
+    }[];
+    /** The steps a dispute goes through before it reaches a court, in order */
+    dispute_steps?: {
+      /** What is done, and by whom on each side */
+      step: string;
+      /** How many days the step may take before the next one begins */
+      days?: number;
+    }[];
+  };
+  /**
+   * When the business next reviews it
+   * @format date
+   */
+  review_due?: string;
+  /** What the business may not tell others about it, one line each */
+  confidential?: string[];
   /**
    * When it last changed
    * @format date
@@ -2450,6 +2895,212 @@ export type CorrectiveAction = {
   updated?: string;
 };
 
+/** What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's. At <business>/customers/customer-accounts/<id>.json (APQC PCF 8.0 3.4.2, 3.5.2 and 3.5.4.2 (key accounts, customer plans and account details); schema.org ProgramMembership (program, membershipNumber); DAMA-DMBOK2 (one agreed record for each customer)). */
+export type CustomerAccount = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The relationship id of this customer, which says who it is, who holds it on our side and where it stands */
+  relationship: string;
+  /** How much care the business chose to give this customer; left out while nobody has chosen */
+  care?: {
+    /** key: one of the few customers given the closest care. standard: looked at and given the same care as others */
+    level: "key" | "standard";
+    /** Why the customer was put at this level, in one line, with no personal details */
+    reason: string;
+    /** Who in the leadership stands behind a key customer, by people record id */
+    sponsor?: string;
+    /**
+     * The day the choice is looked at again
+     * @format date
+     */
+    review_on?: string;
+    /** What would make the business stop giving this care, such as two years without an order */
+    ends_if?: string;
+  };
+  /** How deeply the business plans together with a customer that resells or buys in volume */
+  planning?: {
+    /** basics: orders and terms only. shared-plan: both sides agree goals and actions. joint-investment: both sides also put in money or people */
+    depth: "basics" | "shared-plan" | "joint-investment";
+    /** Why this depth suits the customer */
+    reason: string;
+  };
+  /** What the business has learned about how a business customer works and what matters to it */
+  customer_business?: {
+    /** What the customer's business does and whom it serves, in one or two sentences */
+    does: string;
+    /** How the customer makes its money */
+    earns_by?: string;
+    /** What the customer itself wants to reach with its business, which its purchases serve. What is planned together with it is in the goals of the account */
+    goals?: string[];
+    /** The issues that matter most to the customer, the most important first */
+    issues?: string[];
+  };
+  /** Where the two businesses stand together, one entry for each point and each side that sees it */
+  joint_view?: {
+    /** What sort of point it is for the two working together */
+    kind: "strength" | "weakness" | "opening" | "threat";
+    /** Which side sees it so */
+    seen_by: "us" | "them";
+    /** The point, in one sentence */
+    point: string;
+  }[];
+  /** The part each product category plays for a customer that resells */
+  category_roles?: {
+    /** The product category, in the customer's own words */
+    category: string;
+    /** What the category does for the customer, such as drawing visits or earning margin */
+    role: string;
+  }[];
+  /** The people to deal with at the customer. A person is named by party id, never by contact details */
+  contacts?: {
+    /** The person, by party id; a private customer who speaks for themselves is named here too */
+    party: string;
+    /** The subjects this person is the one to speak to or tell about */
+    about?: string[];
+    /** The part they play when the customer decides what to buy, across every sale and not only one */
+    buying_role?: "initiator" | "user" | "influencer" | "decider" | "buyer" | "gatekeeper" | "affected";
+    /** Who on our side knows them */
+    known_by?: string[];
+    /** How this person asked to be reached; what they agreed to receive is a consent and not kept here */
+    reach?: {
+      /** The ways they like, the best first */
+      ways: ("email" | "phone-call" | "text-message" | "messaging-app" | "post" | "in-person")[];
+      /** The days and hours that suit them, with the time zone and no other personal details */
+      when?: string;
+      /** The language they want, as a code such as en or es */
+      language?: string;
+    };
+  }[];
+  /** Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system. Customer Service may write these too, when a customer registers a product */
+  contact_points?: {
+    /** What sort of detail it is */
+    kind: "post-address" | "delivery-place" | "phone" | "email" | "messaging-app";
+    /** The connection id of the outside system that holds the detail */
+    system: string;
+    /** That system's own id for the detail or for the customer, never the detail itself */
+    reference: string;
+    /** Whose detail it is, by party id, when it belongs to one person */
+    person?: string;
+    /** What the detail is used for */
+    uses?: ("billing" | "delivery" | "questions")[];
+  }[];
+  /** The visits and calls planned with this customer; each one that took place is an interaction. It is emptied when the relationship ends */
+  contact_rhythm?: {
+    /** What sort of contact is planned */
+    kind: "visit" | "call" | "meeting" | "message";
+    /** How many days there are from one to the next */
+    every_days: number;
+    /** Who makes the contact, by people record id */
+    by: string;
+  }[];
+  /** What is to be sold, won or kept with this customer. Left out while nobody has planned for it. Each activity that plans changes only the goals of its own plan */
+  goals?: {
+    /** A short name for the goal, unique in this account */
+    id: string;
+    /** Which plan the goal belongs to. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer */
+    plan: "long-term" | "period" | "key-account";
+    /** The goal, in one sentence */
+    statement: string;
+    /** What is counted to see whether it is reached */
+    measure: string;
+    /** The figure to reach, when what is counted is not money */
+    target?: number;
+    /** The figure to reach, when what is counted is money */
+    target_amount?: {
+      value: number;
+      currency: string;
+    };
+    /**
+     * The day by which it is to be reached
+     * @format date
+     */
+    by: string;
+    /** The metric id that reads the measure, when there is one */
+    metric?: string;
+    /** What the customer gains when the goal is reached */
+    good_for_customer?: string;
+    /** The way chosen to reach the goal */
+    strategy?: string;
+  }[];
+  /** What was considered for this customer over the coming years and will not be done */
+  not_doing?: string[];
+  /** The actions agreed for the customer as a whole, with or without a goal behind them; the actions of one sale stay on its opportunity */
+  actions?: {
+    /** A short name for the action, unique in this account */
+    id: string;
+    /** Where the action was agreed. joint-session: with the customer, planning together. period: in the plan for the sales of one period. key-account: in the plan for a key customer. review: when the plans were gone through */
+    from: "joint-session" | "period" | "key-account" | "review";
+    /** What is to be done, with no personal details */
+    what: string;
+    /** Which side does it */
+    side: "us" | "them";
+    /** Who does it on our side, by people record id */
+    owner?: string;
+    /** Who does it on the customer's side, by party id */
+    contact?: string;
+    /**
+     * The day it is due
+     * @format date
+     */
+    due: string;
+    /**
+     * The day it was done; left out while it is open
+     * @format date
+     */
+    done_on?: string;
+    /** What became of it, with no personal details */
+    result?: string;
+  }[];
+  /** What was changed in a plan after a person agreed it, the oldest first. Left out while there is no plan */
+  changes?: {
+    /**
+     * The day the change holds from
+     * @format date
+     */
+    on: string;
+    /** Which plan was changed. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer */
+    plan: "long-term" | "period" | "key-account";
+    /** What is different now */
+    what: string;
+    /** What called for the change */
+    why: string;
+  }[];
+  /**
+   * The day the goals and actions for this customer are next gone through
+   * @format date
+   */
+  next_review?: string;
+  /** The loyalty programs the customer belongs or belonged to; the credit earned and used is on the loyalty entries */
+  memberships?: {
+    /** The loyalty program id */
+    program: string;
+    /** The member number that is theirs alone, given when they buy; left out when the program gives none, such as a stamp card */
+    number?: string;
+    /**
+     * The day they joined
+     * @format date
+     */
+    joined_on: string;
+    /** The channel id through which they joined */
+    joined_through?: string;
+    /** Where in that channel they signed up, such as the till, the order page or a named event */
+    joined_at?: string;
+    /**
+     * The day they left the program; left out while they belong to it
+     * @format date
+     */
+    left_on?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** How one kind of buyer moves from first hearing of the business to being a customer: the stages, what the person is trying to do at each, the page or person they meet, and the record that would show someone reached it. It names where the path breaks and the one change proposed. At <business>/marketing/customer-journeys/<id>.json (ISO 9241-210:2019 human-centred design (context of use, user needs, evaluation)). */
 export type CustomerJourney = {
   /** The business this record belongs to */
@@ -2489,6 +3140,10 @@ export type CustomerJourney = {
     starts_when?: string;
     /** How soon the contact follows that event, and the most often it may be repeated */
     timing?: string;
+    /** Whether this stage decides if the customer stays */
+    moment_that_matters?: boolean;
+    /** What the customer thinks and feels here */
+    thinks_and_feels?: string;
   }[];
   /** How the journey was checked: walked as a buyer, watched, or counted from records, and when */
   evaluation?: string;
@@ -2515,6 +3170,42 @@ export type CustomerJourney = {
     /** What goes wrong there, as observed rather than as feared */
     breaks?: string;
   }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One time customer accounts turned out to be the same customer and were joined: which were joined, which one stays, what showed it and which account was believed where they disagreed. A joined account keeps its state and its own fields. For as long as an entry names it as joined and no later entry undoes that one, every record that names it, such as an order or a loyalty entry, is read as naming the account in kept, and on from there when that one was joined in turn. A contract names no account: the contracts of the customer are found by the party of the relationship of each account, the kept one and every joined one. A joined account is not worked while the merge stands: no visit, review or action is due from it, and its open goals, actions, planned contacts and memberships are carried to the kept account. An entry is appended once and never moved; a merge that proves wrong is taken back by a later entry, and from that day each account is read and worked as itself again. At <business>/customers/customer-merges/<id>.json (DAMA-DMBOK2 reference and master data (matching, merging and survivorship); APQC PCF 8.0 3.5.2.5.2). */
+export type CustomerMerge = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /**
+   * The day the accounts were joined, or set apart again when this entry takes a merge back
+   * @format date
+   */
+  merged_on: string;
+  /** The customer account id that stays */
+  kept: string;
+  /** The customer accounts that were joined into it. Each keeps its state, is read as the one in kept and is not worked while the merge stands */
+  joined: string[];
+  /** What showed that they are the same customer, or that they are not when this entry takes a merge back */
+  because: string[];
+  /** Where the accounts disagreed and which one was believed. The account that stays takes that value, and both older values stay on the timeline, so an entry that takes the merge back can put them back */
+  differences?: {
+    /** The field of the customer account they disagreed on */
+    field: string;
+    /** The customer account id whose value was kept */
+    taken_from: string;
+    /** Why that value was believed, with no personal details */
+    why: string;
+  }[];
+  /** The decision record id in which a person said yes to this entry. Activity 3.5.2.5 opens it with the accounts that look alike, and writes no entry before it is answered */
+  decision: string;
+  /** The customer merge id this entry takes back; it names the same accounts, which are apart again from this day */
+  undoes?: string;
   /**
    * When it last changed
    * @format date
@@ -3287,6 +3978,99 @@ export type Department = {
   apqc: string;
   /** The role that heads it, from the roles register */
   owner?: string;
+};
+
+/** Which design documents a project needs, when each is required and the questions each must answer, at packages/naive/src/functions/capabilities/design-documents.registry.json. The documents sit in five layers: domain (DD), product (PA), experience (XD), interface (UI) and system (SD). The file describes itself, and no code in this repository reads it: its own note names design-coverage/check.mjs as its reader, which is not here. */
+export type DesignDocumentsRegistry = {
+  /** What the registry is, its companion method and what reads it */
+  $schema_note?: string;
+  /** The registry's version */
+  version: string;
+  /**
+   * When the registry was written
+   * @format date
+   */
+  created?: string;
+  /** The model that wrote it */
+  ai_model?: string;
+  /** What the registry's terms mean, by term: each kind of design, how they relate, and what starts the later ones */
+  definitions?: {
+    [key: string]: string;
+  };
+  /** How much of a document exists in a project, by status, with how each is shown */
+  status_vocabulary: {
+    /** A document answers all of its questions */
+    exists: string;
+    /** A document exists and some questions are unanswered */
+    partial: string;
+    /** No document was found */
+    null: string;
+    /** Put off, with a trigger */
+    deferred: string;
+    /** Its required_when is not met, with the reason */
+    not_applicable: string;
+  };
+  /** The stages of each layer, in order */
+  stages: {
+    /** The domain layer's stages, in order */
+    domain: string[];
+    /** The product layer's stages, in order */
+    product: string[];
+    /** The experience layer's stages, in order */
+    experience: string[];
+    /** The interface layer's stages, in order */
+    interface: string[];
+    /** The system layer's stages, in order */
+    system: string[];
+  };
+  /** Every design document the registry knows */
+  documents: DesignDocumentsRegistryDocument[];
+  /** How to read a document's required_when: each form it takes, with what the form means */
+  required_when_keys: {
+    [key: string]: string;
+  };
+};
+
+/** One design document */
+export type DesignDocumentsRegistryDocument = {
+  /** The document's id: its layer's prefix and a number. An id names a set of questions, not a folder */
+  id: string;
+  /** The layer it belongs to */
+  layer: "domain" | "product" | "experience" | "interface" | "system";
+  /** The stage of its layer it is written in, one of that layer's stages */
+  stage: string;
+  /** The document's name */
+  name: string;
+  /** Other names it goes by */
+  aliases?: string[];
+  /** What the document is for, in one sentence */
+  purpose: string;
+  /** When a project needs it, in a form required_when_keys explains: always, a declared characteristic, obligation or entity class, or a condition in words */
+  required_when: string;
+  /** The ids of the documents it builds on */
+  depends_on: string[];
+  /** The questions the document must answer */
+  questions: {
+    /** The question's id: the document's id, then Q and a number */
+    id: string;
+    /** The question */
+    text: string;
+    /** The work the question comes from */
+    source?: string;
+  }[];
+  /** What marks a file as this document when a project is checked for it */
+  evidence: {
+    /** Values of a file's frontmatter type that fit it */
+    frontmatter_types: string[];
+    /** Words in a title that fit it */
+    title_patterns: string[];
+    /** Path patterns that fit it */
+    path_globs: string[];
+  };
+  /** What must hold for the document to count as done */
+  done_when: string;
+  /** The works the document rests on */
+  sources?: string[];
 };
 
 /** One line of a detection ledger (<venture>/governance/detectors/<id>.trials.jsonl). A trial line is one call: the score, the criterion in force and the call. A resolution line comes later, names the trial and says how it turned out: hit, miss, false alarm or correct rejection. The file is append-only: each line carries the hash of the line before, as the provenance log does, so an edited or deleted line breaks the chain. Silence is no data: a trial with no resolution is unresolved. */
@@ -5565,6 +6349,12 @@ export type IcpProfile = {
   conversation?: ConversationRef[];
 };
 
+/** Every idea the founder has about the business, in the founder's own words, at <business>/raw/dump.md (EE-059). It is never rewritten once written; a later capture is a raw-dump record of its own (EE-070). */
+export type IdeaDump = {
+  /** The founder's words, verbatim */
+  text: string;
+};
+
 /** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. */
 export type IdeaGraph = {
   version: string;
@@ -6054,6 +6844,8 @@ export type Interaction = {
      */
     due: string;
   }[];
+  /** The bills it was about */
+  invoices?: string[];
   /**
    * When it last changed
    * @format date
@@ -6244,6 +7036,29 @@ export type IpAsset = {
   assignment?: string;
   /** The product ids it protects */
   products?: string[];
+  /**
+   * The first filing date, which later filings abroad count from
+   * @format date
+   */
+  priority_date?: string;
+  /** Anyone who holds it jointly */
+  co_holders?: {
+    /** The party id of the joint holder */
+    party: string;
+    /** What they may do without the others */
+    may_alone?: string;
+  }[];
+  /** How an unregistered asset is kept safe, such as limited access or a confidentiality agreement by contract id */
+  protection?: string[];
+  /** The exact ownership line others must show beside it */
+  notice?: string;
+  /** Limits on using this one asset */
+  restrictions?: {
+    /** The limit, in a sentence */
+    limit: string;
+    /** The contract id or the rule it comes from */
+    source?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -6899,7 +7714,7 @@ export type LegalHold = {
   updated?: string;
 };
 
-/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
+/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
 export type LegalMatter = {
   /** The business this record belongs to */
   venture?: string;
@@ -6943,6 +7758,91 @@ export type LegalMatter = {
   privileged?: boolean;
   /** How it ended, and whether that matched what counsel predicted */
   outcome?: string;
+  /** The number the court or agency gave it, which is not counsel's own billing number */
+  case_number?: string;
+  /** What the matter is about, in a sentence or two */
+  summary?: string;
+  /** The contract id of the engagement letter counsel acts under */
+  contract?: string;
+  /**
+   * When the work is expected to end
+   * @format date
+   */
+  expected_close?: string;
+  /** What each side has demanded or offered to end it */
+  offers?: {
+    /** Who made it */
+    by: "us" | "them";
+    /** The sum asked or offered */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What else it asks for */
+    terms?: string;
+    /**
+     * The day it was made
+     * @format date
+     */
+    made_on: string;
+    /**
+     * The day it lapses
+     * @format date
+     */
+    lapses_on?: string;
+    /** What came of it */
+    answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
+  /** What happened, as the business knows it, one fact per line */
+  facts?: {
+    /** The fact */
+    fact: string;
+    /** The routes of the records that show it */
+    evidence?: string[];
+  }[];
+  /** The legal question the business needs answered */
+  question?: string;
+  /** The laws, duties and contracts it turns on, by route where the business holds a record */
+  turns_on?: string[];
+  /** What the business could lose. The sum, where there is one, is in exposure */
+  could_lose?: string;
+  /** What the business could win */
+  could_win?: string;
+  /** The dates that must not be missed */
+  dates?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What is due */
+    what: string;
+    /** The route of the notice or contract that sets it */
+    from?: string;
+  }[];
+  /** The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record */
+  tasks?: {
+    /** A short name for the task, unique in the matter */
+    id: string;
+    /** What must be done */
+    what: string;
+    /** Who does it */
+    done_by: "business" | "outside-counsel";
+    /** The person id, for a task the business does itself */
+    person?: string;
+    /** What a lawyer has to know, for a task given to one */
+    knowledge?: string;
+    /**
+     * The day it has to be done by
+     * @format date
+     */
+    due?: string;
+    /** What it may cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+  }[];
   /**
    * When it last changed
    * @format date
@@ -7236,6 +8136,39 @@ export type Lot = {
   /** Where the number is marked, on the unit and on the carton */
   marking?: string;
   note?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One dated change to the credit of one loyalty member: earned, given, redeemed, lapsed or corrected. It is appended once and never moved. What a member still has, and what the business owes all members, is worked out from the entries and is never stored: earned, given and corrected-up add, and redeemed, lapsed and corrected-down take away. The rules and the worth of one unit are on the loyalty program. At <business>/customers/loyalty-entries/<id>.json (Schema.org ProgramMembership (membershipPointsEarned); IFRS 15 B39 to B43 (credit a customer may use later is owed until it is used or lapses)). */
+export type LoyaltyEntry = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The loyalty program id, whose rules and unit the entry is in */
+  program: string;
+  /** The customer account id of the member */
+  member: string;
+  /**
+   * The day the credit was earned, used, lapsed or put right
+   * @format date
+   */
+  happened_on: string;
+  /** What happened to the credit, and so whether it grew or shrank. given: a gift that no order earned. corrected-up and corrected-down put an earlier entry right */
+  kind: "earned" | "given" | "redeemed" | "lapsed" | "corrected-up" | "corrected-down";
+  /** How many units of the program's credit it is about, always above zero. The kind says whether they are added or taken away */
+  units: number;
+  /** The sales order id that earned the credit or on which it was used, when there is one. A lapse and a gift have none */
+  order?: string;
+  /** What the member got for the credit, when it was redeemed */
+  reward?: string;
+  /** The loyalty entry id that this one puts right */
+  corrects?: string;
+  /** Why the entry was made, when no order shows it, such as a gift for a late delivery or credit missed at the till, with no personal details */
+  reason?: string;
   /**
    * When it last changed
    * @format date
@@ -7765,6 +8698,165 @@ export type MarketingDesignSystem = {
 /** The inputs the choice rests on, by key from marketing/design-system/inputs: mission, problem, icp:<id>, alignment:<id>, market:<product>, founder:<id>, competitor:<name> */
 export type MarketingDesignSystemFrom = string[];
 
+/** Who a business's public site speaks to, what each audience needs to learn and from which record, and how prominent each piece of information must be (EE-062), with what each type of customer looks for (EE-063) and the words each page shows (EE-216), at packages/naive/src/functions/marketing-and-sales/marketing/site/matrix.json. packages/naive/src/functions/marketing-and-sales/marketing/site/presence.ts scores a site against it, site/plan.ts plans one from it, and copy.ts lists the words a page needs from it. Version 0.x, ours and unevaluated. */
+export type MarketingMatrix = {
+  /** The matrix's version, which a site's score and sitemap carry */
+  version: string;
+  /** What the matrix is and how far to trust it */
+  note?: string;
+  /** Who the site speaks to, by audience id (EE-062) */
+  audiences: {
+    [key: string]: {
+      /** The audience's name, as a person reads it */
+      label: string;
+      /** How much the audience counts now: one number, or a number for each fact about the business with a default */
+      weight: number | MarketingMatrixWeights;
+      /** Why the audience counts that much, used where an item gives no reason of its own */
+      why: string;
+    };
+  };
+  /** The facts about the business that weigh the audiences, each with what it means */
+  facts?: {
+    /** What it means for the business to be raising money */
+    raising: string;
+    /** What it means for the business to be hiring */
+    hiring: string;
+    /** What it means for the business to be inviting contributors */
+    contributors: string;
+  };
+  /** Where on the site an item must sit, by level, from how much it is needed */
+  prominence: {
+    /** The home level */
+    home: MarketingMatrixLevel;
+    /** The nav level */
+    nav: MarketingMatrixLevel;
+    /** The linked level */
+    linked: MarketingMatrixLevel;
+    /** The anywhere level */
+    anywhere: MarketingMatrixLevel;
+  };
+  /** The types of page a site has, by type, each with the regular expression that recognizes one by its path and label */
+  pages: {
+    [key: string]: string;
+  };
+  /** The information a site may need to show, by item id */
+  items: {
+    [key: string]: MarketingMatrixItem;
+  };
+  /** The words each page shows, as records (EE-216) */
+  copy: {
+    /** What chrome and kinds are for */
+    note?: string;
+    /** The elements a site shows whatever its sections, which no section covers */
+    chrome: {
+      /** The element's id */
+      item: string;
+      kind: MarketingMessageKind;
+      /** The element's name, as a person reads it */
+      label: string;
+      /** The records its words come from, each as a route and a field, <route>#<field> */
+      from: string[];
+      /** Why the site needs it */
+      why: string;
+    }[];
+    /** Where each item's words sit in the messaging hierarchy, by item id */
+    kinds: {
+      [key: string]: MarketingMessageKind;
+    };
+  };
+  /** What each type of customer looks for on a site (EE-063). The reasons are claims to test, not findings */
+  customer_types: {
+    /** How a customer is placed into types and how far to trust the reasons */
+    note?: string;
+    /** What customers in general look for, used where a type gives an item no reason and when no type fits */
+    default: {
+      /** Its name, as a person reads it */
+      label: string;
+      /** What each item matters to them, by item id */
+      why: MarketingMatrixReasons;
+    };
+    /** The customer types, by type id. A customer profile's customer_type names one */
+    types: {
+      [key: string]: {
+        /** The type's name, as a person reads it */
+        label: string;
+        /** Who the type covers */
+        about: string;
+        /** The items that matter to this type more or less than to customers in general, by item id */
+        why: MarketingMatrixReasons;
+        /** The regular expression that recognizes the type from words about the customer when no judge is asked */
+        match: string;
+      };
+    };
+    /** The lowest probability at which a type counts */
+    floor: number;
+  };
+  /** Each page type's name as a person reads it, by page type */
+  page_labels: {
+    [key: string]: string;
+  };
+  /** The words that say an item is needed only while a fact holds, by fact */
+  when: {
+    /** The words for a business that is raising money */
+    raising: string;
+    /** The words for a business that is hiring */
+    hiring: string;
+    /** The words for a business that is inviting contributors */
+    contributors: string;
+  };
+};
+
+/** An audience's weight for each fact that holds, and otherwise the default */
+export type MarketingMatrixWeights = {
+  /** The weight while the business is raising money */
+  raising?: number;
+  /** The weight while the business is hiring */
+  hiring?: number;
+  /** The weight while the business is inviting contributors */
+  contributors?: number;
+  /** The weight when none of the named facts holds */
+  default: number;
+};
+
+/** One level of prominence */
+export type MarketingMatrixLevel = {
+  /** The need from which an item must be this prominent */
+  at_least: number;
+  /** Where on the site that is, in words */
+  means: string;
+  /** The level's order, a higher number being more prominent */
+  rank: number;
+};
+
+/** One piece of information. Every item is public by default */
+export type MarketingMatrixItem = {
+  /** The item's name, as a person reads it */
+  label: string;
+  /** What a page must tell a visitor for the item to count as present */
+  question: string;
+  /** The record type the information comes from (packages/naive/src/records/data-model.json) */
+  record: string;
+  /** How much the item matters to each audience, by audience id. For customers the customer types decide instead */
+  audiences: {
+    [key: string]: number;
+  };
+  /** The page types it belongs on */
+  belongs: string[];
+  /** Words that show the item is present when no judge is asked */
+  keywords: string[];
+  /** Why each audience looks for it, by audience id. Where it says nothing the audience's own why is used */
+  why?: {
+    [key: string]: string;
+  };
+  /** The component that shows it, a kind of the layout's container catalog (container-catalog.schema.json) */
+  component: string;
+};
+
+/** How much each item matters to a customer, and why, by item id */
+export type MarketingMatrixReasons = {
+  [key: string]: (number | string)[];
+};
+
 /** One element of the words a public page shows, at marketing/message/<id>.json (EE-216): the tagline, a headline, a subhead, the value proposition, a call to action with where it leads, a proof point, an objection answered, the contact line. The hierarchy is the standard one, positioning first and proof last, after April Dunford: positioning says what the venture is and whom it is for, the value propositions say what each audience gets, and the proof points stand behind them. Each element is its own record, so a person approves the words one element at a time, and each names the records its words come from (cites), including the ones still missing, so no page claims what no record holds. The page is built from these records and the sitemap, never the other way round (naive copy gaps). Version 0.x, unevaluated. */
 export type MarketingMessage = {
   version: string;
@@ -8151,6 +9243,8 @@ export type Metric = {
   };
   /** What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped */
   decision_criteria?: string;
+  /** What moves the number, in plain words */
+  drivers?: string[];
   /** The goal it serves, as a goal id or <goal>/<measure> */
   goal?: string;
   /** The person or role who answers for the definition and the reading */
@@ -8712,6 +9806,56 @@ export type NaiveConfigRule = {
   note?: string;
 };
 
+/** For each record type a business holds, how probable it is that a business needs it in each phase, raised or lowered by facts about the business (EE-028), at packages/naive/src/engine/need-now.json. packages/naive/src/engine/need-now.ts reads it to say what to work on now, what comes soon and what to hold back, and the route table and the phase modules derive when a record type starts from it. packages/naive/src/checks/test.ts checks that it names every record type of level venture and no other. Its $defs hold the priors and the condition the venture packages use too. */
+export type NeedNow = {
+  /** The version of these priors. 0.x means they are ours and unevaluated */
+  version?: string;
+  /** What the file holds and how to read it */
+  note?: string;
+  /** The line a record is suggested at: at or above it in the current phase the record is suggested now, and at or above it in the next phase it is coming soon (EE-028) */
+  suggest: number;
+  /** The priors, keyed by record type id (packages/naive/src/records/data-model.json) */
+  records: {
+    [key: string]: NeedNowRecord;
+  };
+};
+
+/** One record type's priors */
+export type NeedNowRecord = {
+  /** The probability in each phase, before any condition */
+  base: NeedNowBase;
+  /** Conditions that raise or lower the probability, applied in the order they are listed */
+  when?: NeedNowCondition[];
+  /** Why a business needs the record at those phases, shown beside the suggestion */
+  why: string;
+};
+
+/** The probability that it is needed in each of the five phases (EE-012). packages/naive/src/checks/check-phases.ts fails a record type with no prior for a phase */
+export type NeedNowBase = {
+  /** The probability in the discovery phase */
+  discovery: number;
+  /** The probability in the validation phase */
+  validation: number;
+  /** The probability in the beachhead phase */
+  beachhead: number;
+  /** The probability in the scale phase */
+  scale: number;
+  /** The probability in the platform phase */
+  platform: number;
+};
+
+/** One fact about the business that raises or lowers a prior */
+export type NeedNowCondition = {
+  /** The fact tested: a fact's name (true when the fact holds), name:value (true when the fact is that value or its list holds it) or name>=n (true when the fact is at least that number). The facts are those factsOf gives in packages/naive/src/engine/need-now.ts and, for a package, the ones the question matrix sets */
+  if: string;
+  /** The one phase the condition applies in. Left out, it applies in every phase */
+  phase?: Phase;
+  /** When the fact holds, the probability is raised to this if it is lower */
+  at_least?: number;
+  /** When the fact holds, the probability is lowered to this if it is higher */
+  at_most?: number;
+};
+
 /** One entry of the venture's obligations register, its compliance calendar (ISO 37301:2021 clause 4.5, compliance obligations; APQC 11.2.2.2, identify applicable requirements), at legal/obligations/<id>.json (route legal/obligations/[id]): one duty the venture must meet by a date, such as a franchise tax, an annual report, a Form D, an 83(b) election, a licence renewal or a contract's notice date, with who imposes it, who owns it and what proves it was met. The agent prepares; a person files, signs and pays. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Obligation = {
   /** The obligation's id, the file name without .json */
@@ -9182,6 +10326,8 @@ export type Opportunity = {
     currency: string;
     cadence: "one-time" | "monthly" | "annual";
   };
+  /** The service offer the sale is for, by service offer id, when it is for one */
+  service?: string;
   /**
    * When the deal is expected to close
    * @format date
@@ -9359,6 +10505,53 @@ export type Opportunity = {
       done_on?: string;
     }[];
   };
+  /** Each rival likely to offer for this sale. Every judgment says whether we know it or guess it. Each rival's published prices are on its competitor record */
+  rivals?: ({
+    /** The competitor id, when there is a record for one */
+    competitor?: string;
+    /** The rival by name, when there is no competitor record for it */
+    name?: string;
+    /** How likely it is to make an offer */
+    likely: {
+      /** high: we expect an offer from it. medium: it may. low: it could but we do not expect it */
+      chance: "high" | "medium" | "low";
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+    /** Whether it does this work for the buyer today; left out while nobody has asked */
+    holds_the_work?: {
+      /** True when it holds the work now */
+      now: boolean;
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+    /** Where its offer stands against ours in the buyer's eyes, one entry for each point */
+    against_ours?: {
+      /** What the buyer compares, such as the delivery time */
+      point: string;
+      /** Whether the rival is stronger or weaker than us on it */
+      rival_is: "stronger" | "weaker";
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    }[];
+    /** The range its price for this one sale is expected to fall in */
+    price?: {
+      /** The lowest price we expect from it */
+      lowest: number;
+      /** The highest price we expect from it */
+      highest: number;
+      /** ISO 4217 code, such as USD */
+      currency: string;
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+  } & ({
+    /** The competitor id, when there is a record for one */
+    competitor: string;
+  } | {
+    /** The rival by name, when there is no competitor record for it */
+    name: string;
+  }))[];
   /** The owner's judgment of the chance this sale is won; a forecast weights the value by it and stores the result elsewhere */
   win_probability?: {
     /** The chance of winning, from 0 to 100 */
@@ -9435,6 +10628,8 @@ export type OrgUnit = {
   classification?: "company" | "division" | "department" | "team" | "board" | "committee";
   /** The function of the 13 this unit carries, when it carries one */
   function?: string;
+  /** The segment ids this unit or place serves */
+  markets?: string[];
   /** Who answers for the unit (org:headOf): a person of the business, a role, or both */
   head?: {
     person?: string;
@@ -9542,6 +10737,53 @@ export type Ownership = {
   }[];
 };
 
+/** One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out. At <business>/sales/partner-courses/<id>.json (Schema.org Course and CourseInstance (teaches, about, instructor); xAPI 1.0.3 statement (a person completed something on a day)). */
+export type PartnerCourse = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** What the course is called */
+  title: string;
+  /** The relationship ids of the sales partners whose people it is given to */
+  relationships?: string[];
+  /** What the partner's people are to learn, one topic per line */
+  topics: {
+    /** A short name for the topic */
+    id: string;
+    /** What a person can do afterwards, such as show the product or answer an objection to its price */
+    topic: string;
+    /** The product id the topic is about, when it is about one */
+    product?: string;
+    /** True when nobody has finished the course without this topic */
+    required: boolean;
+  }[];
+  /** What a person must do or show to have finished, such as every required topic and a practice sale */
+  finished_when?: string;
+  /** The interaction ids of the sessions it was given in. Who came to each is read from there */
+  sessions?: string[];
+  /** Each person who has finished the course, one line per person */
+  finished?: {
+    /** The party id of the person at the partner. No contact details are kept here */
+    person: string;
+    /**
+     * The day the person finished
+     * @format date
+     */
+    on: string;
+    /** What showed it, such as a practice sale, with no personal details */
+    shown_by?: string;
+  }[];
+  /** The partner course id this one takes the place of, such as when a product changed. Who finished the earlier one stays there */
+  replaces?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One outside organization the business keeps a standing relationship with, and the role it plays: a partner or alliance, an analyst, a publication or outlet, a government body, a standards body, a trade group or a community. The organization itself is a party record; this says what it is to the business, who holds the relationship, what it costs and when it is next up for renewal. At <business>/relationships/partners/<id>.json (W3C ORG organization and membership; a role held on a party). */
 export type Partner = {
   /** The business this record belongs to */
@@ -9578,6 +10820,11 @@ export type Partner = {
      * @format date
      */
     since?: string;
+    /**
+     * When this contact was last checked to be right
+     * @format date
+     */
+    checked_on?: string;
   }[];
   /** What this body decides, covers or sets standards for, in the words it uses */
   topics?: string[];
@@ -9595,6 +10842,38 @@ export type Partner = {
    * @format date
    */
   renews_on?: string;
+  /** How strong the business needs this relationship to be, so a reading of how it stands shows where the effort goes */
+  standing_wanted?: "weak" | "sound" | "strong";
+  /**
+   * When this owner took the relationship on, which is not when the relationship began
+   * @format date
+   */
+  owner_since?: string;
+  /** What the owner must do to hold the relationship, one duty per line */
+  owner_duties?: string[];
+  /** In whose name a membership is held: the word business, or the person id of the one member */
+  member?: string;
+  /**
+   * When the relationship is next reviewed
+   * @format date
+   */
+  review_due?: string;
+  /** For an outlet or a publication, how far it reaches and whom */
+  reach?: {
+    /** What kind of outlet it is */
+    medium?: "print" | "broadcast" | "online" | "podcast" | "newsletter" | "social" | "other";
+    /** The place or field it covers */
+    area?: string;
+    /** Who reads, hears or watches it */
+    audience?: string;
+    /** How many people it reaches */
+    size?: number;
+    /**
+     * The day the size was read
+     * @format date
+     */
+    read_on?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -10130,6 +11409,9 @@ export type PhaseModuleCheckpoint = {
   note?: string;
 };
 
+/** One of the five phases of a business, in order (EE-012). A record that names a phase refers to this. The phase a business is in is venture.json phase, which is its state on the graph (packages/naive/src/engine/kinds), and the phases themselves are the phase modules in packages/naive/src/phases. */
+export type Phase = "discovery" | "validation" | "beachhead" | "scale" | "platform";
+
 /** One request to depart from a rule a policy sets, with the reason, what holds the risk down meanwhile and the date it lapses. Approving one widens what the rules permit, so a person approves it and it always expires. At <business>/legal/policy-exceptions/<id>.json (ISO/IEC 27001:2022 Annex A 5.1 policies for information security; ISO 37301:2021 clause 8.1). */
 export type PolicyException = {
   /** The business this record belongs to */
@@ -10436,6 +11718,8 @@ export type PressRelease = {
     /** The person id, or the party id of someone outside */
     said_by: string;
     text: string;
+    /** The position that makes them worth quoting, as printed */
+    role?: string;
   }[];
   /** The records that show the thing announced happened, each named by its route */
   about?: string[];
@@ -10458,6 +11742,10 @@ export type PressRelease = {
   publication?: string;
   /** The decision id in which a person approved this exact text */
   approval?: string;
+  /** The person or role id who answers questions about it. No phone number or email is kept here */
+  contact?: string;
+  /** The artifact ids of the pictures and files sent with it */
+  attachments?: string[];
   /**
    * When it last changed
    * @format date
@@ -11641,6 +12929,13 @@ export type Quote = {
     /** Why the offer changed, in a sentence */
     reason: string;
   };
+  /** Each requirement or clause of the customer's that we do not accept as it stands, and what we offer in its place. Left out when we accept them all */
+  exceptions?: {
+    /** The requirement or clause, by the customer's own number or words */
+    point: string;
+    /** What we offer in its place, or that we offer nothing for it */
+    instead: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -11668,6 +12963,20 @@ export type Raise = {
   };
   /** What the money reaches that changes the venture's value, in a sentence */
   milestone: string;
+  /** What the money will be spent on, one line per purpose */
+  uses?: {
+    /** The purpose */
+    use: string;
+    /** The amount for it, in the ask's currency */
+    amount: number;
+  }[];
+  /** For a loan, how it will be paid back */
+  repayment?: {
+    /** What repays it */
+    source: string;
+    /** What pays it if the first source falls short */
+    fallback?: string;
+  };
   /** The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c)) */
   exemption?: "reg-d-506b" | "reg-d-506c" | "reg-cf" | "reg-a" | "non-us" | "none" | "unknown";
   /**
@@ -11724,6 +13033,23 @@ export type Raise = {
   note?: string;
 };
 
+/** One capture in the founder's own words, at <business>/raw/dump/<id>.md (EE-070). It is never rewritten: a new capture is a new record. In the file, every field but the text is front matter. A file a person dropped in by hand has the text alone. */
+export type RawDump = {
+  /** The time of the capture and a short suffix, as packages/naive/src/engine/generators/raw-dump.ts makes it */
+  id?: string;
+  /**
+   * When it was captured
+   * @format date-time
+   */
+  captured?: string;
+  /** Where it came from, such as naive capture or a push to raw/ */
+  channel?: string;
+  /** Whose words these are, as a person id */
+  person?: string;
+  /** The founder's words, verbatim, without the front matter */
+  text: string;
+};
+
 /** Where a founder-supplied source came from, at raw/sources/<id>/source.json (EE-070, EE-192). text.md is the text, written with this record. original.* stays out of git. Raw is immutable. fetched_at, url, archive_of, http_status and self_reported are null when not known. sha256 is the text, written by the router on a new write. A record from before EE-192 may omit the new fields. */
 export type RawSource = {
   id: string;
@@ -11749,6 +13075,12 @@ export type RawSource = {
   sha256?: string;
   /** Whether the source is the subject's own account, or null when that is not judged */
   self_reported?: boolean | null;
+};
+
+/** The text of one source the founder supplied, at <business>/raw/sources/<id>/text.md. Where it came from, and the sha256 of this text, are in the raw-source record beside it (EE-070, EE-192). It is never rewritten. */
+export type RawText = {
+  /** The source's text, as it was fetched or supplied */
+  text: string;
 };
 
 /** One recall or corrective action on a product already in customers' hands: the hazard, the affected units, the remedy, who is notified and how many were reached. Starting and closing one is a person's decision. At <business>/support/recalls/<id>.json (ISO 10393:2013 consumer product recall). */
@@ -11900,9 +13232,13 @@ export type RecordTypeCatalog = {
       [key: string]: unknown;
     };
     required?: string[];
+    /** Fields of which a record needs at least one */
+    at_least_one_of?: string[];
     refs?: {
       field: string;
       to: string;
+      /** A narrower check that already follows this field. Left out, the shared check does (packages/naive/src/checks/check-record-references.ts) */
+      checked_by?: string;
     }[];
     decision_class?: string;
     writer?: "function" | "person";
@@ -11949,6 +13285,220 @@ export type Reference = {
       why: string;
     };
   }[];
+};
+
+/** A release of one business, its static shell, in two files. <business>/.release/release.json is the manifest: every confirmed record frozen in with its date and who confirmed it, what stays live, the route table and the frozen command answers. <business>/.release/card.json is the release card, the few numbers a reader sees first, assembled from the manifest. A file with headline is the card and any other is the manifest. packages/naive/src/router/orchestration/releases.ts writes both and its header states the rules by id (C-11, C-13, C-17, H-4, O-7). */
+export type Release = {
+  /** The id of the business */
+  venture: string;
+  /** The business's name */
+  name: string;
+  /** The phase the business was in */
+  phase: Phase;
+  /** The release id: a hash of what the release holds, so the same business gives the same id */
+  release: string;
+  /**
+   * When it was built, by the clock
+   * @format date-time
+   */
+  built_at: string;
+  /**
+   * The time the release was built as of, an input (--now)
+   * @format date-time
+   */
+  now?: string;
+  /** What the release and its cache are keyed by (C-17). A change to any part starts the cache fresh */
+  key?: {
+    /** The framework version (packages/naive/src/records/VERSION) */
+    framework: string;
+    /** A hash of every package definition */
+    packages: string;
+    /** The model named in MENTURA_MODEL, or null when none was */
+    model: string | null;
+  };
+  /** Every confirmed record frozen in, by file. The frozen copy is at .release/records/<file> */
+  records?: {
+    /** The record's path in the business folder */
+    file: string;
+    /** Its record type */
+    record: string;
+    /** Its route */
+    route: string;
+    /** The route in the route table, with [id] for an item of a collection */
+    route_template: string;
+    /** The item's id, when the record is an item of a collection */
+    id?: string;
+    /**
+     * When a person confirmed it. Null for a decision that records no approval time
+     * @format date-time
+     */
+    as_of: string | null;
+    /** Who confirmed it */
+    confirmed_by: string;
+    /** The names of the private fields left out of the frozen copy */
+    withheld_fields?: string[];
+    /** The sha256 of the frozen copy */
+    sha256: string;
+  }[];
+  /** What stays live, each named with where to read it (C-11, C-14) */
+  holes?: {
+    /** decision: an open decision. money: a money account. stream: append-only activity. attribute: one field another system masters */
+    kind: "decision" | "money" | "stream" | "attribute";
+    /** The hole's name: a decision's id, an item's id, a stream's folder or a route and its field */
+    name: string;
+    /** The file it is read from */
+    file: string;
+    /** Its record type */
+    record: string;
+    /** Its route */
+    route: string;
+    /** The route in the route table, or null for a stream found as a folder */
+    route_template: string | null;
+    /** Why it stays live */
+    why: string;
+    /** The command or place that reads it live */
+    live: string;
+    /** What would let a later release hold it */
+    to_freeze: string;
+    /** decision only: the record type it decides, or null when it names none */
+    decides?: string | null;
+    /** attribute only: the field that is mastered elsewhere */
+    field?: string;
+    /** stream only: the stream's id */
+    stream?: string;
+  }[];
+  /** Files that are not in the release, each with why */
+  left_out?: {
+    /** The file's path in the business folder */
+    file: string;
+    /** Why it was left out */
+    why: string;
+    /** The command that would let it in, when there is one */
+    fix?: string;
+  }[];
+  /** How much private material was held back. A count and never a name */
+  withheld?: {
+    /** Records marked private */
+    private_records: number;
+    /** Files under _private/ */
+    private_folder_files: number;
+  };
+  /** The route table as the release holds it */
+  routes?: {
+    /** The route */
+    route: string;
+    /** Whether the route is a record's or a command's */
+    kind: "record" | "command";
+    /** release: the release answers it. hole: it stays live. empty: nothing to hold when it was built. left out: a type that never ships */
+    in: "release" | "hole" | "empty" | "left out";
+    /** Why it is where it is */
+    why?: string;
+    /** hole only: the command that reads it live */
+    live?: string;
+    /** record only: the record type */
+    record?: string;
+    /** record only: whether the route is a collection's list or one item of it */
+    collection?: "list" | "item";
+  }[];
+  /** The ids of the items known when it was built, by collection route (N-10). An id is null for a decided decision kept outside decisions/, which the writer lists without its id */
+  items?: {
+    [key: string]: (string | null)[];
+  };
+  /** The answers of the commands that read only confirmed records, by route, run when it was built (H-4) */
+  commands?: {
+    [key: string]: {
+      /** What the command answered. Its shape is the command's own */
+      result: unknown;
+      /** The release id the answer was computed for. It stays when an item is added later */
+      built_from: string;
+    };
+  };
+  /** Items added since the full build, without rebuilding the rest (C-18) */
+  incremental?: {
+    /** The route that was added */
+    route: string;
+    /** The record's path in the business folder */
+    file: string;
+    /** The release id it was added to */
+    from: string;
+    /**
+     * When it was added
+     * @format date-time
+     */
+    at: string;
+  }[];
+  /** How the local cache served the build (C-17). It is no part of the release id */
+  cache?: {
+    /** A hash of the key */
+    key_hash: string;
+    /** The cache started empty, because there was none or the key changed */
+    fresh: boolean;
+    /** Answers the cache held */
+    hits: number;
+    /** Answers computed again */
+    misses: number;
+    /** The key the old cache had, when a changed key started it fresh */
+    previous_key?: {
+      /** The framework version (packages/naive/src/records/VERSION) */
+      framework: string;
+      /** A hash of every package definition */
+      packages: string;
+      /** The model named in MENTURA_MODEL, or null when none was */
+      model: string | null;
+    };
+  };
+  /** Each package open now. The manifest names what each froze, what stays live and what it lacks. The card holds the counts */
+  packages: (ReleaseManifestPackage | ReleaseCardPackage)[];
+  /** The headline numbers, each with its date and who confirmed it */
+  headline?: {
+    /** What the number counts */
+    label: string;
+    /** The number */
+    value: number;
+    /** Its unit, such as USD per month. Null when the price names none */
+    unit?: string | null;
+    /**
+     * The date the number holds for. Null when no record dates it
+     * @format date-time
+     */
+    as_of: string | null;
+    /** Who confirmed the records behind it */
+    confirmed_by: string[];
+  }[];
+  /** Everyone who confirmed a record in the release */
+  confirmed_by?: string[];
+  /** How the card was made and what draws it */
+  note?: string;
+};
+
+/** An open package in the manifest */
+export type ReleaseManifestPackage = {
+  /** The package's id */
+  id: string;
+  /** The package's title */
+  title: string;
+  /** No record it requires is unconfirmed */
+  releasable: boolean;
+  /** The files it froze */
+  frozen: string[];
+  /** The names of its holes */
+  holes: string[];
+  /** The required record types not written yet */
+  gaps: string[];
+  /** The files that stop it from being released */
+  blockers: string[];
+  /** The share of the package that is frozen: frozen over frozen plus holes. Null when it holds neither */
+  shell: number | null;
+};
+
+/** An open package on the card */
+export type ReleaseCardPackage = {
+  /** The package's title */
+  title: string;
+  /** The share of the package that is frozen: frozen over frozen plus holes. Null when it holds neither */
+  shell: number | null;
+  /** How many required record types are not written yet */
+  gaps: number;
 };
 
 /** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built. */
@@ -12057,6 +13607,27 @@ export type Requisition = {
 
 /** How a source was found (EE-233), worked in this order. standards: a standards body (ISO, IEEE, NIST, APQC, W3C, IETF) or a law, cited by its own term, version and clause (EE-014). scientific: peer-reviewed literature and systematic reviews, graded high to very low after GRADE. organizational: the business's own records, cited by record and hash. practitioner: practitioner and grey literature (vendor docs, books, talks, open-source code), saying who wrote it and what they sell; never the sole support for a default. stakeholder: the person and customers (interviews, decisions, values); only a person states a value. After evidence-based management's four sources (CEBMa), with standards first. */
 export type ResearchMethod = "standards" | "scientific" | "organizational" | "practitioner" | "stakeholder";
+
+/** One function's research program, at <business>/programs/<function>.md: the instructions its researcher reads, which only a person writes. In the file, every field but the text is front matter. packages/naive/src/engine/research-programs.ts reads the methods. */
+export type ResearchProgram = {
+  /** The research methods the researcher may use (EE-233). Left out, it works every method */
+  methods?: ResearchMethod[];
+  /** What kind of note this is, as the starter program says it */
+  type?: "research-program";
+  /** The starter program's tags */
+  tags?: string[];
+  /** The model that helped write the starter program */
+  "ai-model"?: string;
+  /**
+   * When the starter program was written
+   * @format date-time
+   */
+  created?: string;
+  /** Who wrote the starter program: a person, a model or both */
+  source?: string;
+  /** The program in Markdown, without the front matter */
+  text: string;
+};
 
 /** What the business concluded from its research taken together: the question it set out to answer, who was studied and how, the findings with how strongly each is held, what the research cannot say and what is still open. The interviews and sources hold the research itself; this holds the reading of it. At <business>/validation/research-syntheses/<id>.json (ISO 20252:2019 market, opinion and social research, 4.7 and its reporting requirements). */
 export type ResearchSynthesis = {
@@ -12543,6 +14114,8 @@ export type SalesOrder = {
   }[];
   /** The campaign id that brought the order, when one did */
   campaign?: string;
+  /** The contract id the order is placed under, when there is one. It holds the terms, which the order does not repeat */
+  contract?: string;
   /**
    * When it last changed
    * @format date
@@ -12594,6 +14167,68 @@ export type SavedView = {
     prompt?: string;
   };
   note?: string;
+};
+
+/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
+export type Scaffold = {
+  /** The version of these defaults */
+  version?: string;
+  /** What a new business starts with and why, in words */
+  note?: string;
+  /** The layers that start switched on, by the phase the business starts in (EE-012). A layer not listed starts off and is switched on when it is needed */
+  layers: {
+    /** The layers on for a business that starts in discovery */
+    discovery: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+    /** The layers on for a business that starts in validation */
+    validation: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+    /** The layers on for a business that starts in beachhead */
+    beachhead: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+    /** The layers on for a business that starts in scale */
+    scale: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+    /** The layers on for a business that starts in platform */
+    platform: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+  };
+  /** The layers added when the business is formalized: its legal form is one other than none (EE-012) */
+  formalized: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
+  /** Why departments lists what it lists */
+  departments_note?: string;
+  /** The functions a business created with no type starts with (EE-270). A typed business starts with its type's functions instead (packages/naive/src/engine/venture-types.json) */
+  departments: VenturePackagesFunction[];
+  /** What prerequisites_off loosens, for whom, and what still fails closed */
+  prerequisites_off_note?: string;
+  /** Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
+  prerequisites_off?: {
+    [key: string]: string[];
+  };
+  /** The three pillars every new business gets, each a short stub that points to its full guide */
+  pillars: {
+    /** The folder of the full guides, from the repository root. Each stub links to <pillar>.md in it */
+    guides: string;
+    /** What each pillar's stub says, by pillar */
+    stubs: {
+      /** The product pillar's stub */
+      product: string;
+      /** The brand pillar's stub */
+      brand: string;
+      /** The business pillar's stub */
+      business: string;
+    };
+  };
+  /** The opening line of each layer folder's README.md, by layer */
+  readme: {
+    /** What the purpose layer is for */
+    purpose: string;
+    /** What the knowledge layer is for */
+    knowledge: string;
+    /** What the operations layer is for */
+    operations: string;
+    /** What the evidence layer is for */
+    evidence: string;
+    /** What the governance layer is for */
+    governance: string;
+    /** What the interface layer is for */
+    interface: string;
+  };
 };
 
 /** One group of buyers the business treats as one: how a buyer is placed in it, how many there are, what one is worth and whether it is being pursued. It narrows a customer profile and sits inside a market. At <business>/marketing/segments/<id>.json (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)). */
@@ -13611,6 +15246,8 @@ export type StakeholderUpdate = {
   highlights: string[];
   /** What went wrong or is at risk. Bad news goes here first, before anyone hears it elsewhere */
   lowlights: string[];
+  /** What the next period is for, at most five lines, so the next update can be read against them */
+  priorities?: string[];
   /** At most three asks, each specific enough to act on in a day */
   asks: string[];
   /** Months of runway, from the money summary */
@@ -15391,6 +17028,243 @@ export type VentureIndustry = {
   code?: string;
   /** The industry in the business's own words. A business with no code yet cannot be labelled: the venture record requires the code. */
   label?: string;
+};
+
+/** The open definition of each part of a business, offline and naming no vendor (EE-067, EE-069, EE-071). One record type holds three kinds of file: a package at packages/naive/library/packages/<name>/package.json, the catalog the packages share at packages/naive/library/packages/catalog.json, and the alias at packages/naive/src/engine/packages.json that says where the packages moved. packages/naive/src/engine/load-packages.ts loads them, packages/naive/src/engine/packages-test.ts checks them against each other, and packages/naive/src/checks/check-data-model.ts checks that each record type has one owner. */
+export type VenturePackages = VenturePackagesPackage | VenturePackagesCatalog | VenturePackagesAlias;
+
+/** One package: the record types that belong together, what gates them and what works on them */
+export type VenturePackagesPackage = {
+  /** The package's id, the name of its folder */
+  name: string;
+  /** The package's name, as a person reads it */
+  title: string;
+  /** The package's own version. Left out, it is versioned with the catalog (packages/naive/src/engine/naive-config.ts) */
+  version?: string;
+  /** core: a function's records, each with its one home here. handoff: a snapshot of core packages for one receiver, holding no records (EE-069). data: master data and its activity, never complete. folder: a folder of the business's root. raw: immutable captures and sources (EE-070) */
+  kind: "core" | "handoff" | "data" | "folder" | "raw";
+  /** What the package is for */
+  purpose: string;
+  /** The function that owns a core package. load-packages.ts reads department and function as one fact, whichever is written */
+  department?: VenturePackagesFunction;
+  /** The functions whose work the package covers, when it is more than one */
+  departments?: VenturePackagesFunction[];
+  /** The function that owns the package, as department */
+  function?: VenturePackagesFunction;
+  /** The layer of the record types it owns. A package that lists records names one */
+  layer?: "system" | "purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface";
+  /** The record types this package owns, by id. check-data-model.ts holds each record type to one owner */
+  records?: string[];
+  /** The record types a person must confirm for the package to be complete, by id */
+  required?: string[];
+  /** The record types that live here and are not needed for it to be complete, by id */
+  optional?: string[];
+  /** The record types it reads from other packages, by id. Each must be confirmed too for the package to be complete */
+  refs?: string[];
+  /** What belongs here and is not in Naive yet, in words */
+  planned?: string[];
+  /** Who a handoff package is for */
+  for?: string;
+  /** The core packages a handoff package draws on, by name */
+  from?: string[];
+  /** The probability that a business needs the package in each phase, in the need-now form (EE-028) */
+  base?: NeedNowBase;
+  /** The facts that raise or lower that probability */
+  when?: NeedNowCondition[];
+  /** Why the package fits at those phases */
+  why?: string;
+  /** The work that may run once the package is complete, in words */
+  unlocks?: string[];
+  /** Why Naive does not compute this package. A package that says so is left out unless the business adopts it early (EE-069) */
+  not_modeled?: string;
+  /** What must hold for the package, in words: when it is complete, or how it is judged when it never is */
+  gates?: string[];
+  /** Rules the business's gate imports from this package (packages/naive/src/engine/gate.ts) */
+  gate_rules?: NaiveConfigRule[];
+  /** The schemas of its records, as paths from the repository root */
+  schemas?: string[];
+  /** Its templates (EE-071). No package lists one yet */
+  templates?: string[];
+  /** The folder of its templates, from the repository root */
+  template_dir?: string;
+  /** The scripts that check its records, as paths from the repository root */
+  checks?: string[];
+  /** The one skill on how to write its records, or null when it has none. A package has at most one (EE-071) */
+  skill?: {
+    /** The skill's id */
+    id?: string;
+    /** The SKILL.md, from the repository root */
+    path: string;
+    /** The layer or package that should own it, when it is filed in the wrong place */
+    move_to?: string;
+  } | null;
+  /** The questions the package asks a model, empty when it asks none. packages/naive/src/router/orchestration/model-steps.ts checks and runs them */
+  use_model: VenturePackagesStep[];
+  /** The routes whose results are kept so the work is not redone (packages/naive/src/engine/caching.ts) */
+  use_cache?: VenturePackagesCache[];
+  /** The package's signal listeners. check-data-model.ts holds each to an id of its own and to naming its consumer */
+  listeners?: Listener[];
+  /** Whether the package can be complete. Every data package says false, because master data never is (EE-070). No code reads it */
+  complete?: boolean;
+  /** Record types owned elsewhere that it reads, by id */
+  reads?: string[];
+  /** Record types owned elsewhere that it writes, by id */
+  writes?: string[];
+  /** Known missing parts, in words */
+  gaps?: string[];
+};
+
+/** One of the 13 functions, by id (packages/naive/src/functions/departments.json) */
+export type VenturePackagesFunction = "strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities";
+
+/** One question a package asks a model: one judgment, or a draft */
+export type VenturePackagesStep = {
+  /** The step's id, one of its own in the package */
+  step: string;
+  /** classify and choice pick one of options. noul answers yes, no or unknown. score answers on scale. draft writes prose, which only a model can do */
+  kind: "classify" | "noul" | "choice" | "score" | "draft";
+  /** The question. It points at an input or a computed value as {name}, at an earlier step's answer as {steps.<step>}, and at a value to keep as {{name}} */
+  question: string;
+  /** The fields the model is given, and nothing else: item.<path>, <route>#<path> or <record id>.<path> */
+  inputs?: string[];
+  /** Values code works out before the model is asked, by name */
+  computed?: {
+    [key: string]: {
+      /** The collection route whose records are counted */
+      count?: string;
+      /** A field of a routed record, <route>#<path> */
+      read?: string;
+      /** A field of the item */
+      item?: string;
+    };
+  };
+  /** The collection route whose items the step is asked about, one by one. Left out, it is asked once */
+  for_each?: string;
+  /** The steps of the package it waits for */
+  after?: string[];
+  /** The answers a classify or choice step may give */
+  options?: string[];
+  /** The lowest and the highest answer a score step may give, in that order */
+  scale?: number[];
+  /** The confidence below which the answer goes to a person. Left out, 0.7. A draft has none */
+  threshold?: number;
+  /** The code check that overrules the model's answer when they differ */
+  check?: {
+    /** The computed value the answer must equal */
+    equals: string;
+  };
+  /** The computed values a draft must carry unchanged */
+  keep?: string[];
+  /** When the step is asked: exactly one test of one computed value */
+  when?: {
+    /** The computed value tested */
+    computed: string;
+    /** The value it must be */
+    equals?: unknown;
+    /** The values it may be */
+    in?: unknown[];
+    /** The lowest value it may have */
+    gte?: number;
+    /** The highest value it may have */
+    lte?: number;
+  };
+  /** The most characters of state the step may be given. Left out, 2000 */
+  budget?: number;
+};
+
+/** One route whose result is kept */
+export type VenturePackagesCache = {
+  /** The route */
+  route: string;
+  /** What is kept: record, a derived record such as a command's result, or judgment, one answer from a judge. Left out, record */
+  level?: "record" | "judgment";
+  /** How long the result is kept: a named life, or one in seconds. Left out, the business's own cache setting */
+  life?: "seconds" | "minutes" | "hours" | "days" | "weeks" | "max" | "default" | {
+    /** How long a stale value may still be served */
+    stale?: number;
+    /** The age from which the value is computed again */
+    revalidate?: number;
+    /** The age at which the value is gone, or null for never */
+    expire?: number | null;
+  };
+  /** What else the result depends on, such as the hour, the day, who is acting (actor) or an environment variable (env:<NAME>) */
+  vary?: string[];
+  /** Whether the result is kept for each person and shown to no one else */
+  private?: boolean;
+};
+
+/** What every package shares: the fit rule, the order records are written in, the question matrix and the governance model the packages assume */
+export type VenturePackagesCatalog = {
+  /** The catalog's version, and the version of a package that has none of its own */
+  version: string;
+  /** How packages work, in words */
+  note?: string;
+  /** Where the package definitions live, and what stays in the catalog (EE-071) */
+  note_split?: string;
+  /** The line a package fits at: at or above it now the package is open, and at or above it in the next phase it comes next */
+  fit: number;
+  /** The one governance model the packages assume (EE-069) */
+  assumes: {
+    /** Who decides */
+    governance?: string;
+    /** Who the business is made of */
+    team?: string;
+    /** The phases the packages are modeled for */
+    phases: ("discovery" | "validation" | "beachhead" | "scale" | "platform")[];
+    /** What follows from the model, and what is not modeled */
+    note: string;
+  };
+  /** For each record type, by id, what is confirmed before it can move */
+  records: {
+    [key: string]: {
+      /** The record types it reads first, by id. It waits while one of them is not confirmed */
+      after: string[];
+    };
+  };
+  /** When a new version of a business's package is made */
+  versions?: string;
+  /** What works on a package and never comes in one (EE-067) */
+  enhancements: {
+    /** What an agent that works a package is */
+    agents: string;
+  };
+  /** The question matrix: what a judge is asked about the business to decide which packages fit, where its records are silent (EE-067) */
+  questions: {
+    /** When a question is asked and how its answer is read */
+    note?: string;
+    /** At or above this an answer sets the fact */
+    set_at: number;
+    /** At or below this an answer clears the fact. Between the two it stays open for a person */
+    clear_at: number;
+    /** The questions */
+    items: {
+      /** The question's id and the name of the fact it sets, which a package's when tests */
+      id: string;
+      /** The question, answered yes or no from the business's records */
+      ask: string;
+      /** The phases it is asked in */
+      phases: ("discovery" | "validation" | "beachhead" | "scale" | "platform")[];
+      /** The packages its answer can move, by name */
+      moves: string[];
+      /** What in the records settles the fact without asking, in words */
+      from?: string;
+    }[];
+  };
+  /** The packages the catalog loads, by kind, in order */
+  order: {
+    /** The core packages, by name */
+    core: string[];
+    /** The handoff packages, by name */
+    handoff: string[];
+  };
+};
+
+/** The stub left where the packages used to be, for one release (EE-071). No loader reads it */
+export type VenturePackagesAlias = {
+  /** The folder the packages moved to, from the repository root */
+  alias_of: string;
+  /** Where the definitions went and what reads them */
+  note?: string;
 };
 
 /** The kinds of venture create-venture scaffolds (packages/naive/src/engine/venture-types.json). A venture's type decides its starting packages, its first decisions, the functions it imports and the roles a person can hold in it. venture.json names its type. */

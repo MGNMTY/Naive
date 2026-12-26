@@ -69,7 +69,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business's offerings match its goals and what customers were shown to need. | Goals and weights from Strategy, read as records. |
 | Function | Twelve processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. A need for a missing record type: the needs view. |
-| Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. | Decisions and their states: `B6:decision`. |
+| Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of `bug` and `ip-asset` today. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Twelve record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Three compiled documents: the product roadmap, the product specification, the market study. | Computed inputs: product-market fit, competitor signals, the money summary. |

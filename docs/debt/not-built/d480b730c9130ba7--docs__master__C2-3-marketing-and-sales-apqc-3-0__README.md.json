@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+  "anchor": "d480b730c9130ba7",
+  "owner": "F-master",
+  "text": "- Not built; owner F-master: the record schema for marketing-content, `customer` taken out of use in favor of customer-account, the side field on opportunity, and campaign results and site presence made computed."
+}

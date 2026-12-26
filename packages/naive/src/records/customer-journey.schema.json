@@ -104,6 +104,15 @@
           "timing": {
             "type": "string",
             "description": "How soon the contact follows that event, and the most often it may be repeated"
+          },
+          "moment_that_matters": {
+            "type": "boolean",
+            "description": "Whether this stage decides if the customer stays"
+          },
+          "thinks_and_feels": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the customer thinks and feels here"
           }
         }
       }

@@ -2,11 +2,12 @@
 // when is kept, so an old piece in a partner's hands can be found.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { PublicAssets } from "../../../../../records/types/public-assets.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
-import { MarketingContent, PartnerAgreement } from "../../../../shared/owed.ts";
+import { MarketingContent } from "../../../../shared/owed.ts";
 import { E3_5_5_2 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -51,7 +52,7 @@ export const specification: Specification = {
   ],
   notYet: [
     { input: MarketingContent, meanwhile: "The pieces are the files in the register of what the business publishes. The register does not say who read them, so the person who sends them reads each one first." },
-    { input: PartnerAgreement, meanwhile: "The person who sends the pieces answers for what the agreement allows." },
+    { input: Contract, meanwhile: "The person who sends the pieces answers for what the agreement with the partner allows." },
     { input: Relationship, meanwhile: "Who the partner is and whether it is active is read from the partner record." },
   ],
   writes: [writes(create(Interaction, "id", { ids: ["partner-materials-"] }), Interaction, {

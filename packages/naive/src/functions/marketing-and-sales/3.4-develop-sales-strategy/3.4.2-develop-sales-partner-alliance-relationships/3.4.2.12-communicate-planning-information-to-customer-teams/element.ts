@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, Founder, TradeCalendarDocument } from "../../../../shared/owed.ts";
+import { Founder, TradeCalendarDocument } from "../../../../shared/owed.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";

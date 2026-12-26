@@ -46,8 +46,8 @@ Definition: Finds, selects and agrees terms with sales partners and alliances, s
 | 3.4.2.5 Define trade programs and funding options | trade programs as campaigns of kind trade-program |
 | 3.4.2.6 Conduct planning activities for major trade customers | plans for major trade customers on their accounts |
 | 3.4.2.7 Develop partner and alliance management strategies | the partner management strategy, as part of the alliance program decision |
-| 3.4.2.8 Establish partner and alliance management goals | partner goals as targets on each partner agreement |
-| 3.4.2.9 Establish partner and alliance agreements | partner agreements, signed by a person |
+| 3.4.2.8 Establish partner and alliance management goals | partner goals on the contract with each partner |
+| 3.4.2.9 Establish partner and alliance agreements | contracts with partners, signed by a person |
 | 3.4.2.10 Develop promotional and category management calendars (trade marketing calendars) | the trade marketing calendar, compiled from campaigns |
 | 3.4.2.11 Create strategic and tactical sales plans by customer | sales plans by customer on each customer account |
 | 3.4.2.12 Communicate planning information to customer teams | planning information to customer teams, as the compiled account plan (no record) |
@@ -56,8 +56,8 @@ Definition: Finds, selects and agrees terms with sales partners and alliances, s
 |---|---|
 | Trigger | a partner channel is selected, or a major customer is named |
 | End state | every selected partner has an accepted relationship and a signed agreement, and every major customer an account plan |
-| Primary output | partner-agreement |
-| Outputs | partner-agreement (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision-record (Stored); meeting (Stored); interaction (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
+| Primary output | contract |
+| Outputs | contract (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision-record (Stored); meeting (Stored); interaction (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
 | Inputs | channel (function); segment (function); relationship (venture); product (boundary); competitor (boundary); obligation (boundary); risk (boundary); budget (boundary); partner (boundary); customer (function); sales-order (function); contract (boundary) |
 | Controls | publication policy (venture, person-only): what each side may say; decision class legal-or-terms |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |

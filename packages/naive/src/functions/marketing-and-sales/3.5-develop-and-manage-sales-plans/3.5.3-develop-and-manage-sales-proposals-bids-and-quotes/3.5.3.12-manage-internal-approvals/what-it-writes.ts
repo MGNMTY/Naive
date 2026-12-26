@@ -1,5 +1,5 @@
 // What 3.5.3.12 "Manage internal approvals" writes. It completes the question 3.5.3.10 started and puts it to whoever
-// decides. A person gives the answer.
+// decides. A person gives the answer. The contract it then draws up is in record-types-to-come/on-the-contract.ts and is not built.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
@@ -95,7 +95,6 @@ export const specification: Specification = {
     status: { by: "code", from: [], says: "Moved from deferred, where 3.5.3.10 leaves it, to open once the reasons are there. A question that has its reasons and is deferred was put off by a person, so it stays as it is. Only a person answers it." },
   })],
   stillNeeds: [
-    { type: "contract.allowed_by", says: "The approval that let the business be bound, on the contract with the customer. External Relationships writes that contract, with the terms the business is bound to once the customer accepts." },
     { type: "service-solution", says: "The people and time the bid promises, and who agreed to that and when (takes.agreed[].by, takes.agreed[].on)." },
     { type: "interest-declaration", says: "Any personal interest someone on the bid has in the customer or a supplier." },
   ],
