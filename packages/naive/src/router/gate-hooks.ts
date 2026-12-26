@@ -131,10 +131,12 @@ export const agentClaimingPerson = Effect.fnUntraced(function* (dir: string, nam
 export type GateWriteArgs = {
   dir: string; r: GateRoute; route: string; requested: string; file: string; actor: string; actor_id?: string; provenance?: { confidence?: number | string | null };
   gate?: { owner?: string | null } | null; projector?: boolean;
+  /** Whether the record is there already, for a record kept in another source; read from the business's folder when it is not said. */
+  exists?: boolean;
 };
 
 /** gateWrite as an Effect: the venture's gate asked through the Gate service (engine/gate-service.ts). */
-export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, requested, file, actor, actor_id, provenance = {}, gate, projector = false }: GateWriteArgs): Effect.fn.Return<Verdict | null> {
+export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, requested, file, actor, actor_id, provenance = {}, gate, projector = false, exists }: GateWriteArgs): Effect.fn.Return<Verdict | null> {
   const settled = projector && r.writer === "projection";
   const config = yield* Effect.exit(Effect.try({ try: () => configFor(dir), catch: (e) => e }));
   if (Exit.isFailure(config)) {
@@ -143,7 +145,7 @@ export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, req
   }
   const confidence = provenance.confidence === undefined || provenance.confidence === null || provenance.confidence === "" ? undefined : Number(provenance.confidence);
   const v = yield* askGate({ config: config.value, dir, route, table: r.route, requested, record: r.record, actor, role: actor_id, confidence: Number.isNaN(confidence) ? undefined : confidence,
-    exists: existsSync(ventureFile(dir, file)), decisionOwner: gate?.owner ?? undefined, writer: r.writer, writerFunction: r.function, projector });
+    exists: exists ?? existsSync(ventureFile(dir, file)), decisionOwner: gate?.owner ?? undefined, writer: r.writer, writerFunction: r.function, projector });
   if (v.then === "pass") return null;
   if ((actor === "person" || settled) && v.then !== "refuse") return null;
   return v;
