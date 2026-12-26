@@ -162,6 +162,7 @@ Only a person answers: `--by` or `MENTURA_PERSON` passes the same check a decisi
 An answer that is refused changes nothing.
 A process that needs a record only a person can give, or an AI model it cannot use, does what it can and then asks for it: what is missing, what waits on it, and each field to fill in or how to fix the tool (EE-544, [what a run lacks](../../../../docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md)). A yes writes the record as yours and the run goes on. A no keeps the question open without putting it again.
 It exits 0 when what ran is done, 1 when a run ended or stopped short, 2 when it refused, and 5 when a question waits or another process holds the run; a list of questions alone exits 0.
+When a run finishes, ends or stops, it says how many tokens the model used for it. A request that got no answer is named as unknown.
 `--fixtures <file>` answers in place of the model from saved answers.
 `naive due`, `naive loop plan` and `naive loop tick` end with how many questions wait.
 Tests: [`tests/process-test.ts`](./tests/process-test.ts) and [`tests/process-lacks-test.ts`](./tests/process-lacks-test.ts).

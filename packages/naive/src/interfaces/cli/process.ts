@@ -37,6 +37,7 @@ import { answerTo, fillOf, linesOf, missing, openQuestions, type Change, type Op
 import { routeOf, typeAt } from "../../engine/program/records.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
 import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { usedText } from "../../engine/program/run-total.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
 import { programFacts } from "../../engine/agents/function-spec.ts";
@@ -191,6 +192,11 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
   return [`Done: ${what}.`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
 };
 
+/** What a run that finished, ended or stopped used of the model, or null when it asked none or only asks a person something. */
+const totalText = Effect.fnUntraced(function* (dir: string, s: Started) {
+  return s.kind === "under-way" || s.trace.run === undefined ? null : usedText(yield* (yield* Keeper)(dir).runs.costs(s.trace.run));
+});
+
 /** How many records a finished run names before it says how many more there are. */
 const NAMED = 12;
 /** The records a run wrote, by name, in the order it first wrote them, or null when it wrote none or has not finished. */
@@ -252,6 +258,8 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   if (told) yield* out(told);
   const made = yield* madeText(c.dir, p, ran);
   if (made) yield* out(made);
+  const used = told ? yield* totalText(c.dir, ran) : null;
+  if (used) yield* out(`  ${used}`);
   return ran;
 });
 
@@ -396,6 +404,8 @@ const start = Effect.fnUntraced(function* (c: Call, id: string, about: string | 
       yield* quiet(told);
       const made = yield* madeText(c.dir, p, started);
       if (made) yield* quiet(made);
+      const used = yield* totalText(c.dir, started);
+      if (used) yield* quiet(`  ${used}`);
     }
   });
   let only: string | undefined;
