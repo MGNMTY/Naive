@@ -9,6 +9,10 @@
 //                                                   the prompt, and spawn deploys a temporary worker of that agent, run once a person activates it (EE-213, EE-235)
 //   naive <route> <action> | decide | decisions | accept | ...
 //                                                   every record command of mentura runs here too: see naive help
+//   naive <route>/<id> write --input <file.json> --as person
+//                                                   write one record from a file that holds all of it as JSON, such as
+//                                                   naive supply-chain/items/<id>. With no --input it says what the
+//                                                   record must have and may have
 //   naive dev [--port 4331]                         the setup page at /setup and the board, live: edit a record and it updates; each saved
 //                                                   record is checked against its schema as you go (I-17, I-24)
 //   naive build                                     check every package and write a release (I-17)

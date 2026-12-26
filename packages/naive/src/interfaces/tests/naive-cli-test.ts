@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ventureFile } from "../../core/venture-paths.ts";
+import { runSync } from "../../core/effect/run.ts";
+import { repo, routes as everyRoute } from "../../router/router.ts";
+import { writeHelp } from "../cli/write-help.ts";
 
 const cli = fileURLToPath(new URL("../cli/naive.ts", import.meta.url));
 const root = mkdtempSync(join(tmpdir(), "naive-cli-"));
@@ -96,6 +99,26 @@ t("an unknown command is named, and the help is not printed over it", () => {
   const r = naive(root, "no-such-command");
   assert.equal(r.status, 2);
   assert.equal(r.stderr.trim(), "there is no command no-such-command. naive help lists the commands");
+});
+t("a write with no record says which file it takes, what the record must have and what it may have", () => {
+  const r = naive(dir, "supply-chain/bills-of-materials/first-bill", "write");
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stderr, /naive supply-chain\/bills-of-materials\/first-bill write --input <file\.json> --as person/);
+  assert.match(r.stderr, /^ {2}id: first-bill$/m);
+  assert.match(r.stderr, /^ {2}lines: a list of at least 1, each a group with item \(text\), quantity \(a number\)$/m);
+  assert.match(r.stderr, /^It may also have: .*\brevision\b/m);
+  const item = naive(dir, "supply-chain/items/a-part", "write");
+  assert.match(item.stderr, /^ {2}kind: one of part, material, packaging, /m);
+});
+t("the help says how a record is written from a file", () => {
+  assert.match(naive(root, "help").stderr, /naive <route>\/<id> write --input <file\.json> --as person/);
+});
+t("every record a person can write says what it must have, or that nothing is required, and names each field's kind", () => {
+  const wrong = everyRoute().filter((r) => r.kind === "record" && r.form === "json" && r.schema && r.actions.includes("write")).filter((r) => {
+    const text = runSync(writeHelp(r.route, "x", join(repo, r.schema as string)));
+    return !/^The record (must have:|has no field it must have\.)$/m.test(text) || (/^ {2}\w+: any value/m.test(text) && r.route !== "knowledge/judgment/[id]"); // a judgment's answer is any value
+  });
+  assert.deepEqual(wrong.map((r) => r.route), []);
 });
 t("a name that no person's call carries is refused, never dropped", () => {
   const r = naive(root, "strategy/problem", "write", "--venture", "kettle", "--value", "x", "--by", "someone");
