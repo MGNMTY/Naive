@@ -7793,7 +7793,7 @@
     },
     {
       "path": "packages/naive/src/checks/request-names.json",
-      "reason": "EE-590: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
+      "reason": "EE-599: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/unread-fields.json",

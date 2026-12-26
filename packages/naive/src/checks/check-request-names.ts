@@ -1,4 +1,4 @@
-// A request is named after the record wanted and what it is about, and never after the activity that asks (EE-590). One
+// A request is named after the record wanted and what it is about, and never after the activity that asks (EE-599). One
 // function makes the name (requestIdFor in packages/naive/src/engine/program/request-id.ts), and this check finds each
 // request a function names in any other way. A name a model chooses is one of them.
 //
