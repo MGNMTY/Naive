@@ -5,6 +5,9 @@ import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, MarketingContent, PartnerAgreement } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Interaction } from "../../../../../records/types/interaction.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
+import { PublicAssets } from "../../../../../records/types/public-assets.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 
@@ -26,13 +29,18 @@ export const e3_5_5_2: Element = {
     cost: proposed({ none: "no record says what making material for partners costs" }, TEMPLATE_DRAFT),
     short: proposed({ none: "no record says what a partner uses when there is no approved material" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: Relationship, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: MarketingContent, place: "inside" },
     { record: PublishTerms, place: "inside" },
     { record: PartnerAgreement, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: PublicAssets, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E3_5_5 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

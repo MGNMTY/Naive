@@ -143,8 +143,8 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 | Trigger | a partner agreement is signed, or a partner's review falls due |
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
-| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed) |
-| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
+| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed); decision-record (Stored) |
+| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own); partner (boundary); contract (boundary); public-assets (function) |
 | Controls | publication policy (venture, person-only): the agreement's publicity terms |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | partners reviewed on time |
