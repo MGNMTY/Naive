@@ -8624,11 +8624,54 @@ export type OrgUnit = {
      */
     since?: string;
     note?: string;
+    /** The seat this one reports to, by its id in this unit; left out when it reports to the head of the unit */
+    reports_to?: string;
+    /** The hours a week the seat takes, whoever holds it */
+    hours_per_week?: number;
+    /** Who does this seat's work while its holder is away: a person of the business, a role, or both */
+    backup?: {
+      person?: string;
+      role?: string;
+    };
+    /** On a committee with two sides, the side the seat speaks for; it never says whether a person belongs to a union */
+    speaks_for?: "business" | "employees";
   }[];
   /** The team record this unit is run as, when it is run as one */
   team?: string;
   /** The unit or role this one reports into when that is not its parent */
   reports_to?: string;
+  /** The markets the unit serves, in the business's own words */
+  serves_markets?: string[];
+  /** The work that stays in this unit when the rest is brought together, and why */
+  keeps?: {
+    /** The work that stays */
+    work: string;
+    /** Why it is not brought together with the rest */
+    why?: string;
+  }[];
+  /** How far a committee or a board may go */
+  remit?: {
+    /** What it may settle by itself */
+    settles?: string[];
+    /** What it may only recommend, for others to decide */
+    recommends?: string[];
+    /** What it leaves alone, such as pay talks or one person's complaint */
+    leaves_out?: string[];
+  };
+  /** The standing rules of its meetings; each meeting has a record of its own */
+  meets?: {
+    /** How often it meets */
+    how_often?: string;
+    /** How many must be there before it goes ahead, and from which side */
+    enough?: string;
+    /** Who runs the meetings and how that passes from one to another */
+    chair?: string;
+  };
+  /**
+   * The day the unit is next judged on whether it still does what it is for
+   * @format date
+   */
+  review_due?: string;
   /**
    * When it last changed
    * @format date
@@ -9048,6 +9091,18 @@ export type People = {
     founder_file?: string;
     /** Another person's id, or null when the org link is unknown (EE-193). A string that names nobody, or a cycle, fails the check. */
     reports_to?: string | null;
+    /** The person here who helps them find their way while they are new, by id; not the one they report to */
+    mentor?: string;
+    /**
+     * The day this person and the one they report to agreed that what was planned for the first weeks was done; left out while it goes on
+     * @format date
+     */
+    onboarded_on?: string;
+    /**
+     * The day this person last read their own entry here and said it was right
+     * @format date
+     */
+    confirmed_on?: string;
   }[];
   /** The founder agreement, once there is one (governance/founder-agreement.json) */
   founder_agreement?: string;
@@ -12220,6 +12275,8 @@ export type Skill = {
     role: string;
     level?: number;
     why?: string;
+    /** The day or the phase from which the role needs it at this level; left out when it needs it now */
+    from?: string;
   }[];
   /** What the business decided to do about a competency nobody holds */
   gap?: {
@@ -12229,6 +12286,16 @@ export type Skill = {
     /** The goal the gap blocks */
     blocks?: string;
   };
+  /** The goals that depend on this competency, the one that depends on it most first */
+  serves?: string[];
+  /** Whether everyone in the business has to have it, those who lead others, or only the roles in needed_by */
+  asked_of?: "everyone" | "leaders" | "some-roles";
+  /** Why the business may never lose this competency; left out when it could be bought in */
+  must_keep?: string;
+  /** The routes of the processes, articles and other records where the knowledge sits besides the people who hold it */
+  kept_in?: string[];
+  /** The decision a person took to put the skill, its levels and the roles that need it in force */
+  decision?: string;
   /**
    * When it last changed
    * @format date
@@ -12984,6 +13051,28 @@ export type TeamPlan = {
       read?: string[];
       write?: string[];
     };
+    /** The goals this role is needed for, by goal id, so a role that serves no goal can be seen */
+    serves?: string[];
+    /** What has to happen before the role is needed, such as a number of employees or hours a week; finer than the phase in needed_by */
+    needed_when?: string;
+    /** For a role nobody fills yet: how the gap was found and how it will be closed */
+    gap?: {
+      /** What was looked at to see that somebody is missing */
+      found_by?: string;
+      /** What goes wrong for the business while the role stays open */
+      risk?: string;
+      /** Hire a person, buy the work in, teach somebody already here, give it to an agent, move somebody, or wait */
+      close_by?: "hire" | "contract" | "train" | "agent" | "move" | "wait";
+      /** The person who sees to it, by people record id */
+      owner?: string;
+      /**
+       * The day it should be closed
+       * @format date
+       */
+      by?: string;
+      /** What shows that closing it worked */
+      good_when?: string;
+    };
   }[];
   recruiting?: {
     role: string;
@@ -12994,6 +13083,32 @@ export type TeamPlan = {
     /** The agent role that drafts, searches and screens */
     assisted_by?: string;
   }[];
+  /** Each time the plan was read against the goals and the work */
+  reviews?: {
+    /**
+     * The day it was read
+     * @format date
+     */
+    on: string;
+    /** The person who led the review, by people record id */
+    by: string;
+    /** What changed around the plan since the review before, such as a goal, the headcount or a law */
+    around?: string;
+    /** What people said about the plan and what was done with it */
+    heard?: {
+      /** What was said, with no name when the person asked for none */
+      said: string;
+      /** What was done with it, or why nothing was */
+      done?: string;
+    }[];
+    /** Each change made to the plan because of it */
+    changed?: string[];
+  }[];
+  /**
+   * The day the plan is next read against the goals and the work
+   * @format date
+   */
+  review_due?: string;
 };
 
 /** One team of the venture as Team Topologies defines it (Skelton and Pais; EE-276), at <venture>/operations/teams/<id>.json (route operations/teams/[id]): a long-lived group with one topology, a mission, the part of the venture it owns (its bounded context, after Evans), a lead, its members as seats and how it interacts with other teams. A seat is a role, held by a digital worker, a person, or nobody yet. The team plan (operations/team-plan.json, EE-029) says which roles the venture needs and when; a team says who works together on what. Checked by packages/naive/src/checks/check-team.ts. */
@@ -13239,6 +13354,8 @@ export type Timesheet = {
     /** The customer the hours were worked for, when they were */
     customer?: string;
     billable?: boolean;
+    /** The org unit the work was done for, when it is not the one the person sits in */
+    org_unit?: string;
   }[];
   /** The shift schedule the period was planned against, when there was one */
   schedule?: string;
@@ -13252,6 +13369,11 @@ export type Timesheet = {
   approved_on?: string;
   /** Gaps and corrections stated plainly, because estimating hours from memory is not a record */
   note?: string;
+  /**
+   * The day the person whose hours these are said the record is complete and correct
+   * @format date
+   */
+  confirmed_on?: string;
   /**
    * When it last changed
    * @format date
@@ -13407,6 +13529,12 @@ export type TrainingPlan = {
     level?: number;
     /** The goal the gap blocks */
     blocks?: string;
+    /** The process whose work calls for the competency */
+    process?: string;
+    /** Which gaps are closed first when money and hours do not reach for all */
+    priority?: "first" | "next" | "later";
+    /** What shows this gap is closed: what the person does on the real task, and how well */
+    good_when?: string;
   }[];
   /** ISO 10015 designing and planning: one way to close each need */
   actions?: {
@@ -13427,6 +13555,17 @@ export type TrainingPlan = {
       value: number;
       currency: string;
     };
+    /**
+     * The day it should be done by
+     * @format date
+     */
+    due?: string;
+    /** The role the person works in for a time to learn it, when the action is a job rotation or cross training */
+    in_role?: string;
+    /** Whether the people who have the gap must take it, or may choose to */
+    required?: boolean;
+    /** What could stop or slow it and what is done about that; never a health fact or another private matter of a person */
+    in_the_way?: string;
   }[];
   /** ISO 10015 evaluating outcomes: the measure read before and after on the task it was practised on */
   evaluation?: string;
@@ -13488,6 +13627,8 @@ export type TrainingRecord = {
   };
   /** Where the proof sits: the task it was practised on, the measure before and after, or the certificate */
   evidence?: string;
+  /** The policy the person read, when the training was reading one; completed_on says which text was in force */
+  policy?: string;
   /**
    * When it last changed
    * @format date

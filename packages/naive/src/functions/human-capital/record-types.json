@@ -32,12 +32,21 @@
               "person": { "type": "string", "description": "The person holding it" },
               "worker": { "type": "string", "description": "The digital worker holding it" },
               "since": { "type": "string", "format": "date" },
-              "note": { "type": "string" }
+              "note": { "type": "string" },
+              "reports_to": { "type": "string", "description": "The seat this one reports to, by its id in this unit; left out when it reports to the head of the unit" },
+              "hours_per_week": { "type": "number", "minimum": 0, "description": "The hours a week the seat takes, whoever holds it" },
+              "backup": { "type": "object", "additionalProperties": false, "description": "Who does this seat's work while its holder is away: a person of the business, a role, or both", "properties": {"person": {"type": "string"}, "role": {"type": "string"}} },
+              "speaks_for": { "enum": ["business", "employees"], "description": "On a committee with two sides, the side the seat speaks for; it never says whether a person belongs to a union" }
             }
           }
         },
         "team": { "type": "string", "description": "The team record this unit is run as, when it is run as one" },
-        "reports_to": { "type": "string", "description": "The unit or role this one reports into when that is not its parent" }
+        "reports_to": { "type": "string", "description": "The unit or role this one reports into when that is not its parent" },
+        "serves_markets": { "type": "array", "items": {"type": "string"}, "description": "The markets the unit serves, in the business's own words" },
+        "keeps": { "type": "array", "description": "The work that stays in this unit when the rest is brought together, and why", "items": {"type": "object", "required": ["work"], "additionalProperties": false, "properties": {"work": {"type": "string", "minLength": 1, "description": "The work that stays"}, "why": {"type": "string", "description": "Why it is not brought together with the rest"}}} },
+        "remit": { "type": "object", "additionalProperties": false, "description": "How far a committee or a board may go", "properties": {"settles": {"type": "array", "items": {"type": "string"}, "description": "What it may settle by itself"}, "recommends": {"type": "array", "items": {"type": "string"}, "description": "What it may only recommend, for others to decide"}, "leaves_out": {"type": "array", "items": {"type": "string"}, "description": "What it leaves alone, such as pay talks or one person's complaint"}} },
+        "meets": { "type": "object", "additionalProperties": false, "description": "The standing rules of its meetings; each meeting has a record of its own", "properties": {"how_often": {"type": "string", "description": "How often it meets"}, "enough": {"type": "string", "description": "How many must be there before it goes ahead, and from which side"}, "chair": {"type": "string", "description": "Who runs the meetings and how that passes from one to another"}} },
+        "review_due": { "type": "string", "format": "date", "description": "The day the unit is next judged on whether it still does what it is for" }
       },
       "refs": [
         { "field": "unit_of", "to": "org-unit" },
@@ -98,7 +107,7 @@
           "description": "The roles the work says need it, and at which level",
           "items": {
             "type": "object", "required": ["role"], "additionalProperties": false,
-            "properties": { "role": { "type": "string" }, "level": { "type": "integer", "minimum": 1 }, "why": { "type": "string" } }
+            "properties": { "role": { "type": "string" }, "level": { "type": "integer", "minimum": 1 }, "why": { "type": "string" }, "from": { "type": "string", "description": "The day or the phase from which the role needs it at this level; left out when it needs it now" } }
           }
         },
         "gap": {
@@ -109,7 +118,12 @@
             "decision": { "type": "string", "description": "The decision a person took" },
             "blocks": { "type": "string", "description": "The goal the gap blocks" }
           }
-        }
+        },
+        "serves": { "type": "array", "items": {"type": "string"}, "description": "The goals that depend on this competency, the one that depends on it most first" },
+        "asked_of": { "enum": ["everyone", "leaders", "some-roles"], "description": "Whether everyone in the business has to have it, those who lead others, or only the roles in needed_by" },
+        "must_keep": { "type": "string", "description": "Why the business may never lose this competency; left out when it could be bought in" },
+        "kept_in": { "type": "array", "items": {"type": "string"}, "description": "The routes of the processes, articles and other records where the knowledge sits besides the people who hold it" },
+        "decision": { "type": "string", "description": "The decision a person took to put the skill, its levels and the roles that need it in force" }
       },
       "refs": [
         { "field": "held_by[].person", "to": "people" },
@@ -144,7 +158,10 @@
               "competency": { "type": "string", "description": "The skill id the gap is in" },
               "people": { "type": "array", "items": { "type": "string" }, "description": "The people of the business who have the gap" },
               "level": { "type": "integer", "minimum": 1, "description": "The level the work needs" },
-              "blocks": { "type": "string", "description": "The goal the gap blocks" }
+              "blocks": { "type": "string", "description": "The goal the gap blocks" },
+              "process": { "type": "string", "description": "The process whose work calls for the competency" },
+              "priority": { "enum": ["first", "next", "later"], "description": "Which gaps are closed first when money and hours do not reach for all" },
+              "good_when": { "type": "string", "description": "What shows this gap is closed: what the person does on the real task, and how well" }
             }
           }
         },
@@ -164,7 +181,11 @@
               "cost": {
                 "type": "object", "required": ["value", "currency"], "additionalProperties": false,
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-              }
+              },
+              "due": { "type": "string", "format": "date", "description": "The day it should be done by" },
+              "in_role": { "type": "string", "description": "The role the person works in for a time to learn it, when the action is a job rotation or cross training" },
+              "required": { "type": "boolean", "description": "Whether the people who have the gap must take it, or may choose to" },
+              "in_the_way": { "type": "string", "description": "What could stop or slow it and what is done about that; never a health fact or another private matter of a person" }
             }
           }
         },
@@ -221,7 +242,8 @@
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
-        "evidence": { "type": "string", "description": "Where the proof sits: the task it was practised on, the measure before and after, or the certificate" }
+        "evidence": { "type": "string", "description": "Where the proof sits: the task it was practised on, the measure before and after, or the certificate" },
+        "policy": { "type": "string", "description": "The policy the person read, when the training was reading one; completed_on says which text was in force" }
       },
       "refs": [
         { "field": "person", "to": "people" },
@@ -326,7 +348,8 @@
               "pay_code": { "enum": ["regular", "overtime", "holiday", "sick", "leave", "unpaid"], "description": "The HR Open pay code the hours are paid under" },
               "task": { "type": "string", "description": "What the hours were spent on" },
               "customer": { "type": "string", "description": "The customer the hours were worked for, when they were" },
-              "billable": { "type": "boolean" }
+              "billable": { "type": "boolean" },
+              "org_unit": { "type": "string", "description": "The org unit the work was done for, when it is not the one the person sits in" }
             }
           }
         },
@@ -334,7 +357,8 @@
         "total_hours": { "type": "number", "minimum": 0, "description": "The hours the entries add up to" },
         "approver": { "type": "string", "description": "The person who approves it; approving it is what lets payroll and billing read it" },
         "approved_on": { "type": "string", "format": "date" },
-        "note": { "type": "string", "description": "Gaps and corrections stated plainly, because estimating hours from memory is not a record" }
+        "note": { "type": "string", "description": "Gaps and corrections stated plainly, because estimating hours from memory is not a record" },
+        "confirmed_on": { "type": "string", "format": "date", "description": "The day the person whose hours these are said the record is complete and correct" }
       },
       "refs": [
         { "field": "person", "to": "people" },

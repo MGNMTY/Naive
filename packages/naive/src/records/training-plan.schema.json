@@ -80,6 +80,22 @@
           "blocks": {
             "type": "string",
             "description": "The goal the gap blocks"
+          },
+          "process": {
+            "type": "string",
+            "description": "The process whose work calls for the competency"
+          },
+          "priority": {
+            "enum": [
+              "first",
+              "next",
+              "later"
+            ],
+            "description": "Which gaps are closed first when money and hours do not reach for all"
+          },
+          "good_when": {
+            "type": "string",
+            "description": "What shows this gap is closed: what the person does on the real task, and how well"
           }
         }
       }
@@ -148,6 +164,23 @@
                 "pattern": "^[A-Z]{3}$"
               }
             }
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it should be done by"
+          },
+          "in_role": {
+            "type": "string",
+            "description": "The role the person works in for a time to learn it, when the action is a job rotation or cross training"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the people who have the gap must take it, or may choose to"
+          },
+          "in_the_way": {
+            "type": "string",
+            "description": "What could stop or slow it and what is done about that; never a health fact or another private matter of a person"
           }
         }
       }

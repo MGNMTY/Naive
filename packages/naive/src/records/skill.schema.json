@@ -139,6 +139,10 @@
           },
           "why": {
             "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "description": "The day or the phase from which the role needs it at this level; left out when it needs it now"
           }
         }
       }
@@ -165,6 +169,36 @@
           "description": "The goal the gap blocks"
         }
       }
+    },
+    "serves": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The goals that depend on this competency, the one that depends on it most first"
+    },
+    "asked_of": {
+      "enum": [
+        "everyone",
+        "leaders",
+        "some-roles"
+      ],
+      "description": "Whether everyone in the business has to have it, those who lead others, or only the roles in needed_by"
+    },
+    "must_keep": {
+      "type": "string",
+      "description": "Why the business may never lose this competency; left out when it could be bought in"
+    },
+    "kept_in": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The routes of the processes, articles and other records where the knowledge sits besides the people who hold it"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision a person took to put the skill, its levels and the roles that need it in force"
     },
     "updated": {
       "type": "string",
