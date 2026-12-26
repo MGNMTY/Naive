@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one channel, activity, conversation, identity, and connection graph across all external tools), FD3 (person-only approval for outbound deliveries, cross-party joins, probabilistic handle links, and connection declarations, connects, and revokes) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/) [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (39 configs verified with TLC) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [models/plugin-setup/running-sandbox/](models/plugin-setup/running-sandbox/), [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (43 configs verified with TLC) |
 | Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
 | Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
 | Implemented | no |
@@ -47,7 +47,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
 | Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
-| Observation | Verified by eight [TLA+](ref:tla-plus) models across 39 configs (`OutsideTool.tla`, `FounderEmail.tla`, `Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
+| Observation | Verified by nine [TLA+](ref:tla-plus) models across 43 configs (`OutsideTool.tla`, `FounderEmail.tla`, `Channels.tla`, `Connection.tla`, `Cut.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
 
 ## White box
 
@@ -60,7 +60,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | Graph coverage table (section 8) maps all 11 objects: immutable event (Activity), derived kinds (Conversation, Question cluster), shared-lifecycle kinds (Ask, Knowledge and Help articles), and new table kinds (Delivery, Obligation, Handle link, Channel policy, Consent); capability manifests sit in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md). |
 | Derivation | Conversation state and leg membership are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md); joining merges whole conversations (replies included) and splitting reverses whole merges. |
 | Effects | Bridge proxy fetches via Nango, HMAC key service, scheduled probes, and revoke sweeps sit on the Naive platform ([D13](../D13-hosted-platform/README.md)); durable retries and timed deliveries bind in [D4](../D4-durability-cluster-and-workers/README.md). |
-| Observation | All 39 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/outside-tool/](models/outside-tool/), [models/founder-email/](models/founder-email/), and [models/channel-kinds/](models/channel-kinds/). |
+| Observation | All 43 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/outside-tool/](models/outside-tool/), [models/founder-email/](models/founder-email/), and [models/channel-kinds/](models/channel-kinds/). |
 
 ### 1 to 4. Activities, conversations, identity linking, and channel policy
 
@@ -237,9 +237,38 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 
 [The founder changes the words after saying yes](email-for-a-founder.md#9-runtime-view-the-founder-changes-the-words-after-saying-yes). `em-edited.cfg`, `em-blind.cfg` and `em-switched.cfg` break their rules, and `em-design.cfg` holds ([the model](email-for-a-founder.md#10-model)).
 
+### 6.7 A person revokes a connection while a worker's sandbox is running
+
+```mermaid
+sequenceDiagram
+  actor P as Maya
+  participant C as Connection record
+  participant B as Sandbox bridge
+  participant O as OpenShell
+  P->>C: revoke the bank
+  Note over C: connection: connected to revoked
+  B->>C: sync: read which connections are connected
+  B->>B: work the worker's policy out again, without the bank
+  B->>B: log that a policy is on its way
+  B->>O: give the running sandbox the new policy
+  alt OpenShell takes it
+    B->>B: log the policy's hash and its tools
+  else it is refused
+    B->>O: delete the sandbox, which still reaches the bank
+    Note over B: the next sync that can makes a new one
+  end
+```
+
+- **Where each step runs:** the record and the bridge on the Naive platform; Maya and OpenShell outside.
+- **Reads and writes:** each log line of a sandbox carries the hash of its policy and the connections it may reach, in the bridge's own log. A sync whose hash is the same does nothing.
+- **Person decisions:** the revoke. A network rule a person allowed on that sandbox is allowed again after the new policy, unless its host is the revoked tool's.
+- **Failure paths:** `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` ([the model](models/plugin-setup/running-sandbox/README.md)). [`connection-revoked-test.ts`](../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks them over a stand-in for OpenShell.
+- **End state:** the worker still runs, or waits for a new sandbox, and nothing it runs in reaches the bank.
+- **Not built:** a revoke that starts the sync itself. Until someone runs `naive workers sandbox sync`, a running sandbox still reaches the tool.
+
 ## Models
 
-All 39 configs across 8 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
+All 43 configs across 9 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
 
 ### 5. Model check: conversations, requests and grades
 
@@ -279,6 +308,12 @@ The design config, Connection.cfg, holds four invariants with no error, 11 disti
 | BugReconnect | RevokedStays (6) | revoked is absorbing |
 
 [6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between) walks each bug path.
+
+### 7.6 Model check: a sandbox that already runs
+
+Model: models/plugin-setup/running-sandbox/Cut.tla. Its rule is UsedOnlyWhenConnected for a sandbox, which reads the policy it was given and not the connection.
+
+Cut.cfg holds in 66 distinct states. CutNoRecheck.cfg, CutStaysOpen.cfg and CutLateLog.cfg each break it. [6.7](#67-a-person-revokes-a-connection-while-a-workers-sandbox-is-running) walks each path.
 
 ### 9. Model check: obligations, handle links and consent
 
@@ -325,7 +360,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 - [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (system lifecycle stage: design definition).
 - [arc42](ref:arc42) (context, black box, white box, runtime views, quality, decisions).
 - [W3C PROV](ref:prov-o) (activity provenance grades: original, relayed, stated).
-- [TLA+](ref:tla-plus) (formal model checking across 8 models and 39 configs).
+- [TLA+](ref:tla-plus) (formal model checking across 9 models and 43 configs).
 
 ## Decisions
 

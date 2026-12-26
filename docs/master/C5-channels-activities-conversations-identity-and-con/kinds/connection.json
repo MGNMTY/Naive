@@ -160,7 +160,7 @@
     {
       "name": "used only when connected",
       "tla": "UsedOnlyWhenConnected",
-      "predicate": "isConnected in packages/naive/src/engine/kinds/connection.ts; policyFor in packages/naive/src/engine/runtime-policy.ts and runtime-providers.ts name a connection only in state connected"
+      "predicate": "isConnected in packages/naive/src/engine/kinds/connection.ts; policyFor in packages/naive/src/engine/runtime-policy.ts and runtime-providers.ts name a connection only in state connected; settlePolicy in packages/naive/src/engine/agents/openshell-bridge.ts gives a running sandbox the policy again when that changed, and deletes one that cannot be given it (Cut.tla)"
     },
     {
       "name": "connect only by a person",
@@ -336,6 +336,11 @@
       "path": "packages/naive/src/engine/runtime-policy-test.ts",
       "scenario": "Connection.tla BugCallUnchecked.cfg: a worker's sandbox policy for a business with declared, failing and revoked connections",
       "end_state": "no network rule names a connection that is not connected"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
+      "scenario": "running-sandbox CutNoRecheck.cfg, CutStaysOpen.cfg and CutLateLog.cfg: a person revokes a connection while a worker's sandbox runs, over a stand-in host",
+      "end_state": "revoked, and no running sandbox reaches it once a sync has run"
     },
     {
       "path": "packages/naive/src/engine/connections/revoke-test.ts (not built)",

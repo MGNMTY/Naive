@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C5-channels-activities-conversations-identity-and-con/README.md",
+  "anchor": "12fd7e5898384033",
+  "owner": "F-sandbox-mcp",
+  "text": "- **Not built:** a revoke that starts the sync itself. Until someone runs `naive workers sandbox sync`, a running sandbox still reaches the tool."
+}
