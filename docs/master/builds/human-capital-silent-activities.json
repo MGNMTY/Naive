@@ -1,0 +1,25 @@
+{
+  "id": "human-capital-silent-activities",
+  "realizes": [
+    "C2.7"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts"
+    ],
+    "skeleton": "bd1c99b748f7a480d7c3af4e7430be8ba163500e",
+    "frozen": [
+      "packages/naive/src/functions/human-capital/silent-activities.ts",
+      "packages/naive/src/functions/human-capital/silent-activities-test.ts",
+      "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts",
+      "packages/naive/src/functions/human-capital/run-one-activity-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
