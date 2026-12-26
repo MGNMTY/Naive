@@ -363,6 +363,11 @@
       "end_state": "open (the has-reason guard refuses: changing the target needs a reason)"
     },
     {
+      "path": "packages/naive/src/interfaces/tests/gap-reason-test.ts",
+      "scenario": "TargetChangedHasReason: an agent words the open gap decision again with a reason of its own, and a person chooses change-the-target with none of their own",
+      "end_state": "open and blocking (the agent's reason is not the person's)"
+    },
+    {
       "path": "packages/naive/src/engine/gap-state-test.ts",
       "scenario": "evidence that matches arrives while the gap is open",
       "end_state": "open (evidence does not close an open gap by itself)"

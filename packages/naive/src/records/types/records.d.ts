@@ -10241,6 +10241,8 @@ export type ProvenanceEntry = {
   statement?: string;
   /** write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
+  /** accept of a decision record only: the claims of the reasons the person gave with this approval, their own even when an agent had drafted the same claim. Every other reason on the record was there before. Absent on an approval that froze no reasons and on a line written before approvals kept this. */
+  reasons_given?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
   /** gate only: the one verdict for this package at this function. A rejection's disposition is copied from the operating-rules module. The verdict is not copied onto the handoff (R-17). */

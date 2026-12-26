@@ -923,7 +923,8 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   // Reasons given at approval join the drafted ones and freeze into this version's provenance, each local
   // citation with its sha256 now. On a later version every reason in d.reasons is inherited and keeps the
   // hash it was frozen at, so a citation that changed since still makes this version stale. A reason given
-  // now with the same claim replaces the inherited one, which is how staleness is cleared.
+  // now with the same claim replaces the inherited one, which is how staleness is cleared. The record does not say
+  // whose each reason is, so the approval's provenance line names the claims this person gave (reasonGivers).
   const restated = new Set((reasons ?? []).map((x) => x.claim));
   const kept = (d.reasons ?? []).filter((x) => !restated.has(x.claim));
   const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...stamp(dir, reasons ?? [], { keep: false })];
@@ -935,7 +936,7 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   const out = { ...d, status: "decided", answer: answer ?? d.answer, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: clockNow().toISOString().replace(/\.\d+Z$/, "Z"), phase, ...(unverified ? { signer: "unverified" } : { wording }), ...(account ? { signer: "verified", signer_account: account } : {}), via, ...(frozen ? { reasons: frozen } : {}) } };
   const bad = validate(out);
   if (bad) return { ok: false, error: bad };
-  const wrote = writeBack(dir, file, id, out, { route: "governance/decisions", activity: "accept", agent: agentFromEnv(unverified ? "unverified" : "person", via, { id: by, account }), note: note ?? (unverified ? `approved decision ${id} through ${via} with no sign-in: ${by} is unverified` : `approved decision ${id} (${wording})`), base: got.base });
+  const wrote = writeBack(dir, file, id, out, { route: "governance/decisions", activity: "accept", agent: agentFromEnv(unverified ? "unverified" : "person", via, { id: by, account }), note: note ?? (unverified ? `approved decision ${id} through ${via} with no sign-in: ${by} is unverified` : `approved decision ${id} (${wording})`), ...(frozen ? { reasons_given: [...restated] } : {}), base: got.base });
   if (!wrote.ok) return { ok: false, error: wrote.error };
   const e = wrote.result;
   return { ok: true, result: { decided: id, wording: unverified ? null : wording, ...(unverified ? { signer: "unverified" } : {}), ...(account ? { signer: "verified" } : {}), phase, provenance: e.hash, unlocks: (out.unlocks ?? []).map((u) => u.activity), ...(frozen ? { reasons: frozen.length, cites: citesOf(frozen) } : {}) } };

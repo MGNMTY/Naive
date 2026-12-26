@@ -92,6 +92,8 @@
     "sandbox-sync-killed",
     "openshell-documented-commands",
     "revoked-connection-cut",
+    "gap-reason-is-the-persons",
+    "copy-reason-is-the-persons",
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",

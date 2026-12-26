@@ -52,6 +52,8 @@ export type Entry = Omit<ProvenanceEntry, "activity" | "agent" | "judgment"> & {
 export type RecordInput = {
   entity: string; route?: string; activity: string; agent?: EntryAgent; derived_from?: string[]; decision?: string; note?: string;
   sha256?: string; content?: string | Buffer; source?: ProvenanceEntry["source"]; statement?: string; statements?: string[];
+  /** The claims a person gave as their own reasons with this approval of a decision. */
+  reasons_given?: string[];
   /** A person's explicit override of a fail-closed rule on this write (EE-217), which the line keeps. */
   override?: ProvenanceEntry["override"];
   /** The confidence an agent's write carried, who gave it, and the agent's own number when the judge's replaced it (EE-257). */
@@ -274,7 +276,7 @@ export function actingAgent(by?: string): string | null {
  * (a log append, a publish) stores no blob: an append-only log would otherwise keep a whole copy of
  * itself per line.
  */
-export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, route, activity, agent, derived_from, decision, note, override, confidence, confidence_by, agent_confidence, sha256, content, source, statement, statements }: RecordInput): Effect.fn.Return<Entry, IoError | NotFound | ParseError, "kernel/Files"> {
+export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, route, activity, agent, derived_from, decision, note, override, confidence, confidence_by, agent_confidence, sha256, content, source, statement, statements, reasons_given }: RecordInput): Effect.fn.Return<Entry, IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   // The blob first: a line written from here on always has its bytes in the store.
   // With no sha256 the bytes are the content, else the local file's; with one, only content that hashes to it is kept.
@@ -295,7 +297,7 @@ export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, 
   const span = cur ? { trace_id: cur.trace_id, span_id: cur.span_id, ...(cur.session && cur.session !== cur.trace_id ? { session: cur.session } : {}) } : undefined;
   const at = lineTime();
   const fields: Record<string, unknown> = { at, entity, route, activity, agent,
-    derived_from: derived_from?.length ? derived_from : undefined, span, decision, note, override, confidence, confidence_by, agent_confidence, source, statement, statements, sha256: hash,
+    derived_from: derived_from?.length ? derived_from : undefined, span, decision, note, override, confidence, confidence_by, agent_confidence, source, statement, statements, reasons_given, sha256: hash,
     // The act the call was signed with, inside the line's hash, when the
     // line is the signer's own: a line the call writes for anyone else does not carry another's signature.
     signature: signedFor(agent) };

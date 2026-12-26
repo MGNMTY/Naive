@@ -1,0 +1,45 @@
+{
+  "id": "copy-reason-is-the-persons",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-216",
+    "EE-031"
+  ],
+  "no_design": "a fix: the report on a site's words shows the person's own reason for skipping approval (EE-216), and it took the first reason on the decision, an agent's too",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/own-reasons.ts",
+      "packages/naive/src/functions/marketing-and-sales/marketing/copy.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-216",
+        "case": "an agent's reason for skipping approval is not shown as the person's when they give none",
+        "test": "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
+      },
+      {
+        "source": "EE-216",
+        "case": "the person's own reason is shown, not the agent's that stands before it",
+        "test": "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a reason the person says in the agent's own words is theirs",
+        "test": "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
+    ],
+    "skeleton": "830103dcce0165224d711709ca07ee0f7b67bb0a",
+    "frozen": [
+      "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

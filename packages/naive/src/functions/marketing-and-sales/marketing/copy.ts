@@ -54,12 +54,14 @@ import { runMain } from "../../../core/effect/run.ts";
 import { blocks, decisionFor, elementStatus, transition, unapproved as unapprovedOf, type CopyStatus, type ElementDecision, type ElementFacts } from "../../../engine/kinds/copy-element.ts";
 import { addCandidate, approve, decidedPath, decisionFiles, propose, refusedPerson } from "../../../engine/decisions.ts";
 import { liveCandidates } from "../../../engine/decision-candidates.ts";
+import { ownReasons } from "../../../engine/own-reasons.ts";
 import { agentBrief } from "../../../engine/agents/brief.ts";
 import { checkCitations, problems, readerFor, type Cited, type Support } from "../../../engine/citations.ts";
 import { AGENT_CMD, askFor, cascadeCheck, cascadePlan, SITE as CASCADE_SITE, type Check, type Plan } from "../../../engine/cascade.ts";
 import { judge, JudgeWithheld } from "../../../engine/caching.ts";
 import { inheritedConfig } from "../../../engine/naive-config.ts";
 import { agentPrompt } from "../../../engine/agents/run.ts";
+import { entriesEffect } from "../../../core/provenance.ts";
 import { isHosted } from "../../../core/runtime.ts";
 import { isVentureDirEffect } from "../../../core/venture-paths-effect.ts";
 import { configFile, ventureFile } from "../../../core/venture-paths.ts";
@@ -263,20 +265,23 @@ export const planned = Effect.fnUntraced(function* (dir: string, index: readonly
   return { sitemap: map ? { file, state: (yield* stateOf(dir, file, index)).state } : null, elements: out };
 });
 
-/** How the words get approved: per element, unless a person decided the one-shot decision. Pure over the index. */
-export function approvalOf(index: readonly DecisionRow[]): Approval {
-  const d = index.find((r) => r.id === ONE_SHOT)?.record as { status?: string; answer?: string | null;
-    provenance?: { approved_by?: string; approved_at?: string; reasons?: { claim?: string; kind?: string }[] } } | null | undefined;
+/** How the words get approved: per element, unless a person decided the one-shot decision. Its reasons are shown as the person's own, so a caller hands it a record that keeps no others (ownReasons). Pure. */
+const approvalOf = (d: Partial<DecisionRecord> | null): Approval => {
   if (!d || d.status !== "decided" || d.answer !== ONE_SHOT_ANSWER) return { mode: "per-element", decision: ONE_SHOT };
-  // The person's own reason, frozen into the decision's provenance when they chose it.
   const why = d.provenance?.reasons?.find((x) => x.kind === "for")?.claim;
   return { mode: "one-shot", decision: ONE_SHOT, ...(d.provenance?.approved_by ? { chosen_by: d.provenance.approved_by } : {}),
     ...(d.provenance?.approved_at ? { chosen_at: d.provenance.approved_at } : {}), ...(why ? { why } : {}) };
-}
+};
+
+/** How the words get approved, over one read of the decisions, with only the reasons the person who chose gave. */
+const approvalIn = Effect.fnUntraced(function* (dir: string, index: readonly DecisionRow[]) {
+  const row = index.find((r) => r.id === ONE_SHOT);
+  return approvalOf(row?.record ? yield* ownReasons(dir, row.file, row.record as Partial<DecisionRecord>, yield* entriesEffect(dir)) : null);
+});
 
 /** How the words get approved, read from the business folder. */
 export const approval = Effect.fnUntraced(function* (dir: string) {
-  return approvalOf(yield* decisionIndex(dir));
+  return yield* approvalIn(dir, yield* decisionIndex(dir));
 });
 
 /** The four words a source uses, for an element's state on the venture graph. */
@@ -298,7 +303,7 @@ const reportWith = Effect.fnUntraced(function* (dir: string, index: readonly Dec
       route: `${MESSAGES}/${e.element}`, file, state: STATE_OF[status], status, ...(asking ? { decision: asking.id, candidates: asking.candidates } : {}),
       ...(record?.text ? { text: record.text } : {}), from } satisfies Element;
   }));
-  return { venture: venture?.id ?? null, phase: venture?.phase ?? null, sitemap, approval: approvalOf(index), elements: out,
+  return { venture: venture?.id ?? null, phase: venture?.phase ?? null, sitemap, approval: yield* approvalIn(dir, index), elements: out,
     missing: out.filter((e) => e.status === "missing").map((e) => e.element), unapproved: unapprovedOf(out.map((e) => [e.element, e.status] as const)) } satisfies Report;
 });
 
