@@ -5,7 +5,7 @@
 // The engine holds its place with locks tied to one database session, so NAIVE_JOBS_URL must be the direct address of
 // the database and never the pooled one. Its tables sit in their own schema, which the records' role cannot read.
 import { PgClient } from "@effect/sql-pg";
-import { Config, type Duration, Effect, Layer, Option, Redacted } from "effect";
+import { Config, Deferred, type Duration, Effect, Layer, Option, Redacted } from "effect";
 import * as ClusterWorkflowEngine from "effect/cluster/ClusterWorkflowEngine";
 import * as RunnerAddress from "effect/cluster/RunnerAddress";
 import * as RunnerHealth from "effect/cluster/RunnerHealth";
@@ -16,7 +16,7 @@ import * as SqlMessageStorage from "effect/cluster/SqlMessageStorage";
 import * as SqlRunnerStorage from "effect/cluster/SqlRunnerStorage";
 import * as Digest from "effect/crypto/Digest";
 import * as SqlClient from "effect/sql/SqlClient";
-import { runLocks } from "./run-lock.ts";
+import { Numbered, runLocks } from "./run-lock.ts";
 
 const inJobs = { startupOptions: "-c search_path=jobs" } as const;
 
@@ -42,6 +42,8 @@ export const JobsDatabase = PgClient.layerConfig(Config.all({ url: Config.Redact
  * by side. The run has a group of its own, named by its id, which its workflow must name too (`runGroup`).
  */
 export const engine = (run: string, o: { readonly lockExpires?: Duration.Input } = {}) => ClusterWorkflowEngine.layer.pipe(
+  // Until a copy has its own number it numbers messages at random, so it sends none before.
+  Layer.provideMerge(Layer.effectDiscard(Effect.flatMap(Numbered, Deferred.await))),
   Layer.provideMerge(Sharding.layer),
   Layer.provideMerge(Runners.layerNoop),
   Layer.provideMerge(SqlMessageStorage.layerStorage({})),
