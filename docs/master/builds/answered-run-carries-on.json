@@ -46,7 +46,7 @@
     "acceptance": [
       "packages/naive/src/engine/workflow-answered-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "c727aed952103aa0d258032ac52da2910a429524",
     "frozen": [
       "packages/naive/src/engine/workflow-answered-test.ts"
     ],
