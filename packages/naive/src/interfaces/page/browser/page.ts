@@ -158,8 +158,16 @@ const accounts: Effect.Effect<void, PageError> = ask<readonly Account[]>(GMAIL).
 }));
 const signIn = Effect.gen(function* () {
   yield* ask("/api/auth/passkey/verify-authentication", { response: yield* touch(yield* ask("/api/auth/passkey/generate-authenticate-options")) });
-  if (location.pathname === "/first") location.replace("/"); else yield* begin;
+  if (location.pathname === "/first") location.replace("/"); else { if (location.pathname === "/sign-up") history.replaceState(null, "", "/"); yield* begin; }
+  yield* started;
 });
+/** A business that has just begun asks its first question in a moment, so the page waits for it. */
+const started = Effect.suspend(() => ask<{ readonly starting: boolean }>("/api/sign-up/start", {})).pipe(Effect.flatMap(({ starting }) => Effect.gen(function* () {
+  if (!starting || !all) return;
+  at("none").hidden = true; at("starting").hidden = false;
+  for (let more: readonly Waiting[] = [], n = 0; more.length === 0 && n < 60; n++) { yield* Effect.sleep("1 second"); more = yield* rest; drawMore(more, null); }
+  at("starting").hidden = true; at("none").hidden = !at("more").hidden;
+})));
 /** What stands at this address, once somebody is signed in. */
 const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
@@ -179,6 +187,9 @@ const run = (work: Effect.Effect<void, PageError>): void => {
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
+/** One form of signing up: Enter and its button do the same. */
+const onSend = (id: string, work: () => Effect.Effect<void, PageError>): void => { at(id).querySelector("form")!.addEventListener("submit", (e) => { e.preventDefault(); run(work()); }); };
+const typed = (id: string): string => at<HTMLInputElement>(id).value.trim();
 const onPress = (id: string, work: () => Effect.Effect<void, PageError>): void => { at(id).addEventListener("click", () => { run(work()); }); };
 onPress("use", () => signIn); onPress("use-added", () => signIn); onPress("sign-out", () => signOut); onPress("joining-back", () => accounts);
 if (location.pathname === "/first") {
@@ -187,4 +198,28 @@ if (location.pathname === "/first") {
   history.replaceState(null, "", "/first");
   onPress("add", () => first(secret));
   show("first");
+} else if (location.pathname === "/sign-up") {
+  let coming: { readonly id: string; readonly address: string } | null = null, secret = "";
+  const mailed = Effect.gen(function* () {
+    const address = typed("email"), { id } = yield* ask<{ readonly id: string }>("/api/sign-up/code", { address, instead: coming?.address === address ? coming.id : null });
+    coming = { id, address };
+    at("code-sent").textContent = `Naive sent a mail to ${address}. It can take a minute, and it may be among the spam.`;
+    at<HTMLInputElement>("typed").value = "";
+    show("code");
+  });
+  const passkeyNext = (): void => { show("first"); };
+  onSend("address", () => mailed); onPress("new-code", () => mailed);
+  onPress("other-address", () => Effect.sync(() => { show("address"); }));
+  onSend("code", () => Effect.gen(function* () {
+    const p = yield* ask<{ readonly secret: string; readonly known: boolean }>("/api/sign-up/prove", { id: coming?.id ?? "", code: typed("typed") });
+    secret = p.secret;
+    if (p.known) passkeyNext(); else show("about");
+  }));
+  onSend("about", () => Effect.gen(function* () {
+    if (!typed("given")) return yield* new PageError({ why: "incomplete", message: "Fill in your first name." });
+    yield* ask("/api/sign-up/about", { secret, name: ["given", "middle", "family"].map(typed).filter((x) => x !== "").join(" "), business: typed("business"), zone: Intl.DateTimeFormat().resolvedOptions().timeZone || null });
+    passkeyNext();
+  }));
+  onPress("add", () => first(secret));
+  show("address");
 } else Effect.runFork(begin);

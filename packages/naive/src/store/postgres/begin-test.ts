@@ -6,21 +6,22 @@ import { PgClient } from "@effect/sql-pg";
 import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
-import { beginBusiness, type Beginning } from "./begin.ts";
+import { beginBusiness, type Beginning, makeBegin } from "./begin.ts";
 import { startPostgres } from "./test-server.ts";
 import { Records, RecordsLive, type Session, type Value } from "./records.ts";
 import { makeTables } from "./tables.ts";
 
 const pg = await startPostgres(), db = await pg.database();
 const on = (role: string, maxConnections: number) => ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url(role, db)), maxConnections }))));
-const owner = on("owner", 4), app = on("naive_app", 4);
-await owner.runPromise(makeTables.pipe(Effect.provide(NodeFs)));
-after(async () => { await owner.dispose(); await app.dispose(); pg.stop(); });
+await pg.sql(db, makeTables.pipe(Effect.andThen(makeBegin), Effect.provide(NodeFs)));
+const plain = (role: string) => ManagedRuntime.make(PgClient.layer({ url: Redacted.make(pg.url(role, db)), maxConnections: 4 }));
+const owner = plain("owner"), begins = plain("naive_begin"), app = on("naive_app", 4);
+after(async () => { await owner.dispose(); await begins.dispose(); await app.dispose(); pg.stop(); });
 
 const START = ["strategy", "products", "marketing-and-sales"];
 const of = (id: string, more: Partial<Beginning> = {}): Beginning => ({ business: { id, name: `Test business ${id}` }, founder: { id: `founder-${id}`, name: `Test founder ${id}`, key: `key-${id}`, aiKey: `ai-key-${id}` }, departments: START, ...more });
 /** What came of it: the value, or the rule or kind of what refused it. */
-const begin = (b: Beginning) => owner.runPromise(beginBusiness(b).pipe(Effect.map((r): string => `begun at ${r.n}`), Effect.catch((e) => Effect.succeed("rule" in e ? e.rule : e._tag))));
+const begin = (b: Beginning) => begins.runPromise(beginBusiness(b).pipe(Effect.map((r): string => `begun at ${r.n}`), Effect.catch((e) => Effect.succeed("rule" in e ? e.rule : e._tag))));
 const as = <A, E>(key: string, work: (_r: typeof Records.Service, _who: Session) => Effect.Effect<A, E>) => app.runPromise(Effect.gen(function* () { const r = yield* Records; return yield* work(r, yield* r.connect(key)); }));
 const itself = (key: string) => as(key, (r, who) => r.list(who, "venture"));
 const rows = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<{ n: number }>(q)));

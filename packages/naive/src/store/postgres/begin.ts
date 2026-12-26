@@ -2,37 +2,45 @@
 // The record says what the business is and how far it has come, and rules read it, so no business is ever without one.
 import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import { CannotRun, Refused } from "../../core/effect/errors.ts";
-import { Records, type Value } from "./records.ts";
-import { found } from "./tables.ts";
+import { CannotRun } from "../../core/effect/errors.ts";
+import { VentureFs } from "../../core/effect/fs.ts";
+import { asRefused, Records, RecordsLive, type Value } from "./records.ts";
 
 export type Beginning = {
-  readonly business: { readonly id: string; readonly name: string };
+  readonly business: { readonly id: string; readonly name: string; /** Its IANA time zone, when it is known. */ readonly timeZone?: string };
   readonly founder: { readonly id: string; readonly name: string; readonly key: string; readonly aiKey?: string };
   /** The functions it starts with, by id. */
   readonly departments: readonly string[];
+  /** How long the keys last, as Postgres writes it. 90 days when it is not said. */
+  readonly stays?: string;
 };
 /** What a business says of itself on its first day. Only its founder moves the phase after that. */
-const itself = ({ business, founder, departments }: Beginning): Value => ({
-  id: business.id, name: business.name, parent: null, phase: "discovery", owner: "self", status: "active", departments,
+const itself = ({ business: { id, name, timeZone }, founder, departments }: Beginning): Value => ({
+  id, name, parent: null, phase: "discovery", owner: "self", status: "active", departments, ...(timeZone === undefined ? {} : { timeZone }),
   functions: Object.fromEntries(departments.map((d) => [d, { owner: founder.id }])),
   layers: { purpose: false, knowledge: false, operations: false, evidence: false },
 });
 /**
- * Runs as the database's owner, on an address that has just proved whose it is. The record goes through the same door as
- * every later change, signed in with the founder's own key, so it is theirs and is checked.
- * What a business says of itself is gated: nobody but a person with the right changes it. Gives its first version.
+ * Runs as naive_begin, for somebody whose address was just proved to be theirs. That role can begin a business and nothing
+ * else (./begin.sql), so the record is written as the app, through the same door and the same rules as every later change,
+ * signed in with the founder's own key. Gives the record's first version.
  */
 export const beginBusiness = Effect.fn("beginBusiness")(function* (b: Beginning) {
-  const sql = yield* SqlClient.SqlClient, records = yield* Records, { id } = b.business;
+  const sql = yield* SqlClient.SqlClient, { business, founder } = b;
   return yield* sql.withTransaction(Effect.gen(function* () {
-    yield* sql`select pg_advisory_xact_lock(hashtextextended(${`begin ${id}`}, 0))`;
-    if ((yield* sql`select 1 from business where id = ${id}`).length) return yield* new Refused({ rule: "already-begun", message: `there is a business ${id} already` });
-    yield* found({ business: b.business, people: [{ ...b.founder, role: "founder" }], rights: { founder: { "*": ["read", "write", "approve"] } }, gated: ["venture"] });
-    const made = yield* records.change(yield* records.connect(b.founder.key), { type: "venture", id, base: 0, value: itself(b), reads: [] });
-    return "saved" in made ? made.saved : yield* new CannotRun({ message: `the record of ${id} itself was not saved, so the business was not begun` });
-  }));
+    yield* sql`select begin_business(${business.id}, ${business.name}, ${founder.id}, ${founder.name}, ${founder.key}, ${founder.aiKey ?? null}, ${b.stays ?? "90 days"}::interval)`;
+    yield* sql`set local role naive_app`;
+    const made = yield* Effect.gen(function* () {
+      const records = yield* Records;
+      return yield* records.change(yield* records.connect(founder.key), { type: "venture", id: business.id, base: 0, value: itself(b), reads: [] });
+    }).pipe(Effect.provide(RecordsLive, { local: true }));
+    yield* sql`reset role`;
+    return "saved" in made ? made.saved : yield* new CannotRun({ message: `the record of ${business.id} itself was not saved, so the business was not begun` });
+  })).pipe(Effect.mapError(asRefused));
 });
 
-/** Makes what only `naive_begin` may do. */
-export const makeBegin = Effect.void;
+/** Makes what only `naive_begin` may do. Runs as the database's owner, once, after makeTables. */
+export const makeBegin = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
+  yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./begin.sql", import.meta.url).pathname)}\nend $tables$`);
+});
