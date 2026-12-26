@@ -29,7 +29,7 @@
       "packages/naive/src/terms/standards/check-adopted-test.ts",
       "packages/naive/src/terms/standards/cited-references-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "4b95027cac584c87ee2b831c8a6e6602e7ad7b04",
     "frozen": [
       "packages/naive/src/terms/standards/check-adopted-test.ts",
       "packages/naive/src/terms/standards/cited-references-test.ts"

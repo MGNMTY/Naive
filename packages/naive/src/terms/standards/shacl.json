@@ -1,0 +1,20 @@
+{
+  "id": "shacl",
+  "name": "Shapes Constraint Language (SHACL)",
+  "issuer": "W3C",
+  "identifier": "W3C Recommendation, 20 July 2017",
+  "version": "1.0 (2017)",
+  "url": "https://www.w3.org/TR/shacl/",
+  "status": "adopted",
+  "checked": "2026-12-26",
+  "copyright": "open",
+  "uses": "What must be true of the records, written as shapes and checked by rudof over the records read as a graph (EE-550).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It judges the graph it is given at one moment. Two writes at once can each be right alone and wrong together, so what may never happen also needs a guard where the records are kept."
+  ],
+  "note": "Opened on 2026-12-26: a language for validating RDF graphs against conditions, which is what EE-550 uses it for. SHACL 1.2 Core is a W3C Working Draft of 17 December 2026, and is not what this record names. Added because EE-550 gives SHACL one job. No code on main runs it yet."
+}

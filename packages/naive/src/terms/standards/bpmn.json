@@ -1,0 +1,20 @@
+{
+  "id": "bpmn",
+  "name": "Business Process Model and Notation",
+  "issuer": "Object Management Group",
+  "identifier": "formal/13-12-09",
+  "version": "2.0.2 (December 2013)",
+  "url": "https://www.omg.org/spec/BPMN/2.0.2/About-BPMN",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Which activity must follow another inside one process, drawn as a BPMN process and run by a small translator we write on Effect (EE-550). Only the parts our processes use; the translator refuses the rest.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It says nothing about whether an activity's inputs are ready. A chart never starts an activity before they are (EE-542, EE-543)."
+  ],
+  "note": "Found on 2026-12-26 through a search of omg.org alone. The issuer refused an automated read of the page itself, so nobody has yet opened it and confirmed this record against it, and checked stays null. Its copyright terms were not read either, so it is marked restricted. ISO/IEC 19510:2013 publishes BPMN too; the pages found disagree on whether it holds 2.0.1 or 2.0.2. Added because EE-550 gives BPMN one job. No code on main runs it yet."
+}

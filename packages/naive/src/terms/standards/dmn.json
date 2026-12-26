@@ -1,0 +1,18 @@
+{
+  "id": "dmn",
+  "name": "Decision Model and Notation",
+  "issuer": "Object Management Group",
+  "identifier": "formal/25-12-02",
+  "version": "1.6",
+  "url": "https://www.omg.org/spec/DMN/1.6",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Decisions held as tables a person can read, run by an existing engine (EE-550).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Found on 2026-12-26 through a search of omg.org alone. The issuer refused an automated read of the page itself, so nobody has yet opened it and confirmed this record against it, and checked stays null. Its copyright terms were not read either, so it is marked restricted. 1.6 is the latest formal version found, and 1.7 is a beta. EE-550 names no version and leaves the engine open, so the version we hold ourselves to is settled with the engine. Added because EE-550 gives DMN one job. No code on main runs it yet."
+}
