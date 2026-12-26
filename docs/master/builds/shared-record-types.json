@@ -48,14 +48,13 @@
       "changes": "the name of the type or of the table; under the second, the id in the frozen test"
     },
     {
-      "choice": "customer-account beside customer and account",
+      "choice": "Who owns customer-account, whose one specification is Marketing and Sales' in pull request 1854",
       "options": [
-        "the type as specified, owned by the venture, naming its relationship; account then folds into relationship and customer is looked at again",
-        "its fields on customer, which Marketing and Sales owns",
-        "its fields on account, which no function owns"
+        "the venture, with 6.3.1 of Customer Service writing contact_points[] beside the thirteen activities of Marketing and Sales",
+        "Marketing and Sales, as pull request 1854 files it, with 6.3.1 asking by request"
       ],
-      "recommended": "the first: 37 contents in two registers name it, and under the second Customer Service's 6.3.1 would write a record of Marketing and Sales",
-      "changes": "the customer-account cases of the frozen test"
+      "recommended": "the first: 6.3.1 takes the holder's details itself when a product is registered, and by the ownership rule a type two functions write is the venture's",
+      "changes": "the catalog pull request 1854 files the type in, and one writer added there; nothing in this test, which no longer names the type"
     },
     {
       "choice": "Where the cost of a people program is stated",
@@ -229,6 +228,41 @@
       "source": "pull requests 1770 and 1831"
     },
     {
+      "change": "customer-account is specified once, in pull request 1854, and withdrawn from this specification",
+      "on": "customer-account, which Marketing and Sales specifies",
+      "asked_by": "this specification",
+      "source": "pull request 1854",
+      "note": "The same fact: what the business keeps to look after one customer, a master record with the register lifecycle that names its relationship. This specification had 32 fields and 19 contents; 1854 has 15 top fields and 27 contents, 16 of them among the 19. Compared field by field in packages/naive/src/functions/shared/record-types-needed.md"
+    },
+    {
+      "change": "owner, the one person on our side who holds the customer",
+      "on": "customer-account, which Marketing and Sales specifies",
+      "asked_by": "this specification, for Marketing and Sales' own content of 3.5.2.4",
+      "source": "pull request 1854",
+      "note": "This specification had the field and 1854 dropped it, because the relationship names who holds the customer. relationship.owner is specified here and holds the content, so the ask is that 3.5.2.4 writes the relationship, or asks its owner to, and that the register's note names relationship.owner"
+    },
+    {
+      "change": "plan.means[].side and plan.means[].amount.value, the money each side sets aside for the customer",
+      "on": "customer-account, which Marketing and Sales specifies, or a budget line of Finance that names the customer account",
+      "asked_by": "this specification, for Marketing and Sales' own content of 3.4.2.11",
+      "source": "pull request 1854",
+      "note": "This specification had the fields and 1854 dropped them for a line of Finance's budget. A budget line cannot name a customer today, so the content is held by neither until Finance adds that or the field comes back"
+    },
+    {
+      "change": "contact_wishes.channels and contact_wishes.language for the customer as a whole",
+      "on": "customer-account, which Marketing and Sales specifies",
+      "asked_by": "nobody",
+      "source": "pull request 1854",
+      "note": "This specification had the fields and 1854 keeps the wish with each person, in contacts[].reach. The content of 3.5.2.4 that rested on them is closed there, so nothing is asked"
+    },
+    {
+      "change": "6.3.1 Register products named as a writer of contact_points[], and the type filed with the venture",
+      "on": "customer-account, which Marketing and Sales specifies",
+      "asked_by": "this specification, for Customer Service",
+      "source": "pull requests 1854 and 1835",
+      "note": "One content of Customer Service's register waits on it: 6.3.1, how to reach the holder: name, address, email and phone. 1854 names thirteen writers, all of Marketing and Sales, and files the type in that function's catalog. The content of 3.5.4.2 on what the customer agreed to receive needs this type and consent"
+    },
+    {
       "change": "survey and survey-response speak of customers only and are also used for staff",
       "on": "survey and survey-response, which Customer Service owns",
       "asked_by": "Capabilities",
@@ -332,21 +366,6 @@
       },
       {
         "source": "B7",
-        "case": "customer-account: the data model has it, owned by the venture, with the class master: what the business keeps to look after one customer, a lasting fact kept in dated versions",
-        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
-      },
-      {
-        "source": "EE-184",
-        "case": "customer-account: its schema defines its 32 fields, among them relationship, owner, key.level, contacts[].party, contact_points[].system, memberships[].joined_on and plan.steps[].due, and does not define memberships[].unspent, which is counted from what a member earned and redeemed",
-        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
-      },
-      {
-        "source": "B7",
-        "case": "customer-account: ten activities of Marketing and Sales and 6.3.1 Register products of Customer Service write it, and nineteen contents of those two registers become held by its fields; a contact point names the system that keeps a detail and never the detail",
-        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
-      },
-      {
-        "source": "B7",
         "case": "people-program: the data model has it, owned by the venture, with the class master: one program the business runs for its people, a lasting fact kept in dated versions",
         "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
       },
@@ -393,6 +412,11 @@
       {
         "source": "EE-184",
         "case": "an owed name of the same spelling does not count as a write, and a content is held only when its register says so and names the type's field",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "customer-account is not specified here: Marketing and Sales specifies the same fact in pull request 1854 and a fact has one specification, so this test names no customer-account and asks nothing of it",
         "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
       }
     ],

@@ -3,13 +3,16 @@
 //
 // Frozen: this file is the specification in the form a check can read. A builder adds each type to the catalog of
 // its owner, has each activity named here write it and marks each register's contents held, until these pass, and
-// never edits this file. They fail today because none of the five types exists, service-run does not exist either,
+// never edits this file. They fail today because none of the four types exists, service-run does not exist either,
 // and eleven of the registers are still on their own branches.
 //
 // Six types were drafted on December 23 as shared: service-order, returned-item, consent, customer-account,
-// people-program and relationship. Five are specified here. service-order is not: the service case that Customer
+// people-program and relationship. Four are specified here. service-order is not: the service case that Customer
 // Service's view decided holds the order, and service-run, which Service Delivery specifies, holds each visit.
 // What service-run still lacks for that is asked of it below, and its owner and class are left to that thread.
+// customer-account is not either: Marketing and Sales specifies it in pull request 1854, and a fact has one
+// specification. What that one lacks beside the draft, and the content of Customer Service that waits on it, are
+// in the build record's table of shared changes.
 //
 // A type written by one function is owned by that function. A type written by more than one is owned by the
 // venture, which the data model writes as a type with no function. The rules compare names, so the venture is
@@ -78,43 +81,6 @@ const NEEDED: readonly Shared[] = [
       service("6.5.2.1", "Whether the customer agrees to be asked again", "purpose", "answer"),
       people("7.2.2.3", "Their consent to be kept in mind for later jobs", "purpose", "answer"),
       people("7.2.2.3", "What they were told: how their details are used, that they may leave at any time and that no job is promised", "told.wording"),
-    ],
-  },
-  {
-    // What the business keeps to look after one customer: who looks after them, the people there, how they want to
-    // be reached, their memberships and the plan for them. A lasting fact with dated versions. What a member has
-    // not spent is counted from what they earned and redeemed, and a contact point names where a detail is kept
-    // and never the detail. Marketing and Sales and Customer Service write it.
-    id: "customer-account", owner: VENTURE, data: "master",
-    fields: [
-      "relationship", "owner", "key.level", "key.reason", "contacts[].party", "contacts[].part", "contacts[].decides",
-      "contact_points[].kind", "contact_points[].system", "contact_points[].reference", "contact_wishes.channels", "contact_wishes.language",
-      "memberships[].program", "memberships[].number", "memberships[].joined_on", "memberships[].joined_through", "memberships[].left_on",
-      "plan.category", "plan.goals[].what", "plan.goals[].by", "plan.goals[].quantity", "plan.goals[].metric",
-      "plan.steps[].what", "plan.steps[].side", "plan.steps[].owner", "plan.steps[].due", "plan.steps[].done_on",
-      "plan.means[].side", "plan.means[].amount.value", "plan.review_due", "plan.changes[].on", "plan.changes[].what",
-    ],
-    computed: ["memberships[].unspent"],
-    holds: [
-      sales("3.2.7.4", "Who joined, through which channel, and who has left", "memberships[].joined_on", "memberships[].joined_through", "memberships[].left_on"),
-      sales("3.4.2.4", "How deeply this customer is planned with, from the basics to joint investment, and why", "key.level", "key.reason"),
-      sales("3.4.2.4", "The role each product category plays for the customer, such as drawing visits or earning margin", "plan.category"),
-      sales("3.4.2.4", "The long-term objectives for the customer, each with a measure, a target and a date", "plan.goals[].what", "plan.goals[].metric", "plan.goals[].quantity", "plan.goals[].by"),
-      sales("3.4.2.6", "Each action agreed, which side holds it, when it is due and whether it is done", "plan.steps[].what", "plan.steps[].side", "plan.steps[].due", "plan.steps[].done_on"),
-      sales("3.4.2.11", "The sales objectives for this customer, near and long term, each with a number and a date", "plan.goals[].what", "plan.goals[].quantity", "plan.goals[].by"),
-      sales("3.4.2.11", "The actions this period, each with an owner and a due date", "plan.steps[].what", "plan.steps[].owner", "plan.steps[].due"),
-      sales("3.4.2.11", "The money set aside for the account", "plan.means[].side", "plan.means[].amount.value"),
-      sales("3.4.2.12", "Who has to be told at each customer", "contacts[].party"),
-      sales("3.5.2.1", "The tier the account was put in and the one-line reason", "key.level", "key.reason"),
-      sales("3.5.2.2", "The people at the customer who matter to the plan and the part each plays in a decision", "contacts[].party", "contacts[].part", "contacts[].decides"),
-      sales("3.5.2.2", "What is done next for the account as a whole, by whom and by when", "plan.steps[].what", "plan.steps[].owner", "plan.steps[].due"),
-      sales("3.5.2.3", "The actions agreed, each with an owner, a due date and what became of it", "plan.steps[].what", "plan.steps[].owner", "plan.steps[].due", "plan.steps[].done_on"),
-      sales("3.5.2.3", "What the review changed in the plan and when the next one is due", "plan.changes[].on", "plan.changes[].what", "plan.review_due"),
-      sales("3.5.2.4", "The one person on our side who holds the relationship", "owner"),
-      sales("3.5.2.4", "Whom to contact at the customer on which subject, and how each likes to be reached", "contacts[].party", "contacts[].part", "contact_wishes.channels"),
-      sales("3.5.4.2", "Where the addresses, phone numbers and emails are kept", "contact_points[].kind", "contact_points[].system", "contact_points[].reference"),
-      sales("3.5.4.2", "The people to deal with there and what each is for", "contacts[].party", "contacts[].part"),
-      service("6.3.1", "How to reach the holder: name, address, email and phone", "contact_points[].kind", "contact_points[].system", "contact_points[].reference"),
     ],
   },
   {
@@ -257,3 +223,10 @@ for (const s of NEEDED) {
   fieldRules(s);
 }
 for (const s of ASKED) fieldRules(s);
+
+// One fact has one specification. A type another pull request specifies is named here only under ASKED.
+const ELSEWHERE: readonly { readonly id: string; readonly where: string }[] = [
+  { id: "customer-account", where: "Marketing and Sales, pull request 1854" },
+  { id: "service-order", where: "no type: the service case and service-run hold it" },
+];
+for (const e of ELSEWHERE) test(`${e.id} is not specified here (${e.where})`, () => assert.equal(NEEDED.some((s) => s.id === e.id), false));

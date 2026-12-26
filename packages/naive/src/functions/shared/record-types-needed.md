@@ -22,8 +22,9 @@ Those registers are not on this branch yet, so the frozen test finds no rows for
 | `people-program` | 15 | Human Capital 7 (7.1.2.4, 7.1.2.9), Capabilities 8 (13.3.4.6, 13.4.1.3, 13.4.1.12, 13.4.2.6) |
 | `relationship` | 56 | Human Capital 24, Marketing and Sales 16, External Relationships 12, Capabilities 2, Service Delivery 1 and Products 1. 184 element files name it as owed. |
 
-No open pull request specifies any of the six.
-Each one that names a type names it as waited for: 1835 and 1836 for `service-order`, 1835 for `returned-item`, 1776 and 1835 for `customer-account`, 1840 and 1847 for `people-program`, and every function's register for `consent` and `relationship`.
+One open pull request specifies one of the six: Marketing and Sales' 1854 specifies `customer-account`, so this page does not. See "customer-account and pull request 1854".
+No open pull request specifies any of the other five.
+Each one that names a type names it as waited for: 1835 and 1836 for `service-order`, 1835 for `returned-item`, 1835 for `customer-account`, 1840 and 1847 for `people-program`, and every function's register for `consent` and `relationship`.
 `legal-opinion` is not here, because Risk and Compliance specified it in pull request 1834.
 
 ## The rule the drafts are held to
@@ -43,12 +44,54 @@ The data model writes a type the venture owns as a type with no function.
 | `service-order` | transactional | In part. That a customer agreed to a job is a claim. But the draft keeps every visit inside the order and writes each one onto it later, and an event is never updated. | The customer's own reference for the work. | `visits[]`, each visit a later event written into an earlier one. | The service case, `support-case` of kind service, which the Customer Service view gives the order to. `service-run`, which Service Delivery specifies in pull request 1775, one record for each visit. `shipment.handed_over`, which Supply Chain proposes in 1836. | Not a type. | No. See the next part. |
 | `returned-item` | transactional | Yes. That one unit came back, was looked at and ended somewhere is a claim about one event with a case, as `return-authorisation` and `support-case` are. | Nothing. | `repairs[]`, which is work done on a visit and belongs to a run. `offers[]` and `danger`, which no content asks for and which a decision and a recall hold. | `return-authorisation.lines[]`, which holds a product, a quantity and one condition for a line, and `inspection`, which has no kind for a returned item. | Customer Service. Its writers are 6.2.4.1, 6.2.4.2 and 6.3.2.3, in process groups 6.2 and 6.3 of one function. It is not shared. | Yes, with 11 fields. |
 | `consent` | transactional | Yes, with one change. One answer one person gave to one use of their details is a claim. The draft writes the day it was taken back onto the answer later, and an event is never updated. | Nothing. | `withdrawn`. Taking a yes back is a later answer of no. | The guest's consent tables of pull request 1723, and `validation-interview.consent`. See "Consent and the guest's consent tables". | The venture. Its writers are 3.2.6.3 and 3.2.7.2, 6.2.2.6 and 6.5.2.1, and 7.2.2.3. | Yes, with 8 fields. |
-| `customer-account` | master | Yes. Who looks after a customer, whom to speak to there and the plan for them are lasting claims. | The segment, the day and reason a customer left, the strategy behind a goal, a score for each criterion, and how often a customer is seen: 18 of Marketing and Sales' 36 contents say it "still lacks" a field or holds only part. | `memberships[].unspent`, a balance counted from what a member earned and redeemed. `held_facts[]` and `problems[]`, an inventory and its findings, which no content asks for. | `customer`, a master record of Marketing and Sales with four fields, and `account`, a master record owned by no function. | The venture. Its writers are ten activities of Marketing and Sales and 6.3.1 of Customer Service. | Yes, with 32 fields. |
+| `customer-account` | master | Yes. Who looks after a customer, whom to speak to there and the plan for them are lasting claims. | The segment, the day and reason a customer left, the strategy behind a goal, a score for each criterion, and how often a customer is seen: 18 of Marketing and Sales' 36 contents say it "still lacks" a field or holds only part. | `memberships[].unspent`, a balance counted from what a member earned and redeemed. `held_facts[]` and `problems[]`, an inventory and its findings, which no content asks for. | `customer`, a master record of Marketing and Sales with four fields, and `account`, a master record owned by no function. | The venture, once 6.3.1 of Customer Service writes it beside the activities of Marketing and Sales. | No. Marketing and Sales specifies it in pull request 1854, and a fact has one specification. |
 | `people-program` | master | Yes. That the business runs a program, for whom and with what it gives, is a lasting claim. | What each thing given is worth, how often or when it is given, and what the program costs. | Nothing. | Capabilities' drafted `reward-plan`, which its thread folds into this type, and `loyalty-program`, which rewards customers and never staff. | The venture. Its writers are 7.1.2.4 and 7.1.2.9, and 13.3.4.6 and 13.4.2.6. | Yes, with 17 fields, the three among them. |
 | `relationship` | master | Yes. One party in one role to the business is the lasting claim the relationships view decides. | The level of government a body works at, and the fields pull request 1770 added to `partner`. | `standing`, a dated judgement, which External Relationships specifies as `relationship-assessment`. The view says `alignment` is worked out and stored nowhere. | `partner`, which the External Relationships view folds into it, and `account`. | The venture, as the views already say. 184 element files in eleven functions name it as owed. | Yes, with 34 fields. |
 
-Of the six: five pass the rule and are specified, one of them owned by a single function.
-One, `service-order`, is not specified.
+Of the six: five pass the rule.
+Four are specified here, one of them owned by a single function.
+`customer-account` is specified in pull request 1854 and not here.
+`service-order` is not a type.
+
+## customer-account and pull request 1854
+
+They are the same fact, so there is one specification, and it is the one in pull request 1854.
+Both say "what the business keeps in order to look after one customer", both are a master record with the lifecycle `register`, both name the customer's `relationship`, and both store no unspent balance.
+An earlier version of this page specified the type with 32 fields and 19 contents. That is withdrawn, and the frozen test no longer names the type.
+
+| This page had | Pull request 1854 has | Verdict |
+|---|---|---|
+| `relationship` | `relationship` | The same. |
+| `owner` | Nothing. The relationship names who holds the customer on our side. | 1854 lacks it on purpose. `relationship.owner` is specified here and holds it. |
+| `key.level`, `key.reason` | `care.level` and `care.reason` for the tier (3.5.2.1), `planning.depth` and `planning.reason` for how deeply the two plan together (3.4.2.4) | Covered. 1854 tells two facts apart that this page held in one field. |
+| `contacts[].party`, `contacts[].part`, `contacts[].decides` | `contacts[].party`, `contacts[].about`, `contacts[].buying_role`, and `contacts[].known_by` | Covered, under other names. |
+| `contact_points[].kind`, `contact_points[].system`, `contact_points[].reference` | The same three, and `contact_points[].person` and `contact_points[].uses` | The same. Neither keeps the detail itself. |
+| `contact_wishes.channels`, `contact_wishes.language` | `contacts[].reach.ways`, `contacts[].reach.language`, `contacts[].reach.when` | Covered for each person. 1854 has no wish for the customer as a whole. |
+| `memberships[].program`, `number`, `joined_on`, `joined_through`, `left_on` | The same five, and `memberships[].joined_at` | The same. |
+| `plan.category` | `category_roles[].category`, `category_roles[].role` | Covered. |
+| `plan.goals[].what`, `by`, `quantity`, `metric` | `goals[].statement`, `by`, `target` or `target_amount`, `metric`, and `measure`, `plan`, `strategy`, `good_for_customer` | Covered, and 1854 holds the strategy behind a goal, which this page left for later. |
+| `plan.steps[].what`, `side`, `owner`, `due`, `done_on` | `actions[]` with the same five, and `contact`, `from`, `result` | Covered. |
+| `plan.means[].side`, `plan.means[].amount.value` | Nothing. The money set aside for a customer is a line of Finance's budget. | 1854 lacks it on purpose. A budget line cannot name a customer today. |
+| `plan.review_due`, `plan.changes[].on`, `plan.changes[].what` | `next_review`, `changes[].on`, `changes[].what`, and `changes[].plan`, `changes[].why` | Covered. |
+| Not stored: `memberships[].unspent` | Not stored: it is the sum of the `loyalty-entry` records | The same. |
+| Nothing | `care.sponsor`, `care.review_on`, `care.ends_if`, `customer_business`, `joint_view[]`, `contact_rhythm[]`, `not_doing[]` | 1854 holds more: 27 contents against 19. |
+
+Of the 19 contents this page held, 1854 closes 16 under its own field names.
+Three it does not close.
+
+| Content | Why 1854 does not close it | What is asked |
+|---|---|---|
+| 3.5.2.4 "The one person on our side who holds the relationship" | It dropped `owner`. | Marketing and Sales' register says the drafted type holds it "as its owner". It is held by `relationship.owner`, so 3.5.2.4 writes the relationship or asks its owner to. |
+| 3.4.2.11 "The money set aside for the account" | It dropped `plan.means`. | Finance's `budget` line names the customer account it is for, or the field comes back. |
+| 6.3.1 "How to reach the holder: name, address, email and phone", in Customer Service's register | 1854 names thirteen writers, all of Marketing and Sales. | 6.3.1 Register products is named as a writer of `contact_points[]`. |
+
+### Where the rule puts it
+
+With the venture.
+Pull request 1854 names thirteen activities of Marketing and Sales in process groups 3.2, 3.3, 3.4 and 3.5, which alone would make it that function's, and it files the type in Marketing and Sales' catalog.
+Customer Service's 6.3.1 writes where a product's holder is reached, and its register names this type for it.
+A type that two functions write belongs to the venture, which the data model writes as a type with no function.
+So the specification is 1854's, and its owner is an open choice below. Nothing in pull request 1854 is changed from here.
 
 ## Whether service-run covers service-order
 
@@ -97,12 +140,11 @@ Which gives way is an open choice below.
 |---|---|---|---|---|---|
 | `returned-item` | transactional: one unit that came back, with a case | Customer Service | 6.2.4.1 Authorize return, 6.2.4.2 Process return and record reason, 6.3.2.3 Investigate warranty issues | 4 in Customer Service's register | `quantity`. A record is one unit, and how many arrived is counted. |
 | `consent` | transactional: one answer on one day | the venture | 3.2.6.3, 3.2.7.2, 6.2.2.6, 6.5.2.1, 7.2.2.3 | 6: Marketing and Sales 2, Customer Service 2, Human Capital 2 | `withdrawn` and `in_force`. Whether a yes still stands is read from the newest answer. |
-| `customer-account` | master: what the business keeps to look after one customer | the venture | 3.2.7.4, 3.4.2.4, 3.4.2.6, 3.4.2.11, 3.4.2.12, 3.5.2.1 to 3.5.2.4, 3.5.4.2, 6.3.1 | 19: Marketing and Sales 18, Customer Service 1 | `memberships[].unspent`. |
 | `people-program` | master: one program the business runs for its people | the venture | 7.1.2.4, 7.1.2.9, 13.3.4.6, 13.4.2.6 | 13: Human Capital 7, Capabilities 6 | Nothing. |
 | `relationship` | master: one party in one role | the venture | 3.2.7.3, 3.4.2.1, nine activities of 7.2, 12.2.1.1, 12.2.1.2, 12.2.2.1, 12.2.2.3, 12.2.3.1 | 29: Marketing and Sales 2, Human Capital 20, External Relationships 7 | `alignment`. |
 | `service-run`, fields only | Service Delivery's to say | Service Delivery's to say | 4.4.5.3, 6.3.4.2, 6.3.4.3 | 7: Supply Chain 1, Customer Service 6 | `attempts`. |
 
-That is 71 contents in the five types and 7 more on `service-run`.
+That is 52 contents in the four types and 7 more on `service-run`.
 
 ```mermaid
 flowchart LR
@@ -114,7 +156,7 @@ flowchart LR
   end
   subgraph MS["Marketing and Sales"]
     B1["3.2.6.3 and 3.2.7.2"]
-    B2["3.2.7.4, 3.4.2, 3.5.2, 3.5.4.2"]
+    B2["thirteen activities of 3.2 to 3.5"]
     B3["3.2.7.3 and 3.4.2.1"]
   end
   subgraph HC["Human Capital"]
@@ -129,7 +171,7 @@ flowchart LR
   A2 -->|writes| T2["consent (transactional, the venture)"]
   B1 -->|writes| T2
   C1 -->|writes| T2
-  A3 -->|writes| T3["customer-account (master, the venture)"]
+  A3 -->|writes| T3["customer-account (Marketing and Sales specifies it in 1854)"]
   B2 -->|writes| T3
   C2 -->|writes| T4["people-program (master, the venture)"]
   CAP -->|writes| T4
@@ -147,7 +189,7 @@ flowchart LR
 
 - `returned-item`: the content of 6.3.4.1, the unit the customer hands over, its condition and how to handle it. Its condition would be held, and how to handle it has no field.
 - `consent`: the answer a background check needs (7.2.5.1) is on Human Capital's own `background-check`. The content of 3.5.4.2, how the customer wants to be written to and what it has agreed to receive, needs both this type and `customer-account`.
-- `customer-account`: the 18 contents of Marketing and Sales that say the draft still lacks a field. The credit limit is Finance's.
+- `customer-account`: nothing here. Pull request 1854 holds it, and the three contents it does not close are in "customer-account and pull request 1854".
 - `people-program`: two contents of Capabilities it holds only in part: who takes over when a champion leaves (13.4.1.3) and what follows when a person does not do their part (13.4.1.12), which is a rule and no reward. A right to leave is not a program and stays in the pay plan, as Human Capital and Capabilities both say.
 - `relationship`: three new fields Human Capital asks for and this page does not specify: a reward owed for a referral, the application paper, and the hiring step a candidate stands at, which comes near the relationship's own states. Fourteen more contents of Marketing and Sales that name the draft, and five of External Relationships that wait on `relationship-assessment`.
 
@@ -158,7 +200,7 @@ Pull request 1770 added seven things to `partner` for External Relationships' do
 
 ## Shared changes other threads handed over
 
-The build record lists them in one table, `shared_changes`: twenty-six changes to things no single thread owns, each with who asked and where it is written down.
+The build record lists them in one table, `shared_changes`: thirty-one changes to things no single thread owns, each with who asked and where it is written down.
 None is built or specified further here.
 Six types that Assets waits on and does not own were checked for an owner's draft.
 
@@ -181,7 +223,7 @@ Each has a recommendation, and none is taken. The specification is written to th
 2. **Who owns `service-run`.** (a) The venture, because 6.3.4.2, 6.3.4.3 and 4.4.5.3 would write it beside 5.3.3 and 5.3.4. (b) Service Delivery, as its view and its draft say, with Customer Service and Supply Chain asking for a run by request. Recommended: (a), because those activities do the visit themselves. Under (a) its `offer` and `system` stop being required for a run that names a case or a shipment. It changes Service Delivery's test in pull request 1775, so that thread is told first.
 3. **`returned-item` or more fields on what exists.** (a) The type, one record for each unit. (b) A serial, a lot, a received count and an end on `return-authorisation.lines[]`, with an `inspection` of a new kind for each look. Recommended: (a). A unit has its own serial, its own looks and its own end, and a line has a quantity.
 4. **`consent` and the guest's consent.** (a) One kind of fact: the type takes the shape the tables proved, a guest's answer later becomes a `consent` whose purpose is recording, and until then the type's table takes another name. (b) Two things for good: the type is renamed, for example to `contact-permission`. Recommended: (a). An auditor asks one question, who said yes to what, and one type answers it.
-5. **`customer-account` beside `customer` and `account`.** (a) The type as specified, owned by the venture, naming its `relationship`; `account` then folds into `relationship`, and `customer` is looked at again. (b) Its fields on `customer`, which Marketing and Sales owns and which `loyalty-program` already says holds a member's standing. (c) Its fields on `account`. Recommended: (a). 37 contents in two registers name it, and under (b) Customer Service's 6.3.1 would write a record of Marketing and Sales.
+5. **Who owns `customer-account`.** Its one specification is pull request 1854's, which takes the place of `customer` and keeps `account` for a login. (a) The venture, with 6.3.1 of Customer Service writing `contact_points[]` beside the thirteen activities of Marketing and Sales. (b) Marketing and Sales, as 1854 files it, with 6.3.1 asking by request. Recommended: (a). 6.3.1 takes the holder's details itself when a product is registered, and a request for every registration puts a second step where the customer is waiting. It changes the catalog 1854 files the type in and adds a writer there, so that thread is told first.
 6. **Where the cost of a people program is stated.** (a) On the program, as Human Capital asks. (b) On a `budget` line, which is Capabilities' register's answer and cannot name a program today. Recommended: (a), with the budget line naming the program later.
 7. **Where the level of government lives.** (a) On `relationship`, as External Relationships asks, beside the other facts that hold for one role only. (b) On `party`, because it is true of the body in every role. Recommended: (a) for now. `party` names a body and nothing more, and no register shows one body in two roles.
 8. **Where "how the relationship stands now" lives.** (a) On External Relationships' `relationship-assessment`, one dated judgement, with `relationship` keeping only how strong it needs to be. (b) On `relationship.standing`, as the draft had it and as two contents of Marketing and Sales read it. Recommended: (a). A judgement is an event, and writing it onto a master record loses the earlier ones.
