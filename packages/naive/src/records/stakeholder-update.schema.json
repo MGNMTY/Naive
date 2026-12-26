@@ -38,7 +38,7 @@
     "lowlights": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What went wrong or is at risk. Bad news goes here first, before anyone hears it elsewhere" },
     "asks": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1 }, "description": "At most three asks, each specific enough to act on in a day" },
     "runway_months": { "type": ["number", "null"], "minimum": 0, "description": "Months of runway, from the money summary" },
-    "approved_by": { "type": "string", "description": "The person who approved it" },
+    "approved_by": { "x-person-act": true, "type": "string", "description": "The person who approved it" },
     "sent_on": { "type": ["string", "null"], "format": "date" },
     "note": { "type": "string" }
   }

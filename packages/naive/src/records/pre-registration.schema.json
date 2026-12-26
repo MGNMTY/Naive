@@ -106,7 +106,7 @@
               "operator": { "enum": [">=", ">", "<=", "<", "==", "!="], "description": "How the observed value is compared with the value" },
               "value": { "type": ["number", "string"], "description": "The line itself. A number is compared arithmetically; a string is compared only for equality" },
               "unit": { "type": "string" },
-              "set_by": { "type": "string", "description": "The person who chose it, or the decision that settled it" }
+              "set_by": { "x-person-act": true, "type": "string", "description": "The person who chose it, or the decision that settled it" }
             }
           },
           "judged_by": { "type": "string", "format": "date", "description": "The date the measure is judged on, fixed before the test runs so the window cannot be extended to reach the line" },
@@ -130,7 +130,7 @@
     "on_pass": { "$ref": "#/$defs/action", "description": "What the venture does if the measures pass their thresholds" },
     "on_fail": { "$ref": "#/$defs/action", "description": "What the venture does if they do not" },
     "registered_at": { "type": "string", "format": "date-time", "description": "When a person registered it. From then on the registered fields never change" },
-    "registered_by": { "type": "string", "minLength": 1, "description": "The person who registered it. Only a person registers a pre-registration" },
+    "registered_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who registered it. Only a person registers a pre-registration" },
     "deviations": {
       "type": "array",
       "description": "Every departure from the registered plan, appended beside it and never edited into it, so the record of what was promised and the record of what happened are both readable. An entry already written never changes",
@@ -175,7 +175,7 @@
         "action_taken": { "enum": ["persevere", "pivot", "stop"], "description": "What the venture did, which the registered on_pass or on_fail said it would" },
         "why": { "type": "string", "description": "Why, especially when the action taken is not the registered one" },
         "at": { "type": "string", "format": "date-time" },
-        "by": { "type": "string", "minLength": 1, "description": "The person who judged it" }
+        "by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who judged it" }
       }
     },
     "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The pre-registration this one replaces. A registered plan is never edited: a real change is a new version, and supersede_reason says why" },

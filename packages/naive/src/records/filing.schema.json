@@ -77,6 +77,7 @@
       "format": "date"
     },
     "filed_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person who signed and filed it, by people record id. Only a person files"
     },

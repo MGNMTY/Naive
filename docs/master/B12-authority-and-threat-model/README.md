@@ -174,6 +174,12 @@ A decision class drafts every write that is not a person's, with one exception. 
 
 Built: [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts), asked by the router. Not built: a person's no that writes nothing counting as a person having acted (owner F-master).
 
+### 5.11 A field that says what a person did
+
+A record can say that a person approved a supplier, counted the stock or withdrew an idea. Its schema marks each such field once, with `x-person-act`. An agent's or a program's write that newly fills or changes a marked field is a draft that waits for a person, whatever the record type and whatever its decision class; in a source written in place, where nothing can wait, it is refused. A write that keeps the field, or takes the claim away, is judged by the other rules alone. A field that looks like one and is not marked is listed with the reason, so a new record type cannot forget it.
+
+Built: [person-acts.ts](../../../packages/naive/src/records/person-acts.ts), asked by the router, and [person-acts.json](../../../packages/naive/src/records/person-acts.json), the list. A reason does not say whose it is, so this rule cannot compare one.
+
 ## 6. Relationships
 
 | Relationship | From | To |

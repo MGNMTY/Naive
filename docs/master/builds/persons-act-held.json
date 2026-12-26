@@ -50,7 +50,7 @@
       "packages/naive/src/interfaces/tests/person-act-test.ts",
       "packages/naive/src/records/person-acts-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "f4423537c546e05785d48e241cae43d62f4a1738",
     "frozen": [
       "packages/naive/src/interfaces/tests/person-act-test.ts",
       "packages/naive/src/records/person-acts-test.ts"

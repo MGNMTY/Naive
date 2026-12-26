@@ -128,9 +128,11 @@
             "minLength": 1
           },
           "moved_by": {
+            "x-person-act": true,
             "type": "string"
           },
           "seconded_by": {
+            "x-person-act": true,
             "type": "string"
           },
           "result": {

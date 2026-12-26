@@ -72,6 +72,7 @@
       "format": "date"
     },
     "issued_by": {
+      "x-person-act": true,
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "Who issued it, by people record id"

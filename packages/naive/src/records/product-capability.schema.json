@@ -31,7 +31,7 @@
         "impact": { "enum": [0.25, 0.5, 1, 2, 3], "description": "Intercom's scale: 3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal" },
         "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "How sure the estimates are, as a share: 1 is 100%" },
         "effort": { "type": "number", "exclusiveMinimum": 0, "description": "Work to build it, in person-months" },
-        "set_by": { "type": "string", "minLength": 1, "description": "The person who set these inputs" },
+        "set_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who set these inputs" },
         "at": { "type": "string", "format": "date", "description": "When they were set" },
         "note": { "type": "string" }
       }

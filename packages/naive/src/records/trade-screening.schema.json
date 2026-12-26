@@ -86,6 +86,7 @@
       "description": "What the goods or technology are for, which is what the end-use controls turn on"
     },
     "screened_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The people id of whoever ran the check"
     },

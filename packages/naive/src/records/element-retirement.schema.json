@@ -52,6 +52,7 @@
       "description": "The element that takes its work over, when one does"
     },
     "decided_by": {
+      "x-person-act": true,
       "type": "string",
       "minLength": 1,
       "description": "The person who approved the retirement"

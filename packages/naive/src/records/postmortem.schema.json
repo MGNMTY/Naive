@@ -42,7 +42,7 @@
     },
     "lessons": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What another process or function can reuse" },
     "status": { "enum": ["draft", "reviewed", "closed"], "description": "draft: written by the agent. reviewed: a person reviewed it. closed: every action is done or dropped" },
-    "reviewed_by": { "type": "string" },
+    "reviewed_by": { "x-person-act": true, "type": "string" },
     "note": { "type": "string" }
   }
 }

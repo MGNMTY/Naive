@@ -136,6 +136,7 @@
       }
     },
     "released_on": {
+      "x-person-act": true,
       "type": "string",
       "format": "date",
       "description": "When the hold was lifted, which only a person does"

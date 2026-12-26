@@ -72,6 +72,7 @@
       ]
     },
     "inspected_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person or laboratory who performed it"
     },

@@ -103,6 +103,7 @@
       "description": "What the business sent back, in a sentence, with the record that answers it"
     },
     "responded_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person who answered, by people record id. The agent prepares the draft and sends nothing"
     },

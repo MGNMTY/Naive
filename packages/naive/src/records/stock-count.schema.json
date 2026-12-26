@@ -75,6 +75,7 @@
       "description": "How it was counted; a partner's report is their figure, not the business's own"
     },
     "counted_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person or partner who counted"
     },

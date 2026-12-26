@@ -32,6 +32,7 @@
       "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
     },
     "requested_by": {
+      "x-person-act": true,
       "type": "string",
       "minLength": 1,
       "description": "The person who asked for it"
@@ -106,6 +107,7 @@
       "description": "The supplier id proposed, when one is"
     },
     "approved_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person who approved the spend"
     },

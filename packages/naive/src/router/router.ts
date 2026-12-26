@@ -114,6 +114,7 @@ import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
+import { claimsPersonAct, PERSON_ACT } from "../records/person-acts.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
 import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
@@ -988,7 +989,21 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // version scope is a draft whatever the record's class. An agent drafting or revising a proposed cut commits nothing.
   const commitsVersion = r.record === "version-scope" && !remote
     && versionScopeCommits((yield* fs.exists(ventureFile(dir, file))) ? (yield* readJson(ventureFile(dir, file))) as Partial<VersionScope> : null, rec as Partial<VersionScope>);
+  // Any field a schema marks as a person's act (x-person-act, ../records/person-acts.ts): an agent's write that newly
+  // fills or changes one waits for a person, whatever the record type, so no agent's word stands as a person's.
+  let personAct: string | null = null;
+  if (actor !== "person" && r.schema && !(projector && r.writer === "projection")) {
+    const read = yield* readItem(store, file), schema = readSchema(schemaNameOf(String(r.schema)));
+    let before: unknown = null;
+    try { before = read && JSON.parse(read.content) as unknown; }
+    catch { return { ok: false, error: `${file} does not parse, so who it says did what cannot be read: fix the file before writing it`, gate_rule: PERSON_ACT, ...deprecated }; }
+    personAct = claimsPersonAct(schema, before, rec);
+    // A write that only repeats what the record says is written over the version it was compared with and no later one.
+    if (!personAct && claimsPersonAct(schema, null, rec)) claimBase ??= read?.version ?? null;
+    if (personAct && remote && store.writes === "direct") return { ok: false, error: `${route} lives in ${src.id}, where a write lands at once and nothing waits for a person, and ${personAct} says a person did it: a person writes it there`, gate_rule: PERSON_ACT, ...deprecated };
+  }
   const settles = decisionHeld
+    || personAct !== null
     || recordHeld
     || (r.record === "decision" && (rec.status === "decided" || rec.approved_by != null || (isObj(rec.provenance) && rec.provenance.approved_by != null)))
     || (r.record === "goal" && !remote && goalSettles(storedGoal, rec as Goal))
@@ -1087,7 +1102,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     yield* writeItem(store, briefFile, briefText);
     briefOut = { brief: { written: briefFile, provenance: (yield* log(briefFile, provenance.activity ?? "write", { derived_from: [file] })).hash } };
   }
-  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept${programHeld ? `, because ${programHeld}` : ""}` : held ? `decision ${held.id} ${held.why}: written as a draft for a person to accept` : configured ? configured.why : commitsVersion ? "only a person commits what a version ships: written as a draft for a person to accept" : editHeld ? `${editHeld}: written as a draft for a person to accept` : recordHeld ? `only a person moves a ${r.record} that way: written as a draft for a person to accept` : "only a person settles a decision: written as a draft for a person to accept") : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
+  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept${programHeld ? `, because ${programHeld}` : ""}` : held ? `decision ${held.id} ${held.why}: written as a draft for a person to accept` : configured ? configured.why : commitsVersion ? "only a person commits what a version ships: written as a draft for a person to accept" : editHeld ? `${editHeld}: written as a draft for a person to accept` : personAct ? `${personAct} says a person did it, and an agent wrote it: written as a draft for a person to accept` : recordHeld ? `only a person moves a ${r.record} that way: written as a draft for a person to accept` : "only a person settles a decision: written as a draft for a person to accept") : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(draft && personAct ? { gate_rule: PERSON_ACT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
 });
 
 /** The record's text as it stands, or null when there is none. */

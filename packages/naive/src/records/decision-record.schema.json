@@ -80,6 +80,7 @@
       "description": "The decision this one asks again. A person marks it with mentura withdraw <id> --duplicate-of <other>, which withdraws it, so the queue keeps one question; the other decision must exist and is not this one (packages/naive/src/engine/decisions.ts)."
     },
     "withdrawn_by": {
+      "x-person-act": true,
       "type": "string",
       "description": "The person who withdrew this decision"
     },
@@ -283,6 +284,7 @@
             }
           },
           "withdrawn_by": {
+            "x-person-act": true,
             "type": "string",
             "description": "The person who took this idea off the table"
           },
@@ -322,6 +324,7 @@
             "description": "The answer that version held"
           },
           "by": {
+            "x-person-act": true,
             "type": "string",
             "description": "The person who reopened it. Never an agent."
           },
@@ -356,6 +359,7 @@
       ]
     },
     "decided_by": {
+      "x-person-act": true,
       "type": [
         "string",
         "null"
@@ -414,6 +418,7 @@
           "description": "Who wrote the wording"
         },
         "approved_by": {
+          "x-person-act": true,
           "type": "string",
           "description": "The person who approved the wording or changed it. Never an agent."
         },
