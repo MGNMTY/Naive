@@ -36,12 +36,6 @@ jobs:
         with:
           node-version: "22.19"
           cache: npm
-      # The quick check runs the database tests a change touches, and they are moving to 18, the version Neon gives a new
-      # project (EE-546). The runner comes with 16.
-      - name: Postgres 18
-        run: |
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-18
       - name: Run what the change touches
         env:
           BODY: ${{ github.event.pull_request.body }}
