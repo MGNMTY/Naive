@@ -1,0 +1,50 @@
+{
+  "id": "open-pulls-by-git",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a pull request pushed to between the listing and the reading is read at the commit the listing named, its files and its build records alike, and the gate answers",
+        "test": "packages/daedalus/scripts/open-pulls-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "one run of the overlap list, and one run of the decision id allocator, asks GitHub's API for the listing alone, however many pull requests are open",
+        "test": "packages/daedalus/scripts/open-pulls-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a stacked pull request holds only its own change and not the one it is based on, and one that main moved on from does not hold what main changed",
+        "test": "packages/daedalus/scripts/open-pulls-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a shallow clone gives the same answer as a full one",
+        "test": "packages/daedalus/scripts/open-pulls-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-6: if git cannot read a listed commit, then the gate stops with CannotRun, exit code 2, and does not pass",
+        "test": "packages/daedalus/scripts/open-pulls-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/open-pulls-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/daedalus/scripts/open-pulls-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
