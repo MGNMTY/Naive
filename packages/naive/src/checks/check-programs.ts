@@ -262,14 +262,20 @@ const worksFrom = (p: Program): readonly string[] => {
   return placesOf({ ...p, activities }).reads;
 };
 
-/** The programs that write each record type, by a task or carried. Pure. */
-const makers = (programs: readonly Program[], typeOf: TypeOf): ReadonlyMap<string, readonly string[]> => {
-  const by = new Map<string, string[]>();
+/**
+ * For each program and a record it has to have: the one other program that can write the first of that type, or none when
+ * several can. A program that has to have one itself never writes the first. Pure.
+ */
+const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program, r: RecordHandle) => string | undefined) => {
+  const makes = new Map<string, string[]>(), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
   for (const p of programs) {
     const { writes, carried } = placesOf(p);
-    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) by.set(type, [...(by.get(type) ?? []), p.id]);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) makes.set(type, [...(makes.get(type) ?? []), p.id]);
   }
-  return by;
+  return (p, r) => {
+    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
+    return first.length === 1 ? first[0] : undefined;
+  };
 };
 
 /**
@@ -277,14 +283,7 @@ const makers = (programs: readonly Program[], typeOf: TypeOf): ReadonlyMap<strin
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
  * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => {
-  const makes = makers(programs, typeOf), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
-  /** The one other program that can write the first record of a type, or none when several can: a program that has to have one never writes the first. */
-  const firstMaker = (p: Program, r: RecordHandle): string | undefined => {
-    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
-    return first.length === 1 ? first[0] : undefined;
-  };
-  return new Map(programs.map((p) => {
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
   const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
@@ -305,8 +304,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
     changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, c] as const] : []; })),
   }];
-  }));
-};
+}));
 
 /**
  * The trigger cycles among programs (B15 8.3, model TriggerCycle.tla): an edge runs from a program that writes a record
