@@ -10808,16 +10808,22 @@
           "activity": "11.1.1.3"
         },
         {
-          "id": "11.1.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.1.4.N1",
+          "do": "Ask for everybody the approved risk policy binds to be told it",
           "engine": "code",
-          "activity": "11.1.1.4"
+          "activity": "11.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "11.1.1.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.1.5.N1",
+          "do": "Ask once a quarter for the risks to go on the board's agenda",
           "engine": "code",
-          "activity": "11.1.1.5"
+          "activity": "11.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -10849,16 +10855,22 @@
           "activity": "11.1.2.3"
         },
         {
-          "id": "11.1.2.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.2.4.N1",
+          "do": "Record a finding for each late treatment and each one with no day",
           "engine": "code",
-          "activity": "11.1.2.4"
+          "activity": "11.1.2.4",
+          "writes": [
+            "legal/audit-findings/[id]"
+          ]
         },
         {
-          "id": "11.1.2.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.2.5.N1",
+          "do": "Record a finding for each missed review",
           "engine": "code",
-          "activity": "11.1.2.5"
+          "activity": "11.1.2.5",
+          "writes": [
+            "legal/audit-findings/[id]"
+          ]
         },
         {
           "id": "11.1.2.6.N0",
@@ -10867,10 +10879,13 @@
           "activity": "11.1.2.6"
         },
         {
-          "id": "11.1.2.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.2.7.N1",
+          "do": "Ask each function to look at its live risks again",
           "engine": "code",
-          "activity": "11.1.2.7"
+          "activity": "11.1.2.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "11.1.2.8.N1",
@@ -10879,10 +10894,22 @@
           "activity": "11.1.2.8"
         },
         {
-          "id": "11.1.2.9.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.2.8.N2",
+          "do": "Record a finding for each risk outside the process",
           "engine": "code",
-          "activity": "11.1.2.9"
+          "activity": "11.1.2.8",
+          "writes": [
+            "legal/audit-findings/[id]"
+          ]
+        },
+        {
+          "id": "11.1.2.9.N1",
+          "do": "Record a finding for each request no function answered",
+          "engine": "code",
+          "activity": "11.1.2.9",
+          "writes": [
+            "legal/audit-findings/[id]"
+          ]
         }
       ]
     },
@@ -10920,10 +10947,13 @@
           "activity": "11.1.3.4"
         },
         {
-          "id": "11.1.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.3.5.N1",
+          "do": "Ask for a risk to be assessed again when a sign of it reaches its breach level",
           "engine": "code",
-          "activity": "11.1.3.5"
+          "activity": "11.1.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "11.1.3.6.N0",
@@ -11020,10 +11050,13 @@
           "activity": "11.2.2.6"
         },
         {
-          "id": "11.2.2.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.2.2.7.N1",
+          "do": "Read the share of legal duties met and of controls that work",
           "engine": "code",
-          "activity": "11.2.2.7"
+          "activity": "11.2.2.7",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         },
         {
           "id": "11.2.2.8.N0",
@@ -11064,10 +11097,30 @@
       "function": "risk-and-compliance",
       "title": "Identify/dedicate resources",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "decisions"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "11.3.3.N1.N1",
+          "do": "Put the question of what to set aside for each repair",
+          "engine": "code",
+          "activity": "11.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "11.3.3.N1.N2",
+          "do": "Ask for the budget line and the hours of each repair a person said yes to",
+          "engine": "code",
+          "activity": "11.3.3.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "11.3.4",
@@ -11147,7 +11200,17 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "11.4.5.N1.N1",
+          "do": "Ask for what each finished repair taught to be told",
+          "engine": "code",
+          "activity": "11.4.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "12.1.1",
