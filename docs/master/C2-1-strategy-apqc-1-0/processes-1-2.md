@@ -46,7 +46,7 @@ Definition: Lists the ways the business could reach its mission, weighs each; sa
 | 1.2.2.5 Evaluate partner/alliance options | partner and alliance options |
 | 1.2.2.6 Evaluate IP acquisition options | IP acquisition options |
 | 1.2.2.7 Evaluate innovation options | innovation options |
-| 1.2.2.8 Evaluate sustainability options | sustainability options |
+| 1.2.2.8 Evaluate sustainability options | sustainability options, and each material topic scored for the impact the business has |
 | 1.2.2.9 Evaluate global support options | global support options |
 | 1.2.2.10 Evaluate shared services options | shared services options |
 | 1.2.2.11 Evaluate lean/continuous improvement options | lean and continuous improvement options |
@@ -56,7 +56,7 @@ Definition: Lists the ways the business could reach its mission, weighs each; sa
 | Trigger | the mission is accepted, or a bet review falls due |
 | End state | options weighed, the value proposition accepted; opportunities and threats written |
 | Primary output | value-proposition |
-| Outputs | value-proposition (Stored); swot (Stored); bet (Stored) |
+| Outputs | value-proposition (Stored); swot (Stored); bet (Stored); material-topic (Stored) |
 | Inputs | mission (own); validation-problem (own); stakeholder-profile (own); constraints (own); goal (function); market-analysis (own); industry-anatomy (own); competitor (own); money-summary (boundary); product (boundary); research-synthesis (own); validation-pricing (own); validation-solution (own) |
 | Controls | venture phase |
 | Mechanisms | strategy agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

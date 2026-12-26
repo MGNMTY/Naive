@@ -7,7 +7,7 @@
   "decisions": [
     "EE-184"
   ],
-  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the register packages/naive/src/functions/strategy/document-contents.json and the rule for what a record is; packages/naive/src/functions/strategy/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "no_design": "The specification and its failing tests were written first, the owner agreed them on 2026-12-26, and the three record types it asks for are built from it. What it must do is the register packages/naive/src/functions/strategy/document-contents.json and the rule for what a record is; packages/naive/src/functions/strategy/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It writes no kind, lifecycle or program by hand: prioritization-model and material-topic take the shared register lifecycle, whose model D2 holds, and the generators write the rest, so it has no design module.",
   "open_choices": [
     {
       "choice": "How the scoring model is kept",

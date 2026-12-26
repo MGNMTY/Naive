@@ -22,6 +22,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | bug (data model says products; C2.1's boundary table named Customer service) | 2.3.1.11, 2.3.1.12 | 2.3.1 | 2.3 (lifted) | product-development/bugs/, one file per entry |
 | work-item (schema not built) | 2.3.1.1, 2.3.1.8, 2.3.1.9, 2.3.1.12 | 2.3.1 | 2.3 (lifted) | product-development/work-items/, one file per entry |
 | warranty-policy (schema not built) | 2.3.1.5, 2.3.4.1, 2.3.4.2, 2.3.4.4 | 2.3 | 2.3 | product-development.json, keyed section |
+| warranty-claim-code | 2.3.4.2 | 2.3.4.2 | 2.3 (lifted) | product-development/warranty-claim-codes/, one file per entry |
 
 The checker test confirms that if 2.3.2.4 also wrote requirement, T8 would put its owner at 2.0. In this draft 2.3.2.4 finalizes criteria on the capability instead.
 
@@ -178,7 +179,7 @@ The light fold had one To re-derive item (row 1). Rows 2 to 7 settle its table o
 | 2.3.1 | a capability's requirements are accepted, or a bug is reported | product-capability | product-capability, work-item, bug, warranty-policy, request: project and team, request: delivery process trial, request: supplier collaboration | product, product-capability, requirement, work-item, bug, warranty-policy, project, team-plan, marketing-design-system, stakeholder-profile, validation-pricing, budget, supplier, money-summary | 2.0 |
 | 2.3.2 | a capability has a working prototype | product-capability | product-capability, request: record market test, decision: continue, change or stop | product-capability, requirement, stakeholder-profile, validation-problem, validation-plan, validation-interview, validation-feedback, validation-pricing, market-analysis, competitor, opportunity, product-market-fit, relationship, market-study | 2.0 |
 | 2.3.3 | the founder decided to continue after the market test, and a version scope is committed | decision: launch readiness | decision: launch readiness, initial-run-monitoring, request: prepare delivery, request: change | product-capability, version-scope, bug, work-item, process, connection, fixed-asset, supplier, purchase-order, budget, support-policy, software-release | B6 or B8 node |
-| 2.3.4 | a capability is about to launch, or warranty claims cross a line | warranty-policy | warranty-policy, decision: warranty promise, request: supplier warranty terms, request: communicate warranty | warranty-policy, product, product-capability, bug, support-policy, support-case, obligation, risk, validation-pricing, supplier, marketing-message, money-summary | 2.3 |
+| 2.3.4 | a capability is about to launch, or warranty claims cross a line | warranty-policy | warranty-policy, warranty-claim-code, decision: warranty promise, request: supplier warranty terms, request: communicate warranty | warranty-policy, product, product-capability, bug, support-policy, support-case, obligation, risk, validation-pricing, supplier, marketing-message, money-summary | 2.3 |
 | 2.3.5 | a capability is about to launch, or a P0 bug or a risk names a hazard | decision: recall strategy | decision: recall strategy, request: recall procedure, request: register hazards | product, product-capability, bug, support-policy, support-case, obligation, risk, supplier, process, relationship | B6 or B8 node |
 
 ## Findings for other views (not changed here)

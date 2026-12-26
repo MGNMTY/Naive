@@ -126,10 +126,13 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | mission | 1.2.1.2 | 1.2.1.2 | 1.2 (lifted) | business-strategy.json, section |
 | values | 1.2.1.N1 | 1.2.1.N1 | 1.2 (lifted) | business-strategy.json, section |
 | value-proposition | 1.2.2.1 | 1.2.2.1 | 1.2 (lifted) | business-strategy.json, section |
+| material-topic | 1.2.2.8 | 1.2.2.8 | 1.2 (lifted) | business-strategy.json, one file per entry |
 | swot | 1.1.3.6, 1.2.2.2 | 1.0 | 1.0 | strategy.json, section |
 | bet | 1.2.2.2 | 1.2.2.2 | 1.2 (lifted) | business-strategy.json, one file per entry |
 | goal | 1.2.6.1, 1.2.6.2 | 1.2.6 | 1.2 (lifted) | business-strategy.json, section |
 | strategic-initiative | 1.3.1.2, 1.3.2.1, 1.3.2.2, 1.3.3.1, 1.3.4.1, 1.3.4.2, 1.3.7 | 1.3 | 1.3 | strategic-initiatives.json, one file per entry |
+| prioritization-model | 1.3.3.1 | 1.3.3.1 | 1.3 (lifted) | strategic-initiatives.json, one file per entry |
+| initiative-performance | 1.3.4.3 | 1.3.4.3 | 1.3 (lifted) | none: an event, one file per reading |
 | business-model | 1.4.1.1, 1.4.1.4, 1.4.2.4 | 1.4 | 1.4 | business-models.json, section |
 | exit | 1.2.3.3 | 1.2.3.3 | 1.2 (lifted) | business-strategy.json, section |
 | stakeholder-profile (schema not built) | 1.1.4.2 | 1.1.4.2 | 1.1 (lifted) | concept-and-vision.json, section |

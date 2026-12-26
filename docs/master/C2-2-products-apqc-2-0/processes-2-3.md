@@ -101,7 +101,7 @@ Definition: Sets what the business promises when a product fails: the warranty p
 | Activity | What it adds |
 |---|---|
 | 2.3.4.1 Determine and document warranty policies | the warranty policy |
-| 2.3.4.2 Create and manage warranty rules/claim codes for products | rules and claim codes in the policy |
+| 2.3.4.2 Create and manage warranty rules/claim codes for products | rules in the policy, and each claim code as a record of its own |
 | 2.3.4.3 Agree on warranty responsibilities with suppliers | a request to Supply chain for supplier warranty terms in the supplier contract |
 | 2.3.4.4 Define warranty related offerings for customers | warranty offerings in the policy |
 | 2.3.4.5 Communicate warranty policies and offerings | requests to Marketing and Sales and Customer service to communicate it |
@@ -111,7 +111,7 @@ Definition: Sets what the business promises when a product fails: the warranty p
 | Trigger | a capability is about to launch, or warranty claims cross a line |
 | End state | a warranty policy accepted for each product that ships |
 | Primary output | warranty-policy |
-| Outputs | warranty-policy (Stored); decision: warranty promise (Decision); request: supplier warranty terms (Request); request: communicate warranty (Request) |
+| Outputs | warranty-policy (Stored); warranty-claim-code (Stored); decision: warranty promise (Decision); request: supplier warranty terms (Request); request: communicate warranty (Request) |
 | Inputs | warranty-policy (own); product (function); product-capability (function); bug (own); support-policy (boundary); support-case (boundary); obligation (boundary); risk (boundary); validation-pricing (boundary); supplier (boundary); marketing-message (boundary); money-summary (computed) |
 | Controls | obligations (consumer law); publication policy |
 | Mechanisms | products agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

@@ -590,7 +590,7 @@ Six types that Assets waits on and does not own were checked for an owner's draf
 
 Fourteen shared drafts that Assets, Human Capital and External Relationships name still have no owner's draft. The table's last row lists them. `ranking` and `employee-communication` were among them and are specified here now.
 
-## Open choices for the owner
+## What was agreed on each choice
 
 Torian agreed all fourteen on 2026-12-26, each at its recommended option. The specification is written to those options.
 
