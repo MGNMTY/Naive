@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anatomy-answers.schema.json",
+  "title": "Product Anatomy answers",
+  "description": "Each product judged against the core product (Product Anatomy): seven answers per product, by whom and when, at <business>/product/anatomy/answers.json (process 2.1.1.1 in docs/master/C2-2-products-apqc-2-0). Six answers are scores from 0 to 3 and one is a probability. Spillover is worked out from the product cards' flows_to and is never an answer here. The weights per phase are packages/naive/src/engine/product-anatomy.json, and packages/naive/src/engine/gap.ts reads an answer as the baseline of a product target's part.",
+  "type": "object",
+  "required": [
+    "scorer",
+    "scored",
+    "answers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "scorer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who filled the answers: the model the judge reported, or the reasoning model or person that filled them by hand, in its own words"
+    },
+    "scored": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the answers were given"
+    },
+    "answers": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/product"
+      },
+      "description": "The answers of each product, keyed by the product's id (product/<id>.json)"
+    }
+  },
+  "$defs": {
+    "product": {
+      "type": "object",
+      "description": "One product's answers. A score may fall between two levels.",
+      "required": [
+        "promise_delivery",
+        "competence_draw",
+        "promise_breach",
+        "job_intensity",
+        "ready",
+        "revenue",
+        "reversibility"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "promise_delivery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How directly people the core promise is made to get it from this product. 0: not at all. 1: only indirectly. 2: part of it directly. 3: the whole promise directly"
+        },
+        "competence_draw": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How much the product depends on the core competence. 0: does not use it. 1: uses its outputs now and then. 2: is built on it. 3: is the competence itself, offered as a product"
+        },
+        "promise_breach": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability that the product's normal use delivers what the core product must not deliver"
+        },
+        "job_intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How strongly its first users feel the problem it solves. 0: a mild preference. 1: a noticeable annoyance. 2: a real pain they already work around. 3: an urgent pain"
+        },
+        "ready": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How close it is to being usable by real users. 0: an idea. 1: parts exist. 2: most of it exists, or the current team could build it within a few months. 3: real users can use it now"
+        },
+        "revenue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How strong its own path to revenue is. 0: none that is credible. 1: weak or distant. 2: clear and proven by others in its market. 3: buyers who would pay now"
+        },
+        "reversibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How easily the business could back off if it led with this product and was wrong. 0: very hard. 1: hard. 2: moderate. 3: easy"
+        },
+        "promise_delivery_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of promise_delivery. Left out when the answers were filled by hand"
+        },
+        "competence_draw_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of competence_draw. Left out when the answers were filled by hand"
+        },
+        "promise_breach_confidence": {
+          "type": "null",
+          "description": "Always null when a judge answered: promise_breach is itself a probability and carries no separate confidence"
+        },
+        "job_intensity_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of job_intensity. Left out when the answers were filled by hand"
+        },
+        "ready_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of ready. Left out when the answers were filled by hand"
+        },
+        "revenue_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of revenue. Left out when the answers were filled by hand"
+        },
+        "reversibility_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the judge was of reversibility. Left out when the answers were filled by hand"
+        }
+      }
+    }
+  }
+}

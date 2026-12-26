@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_1 } from "../../../handles.ts";
-import { AnatomyAnswers, ConceptSelectionDecision, OpenProjectRequest, ProductsAgent, StakeholderProfile } from "../../../../shared/owed.ts";
+import { ConceptSelectionDecision, OpenProjectRequest, ProductsAgent, StakeholderProfile } from "../../../../shared/owed.ts";
+import { AnatomyAnswers } from "../../../../../records/types/anatomy-answers.record.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

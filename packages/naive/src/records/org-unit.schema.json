@@ -55,6 +55,14 @@
       "type": "string",
       "description": "The function of the 13 this unit carries, when it carries one"
     },
+    "markets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The segment ids this unit or place serves"
+    },
     "head": {
       "type": "object",
       "additionalProperties": false,

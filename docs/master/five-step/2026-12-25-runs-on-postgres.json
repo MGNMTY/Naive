@@ -54,6 +54,11 @@
       "why": "The layer of each new folder and the entry of each new technology."
     },
     {
+      "paths": "packages/daedalus/scripts/check-stack-register*.ts",
+      "verdict": "keep",
+      "why": "It reads the Postgres version the database tests accept and the one CI starts for the site, so the stack register, the tests and CI cannot name different ones."
+    },
+    {
       "paths": "package.json",
       "verdict": "keep",
       "why": "Effect's Postgres client, at Effect's own pinned version."
