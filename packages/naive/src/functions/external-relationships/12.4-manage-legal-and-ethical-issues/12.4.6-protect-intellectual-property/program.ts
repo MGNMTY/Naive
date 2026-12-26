@@ -14,6 +14,9 @@ const AHEAD_DAYS = 90;
 export const program = process(e12_4_6, {
   title: "Protect intellectual property",
   activities: {
+    // Not written: a record of each use of a right (ip-use). It has to say where the right was seen in use, and no record
+    // holds that. A licence says who may use a right and how far that reaches, never that somebody was found using it. It is
+    // no task.hole, because the loop takes a program with one to need a model, and renewals would stop where there is none.
     "12.4.6.1": asksFor({
       activity: "12.4.6.1", title: "Manage copyrights, patents, and trademarks",
       opens: `a right in force falls due for renewal within ${AHEAD_DAYS} days`, reads: [IpAsset],
