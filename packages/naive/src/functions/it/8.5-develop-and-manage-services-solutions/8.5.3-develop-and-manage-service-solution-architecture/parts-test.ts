@@ -61,6 +61,8 @@ test("the work is done only when a way rests on a part that can be used again, w
 });
 
 test("with no part to use again, no question gets an idea", () => {
+  const gone = rec("mail", { status: "retired" }), read = readOf({ [DecisionRecord.id]: [asked("build-or-buy-a"), asked("build-or-buy-b", { candidates: [way("again", "Use it again", ["mail"])] })], [ConfigurationItem.id]: [gone] });
+  assert.deepEqual(partsToUseAgain[1].parts[DecisionRecord.id]!.items(read, none).map((i) => [i.about, linksTo(i, ConfigurationItem.id)]), [["build-or-buy-b", ["mail"]]]);
   assert.deepEqual(partsToUseAgain[1].parts[DecisionRecord.id]!.items(readOf({ [DecisionRecord.id]: [asked("build-or-buy-a")] }), none), []);
 });
 

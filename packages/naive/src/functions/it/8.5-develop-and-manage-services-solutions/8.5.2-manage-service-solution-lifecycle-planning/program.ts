@@ -15,6 +15,7 @@ import { Service } from "../../../../records/types/service.record.ts";
 
 export const program = process(e8_5_2, {
   title: "Manage service/solution lifecycle planning",
+  behind: true,
   activities: {
     "8.5.2.1": activity({
       title: "Monitor and track emerging technology capabilities",

@@ -75,13 +75,16 @@ export const partsToUseAgain: readonly [Writing, How] = [specOf(writing, E8_5_3_
   title: "Identify opportunities for IT component reuse",
   parts: {
     [DecisionRecord.id]: {
-      prompt: "The question in the inputs asks how to get a piece of software. Add one way to the ones that are there: use a part again that the business already has. Pick the part that covers most of the need, and say what is missing. Do not change the other ways, and do not choose one.",
+      prompt: "The question in the inputs asks how to get a piece of software. Add one way to the ones that are there: use a part again that the business already has. Pick the part that covers most of the need, and say what is missing. Where a way rests on a part that is no longer in use, say there that the part is gone and the way can be withdrawn. Do not change the other ways, and do not choose one.",
       items: (read) => {
-        const parts = read(ConfigurationItem).filter(staying);
-        // With no part to use again there is nothing to add to any question, and a question that was answered takes no more ways.
-        return (parts.length ? read(DecisionRecord) : []).filter((d) => at(d, "status").includes("open") && getsSoftware(d)).map((d) => {
+        const all = read(ConfigurationItem);
+        // A question that was answered takes no more ways.
+        return read(DecisionRecord).filter((d) => at(d, "status").includes("open") && getsSoftware(d)).flatMap((d): readonly Item[] => {
+          // A part that a way rests on and that is going since is shown too, so that the way can say so.
+          const parts = all.filter((c) => staying(c) || at(d, "candidates[].evidence").includes(c.id));
+          if (!parts.length) return [];
           const needs = read(Requirement).filter((r) => counts(r) && !isLimit(r)), named = needs.filter((r) => d.id === `build-or-buy-${r.id}` || at(d, "requirements[].id").includes(r.id));
-          return { about: d.id, from: [[DecisionRecord, [d]], [ConfigurationItem, parts], [Requirement, named.length ? named : needs]] };
+          return [{ about: d.id, from: [[DecisionRecord, [d]], [ConfigurationItem, parts], [Requirement, named.length ? named : needs]] }];
         });
       },
       none: "no open question asks how to get software that a part the business has could do",
