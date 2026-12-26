@@ -43,7 +43,7 @@
     "acceptance": [
       "packages/naive/src/checks/silent-activities-acceptance-test.ts"
     ],
-    "skeleton": "2478a2d6634c1524dc0a906eae62f167e43c4389",
+    "skeleton": "e5416ba7aa45d3d5092601a4e0c8be27bf781687",
     "frozen": [
       "packages/naive/src/checks/silent-activities-acceptance-test.ts",
       "packages/naive/src/checks/silent-activities-test.ts",
