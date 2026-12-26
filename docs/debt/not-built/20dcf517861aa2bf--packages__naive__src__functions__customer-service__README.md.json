@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/customer-service/README.md",
+  "anchor": "20dcf517861aa2bf",
+  "owner": "F-record-types",
+  "text": "| [drafted-types/](./drafted-types/) | The specification of the five record types this function still needs, first drafted on December 23: product registration, contact review, warranty claim, supplier recovery claim and recall holder. [`drafted.ts`](./drafted-types/drafted.ts) gives each its class, its fields, its writers and the contents of the register it closes, and says which draft an existing type replaces. No person has agreed it and none is in the catalog: not built. [`drafted-test.ts`](./drafted-types/drafted-test.ts) holds it to the catalog's rules, and [`acceptance-test.ts`](./drafted-types/acceptance-test.ts) fails until the types are written |"
+}
