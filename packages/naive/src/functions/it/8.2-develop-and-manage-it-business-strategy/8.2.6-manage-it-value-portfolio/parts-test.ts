@@ -14,7 +14,6 @@ import { statement } from "./parts.ts";
 type Placed = readonly (readonly [RecordHandle, readonly Rec[]])[];
 const facts = (all: Placed): Facts => ({ today: "2026-03-02", records: new Map(all.map(([t, rs]) => [placeOf(t), rs])), met: new Set(), verdicts: new Map() });
 const readOf = (all: Placed): Read => (r) => all.find(([t]) => t.id === r.id)?.[1] ?? [];
-const linksTo = (item: Item, type: RecordHandle): readonly string[] => item.from.filter(([r]) => r.id === type.id).flatMap(([, rs]) => rs.map((r) => r.id));
 const rec = (id: string, value: Rec["value"] = {}): Rec => ({ id, value });
 
 const told: Placed = [

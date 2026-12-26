@@ -47,11 +47,11 @@ export const takeItUp: readonly [Writing, How] = [specOf(writing, E8_2_7_6), {
 }];
 
 const projectFor = (d: Rec): string => `bring-in-${d.id}`;
-/** Whether a decision was a yes to a technology. One that settles another kind of record, that chose another way, or that has its project already, was not. */
+/** Whether a decision was a yes to a technology. One that settles another kind of record, that chose another way, or that has its project already, was not. Neither was one of a named class, or with plain options in place of ways that were weighed, such as the review of a change. */
 const wasYes = (d: Rec, f: Facts): boolean => {
   const kinds = wordsAt(d, "decides.record");
   return (!kinds.length || kinds.includes(ConfigurationItem.id)) && !["another-way", "no-change"].includes(answerOf(d) ?? "")
-    && !all(f, Project).some((p) => p.id !== projectFor(d) && wordsAt(p, "decision").includes(d.id));
+    && (has(d, "candidates") || !["class", "options"].some((p) => has(d, p))) && !all(f, Project).some((p) => p.id !== projectFor(d) && wordsAt(p, "decision").includes(d.id));
 };
 
 export const investments: readonly [Writing, How] = [specOf(writing, E8_2_7_7), {
@@ -59,8 +59,7 @@ export const investments: readonly [Writing, How] = [specOf(writing, E8_2_7_7), 
   parts: {
     [Project.id]: {
       prompt: "The business chose to take a technology into use. Draft the project that brings it in: what the business gets, which goal that serves and what has to be there at the end. Where there is no goal or no budget to hold it against, say so in the purpose, and name the months that have no figure.",
-      // The project tells its gain in the words it was chosen on, so a decision that weighed no ways calls for none.
-      items: (read, f) => read(DecisionRecord).filter((d) => has(d, "answer") && has(d, "candidates[].why") && wasYes(d, f)).map((d) => ({ about: projectFor(d), settled: { kind: "it" }, from: [[DecisionRecord, [d]], [Goal, standing(read(Goal))], [Budget, budgetsNow(read(Budget), f)]] })),
+      items: (read, f) => read(DecisionRecord).filter((d) => has(d, "answer") && wasYes(d, f)).map((d) => ({ about: projectFor(d), settled: { kind: "it" }, from: [[DecisionRecord, [d]], [Goal, standing(read(Goal))], [Budget, budgetsNow(read(Budget), f)]] })),
       question: "Who answers for what this technology is to bring, in which month does the work start, by what day is it in daily use, and what may it cost at most?",
     },
   },

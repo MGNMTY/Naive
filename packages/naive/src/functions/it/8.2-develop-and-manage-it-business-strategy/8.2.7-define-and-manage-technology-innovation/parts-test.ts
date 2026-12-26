@@ -33,7 +33,7 @@ test("a judged trial is put to a person with its own lessons, and not before the
 test("a project is planned for each yes to a technology, and for no other decision", () => {
   const yes = { answer: "take-up", candidates: [{ id: "take-up", why: "test" }], decides: { record: "configuration-item" } };
   const all: Placed = [
-    [DecisionRecord, [rec("scan", yes), rec("refused", { ...yes, answer: "no-change" }), rec("price", { ...yes, decides: { record: "offer" } }), rec("review", { answer: "yes" }), rec("planned", yes)]],
+    [DecisionRecord, [rec("scan", yes), rec("refused", { ...yes, answer: "no-change" }), rec("price", { ...yes, decides: { record: "offer" } }), rec("review", { answer: "yes", options: ["yes", "no"] }), rec("planned", yes)]],
     [Project, [rec("already", { decision: "planned" })]],
     [Budget, [rec("now", { scenario: "base", end: "2026-12" })]],
   ];
