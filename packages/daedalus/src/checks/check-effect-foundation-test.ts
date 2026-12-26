@@ -6,8 +6,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { MemoryFs } from "../../../kernel/src/ports/fs.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { MemoryFs } from "../../../effect-base/src/fs.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 import {
   BASELINE, checkEffectFoundation, countFile, formatBaseline, briefErrors, foundCounts, inScope, isEntry,
   lowered, PATTERNS, report, sourceFiles, type Baseline, type Found,

@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-Executable model A sends a message to executable model B: an act in A, admitted in B as an observation (EE-389, [hosts and executable models](../../hosts-and-boxes/README.md)). EE-389 asked for this model before any build.
+Executable model A sends a message to executable model B: an act in A, admitted in B as an observation (EE-389). EE-389 asked for this model before any build.
 
 | File | Holds |
 |---|---|

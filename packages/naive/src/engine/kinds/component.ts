@@ -39,8 +39,8 @@
 import type {
   Actor, EdgeKind, Effective, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   Produced, RegisteredKind, Sha, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer } from "../../../../statechart/src/machine.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("component");
