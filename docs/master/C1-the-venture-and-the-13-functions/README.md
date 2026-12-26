@@ -140,6 +140,29 @@ C1 gives intake to the founder. The code opens the start's `claim` to anyone who
 
 Not built (owner F-master): the founder as the only sender of the start's `claim`.
 
+### 3.1 Revisiting a record at a phase gate
+
+A business locks a record in during a phase and looks at it again at the next one.
+At a gate each master record the gate names is presented, and the founder confirms it
+(looked at, still true), supersedes it (a new version holding from today, [B7](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held))
+or skips it. All three are recorded, because silence cannot be told from neglect: a
+business that never touches its business plan ends with a clean record of deciding
+that at each gate rather than five blanks. A skip never refuses the phase change.
+
+The review is lighter in Discovery, where the content moves most, and stricter from
+Beachhead on, where people and money rest on the record. The gate's own strictness is
+already data ([gate-policies.json](../../../packages/naive/src/phases/README.md)); what a
+revisit adds is that a record which already exists is put in front of a person again
+rather than only measured.
+
+[The gate revisit](models/gate-revisit/README.md) model-checks it, and its bug path is
+the race a founder really meets: the gate shows version 1, a run writes version 2 while
+they read, and a confirm records agreement to words they never saw. So the gate carries
+the version it showed and a confirm is about that version.
+
+The revisit is not built: the gate scores items from the venture folder today and
+records no revisit at all.
+
 ## 4. Edge cases, settled
 
 - **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
@@ -209,10 +232,14 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 ## Models
 
-Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
+Three TLA+ models sit under this view and have been verified with TLC (all 15 configurations checked):
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
+| [`GateRevisit.tla`](models/gate-revisit/README.md) `GateRevisit.cfg` | a master record presented at a phase gate: confirm, supersede or skip, each recorded, with a run writing it while the founder reads | holds |
+| `GateRevisitSilence.cfg` | a phase may be left with nothing recorded | breaks (`EveryPhaseLeftIsAnswered`) |
+| `GateRevisitStaleConfirm.cfg` | a confirm records whatever is current, not the version the founder had open | breaks (`ConfirmRecordsWhatWasOpen`) |
+| `GateRevisitBlocking.cfg` | a skip refuses the phase change | breaks (`NotStuckOnASkip`) |
 | [`Phase.tla`](models/phase/Phase.tla) `PhaseLock.cfg` | compare and write are one step under a lock | holds, 1,604 distinct states |
 | `Phase.cfg` | two people change the phase from the same read | breaks (`OneStepMoves`) |
 | [`Start.tla`](models/start/Start.tla) `StartFixed.cfg`, `StartStale.cfg` | exclusive claim, re-check, and takeover only of an empty stale folder | hold |
