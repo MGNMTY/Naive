@@ -1,0 +1,31 @@
+{
+  "id": "EE-565",
+  "date": "2026-12-26",
+  "decision": "The build kernel-out, which takes the shared kernel off main (EE-539), has two exceptions, and no other build may use them. First, its build record and its test were written after the change they describe, and the record says so. Second, the canary runs from the branch under test until the build kit 0.3.8 is released and pinned: the canary's since in packages/daedalus/src/testing/kit.ts goes from 0.3.0 to 0.3.8. When company/daedalus.json pins 0.3.8, the released kit is the judge again and the second exception is over.",
+  "why": "The released kit, 0.3.7, holds 38 cases for the eleven models that leave with the kernel, so it reports each one as missed, and a kit without them can only be released from a main that no longer has the models. The change was prepared on 2026-12-24, before it had a record. No rule in this repository forbids either exception. EE-451 rejects a fallback to the branch \"unless the check's since version is strictly newer than the pinned release\", and here the since is 0.3.8 and company/daedalus.json pins 0.3.7. Preflight accepts the record because its test fails at the skeleton commit, on a main that still has the kernel, and passes at the head. A person was asked all the same, because a branch that picks its own checker is what EE-451 guards against. The question was put to Torian on 2026-12-26 at 05:41Z with three options, and \"Allow both, for this change only\" was the one recommended (cmsg_01TRojivaFzywKqAKrsycdv8JrxQpJW1pz4eiCV4jyeKvy). At 06:46Z another post listed what waited on him, with \"the kernel's two exceptions, with its pull request ready\" among it (cmsg_01TRojivaFzywKqAKrsycdv8VcXw9FRZtjgX526b4Krtfh). At 06:47Z he answered that post: \"Okay, I give you my approval for anything related to this that you just named\" (cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf). He did not tap the option himself; the agents read his answer as a yes to it.",
+  "status": "in-force",
+  "related": [
+    "EE-451",
+    "EE-371",
+    "EE-539"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/testing/kit.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/builds/kernel-out.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build other than kernel-out that cites this decision for a record written after its change, or for a check that runs from the branch.",
+    "owner": "F-master"
+  }
+}

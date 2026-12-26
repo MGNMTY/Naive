@@ -7,8 +7,8 @@ import { dirname, join } from "node:path";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { Effect } from "effect";
-import { ProcessFake } from "../../kernel/src/ports/process.ts";
-import { MemoryFs } from "../../kernel/src/ports/fs.ts";
+import { ProcessFake } from "../../effect-base/src/process.ts";
+import { MemoryFs } from "../../effect-base/src/fs.ts";
 import { check, edited, notUpstream, VENDORED } from "./vendored.ts";
 
 const copy = (pin: string, vendored: string | null): string => {
