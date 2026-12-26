@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/core/effect/model-answers-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "44014f9da7f8369b5d83aedad0811417595f7064",
     "frozen": [
       "packages/naive/src/core/effect/model-answers-test.ts"
     ],
