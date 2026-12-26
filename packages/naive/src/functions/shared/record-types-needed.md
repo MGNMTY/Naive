@@ -3,8 +3,8 @@
 Up: [functions](../README.md)
 
 A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json) and its frozen test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
-It follows the form of [Strategy's page](../strategy/record-types-needed.md) and reuses its four rules, [`needed-record-types.ts`](../../checks/needed-record-types.ts).
+The specification a builder works from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json), the frozen specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts) and its acceptance test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
+It follows the form of [Strategy's page](../strategy/record-types-needed.md) and reuses its eight rules, [`needed-record-types.ts`](../../checks/needed-record-types.ts).
 
 ## What was measured
 
@@ -287,6 +287,276 @@ flowchart LR
 
 Pull request 1770 added seven things to `partner` for External Relationships' documents.
 `partner` folds into `relationship`, so they are specified there: `standing_wanted`, `owner_since`, `owner_duties`, `member`, `review_due`, `reach` with its five parts, and `checked_on` for each contact, which becomes `speaks_for_them[].checked_on`.
+
+## The shape of each field
+
+A type whose fields are there by name and take anything is not the type specified.
+So the specification says, for each field, what it takes and whether a record must carry it, and for a reference the record type it points at.
+It also gives records that are right and records that are wrong, and a built type must take the first and refuse the second.
+Every record and every group in it is closed, as the repository's schemas are: a field nobody specified is refused.
+
+The shapes are those of the December 23 drafts wherever a draft has the field.
+A field the specification does not name is not in the type, even where the draft required it: the look a check of a returned item was (`checks[].look`), how sure the source of a consent is (`source.grade`), how people join a program (`joining.how`, `joining.fair_chance`) and the days a period of a program ran (`periods[].from`, `periods[].to`).
+No content read here rests on them, and the owner can ask for any of them back.
+
+Where no draft has the field, the plain reading is taken, decided here and open to the owner like the rest of this page:
+
+| Type | Field | Decided | Why |
+|---|---|---|---|
+| `consent` | `answer` | `yes` or `no`, and a record must carry it | The guest's consent tables proved that shape, and a taking back is a later answer of no. |
+| `people-program` | `gives[].worth` | A sum from nothing up with its currency | What a thing given is worth is money. |
+| `people-program` | `gives[].when` | Words | "How often or when" is said in many ways, such as each quarter or after a year. |
+| `people-program` | `cost` | A sum from nothing up, its currency, and `per`: `once`, `month`, `quarter` or `year` | A cost means nothing without the stretch of time it is for. |
+| `people-program` | `periods[].found` | Words, and a period must carry them | A period is named here only for what was found in it. |
+| `relationship` | `government_level` | `local`, `regional`, `national` or `international` | The register groups bodies by level and names no levels. |
+| `relationship` | `candidate.choice` | The draft's `chosen`, `in-reserve` and `refused`, and `withdrew` | The content of 7.2.3.4 asks who was turned down or withdrew. |
+| `relationship` | the fields moved from `partner` | As pull request 1770 shaped them on `partner` | They move, and do not change. |
+| `ranking` | `model` | A reference to `prioritization-model`, and a record must carry it | A ranking keeps no criteria, so it is nothing without its model. |
+| `ranking` | `scored_on` | A day, and a record must carry it | A round is one event on one day. The draft let it be left out. |
+| `ranking` | `items` | At least one | A round of nothing is no round. |
+| `ranking` | `items[].scores[].criterion` | An id, of a criterion inside the model | The criterion is no record of its own, so the data model states no reference for it. |
+| `ranking` | `items[].why`, `items[].ready_by` | Words, and a day | Why an item is on the list, and the day it would start to help. |
+| `employee-communication` | `messages[].writer` | A reference to `people` | As the draft has the speaker and the checker. |
+| `employee-communication` | `messages[].groups`, `messages[].channel`, `channels[].read_by` | Ids, of the plan's own groups and channels | They name items inside the same record. |
+| `service-run` | `case`, `shipment`, `parts_used[]` | References to `support-case`, `shipment` and, for each part, `inventory-item` with a quantity from nothing up. A run may leave all three out | A run serves a case or delivers a shipment, and many runs use no part. |
+| `prioritization-model` | `ranks`, `set_on`, `criteria[].goal` | The kinds of thing a ranking orders, a day, and a reference to `goal`. A model may leave all three out | Strategy's own right record has none of them, so requiring one would refuse it. |
+
+Words are never empty.
+A person is a reference to `people` wherever the drafts made it one. `set_by` on the model stays words, as Strategy specifies it.
+`job-requisition` is not in the data model yet: Human Capital specifies it in pull request 1840, and `candidate.requisition` points at it.
+A schema cannot tell the id of one record type from the id of another, so where a reference points is held by the data model's references, and a wrong record can only show an id that is not in the form of one.
+
+Of `service-run` and `prioritization-model` only fields are asked.
+The fields Service Delivery's draft already has are asked for by name and their shapes are its to say.
+The model's own fields keep the shapes of Strategy's specification, which this one reads and does not repeat.
+Which other fields a record of either must carry, and the whole records each takes, are the owner's to say.
+
+### `returned-item`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `item` | The id of a `inventory-item` | Yes |
+| `return` | The id of a `return-authorisation` | No |
+| `serial` | Words | No |
+| `lot` | The id of a `lot` | No |
+| `received_on` | A day | No |
+| `checks` | A list of groups | No |
+| `checks[].on` | A day | Yes |
+| `checks[].by` | The id of a `people` | No |
+| `checks[].how` | Words | No |
+| `checks[].condition` | One of `as-new`, `used`, `repairable`, `beyond-repair` | Yes |
+| `ended` | A group | No |
+| `ended.where` | One of `stock`, `customer`, `supplier`, `used-for-parts`, `recycled`, `scrapped` | Yes |
+| `ended.on` | A day | Yes |
+
+### `consent`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `party` | The id of a `party` | Yes |
+| `purpose` | One of `selling-messages`, `loyalty-program`, `feedback`, `future-jobs`, `service-contact`, `data-use`, `paperless-documents`, `other` | Yes |
+| `answer` | One of `yes`, `no` | Yes |
+| `means` | A list, each one of `email`, `phone-call`, `automatic-or-recorded-call`, `text-message`, `messaging-app`, `post`, `in-person` | No |
+| `answered_on` | A day | Yes |
+| `source` | A group | Yes |
+| `source.way` | One of `web-form`, `email`, `phone`, `text-message`, `messaging-app`, `paper`, `in-person` | Yes |
+| `told` | A group | No |
+| `told.wording` | Words | Yes |
+| `loyalty_program` | The id of a `loyalty-program` | No |
+
+### `people-program`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `name` | Words | Yes |
+| `kind` | One of `recruiting`, `onboarding`, `development`, `high-performer`, `leadership`, `succession`, `inclusion`, `engagement`, `services`, `change`, `knowledge`, `other` | Yes |
+| `purpose` | Words | Yes |
+| `reaches` | A group | No |
+| `reaches.whom` | Words | Yes |
+| `joining` | A group | No |
+| `joining.grounds` | Words | No |
+| `joining.picked_by` | A list, each the id of a `role` | No |
+| `gives` | A list of groups | No |
+| `gives[].kind` | One of `recognition`, `task`, `guidance`, `service`, `event`, `introduction`, `information` | Yes |
+| `gives[].what` | Words | Yes |
+| `gives[].worth` | A group | No |
+| `gives[].worth.value` | A number from nothing up | Yes |
+| `gives[].worth.currency` | An ISO 4217 currency code | Yes |
+| `gives[].when` | Words | No |
+| `cost` | A group | No |
+| `cost.value` | A number from nothing up | Yes |
+| `cost.currency` | An ISO 4217 currency code | Yes |
+| `cost.per` | One of `once`, `month`, `quarter`, `year` | Yes |
+| `periods` | A list of groups | No |
+| `periods[].found` | Words | Yes |
+| `run_by` | A list of groups | No |
+| `run_by[].part` | One of `owns`, `runs`, `guides`, `backs`, `hears` | Yes |
+| `run_by[].person` | The id of a `people` | No |
+
+### `relationship`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `party` | The id of a `party` | Yes |
+| `role` | One of `cofounder`, `employee`, `advisor`, `customer`, `investor`, `lender`, `board-member`, `partner`, `supplier`, `government-body`, `association`, `union`, `journalist`, `community` | Yes |
+| `why_them` | Words | No |
+| `owner` | The id of a `people` | No |
+| `owner_since` | A day | No |
+| `owner_duties` | A list, each words | No |
+| `standing_wanted` | One of `weak`, `sound`, `strong` | No |
+| `member` | Words | No |
+| `review_due` | A day | No |
+| `government_level` | One of `local`, `regional`, `national`, `international` | No |
+| `speaks_for_them` | A list of groups | No |
+| `speaks_for_them[].person` | The id of a `party` | Yes |
+| `speaks_for_them[].part` | Words | No |
+| `speaks_for_them[].checked_on` | A day | No |
+| `reach` | A group | No |
+| `reach.medium` | One of `print`, `broadcast`, `online`, `podcast`, `newsletter`, `social`, `other` | No |
+| `reach.area` | Words | No |
+| `reach.audience` | Words | No |
+| `reach.size` | A whole number from nothing up | No |
+| `reach.read_on` | A day | No |
+| `found` | A group | No |
+| `found.way` | One of `they-came`, `referral`, `introduction`, `event`, `search`, `public-list`, `agency`, `other` | Yes |
+| `found.where` | Words | No |
+| `found.referred_by` | The id of a `people` | No |
+| `found.introduced_by` | The id of a `relationship` | No |
+| `gains` | A group | No |
+| `gains.us` | Words | No |
+| `gains.them` | Words | No |
+| `keep_until` | A day | No |
+| `candidate` | A group | No |
+| `candidate.requisition` | The id of a `job-requisition` | No |
+| `candidate.applied_on` | A day | No |
+| `candidate.skills` | A list, each the id of a `skill` | No |
+| `candidate.wants` | Words | No |
+| `candidate.worked_here_before` | Yes or no | No |
+| `candidate.choice` | One of `chosen`, `in-reserve`, `refused`, `withdrew` | No |
+| `candidate.reason` | Words | No |
+| `candidate.told_on` | A day | No |
+| `candidate.ask_again_for` | Words | No |
+
+### `ranking`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `name` | Words | Yes |
+| `ranks` | One of `market-opportunity`, `it-opportunity`, `outcome`, `project`, `risk`, `opportunity`, `maintenance-task`, `other` | Yes |
+| `model` | The id of a `prioritization-model` | Yes |
+| `scored_on` | A day | Yes |
+| `judges` | A list of groups | No |
+| `judges[].person` | The id of a `people` | No |
+| `judges[].role` | The id of a `role` | No |
+| `method` | A group | No |
+| `method.technique` | One of `figures`, `scenarios`, `site-visit`, `expert-panel`, `judgement` | Yes |
+| `items` | A list of groups, at least 1 | Yes |
+| `items[].id` | An id, in the form every id has | Yes |
+| `items[].name` | Words | Yes |
+| `items[].record` | Words | No |
+| `items[].why` | Words | No |
+| `items[].scores` | A list of groups | No |
+| `items[].scores[].criterion` | An id, in the form every id has | Yes |
+| `items[].scores[].score` | A number | Yes |
+| `items[].scores[].why` | Words | No |
+| `items[].scores[].evidence` | A list, each words | No |
+| `items[].cost` | A group | No |
+| `items[].cost.value` | A number | Yes |
+| `items[].cost.currency` | An ISO 4217 currency code | Yes |
+| `items[].work_days` | A number from nothing up | No |
+| `items[].ready_by` | A day | No |
+| `items[].moved` | A group | No |
+| `items[].moved.place` | A whole number from 1 up | Yes |
+| `items[].moved.why` | Words | Yes |
+| `items[].moved.by` | The id of a `people` | Yes |
+| `means` | A group | No |
+| `means.budget` | The id of a `budget` | No |
+| `means.money` | A group | No |
+| `means.money.value` | A number | Yes |
+| `means.money.currency` | An ISO 4217 currency code | Yes |
+| `means.work_days` | A number from nothing up | No |
+| `replaces` | The id of a `ranking` | No |
+| `decision` | The id of a `decision-record` | No |
+
+### `employee-communication`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `title` | Words | Yes |
+| `period` | A group | Yes |
+| `period.starts` | A day | Yes |
+| `period.ends` | A day | No |
+| `aim` | Words | Yes |
+| `serves` | A group | No |
+| `serves.project` | The id of a `project` | No |
+| `serves.change_request` | The id of a `change-request` | No |
+| `serves.services` | A list, each the id of a `service` | No |
+| `serves.goals` | A list, each the id of a `goal` | No |
+| `groups` | A list of groups | No |
+| `groups[].id` | An id, in the form every id has | Yes |
+| `groups[].name` | Words | Yes |
+| `groups[].units` | A list, each the id of a `org-unit` | No |
+| `groups[].roles` | A list, each the id of a `role` | No |
+| `channels` | A list of groups | No |
+| `channels[].id` | An id, in the form every id has | Yes |
+| `channels[].name` | Words | Yes |
+| `channels[].way` | One of `in-person`, `meeting`, `course`, `visit`, `email`, `chat`, `app`, `website`, `paper`, `post`, `notice-board`, `other` | Yes |
+| `channels[].read_by` | A list, each an id, in the form every id has | No |
+| `channels[].keeper` | The id of a `people` | No |
+| `messages` | A list of groups | No |
+| `messages[].id` | An id, in the form every id has | Yes |
+| `messages[].groups` | A list, each an id, in the form every id has | Yes |
+| `messages[].says` | Words | Yes |
+| `messages[].reason` | Words | No |
+| `messages[].channel` | An id, in the form every id has | No |
+| `messages[].speaker` | The id of a `people` | No |
+| `messages[].writer` | The id of a `people` | No |
+| `messages[].checker` | The id of a `people` | No |
+| `messages[].moment` | One of `before`, `during`, `after` | No |
+| `messages[].send_on` | A day | No |
+| `messages[].repeats` | One of `once`, `daily`, `weekly`, `monthly`, `quarterly`, `yearly` | No |
+| `messages[].help` | Words | No |
+| `replaces` | The id of a `employee-communication` | No |
+
+### `service-run`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `case` | The id of a `support-case` | No |
+| `shipment` | The id of a `shipment` | No |
+| `parts_used` | A list of groups | No |
+| `parts_used[].item` | The id of a `inventory-item` | Yes |
+| `parts_used[].quantity` | A number from nothing up | Yes |
+| `status` | Its owner's to say | No |
+| `due` | Its owner's to say | No |
+| `due_end` | Its owner's to say | No |
+| `performers` | Its owner's to say | No |
+| `started_at` | Its owner's to say | No |
+| `ended_at` | Its owner's to say | No |
+| `shortfall` | A group | No |
+| `shortfall.what` | Its owner's to say | No |
+| `shortfall.cause` | Its owner's to say | No |
+| `confirmed_by` | Its owner's to say | No |
+| `confirmed_on` | Its owner's to say | No |
+
+### `prioritization-model`
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `ranks` | One of `market-opportunity`, `it-opportunity`, `outcome`, `project`, `risk`, `opportunity`, `maintenance-task`, `other` | No |
+| `set_on` | A day | No |
+| `criteria` | A list of groups, at least 1 | Yes |
+| `criteria[].goal` | The id of a `goal` | No |
+| `criteria[].id` | An id, in the form every id has | Yes |
+| `criteria[].definition` | Words | Yes |
+| `criteria[].weight` | A number from nothing up | Yes |
+| `criteria[].scale` | A group | Yes |
+| `criteria[].scale.lowest` | A whole number | Yes |
+| `criteria[].scale.highest` | A whole number | Yes |
+| `criteria[].anchors` | A list of groups, at least 1 | Yes |
+| `criteria[].anchors[].score` | A whole number | Yes |
+| `criteria[].anchors[].means` | Words | Yes |
+| `set_by` | Words | Yes |
 
 ## Shared changes other threads handed over
 
