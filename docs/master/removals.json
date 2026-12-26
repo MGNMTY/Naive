@@ -638,53 +638,6 @@
       "note": "Nothing but its own tests uses it. The kernel's own repository holds a copy of every file."
     },
     {
-      "id": "method-scorer-benchmarks",
-      "group": "used",
-      "what": "Benchmarks of a small judge against a large model at picking a method, from October.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/test/benchmarks/"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "packages/naive/src/records/data-model.json"
-      ],
-      "pulls": [],
-      "note": "No test and no program opens them. One line of the data model gives the folder."
-    },
-    {
-      "id": "design-page-record-types",
-      "group": "used",
-      "what": "Two record types, design-document and term-list, for folders that are gone.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [],
-      "passages": [
-        {
-          "file": "packages/naive/src/records/data-model.json",
-          "says": "\"id\": \"design-document\""
-        },
-        {
-          "file": "packages/naive/src/records/data-model.json",
-          "says": "\"id\": \"term-list\""
-        }
-      ],
-      "names": [
-        "\"design-document\"",
-        "\"term-list\""
-      ],
-      "used_by": [
-        "company/agents/architect/role.json",
-        "packages/naive/src/engine/generators/gaps.json"
-      ],
-      "pulls": [],
-      "note": "Nothing writes either one."
-    },
-    {
       "id": "old-version-upgrades",
       "group": "used",
       "what": "The steps that move a business folder from an old version of Naive to a newer one, from 0.2 on.",

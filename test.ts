@@ -726,6 +726,7 @@ export const steps: Step[] = [
   ["the ledger shape check fails when a combined ledger or a new single-file ledger under docs/debt is put back", "node", ["packages/daedalus/src/checks/check-ledger-shape-test.ts"]],
   ["old designs and old code: each one in docs/master/removals.json is there, names the decision that replaced it, and is used by what it says", "node", ["packages/daedalus/src/checks/check-removals.ts"]],
   ["the unused code EE-581 takes out is gone, and what stays is here", "node", ["packages/daedalus/src/unused-code-test.ts"]],
+  ["the record types nothing writes and the October benchmark outputs, taken out by EE-581, are gone", "node", ["packages/naive/src/records/unused-record-types-test.ts"]],
   ["the removals check finds a use by import, path, script and name, and breaks on a used safe thing, a gone path, a lost user and a decision not in force", "node", ["packages/daedalus/src/checks/check-removals-test.ts"]],
   ["the ledger check finds each kind of line, excludes code and headings, and breaks on a missing, gone, misanchored or unowned entry", "node", ["packages/daedalus/src/checks/check-not-built-test.ts"]],
   ["canonical repository manifest (daedalus.manifest.json), allowed top-level folders, and package.json / plugin.json metadata stay aligned (EE-471)", "node", ["packages/daedalus/src/checks/check-config-manifest.ts"]],

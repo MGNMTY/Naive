@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/naive/src/records/unused-record-types-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "657f4c833aa1a67c61c088a7b96a7240adf67943",
     "frozen": [
       "packages/naive/src/records/unused-record-types-test.ts"
     ],

@@ -20,15 +20,11 @@
   "reads": [
     "requirement",
     "decision-record",
-    "design-document",
     "product-capability"
   ],
   "artifacts": [
     {
       "document_kind": "adr"
-    },
-    {
-      "record_type": "design-document"
     }
   ],
   "standards": [

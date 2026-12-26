@@ -10,8 +10,6 @@ const expect = (name: string, ok: boolean, detail = "") => { console.log(`${ok ?
 
 /** The record types with no schema, and why. A new type never joins: it says what it holds. */
 const NO_SCHEMA: Readonly<Record<string, string>> = {
-  "design-document": "its folder was deleted and nothing writes one",
-  "term-list": "its folder was deleted and nothing writes one",
   "venture-profile": "a page about the business; its facts are in venture.json",
   "pillar": "a page of prose that explains a pillar",
   "document-passages": "the passages of one document",
@@ -24,7 +22,7 @@ const NO_SCHEMA: Readonly<Record<string, string>> = {
 const root = new URL("../../../..", import.meta.url).pathname;
 const records = readDataModel().records;
 const without = records.filter((r) => !r.schema).map((r) => r.id).sort();
-expect("every record type has a schema but the nine named with a reason", without.join() === Object.keys(NO_SCHEMA).sort().join(), without.join(", "));
+expect("every record type has a schema but the seven named with a reason", without.join() === Object.keys(NO_SCHEMA).sort().join(), without.join(", "));
 
 type Obj = { [key: string]: unknown };
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -44,7 +42,6 @@ const BROKEN: readonly (readonly [string, string, readonly string[]])[] = [
   ["business-models", "packages/naive/src/records/vocab/business-models.json", ["catalog"]],
   ["scaffold", `${ENGINE}scaffold/defaults.json`, ["layers.scale"]],
   ["design-documents-registry", "packages/naive/src/functions/capabilities/design-documents.registry.json", ["documents"]],
-  ["benchmark", "packages/naive/test/benchmarks/2026-10-27-golden.jev.json", ["ranked"]],
   ["marketing-matrix", MATRIX, ["items"]],
   ["need-now", `${ENGINE}need-now.json`, ["records.telos.base.scale"]],
   ["venture-packages", `${ENGINE}packages.json`, ["alias_of"]],

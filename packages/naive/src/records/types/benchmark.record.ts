@@ -2,7 +2,7 @@
 import { recordType } from "../record-type.ts";
 import type { Benchmark as Record } from "./records.d.ts";
 
-/** Raw outputs kept as evidence for a benchmark write-up beside them */
+/** Raw outputs kept as evidence for a benchmark write-up beside them. The only ones left Naive (EE-581), and the type goes once a record type can be retired */
 export const Benchmark = recordType<Record>()({
   id: "benchmark",
   function: null,

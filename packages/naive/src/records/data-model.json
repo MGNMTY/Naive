@@ -1218,18 +1218,6 @@
       "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
     },
     {
-      "id": "design-document",
-      "layer": "knowledge",
-      "function": null,
-      "level": "method",
-      "schema": null,
-      "form": "markdown",
-      "paths": [
-        "docs/design/*.md"
-      ],
-      "note": "Domain, product, experience, interface and systems design documents; which ones a venture needs is in the design-documents registry"
-    },
-    {
       "id": "knowledge-sources",
       "layer": "knowledge",
       "function": null,
@@ -2312,7 +2300,7 @@
       "paths": [
         "packages/naive/test/benchmarks/*.json"
       ],
-      "note": "Raw outputs kept as evidence for a benchmark write-up beside them"
+      "note": "Raw outputs kept as evidence for a benchmark write-up beside them. The only ones left Naive (EE-581), and the type goes once a record type can be retired"
     },
     {
       "id": "decision-rights",
@@ -4278,18 +4266,6 @@
       ],
       "refs": [],
       "note": "A lifecycle playbook: an ordering of the venture development lifecycle, with the gate and the evidence that clears each phase. A venture names one in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads its gate evidence"
-    },
-    {
-      "id": "term-list",
-      "layer": "knowledge",
-      "function": null,
-      "level": "method",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "docs/design/term-harvest/*.json"
-      ],
-      "note": "Public seed list of terms for the term-harvest skill to run through the term engine (Grokbot handoff, 2026-11-01); public terms only, never a founder glossary"
     },
     {
       "id": "signal-type",

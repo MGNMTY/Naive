@@ -18,7 +18,6 @@
   ],
   "reads": [
     "handoff",
-    "design-document",
     "venture-profile",
     "decision"
   ],

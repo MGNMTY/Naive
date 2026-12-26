@@ -5,7 +5,6 @@
   "records": [
     "venture-profile",
     "decision",
-    "design-document",
     "knowledge-sources",
     "where-used",
     "freshness-profiles",
@@ -14,7 +13,6 @@
     "judgment",
     "systems-catalog",
     "glossary",
-    "term-list",
     "signal-type",
     "signal",
     "signal-log",
