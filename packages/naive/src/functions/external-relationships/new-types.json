@@ -1,5 +1,5 @@
 {
-  "note": "The seven record types new-types.ts proposes, each written as its line in record-types.json will be. Nothing reads this file but the tests of the proposal. The field named relationship gets its reference once that record type exists. Not agreed yet.",
+  "note": "The seven record types new-types.ts proposes, each written as its line in record-types.json will be. Nothing reads this file but the tests of the proposal. The field named relationship gets its reference once that record type exists.",
   "types": [
     {
       "id": "relationship-assessment",

@@ -11,7 +11,7 @@ import { readDataModel } from "../../records/index.ts";
 import { catalogProblems, dataModelEntryOf, schemaOf, type CatalogEntry } from "../../records/record-catalog.ts";
 import { Validator, registryOf, type Json as Value, type Schema } from "../../records/validate.ts";
 import { contentOf, entries, entryOf, expect, finish, missing, register, shapes, type Build } from "./new-types-for-tests.ts";
-import { CHOICES, ELSEWHERE, NEW_TYPES, NOT_A_TYPE, type NewType } from "./new-types.ts";
+import { LATER, ELSEWHERE, NEW_TYPES, NOT_A_TYPE, type NewType } from "./new-types.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 const usd = (value: number): Json => ({ value, currency: "USD" });
@@ -32,7 +32,7 @@ const without = (value: Json, field: string): Json => Object.fromEntries(Object.
 const onMain = new Set(readDataModel().records.map((r) => r.id));
 
 // ---- The specification, held to the register, the data model and the schemas.
-const decided = [...NEW_TYPES.map((t) => t.id), ...Object.keys(NOT_A_TYPE), ...Object.keys(CHOICES), ...Object.keys(ELSEWHERE)];
+const decided = [...NEW_TYPES.map((t) => t.id), ...Object.keys(NOT_A_TYPE), ...Object.keys(LATER), ...Object.keys(ELSEWHERE)];
 const drafted = [...new Set(register.rows.flatMap((r) => r.contents.flatMap((i) => [...(i.note ?? "").matchAll(/([a-z]+(?:-[a-z]+)+)(?: of kind [a-z-]+)?, drafted/g)].map((m) => m[1]!))))].toSorted();
 expect(`each of the ${drafted.length} drafted types the register names is judged, once`, [
   ...drafted.filter((d) => !decided.includes(d)).map((d) => `${d} is not judged`),
@@ -80,7 +80,7 @@ expect("every type said to come near one is on main, and still lacks what it is 
   ...(definesPath(id, n.lacks) ? [`${id} has ${n.lacks} now, so ${t.id} may not be needed`] : []),
 ])));
 expect("every part of a draft that is no type is held by a field that exists", Object.entries(NOT_A_TYPE).flatMap(([id, n]) => Object.entries(n.heldBy).filter(([, f]) => !definesPath(f.slice(0, f.indexOf(".")), f.slice(f.indexOf(".") + 1))).map(([part, f]) => `${id}: ${part} is not held by ${f}`)));
-expect("no draft that fails the rule or waits on a person is on main already", [...Object.keys(NOT_A_TYPE), ...Object.keys(CHOICES)].filter((d) => onMain.has(d)).map((d) => `${d} is on main, so this page is out of date`));
+expect("no draft that fails the rule or waits on a person is on main already", [...Object.keys(NOT_A_TYPE), ...Object.keys(LATER)].filter((d) => onMain.has(d)).map((d) => `${d} is on main, so this page is out of date`));
 
 
 // ---- The acceptance check itself: a right build passes it, and each wrong one is caught, for every type.

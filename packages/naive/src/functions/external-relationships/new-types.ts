@@ -1,11 +1,10 @@
-// The record types this function's documents need and main does not have: a proposal, not agreed yet. None of them is
-// written into record-types.json until a person agrees this page. All were drafted on 2026-12-23, and each draft is held
-// here to one rule: a record is a fact the business asserts, never a document, a section of one, a grouping of other
-// records or a number worked out from them.
+// The record types this function's documents needed and main did not have, agreed on 2026-12-26. All were drafted on
+// 2026-12-23, and each draft is held here to one rule: a record is a fact the business asserts, never a document, a
+// section of one, a grouping of other records or a number worked out from them.
 //
 //   NEW_TYPES     passes the rule, and no type on main holds it: who writes it, what it closes and what it is made from
 //   NOT_A_TYPE    fails the rule, and which records already hold it
-//   CHOICES       two answers both work, so a person picks; nothing here picks
+//   LATER         passes the rule, and waits until the business has one to record
 //   ELSEWHERE     another function's draft, or a shared one, that our documents wait for; we do not add it
 //
 // new-types.json holds each new type in full: its class, its lifecycle, its references, and the shape and meaning of every
@@ -218,32 +217,26 @@ export const NOT_A_TYPE: Readonly<Record<string, { readonly why: string; readonl
       "when it is next reviewed": "policy.review_date", "who reviews it": "audit.auditor",
     },
   },
-};
-
-/** Two answers both work. What each one means is said, and neither is picked. */
-export const CHOICES: Readonly<Record<string, { readonly question: string; readonly options: readonly [string, string, ...string[]] }>> = {
   "stakeholder-agreement": {
-    question: "Is an agreement with a lender, an investor, an agency or a trade group a type of its own, or today's contract?",
-    options: [
-      "Its own type: the External relationships view says contracts split by the other side's role, so contract is renamed for our roles and the other roles' contracts leave it",
-      "Today's contract: it already holds the parties, the terms, the signers and the dates, and gains its later changes and what must stay confidential; the view's split is then given up",
-    ],
+    why: "one contract type holds every agreement with an outside party, whatever part that party plays, so a lender's or an investor's agreement is a contract with its own contract_type",
+    heldBy: {
+      "who it is with": "contract.counterparty", "what kind it is": "contract.contract_type", "who signed": "contract.signers[].signed_on", "each promise and whom it binds": "contract.terms[].on",
+      "what follows when a promise is not kept": "contract.terms[].if_broken", "what must stay confidential": "contract.confidential", "each later change": "contract.amends", "a term a change takes out": "contract.removes",
+    },
   },
   "legal-brief": {
-    question: "Is a legal problem written down before a lawyer sees it a record of its own, or the first part of a legal matter?",
-    options: [
-      "Its own type: outside counsel's program was written that way on December 23, and Risk and compliance reads its dates",
-      "Fields of legal-matter: the facts, the question, what it turns on and its dates belong to the matter, which then opens before a lawyer is chosen; each task becomes a piece of counsel-work, and that program is changed",
-    ],
+    why: "a legal problem written down before a lawyer sees it is the first part of its matter, which opens then; what a lawyer did on each task is counsel-work",
+    heldBy: {
+      "what happened": "legal-matter.facts[].fact", "the legal question": "legal-matter.question", "what it turns on": "legal-matter.turns_on", "what could be lost": "legal-matter.could_lose", "what could be won": "legal-matter.could_win",
+      "the most it could cost": "legal-matter.exposure", "the dates that must not be missed": "legal-matter.dates[].on", "each task and who does it": "legal-matter.tasks[].done_by",
+    },
   },
-  "civic-support": {
-    question: "Is a public program the business backs worth a type today, when no document in the register needs one?",
-    options: ["Add it: it is a fact, and nothing else says why the business backs a cause or how it stays fair", "Leave it out until a document needs it: the position, the risk and the spending already have records"],
-  },
-  "outside-gift": {
-    question: "Is a gift to somebody outside worth a type today, when no document in the register needs one?",
-    options: ["Add it: it is a fact, and a gift to an official that nobody wrote down is a legal risk", "Leave it out until a document needs it: a policy can forbid it and an expense shows it was paid"],
-  },
+};
+
+/** Facts by the rule, and no type yet: nothing in the business records one today, and no document needs one. */
+export const LATER: Readonly<Record<string, { readonly until: string; readonly today: string }>> = {
+  "civic-support": { until: "the business backs a public program", today: "the position, the risk and the spending already have records" },
+  "outside-gift": { until: "the business gives anything to somebody outside; then this type comes first, because a gift to an official that nobody wrote down is a legal risk", today: "a policy can forbid it and an expense shows it was paid" },
 };
 
 /** Types our documents wait for and do not own. */
