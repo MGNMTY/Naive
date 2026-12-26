@@ -4,6 +4,7 @@
     "D11"
   ],
   "five_step": "2026-12-17-zones",
+  "no_design": "It changes how two checks that exist read the open pull requests, and no rule they judge by. It adds no state and touches no layer of the platform.",
   "decisions": [
     "EE-485"
   ],
@@ -41,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/scripts/open-pulls-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "5027cb6b315197b62305ef106133eb24a4c0730d",
     "frozen": [
       "packages/daedalus/scripts/open-pulls-test.ts"
     ],
