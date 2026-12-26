@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-26-agent-prompt",
+  "date": "2026-12-26",
+  "about": "Plans pointing Naive's own agents at the command that starts a process (EE-340, EE-545). Question: who still names the old workflow command as the way to work? The prompt every function agent gets, and two README lines. On a business it finds nothing to run, because no workflow file ships, and a record by hand of a process is never verified. Delete: those instructions. Simplify: one command, naive process, starts a process and carries it on. Accelerate: none. Automate: a test takes a process from the prompt itself and starts it with the command the prompt names. The old runner and its command stay, because Torian's yes of 2026-12-23 was to build running again from a step and child runs in programs first, and neither is on main.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/agents/run.ts",
+      "verdict": "keep",
+      "why": "The prompt names naive process, and no longer offers a record by hand as proof."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/**",
+      "verdict": "keep",
+      "why": "The agent test starts a process the way the prompt says."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    }
+  ]
+}

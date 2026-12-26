@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-26-function-list",
+  "date": "2026-12-26",
+  "about": "Plans giving the list of the 13 functions a module of its own (EE-090). Question: who needs the departments module? Only the command that adds a department folder and the check that reads them. Six other modules import it for the list of functions. Delete: the list from the departments module. Simplify: one small module holds the list. Accelerate: none. Automate: a test fails when one of the six imports departments again. Department folders stay for now, because the function folders EE-090 puts in their place are not built.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/function-list*.ts",
+      "verdict": "add",
+      "why": "The list of the 13 functions, and its test."
+    },
+    {
+      "paths": "packages/naive/src/engine/departments.ts",
+      "verdict": "keep",
+      "why": "Keeps the department folders and loses the list."
+    },
+    {
+      "paths": "packages/naive/src/engine/add-department.ts",
+      "verdict": "keep",
+      "why": "Reads the list from its new module."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now.ts",
+      "verdict": "keep",
+      "why": "Reads the list from its new module."
+    },
+    {
+      "paths": "packages/naive/src/engine/research-programs.ts",
+      "verdict": "keep",
+      "why": "Reads the list from its new module."
+    },
+    {
+      "paths": "packages/naive/src/engine/staffing.ts",
+      "verdict": "keep",
+      "why": "Reads the list from its new module."
+    },
+    {
+      "paths": "packages/naive/src/engine/agents/**",
+      "verdict": "keep",
+      "why": "Two modules read the list from its new module."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Two checks read the list from its new module."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "The baseline falls by the one file read that goes."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    }
+  ]
+}
