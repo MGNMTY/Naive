@@ -39,6 +39,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["consumer", "daedalus"],
   ["copy", "B9-documents-and-snapshots"],
   ["customer-interactions", "B17-nouns-definitions-and-metrics"],
+  ["dated-master-record", "B7-ownership-and-master-records"],
   ["deadletter", "D1-the-levels-in-effect"],
   ["decision", "B6-decisions"],
   ["decision-merge", "B6-decisions"],
