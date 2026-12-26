@@ -150,7 +150,7 @@
     "acceptance": [
       "packages/naive/src/functions/metamodel/record-changed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "85a566c2df067a6917b3f77fa7645822683367fc",
     "frozen": [
       "packages/naive/src/functions/metamodel/record-changed-test.ts"
     ],
