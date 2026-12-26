@@ -110,8 +110,10 @@ Gates are read in order, and the item is in the state of the first gate that fai
 | 5 | every decision it lists is in force | `requires` (`decision/`) | undecided |
 | 6 | every covered view has its gap table | `requires` (`view/`) | gapped |
 | 7 | every listed build is merged, one of them has acceptance tests, and every covered view reads Implemented: yes | `requires` (`build/`, `tested/`, `view/`) | building |
-| 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", and every output it names is accepted | `requires` (`view/`, `acceptance/`) | built |
+| 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", every output it names is accepted, and the recorded use of every listed build goes as it should ([EE-589](../../decisions/EE-589.json)) | `requires` (`view/`, `acceptance/`, `used/`) | built |
 | none fail | | | done |
+
+A recorded use is somebody doing, step by step, what the thing is for, as the person it is for ([groundwork](../../../packages/daedalus/src/groundwork/README.md)). It is recorded before the build and fails then, so a build merges while its use fails, and no pull request is refused for it. `usesAt` in [`roadmap-state.ts`](../../../packages/daedalus/scripts/roadmap-state.ts) reads every `*.recording.json` in the folder of the design a build names. A design with no recording beside it counts as failing, because nobody has shown it is used. A build that names no design is not held.
 
 A covered view's own state is the level it has reached (undesigned, gapped, building, built, done), and the item takes the lowest level among its views. An item that lists nothing is unplanned, never done, whatever it follows; a `milestone` lists nothing of its own and is done when everything it comes after is done.
 
@@ -152,7 +154,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 | Config | Result |
 |---|---|
-| `roadmap-plan/design.cfg` | holds in 135,898 distinct states |
+| `roadmap-plan/design.cfg` | holds in 173,764 distinct states |
 | `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
 | `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
@@ -162,6 +164,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 | `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/accept-unanswered.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/plan-counts.cfg` | breaks `DoneMeansShown` |
+| `roadmap-plan/use-ignored.cfg` | breaks `DoneMeansUsed` |
 | `roadmap-plan/uncited.cfg` | breaks `AllCited` |
 
 The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
@@ -248,7 +251,7 @@ The code changes after a proof passes ([drawn](requirements.md)). Each broken [m
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in the plan, accept or tested test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg`, `plan-counts.cfg` and `use-ignored.cfg` get wrong. Each failure is a seeded bad input in the plan, accept, tested or used test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
 
 ```mermaid
 sequenceDiagram

@@ -24,6 +24,13 @@ flowchart LR
   check -->|"nothing is missing"| person["A person agrees, then the page is written"]
 ```
 
+## When a build is finished
+
+A use is recorded before the build and fails then, so a failing recording refuses no pull request.
+What it stops is the word finished: on the roadmap, no item is done while the recorded use of a build it lists fails ([EE-589](../../../../docs/decisions/EE-589.json), [the Roadmap state view](../../../../docs/master/D12-roadmap-state/README.md)).
+Play the use again with `run-use.ts --write` once the thing is built, and commit the recording.
+It reads what the recording says, so it can't tell a recording played before a later change from a fresh one: the commit it was played at is in it.
+
 ## Commands
 
 - `node packages/daedalus/src/checks/check-groundwork.ts` checks every design under `packages/` and every view. A file name after it checks one design.

@@ -173,5 +173,21 @@
     "about": "roadmap-plan/accept-unanswered.cfg counts an acceptance still asked as given, and DoneMeansShown breaks, as its README says.",
     "expect": "fail",
     "says": "breaks DoneMeansShown"
+  },
+  {
+    "id": "model-roadmap-plan-use-ignored",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "use-ignored.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "use-ignored.cfg"
+    ],
+    "about": "roadmap-plan/use-ignored.cfg does not ask for the recorded use of a merged build, and DoneMeansUsed breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DoneMeansUsed"
   }
 ]

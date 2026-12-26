@@ -183,6 +183,12 @@ export interface Facts {
    * record on the ref by `readFacts`; a test's facts may leave it out.
    */
   readonly untested?: ReadonlySet<string>;
+  /**
+   * The merged builds that name a design, by id, and whether every recorded use of it went as it should (EE-589). A use
+   * is recorded before its build and fails then, so a build merges while this is false, and no item is done until it is
+   * true. Read by `readFacts`; a test's facts may leave it out.
+   */
+  readonly uses?: ReadonlyMap<string, boolean>;
 }
 
 export interface ItemState {
@@ -650,6 +656,15 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
     if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
   }
   return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: yield* untestedAt(root, ref) } satisfies Facts;
+});
+
+/**
+ * The builds on a commit whose record names a design, and whether every step of every recording beside that design went
+ * as it should. A design with no recording beside it, or one with no step, reads false: nobody has shown it is used.
+ */
+export const usesAt = Effect.fn("roadmap-state.usesAt")(function* (root: string, ref: string) {
+  return yield* new Refused({ rule: "roadmap-state", message: `not built: the recorded uses at ${ref} in ${root}` });
+  return new Map<string, boolean>();
 });
 
 /** The ids of every build record on a commit, from both build folders (D11, EE-361). A folder not on the commit holds none. */
