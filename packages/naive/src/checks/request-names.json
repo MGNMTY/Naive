@@ -1,0 +1,12 @@
+{
+  "says": "The requests a function names in any other way than after the record wanted and what it is about (EE-599), by process and by how the name is made. Read by packages/naive/src/checks/check-request-names.ts. The list may only shrink: name the request with requestIdFor, then print the lowered list with --lower.",
+  "names": {
+    "1.1.1": {
+      "1.1.1.10.N2, named by the model": 1,
+      "1.1.1.5.N2, named by the model": 1
+    },
+    "1.1.4": {
+      "`vision-${wants}-${before.length + 1}`": 1
+    }
+  }
+}
