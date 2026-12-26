@@ -56,7 +56,7 @@
     {
       "paths": "packages/daedalus/scripts/check-stack-register*.ts",
       "verdict": "keep",
-      "why": "It reads the Postgres version the tests accept and CI installs, so the stack register, the tests and CI cannot name different ones."
+      "why": "It reads the Postgres version the database tests accept and the one CI starts for the site, so the stack register, the tests and CI cannot name different ones."
     },
     {
       "paths": "package.json",
