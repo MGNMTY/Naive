@@ -319,8 +319,8 @@
     },
     {
       "path": "packages/naive/src/interfaces/tests/disclose-test.ts",
-      "scenario": "disclosure/NoFilter.cfg: a field above the party's clearance (this case is not in the test yet)",
-      "end_state": "delivered with the field withheld"
+      "scenario": "disclosure/NoFilter.cfg: a field above the party's clearance",
+      "end_state": "drafted with the field withheld from the bytes"
     }
   ],
   "model_steps": [],

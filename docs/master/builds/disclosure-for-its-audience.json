@@ -1,0 +1,49 @@
+{
+  "id": "disclosure-for-its-audience",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-334",
+    "EE-303"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/Disclosure.tla, NothingWithheldLeaks), the renderer already withholds a field above an audience's clearance, and the disclose program never told it the audience",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/render-document.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Disclosure.tla NothingWithheldLeaks",
+        "case": "a field above the party's audience is withheld from the bytes, confidential or never cleared, and a field the audience is cleared for is shown",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "Disclosure.tla SentIsApproved",
+        "case": "a field made confidential after approval stops the approved bytes that print it",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "a kind whose first audience is the business's own people is not drafted for a party until --audience says who the party is",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "an audience the kind is not written for is refused",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/disclose-test.ts"
+    ],
+    "skeleton": "81993a04763c53933d64345e6ef80e79c0dcc534",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/disclose-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
