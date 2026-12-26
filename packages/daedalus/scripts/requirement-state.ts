@@ -21,7 +21,6 @@ import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
 import { Files } from "../../kernel/src/ports/fs.ts";
 import type { Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
-import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { KindContract } from "../src/checks/kind-contract.ts";
 import { REQUIREMENT_STATES, requirement, type RequirementFacts, type RequirementState } from "../src/kinds.ts";
 import { changedBetween, git, isCurrent, readRuns, recordRuns, treeNow, type Run } from "./runs.ts";
@@ -110,6 +109,9 @@ export function viewOf(file: string): string {
   return folder.match(/^[A-D]\d+(?:-\d+)?(?=-)/)?.[0].replace("-", ".") ?? folder;
 }
 
+/** The time the rule is given. It reads none, because a run is judged by the code it ran on and never by its age. */
+const NO_TIME = "1970-01-01T00:00:00.000Z" as Instant;
+
 const named = (command: readonly string[]): string => command.join(" ");
 
 /** One requirement's state from the runs of its proof, newest last. `current` says whether a run speaks for today's code. Pure. */
@@ -131,7 +133,7 @@ export function stateOf(c: Claimed, runs: readonly Run[], current: (run: Run, fi
   const cited: Effective = {
     id: `record/${c.id}` as NodeId, own: { s: "read", data: facts, causes: [] }, stage: "open", causes: [], standing: "sound", level: null, capped_by: [],
   };
-  const state = requirement.derive((edge) => edge === "naive:cites" ? [cited] : [], nowIso() as Instant).s;
+  const state = requirement.derive((edge) => edge === "naive:cites" ? [cited] : [], NO_TIME).s;
   const decided = state === "failing" ? failing!.now : state === "stale" ? older!.last : state === "passing" || state === "stand-in" ? proofs.at(-1)!.now : empty?.now;
   return { ...c, state, why: whyOf(c, state, decided, never?.command), run: decided === undefined || state === "not-built" ? null : { command: decided.command, commit: decided.commit, tree: decided.tree, at: decided.at, ms: decided.ms, ended: decided.ended } };
 }

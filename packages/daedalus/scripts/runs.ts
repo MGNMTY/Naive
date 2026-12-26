@@ -12,11 +12,10 @@
 // command or in the requirement's plumbing, and a change to it makes the run stale.
 
 import { isAbsolute, join } from "node:path";
-import { Effect, Schema } from "effect";
+import { DateTime, Effect, Schema } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
 import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
-import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { selects } from "../src/testing/step-reads-map.ts";
 
 /** How a run ended. `empty` exited 0 and passed no test, so it proves nothing. */
@@ -130,7 +129,7 @@ const PRELOAD = new URL("../src/testing/read-trace.ts", import.meta.url).href;
 const observe = Effect.fnUntraced(function* (root: string, command: readonly string[], traceFile: string) {
   const fs = yield* Files;
   const [program = "", ...args] = command;
-  const at = nowIso();
+  const at = DateTime.formatIso(yield* DateTime.now);
   const started = performance.now();
   const outcome = yield* runProcess({
     feature: FEATURE, command: program, args, cwd: root,
