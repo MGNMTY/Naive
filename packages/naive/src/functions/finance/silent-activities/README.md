@@ -10,13 +10,13 @@ No element and no program is changed here: what an activity writes is its design
 
 | The activity | How many | What it means |
 |---|---|---|
-| states a fact and should write it | 49 | It makes a choice (21), asks another part of the business for something (28), or records what was said, signed or found |
+| states a fact and should write it | 49 | It makes a choice (21), asks another part of the business for something (27), or records what was said, signed or found |
 | works out figures and states nothing new | 34 | Its result follows from records others wrote, so storing it would keep a second copy that goes stale |
 
 One activity can write two or three types, so the counts overlap.
 [Finance's design page](../../../../../../docs/master/C2-9-finance-apqc-9-0/README.md) already says what most of the 83 produce, and the specification follows it.
 Where an activity should write something neither the page nor its element names, the write carries `beyondTheDesign` with the reason, and the test refuses one without it.
-There are 18 of those, on 13 activities.
+There are 17 of those, on 13 activities.
 
 ## How one activity goes
 
@@ -54,38 +54,31 @@ node packages/naive/src/checks/silent-activities-test.ts
 node packages/naive/src/checks/silent-activities-acceptance-test.ts
 ```
 
-## What a person has to choose
+## What goes beyond the design page, and what settles it
 
-The specification states the first answer of each, so nothing waits.
+17 writes on 13 activities are not on the page.
+None of them is a question of its own, because one of two things settles each.
+A person agrees them together with the rest, and the page then changes to match.
 
-1. **Agreements with a customer who cannot pay** (9.2.4.3, 9.2.4.6).
-   Write the signed agreement, the new dates on the bill, and the loan when old bills become one.
-   Or keep only the choice and the request for legal help, as the page has it.
-2. **What was said** (9.2.4.4, 9.2.5.4, 9.6.1.9, 9.7.2.8).
-   Keep the meeting, or the call with the supplier or bank, as a record.
-   Or keep only the choice it led to.
-3. **What is wrong with a bill** (9.6.1.7, 9.7.2.8).
-   Write it on the bill, with how it was settled.
-   Or only show it.
-4. **An asset nobody can find** (9.3.3.8).
-   Write a finding that somebody has to answer.
-   Or only ask Assets to correct its register.
-5. **How a finished project turned out** (9.4.2.5).
-   Write the result on the decision that approved it, and ask for a review where it fell short.
-   Or only show the return.
-6. **Choosing a bank or broker** (9.7.4.2).
-   Write the choice.
-   Or only ask for the relationship to be recorded.
-7. **Tax** (9.9.1.1, 9.9.2.3, 9.9.2.7).
-   Write the tax rules as a policy beside the decision, ask for the foreign return to be filed, and keep the answer on the authority's notice.
-   The page has the decision, the drawn-up return and the founder's answer, and says nothing of where they are kept.
-8. **The customs code** (9.11.3).
-   Ask for it on the inventory item, which is the thing that crosses the border.
-   The page asks for it on the product.
+| What is written | Activities | What settles it |
+|---|---|---|
+| the signed agreement, the new dates on the bill, and the loan that old bills become | 9.2.4.3, 9.2.4.6 | the activity's own document holds them |
+| the meeting, or the call with the supplier or bank | 9.2.4.4, 9.2.5.4, 9.6.1.7, 9.6.1.9, 9.7.2.8 | the activity's own document holds what each side said |
+| what is wrong with a bill, and how it was settled | 9.6.1.7, 9.7.2.8 | the activity's own document holds it |
+| an asset nobody can find | 9.3.3.8 | the activity's own document holds it, with the explanation |
+| how a finished project turned out, on the decision that approved it | 9.4.2.5 | the activity's own document holds what happens now |
+| the choice of a bank or broker | 9.7.4.2 | the activity's own document holds who approved it and when |
+| the tax rules as a policy, and the answer on the authority's notice | 9.9.1.1, 9.9.2.7 | the activity's own document holds them |
+| the request to file the foreign return | 9.9.2.3 | the return at home is sent on to be filed the same way |
+
+"The activity's own document" is its row in [`document-contents.json`](../document-contents.json), which was researched from real documents of that kind.
+A record is a fact the business asserts, so a fact such a document holds is written as a record.
+
+The customs code (9.11.3) is asked for on the product, as the page has it.
 
 ## What it cannot say yet
 
 - 12 record types these activities need are drafted or thin and not agreed. `waitsFor` names them, such as the credit review and the collection case.
 - `delegation`, `stakeholder-update`, `partner` and `board` have no element that writes them, so a request for one has nobody to answer it.
-- `customer` has no field for its credit status, and `inventory-item` has none for its tariff code, so requests from 9.2.1.7 and 9.11.3 have nowhere to land.
+- `customer` has no field for its credit status, and `product` has none for its tariff code, so requests from 9.2.1.7 and 9.11.3 have nowhere to land.
 - No decision class covers credit, collections, adjustments or a currency hedge, so those decisions name no class.
