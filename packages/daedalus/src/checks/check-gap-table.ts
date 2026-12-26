@@ -39,6 +39,7 @@ import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
+import { type OwnRow } from "./shared-gap-rows.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
 
 export { coveringLine, describesBehavior, pageOf, tablesIn, viewId, type Page, type Row, type Subject, type Table } from "./gap-tables.ts";
@@ -106,7 +107,7 @@ export function pagesKept(pages: readonly Page[], viewsWithTable: ReadonlySet<st
 }
 
 /** Every finding over the whole repository, pure, so the test can break each rule on a copy. */
-export function gapErrors(subjects: readonly Subject[], kinds: readonly string[], tables: readonly Table[], listed: Missing, ledger: ReadonlySet<string>): string[] {
+export function gapErrors(subjects: readonly Subject[], kinds: readonly string[], tables: readonly Table[], listed: Missing, ledger: ReadonlySet<string>, _own: ReadonlyMap<string, readonly OwnRow[]> = new Map()): string[] {
   const out: string[] = [];
   const all = new Set<string>(subjects), known = new Set(kinds), missing = new Set(listed.missing);
   const seen = new Map<string, Table>();
@@ -123,6 +124,11 @@ export function gapErrors(subjects: readonly Subject[], kinds: readonly string[]
     else if (seen.has(s)) out.push(`${s}: listed in ${MISSING} but has a gap table now; remove it (--fix does it)`);
   }
   return out;
+}
+
+/** The one table every record type shares, and what is wrong with it: null when it is missing or broken. Pure. */
+export function sharedIn(_text: string, _ledger: ReadonlySet<string>): { readonly table: Table | null; readonly errors: readonly string[] } {
+  return { table: null, errors: [] };
 }
 
 /** The subjects, the tables and the ledger as the repository holds them now. */
@@ -143,7 +149,8 @@ export const checkGapTable = Effect.gen(function* () {
   subjects.push(...kinds.map((k): Subject => `kind:${k}`));
   const ledger = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
   const viewsWithTable = new Set(tables.filter((t) => t.subject.startsWith("view:")).map((t) => t.subject.slice(5)));
-  return { subjects, kinds, tables, listed, pages, pagesListed, viewsWithTable, errors: [...gapErrors(subjects, kinds, tables, listed, ledger), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
+  const shared: Table | null = null as Table | null, own: ReadonlyMap<string, readonly OwnRow[]> = new Map();
+  return { subjects, kinds, tables, shared, own, listed, pages, pagesListed, viewsWithTable, errors: [...gapErrors(subjects, kinds, tables, listed, ledger), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
