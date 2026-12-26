@@ -8440,6 +8440,14 @@
             {
               "title": "Last reviewed",
               "field": "last_reviewed"
+            },
+            {
+              "title": "Ends when",
+              "field": "ends_when"
+            },
+            {
+              "title": "Leaves out",
+              "field": "excludes"
             }
           ]
         },
@@ -8479,6 +8487,10 @@
           "items": "steps",
           "columns": [
             {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
               "title": "Step",
               "field": "id"
             },
@@ -8493,6 +8505,183 @@
             {
               "title": "Control point",
               "field": "control_point"
+            },
+            {
+              "title": "Asked first",
+              "field": "consulted"
+            },
+            {
+              "title": "Told after",
+              "field": "informed"
+            },
+            {
+              "title": "Needs",
+              "field": "uses"
+            },
+            {
+              "title": "Passes when",
+              "field": "passes_when"
+            },
+            {
+              "title": "If it does not",
+              "field": "on_fail"
+            },
+            {
+              "title": "Hands on",
+              "field": "hands_on"
+            }
+          ]
+        },
+        {
+          "id": "requirements",
+          "title": "What each input and output must meet",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "requirements",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Input or output",
+              "field": "what"
+            },
+            {
+              "title": "Side",
+              "field": "side"
+            },
+            {
+              "title": "Other party",
+              "field": "party"
+            },
+            {
+              "title": "Must meet",
+              "field": "must_meet"
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "title": "How the processes connect",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "links",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Side",
+              "field": "side"
+            },
+            {
+              "title": "Other process",
+              "field": "process"
+            },
+            {
+              "title": "What passes",
+              "field": "passes"
+            }
+          ]
+        },
+        {
+          "id": "branches-and-cautions",
+          "title": "What to watch for",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "steps",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Step",
+              "field": "id"
+            },
+            {
+              "title": "Where it is done",
+              "field": "place"
+            },
+            {
+              "title": "Caution",
+              "field": "caution"
+            },
+            {
+              "title": "Customer would pay for it",
+              "field": "adds_value"
+            }
+          ]
+        },
+        {
+          "id": "records-kept",
+          "title": "What each run leaves behind",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "records_kept",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Record",
+              "field": "record"
+            },
+            {
+              "title": "Kept where",
+              "field": "where"
+            }
+          ]
+        },
+        {
+          "id": "control",
+          "title": "Version and approval",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "name"
+            },
+            {
+              "title": "Version",
+              "field": "version"
+            },
+            {
+              "title": "What changed",
+              "field": "change_note"
+            },
+            {
+              "title": "Approved by",
+              "field": "approved_by"
+            },
+            {
+              "title": "Approved on",
+              "field": "approved_on"
+            },
+            {
+              "title": "Followed from",
+              "field": "effective_from"
+            },
+            {
+              "title": "Read again by",
+              "field": "review_due"
+            },
+            {
+              "title": "Acts for the owner",
+              "field": "deputy"
+            },
+            {
+              "title": "Rules it follows",
+              "field": "governed_by"
             }
           ]
         },
@@ -8586,6 +8775,1728 @@
               "field": "status"
             }
           ]
+        },
+        {
+          "id": "lessons",
+          "title": "Lessons",
+          "from": "capabilities/postmortems/*.json",
+          "field": "lessons",
+          "as": "list",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "project-charter",
+      "title": "Project charter",
+      "function": "capabilities",
+      "purpose": "Let the sponsor agree what each project is for, what it must deliver, by when, at what cost, who answers for it and how its result will be accepted. It follows the parts of a project charter: the problem, the purpose, the deliverables, the milestones, the budget, the benefits, the dependencies and the acceptance tests.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "purpose",
+          "title": "Why each project",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "The problem",
+              "field": "problem"
+            },
+            {
+              "title": "Purpose",
+              "field": "purpose"
+            },
+            {
+              "title": "Goals it serves",
+              "field": "serves"
+            },
+            {
+              "title": "How the work is run",
+              "field": "method"
+            }
+          ]
+        },
+        {
+          "id": "who-answers",
+          "title": "Who answers for it",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Sponsor",
+              "field": "sponsor"
+            },
+            {
+              "title": "Manager",
+              "field": "manager"
+            },
+            {
+              "title": "Working agreement",
+              "field": "working_agreement"
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "title": "What it delivers and when",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Deliverables",
+              "field": "deliverables"
+            },
+            {
+              "title": "Starts",
+              "field": "starts"
+            },
+            {
+              "title": "Ends",
+              "field": "ends"
+            }
+          ]
+        },
+        {
+          "id": "milestones",
+          "title": "Milestones",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "milestones",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Milestone",
+              "field": "name"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            }
+          ]
+        },
+        {
+          "id": "budget",
+          "title": "Money and time",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Budget",
+              "field": "budget.value"
+            },
+            {
+              "title": "Currency",
+              "field": "budget.currency"
+            },
+            {
+              "title": "Where the money comes from",
+              "field": "budget.source"
+            },
+            {
+              "title": "Hours allowed",
+              "field": "hours_allowed"
+            }
+          ]
+        },
+        {
+          "id": "benefits",
+          "title": "What it should bring",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "benefits",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Benefit",
+              "field": "what"
+            },
+            {
+              "title": "For",
+              "field": "for"
+            },
+            {
+              "title": "Measured by",
+              "field": "metric"
+            },
+            {
+              "title": "Target",
+              "field": "target"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            }
+          ]
+        },
+        {
+          "id": "dependencies",
+          "title": "What it depends on",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "dependencies",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Other work",
+              "field": "on"
+            },
+            {
+              "title": "What is needed",
+              "field": "needs"
+            },
+            {
+              "title": "What follows if it slips",
+              "field": "effect"
+            },
+            {
+              "title": "Action",
+              "field": "action"
+            },
+            {
+              "title": "Who acts",
+              "field": "action_owner"
+            }
+          ]
+        },
+        {
+          "id": "acceptance",
+          "title": "How the result is accepted",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "acceptance",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Test",
+              "field": "test"
+            },
+            {
+              "title": "Accepted by",
+              "field": "accepted_by"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-status-report",
+      "title": "Project status report",
+      "function": "capabilities",
+      "purpose": "Let the sponsor see where each project stands against its dates and its money, what is open and who is settling it, without a meeting.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "standing",
+          "title": "Where each project stands",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Priority",
+              "field": "priority"
+            },
+            {
+              "title": "Ends",
+              "field": "ends"
+            },
+            {
+              "title": "Manager",
+              "field": "manager"
+            }
+          ]
+        },
+        {
+          "id": "milestones",
+          "title": "Milestones, due and met",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "milestones",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Milestone",
+              "field": "name"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Met",
+              "field": "met"
+            }
+          ]
+        },
+        {
+          "id": "money",
+          "title": "Money",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Budget",
+              "field": "budget.value"
+            },
+            {
+              "title": "Spent so far",
+              "field": "cost_to_date.value"
+            },
+            {
+              "title": "Expected at the end",
+              "field": "forecast_cost.value"
+            },
+            {
+              "title": "Currency",
+              "field": "cost_to_date.currency"
+            }
+          ]
+        },
+        {
+          "id": "issues",
+          "title": "Issues",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "issues",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Issue",
+              "field": "what"
+            },
+            {
+              "title": "Urgency",
+              "field": "urgency"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Settled on",
+              "field": "settled_on"
+            },
+            {
+              "title": "How it ended",
+              "field": "outcome"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-closeout-report",
+      "title": "Project closeout report",
+      "function": "capabilities",
+      "purpose": "Let the sponsor close each project on the evidence: what was delivered, who accepted it and when, what it cost, what it brought, who runs the result now, and what to do the same or differently next time.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "close",
+          "title": "How each project ended",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Delivered",
+              "field": "deliverables"
+            },
+            {
+              "title": "Closed on",
+              "field": "closed_on"
+            },
+            {
+              "title": "Handed to",
+              "field": "handed_to"
+            }
+          ]
+        },
+        {
+          "id": "acceptance",
+          "title": "What was accepted",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "acceptance",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Test",
+              "field": "test"
+            },
+            {
+              "title": "Accepted by",
+              "field": "accepted_by"
+            },
+            {
+              "title": "Accepted on",
+              "field": "accepted_on"
+            }
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "What it cost",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "name"
+            },
+            {
+              "title": "Budget",
+              "field": "budget.value"
+            },
+            {
+              "title": "Spent",
+              "field": "cost_to_date.value"
+            },
+            {
+              "title": "Currency",
+              "field": "cost_to_date.currency"
+            }
+          ]
+        },
+        {
+          "id": "benefits",
+          "title": "What it was to bring",
+          "from": "capabilities/projects/*.json",
+          "as": "table",
+          "items": "benefits",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "^name"
+            },
+            {
+              "title": "Benefit",
+              "field": "what"
+            },
+            {
+              "title": "Measured by",
+              "field": "metric"
+            },
+            {
+              "title": "Target",
+              "field": "target"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            }
+          ]
+        },
+        {
+          "id": "lessons",
+          "title": "What was learned",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Project",
+              "field": "project"
+            },
+            {
+              "title": "Review",
+              "field": "title"
+            },
+            {
+              "title": "What went well",
+              "field": "went_well"
+            },
+            {
+              "title": "Lessons",
+              "field": "lessons"
+            },
+            {
+              "title": "Took part",
+              "field": "participants"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stakeholder-register",
+      "title": "Stakeholder register",
+      "function": "capabilities",
+      "purpose": "Let whoever leads the work see each person or group with a stake in it, what they want, where they stand against where they must stand, how they are reached and what was agreed with them.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who has a stake",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Name",
+              "field": "name"
+            },
+            {
+              "title": "Party",
+              "field": "party"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "People",
+              "field": "headcount"
+            },
+            {
+              "title": "Interest",
+              "field": "interest"
+            },
+            {
+              "title": "Influence",
+              "field": "influence"
+            }
+          ]
+        },
+        {
+          "id": "where-they-stand",
+          "title": "Where they stand",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Name",
+              "field": "name"
+            },
+            {
+              "title": "What they know",
+              "field": "knows"
+            },
+            {
+              "title": "Stands today",
+              "field": "attitude"
+            },
+            {
+              "title": "Must stand",
+              "field": "attitude_needed"
+            },
+            {
+              "title": "Sensitivities",
+              "field": "sensitivities"
+            },
+            {
+              "title": "Tolerance",
+              "field": "tolerance"
+            }
+          ]
+        },
+        {
+          "id": "engagement",
+          "title": "How they are kept informed",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Name",
+              "field": "name"
+            },
+            {
+              "title": "Engagement",
+              "field": "engagement"
+            },
+            {
+              "title": "What they need",
+              "field": "needs"
+            },
+            {
+              "title": "How often",
+              "field": "frequency"
+            },
+            {
+              "title": "Channel",
+              "field": "channel"
+            },
+            {
+              "title": "Who holds the relationship",
+              "field": "owner"
+            }
+          ]
+        },
+        {
+          "id": "involvement",
+          "title": "How closely they take part",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "items": "involvement",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Name",
+              "field": "^name"
+            },
+            {
+              "title": "Stage",
+              "field": "stage"
+            },
+            {
+              "title": "Level",
+              "field": "level"
+            }
+          ]
+        },
+        {
+          "id": "feedback",
+          "title": "What they said",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "items": "feedback",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Name",
+              "field": "^name"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "What they said",
+              "field": "said"
+            },
+            {
+              "title": "Our answer",
+              "field": "answer"
+            }
+          ]
+        },
+        {
+          "id": "agreed",
+          "title": "What was agreed with them",
+          "from": "capabilities/stakeholders/*.json",
+          "as": "table",
+          "items": "agreed",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Name",
+              "field": "^name"
+            },
+            {
+              "title": "Agreed",
+              "field": "what"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "Kept on",
+              "field": "kept_on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measure-definitions",
+      "title": "Performance measure definitions",
+      "function": "capabilities",
+      "purpose": "Let anyone who reads a figure know what it measures, how it is worked out, from which records, what it should be, how far to trust it and who acts when it is off. Each measure is laid out after a performance indicator reference sheet.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "measures",
+          "title": "What is measured and why",
+          "from": "capabilities/metrics/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "name"
+            },
+            {
+              "title": "The question it answers",
+              "field": "information_need"
+            },
+            {
+              "title": "Side of the business",
+              "field": "perspective"
+            },
+            {
+              "title": "Result level",
+              "field": "result_level"
+            },
+            {
+              "title": "Unit",
+              "field": "unit"
+            },
+            {
+              "title": "Leaves out",
+              "field": "boundary"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            }
+          ]
+        },
+        {
+          "id": "method",
+          "title": "How it is worked out",
+          "from": "capabilities/metrics/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "name"
+            },
+            {
+              "title": "Worked out as",
+              "field": "measurement_function"
+            },
+            {
+              "title": "From",
+              "field": "sources"
+            },
+            {
+              "title": "Broken down by",
+              "field": "breakdowns"
+            },
+            {
+              "title": "Collected by",
+              "field": "collection_method"
+            },
+            {
+              "title": "Read",
+              "field": "frequency"
+            },
+            {
+              "title": "Reported",
+              "field": "report_frequency"
+            }
+          ]
+        },
+        {
+          "id": "target",
+          "title": "What it should be",
+          "from": "capabilities/metrics/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "name"
+            },
+            {
+              "title": "Target",
+              "field": "target.value"
+            },
+            {
+              "title": "Direction",
+              "field": "target.direction"
+            },
+            {
+              "title": "Why that target",
+              "field": "target_basis"
+            },
+            {
+              "title": "Measured against",
+              "field": "baseline.reading"
+            },
+            {
+              "title": "Warning",
+              "field": "bands.warning"
+            },
+            {
+              "title": "Breach",
+              "field": "bands.breach"
+            }
+          ]
+        },
+        {
+          "id": "response",
+          "title": "What is done when it is off",
+          "from": "capabilities/metrics/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "name"
+            },
+            {
+              "title": "What drives it",
+              "field": "drivers"
+            },
+            {
+              "title": "Do this",
+              "field": "response.do"
+            },
+            {
+              "title": "Who",
+              "field": "response.by"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "title": "How far to trust it",
+          "from": "capabilities/metrics/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "name"
+            },
+            {
+              "title": "Precision",
+              "field": "precision"
+            },
+            {
+              "title": "Limitations",
+              "field": "limitations"
+            },
+            {
+              "title": "How it is checked",
+              "field": "verification"
+            },
+            {
+              "title": "Standard",
+              "field": "standard_reference"
+            },
+            {
+              "title": "Reviewer",
+              "field": "reviewer"
+            },
+            {
+              "title": "Last reviewed",
+              "field": "last_reviewed"
+            },
+            {
+              "title": "What changed",
+              "field": "change_note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measure-readings",
+      "title": "Performance data collection form",
+      "function": "capabilities",
+      "purpose": "Let a reader see every reading of a measure with the day it covers, where it came from, what it was made of and who checked it, so a figure in a report can be traced back.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "readings",
+          "title": "Readings",
+          "from": "capabilities/metric-readings/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "metric"
+            },
+            {
+              "title": "From",
+              "field": "period_start"
+            },
+            {
+              "title": "As of",
+              "field": "as_of"
+            },
+            {
+              "title": "Value",
+              "field": "value"
+            },
+            {
+              "title": "Unit",
+              "field": "unit"
+            },
+            {
+              "title": "Records counted",
+              "field": "count"
+            }
+          ]
+        },
+        {
+          "id": "collection",
+          "title": "Where each came from",
+          "from": "capabilities/metric-readings/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "metric"
+            },
+            {
+              "title": "As of",
+              "field": "as_of"
+            },
+            {
+              "title": "Source",
+              "field": "source"
+            },
+            {
+              "title": "Collected on",
+              "field": "collected_on"
+            },
+            {
+              "title": "Checked by",
+              "field": "verified_by"
+            },
+            {
+              "title": "Definition used",
+              "field": "definition_version"
+            },
+            {
+              "title": "Note",
+              "field": "note"
+            }
+          ]
+        },
+        {
+          "id": "components",
+          "title": "What each is made of",
+          "from": "capabilities/metric-readings/*.json",
+          "as": "table",
+          "items": "components",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "^metric"
+            },
+            {
+              "title": "As of",
+              "field": "^as_of"
+            },
+            {
+              "title": "Part",
+              "field": "name"
+            },
+            {
+              "title": "Value",
+              "field": "value"
+            },
+            {
+              "title": "Unit",
+              "field": "unit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benchmarking-report",
+      "title": "Benchmarking report",
+      "function": "capabilities",
+      "purpose": "Let the founder see how the business compares with others like it, who those others are, why they are a fair comparison and where the gap is.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "comparison",
+          "title": "How we compare",
+          "from": "capabilities/benchmarks/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "metric"
+            },
+            {
+              "title": "As of",
+              "field": "as_of"
+            },
+            {
+              "title": "Ours",
+              "field": "our_value"
+            },
+            {
+              "title": "Median",
+              "field": "median"
+            },
+            {
+              "title": "Top quarter",
+              "field": "top_quartile"
+            },
+            {
+              "title": "Bottom quarter",
+              "field": "bottom_quartile"
+            },
+            {
+              "title": "Unit",
+              "field": "unit"
+            },
+            {
+              "title": "Where we stand",
+              "field": "our_position"
+            }
+          ]
+        },
+        {
+          "id": "peers",
+          "title": "Who we compare with",
+          "from": "capabilities/benchmarks/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "metric"
+            },
+            {
+              "title": "Industry",
+              "field": "peer_group.industry"
+            },
+            {
+              "title": "Size",
+              "field": "peer_group.size"
+            },
+            {
+              "title": "Region",
+              "field": "peer_group.region"
+            },
+            {
+              "title": "How they were chosen",
+              "field": "peer_selection"
+            },
+            {
+              "title": "Source",
+              "field": "source"
+            }
+          ]
+        },
+        {
+          "id": "fairness",
+          "title": "How fair the comparison is",
+          "from": "capabilities/benchmarks/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Measure",
+              "field": "metric"
+            },
+            {
+              "title": "Comparable",
+              "field": "comparable"
+            },
+            {
+              "title": "What differs",
+              "field": "comparability_note"
+            },
+            {
+              "title": "Note",
+              "field": "note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge-base",
+      "title": "Knowledge articles",
+      "function": "capabilities",
+      "purpose": "Let anyone facing a known problem find its answer, know how far to trust it and who to ask. Each article follows the KCS parts: the issue, the environment, the cause and the resolution.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 4,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "articles",
+          "title": "Articles",
+          "from": "capabilities/knowledge-articles/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Article",
+              "field": "title"
+            },
+            {
+              "title": "The issue",
+              "field": "issue"
+            },
+            {
+              "title": "Where it shows",
+              "field": "environment"
+            },
+            {
+              "title": "Cause",
+              "field": "cause"
+            },
+            {
+              "title": "Resolution",
+              "field": "resolution"
+            }
+          ]
+        },
+        {
+          "id": "related",
+          "title": "Read with",
+          "from": "capabilities/knowledge-articles/*.json",
+          "as": "table",
+          "items": "related",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Article",
+              "field": "^title"
+            },
+            {
+              "title": "Other article",
+              "field": "article"
+            },
+            {
+              "title": "How they relate",
+              "field": "relation"
+            }
+          ]
+        },
+        {
+          "id": "upkeep",
+          "title": "Upkeep",
+          "from": "capabilities/knowledge-articles/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Article",
+              "field": "title"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Category",
+              "field": "category"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Who knows most",
+              "field": "expert"
+            },
+            {
+              "title": "Reviewed",
+              "field": "reviewed"
+            },
+            {
+              "title": "Read again by",
+              "field": "review_due"
+            },
+            {
+              "title": "Times used",
+              "field": "reuse_count"
+            },
+            {
+              "title": "Takes over from",
+              "field": "supersedes"
+            },
+            {
+              "title": "Kept until",
+              "field": "retain_until.on"
+            },
+            {
+              "title": "Archived at",
+              "field": "archive_location"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "root-cause-analysis",
+      "title": "Root cause analysis report",
+      "function": "capabilities",
+      "purpose": "Let the people who own a problem see what happened, what it reached, how its causes were found and on what evidence, what is being done about each cause, and that it was reviewed and closed. It is blameless: a cause is a condition, never a person.",
+      "audience": [
+        "founder",
+        "team"
+      ],
+      "artifact_kind": "document",
+      "highest_rung": "reading-copy",
+      "formats": [
+        "md",
+        "pdf"
+      ],
+      "why_format": "It is read alone and in order, and printed or filed, so it is a document and never slides.",
+      "words_per_page": 400,
+      "pages": 2,
+      "style": [
+        {
+          "record_type": "marketing-brand",
+          "field": "name"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "voice"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "fonts"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "typefaces"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "colors"
+        },
+        {
+          "record_type": "marketing-brand",
+          "field": "marks"
+        }
+      ],
+      "sections": [
+        {
+          "id": "what-happened",
+          "title": "What happened",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Report",
+              "field": "title"
+            },
+            {
+              "title": "Date",
+              "field": "date"
+            },
+            {
+              "title": "Process",
+              "field": "process"
+            },
+            {
+              "title": "Summary",
+              "field": "summary"
+            },
+            {
+              "title": "Impact",
+              "field": "impact"
+            },
+            {
+              "title": "What else it may reach",
+              "field": "extent"
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "items": "timeline",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Report",
+              "field": "^title"
+            },
+            {
+              "title": "At",
+              "field": "at"
+            },
+            {
+              "title": "Event",
+              "field": "event"
+            }
+          ]
+        },
+        {
+          "id": "causes",
+          "title": "Causes",
+          "from": "capabilities/postmortems/*.json",
+          "field": "contributing_causes",
+          "as": "list"
+        },
+        {
+          "id": "how-found",
+          "title": "How the causes were found",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Report",
+              "field": "title"
+            },
+            {
+              "title": "Method",
+              "field": "analysis.method"
+            },
+            {
+              "title": "Evidence",
+              "field": "analysis.evidence"
+            },
+            {
+              "title": "Took part",
+              "field": "participants"
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "title": "What is done about each cause",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "items": "actions",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Report",
+              "field": "^title"
+            },
+            {
+              "title": "Priority",
+              "field": "priority"
+            },
+            {
+              "title": "Action",
+              "field": "action"
+            },
+            {
+              "title": "Cause it answers",
+              "field": "answers_cause"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            }
+          ]
+        },
+        {
+          "id": "closing",
+          "title": "Review and closing",
+          "from": "capabilities/postmortems/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Report",
+              "field": "title"
+            },
+            {
+              "title": "Reviewed by",
+              "field": "reviewed_by"
+            },
+            {
+              "title": "Reviewed on",
+              "field": "reviewed_on"
+            },
+            {
+              "title": "Closed on",
+              "field": "closed.on"
+            },
+            {
+              "title": "Closed by",
+              "field": "closed.by"
+            }
+          ]
+        },
+        {
+          "id": "went-well",
+          "title": "What went well",
+          "from": "capabilities/postmortems/*.json",
+          "field": "went_well",
+          "as": "list",
+          "optional": true
         },
         {
           "id": "lessons",

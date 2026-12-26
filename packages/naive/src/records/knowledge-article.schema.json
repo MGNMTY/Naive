@@ -98,6 +98,83 @@
       "minimum": 0,
       "description": "How many times it has been used to answer someone, which is what says whether keeping it pays"
     },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Its place in the business's own list of subjects"
+    },
+    "internal_notes": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What only staff may see, whatever the audience"
+    },
+    "related": {
+      "type": "array",
+      "description": "The articles it overlaps",
+      "items": {
+        "type": "object",
+        "required": [
+          "article",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "article": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The other article's id"
+          },
+          "relation": {
+            "enum": [
+              "reuses",
+              "updates",
+              "adds-to"
+            ],
+            "description": "What this article does with it"
+          }
+        }
+      }
+    },
+    "expert": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role whose knowledge it rests on"
+    },
+    "needed_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it must be ready"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The article this one replaces"
+    },
+    "retain_until": {
+      "type": "object",
+      "required": [
+        "rule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The policy or obligation that sets how long it is kept"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The earliest day it may be destroyed, once it is known"
+        }
+      },
+      "description": "How long it must be kept"
+    },
+    "archive_location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where the kept copy sits and in what format"
+    },
     "updated": {
       "type": "string",
       "format": "date",
