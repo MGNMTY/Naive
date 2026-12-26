@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-Not built; owner F-master: the re-derived contract of Assets. The code today holds the seven kinds listed under Build contracts, and eight of the 22 processes write no record of their own.
+Not built; owner F-master: the re-derived contract of Assets. The code today holds the nine kinds listed under Build contracts, and eight of the 22 processes write no record of their own.
 
 ## Stakeholders and concerns
 
@@ -80,7 +80,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows what it holds, keeps it working, and lets go of it lawfully. | Goals and weights from Strategy, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the nine kinds under Build contracts: seven in four shared shapes, and two of their own. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 14 record types owned at 10.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Systems an item is connected to: `C5:connection`. |
 | Derivation | Computed: capital program variance, construction progress, the maintenance forecast and performance, the end-of-life watchlist, dispositions due. Compiled: the asset return, the handover pack, the audit pack. | Budget and spend, both Finance's. |
 | Effects | None of its own. A shipment leaves through Supply chain and a filing through Risk and compliance. | None. |
@@ -114,6 +114,50 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `maintenance-plan` | Document | 10.3.1 | 10.3 | [maintenance-plan.json](kinds/maintenance-plan.json) |
 | `hazardous-substance` | Register | 10.4 | 10.4 | [hazardous-substance.json](kinds/hazardous-substance.json) |
 | `waste-manifest` | Commitment | 10.4.11 | 10.4 | [waste-manifest.json](kinds/waste-manifest.json) |
+| `lease` | Lease | 10.0 (10.1.2, 10.1.3 and 10.4.10) | 10.0 | [lease.json](kinds/lease.json) |
+| `fixed-asset` | FixedAsset | 10.0 (10.1 to 10.4) | 10.0 | [fixed-asset.json](kinds/fixed-asset.json) |
+
+A lease and an item on the asset register have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Lease" as Lease {
+    state "proposed" as lease_proposed
+    state "active" as lease_active
+    state "notice-given" as lease_notice_given
+    state "ended" as lease_ended
+    [*] --> lease_proposed: propose !
+    lease_proposed --> lease_active: sign
+    lease_active --> lease_notice_given: give notice
+    lease_notice_given --> lease_active: withdraw notice
+    lease_proposed --> lease_ended: drop proposed !
+    lease_active --> lease_ended: end
+    lease_notice_given --> lease_ended: end
+    lease_ended --> [*]
+  }
+  state "Fixed asset" as FixedAsset {
+    state "in-use" as fixedAsset_in_use
+    state "in-storage" as fixedAsset_in_storage
+    state "in-repair" as fixedAsset_in_repair
+    state "disposed" as fixedAsset_disposed
+    [*] --> fixedAsset_in_use: register !
+    [*] --> fixedAsset_in_storage: register stored !
+    fixedAsset_in_use --> fixedAsset_in_storage: store
+    fixedAsset_in_repair --> fixedAsset_in_storage: store
+    fixedAsset_in_use --> fixedAsset_in_repair: send for repair
+    fixedAsset_in_storage --> fixedAsset_in_repair: send for repair
+    fixedAsset_in_storage --> fixedAsset_in_use: put to use
+    fixedAsset_in_repair --> fixedAsset_in_use: put to use
+    fixedAsset_in_use --> fixedAsset_disposed: dispose
+    fixedAsset_in_storage --> fixedAsset_disposed: dispose
+    fixedAsset_in_repair --> fixedAsset_disposed: dispose
+    fixedAsset_disposed --> [*]
+  }
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`assets-door-test.ts`](../../../packages/naive/src/interfaces/tests/assets-door-test.ts) runs them.
+
+Not built (owner F-master): the guards between records, that a lease turns active only with its signed document on file, and that an item held under a lease ends when the lease does.
 
 Every contract gives each event one sender by the same rule:
 
@@ -135,7 +179,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. Record types the re-derivation binds and no contract holds yet: `fixed-asset`, `lease`, and the new types of the needs, `property-strategy`, `capital-plan`, `construction-plan`, `take-back-route` and `part-disposition` (Open work).
+The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. Record types the re-derivation binds and no contract holds yet: the new types of the needs, `property-strategy`, `capital-plan`, `construction-plan`, `take-back-route` and `part-disposition` (Open work).
 
 ## Runtime view
 
@@ -207,6 +251,33 @@ sequenceDiagram
 7. Finance never answers: the request stays open, the item is disposed on the register and the proceeds are not in the books. The request's own wait rule applies (the inputs and requests view), and the gap shows in Finance's close.
 8. End: the item is disposed with its evidence, and the journal entry cites the sale.
 
+### Scenario 3: two people act on one item of equipment, and a process dies (10.4)
+
+Trigger: the founder takes a laptop out of repair while a co-founder records that it was sold. Where: the business's own folder, through the router.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: put A to use again
+  Note over D: fixed-asset:A: in-repair, and the move is judged from it
+  B->>D: dispose of A, wiped and sold
+  D->>T: disposed, by the co-founder
+  Note over D: fixed-asset:A: in-repair to disposed
+  D-->>A: refused: the record changed while this was being checked
+  Note over D: fixed-asset:A: stays disposed
+```
+
+1. The founder records that laptop A is back in use. Node `fixed-asset:A`: in-repair. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder records that A was wiped and sold. Node `fixed-asset:A`: in-repair to disposed (`dispose`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `fixed-asset:A`: stays disposed.
+4. Failure: without that compare, a laptop the business sold would stand on the register as in use, and an ended lease would come back the same way (Lease-norecheck.cfg, FixedAsset-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (Lease-anyone.cfg, FixedAsset-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Lease-logfirst.cfg, FixedAsset-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: A is disposed once, with how it left and that it was wiped, and the founder knows.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -234,8 +305,12 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for property options, access grants and hazardous substances | holds |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans | holds |
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | the same rule for waste manifests | holds |
+| [Lease](../D2-element-and-record-type-modules-in-effect/models/record-types/Lease.tla), Lease-design.cfg | only a person makes a person's move of a lease, two people at once and a death halfway included | holds |
+| Lease-anyone.cfg, Lease-norecheck.cfg, Lease-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
+| [FixedAsset](../D2-element-and-record-type-modules-in-effect/models/record-types/FixedAsset.tla), FixedAsset-design.cfg | only a person makes a person's move of an item on the asset register, two people at once and a death halfway included | holds |
+| FixedAsset-anyone.cfg, FixedAsset-norecheck.cfg, FixedAsset-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
 
-The register entry, the lease and the five new types have no model (Open work).
+The five new types have no model (Open work).
 
 ## Quality
 
@@ -301,7 +376,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for the five new types of the needs, and moving capital lines out of the maintenance plan.
-- One build contract each for the register entry, the lease and the five new types, with lifecycle models, and the access grant's contract brought to owner 10.0.
+- One build contract each for the five new types, with lifecycle models, and the access grant's contract brought to owner 10.0.
 - The writers of all 14 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions AS-2 and AS-4 to AS-8.
