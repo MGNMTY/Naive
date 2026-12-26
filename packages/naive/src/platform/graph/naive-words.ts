@@ -1,12 +1,12 @@
 /**
  * Naive's own words (EE-498): the ones its kinds and edges need and not every product does. Each carries Naive's
- * prefix, its meaning and, for an edge, its propagation rule. The kernel's words are `packages/kernel/src/vocabulary/`.
+ * prefix, its meaning and, for an edge, its propagation rule. The kernel's words are `packages/statechart/src/`.
  */
-import { kindProblems as problemsIn, type KindId, type RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { edgeRules, type EdgeRules } from "../../../../kernel/src/machine/propagate.ts";
-import { edgeWord, edgeWordsOf, KERNEL_WORDS, wordsOf, type EdgeWord, type Meanings } from "../../../../kernel/src/vocabulary/kernel-words.ts";
-import type { ProductWords } from "../../../../kernel/src/vocabulary/vocabulary.ts";
-import type { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import { kindProblems as problemsIn, type KindId, type RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { edgeRules, type EdgeRules } from "../../../../statechart/src/propagate.ts";
+import { edgeWord, edgeWordsOf, KERNEL_WORDS, wordsOf, type EdgeWord, type Meanings } from "../../../../statechart/src/kernel-words.ts";
+import type { ProductWords } from "../../../../statechart/src/vocabulary.ts";
+import type { Word } from "../../../../statechart/src/word.ts";
 
 const CAUSES = {
   "naive:period-closed": "the accounting period the node belongs to is closed",
@@ -40,7 +40,7 @@ export type NaiveCause = keyof typeof CAUSES;
 export type NaiveEdge = keyof typeof EDGES;
 export type NaiveSystem = keyof typeof SYSTEMS;
 
-declare module "../../../../kernel/src/machine/words.ts" {
+declare module "../../../../statechart/src/words.ts" {
   interface WordTypes { readonly naive: { readonly cause: NaiveCause; readonly edge: NaiveEdge; readonly system: NaiveSystem } }
 }
 

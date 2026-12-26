@@ -23,7 +23,7 @@ Up: [the master design](../README.md)
 | Solo founder | Start running the business with zero upfront org-chart setup, while staying compliant with internal controls | Founder starts as the sole CEO holding; operators are added only on detected need or projection; separation of duties uses recorded compensating controls |
 | Appointed person (e.g. CFO, lead) | Know what decisions sit in their inbox, what limits govern their acts, and how to delegate safely to digital workers | Decisions address roles and resolve at decide time; holdings narrow role ceilings; delegation never widens and cascades on suspend or end |
 | Digital worker runtime | Read live authority, instructions, tools, model adapter, schedule and remaining budget before each step | Every digital worker is a holding node in the box, read at each turn; run budget never exceeds the holding budget |
-| Door and security auditor | Prove that only a live person holder decides, no worker outlives its sponsor, and no stale cache or retired template can admit an act | Door reads only the box; role narrowing and suspend/end cascade in the same act; template versions stay loaded while any live holding pins them |
+| Door and security auditor | Prove that a decision is made by a live person holder or within a limit the business set (EE-542), no worker outlives its sponsor, and no stale cache or retired template can admit an act | Door reads only the box; role narrowing and suspend/end cascade in the same act; template versions stay loaded while any live holding pins them |
 | Naive platform builder | Separate shared Naive platform definitions (role templates, stock worker kinds) from per-business box state (holdings, role configs, person pointers) | Three-layer split: Definition (Naive platform), Configuration and holding (box through the door), Execution (outside ports) |
 
 ## 2. Context
@@ -67,7 +67,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 
 **The agent runtime** is Naive platform engine code, like the door and the step runner, because it is the same for every business. It reads the operator configuration in the box at each act, runs the worker's program durably and calls a model through the model port. Operators is what the runtime reads, not where it lives. Its binding belongs in [D3](../D3-models-and-ai/README.md) and [D4](../D4-durability-cluster-and-workers/README.md).
 
-**Digital workers are a business's early employees** (Torian, 14:47Z). A business configures each one as it needs: its instructions, tools, budget and schedule sit on its holding, and a business may define its own roles for them. No configuration gives a worker a person-only act.
+**Digital workers are a business's early employees** (Torian, 14:47Z). A business configures each one as it needs: its instructions, tools, budget and schedule sit on its holding, and a business may define its own roles for them. No configuration gives a worker an act that the law or the business leaves to a person (EE-542).
 
 ## 3. Black box
 
@@ -75,7 +75,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 |---|---|
 | Purpose | Define who performs a venture's work (people and digital workers acting through roles) and who may decide, separating shared Naive platform role definitions from per-business box holdings and outside execution. |
 | Function | Start every business with one operator (the founder holding CEO); address every element mechanism and decision to a role; detect operator needs and propose roles or holdings; appoint, narrow, delegate, suspend, resume and end holdings; derive role templates from decide steps across level 0 and the 13 functions. |
-| Authority | Only a live person holding the addressed role may sign a decide act; workers may draft and recommend but never decide; decisions with no live person holder climb to the CEO; role narrowing and holding suspend/end cascade atomically in the same act; step-up passkey assertion may be required per role config or holding limit (EE-342). |
+| Authority | A live person holding the addressed role signs a decide act; workers draft and recommend, and decide only within a limit the business set (EE-542); decisions with no live person holder climb to the CEO; role narrowing and holding suspend/end cascade atomically in the same act; step-up passkey assertion may be required per role config or holding limit (EE-342). |
 | Behavior | Role lifecycle: absent -> proposed -> temporary -> durable -> retired (plus absent -> temporary, absent -> durable, proposed -> retired). Holding lifecycle: proposed -> held <-> suspended -> ended (plus proposed -> ended and expiry timer). Person pointer states: invited, joined, suspended, removed, moved only by acts through the door. Role configuration lifecycle: drafted -> active <-> widening, and active -> superseded. |
 | Structure | Four operator node kinds in the box (role, role configuration, holding, person pointer) plus role-addressed decisions from [B6](../B6-decisions/README.md). A digital worker is a holding whose holder is a worker and whose sponsor, deployer, expiry, budget, schedule, instructions and model adapter are fields of that holding. |
 | Derivation | Three derived reads, never stored: role decision inbox (open decisions addressed to a role), org chart (holdings tree with workers marked as agents), and operator proposals from the four need detectors. Role status reads missing status as durable (library default). Operator templates are derived on the Naive platform from decide steps, accountability points, separation/coupling/load rules and element controls. |
@@ -100,7 +100,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 1. **A business starts with one operator.** The founder holds the level 0 accountable role, the CEO, from the first act. No other holding exists until a person appoints one.
 2. **A mechanism names a role, never a person.** Each step names its engine (person, judge, model or code), and each task's performer resolves to a role ([B15](../B15-programs/README.md)).
 3. **A decision is addressed to a role, and resolves to a holder when it is taken,** not when it is raised. Resolving at raise time lets a suspended holder decide (bug path 3).
-4. **Only a person holder decides.** A worker may hold the same role and draft and recommend, but the door admits a decide act only from a person whose holding of the addressed role is held. "Anyone holding the role" lets a worker decide (bug path 4).
+4. **A person holder decides, or Naive within a limit the business set (EE-542).** Until the limits exist, a worker may hold the same role and draft and recommend, but the door admits a decide act only from a person whose holding of the addressed role is held. "Anyone holding the role" lets a worker decide (bug path 4).
 5. **A decision no person can take goes to the CEO.** If no person holds the addressed role when it is raised, it goes straight to the CEO. If the holder is suspended, ended or misses the deadline, it climbs there. This is the same climb as a person step that is never answered ([B15](../B15-programs/README.md) section 8).
 6. **A holding narrows its role's configuration, and narrows with it.** Narrowing a role configuration narrows every holding of that role in the same act (bug path 2).
 7. **Delegation never widens.** A holder may delegate part of a holding, never more than it holds, and the delegate's holding names its sponsor.
@@ -122,7 +122,7 @@ How operators are added on need or projection, compensating controls for a solo 
 
 | Target view | Kind or rule | Direction | Why |
 |---|---|---|---|
-| [A0](../A0-architecture-drivers/README.md) | FD1, FD3, FD6 (off-graph) | uses | Architecture drivers governing one graph, signed acts through one door, and person-only decisions |
+| [A0](../A0-architecture-drivers/README.md) | FD1, FD3, FD6 (off-graph) | uses | Architecture drivers governing one graph, signed acts through one door, and decisions within the business's limits |
 | [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) | mechanism port (off-graph) | uses | Outside execution boundary for people's devices, model providers, harnesses and compute |
 | [A4](../A4-how-people-reach-the-box-channels-and-harnesses/README.md) | channel provider naming (off-graph) | uses | Renames channel "operator" to "channel provider" so bare "operator" has one sense |
 | [B4](../B4-output-types-and-derivation/README.md) | decide step classes (off-graph) | uses | Decision classes for template derivation come from decide steps; formula operators dropped |
@@ -183,7 +183,7 @@ Left out of the model: more than one role per holder, teams, compensating contro
 
 Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 
-- **Security (integrity and non-repudiation):** Only a live person holding the addressed role may decide (`PersonDecides`, `DecidedByHolder`). Suspending or ending a holding revokes session keys and outside worker credentials and cascades to delegates in the same atomic act (`DelegationCovered`). Optional step-up passkey user verification protects high-value acts (EE-342).
+- **Security (integrity and non-repudiation):** Until the business sets limits (EE-542), only a live person holding the addressed role may decide (`PersonDecides`, `DecidedByHolder`). Suspending or ending a holding revokes session keys and outside worker credentials and cascades to delegates in the same atomic act (`DelegationCovered`). Optional step-up passkey user verification protects high-value acts (EE-342).
 - **Functional suitability (appropriateness):** Zero upfront org-chart ceremony for a solo founder; operators appear only when a detector or projection calls for them, and compensating controls preserve auditability while one person holds conflicting duties.
 - **Reliability (fault tolerance and version stability):** Decisions with no live person holder never stall; they climb deterministically to the CEO. Template versions remain loaded while any live holding pins them (`PinnedLoaded`).
 - **Maintainability (modularity):** Clean three-layer boundary keeps shared Naive platform definitions separate from per-business box state and outside execution ports.
@@ -193,7 +193,7 @@ Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| B14-C1 | Only a live person holding the addressed role may decide a decision; workers never decide (rules 3, 4, 11). | model invariant | [design.cfg](models/operators/design.cfg) (`PersonDecides`, `DecidedByHolder`) |
+| B14-C1 | Until the business sets limits (EE-542), only a live person holding the addressed role may decide a decision (rules 3, 4, 11). | model invariant | [design.cfg](models/operators/design.cfg) (`PersonDecides`, `DecidedByHolder`) |
 | B14-C2 | Every act by a holder must stay within the holder's active holding limits and the role's current limits (rules 3, 6). | model invariant | [design.cfg](models/operators/design.cfg) (`Authorized`, `HoldingWithinRole`) |
 | B14-C3 | When a role narrows its limits, every active holding of that role must narrow to stay within the new limits (rule 6). | model invariant | [design.cfg](models/operators/design.cfg) (`HoldingWithinRole`) |
 | B14-C4 | Suspending or ending a holding must cascade to its delegates in the same atomic act so no worker outlives its sponsor (rule 8). | model invariant | [design.cfg](models/operators/design.cfg) (`DelegationCovered`) |

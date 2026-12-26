@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Schema } from "effect";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
 import { ASPECTS, Design } from "../standard/shape.ts";
 import { ASKS } from "../standard/aspects.ts";
 import { beforeOf, checkDesign, decisions, designsIn, importsOf, layerOf, lookBack } from "./check-groundwork.ts";

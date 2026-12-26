@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; Phase A send log implemented |
-| Serves | FD5 (documents are compiled views of records), FD3 (only a person commits the business in public) |
+| Serves | FD5 (documents are compiled views of records), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one) |
 | Verification method | analysis and test (Phase A) |
 | Evidence | [Snapshot](models/snapshot/Snapshot.tla), [Copy](models/copy/Copy.tla), [Publish](models/publish/Publish.tla), [AiShare](models/ai-share/AiShare.tla), [document](kinds/document.json), [copy-element](kinds/copy-element.json), [publication](kinds/publication.json) |
 | Encoded as schema | partial (document, copy-element, and publication kinds encoded) |
@@ -37,7 +37,7 @@ Provided faces are derived from [document](kinds/document.json) (version 8ded0b9
 |---|---|---|
 | Purpose | the AI share of every publication, shown on every publish card ([runtime-and-controls.md](runtime-and-controls.md), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
 | Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's Compiled and disclosures (off graph) |
-| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's decision: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
+| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400). Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | the Decisions view's decision: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's decide, withdraw and reopen (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's route; the master record (ownership view prose, off graph) |
 | Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut; the AI share and its clearance (not built) | the sha256 of each bound record; the input origin of each inserted run (request AP2 to the web app view) |
