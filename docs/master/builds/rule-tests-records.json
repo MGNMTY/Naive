@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-records-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "360fd24120cbe8bf3410e1a53ddd26d72728adb4",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
