@@ -2,11 +2,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CustomerExperienceStrategy, CustomerInsightComputation, StakeholderProfile, StrategyAgent } from "../../../../../shared/owed.ts";
+import { CustomerExperienceStrategy, CustomerInsightComputation, MarketingContent, StakeholderProfile, StrategyAgent } from "../../../../../shared/owed.ts";
 import { E1_2_8_2 } from "../../../../handles.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { MarketingBrand } from "../../../../../../records/types/marketing-brand.record.ts";
-import { MarketingContent } from "../../../../../../records/types/marketing-content.record.ts";
 
 // APQC PCF 8.0, element 19970, name: "Develop content strategy"
 // APQC PCF 8.0, element 19970, definition: "Planning, development, and management of content-written or in other media. Getting the right content to the right user at the right time through strategic planning of content creation, delivery, and governance."

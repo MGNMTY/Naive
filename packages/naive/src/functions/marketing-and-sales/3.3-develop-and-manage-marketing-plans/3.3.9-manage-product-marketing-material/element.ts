@@ -6,10 +6,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { CommunicationTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { CustomerInsightComputation, MarketingAndSalesAgent, ProductChanged, PublishGateControl, SiteReadingCopyDocument } from "../../../shared/owed.ts";
+import { CustomerInsightComputation, MarketingAndSalesAgent, MarketingContent, ProductChanged, PublishGateControl, SiteReadingCopyDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
-import { MarketingContent } from "../../../../records/types/marketing-content.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";

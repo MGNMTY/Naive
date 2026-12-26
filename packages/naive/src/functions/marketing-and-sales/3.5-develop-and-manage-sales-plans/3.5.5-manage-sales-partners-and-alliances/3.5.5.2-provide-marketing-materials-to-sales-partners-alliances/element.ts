@@ -3,9 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, PartnerAgreement } from "../../../../shared/owed.ts";
+import { Founder, MarketingContent, PartnerAgreement } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
-import { MarketingContent } from "../../../../../records/types/marketing-content.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 

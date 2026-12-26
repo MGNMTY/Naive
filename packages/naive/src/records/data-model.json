@@ -212,7 +212,7 @@
       "function": null,
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/venture-profile.schema.json",
+      "schema": null,
       "form": "prose",
       "paths": [
         "instance/**/profile.md"
@@ -831,7 +831,7 @@
       "function": "strategy",
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/idea-map.schema.json",
+      "schema": null,
       "form": "markdown",
       "paths": [
         "instance/**/ideas/map.mdx",
@@ -1164,7 +1164,7 @@
       "function": "products",
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/anatomy-input.schema.json",
+      "schema": null,
       "form": "json",
       "paths": [
         "instance/**/product/anatomy/*.json",
@@ -2381,7 +2381,7 @@
       "function": null,
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/pillar.schema.json",
+      "schema": null,
       "form": "prose",
       "paths": [
         "packages/naive/template/governance/pillars/*.md",
@@ -2663,7 +2663,7 @@
       "function": "marketing-and-sales",
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/marketing-content.schema.json",
+      "schema": null,
       "form": "markdown",
       "paths": [
         "instance/**/marketing/content/**/*.mdx",
@@ -3435,7 +3435,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": "packages/naive/src/records/document-passages.schema.json",
+      "schema": null,
       "generator": "packages/naive/src/engine/generators/document-passages.ts",
       "form": "markdown",
       "paths": [

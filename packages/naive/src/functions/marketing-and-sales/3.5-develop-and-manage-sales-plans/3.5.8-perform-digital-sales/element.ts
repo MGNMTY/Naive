@@ -7,10 +7,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { OrderTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PublishGateControl } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, MarketingContent, PublishGateControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
-import { MarketingContent } from "../../../../records/types/marketing-content.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";

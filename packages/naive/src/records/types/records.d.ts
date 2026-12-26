@@ -529,70 +529,6 @@ export type AnatomyFrameworkWeights = {
   [key: string]: 1 | 2 | 3;
 };
 
-/** What the products of one business are judged on in Product Anatomy, held as one file: the business, its core product, its products and what flows between them, at <business>/product/anatomy/<id>.json (process 2.1.1.2 in docs/master/C2-2-products-apqc-2-0, which fixes the core product here). A business whose venture.json and product cards already say this needs no such file. The answers are the anatomy-answers record. */
-export type AnatomyInput = {
-  /** The business the products belong to, as far as judging them needs it */
-  venture: {
-    /** The business's id, when it has one */
-    id?: string;
-    /** The business's name */
-    name: string;
-    /** How far the business has come (EE-012). Phases after it are projections from today's answers */
-    phase: Phase;
-    /** Who does the work, in plain words */
-    team?: string;
-    /** What exists and what is in use today */
-    current_state?: string;
-    /** Decisions already in force that bear on which product may lead */
-    standing_decisions?: string[];
-    /** Where the facts in this file come from */
-    sources?: string[];
-  };
-  /** The core product every product is judged against. The same fields as venture.json core, and where they were taken from */
-  core: {
-    /** Where the core was taken from: the document and its date */
-    source?: string;
-    /** What anyone can claim from this business */
-    promise: string;
-    /** Who the promise is made to */
-    promised_to?: string;
-    /** What the business must never deliver under its name */
-    must_not?: string;
-    /** The core competence that makes the promise deliverable (Prahalad and Hamel) */
-    competence?: string;
-    /** What the business has that cannot be easily copied or bought (Lean Canvas, Maurya 2012) */
-    unfair_advantage?: string;
-  };
-  /** The products to judge, keyed by product id */
-  products: {
-    [key: string]: {
-      /** The product's name */
-      name: string;
-      /** Who the product faces: the people or organizations that meet it */
-      faces?: string;
-      /** What the product is and does */
-      description: string;
-      /** Where the product stands, as on its product card */
-      status?: "idea" | "building" | "live" | "retired";
-      /** The first phase in which it may lead, as on its product card */
-      allowed_from?: "validation" | "beachhead" | "scale" | "platform";
-      /** Why it may not lead sooner: the standing decision that holds it back */
-      allowed_from_reason?: string;
-      /** The products here that it is bundled into, by id */
-      part_of?: string[];
-    };
-  };
-  /** What one product sends another. Spillover is counted from these */
-  flows?: {
-    /** The id of the product that sends */
-    from: string;
-    /** The id of the product that receives */
-    to: string;
-    /** What flows: users, data or revenue, in plain words */
-    carries?: string;
-  }[];
-};
-
 /** The parts every APQC element in Naive has (EE-302, element anatomy): each part is one cell per element, graded absent, declared, built, verified or not applicable, on two layers, the framework and one business. The catalog sits at packages/naive/src/functions/anatomy-parts.json, with the parts in groups, each part naming where the framework and a business hold it and the element graph's node kinds and edges its cell is read along. packages/naive/src/checks/check-anatomy.ts holds it to itself and to the profiles (anatomy-profiles.schema.json). frameworkCells reads the framework cells along those edges. business.ts reads the business cells from a venture's assignments, workers, runs, connections and provenance. */
 export type AnatomyParts = {
   /** The catalog's version */
@@ -3561,12 +3497,6 @@ export type DocumentCatalog = {
   }[];
 };
 
-/** The words of one document that no other record holds, at <business>/documents/<kind>.md (EE-282): each written section and each filled hole under its heading, with the section's id in an HTML comment. The kinds and their sections are packages/naive/src/functions/documents.json, and packages/naive/src/engine/documents.ts writes the text and reads a section back from it. */
-export type DocumentPassages = {
-  /** The whole document in Markdown, with the comments that name its sections */
-  text: string;
-};
-
 /** One APQC element's home for the six anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the control facts that no control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the practice files, the O*NET catalog and the control catalog. */
 export type ElementAnatomy = {
   /** The APQC hierarchy id, which is also the file name */
@@ -5582,12 +5512,6 @@ export type IdeaGraph = {
   [key: string]: unknown;
 };
 
-/** The idea dump mapped onto Naive's conventions, at <business>/ideas/map.mdx (EE-059): one <Idea> element for each idea, its text unchanged, tagged with the functions it is about, the records it feeds and whether the thing exists. Each idea names the raw captures it came from, and packages/naive/src/checks/check-data-packages.ts holds those ids to raw/. */
-export type IdeaMap = {
-  /** The whole map in MDX, front matter included */
-  text: string;
-};
-
 /** What a conversation-first onboarding read out of a person's own words about one idea of theirs (EE-279), at people/<person-id>/ideas/<id>.profile.json, beside the founder-idea it belongs to. The idea's text stays in that record, verbatim (EE-114); this one holds the ten slots the idea generator asks for, each with the value, how sure the reading is, whether the person or the model put it there, whether the person has confirmed it, and the words it came from. A slot nobody filled is absent, never guessed. Only a person confirms a slot, so confirmed, confirmed_by and confirmed_at are a person's to set. The router serves no workspace-level record, so naive idea (packages/naive/src/engine/idea.ts) is the write path that enforces it: each slot is a node of the idea-slot kind (packages/naive/src/engine/kinds/idea-slot.ts), and an agent that confirms, sets or clears one is refused. The slots are also where the business's own records come from when a person runs naive capture resolve: industry seeds venture.json industry and ambition venture.json ambition, which are built; revenue would seed the product card's revenue_description, team the people record's skills and hours_per_week, and ambition the scale goal, which are not built. */
 export type IdeaProfile = {
   /** The founder-idea this profile belongs to: the id in people/<person-id>/ideas/<id>.json, which is also the file's own name before .profile.json. */
@@ -7513,35 +7437,6 @@ export type MarketingBrandVoice = {
   /** How the venture sounds, in a few words each */
   tone?: string[];
   rules?: MarketingBrandRule[];
-};
-
-/** One public variant of an internal record, in the business's public words, at <business>/marketing/content/<page>/<item>.mdx (EE-064). In the file, every field but the text is front matter. packages/naive/src/engine/check-public.ts is the gate: it refuses a variant that copies the internal record, and packages/naive/src/engine/publish.ts builds a channel from the approved ones. */
-export type MarketingContent = {
-  /** The internal record this is a public variant of, as its path in the business folder, or one field of it after a #, such as strategy/problem.json#statement */
-  variant_of: string;
-  /** Who it is for: one audience id (audience.schema.json), or several separated by commas */
-  audience: string;
-  /** Whether it may be published */
-  publish: boolean;
-  /** The person who approved it. Only a person approves (EE-025) */
-  approved_by?: string;
-  /**
-   * When that person approved it
-   * @format date-time
-   */
-  approved_at?: string;
-  /** The marketing message whose approved words it carries, as its path in the business folder */
-  message?: string;
-  /** The publication channels it goes to, each a channel id in governance/publication-policy.json */
-  channel?: string[];
-  /** The public claim it makes, which packages/naive/src/checks/lint-legal.ts requires a source for */
-  claim?: string;
-  /** What its claims rest on, each a file in the business folder or a web address */
-  sources?: string[];
-  /** The source of its claim, when there is one. lint-legal.ts reads it before sources */
-  source?: string;
-  /** The content in MDX, without the front matter */
-  text: string;
 };
 
 /** The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategy brief, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design). */
@@ -9930,12 +9825,6 @@ export type PhaseModuleCheckpoint = {
 
 /** One of the five phases of a business, in order (EE-012). A record that names a phase refers to this. The phase a business is in is venture.json phase, which is its state on the graph (packages/naive/src/engine/kinds), and the phases themselves are the phase modules in packages/naive/src/phases. */
 export type Phase = "discovery" | "validation" | "beachhead" | "scale" | "platform";
-
-/** One of the business's three pillars (product, brand or business), in prose, at <business>/pillars/<pillar>.md: what the pillar covers and a link to its guide, which ships with Naive at packages/naive/template/governance/pillars/. */
-export type Pillar = {
-  /** The whole text, as the file holds it, front matter included */
-  text: string;
-};
 
 /** One request to depart from a rule a policy sets, with the reason, what holds the risk down meanwhile and the date it lapses. Approving one widens what the rules permit, so a person approves it and it always expires. At <business>/legal/policy-exceptions/<id>.json (ISO/IEC 27001:2022 Annex A 5.1 policies for information security; ISO 37301:2021 clause 8.1). */
 export type PolicyException = {
@@ -15415,12 +15304,6 @@ export type VenturePackagesAlias = {
   alias_of: string;
   /** Where the definitions went and what reads them */
   note?: string;
-};
-
-/** What the business is, in prose a person can read, at <business>/profile.md. The facts a program reads about the business are in venture.json (EE-011). */
-export type VentureProfile = {
-  /** The whole text, as the file holds it, front matter included */
-  text: string;
 };
 
 /** The kinds of venture create-venture scaffolds (packages/naive/src/engine/venture-types.json). A venture's type decides its starting packages, its first decisions, the functions it imports and the roles a person can hold in it. venture.json names its type. */

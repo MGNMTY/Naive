@@ -3,10 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { TrainingTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { Founder, PartnerAgreement } from "../../../../../shared/owed.ts";
+import { Founder, MarketingContent, PartnerAgreement } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
-import { MarketingContent } from "../../../../../../records/types/marketing-content.record.ts";
 import { PublicationPolicy } from "../../../../../../records/types/publication-policy.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
