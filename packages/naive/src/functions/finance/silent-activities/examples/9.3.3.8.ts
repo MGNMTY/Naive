@@ -9,14 +9,14 @@ const asset = { holds_data: false, custodian: "test-founder", location: "Test wo
 const bench = rec(FixedAsset, { ...asset, id: "test-bench", name: "Test bench", category: "furniture", serial: "TB-1", cost: 1000, status: "in-use" });
 const laptop = rec(FixedAsset, { ...asset, id: "test-laptop", name: "Test laptop", category: "computer", serial: "TL-7", holds_data: true, cost: 900, status: "disposed", disposal: { date: "2026-02-20", method: "lost", wiped: null } });
 const request = (id: string, wants: string, about: string, basis?: string[]): Rec => rec(Request, { id, wants, about, from: "9.3.3.8", ...(basis ? { basis } : {}), raised: "2026-03-02", status: "requested" });
-const count = (place: string): Rec => request("fixed-asset-2026-03-02", "fixed-asset", `Look for each asset and put the register right where one has moved, is gone or is not listed. Test bench (test-bench, TB-1) should be at ${place} with test-founder.`, ["test-bench"]);
-const finding = request("audit-finding-test-laptop-2026-03-02", "audit-finding", "Test laptop (test-laptop) was lost on 2026-02-20. It cost 900 USD and it held data, so the finding is major. Every asset on the register must be found.", ["test-laptop"]);
+const count = (place: string): Rec => request("wants-fixed-asset-count-2026", "fixed-asset", `Look for each asset and put the register right where one has moved, is gone or is not listed. Test bench (test-bench, TB-1) should be at ${place} with test-founder.`, ["test-bench"]);
+const finding = request("wants-audit-finding-test-laptop", "audit-finding", "Test laptop (test-laptop) was lost on 2026-02-20. It cost 900 USD and it held data, so the finding is major. Every asset on the register must be found.", ["test-laptop"]);
 const says = { [COUNT]: { toFind: 1, lost: 1, lostCost: 900 } }, none = { [COUNT]: { toFind: 0, lost: 0, lostCost: 0 } };
 
 export const example: Example = {
   business: [bench, laptop],
   then: { leaves: [count("Test workshop"), finding], says },
-  missing: [{ input: FixedAsset, set: null, then: { leaves: [request("fixed-asset-2026-03-02", "fixed-asset", "There is no register to count against. List every asset that is there and enter each one.")], says: none } }],
+  missing: [{ input: FixedAsset, set: null, then: { leaves: [request("wants-fixed-asset-count-2026", "fixed-asset", "There is no register to count against. List every asset that is there and enter each one.")], says: none } }],
   notGoodEnough: [{ input: FixedAsset, set: { location: undefined }, when: "an asset has no place, so nobody knows where to look" }],
   changed: [{ input: FixedAsset, set: { location: "Test annex" }, then: { leaves: [count("Test annex")], says } }],
   takenBack: [{ input: FixedAsset, set: { status: "disposed", disposal: { date: "2026-02-20", method: "sold", wiped: true } }, then: { leaves: [], says: none } }],

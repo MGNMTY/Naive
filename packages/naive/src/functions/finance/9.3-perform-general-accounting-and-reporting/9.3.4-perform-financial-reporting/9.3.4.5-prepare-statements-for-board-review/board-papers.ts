@@ -1,0 +1,61 @@
+// 9.3.4.5: puts each statement that is ready for review before the next meeting of the board, and says what the board will ask about.
+import type { Facts } from "../../../../../engine/program/program.ts";
+import { BoardMeeting } from "../../../../../records/types/board-meeting.record.ts";
+import { Board } from "../../../../../records/types/board.record.ts";
+import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
+import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
+import { forEachOne, goodEnough, listed, recordsOf, sum, wantOf, type Asks, type Figures, type Kept, type Want } from "../../../figures-and-requests.ts";
+import { booked, gapBetween, monthOf, type Entry } from "../../../the-books.ts";
+import { movesOf } from "../reports-owed.ts";
+
+type Statement = Kept<FinancialStatement>;
+const MOST_SHOWN = 5;
+/** The board that decides. One that only advises has nothing to approve. */
+const formalBoard = (f: Facts) => recordsOf(f, Board).flatMap((r) => r.value.boards).find((b) => b.kind === "formal");
+const nextMeeting = (f: Facts): Kept<BoardMeeting> | undefined => recordsOf(f, BoardMeeting)
+  .filter((m) => (m.value.status ?? "proposed") === "proposed" && m.value.kind !== "committee" && m.value.held_on >= f.today && (m.value.board === undefined || m.value.board === formalBoard(f)?.id))
+  .toSorted((a, b) => a.value.held_on.localeCompare(b.value.held_on))[0];
+const inReview = (f: Facts): readonly Statement[] => recordsOf(f, FinancialStatement).filter((s) => s.value.status === "in-review" && s.value.view !== "management");
+/** The adjustments booked in the month the statement ends, the largest first. */
+const adjustments = (f: Facts, s: Statement): readonly { readonly entry: Entry; readonly amount: number }[] =>
+  booked(f).filter((e) => e.value.source === "adjustment" && monthOf(e) === s.value.period_end.slice(0, 7)).map((entry) => ({ entry, amount: sum(entry.value.lines.map((l) => l.debit?.value ?? 0)) })).toSorted((a, b) => b.amount - a.amount);
+/** What the board would ask about and nobody has answered yet. */
+const unexplained = (f: Facts, s: Statement): readonly string[] => [
+  ...s.value.figures.filter((x) => x.prior_amount && x.prior_amount.value !== x.amount.value && !x.explanation).map((x) => `why ${x.line} moved in financial-statement ${s.id}`),
+  ...adjustments(f, s).filter(({ entry }) => !entry.value.explanation).map(({ entry }) => `the reason for the adjustment in journal-entry ${entry.id}`),
+];
+const readyFor = (f: Facts): readonly Statement[] => inReview(f).filter((s) => !unexplained(f, s).length);
+const seated = (f: Facts): readonly string[] => (formalBoard(f)?.seats ?? []).flatMap((s) => s.person ?? []);
+
+export const missingForTheBoard = (f: Facts): readonly string[] => {
+  const meeting = nextMeeting(f);
+  return [
+    ...(inReview(f).length ? inReview(f).flatMap((s) => unexplained(f, s)) : ["a financial-statement that is in review"]),
+    ...(seated(f).length ? [] : ["a board that decides, with somebody on it"]),
+    ...(!meeting ? ["the next board-meeting"] : meeting.value.notice_sent ? [] : [`the day the notice of board-meeting ${meeting.id} was sent`]),
+  ];
+};
+const paper = (f: Facts, s: Statement, day: string): Want => {
+  const empty = (formalBoard(f)?.seats ?? []).filter((x) => !x.person), approves = formalBoard(f)?.reserved_matters?.some((m) => /account|statement|financial/i.test(m));
+  return { ...wantOf(BoardMeeting, s.id, [s.id]), about: [
+    `Put the ${s.value.kind} statement${s.value.entity ? ` of ${s.value.entity}` : ""} for the period to ${s.value.period_end} before the board on ${day}, to look at${approves ? " and to approve" : ""}.`,
+    `The papers go to ${listed(seated(f))}.`, ...empty.map((x) => `The seat ${x.id} is empty.`),
+  ].join(" ") };
+};
+export const boardPapers: Asks<Want> = {
+  from: "9.3.4.5", reads: [FinancialStatement, Board, BoardMeeting, JournalEntry],
+  ready: goodEnough({
+    says: "a financial-statement is in review and explained, and the board has a meeting it was told of", needs: [FinancialStatement, Board, BoardMeeting, JournalEntry],
+    lacking: missingForTheBoard, opens: (f) => readyFor(f).length > 0 && seated(f).length > 0 && Boolean(nextMeeting(f)?.value.notice_sent),
+  }),
+  wants: (f) => { const day = nextMeeting(f)?.value.held_on; return day ? readyFor(f).map((s) => paper(f, s, day)) : []; },
+  // The statement was taken back, or no board that decides is left.
+  over: (r, f) => !formalBoard(f) || !recordsOf(f, FinancialStatement).some((s) => wantOf(BoardMeeting, s.id, []).id === r.id && s.value.status !== "retired" && s.value.status !== "superseded"),
+};
+export const boardFigures = (f: Facts): Figures => {
+  const statements = readyFor(f), each = (figure: (_s: Statement) => unknown) => forEachOne(statements, (s) => s.id, figure);
+  return {
+    "How far each main figure moved from last year": each((s) => movesOf(s.value.figures, gapBetween)),
+    "The largest adjustments at the period end": each((s) => Object.fromEntries(adjustments(f, s).slice(0, MOST_SHOWN).map(({ entry, amount }) => [entry.id, amount]))),
+  };
+};

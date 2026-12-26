@@ -20,12 +20,14 @@ const policy = rec(Policy, {
   rules: rules("Keep every receipt for seven years"), effective_from: "2026-01-01", review_date: "2027-01-01",
 });
 const account = (id: string, code: string, name: string): Rec => rec(LedgerAccount, { id, status: "active", code, name, account_type: "asset", normal_balance: "debit" });
-const ask = (about: string, basis: string[] = ["test-accounting-policy", "test-billing-tool"], status: "requested" | "withdrawn" = "requested"): Rec =>
-  rec(Request, { id: "connection-2026-03-02", wants: "connection", about, from: "9.3.1.5", basis, raised: "2026-03-02", status });
+const ask = (about: string, basis: string[] = ["test-accounting-policy", "test-billing-tool"], status: "requested" | "withdrawn" = "requested", kinds = "journal-entry-payment"): Rec =>
+  rec(Request, { id: `wants-connection-${kinds}`, wants: "connection", about, from: "9.3.1.5", basis, raised: "2026-03-02", status });
 const NEEDS = "Connect one tool for the books and one feed from the bank, because nothing is the official source for journal-entry or payment.";
 const KEEPS = "The books tool must keep every receipt for seven years.";
 const first = ask(`${NEEDS} ${KEEPS}`);
 const says = { [SOURCES]: { "journal-entry": [], payment: [] } }, none = { [SOURCES]: { invoice: [], "journal-entry": [], payment: [] } };
+// Without the billing tool the bills have no source either, so the request is for all three.
+const forAll = (about: string): Rec => ask(about, undefined, undefined, "invoice-journal-entry-payment");
 const longer = { rules: rules("Keep every receipt for ten years") };
 
 export const example: Example = {
@@ -38,7 +40,7 @@ export const example: Example = {
   ],
   notGoodEnough: [
     { input: Policy, set: { status: "in-review" }, when: "the accounting rules are not agreed yet" },
-    { input: Connection, set: { status: "failing" }, when: "the tool that holds the bills is failing", then: { leaves: [ask(`Mend test-billing-tool, because test bills may be a day old. ${NEEDS} ${KEEPS}`)], says: none } },
+    { input: Connection, set: { status: "failing" }, when: "the tool that holds the bills is failing", then: { leaves: [forAll(`Mend test-billing-tool, because test bills may be a day old. ${NEEDS} ${KEEPS}`)], says: none } },
     { input: LedgerAccount, set: { code: "1000" }, when: "two accounts share one code", then: { leaves: [ask(`${NEEDS} ${KEEPS} Two accounts share the code 1000, so settle that before the list is loaded.`)], says } },
   ],
   changed: [
@@ -48,7 +50,7 @@ export const example: Example = {
   ],
   takenBack: [
     { input: Policy, set: { status: "retired" } },
-    { input: Connection, set: { status: "revoked" }, then: { leaves: [ask(`Connect a tool for the bills, which test-billing-tool used to hold. ${NEEDS} ${KEEPS}`)], says: none } },
+    { input: Connection, set: { status: "revoked" }, then: { leaves: [forAll(`Connect a tool for the bills, which test-billing-tool used to hold. ${NEEDS} ${KEEPS}`)], says: none } },
     { input: LedgerAccount, set: { status: "retired" }, then: { leaves: [first], says } },
   ],
   answered: [{ record: Request, set: { status: "approved" }, input: Policy, change: longer, leaves: [] }],

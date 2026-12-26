@@ -15,7 +15,7 @@ const statement = rec(FinancialStatement, { id: "test-year-statement", kind: "no
 const duty = rec(Obligation, { id: "test-survey", title: "Test yearly survey", kind: "report", authority: "Test Statistics Office", basis: "Test Statistics Act, section 4", recurrence: "annual", due_date: "2026-04-30", prep_days: 20, owner: "test-founder", status: "upcoming" });
 const number = rec(TaxRegistration, { id: "test-registration", status: "active", tax_scheme: "corporate-income", jurisdiction: "Testland", authority: "Test Tax Office", company_id: "TEST-0042", registration_name: "Test Business LLC" });
 const ask = (day: string, under: string): Rec => rec(Request, {
-  id: "filing-test-survey-2026-03-02", wants: "filing", about: `Sign Test yearly survey for the period to 2025-12-31 and file it with Test Statistics Office by ${day}, under the number ${under}. Test Statistics Act, section 4 requires it.`,
+  id: "wants-filing-test-survey-2025-12", wants: "filing", about: `Sign Test yearly survey for the period to 2025-12-31 and file it with Test Statistics Office by ${day}, under the number ${under}. Test Statistics Act, section 4 requires it.`,
   from: "9.3.4.7", basis: ["test-survey", "test-year-statement"], raised: "2026-03-02", status: "requested",
 });
 const form = (sales: number) => ({ [LINES]: { Revenues: { amount: sales, estimate: false }, InventoryNet: { amount: 800, estimate: true } } });

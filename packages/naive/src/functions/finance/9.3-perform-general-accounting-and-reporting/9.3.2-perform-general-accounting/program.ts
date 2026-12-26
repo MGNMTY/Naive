@@ -1,12 +1,16 @@
 // finance 9.3.2 "Perform general accounting". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// The trial balance (9.3.2.8) is worked out from the entries, said, and stored nowhere (EE-543).
 
 import { e9_3_2 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { saysFigures } from "../../figures-and-requests.ts";
+import { besideTheBalance, booksToBalance, trialBalance } from "./9.3.2.8-prepare-trial-balance/trial-balance.ts";
 
 export const program = process(e9_3_2, {
   title: "Perform general accounting",
@@ -55,8 +59,8 @@ export const program = process(e9_3_2, {
     }),
     "9.3.2.8": activity({
       title: "Prepare trial balance",
-      entry: unwritten,
-      exit: unchecked,
+      entry: booksToBalance,
+      exit: saysFigures("the balance of every account is said", [JournalEntry, LedgerAccount], trialBalance, besideTheBalance),
       tasks: {},
     }),
     "9.3.2.9": activity({
@@ -66,7 +70,8 @@ export const program = process(e9_3_2, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A trial balance is made once a month has ended, and whenever somebody asks for it.
+  triggers: [{ kind: "request" }, { kind: "schedule", every: "monthly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, SpendRegister, MoneyAccount],
+  writes: [SpendRegister, MoneyAccount],
 });
