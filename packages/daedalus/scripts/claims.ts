@@ -420,8 +420,9 @@ export function specGaps(
   return out;
 }
 
-/** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
-export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
+/** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git.
+ *  The preflight hands its own parts in: this runs while preflight.ts is still being evaluated, so importing it here would wait for ever. */
+export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean, { BuildRecord, frozenChanged }: Pick<typeof import("./preflight.ts"), "BuildRecord" | "frozenChanged">) {
   const proc = yield* Process;
   const git = Effect.fnUntraced(function* (args: readonly string[]) {
     const r = yield* proc.run({ feature: "preflight", command: "git", args, cwd: root });
@@ -432,7 +433,6 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
   const sha = (yield* git(["rev-parse", head])).trim();
   const out = [...(yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root))))];
   if (hold) return out;
-  const { BuildRecord, frozenChanged } = yield* Effect.promise(() => import("./preflight.ts"));
   for (const b of builds) {
     let found: { path: string; text: string } | null = null;
     for (const dir of BUILD_DIRS) {
