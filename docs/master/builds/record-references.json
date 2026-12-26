@@ -1,0 +1,54 @@
+{
+  "id": "record-references",
+  "realizes": [
+    "B2",
+    "B18"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483"
+  ],
+  "no_design": "It adds no part of its own: the data model already declares each reference and the check that resolves it, and this is that check for the references that had none.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "for every reference that names the check, a value that points at no record is caught by record, field, value and type, last in its list too, and a value that points at a record passes",
+        "test": "packages/naive/src/checks/check-record-references-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a reference the check cannot resolve names no check, has a reason in words, and is reported when a record uses it",
+        "test": "packages/naive/src/checks/check-record-references-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a target kept in another system is said to be unread, and is neither passed nor failed",
+        "test": "packages/naive/src/checks/check-record-references-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record is named by its own id or its route, a goal also by one of its measures, a role also from the business's own, and a draft or a file elsewhere in the folder is no record",
+        "test": "packages/naive/src/checks/check-record-references-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record that is not JSON fails by name, and the list of what the example businesses lack never speaks for another business",
+        "test": "packages/naive/src/checks/check-record-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-references-test.ts"
+    ],
+    "skeleton": "4bd6200ca5b5790250ed19e724537a4a73911089",
+    "frozen": [
+      "packages/naive/src/checks/check-record-references-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

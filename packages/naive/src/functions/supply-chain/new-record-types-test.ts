@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { definesPath, splitField, type Register } from "../../checks/check-document-contents.ts";
 import { readDataModel } from "../../records/index.ts";
 import { dataModelEntryOf, functionLayer, schemaOf, type Shapes } from "../../records/record-catalog.ts";
+import { nameCheck } from "../../records/record-references.ts";
 import { type Json, registryOf, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import { NEW_TYPES } from "./new-record-type-shapes.ts";
@@ -31,11 +32,16 @@ const apart = (want: unknown, have: unknown, at = ""): string[] => {
 const few = (list: readonly string[]): string => `${list.length} differ: ${list.slice(0, 3).join("; ")}`;
 
 ok(/^(EE-\d+|cmsg_\w+)$/.test(AGREED_BY), "a person has agreed it", AGREED_BY);
+// The data-model entries as the catalog's importer writes them, with the references check named on each reference it resolves.
+const specified = nameCheck(
+  [...model.filter((r) => !NEW_TYPES.types.some((t) => t.id === r.id)), ...NEW_TYPES.types.map((t) => dataModelEntryOf(t, "supply-chain", functionLayer(model, "supply-chain")))] as unknown as { id: string; catalog?: string }[],
+  (id) => reg.get(`${id}.schema.json`),
+);
 for (const t of NEW_TYPES.types) {
   const built = reg.get(`${t.id}.schema.json`), entry = model.find((r) => r.id === t.id);
   const fields = built ? apart(schemaOf(t, SHAPES), built) : ["there is no schema"];
   ok(fields.length === 0, `${t.id} has the fields specified, each with its shape, and no other`, few(fields));
-  const facts = entry ? apart(dataModelEntryOf(t, "supply-chain", functionLayer(model, "supply-chain")), entry) : ["it is not in the data model"];
+  const facts = entry ? apart(specified.find((r) => r.id === t.id), entry) : ["it is not in the data model"];
   ok(facts.length === 0, `${t.id} is ${t.data} data of Supply Chain, with the references and the writer specified`, few(facts));
   const wrong = wrongAbout(reg, t.id, RECORDS[t.id], startOf(t, SHAPES));
   ok(wrong.length === 0, `${t.id} as built takes a good record and refuses a bad one`, wrong.join("; "));
@@ -56,7 +62,9 @@ for (const f of FIELDS) {
 }
 for (const w of WRITERS) {
   const e = elements.find((x) => x.id === w.activity);
-  const out = (e?.outputs as { value?: readonly { record: { id: string; owed?: string }; type: string }[] } | undefined)?.value ?? [];
+  // A settled slot is a plain list, and one still proposed holds its list in `value`.
+  type Outputs = readonly { record: { id: string; owed?: string }; type: string }[];
+  const slot = e?.outputs as Outputs | { value?: Outputs } | undefined, out = (Array.isArray(slot) ? slot as Outputs : (slot as { value?: Outputs } | undefined)?.value) ?? [];
   const mine = out.find((o) => o.record.id === w.writes), dropped = w.keeps.filter((k) => !out.some((o) => o.record.id === k));
   ok(mine !== undefined && mine.record.owed === undefined && mine.type === "stored" && dropped.length === 0, `${w.activity} stores ${w.writes}${w.keeps.length ? ` and still names ${w.keeps.join(", ")}` : ""}`, dropped.length ? `it no longer names ${dropped.join(", ")}` : mine ? "it names a type that is owed, not one that exists" : `it writes ${out.map((o) => o.record.id).join(", ") || "nothing"}`);
 }
