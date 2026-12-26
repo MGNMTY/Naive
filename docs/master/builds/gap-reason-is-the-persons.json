@@ -1,0 +1,61 @@
+{
+  "id": "gap-reason-is-the-persons",
+  "realizes": [
+    "B11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-269",
+    "EE-300",
+    "EE-031"
+  ],
+  "no_design": "a fix: the rule is on main (TargetChangedHasReason, docs/master/B11-outcomes-and-cost-metering/kinds/gap.json and models/target-gap/TargetGap.tla), and the gap read every reason on the decision record as the person's, an agent's too",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/gap.ts",
+      "packages/naive/src/core/provenance.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "TargetGap.tla TargetChangedHasReason",
+        "case": "an agent's reason on the decision is not the person's, so a target changed with none of their own leaves the gap open and blocking",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      },
+      {
+        "source": "TargetGap.tla TargetChangedHasReason",
+        "case": "a person who says the agent's exact claim as their own reason has given a reason",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      },
+      {
+        "source": "kinds/gap.json change-the-target",
+        "case": "a reason the person put on the record before deciding is theirs, and another person's is not",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      },
+      {
+        "source": "EE-269",
+        "case": "a reason in an agent's draft stays the agent's when a person accepts the draft",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      },
+      {
+        "source": "EE-269",
+        "case": "a rollback keeps whose each reason was",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a decision made before approvals named the reasons the person gave is read from the versions the log names, and with those gone the gap is open and says how to clear it",
+        "test": "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+    ],
+    "skeleton": "46b239dca6853d7b9b20fee2810df1faddbd900d",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/gap-reason-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

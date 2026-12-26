@@ -52,6 +52,24 @@ export function changedReasons(dir: string, d: Reasoned) {
   return out;
 }
 
+/** One write of a decision, or of a draft of it, as the provenance log tells it: who wrote it, the claims it left on the record (null when its bytes are gone) and, on an approval, the claims the person gave with it. */
+export type ReasonWrite = { by: { kind?: string, id?: string } | undefined, claims: readonly string[] | null, given: readonly string[] | undefined };
+
+/** Who gave each claim as their own reason, from every write of one decision, oldest first: the people an approval's
+ *  line names it for, and whoever wrote the version it first stood in. A claim an agent wrote first, or that first
+ *  stands after a version whose bytes are gone, maps to nobody. A person with no name on the line is "". Pure. */
+export function reasonGivers(writes: readonly ReasonWrite[]): Map<string, Set<string>> {
+  const givers = new Map<string, Set<string>>();
+  let gone = false;
+  for (const w of writes) {
+    const person = w.by && w.by.kind !== "agent" ? w.by.id ?? "" : null;
+    for (const claim of w.claims ?? []) if (!givers.has(claim)) givers.set(claim, new Set(person !== null && !w.given && !gone ? [person] : []));
+    if (person !== null) for (const claim of w.given ?? []) givers.set(claim, new Set([...givers.get(claim) ?? [], person]));
+    gone = w.claims === null;
+  }
+  return givers;
+}
+
 /** The citation refs a list of reasons supplies, deduplicated, in order. */
 export const citesOf = (reasons: Pick<DecisionRecordReason, "citations">[] | undefined): string[] => [...new Set((reasons ?? []).flatMap((r) => (r.citations ?? []).map((c) => c.ref)))];
 

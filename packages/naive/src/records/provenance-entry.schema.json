@@ -254,6 +254,11 @@
       "items": { "type": "string" },
       "description": "write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were."
     },
+    "reasons_given": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "accept of a decision record only: the claims of the reasons the person gave with this approval, their own even when an agent had drafted the same claim. Every other reason on the record was there before. Absent on an approval that froze no reasons and on a line written before approvals kept this."
+    },
     "gate": {
       "type": "string",
       "description": "gate only: the function id the membership gate ran as."
