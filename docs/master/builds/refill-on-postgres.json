@@ -53,7 +53,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
     ],
-    "skeleton": "a9750535dab08b8f33b070c4f3894b10d82b57df",
+    "skeleton": "f38af2e8762c7abf66e235deb06c292623a49ac3",
     "frozen": [
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
     ],
