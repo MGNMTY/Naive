@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The roadmap's state (D12): a view's level from its records, the roadmap's problems, and items derived in order.
 import { test } from "node:test";
 import assert from "node:assert/strict";

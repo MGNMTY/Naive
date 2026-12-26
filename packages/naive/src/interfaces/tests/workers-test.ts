@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // Tests digital workers (EE-235): the deployment rules, a reach never wider than the role's or the deployer's, only a
 // person activating, the router refusing a write outside the reach or before activation or after the end, the router
 // refusing an agent that moves a worker record past its statechart, naive agent spawn as a temporary worker (EE-213),

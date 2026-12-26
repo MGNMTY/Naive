@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // Tests the digital worker kind (EE-235, EE-300, worker.ts) over every status, event and actor: ended absorbing,
 // only a person moving a worker into active, an expiry ending every live status, and reach only while active. The
 // rules are the ones the hand-written statechart shipped; this file is that test, rewritten on the one machine.

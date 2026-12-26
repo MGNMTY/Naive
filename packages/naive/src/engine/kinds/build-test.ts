@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The build kind's rule (EE-339, D11): the state is the first unmet gate, read in order, and a build has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";

@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The preflight (EE-339, D11): which changes are builds, and the state of a build from what main holds at the base.
 import { test } from "node:test";
 import assert from "node:assert/strict";

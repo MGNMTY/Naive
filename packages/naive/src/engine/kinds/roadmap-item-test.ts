@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The roadmap item's rule (D12): the first unmet gate, read in order, and an item has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";
