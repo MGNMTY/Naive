@@ -52,6 +52,9 @@ export type Topic = {
 /** Who proposes, on every choice and proposal this process group writes. */
 export const PROPOSER = { kind: "agent", id: "marketing-and-sales" } as const;
 
+/** The id of the choice to change nothing, where a question has one, so that code can see that it is there. */
+export const LEAVE = "leave-as-it-is";
+
 const isTheirs = (c: Candidate): boolean => c.proposed_by.kind === "person";
 const wordsOf = (d: Readonly<Record<string, unknown>>): Words => {
   const { question = "", candidates = [], reasons = [] } = d as Partial<DecisionRecord>;

@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { BrandPerformance, BrandPerformanceComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";
 import { MarketingDesignSystem } from "../../../../../records/types/marketing-design-system.record.ts";
@@ -23,8 +24,11 @@ export const e3_2_2_4: Element = {
     causes: proposed({ none: "no record says why the brand is seen as it is" }, TEMPLATE_DRAFT),
     answer: proposed({ record: MarketingDesignSystem }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BrandPerformance, type: "computed", place: "inside", by: BrandPerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: BrandPerformance, type: "computed", place: "inside", by: BrandPerformanceComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: MarketingDesignSystem, place: "inside" },
     { record: Interaction, place: "inside" },
