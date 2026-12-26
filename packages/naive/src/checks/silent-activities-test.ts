@@ -9,7 +9,7 @@ import type { Register } from "./check-document-contents.ts";
 import { problemsIn } from "./silent-activities.ts";
 import { SILENT_ACTIVITIES } from "../functions/finance/silent-activities/index.ts";
 import type { SilentActivity, Writes } from "../functions/finance/silent-activities/shape.ts";
-import { exampleFaults } from "./silent-activity-examples.ts";
+import { exampleFaults } from "./silent-activity-examples-for-tests.ts";
 import { EXAMPLES } from "../functions/finance/silent-activities/examples/index.ts";
 import { example as credit } from "../functions/finance/silent-activities/examples/9.2.1.2.ts";
 import type { Example } from "../functions/finance/silent-activities/example.ts";
