@@ -21,7 +21,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | corrective-action | 11.3.1, 11.3.2, 11.3.5 | 11.3 | 11.3 | `risk-and-compliance/remediation-efforts/corrective-action/<id>.json`, one file per instance |
 | legal-hold | 11.3.4 | 11.3.4 | 11.3 (lifted) | `risk-and-compliance/remediation-efforts/legal-hold/<id>.json`, one file per instance |
 | exercise | 11.4.3 | 11.4.3 | 11.4 (lifted) | `risk-and-compliance/business-resiliency/exercise/<id>.json`, one file per instance |
-| legal-matter | 11.3.4 (widened); External relationships' 12.4.5.1 | the venture | the venture (0), EE-601 | `relationships/matters/<id>.json`, one file per instance |
+| legal-matter | 11.3.4 (widened); External relationships' 12.4.5.1 | the venture | the venture (0), EE-602 | `relationships/matters/<id>.json`, one file per instance |
 | insurance-review | 11.1.3.3 | 11.1.3.3 | 11.1 (lifted) | `risk-and-compliance/enterprise-risk/insurance-review/<id>.json`, one file per instance |
 | risk-activity-review | 11.1.3.6 | 11.1.3.6 | 11.1 (lifted) | `risk-and-compliance/enterprise-risk/risk-activity-review/<id>.json`, one file per instance |
 | obligation-assessment | 11.2.2.2 | 11.2.2.2 | 11.2 (lifted) | `risk-and-compliance/compliance/obligation-assessment/<id>.json`, one file per instance |
@@ -33,7 +33,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | control-test | 11.2.2.6 for Risk and compliance's controls; Finance for its own (FND-1) | the venture | the venture (0) | one file per test |
 | disclosure (Risk and compliance's part) | 11.2.1 (the published privacy policy), 11.2.2 (filings, answers to authority notices, audit packs) | 11.2 | 11.2 | one file per sent copy |
 
-Today every one of these lives under `legal/<plural>/` and legal-matter under `relationships/matters/`, where it stays (EE-601). The other routes move with the owner; the schemas' path lines are a code change (not built). The checker test showed that one writer of policy in another function (4.1.7) moves the owner to the venture. Under Torian's decision of 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst, every function writes its own policies and controls, so the rule puts policy, control and control-test at the venture. Risk and compliance writes only its own.
+Today every one of these lives under `legal/<plural>/` and legal-matter under `relationships/matters/`, where it stays (EE-602). The other routes move with the owner; the schemas' path lines are a code change (not built). The checker test showed that one writer of policy in another function (4.1.7) moves the owner to the venture. Under Torian's decision of 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst, every function writes its own policies and controls, so the rule puts policy, control and control-test at the venture. Risk and compliance writes only its own.
 
 disclosure: the out log is split by audience role (the split rule of record placement, as the External relationships view applies it). 12.0 owns the copies sent to its own roles; each other function logs what it sends to its own. Risk and compliance's part is what 11.2 sends: filings, answers to authority notices, audit packs and the published privacy policy. The disclose program and its model are unchanged; only the owner of each copy follows the sender.
 
@@ -200,7 +200,7 @@ Other functions raise requests to 11 for filings, legal matters, legal holds and
 | Item | Resolution |
 |---|---|
 | 1. ICOM is not authored | Authored for all 16 processes on [the processes page](processes.md#3-level-3-the-processes) (trigger, end state, primary output, typed outputs, inputs with their source, controls, mechanisms, measures, done conditions). Levels 1 and 2 are computed from them. |
-| 2. Every boundary row was a handoff | 11.3.2 now writes the expert's advice on corrective-action and raises RO10 to External Relationships. 11.3.3 ends in a Decision and raises RO11 to Finance and Human Capital. 11.3.4 writes the legal-matter, and its definition is widened to every legal matter; the record is owned at the venture, because 12.4.5.1 writes it too (EE-601); counsel is a party reached by RO10. 11.4.5 ends in a Compiled control set per function and raises RO12. |
+| 2. Every boundary row was a handoff | 11.3.2 now writes the expert's advice on corrective-action and raises RO10 to External Relationships. 11.3.3 ends in a Decision and raises RO11 to Finance and Human Capital. 11.3.4 writes the legal-matter, and its definition is widened to every legal matter; the record is owned at the venture, because 12.4.5.1 writes it too (EE-602); counsel is a party reached by RO10. 11.4.5 ends in a Compiled control set per function and raises RO12. |
 | 3. Which of the other processes write policy | Every function writes its own policies and controls (Torian's decision of 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst). The placement rule therefore puts policy and control at the venture (0). Risk and compliance writes only its own (11.1.1, 11.2.1, 11.2.2, 11.3.6 for policy; 11.1.3, 11.2.1, 11.2.2 for control). Where another function's policy must reflect a compliance obligation, 11 raises a request to that function (RO14). |
 
 ## 13. Generated contract table
