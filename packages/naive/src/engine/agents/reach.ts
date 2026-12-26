@@ -46,7 +46,7 @@ import type { VentureServices } from "../../core/effect/runtime.ts";
 import { readDataModel } from "../../records/index.ts";
 import { routes } from "../../records/routes/routes.ts";
 import { PLANS, SHARED_WRITES, narrowWrites, roleOf, routeGlob, within } from "../../platform/access.ts";
-import { catalog } from "../departments.ts";
+import { functionList } from "../function-list.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { elementWork, shippedGraph } from "../element-graph.ts";
 import { reachOf } from "../kinds/worker.ts";
@@ -75,7 +75,7 @@ const sync = <A, E>(effect: Effect.Effect<A, E, VentureServices>): A => runSync(
 export function functionOfAgent(role: string | undefined | null): string | null {
   if (typeof role !== "string" || !role.endsWith("-agent")) return null;
   const fn = role.slice(0, -"-agent".length);
-  return catalog().some((d) => d.id === fn) ? fn : null;
+  return functionList().some((d) => d.id === fn) ? fn : null;
 }
 
 /**
@@ -149,7 +149,7 @@ export function workerOfAgent(role: string | undefined | null): { stem: string; 
   const m = /^([a-z][a-z0-9-]*?)-(?:worker|specialist)-([a-z0-9-]+)$/.exec(role);
   if (!m) return null;
   const [, stem, slug] = m;
-  return { stem, slug, function: catalog().some((d) => d.id === stem) ? stem : null };
+  return { stem, slug, function: functionList().some((d) => d.id === stem) ? stem : null };
 }
 
 /**
@@ -161,7 +161,7 @@ export const namesAnAgent = Effect.fnUntraced(function* (id: string, dir: string
   if (functionOfAgent(id)) return true;
   const fs = yield* VentureFs;
   if (/^[a-z0-9][a-z0-9-]*$/.test(id) && (yield* fs.exists(ventureFile(dir, `${WORKERS}/${id}.json`)))) return true;
-  if (id.endsWith("-researcher") && catalog().some((d) => `${d.id}-researcher` === id)) return true;
+  if (id.endsWith("-researcher") && functionList().some((d) => `${d.id}-researcher` === id)) return true;
   const planned = roleOf(dir, id)?.occupant;
   if (planned) return planned === "agent";
   const file = ventureFile(dir, "people/people.json");
@@ -194,7 +194,7 @@ const graph = () => sync(shippedGraph());
 /** A lead's own reach: its lead plan, decisions and handoffs (packages/naive/src/engine/agents/lead-spec.ts). */
 const leadOwn = (id: string): string[] => [`operations/lead/${id}`, "decisions/*", "operations/handoff/*"];
 const union = (lists: readonly (readonly string[])[]): string[] => [...new Set(lists.flat())];
-const isFunction = (id: string | undefined): id is string => !!id && catalog().some((d) => d.id === id);
+const isFunction = (id: string | undefined): id is string => !!id && functionList().some((d) => d.id === id);
 
 /**
  * The globs a role derives when it is deployed, with no permission configuration read: a function agent, or a role

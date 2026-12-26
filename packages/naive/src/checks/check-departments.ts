@@ -15,7 +15,8 @@ import { join } from "node:path";
 import type { IoError, NotFound, ParseError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
-import { catalog, foldersOf } from "../engine/departments.ts";
+import { foldersOf } from "../engine/departments.ts";
+import { functionList } from "../engine/function-list.ts";
 import type { DepartmentCatalog, Venture } from "../records/types/records.d.ts";
 import { isVentureDirEffect } from "../core/venture-paths-effect.ts";
 import { ventureFile } from "../core/venture-paths.ts";
@@ -33,7 +34,7 @@ const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<
 
 /** What is wrong with the departments of every venture under dir, and how many ventures and folders were read. */
 export const checkDepartments = Effect.fn("checkDepartments")(function* (dir: string): Effect.fn.Return<{ errors: string[], ventures: number, folders: number }, IoError | NotFound | ParseError, "kernel/Files"> {
-  const byId = new Map((catalog() as DepartmentCatalog["departments"]).map((d) => [d.id, d]));
+  const byId = new Map((functionList() as DepartmentCatalog["departments"]).map((d) => [d.id, d]));
   const errors: string[] = [];
   let ventures = 0, folders = 0;
   for (const v of yield* venturesUnder(dir)) {
