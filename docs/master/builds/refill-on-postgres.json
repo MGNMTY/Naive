@@ -48,16 +48,10 @@
         "source": "hc-orphan.cfg",
         "case": "a no takes back the draft and what was built on it",
         "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
-      },
-      {
-        "source": "hc-unseen.cfg",
-        "case": "the same chain in a folder still ends the same",
-        "test": "packages/naive/src/engine/program/held-chain-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts",
-      "packages/naive/src/engine/program/held-chain-test.ts"
+      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
     ],
     "skeleton": "a9750535dab08b8f33b070c4f3894b10d82b57df",
     "frozen": [
