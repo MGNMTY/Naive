@@ -164,12 +164,11 @@
           },
           "outcome": {
             "enum": [
-              "open",
               "refunded",
               "refused",
               "withdrawn"
             ],
-            "description": "How the dispute ended"
+            "description": "How the dispute ended; absent while it is still open"
           }
         },
         "description": "One disputed item"

@@ -4706,8 +4706,8 @@ export type FraudCase = {
      * @format date
      */
     disputed_on?: string;
-    /** How the dispute ended */
-    outcome?: "open" | "refunded" | "refused" | "withdrawn";
+    /** How the dispute ended; absent while it is still open */
+    outcome?: "refunded" | "refused" | "withdrawn";
   }[];
   /** What was gathered and where it is kept */
   evidence?: {
