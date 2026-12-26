@@ -1,0 +1,23 @@
+{
+  "id": "EE-599",
+  "date": "2026-12-26",
+  "decision": "A process reads back only the requests it raised itself. A read of that kind sees no request of another process, so the write of another process's request makes it stale on nothing, and two processes that each raise requests never wait on each other. This refines EE-490: its stale edge leaves out such a read, and every other read still counts. The process says so in its own code (ownRaised), and the runner hands it no other request. Not covered: the same rule for any other record a process wrote itself, which is asked of Torian and not agreed yet.",
+  "why": "Torian, 2026-12-26 17:40Z, \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf), in answer to a list whose fifth question was whether each process should read back only the requests it raised itself, so two functions never wait on each other, with yes as the recommendation. The check counted any read of requests as work another process's request sets off, so two functions that each correct what they asked for were refused as a loop that no run has.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+  },
+  "related": [
+    "EE-490",
+    "EE-484"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

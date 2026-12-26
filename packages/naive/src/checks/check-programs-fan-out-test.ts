@@ -17,7 +17,7 @@ import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Request } from "../records/types/request.record.ts";
-import { asWritten, typeOfPlace } from "./check-programs.ts";
+import { asWritten, ownNameProblems, typeOfPlace } from "./check-programs.ts";
 
 const asked: ProgramTrigger = { kind: "request" };
 const monthly: ProgramTrigger = { kind: "schedule", every: "monthly" };
@@ -181,6 +181,18 @@ test("a program that reads back only what it wrote is not made stale by another 
   assert.deepEqual(started(keeps(B, [], [placeOf(Goal)])), [A], "its exit check looks at what it wrote");
   assert.deepEqual(started(keeps(B, [Goal])), [A, B]);
   assert.deepEqual(started(keeps(B, [Goal, own(Goal, [`${B}-`])])), [A, B]);
+});
+test("a program that reads back its own records by name is refused when another's records begin the same way, whichever is the longer", () => {
+  const keeps = (id: string, writes: string, back?: OwnRecords, entry: Guard = unwritten): Program => process({ id: elementId(id), level: 3 }, {
+    activities: { [`${id}.N1`]: activity({ title: "a", entry, exit: unchecked, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "keep", act: create(Goal, "id", { ids: [writes] }), reads: [], ...(back ? { mayRead: [back] } : {}), compute: () => [] }) } }) },
+    triggers: [asked],
+  });
+  const typeOf = (place: string): string => (place === placeOf(Goal) ? Goal.id : place), found = (...ps: Program[]) => ownNameProblems(ps, typeOf).length;
+  assert.equal(found(keeps(A, "late-"), keeps(B, "early-", own(Goal, ["early-"]))), 0);
+  assert.equal(found(keeps(A, "early-bird-"), keeps(B, "early-", own(Goal, ["early-"]))), 1, "theirs begins with mine, so I would read it");
+  assert.equal(found(keeps(A, "early-"), keeps(B, "early-bird-", own(Goal, ["early-bird-"]))), 1, "mine begins with theirs, so they may write one I read");
+  assert.equal(found(keeps(A, "early-bird-"), keeps(B, "early-", undefined, ofOwn(B, has(placeOf(Goal)), own(Goal, ["early-"])))), 1, "a guard reads by name too");
+  assert.equal(found(keeps(B, "early-", own(Goal, ["early-"]))), 0, "its own records are the ones it is to read");
 });
 test("a guard or a check held to what its own process wrote is not made stale by another writer, and one that names another process, or is joined with others afterwards, is", () => {
   const looks = (entry: Guard, exit: Check = unchecked): Program => process({ id: elementId(B), level: 3 }, {
