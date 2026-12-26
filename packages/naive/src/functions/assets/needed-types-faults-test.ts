@@ -14,7 +14,7 @@ import register from "./document-contents.json" with { type: "json" };
 type Open = { [k: string]: unknown };
 const copy = <T>(v: T): T => structuredClone(v);
 const map = (v: unknown): Open => v as Open;
-const model: readonly Entry[] = [...readDataModel().records as never as Entry[], ...ENTRIES.map((e) => dataModelEntryOf(e, "assets", "operations") as Entry)];
+const model: readonly Entry[] = [...(readDataModel().records as never as Entry[]).filter((r) => !ENTRIES.some((e) => e.id === r.id)), ...ENTRIES.map((e) => dataModelEntryOf(e, "assets", "operations") as Entry)];
 const schemas: ReadonlyMap<string, Fragment> = new Map(ENTRIES.map((e) => [e.id, schemaOf(e, SHAPES)] as const));
 const asset: Fragment = (() => { const s = map(copy(readSchema("fixed-asset"))); s["properties"] = { ...map(s["properties"]), ...FIXED_ASSET_FIELDS }; return s; })();
 const plan: Fragment = (() => { const s = map(copy(readSchema("maintenance-plan"))), line = map(map(map(s["properties"])["capital_lines"])["items"]); line["properties"] = { ...map(line["properties"]), ...CAPITAL_LINE_FIELDS }; return s; })();
@@ -23,9 +23,12 @@ const rows: readonly Row[] = (register.rows as unknown as readonly Row[]).map((r
   const c = all.find((y) => y.activity === r.activity && y.item === x.item);
   return !c ? x : c.writes ? { ...x, state: "held", fields: c.fields.map((f) => `${c.type}.${f}`) } : { ...x, holder: c.type };
 }) }));
+/** The register with nothing said to hold those contents, and the data model without the plan's new references: how both stood before the types. */
+const unclosed: readonly Row[] = rows.map((r) => ({ ...r, contents: r.contents.map((x) => all.some((y) => y.activity === r.activity && y.item === x.item) ? { item: x.item, state: "absent", fields: [], holder: null } : x) }));
+const unreferred: readonly Entry[] = model.map((r) => r.id === "maintenance-plan" ? { ...r, refs: (r.refs ?? []).filter((x) => !MAINTENANCE_PLAN_GAINS.refs.some((g) => g.field === x.field)) } : r);
 /** A build that follows the specification. */
 const right: World = {
-  model: model.map((r) => r.id === "maintenance-plan" ? { ...r, refs: [...r.refs ?? [], ...MAINTENANCE_PLAN_GAINS.refs] } : r), rows,
+  model: unreferred.map((r) => r.id === "maintenance-plan" ? { ...r, refs: [...r.refs ?? [], ...MAINTENANCE_PLAN_GAINS.refs] } : r), rows,
   schema: (type) => type === "fixed-asset" ? asset : type === "maintenance-plan" ? plan : schemas.get(type) ?? null,
   outputs: (activity) => NEEDED.filter((t) => t.writers.includes(activity)).map((t) => t.type),
   filled: (type) => type === "fixed-asset" ? sampleOf(asset) : type === "maintenance-plan" ? sampleOf(plan) : sampleOf(schemas.get(type) ?? {}),
@@ -54,7 +57,7 @@ const FAULTS: Readonly<Record<string, { readonly build: (_t: Needed) => World; r
   "is of the other class": { says: /says data is/, build: (t) => withEntry(t.type, (e) => { e["data"] = t.class === "master" ? "transactional" : "master"; }) },
   "lets another function write it, or shuts one out that must": { says: /says writer is/, build: (t) => withEntry(t.type, (e) => { if (t.openTo) e["writer"] = "function"; else delete e["writer"]; }) },
   "is written by nobody": { says: /does not list it as an output/, build: () => ({ ...right, outputs: () => [] }) },
-  "leaves the register as it was": { says: /is not held by/, build: () => ({ ...right, rows: register.rows as never }) },
+  "leaves the register as it was": { says: /is not held by/, build: () => ({ ...right, rows: unclosed }) },
   "has no filled test record": { says: /holds no filled record/, build: () => ({ ...right, filled: () => undefined }) },
   "has a test record with only the demanded fields": { says: /its filled test record gives no/, build: (t) => ({ ...right, filled: (x) => Object.fromEntries(Object.entries(map(right.filled(x))).filter(([k]) => k === "id" || entryOf(t.type).required?.includes(k))) as Json }), when: (t) => t.closes.some((c) => c.fields.some((f) => !t.required.includes(f.split(/[.[]/)[0] ?? ""))) },
 };
@@ -74,8 +77,8 @@ test("a type that waits for another to exist has to refer to it once it does", (
 });
 test("a maintenance plan whose lines lack a new field, or a reference, is found", () => {
   const found = (w: World, says: RegExp): boolean => missingOfMaintenancePlan(w).some((m) => says.test(m));
-  assert.ok(found({ ...right, schema: (t) => readSchema(t) as never }, /has no capital_lines/));
-  assert.ok(found({ ...right, model }, /is no reference to people/));
+  assert.ok(found(withSchema("maintenance-plan", (s) => { delete map(map(map(map(s["properties"])["capital_lines"])["items"])["properties"])["guaranteed_by"]; }), /has no capital_lines/));
+  assert.ok(found({ ...right, model: unreferred }, /is no reference to people/));
   assert.ok(found({ ...right, filled: () => ({}) }, /gives no capital_lines/));
 });
 test("fixed-asset with a field it gains missing, taking anything, or never filled is found", () => {
@@ -83,5 +86,5 @@ test("fixed-asset with a field it gains missing, taking anything, or never fille
   assert.ok(found(withSchema("fixed-asset", (s) => { delete map(s["properties"])["moves"]; }), /has no moves/));
   assert.ok(found(withSchema("fixed-asset", (s) => { map(s["properties"])["worth"] = {}; }), /worth\.type is not there/));
   assert.ok(found({ ...right, filled: () => ({}) }, /gives no in_use_on/));
-  assert.ok(found({ ...right, rows: register.rows as never }, /is not held by/));
+  assert.ok(found({ ...right, rows: unclosed }, /is not held by/));
 });

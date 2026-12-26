@@ -1,5 +1,5 @@
 // Whether the specification of the record types Assets needs (./needed-types.ts, written out in full in
-// ./needed-types-catalog.ts) covers what the register found and could be built as it stands. It passes today and says
+// ./needed-types-catalog.ts) covers what the register found and could be built as it stands. It says
 // nothing of whether a type exists, which ./needed-types-test.ts does.
 //   node packages/naive/src/functions/assets/needed-types-specification-test.ts
 import { test } from "node:test";
@@ -19,34 +19,38 @@ const waitsFor = (c: Content): string | null => /candidate: ([a-z-]+)/.exec(c.no
 const main = readDataModel().records.map((r) => r.id);
 const pathsOf = (type: string): ReadonlyMap<string, Readonly<Record<string, unknown>>> => new Map(fieldsOf(schemaOf(entryOf(type), SHAPES)));
 
+/** The contents the register says a type holds, or will hold. */
+const heldBy = (type: string): readonly string[] => contents.filter((c) => waitsFor(c) === type || c.holder === type || c.fields.some((f) => f.startsWith(`${type}.`))).map((c) => `${c.activity} ${c.item}`).sort();
+
 test("every drafted type the register waits for is needed, refused or another function's, once", () => {
   const said = [...NEEDED, ...NO_TYPE].map((t) => t.type).concat(Object.keys(OWNED_ELSEWHERE));
-  assert.deepEqual([...said].sort(), [...new Set(contents.map(waitsFor).filter((t): t is string => t !== null))].sort());
+  assert.deepEqual([...new Set(said)].sort(), [...said].sort());
+  assert.deepEqual(contents.map(waitsFor).filter((t) => t !== null && !said.includes(t)), []);
 });
-test("a needed type closes exactly the contents the register says wait for it", () => {
-  for (const t of NEEDED) assert.deepEqual(t.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === t.type).map((c) => `${c.activity} ${c.item}`).sort(), t.type);
+test("a needed type closes exactly the contents the register says it holds", () => {
+  for (const t of NEEDED) assert.deepEqual(t.closes.map((c) => `${c.activity} ${c.item}`).sort(), heldBy(t.type), t.type);
 });
 test("each writer is an activity of Assets, or a process with none under it", () => {
   assert.deepEqual(NEEDED.flatMap((t) => t.writers.filter((w) => !rows.some((r) => r.activity === w)).map((w) => `${t.type} ${w}`)), []);
 });
 
-test("what fixed-asset gains closes exactly the contents that wait for the drafted asset-book-record", () => {
-  assert.deepEqual(FIXED_ASSET_GAINS.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === "asset-book-record").map((c) => `${c.activity} ${c.item}`).sort());
+test("what fixed-asset gains closes every content that waited for the drafted asset-book-record", () => {
+  assert.deepEqual(FIXED_ASSET_GAINS.closes.map((c) => `${c.activity} ${c.item}`).filter((c) => !heldBy("fixed-asset").includes(c)), []);
+  assert.deepEqual(contents.filter((c) => waitsFor(c) === "asset-book-record"), []);
 });
-test("what the maintenance plan gains closes exactly the contents that wait for the drafted capital-plan", () => {
-  assert.deepEqual(MAINTENANCE_PLAN_GAINS.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === "capital-plan").map((c) => `${c.activity} ${c.item}`).sort());
+test("what the maintenance plan gains closes every content that waited for the drafted capital-plan", () => {
+  assert.deepEqual(MAINTENANCE_PLAN_GAINS.closes.map((c) => `${c.activity} ${c.item}`).filter((c) => !heldBy("maintenance-plan").includes(c)), []);
+  assert.deepEqual(contents.filter((c) => waitsFor(c) === "capital-plan"), []);
 });
 test("every needed type is written out in full, once, with the class, the lifecycle and the demanded fields the table gives", () => {
-  const drafts = new Set([...main]);
   assert.deepEqual(ENTRIES.map((e) => e.id), NEEDED.map((t) => t.type));
-  assert.deepEqual(NEEDED.filter((t) => drafts.has(t.type)).map((t) => t.type), [], "a type that is on main is no longer needed");
   for (const t of NEEDED) {
     const e = entryOf(t.type);
     assert.deepEqual({ class: e.data, lifecycle: e.lifecycle, required: [...e.required ?? []].sort(), open: e.writer === undefined }, { class: t.class, lifecycle: t.lifecycle, required: [...t.required].sort(), open: t.openTo !== undefined }, t.type);
   }
 });
 test("the generator would take every type as it is written", () => {
-  assert.deepEqual(catalogProblems({ function: "assets", types: [...ENTRIES] }, SHAPES, new Set(main), (folder) => folder.split("/")[0] ?? null), []);
+  assert.deepEqual(catalogProblems({ function: "assets", types: [...ENTRIES] }, SHAPES, new Set(main.filter((r) => !NEEDED.some((t) => t.type === r))), (folder) => folder.split("/")[0] ?? null), []);
 });
 test("every field a content, another function or an addition names is one the type defines", () => {
   const wrong = NEEDED.flatMap((t) => { const has = pathsOf(t.type); return [...t.closes, ...t.serves ?? [], ...(t.adds ? [t.adds] : [])].flatMap((c) => c.fields).filter((f) => !has.has(f)).map((f) => `${t.type}.${f}`); });

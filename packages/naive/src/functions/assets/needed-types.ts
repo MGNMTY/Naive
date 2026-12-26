@@ -1,7 +1,7 @@
 // The record types drafted for Assets on December 23, and one shared draft that Supply Chain left to Assets, each held to today's rule: a record is a fact the business asserts.
 // A document, a section of one or a figure worked out from other records is not, and gets no type.
 // THIS IS A SPECIFICATION. Torian agreed it on 2026-12-26. needed-types-test.ts holds
-// each one to it, and fails until the types are written. needed-types-catalog.ts writes every type out in full, in
+// each one to it. needed-types-catalog.ts writes every type out in full, in
 // the form record-types.json takes: each field, what it takes, what is demanded, the references and the lifecycle.
 
 export type Closes = { readonly activity: string; readonly item: string; readonly fields: readonly string[] };

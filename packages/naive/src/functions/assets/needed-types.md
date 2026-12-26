@@ -5,7 +5,7 @@ A specification. Torian agreed it on December 26, 2026.
 
 | Test | What it shows | Today |
 |---|---|---|
-| [`needed-types-test.ts`](./needed-types-test.ts) | It compares the whole of each built schema with the specified one, both ways, and then the references, the class, who may write it, the activities, the register and a filled test record. | fails, because none of the types exists |
+| [`needed-types-test.ts`](./needed-types-test.ts) | It compares the whole of each built schema with the specified one, both ways, and then the references, the class, who may write it, the activities, the register and a filled test record. | passes |
 | [`needed-types-faults-test.ts`](./needed-types-faults-test.ts) | The test above lets a right build pass and finds each of fifteen wrong ones, such as a type whose fields have the right names and take anything. | passes |
 | [`needed-types-specification-test.ts`](./needed-types-specification-test.ts) | The specification covers what the register found, and every type in it could be built as written. | passes |
 
