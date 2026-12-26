@@ -30,6 +30,7 @@ export const program = process(e8_1_2, {
       tasks: {},
     }),
   },
+  behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
   writes: [DecisionRecord, Connection, Goal, Requirement],
