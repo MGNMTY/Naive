@@ -75,8 +75,10 @@ import { isConnected } from "../kinds/connection.ts";
 import { WORKERS, roleReach, toolFunctionsOf } from "./reach.ts";
 import { STATUSES, eventBetween, worker } from "../kinds/worker.ts";
 import type { Phase, WorkerStatus } from "../kinds/worker.ts";
+import { ownReasons } from "../own-reasons.ts";
 import { applyChoice, approvalIsManual, candidateYaml, connectionFrom, decisionIdFor, parsePending, proposalClass, proposalNote, proverEvidence, ruleFromNote } from "./openshell-proposals.ts";
 import type { ConnectionForClass, PendingRule } from "./openshell-proposals.ts";
+import type { DecisionRecord } from "../../records/types/records.d.ts";
 
 /** Where a venture records sandbox ids. Not a record, and not a field of the worker. */
 export const SANDBOX_LOG = ".naive/sandboxes.jsonl";
@@ -1055,9 +1057,11 @@ export const syncProposals = Effect.fn("syncProposals")(function* (dir: string, 
       recorded.add(line.decision);
     }
   }
+  const lines = yield* entriesEffect(dir);
   for (const name of yield* fs.list(ventureFile(dir, "decisions"))) {
     if (!name.startsWith("sandbox-") || !name.endsWith(".decision.json")) continue;
-    const decision = decisionOf(yield* readJson(ventureFile(dir, `decisions/${name}`)));
+    const file = `decisions/${name}`, stored = yield* readJson(ventureFile(dir, file));
+    const decision = decisionOf(isRecord(stored) ? yield* ownReasons(dir, file, stored as Partial<DecisionRecord>, lines) : null);
     if (!decision || !decision.worker) continue;
     const choice = applyChoice({ status: decision.status, answer: decision.answer, approvedBy: decision.approvedBy, recorded: recorded.has(decision.id), reasons: decision.reasons });
     if (choice.act === "wait" || choice.act === "skip") continue;

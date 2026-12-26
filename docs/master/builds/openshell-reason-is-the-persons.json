@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/naive/src/engine/agents/openshell-reason-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "19cef132c6023d5dcb577156bbb3769c63e1d06d",
     "frozen": [
       "packages/naive/src/engine/agents/openshell-reason-test.ts"
     ],
