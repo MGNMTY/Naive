@@ -1,0 +1,28 @@
+[
+  {
+    "id": "record-obligations-hold",
+    "check": "daedalus:record-obligations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every obligation of a record type's class that the repository can read is kept: a master record type's table is dated and an event's is not.",
+    "expect": "pass"
+  },
+  {
+    "id": "record-obligations-dated-event",
+    "check": "daedalus:record-obligations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The shape dates the table of a transactional record type as well as a master one, so an event would get later versions of itself.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/store/postgres/shape/all-tables.ts",
+        "from": "export const isDated = (type: string): boolean => dataOf(type) === \"master\";",
+        "to": "export const isDated = (type: string): boolean => dataOf(type) === \"master\" || dataOf(type) === \"transactional\";"
+      }
+    ],
+    "expect": "fail",
+    "says": "is an event and its table is dated, but an event does not get a later version of itself"
+  }
+]

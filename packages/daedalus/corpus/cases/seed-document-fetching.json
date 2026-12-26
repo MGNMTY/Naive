@@ -1,0 +1,28 @@
+[
+  {
+    "id": "document-fetching-holds",
+    "check": "daedalus:document-fetching",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every section of every document in the catalog names where it fetches from, and each path resolves to a record type whose schema defines the fields taken.",
+    "expect": "pass"
+  },
+  {
+    "id": "document-fetching-no-such-record",
+    "check": "daedalus:document-fetching",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A section that read the mission is pointed at a path no record type of the data model has, which is a document fetching from a table nobody writes.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/documents.json",
+        "from": "\"from\": \"strategy/mission.json\"",
+        "to": "\"from\": \"strategy/no-such-record.json\""
+      }
+    ],
+    "expect": "fail",
+    "says": "fetches from strategy/no-such-record.json, which resolves to no record type in the data model"
+  }
+]
