@@ -50,6 +50,7 @@ A module is complete when it has every piece below; `node packages/naive/src/che
 | [`risk-and-compliance/`](./risk-and-compliance/README.md) | Legal, risk and compliance |
 | [`external-relationships/`](./external-relationships/README.md) | External relationships |
 | [`capabilities/`](./capabilities/README.md) | Business capabilities |
+| [`shared/record-types-needed.md`](./shared/record-types-needed.md) | A proposal Torian has not agreed: the record types several functions share and no function thread specified, each with its class, its owner by the ownership rule, its writers and the register contents it would hold; the six record types drafted as shared on December 23 held against the rule for what a record is; and the open choices. `node packages/naive/src/checks/needed-record-types-shared-test.ts` is its frozen acceptance test, which fails until the types exist |
 
 ## How it connects
 
