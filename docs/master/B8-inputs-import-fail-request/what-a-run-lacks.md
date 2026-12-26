@@ -2,7 +2,7 @@
 
 Up: [B8 Inputs](README.md)
 
-State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Thirteen of the fifteen rules in part 3 run. [One test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process, holds twelve of them, and [another](../../../packages/naive/src/engine/program/looked-at-test.ts) holds RL-15. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
+State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Thirteen of the fifteen rules in part 3 run. [One test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process, holds twelve of them, and [another](../../../packages/naive/src/engine/program/looked-at-test.ts) holds RL-15. Torian agreed RL-15 on 2026-12-26. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
 
 A run can lack two things: a record it reads, or a tool it calls. This page says what happens then, which of them reach a person, where the question shows, and how the run goes on.
 
