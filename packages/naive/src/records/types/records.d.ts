@@ -11509,7 +11509,7 @@ export type Segment = {
   updated?: string;
 };
 
-/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
+/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.4 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
 export type ServiceEngagement = {
   /** The engagement's id, the file name without .json */
   id: string;
@@ -11528,10 +11528,138 @@ export type ServiceEngagement = {
    */
   start?: string | null;
   /**
-   * The planned end, or the actual end once closed
+   * The planned end. The day the job really closed is closed_on, so the plan is not lost
    * @format date
    */
   end?: string | null;
+  /** The signed contract, by id. Its terms, dates, price and file stay there */
+  contract?: string;
+  /** The meetings held on the job, by id: the kick-off, the reviews */
+  meetings?: string[];
+  /** What the client wants for its own business from the job, set at the start and answered at the close */
+  objectives?: {
+    id: string;
+    /** The result, in the client's words */
+    statement: string;
+    /** The figure that shows it */
+    measure?: string;
+    /** What the figure counts */
+    unit?: string;
+    /** Where the figure is read */
+    source?: string;
+    /** Where the figure stands before the work */
+    baseline?: {
+      value: number;
+      /**
+       * @format date
+       */
+      as_of?: string;
+    };
+    /** Where the figure should get to */
+    target?: number;
+    /**
+     * When the client means to reach it, which is usually after the job ends
+     * @format date
+     */
+    due?: string;
+    /** Who answers for it on the client's side: a stakeholder or a role */
+    owner?: string;
+    /** Whether it was met, answered when the job is reviewed */
+    result?: "met" | "partly" | "missed" | "too-early";
+    /** What the answer rests on: a record id or a link */
+    evidence?: string;
+  }[];
+  /** How this job will be done, and where it departs from the offer's own procedure */
+  approach?: string;
+  /** What must be in place before work starts, or before a deliverable goes in, on either side */
+  readiness?: {
+    id: string;
+    /** The thing, in plain words */
+    what: string;
+    /** What sort of thing it is. people: someone of the client's. A place of ours with nobody in it is an assignment without a holder */
+    kind?: "people" | "access" | "tool" | "data" | "compliance";
+    /** Which side has to have it ready */
+    by: "us" | "client";
+    /** The deliverable that waits for it, by its id on this engagement. Absent: the start of the job waits for it */
+    deliverable?: string;
+    /** The route of the record the check was read from, when there is one */
+    record?: string;
+    /**
+     * The day it was found to be in place, or arrived from the client. Absent: it is not ready yet
+     * @format date
+     */
+    ready_on?: string;
+    /** Who found it to be in place: a person or a role */
+    checked_by?: string;
+    /** Who will close the gap */
+    owner?: string;
+    /**
+     * When it has to be ready
+     * @format date
+     */
+    due?: string;
+  }[];
+  /** Each place on the job, who fills it and when. A place with no holder is an open gap, and starts is the day it must be filled by. Free hours and overfull weeks are worked out across jobs and never stored */
+  assignments?: {
+    id: string;
+    /** The role, by id */
+    role: string;
+    /** What it answers for on this job */
+    does?: string;
+    /** The one person, digital worker, supplier or piece of equipment that fills it */
+    holder?: {
+      kind: "person" | "worker" | "supplier" | "fixed-asset";
+      id: string;
+    };
+    /** The deliverables it works on, by their ids on this engagement. The one that answers for a deliverable is its owner */
+    deliverables?: string[];
+    /** What the place takes on this job */
+    skills?: {
+      /** The skill, by id */
+      skill: string;
+      /** The level the work needs, by its number on the skill */
+      level?: number;
+    }[];
+    /**
+     * @format date
+     */
+    starts?: string;
+    /**
+     * The day it is due to be free
+     * @format date
+     */
+    ends?: string;
+    /** The hours a week it gives this job */
+    hours_per_week?: number;
+    /** The requisition that asks for the help, by id, when the place is filled from outside. The supplier's order is reached through it */
+    requisition?: string;
+    /**
+     * The day it was really released
+     * @format date
+     */
+    released_on?: string;
+  }[];
+  /** The rules for dealing with this client, beyond the business's standing policy */
+  engagement_rules?: string[];
+  /** Each yes a side gave, dated. The plan as it was approved is this record as it stood at that moment, so no second copy is kept */
+  approvals?: {
+    id: string;
+    /** What was approved */
+    of: "plan" | "change" | "start";
+    /** The change approved, by its id on this engagement */
+    change?: string;
+    side: "us" | "client";
+    /** Who approved it: a person of ours or of theirs, by id */
+    by: string;
+    /**
+     * @format date-time
+     */
+    at: string;
+    /** The decision record behind our own yes, by id */
+    decision?: string;
+    /** The artifact or interaction that shows it, by id */
+    proof?: string;
+  }[];
   deliverables: {
     id: string;
     description: string;
@@ -11542,10 +11670,52 @@ export type ServiceEngagement = {
      */
     due?: string | null;
     status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
+    /** The term of the contract it meets, by its id in contract.terms */
+    term?: string;
+    /** The assignment that answers for it, by its id on this engagement. What a person is meant to achieve on the job is the deliverables they own */
+    owner?: string;
+    /** The planned hours, skill by skill, where they differ from what the offer says one sale takes or the work is custom */
+    effort?: {
+      /** The skill, by id */
+      skill: string;
+      /** The planned hours */
+      hours: number;
+    }[];
+    /** Where it goes: the client's site, system or person */
+    place?: string;
+    /**
+     * The day it was handed over, beside due, the day it was promised
+     * @format date
+     */
+    delivered_on?: string;
+    /** How to go back if it fails once in place, and until when that is possible */
+    rollback?: string;
+    /** What the client is left with to run it */
+    left_with?: {
+      /** What sort of thing it is */
+      kind: "guide" | "access" | "training" | "source";
+      /** The thing, in plain words */
+      what: string;
+      /** A link or an artifact id. Never a password or a key */
+      where?: string;
+    }[];
+    /** Each time the client judged it, oldest first, so the reason for a rejection outlives the acceptance after it. status agrees with the last one */
+    reviews?: {
+      /**
+       * The day it was judged
+       * @format date
+       */
+      on: string;
+      accepted: boolean;
+      /** Who judged it for the client: a party or a stakeholder by id */
+      by: string;
+      /** Why. A no always says */
+      reason?: string;
+    }[];
     /** The evidence record that shows the client accepted it */
     evidence?: string;
   }[];
-  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
+  /** Change requests (APQC 5.4.2.4 to 5.4.2.5): every scope change, with its effect on price and date, approved before the work */
   changes?: {
     id: string;
     change: string;
@@ -11553,6 +11723,21 @@ export type ServiceEngagement = {
     price_impact?: number;
     /** Days added to (or, negative, removed from) the end date */
     days_impact?: number;
+    /** Why it is needed: the fault found, or the new wish behind it */
+    reason?: string;
+    /** Which side asked for it */
+    requested_by?: "us" | "client";
+    /**
+     * The day it was asked for
+     * @format date
+     */
+    requested_on?: string;
+    /** The deliverables it touches, by their ids on this engagement */
+    deliverables?: string[];
+    /** Hours of work added (or, negative, removed), which is what a fixed-price change costs a small team */
+    hours_impact?: number;
+    /** What the client loses if the answer is no */
+    if_not_made?: string;
     status: "requested" | "approved" | "rejected";
   }[];
   price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
@@ -11563,8 +11748,34 @@ export type ServiceEngagement = {
   /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
   handoffs?: string[];
   status: "proposed" | "active" | "paused" | "closed" | "cancelled";
-  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
+  /** The close review (APQC 5.4.3): what went well, why anything overran, what can be reused, the client's feedback */
   review?: string;
+  /** What is still to be settled or done on either side that is no deliverable, from the first review of the contract to after the job closes */
+  open_items?: {
+    id: string;
+    /** What is left to do */
+    item: string;
+    /** Who has it: a person, or a role at the client */
+    owner: string;
+    /**
+     * @format date
+     */
+    due?: string;
+    /**
+     * The day it was done. Absent, with no dropped_because: it is still open
+     * @format date
+     */
+    done_on?: string;
+    /** Why it will not be done after all */
+    dropped_because?: string;
+  }[];
+  /**
+   * The day the job was declared closed
+   * @format date
+   */
+  closed_on?: string;
+  /** Who declared it closed: a person or a role */
+  closed_by?: string;
   note?: string;
 };
 
@@ -11583,22 +11794,50 @@ export type ServiceLevel = {
   /** The customer id, when the promise is made to one customer rather than to everyone on the offer */
   customer?: string;
   /** What is promised, each measurable and each with the way it is measured */
-  targets: {
+  targets: ({
     id: string;
     /** What is measured, in plain words (uptime, time to first answer, time to fix) */
     measures: string;
-    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours) */
-    target: string;
+    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it */
+    target?: string;
     /** The period the target is read over */
     window?: "day" | "week" | "month" | "quarter" | "year";
     /** How it is measured and from which record or tool */
     method?: string;
-  }[];
+    /** The metric that reads it, by id. Its readings are what was delivered, and its bands say how near a miss is */
+    metric?: string;
+    /** The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored */
+    threshold?: {
+      comparison: "at-least" | "at-most";
+      value: number;
+      /** The unit the reading is in (percent, working hours) */
+      unit: string;
+    };
+    /** What one miss of this target is worth to whoever it was promised to */
+    remedy?: {
+      /** Money back, the work done again, more time, or something else */
+      kind: "credit" | "repeat" | "extension" | "other";
+      value?: number;
+      /** What value counts (percent of the month's fee, days) */
+      unit?: string;
+    };
+  } & ({
+    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it */
+    target: string;
+  } | {
+    /** The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored */
+    threshold: {
+      comparison: "at-least" | "at-most";
+      value: number;
+      /** The unit the reading is in (percent, working hours) */
+      unit: string;
+    };
+  }))[];
   /** When the targets hold, with the time zone (Monday to Friday, 9 to 5 Central) */
   service_hours?: string;
   /** What does not count against a target (planned maintenance, an outage the customer caused, a third party down) */
   exclusions?: string[];
-  /** What the customer gets when a target is missed (a service credit, a free month, an extension) */
+  /** How a remedy is claimed and what holds for every target; what one miss of one target is worth is on the target */
   remedy?: string;
   /** How often performance against the targets is reviewed with whoever it was promised to */
   review_cycle?: "monthly" | "quarterly" | "half-yearly" | "yearly";
@@ -11644,6 +11883,48 @@ export type ServiceOffer = {
   runbook?: string;
   /** The product card this offer belongs to, by id, when the venture keeps one */
   product?: string;
+  /** What one sale of this service takes, skill by skill. Set beside the forecast it gives the hours the business will need, which is worked out and never stored */
+  skills?: {
+    /** The skill, by id */
+    skill: string;
+    /** The level the work needs, by its number on the skill */
+    level?: number;
+    /** The usual hours of this skill that one sale takes. duration_days is elapsed time, not work */
+    hours?: number;
+  }[];
+  /** The process this service is delivered by, by id. Its steps, checks and roles live there, and the runbook is the document made from it */
+  process?: string;
+  /** What limits the service, each in the words a customer would be told. How much the business can carry in a week is not one of these */
+  constraints?: {
+    /** volume: how much one sale can take, such as people in a session. place: where. hours: when. technology: what it works on. notice: how far ahead it must be asked for */
+    kind: "volume" | "place" | "hours" | "technology" | "notice";
+    /** The limit, in a sentence */
+    limit: string;
+  }[];
+  /** Each place the work needs, as a need and not as an address */
+  places?: {
+    /** What is done there */
+    used_for: string;
+    /** How many people it must hold at once */
+    people?: number;
+    /** Whether what is said or shown there must not be heard or seen by others */
+    private?: boolean;
+    /** What it must be close to, or kept apart from */
+    near?: string;
+  }[];
+  /** The equipment and software the work needs, as a need and not as the thing the business owns */
+  equipment?: {
+    /** The thing, in plain words */
+    what: string;
+    quantity?: number;
+  }[];
+  /** Who answers for the service: a person by id, or a role */
+  owner?: string;
+  /**
+   * When it is next decided whether to keep, change or retire it
+   * @format date
+   */
+  review_due?: string;
   /** offered once a person has approved it for sale */
   status: "draft" | "offered" | "retired";
   note?: string;
