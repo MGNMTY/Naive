@@ -7,7 +7,7 @@
 //   1. the definition is superseded                                                     superseded
 //   2. no reading under the current definition version                                  nodata
 //   3. fewer readings under it than min_count (one when absent)                         insufficient
-//   4. the latest reading's inputs differ from the sources' versions now, or its
+//   4. the latest reading's inputs differ from the sources' versions now, a source was added or went away, or its
 //      definition version is not the current one                                       stale
 //   5. the latest value is in the breach band: breach; in the warning band: warning; else within
 // Bands are read with target.direction: up means lower is worse, down means higher is worse, hold reads both sides.
@@ -107,7 +107,8 @@ export function metricState(input: MetricInput): { readonly s: MetricState; read
   const minCount = input.definition.min_count ?? 1;
   if (mine.length < minCount) return { s: "insufficient", data: { rule: 3, latest: null, moved: [] } };
   const latest = mine.reduce((a, b) => (b.as_of >= a.as_of ? b : a));
-  const moved = latest.inputs.filter((i) => input.sources.get(i.route) !== i.version).map((i) => i.route);
+  const counted = new Set(latest.inputs.map((i) => i.route));
+  const moved = [...latest.inputs.filter((i) => input.sources.get(i.route) !== i.version).map((i) => i.route), ...[...input.sources.keys()].filter((route) => !counted.has(route))];
   if (moved.length > 0) return { s: "stale", data: { rule: 4, latest, moved } };
   return { s: bandOf(latest.value, input.definition), data: { rule: 5, latest, moved: [] } };
 }
