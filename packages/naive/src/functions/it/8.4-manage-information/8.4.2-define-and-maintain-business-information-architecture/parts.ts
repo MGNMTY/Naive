@@ -1,40 +1,20 @@
 // What 8.4.2's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
 import { valuesAt } from "../../../../core/field-path.ts";
-import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Rec } from "../../../../engine/program/program.ts";
-import { onlyIdOf } from "../../../../engine/program/records.ts";
 import { ArchitecturePrinciple } from "../../../../records/types/architecture-principle.record.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
-import { People } from "../../../../records/types/people.record.ts";
-import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import type { How } from "../../as-specified.ts";
-import { E8_4_2_4, E8_4_2_5 } from "../../handles.ts";
+import { E8_4_2_5 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
 import { writing } from "./what-it-writes.ts";
 
-const MAP = onlyIdOf(placeOf(KnowledgeSources)) ?? "sources";
 /** What a field says, as words. Nothing where the record does not say. */
 const says = (r: Rec, path: string): readonly string[] => valuesAt(r.value, path).filter((x): x is string => typeof x === "string" && x !== "");
-
-export const recordOwners: readonly [Writing, How] = [specOf(writing, E8_4_2_4), {
-  title: "Establish data ownership and stewardship responsibilities",
-  parts: {
-    [KnowledgeSources.id]: {
-      prompt: "The business keeps one map of where its records live. Give each kind of record in the data model a line on it. Keep the home the map gives it already, and write venture, the business's own folder, where the map gives none. Do not name an owner.",
-      items: (read) => {
-        const models = read(VentureDataModel).filter((r) => !says(r, "status").some((s) => s === "superseded" || s === "retired")), map = read(KnowledgeSources);
-        // A map that is only now begun names no other place, because every record is still in the business's own folder.
-        return models.length ? [{ about: MAP, from: [[KnowledgeSources, map], [VentureDataModel, models], [People, read(People)]], ...(map.length ? {} : { settled: { sources: [], records: {} } }) }] : [];
-      },
-      question: "For each kind of record, which one role answers for it being true, complete and on time? Name a role somebody fills today, or yourself.",
-    },
-  },
-}];
 
 /** The kinds of things that hold records. A device or a network is none of them. */
 const STORES: readonly string[] = ["application", "data-store", "account"];

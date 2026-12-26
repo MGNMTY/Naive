@@ -6,9 +6,8 @@ import { ChangeRequest } from "../../../../records/types/change-request.record.t
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
-import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { recordMoves, recordOwners } from "./parts.ts";
+import { recordMoves } from "./parts.ts";
 
 const none: Facts = { today: "2026-03-02", records: new Map(), met: new Set(), verdicts: new Map() };
 const readOf = (all: Readonly<Record<string, readonly Rec[]>>): Read => (r) => all[r.id] ?? [];
@@ -43,11 +42,4 @@ test("what a closed tool held needs a home until the map gives it another", () =
 test("a failing tool moves the records that go stale with it", () => {
   const all = { [Connection.id]: [tool("one", ["a", "b"], { status: "failing", failure: { stale: ["a"] } })], [KnowledgeSources.id]: [map(line("a", "one"), line("b", "one"))] };
   assert.deepEqual(about(all), ["one-home-for-a"]);
-});
-
-test("the map is gone through for the data models in use, and a new one starts with no other place", () => {
-  const items = recordOwners[1].parts[KnowledgeSources.id]!.items, models = [{ id: "now", value: { status: "draft" } }, { id: "old", value: { status: "retired" } }];
-  const [fresh] = items(readOf({ [VentureDataModel.id]: models }), none), [kept] = items(readOf({ [VentureDataModel.id]: models, [KnowledgeSources.id]: [map()] }), none);
-  assert.deepEqual([linksTo(fresh!, VentureDataModel.id), fresh!.settled, kept!.settled], [["now"], { sources: [], records: {} }, undefined]);
-  assert.deepEqual(items(readOf({ [VentureDataModel.id]: models.slice(1) }), none), []);
 });
