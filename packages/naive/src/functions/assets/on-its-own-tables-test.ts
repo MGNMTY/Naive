@@ -1,4 +1,4 @@
-// The nine record types Assets owns, written through the door on a real Postgres: each filled record becomes a row in
+// The twenty-three record types Assets owns, written through the door on a real Postgres: each filled record becomes a row in
 // its own table, reads back whole, and is refused with nothing left behind when a field is wrong. TEST ONLY records.
 //   node packages/naive/src/functions/assets/on-its-own-tables-test.ts
 import { isDeepStrictEqual } from "node:util";
@@ -57,7 +57,7 @@ const problems = async (check: (type: string, record: { readonly [k: string]: Js
 const idOf = (record: { readonly [k: string]: Json }) => String(record["id"]);
 
 const cases: readonly (readonly [string, () => Promise<readonly string[]>])[] = [
-  ["each of the nine filled records is kept by the door", () => problems(async (t, r) => {
+  ["each of the twenty-three filled records is kept by the door", () => problems(async (t, r) => {
     const out = await write(t, idOf(r), 0, r);
     return Exit.isSuccess(out) ? null : `${t}: ${String(out.cause)}`;
   })],
