@@ -18,7 +18,7 @@
 // approves arithmetic, and a computed component is either live, recomputed whenever a record it reads is written, or
 // PINNED, its figures stored as of the moment it was computed, which is what a quarterly report is: the quarter's
 // numbers do not move when a later record is written. A component whose contents no record of ours can hold is `void`: nothing fills it, which is
-// what 325 of Strategy's 420 content items are today (packages/naive/src/checks/check-document-contents.ts).
+// what most of Strategy's content items are today (packages/naive/src/checks/check-document-contents.ts).
 //
 // The four invariants the model checks are the four this table keeps. Nothing is held that nobody approved, nothing
 // is held that no record stands behind (the `has-a-record` guard on `fill`), Naive approves only where the business
