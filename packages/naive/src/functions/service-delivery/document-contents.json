@@ -1121,7 +1121,7 @@
      "item": "How likely each deal is to be won",
      "state": "absent",
      "fix": "other-record",
-     "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. Marketing and Sales proposes opportunity.win_probability for it, not agreed yet; what the figure was counted from has to be held beside it.",
+     "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. Marketing and Sales proposes opportunity.win_probability for it, with percent, basis (what it was counted from) and as_of, not agreed yet.",
      "fields": [],
      "holder": null
     },
