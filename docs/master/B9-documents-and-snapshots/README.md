@@ -110,6 +110,8 @@ Full Mermaid sequence diagrams for all four scenarios are in [runtime-and-contro
 
 The component's scenario is on that page too, [a competitors passage is filled, approved and computed](runtime-and-controls.md#runtime-view-a-competitors-passage-is-filled-approved-and-computed): `Component.cfg`, `ComponentDerived.cfg` and `ComponentPinned.cfg` hold; `ComponentLoose.cfg`, `ComponentNoStale.cfg`, `ComponentFromNothing.cfg` and `ComponentPinnedGoesStale.cfg` break.
 
+Who may do each step of it is the second model, [who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage): `ComponentWho.cfg`, `ComponentWhoLaw.cfg`, `ComponentWhoComputed.cfg` and `ComponentWhoPinned.cfg` hold; `ComponentWhoOpenFill.cfg`, `ComponentWhoOpenCompute.cfg`, `ComponentWhoNameInMessage.cfg`, `ComponentWhoLimitInMessage.cfg`, `ComponentWhoComputeAnything.cfg`, `ComponentWhoAnyVersion.cfg`, `ComponentWhoLimitOverLaw.cfg`, `ComponentWhoApprovesAgain.cfg` and `ComponentWhoToldNotCompared.cfg` break.
+
 ### 7.1 A team member restyles the pitch deck (working copy)
 
 A team member takes a working copy of the pitch deck, restyles freely (design permission), rewords the mission (wording permission), and proposes the edit to the founder, who accepts. Failure paths: [NoBase.cfg](models/snapshot/NoBase.cfg) breaks NoLostUpdate in 3 steps (refused by base-hash check, refiling with both versions); [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks NoLockedReword in 1 step (refused before reword); [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks NoUnauthorizedWrite in 2 steps (files proposal instead of writing); [NoMark.cfg](models/snapshot/NoMark.cfg) breaks EditedIsMarked in 1 step (every reword is marked edited).
@@ -187,22 +189,22 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## 12.1 Gap table for the `component` kind
 
-The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
+The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale. Code fills or computes it, a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage), EE-593).
 
 | # | State | Answer |
 |---|---|---|
 | 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. |
-| 2 | answered | A write to a bound record moves a waiting or held component to stale, unless it is pinned ([the component](models/component/README.md), `FactWritten` and `FactMoves`; the `bound-record-changed` move). |
-| 3 | answered | The activity that writes the bound record produces the component, which is a `binds` edge from the activity's own node; a computed component is derived on read and nothing starts itself ([section 4.1](#41-two-kinds-of-document-one-kind-of-view)). |
-| 4 | answered | A component whose record is not there is empty, and `fill` is refused without one (`has-a-record`), so an empty passage is a state and never a blank that reads as a fact ([the component](models/component/README.md), `HeldOnSomething`). |
+| 2 | answered | A write to a bound record moves a waiting or held component to stale, unless its figures are stored, and an old yes no longer fits the passage made next ([the component](models/component/README.md), `FactWritten` and `FactMoves`; the `bound-record-changed` move). |
+| 3 | answered | The activity that writes the bound record produces the component, which is a `binds` edge from the activity's own node; a computed component is derived on read and nothing starts itself. The projector fires `fill` and `compute`, and a person or a limit answers ([section 4.1](#41-two-kinds-of-document-one-kind-of-view)). |
+| 4 | answered | A component whose record is not there is empty, and `fill` is refused without one that carries its hash (`has-a-record`), so an empty passage is a state and never a blank that reads as a fact ([the component](models/component/README.md), `HeldOnSomething`). |
 | 5 | answered | A component waits in `waiting` until a person approves, or Naive does within its limit; nothing times it out ([the component](models/component/README.md), `PersonApproves` and `NaiveApproves`). |
-| 6 | answered | The moves are idempotent: a second fill leaves it waiting and a second approval leaves it held, and every act is admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) check 1). |
-| 7 | answered | A wrong figure is the record's, not the passage's: the passage says what the record says, and writing the record again restales it so it is approved afresh ([the component](models/component/README.md), `NothingHeldOnAMovedFact`). |
+| 6 | answered | The moves are idempotent: a second fill leaves it waiting and a second approval leaves it held, a second `take-back` leaves it waiting, and every act is admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) check 1). |
+| 7 | answered | A wrong figure is the record's, not the passage's: the passage says what the record says, and writing the record again restales it so it is approved afresh. A wrong yes is taken back by a person, theirs or Naive's, and Naive does not give it again for that version ([the component](models/component/README.md), `NothingHeldOnAMovedFact` and `TakenBackStaysWithAPerson`). |
 | 8 | not applicable | A component is a passage, computed by code with no model call; its cost belongs to the activity that produces it. |
 | 9 | not applicable | A component never leaves the box. The document that references it does, which is this view's row 9. |
 | 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([its table](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
 | 11 | answered | A component dropped from a document is retired with its passage ([section 4.4](#44-waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)). |
-| 12 | answered | A person approves, or Naive within the limit the business set and refused outside it; what is recorded is who or what approved, on which inputs, under which limit ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`). |
+| 12 | answered | One party for each event: the projector fills and computes, a person approves and takes back, and Naive's door approves within a limit the business set, never over what the law leaves to a person. An agent's yes is held as a draft. The passage keeps who approved, a person or Naive, and the version the yes was for, and the timeline's line keeps the name ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`, `TheNameIsTrue`, `ApprovedWhatWasRead`, `TheLawKeepsAPerson`). |
 
 ## 13. Open work
 

@@ -75,7 +75,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/component-who-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8d816c59d7c162fcbd9657c5268d049192c41155",
     "frozen": [
       "packages/naive/src/engine/kinds/component-who-test.ts"
     ],
