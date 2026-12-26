@@ -7,7 +7,7 @@ import { argvOf, Case, judge, readExit, readTlc } from "./case.ts";
 import { coverage, type Baseline, type Tree } from "./coverage.ts";
 import { checkOf, due, EVERY, issuePlan, titleOf } from "./health.ts";
 import { applyEdit, coverageCorpus, type Corpus } from "./runner.ts";
-import { MemoryFs, Files } from "../../../kernel/src/ports/fs.ts";
+import { MemoryFs, Files } from "../../../effect-base/src/fs.ts";
 
 const decode = Schema.decodeUnknownSync(Case);
 const good = decode({ id: "good", check: "daedalus:x", source: { _tag: "seed" }, about: "main", expect: "pass" });
@@ -39,6 +39,7 @@ test("TLC's output reads as the rule it broke", () => {
   assert.deepEqual(readTlc(12, "Error: Invariant Safe is violated.\nError: The behavior up to this point is:"), { verdict: "fail", text: "breaks Safe" });
   assert.deepEqual(readTlc(11, "Error: Deadlock reached."), { verdict: "fail", text: "breaks deadlock" });
   assert.deepEqual(readTlc(13, "Error: Temporal properties were violated.\nError: Property Live is violated."), { verdict: "fail", text: "breaks Live" });
+  assert.deepEqual(readTlc(13, "Error: Action property PastKept is violated.\nError: The behavior up to this point is:"), { verdict: "fail", text: "breaks PastKept" });
   assert.equal(readTlc(255, "Error: parse error").verdict, "cannot-run");
 });
 

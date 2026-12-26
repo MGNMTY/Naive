@@ -28,8 +28,8 @@
 // door does not admit a profile write through this kind: `packages/naive/src/engine/idea.ts` asks `transition` before
 // every write it makes, which is the only writer of a profile besides a person's editor.
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 
 const KIND = "idea-slot" as KindId;
 /** No guard of this kind reads the clock, so one step of it answers the same at every instant. */

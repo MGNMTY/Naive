@@ -18,4 +18,4 @@ A release that changes the grace before it starts applies to it: only a date som
 
 ## The code it is held to
 
-- [A release compares the state and the dates it waits on](../../../../../packages/kernel/src/machine/timers.ts#L52-L55), the variable `PENDING`.
+- [A release compares the state and the dates it waits on](../../../../../packages/statechart/src/timers.ts#L52-L55), the variable `PENDING`.

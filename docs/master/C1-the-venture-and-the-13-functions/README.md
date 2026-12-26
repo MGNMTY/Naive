@@ -142,23 +142,7 @@ Not built (owner F-master): the founder as the only sender of the start's `claim
 
 ### 3.1 Revisiting a record at a phase gate
 
-A business locks a record in during a phase and looks at it again at the next one.
-At a gate each master record the gate names is presented, and the founder confirms it
-(looked at, still true), supersedes it (a new version holding from today, [B7](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held))
-or skips it. All three are recorded, because silence cannot be told from neglect: a
-business that never touches its business plan ends with a clean record of deciding
-that at each gate rather than five blanks. A skip never refuses the phase change.
-
-The review is lighter in Discovery, where the content moves most, and stricter from
-Beachhead on, where people and money rest on the record. The gate's own strictness is
-already data ([gate-policies.json](../../../packages/naive/src/phases/README.md)); what a
-revisit adds is that a record which already exists is put in front of a person again
-rather than only measured.
-
-[The gate revisit](models/gate-revisit/README.md) model-checks it, and its bug path is
-the race a founder really meets: the gate shows version 1, a run writes version 2 while
-they read, and a confirm records agreement to words they never saw. So the gate carries
-the version it showed and a confirm is about that version.
+What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md), where this section's words moved. [The gate revisit](models/gate-revisit/README.md) is its model.
 
 The revisit is not built: the gate scores items from the venture folder today and
 records no revisit at all.
@@ -167,7 +151,7 @@ records no revisit at all.
 
 - **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
 - **E2 One promise, three homes** and **E3 Surveys.** Reopened by T8 ([B3](../B3-theorems-t1-to-t8/README.md)): split by service and by audience, each part owned where its writers' lowest common ancestor is. (Their first answers, one `service-level` owned by Service delivery and one `survey` owned by Customer service, are superseded.)
-- **E4 Legal.** Contracts split by counterparty role and live with their functions; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles.
+- **E4 Legal.** Every contract with a party outside is one type, `contract`, kept by External relationships (EE-598, which replaces the split by counterparty role), and an employee's terms stay with Human capital; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles.
 - **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
 
 ## Runtime view
@@ -213,6 +197,12 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 4. If Run 1 crashed after writing partial files, Run 2 refuses takeover and marks the folder `stale` so partial files are never silently overwritten.
 5. Failure paths: `Start.cfg` and `StartRace.cfg` (no claim: `NoHalfBusiness` and `OneRunPerFolder` break); `StartClaimOnly.cfg` (no re-check after claim: `OnlyOneWriterEver` breaks); `StartStuck.cfg` (dead lock treated as live: `NeverStuck` breaks); `StartTakeLive.cfg` (takeover without checking liveness: `OneRunPerFolder` breaks); `StartTakeBlind.cfg` (blindly removing another taker's lock: `OneRunPerFolder` breaks); `StartTakeNorecheck.cfg` (takeover without re-checking folder emptiness: `NeverTouchesStale` breaks).
 
+### Scenario 3: the founder confirms a record at a gate while a run rewrites it (the GateRevisit bug paths)
+
+[Walked on the gate revisit page](gate-revisit.md#2-runtime-view-the-founder-confirms-the-problem-statement-at-the-discovery-gate-while-a-run-rewrites-it), from TLC's traces. The revisit in this scenario is not built, and each of its steps says so.
+
+Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current version, not the one shown: `ConfirmRecordsWhatWasOpen` breaks); `GateRevisitSilence.cfg` (a phase is left with nothing recorded: `EveryPhaseLeftIsAnswered` breaks); `GateRevisitBlocking.cfg` (a skip refuses the phase change: `NotStuckOnASkip` breaks).
+
 ## Relationships
 
 | View | Relationship |
@@ -232,7 +222,9 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 ## Models
 
-Three TLA+ models sit under this view and have been verified with TLC (all 15 configurations checked):
+Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
+
+A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day. Its rows come first in the table.
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
@@ -279,7 +271,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | C1-E1 | The `handoff` record type is deleted and its writing steps are `B8:request` nodes. | code predicate | `none: not built` |
 | C1-E2 | `service-level` splits by service and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
 | C1-E3 | `survey` splits by audience and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
-| C1-E4 | Contracts split by counterparty role with their owning functions; `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
+| C1-E4 | One contract type for every party outside, owned by External relationships (EE-598); `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
 | C1-E5 | Missing product registration schema (6.3.1) enters through B5 as a need when a business raises it. | person's act | `none: not built` |
 | C1-P1 | At most one lifecycle phase transition may land per read, gated by compare-and-write under a lock. | model invariant | [PhaseLock.cfg](models/phase/PhaseLock.cfg) (`OneStepMoves`) |
 | C1-S1 | At most one active `naive new` run writes a local folder, partial stale folders are never overwritten, and empty dead locks never wedge a folder. | model invariant | [StartFixed.cfg](models/start/StartFixed.cfg), [StartStale.cfg](models/start/StartStale.cfg) (`OneRunPerFolder`, `NoHalfBusiness`, `OnlyOneWriterEver`, `NeverStuck`, `NeverTouchesStale`) |
@@ -328,17 +320,5 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
 
 ## Folded out of this view
-- Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.
-- R1's "one function or the venture" is replaced by the confirmed T5 and T8 wording (04:18Z).
-- R4 rewritten: the boundary handoff is the B8 request rising to the lowest common ancestor; "handoff" dropped as a concept (confirmed by Torian 04:32Z).
-- R6, R8 and R9 now link the views that define them; R9 places the membership test as the last gate of the need procedure.
-- E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. Section 11 part 11's history lines are folded into each case.
-- "The coverage check of section 6" now points to the planned check in the not-built list.
 
-## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
-- Section 3, the target across nine functions, is removed: all 13 are re-derived, and a target is a plan.
-- New section 3: level 0, the venture, with its own table. Before, 51 requests went to venture types that no table wrote.
-- R10 added: the tables are checked together. Each per-function check had passed while the tables contradicted each other.
-- E1: the `handoff` record type is deleted (R4 had already dropped the concept).
-- E5's recommendation is removed. The gap is a need when a business raises it.
-- Header: verification method and evidence now name the TLC model for R3 and the cross-function check.
+The notes on what was folded out, and those of the pstack review of group C of 2026-12-15, are on [the page beside this README](beside-the-readme.md#folded-out-of-the-view).

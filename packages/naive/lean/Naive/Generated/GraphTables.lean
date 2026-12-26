@@ -226,6 +226,32 @@ def change_request : Table := {
 }
 /-- The channel kind's table, as describe in machine.ts gives it. -/
 def channel : Table := access_grant
+/-- The component kind's table, as describe in machine.ts gives it. -/
+def component : Table := {
+  states := [
+    { name := "void", stage := .absent, absorbing := false },
+    { name := "empty", stage := .absent, absorbing := false },
+    { name := "derived", stage := .absent, absorbing := false },
+    { name := "waiting", stage := .proposed, absorbing := false },
+    { name := "held", stage := .done, absorbing := false },
+    { name := "stale", stage := .«open», absorbing := false }
+  ],
+  events := [
+    { kind := "fill", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "approve", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "compute", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "bound-record-changed", cls := .reaction, fire := .system "projector", agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "empty", event := "fill", to := some "waiting", guards := ["has-a-record"] },
+    { src := "stale", event := "fill", to := some "waiting", guards := ["has-a-record"] },
+    { src := "waiting", event := "approve", to := some "held", guards := ["within-its-limit"] },
+    { src := "derived", event := "compute", to := some "held", guards := ["has-a-record"] },
+    { src := "stale", event := "compute", to := some "held", guards := ["has-a-record"] },
+    { src := "waiting", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] },
+    { src := "held", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] }
+  ]
+}
 /-- The configuration-item kind's table, as describe in machine.ts gives it. -/
 def configuration_item : Table := access_grant
 /-- The conformance kind's table, as describe in machine.ts gives it. -/
@@ -948,33 +974,6 @@ def recipe : Table := {
     { src := "held", event := "propose-rollback", to := none, guards := ["has-live", "no-rollback-open"] },
     { src := "rollback-proposed", event := "decide-rollback", to := some "live", guards := ["answers-the-open"] },
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
-  ]
-}
-/-- The relation kind's table, as describe in machine.ts gives it. -/
-def relation : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "active", stage := .done, absorbing := false },
-    { name := "retracted", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "observe", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
-    { kind := "assert", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "amend", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retract", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "lose", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "propose", to := some "proposed", guards := [] },
-    { src := "absent", event := "observe", to := some "active", guards := [] },
-    { src := "proposed", event := "assert", to := some "active", guards := [] },
-    { src := "proposed", event := "reject", to := some "retracted", guards := [] },
-    { src := "active", event := "amend", to := none, guards := [] },
-    { src := "active", event := "retract", to := some "retracted", guards := [] },
-    { src := "active", event := "lose", to := some "retracted", guards := ["observed"] }
   ]
 }
 /-- The request kind's table, as describe in machine.ts gives it. -/

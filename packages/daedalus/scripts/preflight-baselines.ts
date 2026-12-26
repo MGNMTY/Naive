@@ -20,9 +20,9 @@
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
 
 import { Effect } from "effect";
-import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
@@ -46,11 +46,13 @@ export const BASELINES: readonly Baseline[] = [
   b("docs/master/no-spec-builds.json", "packages/daedalus/scripts/preflight.ts"),
   b("packages/daedalus/src/consumer-readiness/unused.json", "packages/daedalus/src/consumer-readiness/check.ts"),
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
+  b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
   b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
   b("packages/daedalus/src/citations/", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/views/*.json", fields: ["standards"] }]),
+  b("packages/daedalus/src/checks/groundwork.json", "packages/daedalus/src/checks/check-groundwork.ts", [{ paths: "packages/**/*.design.ts" }]),
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
   b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
@@ -73,6 +75,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/checks/program-places.json", "packages/naive/src/checks/check-program-places.ts", [{ paths: "packages/naive/src/functions/**" }]),
   b("packages/naive/src/checks/unread-fields.json", "packages/naive/src/checks/check-unread-fields.ts", [{ paths: "packages/naive/src/engine/**" }, { paths: "packages/naive/src/functions/**" }]),
   b("packages/naive/src/checks/source-roles.json", "packages/naive/src/checks/check-source-roles.ts", [{ paths: "packages/naive/src/records/data-model.json" }, { paths: "packages/naive/src/functions/*/record-types.json" }]),
+  b("packages/naive/src/checks/record-references.json", "packages/naive/src/checks/check-record-references.ts", [{ paths: "packages/naive/src/records/examples/**" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
   b("packages/naive/src/checks/bare-tasks.json", "packages/naive/src/checks/check-programs.ts", [{ paths: "packages/naive/src/functions/**/program.ts" }]),
   b("packages/naive/src/checks/record-placement.json", "packages/naive/src/checks/check-record-placement.ts", [{ paths: "packages/naive/lean/Naive/Generated/RecordPlacementCases.lean" }]),

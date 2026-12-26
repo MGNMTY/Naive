@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-Across executable models there is no total order; a message is decided only after the messages that caused it, and every message is decided: admitted, or refused with a line that moves no state. Its design is in [hosts and executable models](../../hosts-and-boxes/README.md).
+Across executable models there is no total order; a message is decided only after the messages that caused it, and every message is decided: admitted, or refused with a line that moves no state.
 
 | File | Holds |
 |---|---|

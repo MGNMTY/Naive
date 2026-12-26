@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "contract.schema.json",
   "title": "Contract",
-  "description": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements).",
+  "description": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements).",
   "type": "object",
   "required": [
     "id",
@@ -52,6 +52,12 @@
         "reseller",
         "option",
         "insurance",
+        "investor-rights",
+        "side-letter",
+        "membership",
+        "memorandum",
+        "grant",
+        "sponsorship",
         "other"
       ],
       "description": "What kind of agreement it is"
@@ -143,7 +149,8 @@
           "on": {
             "enum": [
               "us",
-              "them"
+              "them",
+              "both"
             ],
             "description": "Which side the term binds"
           },
@@ -496,6 +503,306 @@
         }
       }
     },
+    "lines": {
+      "type": "array",
+      "description": "What is to be supplied, one line per item. Left out where quote names a quote that holds the lines. How a charge is worked out sits in charges",
+      "items": {
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The good or service"
+          },
+          "item": {
+            "type": "string",
+            "description": "The inventory item id, where the business holds one"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How much of it"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What one unit is, such as each, kilogram or hour"
+          },
+          "unit_price": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The price of one unit",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "payment_terms": {
+      "type": "string",
+      "description": "When and how what is owed is paid, in the words of the agreement, such as 30 days from delivery"
+    },
+    "amends": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The contract id this one changes, always the one first signed, which is never rewritten. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, a term named in removes is gone, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds"
+    },
+    "removes": {
+      "type": "array",
+      "description": "The ids of the terms of the contract in amends that no longer hold. Left out when amends is",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled"
+    },
+    "quote": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one"
+    },
+    "allowed_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty"
+    },
+    "ending": {
+      "type": "object",
+      "required": [
+        "notice_on",
+        "by",
+        "last_day"
+      ],
+      "additionalProperties": false,
+      "description": "The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back",
+      "properties": {
+        "notice_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the notice was given"
+        },
+        "by": {
+          "enum": [
+            "us",
+            "them"
+          ],
+          "description": "Which side gave it. The business gives notice only after a person decided to"
+        },
+        "last_day": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it runs because of the notice, whatever day was signed in ends"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why it is ended, with no personal details"
+        }
+      }
+    },
+    "selling_together": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For an agreement with a sales partner, what the two sides set out to do together. Left out for every other kind",
+      "properties": {
+        "goals": {
+          "type": "array",
+          "description": "The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it",
+          "items": {
+            "type": "object",
+            "required": [
+              "goal",
+              "set_for"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "goal": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The goal id"
+              },
+              "set_for": {
+                "enum": [
+                  "this-partner",
+                  "whole-alliance"
+                ],
+                "description": "Whether this partner alone is to reach it, or all partners of the alliance together"
+              },
+              "term": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term"
+              }
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "uniqueItems": true,
+          "description": "The product ids the partner may sell. Left out when it covers everything the business sells"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "uniqueItems": true,
+          "description": "The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group"
+        },
+        "stages": {
+          "type": "array",
+          "description": "The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "stage",
+              "opens_when"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A short name for the stage"
+              },
+              "stage": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the two sides do together in this stage"
+              },
+              "opens_when": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "What must be true before the stage begins, one condition per line"
+              }
+            }
+          }
+        },
+        "wind_down": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How the partnership would be ended in good order",
+          "properties": {
+            "set_off_by": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "What sets a wind-down off, one event per line"
+            },
+            "customers": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What happens to the customers the two sides share, and who serves them afterwards"
+            },
+            "assets": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What happens to stock, materials and anything else the two sides share or hold for each other"
+            }
+          }
+        },
+        "joint_decisions": {
+          "type": "array",
+          "description": "How the two sides decide what they must decide together",
+          "items": {
+            "type": "object",
+            "required": [
+              "about",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the decision is about, such as a joint promotion"
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who from each side decides it, and how they reach a yes"
+              }
+            }
+          }
+        },
+        "dispute_steps": {
+          "type": "array",
+          "description": "The steps a dispute goes through before it reaches a court, in order",
+          "items": {
+            "type": "object",
+            "required": [
+              "step"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is done, and by whom on each side"
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "How many days the step may take before the next one begins"
+              }
+            }
+          }
+        }
+      }
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When the business next reviews it"
+    },
+    "confidential": {
+      "type": "array",
+      "description": "What the business may not tell others about it, one line each",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
@@ -512,14 +819,22 @@
           "stage": "proposed"
         },
         "issued": {
-          "stage": "open"
+          "stage": "open",
+          "still_open": [
+            "ending",
+            "review_due"
+          ]
         },
         "settled": {
           "stage": "done",
           "absorbing": true
         },
         "disputed": {
-          "stage": "open"
+          "stage": "open",
+          "still_open": [
+            "ending",
+            "review_due"
+          ]
         },
         "void": {
           "stage": "gone",

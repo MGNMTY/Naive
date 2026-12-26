@@ -8,9 +8,9 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; Phase A send log implemented |
-| Serves | FD5 (documents are compiled views of records), FD3 (only a person commits the business in public) |
+| Serves | FD5 (documents are compiled views of records), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one) |
 | Verification method | analysis and test (Phase A) |
-| Evidence | [Snapshot](models/snapshot/Snapshot.tla), [Copy](models/copy/Copy.tla), [Publish](models/publish/Publish.tla), [AiShare](models/ai-share/AiShare.tla), [Component](models/component/README.md), [document](kinds/document.json), [copy-element](kinds/copy-element.json), [publication](kinds/publication.json) |
+| Evidence | [Snapshot](models/snapshot/Snapshot.tla), [Copy](models/copy/Copy.tla), [Publish](models/publish/Publish.tla), [AiShare](models/ai-share/AiShare.tla), [document](kinds/document.json), [copy-element](kinds/copy-element.json), [publication](kinds/publication.json) |
 | Encoded as schema | partial (document, copy-element, and publication kinds encoded) |
 | Implemented | partial (Phase A send log, router, gate, decisions, delegation, and read-back built) |
 | Sources | Two kinds of document and snapshots (2026-12-14); EE-308; EE-376; EE-379; EE-380; EE-381; EE-400; EE-401 |
@@ -37,7 +37,7 @@ Provided faces are derived from [document](kinds/document.json) (version 8ded0b9
 |---|---|---|
 | Purpose | the AI share of every publication, shown on every publish card ([runtime-and-controls.md](runtime-and-controls.md), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
 | Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's Compiled and disclosures (off graph) |
-| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's decision: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
+| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400). Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | the Decisions view's decision: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's decide, withdraw and reopen (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's route; the master record (ownership view prose, off graph) |
 | Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut; the AI share and its clearance (not built) | the sha256 of each bound record; the input origin of each inserted run (request AP2 to the web app view) |
@@ -107,6 +107,8 @@ Declared in [interface.json](interface.json):
 ## 7. Runtime view
 
 Full Mermaid sequence diagrams for all four scenarios are in [runtime-and-controls.md](runtime-and-controls.md). Summary and TLC failure paths:
+
+The component's scenario is on that page too, [a competitors passage is filled, approved and computed](runtime-and-controls.md#runtime-view-a-competitors-passage-is-filled-approved-and-computed): `Component.cfg`, `ComponentDerived.cfg` and `ComponentPinned.cfg` hold; `ComponentLoose.cfg`, `ComponentNoStale.cfg`, `ComponentFromNothing.cfg` and `ComponentPinnedGoesStale.cfg` break.
 
 ### 7.1 A team member restyles the pitch deck (working copy)
 
@@ -185,7 +187,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## 12.1 Gap table for the `component` kind
 
-The component node kind ([the component](models/component/README.md), [`kinds/component.ts`](../../../packages/naive/src/engine/kinds/component.ts)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
+The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
 
 | # | State | Answer |
 |---|---|---|
@@ -198,7 +200,7 @@ The component node kind ([the component](models/component/README.md), [`kinds/co
 | 7 | answered | A wrong figure is the record's, not the passage's: the passage says what the record says, and writing the record again restales it so it is approved afresh ([the component](models/component/README.md), `NothingHeldOnAMovedFact`). |
 | 8 | not applicable | A component is a passage, computed by code with no model call; its cost belongs to the activity that produces it. |
 | 9 | not applicable | A component never leaves the box. The document that references it does, which is this view's row 9. |
-| 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([`kinds/component.ts`](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
+| 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([its table](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
 | 11 | answered | A component dropped from a document is retired with its passage ([section 4.4](#44-waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)). |
 | 12 | answered | A person approves, or Naive within the limit the business set and refused outside it; what is recorded is who or what approved, on which inputs, under which limit ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`). |
 
@@ -217,13 +219,4 @@ All tracked unbuilt items belong to owner F-master:
 - [document-kinds.md](document-kinds.md): renderings, the 19 parts of a document kind, issuance, exports and the conditions table, folded in on 2026-12-21 from the 2026-12-15 outputs draft (sections 4, 5 and 7).
 - [runtime-and-controls.md](runtime-and-controls.md): the four Mermaid sequence diagrams and walkthroughs, AI publication controls, AI-share model check, and EU labelling rules.
 
-- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
-- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
-- Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
-- pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
-- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
-- Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
-- Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
-- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
-- Phase A (per-audience rendering and the send log, the fifth step of section 18) is built and its disclosure lifecycle is designed in [C2.11](../C2-11-risk-and-compliance-apqc-11-0/README.md); this view's stage line still says the send log is implemented, evidence to link.
-- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those tools, so it may belong in a binding view rather than the metamodel.
+The 10 fold notes moved word for word to [working-copies-and-design.md](working-copies-and-design.md#fold-notes-moved-out-of-the-readme).

@@ -9,6 +9,7 @@
     "tools": "an action on an outside system. Naive governs it with a connection record and does not replace the vendor"
   },
   "paths": {
+    ".claude/skills": "business",
     "company/agents": "business",
     "company/site": "business",
     "packages/create-venture": "business",
@@ -88,7 +89,8 @@
     "packages/naive/src/interfaces/harness/citation-hook.ts": "harness",
     "packages/naive/src/engine/cascade.ts": "model",
     "packages/naive/src/engine/recipes/sandbox.ts": "runtime",
-    "packages/kernel": "knowledge",
+    "packages/effect-base": "knowledge",
+    "packages/statechart": "knowledge",
     "packages/daedalus/src/ports": "harness"
   }
 }
