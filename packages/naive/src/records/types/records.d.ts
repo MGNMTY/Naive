@@ -636,6 +636,32 @@ export type AuditFinding = {
    * @format date
    */
   due?: string;
+  /** What the auditor advises, aimed at the cause. What the business agrees to do is the corrective action */
+  recommendation?: string;
+  /** The reply of the person who must answer the finding */
+  response?: {
+    /** Whether they accept the finding */
+    view: "agree" | "agree-in-part" | "disagree";
+    /** The reason, in their words. Needed when they do not fully agree */
+    text?: string;
+    /**
+     * The day they replied
+     * @format date
+     */
+    on: string;
+  };
+  /** Whether it happened once, more than once, or follows from how the work is set up. Left out until somebody has looked */
+  extent?: "isolated" | "repeated" | "systemic";
+  /**
+   * The first day the shortfall is known to have been so
+   * @format date
+   */
+  began_on?: string;
+  /**
+   * The day it stopped being so. Left out while it is still so
+   * @format date
+   */
+  ended_on?: string;
   /**
    * When it last changed
    * @format date
@@ -682,6 +708,8 @@ export type Audit = {
   conclusion?: string;
   /** Where the report itself sits, as a record route or an artifact id */
   report?: string;
+  /** The control test ids run for this audit */
+  tests?: string[];
   /**
    * When it last changed
    * @format date
@@ -733,6 +761,8 @@ export type AuthorityNotice = {
   decision?: string;
   /** The risk id it raises or proves */
   risk?: string;
+  /** The corrective action id that carries what the business promised in its answer */
+  corrective_action?: string;
   /**
    * When it last changed
    * @format date
@@ -1722,6 +1752,24 @@ export type ContinuityPlan = {
     connection?: string;
     /** The party id of the supplier or platform, when the business keeps one */
     party?: string;
+    /** What stands in when this is lost */
+    fallback?: {
+      way: "second-supplier" | "spare" | "work-around" | "backup" | "other-site" | "another-person" | "do-without";
+      /** What it is, and for a work-around how the work is done meanwhile */
+      what: string;
+      /** The party id of the second supplier, when there is one */
+      party?: string;
+      /** What it costs to have ready */
+      cost?: {
+        value: number;
+        currency: string;
+      };
+      /**
+       * The day it was ready to use. Absent means it is only an intention
+       * @format date
+       */
+      ready_on?: string;
+    };
   }[];
   /** The runbook in order: who acts, and what they need. The trap is a plan whose first step needs the credential that is locked */
   steps: {
@@ -1731,6 +1779,8 @@ export type ContinuityPlan = {
     who?: string;
     /** Which credential or backup the step needs and where it is kept, named as a place and never as the secret itself */
     needs?: string;
+    /** Who acts when that person cannot, by people record id or role */
+    deputy?: string;
   }[];
   /** Who keeps the plan current, by people record id or role */
   owner: string;
@@ -1749,6 +1799,33 @@ export type ContinuityPlan = {
   review_date?: string;
   /** The decision record id the person set the two limits with */
   decision?: string;
+  /** What is lost if the activity stops, by how long it has been stopped. The two limits are judged from this */
+  stoppage_impact?: {
+    id: string;
+    /** How long the stop has lasted when this begins */
+    after_hours: number;
+    kind: "money" | "customers" | "duty" | "safety" | "reputation";
+    /** What is lost */
+    what: string;
+    /** What it comes to, when it can be put in money */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+    /** The season, day or hour at which it would hurt most */
+    worst_when?: string;
+  }[];
+  /** The records the activity is about, as record routes to a service, product or process */
+  covers?: string[];
+  /** What has to be true for the plan to work, one plain sentence each */
+  assumptions?: string[];
+  /** Why this version differs from the one before. What differs is worked out from the dated versions */
+  change?: {
+    /** The reason, in a sentence */
+    why: string;
+    /** What prompted it, as a record route: an exercise, a connection, a people change */
+    source?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -1859,6 +1936,16 @@ export type ControlTest = {
   finding?: string;
   note?: string;
   /**
+   * The first day of the period tested. The population is counted from it
+   * @format date
+   */
+  period_start?: string;
+  /**
+   * The last day of the period tested
+   * @format date
+   */
+  period_end?: string;
+  /**
    * When it last changed
    * @format date
    */
@@ -1895,6 +1982,30 @@ export type Control = {
   tested_every?: "monthly" | "quarterly" | "annual" | "never";
   /** What one run of it leaves behind that a test can read, named as a record route or a place, never a credential */
   evidence?: string;
+  /** The policy rules this control puts into practice */
+  policy_rules?: {
+    /** The policy id */
+    policy: string;
+    /** The rule id inside that policy, when it is one rule and not the whole policy */
+    rule?: string;
+  }[];
+  /**
+   * The day a proposed control must be running
+   * @format date
+   */
+  in_place_by?: string;
+  /**
+   * The day it started to run as written here. A test counts the runs from this day
+   * @format date
+   */
+  effective_from?: string;
+  /**
+   * When its owner next reads it against the work as it is really done. This is a reading of the procedure, not a test of it
+   * @format date
+   */
+  review_date?: string;
+  /** The decision record id the person approved this control with */
+  decision?: string;
   /**
    * When it last changed
    * @format date
@@ -2009,6 +2120,8 @@ export type CorrectiveAction = {
     done?: string;
     /** What closes it, as a record route */
     evidence?: string;
+    /** The hours the step needs from the business's own people. Hours bought from outside are part of its cost */
+    hours?: number;
   }[];
   /** What happened and when, each entry naming what it rests on. A gap is written as a gap */
   timeline?: {
@@ -2035,6 +2148,24 @@ export type CorrectiveAction = {
   verified_by?: string;
   /** The decision record id the person settled the plan and its displacement with */
   decision?: string;
+  /** The exercise id whose failure it puts right, when an exercise set it off */
+  exercise?: string;
+  /** The result that counts as put right. The level itself stays on the metric, in its target */
+  done_when?: {
+    /** What will be true when the harm is put right, in a sentence somebody could find false */
+    statement: string;
+    /** The metric ids that show it, when it can be measured */
+    metrics?: string[];
+  };
+  /** What is done instead if the repair does not work */
+  fallback?: {
+    /** The reading, date or event that sets it off */
+    trigger: string;
+    /** The metric id the trigger is read from, when there is one */
+    metric?: string;
+    /** What is done then */
+    then: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -3509,6 +3640,14 @@ export type Exercise = {
   }[];
   /** The risk ids the result added or moved */
   raises?: string[];
+  /** The disruption acted out: what was supposed to have failed, when and how badly */
+  scenario?: string;
+  /** Who took part, and the part each played */
+  participants?: {
+    /** By people record id, party id or role */
+    who: string;
+    part: "led" | "recovered" | "observed" | "judged";
+  }[];
   /**
    * When it last changed
    * @format date
@@ -3872,6 +4011,19 @@ export type Filing = {
   money_account?: string;
   /** What proves it was received: the authority's confirmation reference, a receipt or a proof of mailing with its date */
   confirmation?: string;
+  /** The permit, tax registration or other record this filing is made under, as a record route. Its number stays there */
+  made_under?: string;
+  /** What the filing told the authority about each requirement, kept as it was stated on the day even if a later look finds otherwise */
+  statements?: {
+    /** The obligation id, or the permit condition or clause by its number */
+    requirement: string;
+    /** What was stated */
+    met: "yes" | "no" | "in-part";
+    /** How the business knew: the test, reading or record it rests on, as a record route where there is one */
+    known_by?: string;
+    /** The audit finding ids of the departures reported under it */
+    findings?: string[];
+  }[];
   /**
    * When it last changed
    * @format date
@@ -8114,6 +8266,41 @@ export type Obligation = {
   /** What proves it was met: a filing receipt, a proof of mailing or an evidence record */
   evidence?: string;
   note?: string;
+  /** Where the rule binds: US for a federal rule, an ISO 3166-2 code such as US-TX for a state one, and the code, a slash and the county or city for a local one */
+  jurisdiction?: string;
+  /** Each change seen in the rule behind this duty, oldest first. A rule only proposed is entered here before it binds */
+  changes?: {
+    id: string;
+    /** What is different from before, in a sentence */
+    what: string;
+    /**
+     * The day it was proposed
+     * @format date
+     */
+    proposed_on?: string;
+    /**
+     * The day it was made final
+     * @format date
+     */
+    final_on?: string;
+    /**
+     * The day it was withdrawn, when it was
+     * @format date
+     */
+    withdrawn_on?: string;
+    /**
+     * The day the business saw it
+     * @format date
+     */
+    seen_on?: string;
+    /**
+     * The day it takes effect, when one is set. Where the change stands is read from these dates and never stored
+     * @format date
+     */
+    effective_on?: string;
+    /** Where it was read: a Federal Register or state register citation, a statute or a link */
+    source: string;
+  }[];
 };
 
 /** A compact O*NET reference at packages/naive/src/functions/onet.json (EE-232): every occupation of one O*NET database release by its O*NET-SOC code and title, the detailed work activities (DWAs) of that release, and for each occupation the DWAs its task statements link to. It is what Naive needs to suggest occupations for a PCF element no role answers for, and nothing more: no descriptions, task statements, ratings or other O*NET content. O*NET is licensed under CC BY 4.0, so the file carries the attribution O*NET asks for. Written by packages/naive/importers/import-onet.ts; an empty reference (no occupations and no DWAs) is valid and means no release was imported. */
@@ -9359,6 +9546,10 @@ export type Policy = {
     text: string;
     /** The law, standard clause or decision the rule comes from, cited */
     basis?: string;
+    /** The risk ids the rule answers */
+    risks?: string[];
+    /** Who carries the rule out, by role or people record id. Left out when it binds everybody in scope alike */
+    who?: string;
   }[];
   /** The figures the policy fixes, such as the most one risk may carry and the most the whole register may carry. A tolerance written as low or moderate cannot be compared with anything, so it is a figure here or it is not a limit */
   limits?: {
@@ -9386,6 +9577,15 @@ export type Policy = {
   supersedes?: string;
   /** The decision record id the person settled it with */
   decision?: string;
+  /** The process ids whose steps carry the rules out */
+  processes?: string[];
+  /** What happens when a rule is broken */
+  breach?: {
+    /** How to report it and to whom, including a way that does not give the person's name */
+    report?: string;
+    /** What follows for whoever broke it */
+    follows?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -11175,13 +11375,18 @@ export type Risk = {
   cause: string;
   /** What it would do to the venture */
   consequence: string;
-  category: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational";
+  /** The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
+  category: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
   /** The person who owns the risk's treatment, by people record id or role */
   owner: string;
   /** The chance it happens in the next 12 months, as a 90% range of probabilities */
   likelihood: {
     low: number;
     high: number;
+    /** What the range rests on: a record route, a reference id or the reasoning */
+    basis?: string;
+    /** Who judged the range, by people record id or role, as impact.estimate.by does for the cost */
+    by?: string;
   };
   /** What it would cost if it happens, as a 90% range, with exactly one of source or estimate so a money figure is never unsourced (EE-212, the finance function's rule that a number with no source is a guess and says so) */
   impact: {
@@ -11222,6 +11427,50 @@ export type Risk = {
   /** Routes of records the risk concerns, such as an obligation or a lease */
   related?: string[];
   note?: string;
+  /** The functions whose work the risk could harm, all of them when they share it. Left out for a risk to the business as a whole */
+  functions?: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
+  /** When the risk came to light and what showed it */
+  found?: {
+    /**
+     * The day it was first seen, which may be before the day it was written down
+     * @format date
+     */
+    on: string;
+    /** What showed it: a record route such as an incident, an audit finding, an exercise or a meeting, or the role that raised it */
+    from?: string;
+  };
+  /** True while the risk is seen and not yet understood well enough to judge. Its ranges are then a wide estimate, and it is listed apart from the ranked risks */
+  emerging?: boolean;
+  /** What the two ranges should come down to once the treatment is done */
+  after_treatment?: {
+    /** The chance in the next 12 months, as a 90% range of probabilities */
+    likelihood: {
+      low: number;
+      high: number;
+    };
+    /** The cost if it happens, as a 90% range */
+    impact: {
+      low: number;
+      high: number;
+      currency: string;
+    };
+  };
+  /** What putting the treatment in place is expected to cost. What was really spent stays in finance */
+  treatment_cost?: {
+    value: number;
+    currency: string;
+  };
+  /**
+   * The day the treatment must be in place. review_date is the next look at the risk, which is another day
+   * @format date
+   */
+  treatment_due?: string;
+  /** The metric ids to watch for this risk. The reading that calls for action is the metric's own breach band */
+  indicators?: string[];
+  /** How long the business would have between the first sign and the harm */
+  onset?: "hours" | "days" | "weeks" | "months";
+  /** How this could hurt someone, in a sentence. A risk that has it is a safety matter, whatever its likelihood */
+  safety?: string;
 };
 
 /** One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts. */

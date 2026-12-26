@@ -1,0 +1,3679 @@
+{
+ "version": "0.1.0",
+ "note": "What each Risk and Compliance activity, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents come from published templates and primary texts, one named per row in source, and a content taken from elsewhere says so in its note; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already holds it, named in holder), add-field (a field the record definition lacks) or drop (not ours to hold). An add-field item with no holder waits for a record type that does not exist yet, named in its note. Legal duties are read from United States sources.",
+ "function": "risk-and-compliance",
+ "baseline": {
+  "items": 343,
+  "held": 122,
+  "partly": 36,
+  "absent": 185,
+  "noHolder": 35,
+  "uncovered": 0
+ },
+ "rows": [
+  {
+   "activity": "11.1.1.1",
+   "pcf": 16440,
+   "name": "Determine risk tolerance for organization",
+   "document": "Risk appetite and tolerance statement",
+   "alternative": "Risk policy with its limits table filled in",
+   "basis": "sourced",
+   "source": "https://www.calpers.ca.gov/documents/erm-risk-appetite-statements/download",
+   "writes": [
+    "policy"
+   ],
+   "contents": [
+    {
+     "item": "For each kind of risk, what the business will not accept",
+     "state": "held",
+     "fix": null,
+     "note": "rules[].text takes one sentence a reader could follow or break, so one rule per kind of risk says what is never accepted.",
+     "fields": [
+      "policy.rules[].text"
+     ]
+    },
+    {
+     "item": "The most that one risk, and all the risks together, may cost",
+     "state": "held",
+     "fix": null,
+     "note": "limits is described as the most one risk may carry and the most the whole register may carry, with amount.value and amount.currency for each.",
+     "fields": [
+      "policy.limits[].name",
+      "policy.limits[].amount.value"
+     ]
+    },
+    {
+     "item": "Which kind of risk each limit is for",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "policy.limits[].name is free text and cannot be matched to a kind of risk; unit-risk-tolerance.levels[].kind says it, and its part_of names the policy limit (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "policy.limits[].name"
+     ]
+    },
+    {
+     "item": "The goals, the cash and the other records each limit rests on",
+     "state": "held",
+     "fix": null,
+     "note": "limits[].basis takes a record route or a reference id, so it can name a goal or the money summary.",
+     "fields": [
+      "policy.limits[].basis"
+     ]
+    },
+    {
+     "item": "What the business expects to gain for the risk it takes, and what it gives up by taking less",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "limits[].basis names what a figure rests on and not the trade made. decision-record.reasons and outcomes[].projected hold it, on the decision that policy.decision names.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The point short of a limit at which somebody must act",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "limits[] holds the limit alone. metric.bands.warning and bands.breach hold the two points for a measure of the money at risk, and only a person sets them. Not in the source of this row: see https://www.calpers.ca.gov/documents/202309-risk-item-4d-00-a/download",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Who decides when a limit is passed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.owner answers for the policy and is not said to decide a breach. decision-rights.classes[].owner, level and condition hold who decides. Not in the source of this row: see https://www.calpers.ca.gov/documents/201701-day2-62-risk-appetite-workshop-ppt/download",
+     "fields": [],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "Who approved it, from what day, and when it is read again",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "effective_from and review_date hold the two dates; decision only links to who approved it, which is decision-record.provenance.approved_by. Not in the source of this row: our own addition.",
+     "fields": [
+      "policy.decision",
+      "policy.effective_from",
+      "policy.review_date"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.1.2",
+   "pcf": 16441,
+   "name": "Develop and maintain enterprise risk policies and procedures",
+   "document": "Risk management policy and procedure",
+   "alternative": "Risk management framework, with the policy and the procedure as two parts",
+   "basis": "sourced",
+   "source": "https://www.opm.gov/enterprise-risk-management/erm-tabs/erm-policy/",
+   "writes": [
+    "policy"
+   ],
+   "contents": [
+    {
+     "item": "What the policy is for and whom it binds",
+     "state": "held",
+     "fix": null,
+     "note": "purpose holds the aim in a sentence and scope holds who and what it binds and what it leaves out.",
+     "fields": [
+      "policy.purpose",
+      "policy.scope"
+     ]
+    },
+    {
+     "item": "The law, standard or decision each rule comes from",
+     "state": "held",
+     "fix": null,
+     "note": "rules[].basis is the law, standard clause or decision, cited rule by rule.",
+     "fields": [
+      "policy.rules[].basis"
+     ]
+    },
+    {
+     "item": "The steps a risk goes through in order, from first seen to answered",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "policy.processes names the process that carries the rules out; the steps in order are process.steps[].do, by and control_point.",
+     "fields": [
+      "policy.processes"
+     ],
+     "holder": "process"
+    },
+    {
+     "item": "Who decides, who keeps the list of risks and who must report one",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "owner answers for the policy and rules[].who names who keeps the list and who must report; who decides is decision-rights.classes[].owner.",
+     "fields": [
+      "policy.owner",
+      "policy.rules[].who"
+     ],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "The test that says which risks must be brought to the owner or the board",
+     "state": "held",
+     "fix": null,
+     "note": "The test is a rule a reader could follow, held in rules[].text, and its figure is a limit in limits[].amount.",
+     "fields": [
+      "policy.rules[].text",
+      "policy.limits[].amount.value"
+     ]
+    },
+    {
+     "item": "How often each risk, and the policy itself, is looked at again",
+     "state": "held",
+     "fix": null,
+     "note": "limits[].text holds a limit that is not money, such as at most 90 days between two looks at one risk; review_date holds the policy's own next reading. Part of this is not in the source of this row: see https://np.edu/about/board-policy/documents/policy-template-npc.pdf",
+     "fields": [
+      "policy.limits[].text",
+      "policy.review_date"
+     ]
+    },
+    {
+     "item": "What the words mean: risk, limit, treatment, owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No policy field defines a word. glossary.terms[].term and meaning hold it.",
+     "fields": [],
+     "holder": "glossary"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.1.3",
+   "pcf": 16442,
+   "name": "Identify and implement enterprise risk management tools",
+   "document": "Risk management tool requirements and choice",
+   "alternative": "Request for proposals for a risk and compliance system",
+   "basis": "sourced",
+   "source": "https://www.icann.org/en/system/files/files/governance-risk-compliance-solution-rfp-05aug26-en.pdf",
+   "writes": [
+    "policy"
+   ],
+   "contents": [
+    {
+     "item": "What is wrong with the way risks are kept today, and what is asked for instead",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.purpose says what the policy is for and not what tool is missing. service-request.kind software with description holds what is wanted and why.",
+     "fields": [],
+     "holder": "service-request"
+    },
+    {
+     "item": "The method of judging risks the tool must work by",
+     "state": "held",
+     "fix": null,
+     "note": "rules[].text holds the method as rules and rules[].basis cites the standard clause it comes from.",
+     "fields": [
+      "policy.rules[].text",
+      "policy.rules[].basis"
+     ]
+    },
+    {
+     "item": "The list of things the tool must do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "A policy rule binds people and is not a test of a product. requirement.statement holds each must-have, constrains names the function and verified_by says how it is checked.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The tools compared, how each did, and why one was chosen",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No policy field holds a rejected option. decision-record.candidates[].label, why and evidence hold each tool, and reasons holds the choice. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What the tool costs and when it renews",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.limits[].amount is a limit and not a price. spend-register.amount, cadence and renewal_date hold the charge of the tool chosen. Part of this is not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "spend-register"
+    },
+    {
+     "item": "What it connects to, who may read and change it, and what happens when it fails",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Nothing on policy describes a system. connection.access.reads and access.writes hold what it touches, and failure and exit what happens when it fails; the roles that may use it are in permission.tooling.connections.",
+     "fields": [],
+     "holder": "connection"
+    },
+    {
+     "item": "Who sets it up, by when, and how people learn to use it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.owner answers for the rule and not for a set-up. project.manager, milestones[].due and deliverables hold the work, training as one deliverable.",
+     "fields": [],
+     "holder": "project"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.1.4",
+   "pcf": 16443,
+   "name": "Coordinate the sharing of risk knowledge across the organization",
+   "document": "Risk communication plan",
+   "alternative": "Risk briefing, one page per function",
+   "basis": "sourced",
+   "source": "https://www.health.mn.gov/communities/environment/water/docs/toolkit/commplan.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What people should know or do differently once they are told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record of its own. request.about holds, in plain words, what each function is asked to take up.",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "Who must hear it, function by function",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.scope holds who the rule binds, and that is the audience; the activity only reads it.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The rule or the change to be told, in words the reader can follow",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text holds each rule as one sentence, and policy.supersedes names the version it can be compared with.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The risks each reader could meet in daily work, and what to do on seeing one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.title, cause and treatment_plan hold them. The activity reads the policy only, so it does not read risks yet. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The form it takes and where it is found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.kind, audience, url and published hold a page or a deck that was sent. A spoken briefing is a meeting record.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The date by which each function must have taken it up",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "request.raised is the day it was asked and no field holds a date for the answer; request gains due.",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "Who writes it and who approves it before it goes out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.role holds the role that made it and artifact.approved_by the person who approved it.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "Proof that people read it, and what they understood",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-record.person, verb, completed_on and result hold it person by person.",
+     "fields": [],
+     "holder": "training-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.1.5",
+   "pcf": 16444,
+   "name": "Prepare and report enterprise risk to executive management and board",
+   "document": "Enterprise risk report to the board",
+   "alternative": "One-page risk dashboard with a short note on each top risk",
+   "basis": "sourced",
+   "source": "https://www.calpers.ca.gov/documents/202211-risk-item4e-00-a/download",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The largest risks in order, and what each would do to the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.title and consequence hold the words. The order is computed from risk.likelihood and risk.impact, so it is not a field.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The risks grouped as hazard, financial, operational and so on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.category groups them, and its list now has hazard beside the financial and operational kinds APQC names.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "How each risk has moved since the last report, and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.likelihood and risk.impact now and as they stood on the day of the last report, read from the record's own earlier versions; risk.note holds the reason.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What drives each risk and what already holds it down",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.risks names the risks a control treats, with objective and status; risk.cause holds the driver.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The risks set against the limits the board agreed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.limits[].amount holds each limit. Whether a risk is over it is computed from risk.likelihood and risk.impact.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "New risks not yet understood well enough to judge",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.emerging marks a risk that is seen and not yet understood, so it is listed apart from the ranked ones.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Who in the business answers for each risk",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.owner holds it, by people record id or role.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What the board is asked to decide, and what it decided",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "board-meeting.agenda[].item, motions[].text and decisions hold it. The activity asks for the agenda item and writes neither. Not in the source of this row: see https://www.disabilityrightsuk.org/system/files/paragraphs/cw_file/2024-01/19.%20Risk%20Dashboard.docx",
+     "fields": [],
+     "holder": "board-meeting"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.1",
+   "pcf": 16446,
+   "name": "Identify enterprise level risks",
+   "document": "Enterprise risk register",
+   "alternative": "Risk detail record, one page per risk",
+   "basis": "sourced",
+   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "Each risk as an event, what would cause it and what it would do",
+     "state": "held",
+     "fix": null,
+     "note": "title is the event, cause what would make it happen and consequence what it would do to the business; all three are required.",
+     "fields": [
+      "risk.title",
+      "risk.cause",
+      "risk.consequence"
+     ]
+    },
+    {
+     "item": "The kind of risk, so that like ones can be compared",
+     "state": "held",
+     "fix": null,
+     "note": "category names the kind, and its list now has hazard for a fire, a storm or an injury.",
+     "fields": [
+      "risk.category"
+     ]
+    },
+    {
+     "item": "The goal each risk threatens",
+     "state": "held",
+     "fix": null,
+     "note": "related takes the route of any record the risk concerns, and a route under strategy/goals names the goal.",
+     "fields": [
+      "risk.related"
+     ]
+    },
+    {
+     "item": "The part of the business and the thing it sits in",
+     "state": "held",
+     "fix": null,
+     "note": "functions says whose work it could harm and is left out for a risk to the whole business; related can name the lease, asset or product.",
+     "fields": [
+      "risk.functions",
+      "risk.related"
+     ]
+    },
+    {
+     "item": "How each risk came to light, and on what day",
+     "state": "held",
+     "fix": null,
+     "note": "found holds the day it was first seen and the record or role that showed it.",
+     "fields": [
+      "risk.found.on",
+      "risk.found.from"
+     ]
+    },
+    {
+     "item": "The person who answers for each risk",
+     "state": "held",
+     "fix": null,
+     "note": "owner is required and takes a people record id or a role.",
+     "fields": [
+      "risk.owner"
+     ]
+    },
+    {
+     "item": "Where each risk stands and when it is looked at next",
+     "state": "held",
+     "fix": null,
+     "note": "status is open, treating or closed, and review_date is the next look; both are required.",
+     "fields": [
+      "risk.status",
+      "risk.review_date"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.2",
+   "pcf": 16447,
+   "name": "Assess risks to determine which to mitigate",
+   "document": "Enterprise risk assessment",
+   "alternative": "Ranked list of risks with the choice made for each",
+   "basis": "sourced",
+   "source": "https://www.trustees.uillinois.edu/trustees/agenda/May-31-2012/r-Enterprise-Wide-Risk-Assessment-Report.pdf",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "The root reason behind each risk",
+     "state": "held",
+     "fix": null,
+     "note": "cause is what would make the event happen, and it is required. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [
+      "risk.cause"
+     ]
+    },
+    {
+     "item": "How likely each risk is and what it would cost",
+     "state": "held",
+     "fix": null,
+     "note": "likelihood is a range of chance over the next 12 months and impact a range of money, each with a low and a high.",
+     "fields": [
+      "risk.likelihood.low",
+      "risk.likelihood.high",
+      "risk.impact.low",
+      "risk.impact.high"
+     ]
+    },
+    {
+     "item": "What each figure rests on and who judged it",
+     "state": "held",
+     "fix": null,
+     "note": "impact cites a source or is marked an estimate with its author, and likelihood.basis and likelihood.by do the same for the chance.",
+     "fields": [
+      "risk.likelihood.basis",
+      "risk.likelihood.by",
+      "risk.impact.source",
+      "risk.impact.estimate.basis",
+      "risk.impact.estimate.by"
+     ]
+    },
+    {
+     "item": "How well the controls already in place work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No risk field names a control. control.risks links a control to the risk, and control-test.result says how well it worked.",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "The score that puts the risks in order, worst first",
+     "state": "held",
+     "fix": null,
+     "note": "The two ranges are held, and the score is computed as one times the other on each read, so it is never stored.",
+     "fields": [
+      "risk.likelihood",
+      "risk.impact"
+     ]
+    },
+    {
+     "item": "The line above which a risk must be dealt with",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.limits[].amount holds the line, which this activity reads. Which risks are over it is computed.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "What is chosen for each risk, the other ways looked at, and why",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "treatment holds the choice of avoid, reduce, transfer or accept. The other ways and the reason sit on decision-record.candidates and reasons. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [
+      "risk.treatment"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.3",
+   "pcf": 16448,
+   "name": "Develop risk mitigation and management strategy and integrate with existing performance management processes",
+   "document": "Risk treatment strategy",
+   "alternative": "Risk profile with the response proposed for each risk",
+   "basis": "sourced",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/legacy_drupal_files/omb/memoranda/2016/m-16-17.pdf",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "The goal each risk bears on",
+     "state": "held",
+     "fix": null,
+     "note": "related takes the route of any record the risk concerns, and a route under strategy/goals names the goal.",
+     "fields": [
+      "risk.related"
+     ]
+    },
+    {
+     "item": "How large the risk is today",
+     "state": "held",
+     "fix": null,
+     "note": "The two ranges give the chance over the next 12 months and the cost, which is the risk as it stands now.",
+     "fields": [
+      "risk.likelihood.low",
+      "risk.likelihood.high",
+      "risk.impact.low",
+      "risk.impact.high"
+     ]
+    },
+    {
+     "item": "What is already being done about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "treatment_plan is what the business will do and not what already runs. control.risks with status active and frequency holds what runs today.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The answer chosen and what will be done",
+     "state": "held",
+     "fix": null,
+     "note": "treatment is one of four answers and treatment_plan says what is done and which handoff or decision carries it.",
+     "fields": [
+      "risk.treatment",
+      "risk.treatment_plan"
+     ]
+    },
+    {
+     "item": "How large the risk should be once the plan is in place",
+     "state": "held",
+     "fix": null,
+     "note": "after_treatment holds the two ranges expected once the plan is done, which can be set against policy.limits.",
+     "fields": [
+      "risk.after_treatment.likelihood",
+      "risk.after_treatment.impact"
+     ]
+    },
+    {
+     "item": "Who carries out the plan and by when it must be in place",
+     "state": "held",
+     "fix": null,
+     "note": "owner is who and treatment_due the day it must be in place; review_date is the next look, which is another day.",
+     "fields": [
+      "risk.owner",
+      "risk.treatment_due"
+     ]
+    },
+    {
+     "item": "What the plan will cost",
+     "state": "held",
+     "fix": null,
+     "note": "treatment_cost is the money the plan may spend, beside impact, which is the cost of the event.",
+     "fields": [
+      "risk.treatment_cost"
+     ]
+    },
+    {
+     "item": "The goal, measure or regular review that will follow the plan",
+     "state": "held",
+     "fix": null,
+     "note": "related can name the goal, indicators the metrics to watch and review_date the next look.",
+     "fields": [
+      "risk.related",
+      "risk.indicators",
+      "risk.review_date"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.4",
+   "pcf": 16449,
+   "name": "Verify business unit and functional risk mitigation plans are implemented",
+   "document": "Risk treatment status review",
+   "alternative": "Corrective action plan summary, sent each quarter",
+   "basis": "sourced",
+   "source": "https://vita.am.virginia.gov/media/vitavirginiagov/commonwealth-security/docs/CorrectiveActionPlanTemplate.doc",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each risk and what was planned for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.title, treatment and treatment_plan hold it; the activity reads risks and writes nothing.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Who is responsible for each plan",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.owner is the person who owns the risk's treatment.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Whether each plan is not started, under way or in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.status says proposed, active, on hold or completed, its risk field names the risk and steps[].done dates each step. control.status cannot tell a plan not started from one under way.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "When each plan was due, and which are late",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.treatment_due holds the day, and how late a plan is follows from that day and risk.status.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Proof that the plan really works, seen by somebody who checked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.tested_on, method, evidence and result hold it, for each control that names the risk.",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "What holds the risk down until the plan is in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy-exception.compensating_controls, risk and expires hold it when a rule is not met meanwhile.",
+     "fields": [],
+     "holder": "policy-exception"
+    },
+    {
+     "item": "Where the plan was refused, who took the risk on and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.treatment can say accept and holds no reason. decision-record.provenance.approved_by and reasons hold them.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.5",
+   "pcf": 16450,
+   "name": "Ensure risks and risk mitigation actions are monitored",
+   "document": "Risk monitoring dashboard",
+   "alternative": "Early warning sheet, one per risk",
+   "basis": "sourced",
+   "source": "https://www.calpers.ca.gov/documents/202309-risk-item-4d-01-a/download",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The early sign watched for each risk, and why it warns",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.name, attribute and information_need hold the sign and why it warns; risk.indicators ties each metric to its risk.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The levels at which nothing is needed, watching is needed, or action is needed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.bands.warning and bands.breach hold the two levels and target.direction says which way is worse.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The latest reading beside the earlier ones",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value and as_of hold each reading, and the series is computed from them.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Who watches each sign and how often",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.owner and metric.frequency hold them.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The goal that is in danger when the sign turns",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.goal holds the goal id or one measure of the goal.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Why a sign is past its level, and what is being done, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.root_cause and steps[].step, owner and due hold it, and corrective-action.risk names the risk.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Which risks are due for a look, and which are late",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.review_date and risk.status against today, so it is not a field.",
+     "fields": [],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.6",
+   "pcf": 16451,
+   "name": "Report on enterprise risk activities",
+   "document": "Risk activity report for the period",
+   "alternative": "Mid-year update on the risk plan, with the status of each piece of work",
+   "basis": "sourced",
+   "source": "https://www.calpers.ca.gov/docs/board-agendas/201809/risk/item5e-02_a.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The risk work that was planned for the period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.name, starts, ends and milestones[].name hold it. No risk record says what period a piece of work belongs to.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "What was finished, what is behind, and when each was finished",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "milestones[].status says planned, reached, missed or dropped and due is the planned day; no field holds the day one was reached, so milestones[] gains reached_on.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "What was done in the period about each kind of risk: hazard, liability, money, operations, society and rivals",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.treatment, treatment_plan and status now against the same record at the start of the period, grouped by risk.category. Liability is legal there, and social trends and rivals are both strategic. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The risks that happened in the period and what each did",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "incident.risk names the risk it is the happening of, with reported_at, impact and resolved_at. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "incident"
+    },
+    {
+     "item": "What was learned about how well the controls work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from the control-test.result of the tests whose tested_on falls in the period.",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "The training on risk that was given, and to whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-record.title, person and completed_on hold it.",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "What is planned for the next period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The initiatives with status proposed or active and a later milestones[].due hold it.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.7",
+   "pcf": 16452,
+   "name": "Coordinate business unit and functional risk management activities",
+   "document": "Risk management work plan across the functions",
+   "alternative": "Calendar of risk reviews by function",
+   "basis": "sourced",
+   "source": "https://www.calpers.ca.gov/docs/board-agendas/201606/risk/item-6a-01.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What the year's work on risk is meant to reach, and the goal it serves",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.why and serves hold it, serves being a list of goal ids.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "What each function is asked to do about its own risks",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about says what is asked and request.wants names the risk record.",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "The date by which each function must answer",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "request.raised is the day it was asked and there is no date for the answer; request gains due.",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "The meetings where risks are looked at together, and who attends",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.scheduled_for, attendees[].id and agenda[].title hold them.",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "The one way of judging risks that every function must use, so that the lists can be put together",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text and limits hold it; risk.likelihood and risk.impact give every function the same two scales.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The risks that touch more than one function",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.functions lists every function the risk touches, so a shared one has more than one entry.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The money set aside for the work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.budget.amount, currency and source hold it for each piece of work. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.8",
+   "pcf": 16453,
+   "name": "Ensure that each business unit/function follows the enterprise risk management process",
+   "document": "Review of how each function follows the risk process",
+   "alternative": "Internal audit report on one function's risk management",
+   "basis": "sourced",
+   "source": "https://democracy.cityoflondon.gov.uk/documents/s210600/Risk%20appendix%203.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Which functions were looked at, and the rules they were held to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.scope and audit.criteria hold them, criteria naming the policy id.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Which risks are not written down fully, with the count",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.owner, review_date, likelihood and impact, and from the open decision records that hold a risk instead of the register.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Which function each incomplete risk belongs to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.functions says where each risk sits; the count per function is computed from it.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Whether each risk was looked at as often as the policy asks",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.review_date and its earlier versions, set against the most days between two looks in policy.limits[].text.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Whether what is said to be done about each risk is clear and really runs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.objective, owner and status, found by control.risks, hold what runs; control.evidence says what a run leaves behind.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "Each failing, its cause and how serious it is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.condition, cause, effect and grade hold it.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "How far the process can be relied on overall",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.conclusion holds the judgment in a sentence.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "What each function agreed to put right, who does it and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, owner and due hold it, and corrective-action.finding names the failing.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.2.9",
+   "pcf": 16454,
+   "name": "Ensure that each business unit/function follows the enterprise risk reporting process",
+   "document": "Risk reporting compliance report",
+   "alternative": "Table of functions against the risk reports each one owes",
+   "basis": "sourced",
+   "source": "https://rga.lis.virginia.gov/Published/2024/RD656/PDF",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What each function must report on its risks, and how often",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text holds the duty to report as a rule, which this activity reads.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "Whether each report came in on time, came late or never came",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "request.status says approved or rejected and request.raised the day it was asked. No field holds a due date or the day it was answered; request gains due and answered.",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "The share of risks with an update when one was due",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Computed from risk.review_date and its earlier versions: a date that passed and never moved is an update that never came.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The results of all functions side by side",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.functions lets each result be split by function; the totals are computed and never stored.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Each function's score, and how it changed from the period before",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.entity says which part a reading is for, with value and as_of; the change is computed from two readings.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How the score is worked out, the same for every function",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function and sources hold it, written so that a reader could compute it again.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "How long each risk has been open",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.found.on is the day it was first seen, and its age is computed from that day.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What a function that fell short is asked to do next",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about, with basis naming the risks, holds the request to review them again.",
+     "fields": [],
+     "holder": "request"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.1",
+   "pcf": 16456,
+   "name": "Identify risks",
+   "document": "Function risk identification worksheet",
+   "alternative": "Risk brainstorming table, one sheet per process",
+   "basis": "sourced",
+   "source": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Template.xlsx",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "The activities the function performs, each looked at in turn",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.name and process.functions list them; the activity reads that record and does not write it, and the risk record has no list of what was looked at",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "Which function and which activity each risk belongs to",
+     "state": "held",
+     "fix": null,
+     "note": "functions names the function and related carries the route of the process or activity.",
+     "fields": [
+      "risk.functions",
+      "risk.related"
+     ]
+    },
+    {
+     "item": "What could go wrong, what would cause it and what it would do to the work",
+     "state": "held",
+     "fix": null,
+     "note": "risk.title is the event, risk.cause what would make it happen and risk.consequence what it would do",
+     "fields": [
+      "risk.title",
+      "risk.cause",
+      "risk.consequence"
+     ]
+    },
+    {
+     "item": "What kind of risk it is: money, running the work, the law or systems",
+     "state": "held",
+     "fix": null,
+     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself.",
+     "fields": [
+      "risk.category"
+     ]
+    },
+    {
+     "item": "When it was spotted and what pointed to it",
+     "state": "held",
+     "fix": null,
+     "note": "found holds the day it was spotted and what pointed to it, such as an incident or a finding. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fields": [
+      "risk.found.on",
+      "risk.found.from"
+     ]
+    },
+    {
+     "item": "Who takes it from here",
+     "state": "held",
+     "fix": null,
+     "note": "risk.owner is the person who owns the treatment, by people id or role, and is required. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fields": [
+      "risk.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.2",
+   "pcf": 16457,
+   "name": "Assess risks using enterprise risk framework policies and procedures",
+   "document": "Risk assessment report",
+   "alternative": "Risk detail record, one page per risk",
+   "basis": "sourced",
+   "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "When the risk was assessed, who judged it, and whether this is a first or a repeat look",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "likelihood.by and impact.estimate.by name who judged it. The day, and that it is a repeat look, are risk-activity-review.reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "risk.likelihood.by",
+      "risk.impact.estimate.by"
+     ]
+    },
+    {
+     "item": "The method and the scales the judgment used",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text on the policy whose topic is risk states the method; the activity reads that policy, and the risk record names no method",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How likely it is and what it would cost, each as a range that shows the doubt",
+     "state": "held",
+     "fix": null,
+     "note": "risk.likelihood and risk.impact are both 90% ranges with a low and a high",
+     "fields": [
+      "risk.likelihood.low",
+      "risk.likelihood.high",
+      "risk.impact.low",
+      "risk.impact.high"
+     ]
+    },
+    {
+     "item": "What each figure rests on",
+     "state": "held",
+     "fix": null,
+     "note": "impact.source or impact.estimate.basis supports the cost and likelihood.basis supports the chance.",
+     "fields": [
+      "risk.impact.source",
+      "risk.impact.estimate.basis",
+      "risk.likelihood.basis"
+     ]
+    },
+    {
+     "item": "The controls already in place against it and whether they work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.risks[] names the risks a control treats, and control-test.result says whether it worked; the risk record lists neither",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "How bad it would be with no controls, beside how bad it is now",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fields": [
+      "risk.likelihood",
+      "risk.impact"
+     ]
+    },
+    {
+     "item": "The expected loss, set against the most one risk may carry",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "expected loss is computed from risk.likelihood and risk.impact and is never stored; the most a risk may carry is policy.limits[].amount",
+     "fields": [
+      "risk.likelihood.low",
+      "risk.impact.low"
+     ],
+     "holder": "policy"
+    },
+    {
+     "item": "The date the assessment stops being good enough to act on",
+     "state": "held",
+     "fix": null,
+     "note": "risk.review_date is when the owner next reviews it, and it is required",
+     "fields": [
+      "risk.review_date"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.3",
+   "pcf": 16458,
+   "name": "Develop mitigation plans for risks",
+   "document": "Risk treatment plan",
+   "alternative": "Risk response section of the risk detail record",
+   "basis": "sourced",
+   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286B.pdf",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "The choice made for each risk: stop, reduce, hand on or live with it",
+     "state": "held",
+     "fix": null,
+     "note": "risk.treatment is one of avoid, reduce, transfer and accept",
+     "fields": [
+      "risk.treatment"
+     ]
+    },
+    {
+     "item": "What will be done, in plain words",
+     "state": "held",
+     "fix": null,
+     "note": "risk.treatment_plan says what the business does and names the handoff or decision that carries it",
+     "fields": [
+      "risk.treatment_plan"
+     ]
+    },
+    {
+     "item": "The options weighed, why this one won and who accepted what is left",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[], decision-record.reasons and decision-record.provenance.approved_by hold these; risk.treatment keeps only the choice",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What the plan will cost",
+     "state": "held",
+     "fix": null,
+     "note": "treatment_cost is what the plan is expected to cost; what was really spent stays in finance.",
+     "fields": [
+      "risk.treatment_cost"
+     ]
+    },
+    {
+     "item": "Who carries it out and by when",
+     "state": "held",
+     "fix": null,
+     "note": "owner is who carries it out and treatment_due the day it must be done.",
+     "fields": [
+      "risk.owner",
+      "risk.treatment_due"
+     ]
+    },
+    {
+     "item": "How likely and how costly the risk should be once the plan is done",
+     "state": "held",
+     "fix": null,
+     "note": "after_treatment holds the pair of ranges expected once the plan is done.",
+     "fields": [
+      "risk.after_treatment.likelihood",
+      "risk.after_treatment.impact"
+     ]
+    },
+    {
+     "item": "Whether the insurance held would pay for the loss, what it leaves out, and what cover should change",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "risk.treatment can say transfer, and contract.contract_type has no insurance kind, so no record sets a policy against a loss; the designed type insurance-review holds it in losses, policies, required_cover and should_change. Part of this is not in the source of this row: see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.4",
+   "pcf": 16459,
+   "name": "Implement mitigation plans for risks",
+   "document": "Plan of action and milestones",
+   "alternative": "Control rollout tracker, one line per control",
+   "basis": "sourced",
+   "source": "https://www.dhs.gov/sites/default/files/publications/POA%26M%20Report%20Extensible.docx",
+   "writes": [
+    "control"
+   ],
+   "contents": [
+    {
+     "item": "The risk each action brings down",
+     "state": "held",
+     "fix": null,
+     "note": "control.risks lists the risk ids the control treats",
+     "fields": [
+      "control.risks"
+     ]
+    },
+    {
+     "item": "What is being put in place and what it must achieve",
+     "state": "held",
+     "fix": null,
+     "note": "control.name names it and control.objective says what it is there to prevent, detect or put right",
+     "fields": [
+      "control.name",
+      "control.objective"
+     ]
+    },
+    {
+     "item": "Who is responsible for getting it in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.owner is who performs the control once it runs; the person who answers for the treatment being carried out is risk.owner.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The money it needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The money belongs to the plan on the risk, and risk.treatment_cost holds it; control has no cost of its own.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The date it must be in place",
+     "state": "held",
+     "fix": null,
+     "note": "in_place_by is the day a proposed control must be running; whether it is late follows from it and status.",
+     "fields": [
+      "control.in_place_by"
+     ]
+    },
+    {
+     "item": "Whether it is still planned, now running or withdrawn",
+     "state": "held",
+     "fix": null,
+     "note": "control.status moves from proposed to active to retired",
+     "fields": [
+      "control.status"
+     ]
+    },
+    {
+     "item": "Proof that it works now that it is in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.evidence says what a run leaves behind, not that anyone read it; control-test.result and control-test.tested_on hold the proof. Not in the source of this row: see https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
+     "fields": [],
+     "holder": "control-test"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.5",
+   "pcf": 16460,
+   "name": "Monitor risks",
+   "document": "Risk profile summary, one page per risk",
+   "alternative": "Key risk indicator log",
+   "basis": "sourced",
+   "source": "https://erm.ncsu.edu/wp-content/uploads/sites/436/2026/03/10-Creating-a-Risk-Profile-Summary.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The risk in one sentence, with its owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the activity writes nothing; risk.title and risk.owner hold these",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "How much of this risk the business will put up with",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.limits[].amount, or policy.limits[].text when it is not money, holds the tolerance",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "What is in place to stop it, and what would limit the harm if it came",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.kind tells preventive from corrective and control.risks[] ties each one to the risk",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The signs to watch for this risk",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.indicators lists the metric ids to watch; the reading that calls for action is the breach band of the metric.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The reading at which somebody must step in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.bands.breach holds the figure and metric.decision_criteria says what the business would do about it",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Whether the risk is rising, steady or falling",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "computed from the series of metric-reading.value for each sign, so it is never a field",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How fast it would strike once it starts",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.onset says how long there would be between the first sign and the harm.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Which risks are due or late for a look",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "computed from risk.review_date and risk.status against today, so it is never a field. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fields": [],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.6",
+   "pcf": 16461,
+   "name": "Analyze risk activities and update plans",
+   "document": "Risk review note with the changes made",
+   "alternative": "Significant changes table of a yearly risk assessment",
+   "basis": "sourced",
+   "source": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Example.xlsx",
+   "writes": [
+    "risk"
+   ],
+   "contents": [
+    {
+     "item": "Which risks were looked at again, on what day and by whom",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "risk.review_date is the next look and nothing keeps the last one; risk-activity-review holds risk, reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "fields": []
+    },
+    {
+     "item": "What is new, changed or closed since the last look, and why",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "risk.status"
+     ]
+    },
+    {
+     "item": "What has gone wrong since then that bears on the risk",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "incident.risk names the risk an incident proved, and audit-finding.risk does the same for a finding. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "fields": [],
+     "holder": "incident"
+    },
+    {
+     "item": "Whether the steps already taken worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.result for each control whose control.risks[] names the risk; the risk record holds no result",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "The chance and the cost as judged now",
+     "state": "held",
+     "fix": null,
+     "note": "risk.likelihood and risk.impact are rewritten with the new ranges",
+     "fields": [
+      "risk.likelihood.low",
+      "risk.likelihood.high",
+      "risk.impact.low",
+      "risk.impact.high"
+     ]
+    },
+    {
+     "item": "The plan as it now stands",
+     "state": "held",
+     "fix": null,
+     "note": "risk.treatment holds the choice and risk.treatment_plan what is done",
+     "fields": [
+      "risk.treatment",
+      "risk.treatment_plan"
+     ]
+    },
+    {
+     "item": "Who approved the change of plan",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.provenance.approved_by and approved_at hold it; the risk record names an owner and no approver. Not in the source of this row: see https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "When it is looked at next",
+     "state": "held",
+     "fix": null,
+     "note": "risk.review_date is reset at each look. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fields": [
+      "risk.review_date"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.1.3.7",
+   "pcf": 16462,
+   "name": "Report on risk activities",
+   "document": "Risk management report",
+   "alternative": "One-page dashboard of the function's risks",
+   "basis": "sourced",
+   "source": "https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who the report is for and who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the activity writes nothing; artifact.readers and artifact.approved_by hold these for a built document",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The period it covers",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "artifact.built_at is the day it was built, and stakeholder-update.period is on an investor or board update only; artifact gains period_start and period_end",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The main risks now, largest expected loss first",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "computed from risk.likelihood and risk.impact, with risk.title and risk.owner beside them",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The risks that could hurt somebody, shown on their own",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.safety says how a risk could hurt someone, so the risks that have it are listed on their own.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What is being done about each one and what is late",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.treatment_plan says what; lateness is computed from control.in_place_by and control.status.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "What control tests in the period found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.result, control-test.exceptions and control-test.tested_on, counted over the period",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "What went wrong in the period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "incident.title, incident.reported_at and incident.risk hold each event tied to its risk",
+     "fields": [],
+     "holder": "incident"
+    },
+    {
+     "item": "What management is asked to decide",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question, options and due hold each open question",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.1.1",
+   "pcf": 17469,
+   "name": "Develop enterprise compliance policies and procedures",
+   "document": "Compliance policy",
+   "alternative": "Code of conduct with its procedures",
+   "basis": "sourced",
+   "source": "https://np.edu/about/board-policy/documents/policy-template-npc.pdf",
+   "writes": [
+    "policy"
+   ],
+   "contents": [
+    {
+     "item": "What is required, what is allowed and what is forbidden, rule by rule",
+     "state": "held",
+     "fix": null,
+     "note": "policy.rules[].text is one sentence for each rule that a reader could follow or break",
+     "fields": [
+      "policy.rules[].text"
+     ]
+    },
+    {
+     "item": "Who it binds and what it leaves out",
+     "state": "held",
+     "fix": null,
+     "note": "policy.scope says who and what it binds and what it leaves out",
+     "fields": [
+      "policy.scope"
+     ]
+    },
+    {
+     "item": "The law or the risk each rule answers",
+     "state": "held",
+     "fix": null,
+     "note": "rules[].basis cites the law or decision and rules[].risks lists the risks the rule answers.",
+     "fields": [
+      "policy.rules[].basis",
+      "policy.rules[].risks"
+     ]
+    },
+    {
+     "item": "Who answers for it, the day it starts to bind and the day it is next read",
+     "state": "held",
+     "fix": null,
+     "note": "policy.owner, policy.effective_from and policy.review_date",
+     "fields": [
+      "policy.owner",
+      "policy.effective_from",
+      "policy.review_date"
+     ]
+    },
+    {
+     "item": "What the special words in it mean",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "glossary.terms[].term and glossary.terms[].meaning hold definitions; policy has no field for them",
+     "fields": [],
+     "holder": "glossary"
+    },
+    {
+     "item": "What each person bound by it must do",
+     "state": "held",
+     "fix": null,
+     "note": "rules[].who names who carries a rule out and rules[].text what it asks; one with no who binds everybody in scope.",
+     "fields": [
+      "policy.rules[].who",
+      "policy.rules[].text"
+     ]
+    },
+    {
+     "item": "The working steps that carry the rules out",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "policy.processes names the processes whose steps carry the rules out; the steps themselves are process.steps[], written once.",
+     "fields": [
+      "policy.processes"
+     ],
+     "holder": "process"
+    },
+    {
+     "item": "How to report a broken rule safely, and what follows when one is broken",
+     "state": "held",
+     "fix": null,
+     "note": "breach.report says how to report it, including without a name, and breach.follows what comes of it. Not in the source of this row: see https://acu.edu/wp-content/uploads/2025/11/university-policy-template.pdf",
+     "fields": [
+      "policy.breach.report",
+      "policy.breach.follows"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.2.1.2",
+   "pcf": 17470,
+   "name": "Implement enterprise compliance activities",
+   "document": "Yearly compliance work plan",
+   "alternative": "Compliance action plan, one per policy",
+   "basis": "sourced",
+   "source": "https://compliance.ucf.edu/document/compliance-and-ethics-annual-work-plan/",
+   "writes": [
+    "control"
+   ],
+   "contents": [
+    {
+     "item": "Each thing the business will do to keep its own rules, and what it is for",
+     "state": "held",
+     "fix": null,
+     "note": "control.name names it and control.objective says what it prevents, detects or puts right; control.kind includes directive ones",
+     "fields": [
+      "control.name",
+      "control.objective"
+     ]
+    },
+    {
+     "item": "The policy rule each one puts into practice",
+     "state": "held",
+     "fix": null,
+     "note": "policy_rules names the policy and the rule inside it that the control puts into practice.",
+     "fields": [
+      "control.policy_rules[].policy",
+      "control.policy_rules[].rule"
+     ]
+    },
+    {
+     "item": "Who does it and how often",
+     "state": "held",
+     "fix": null,
+     "note": "control.owner performs it and control.frequency runs from continuous to on-event",
+     "fields": [
+      "control.owner",
+      "control.frequency"
+     ]
+    },
+    {
+     "item": "When each new one must be running",
+     "state": "held",
+     "fix": null,
+     "note": "in_place_by is the day a proposed control must be running.",
+     "fields": [
+      "control.in_place_by"
+     ]
+    },
+    {
+     "item": "The one person who answers for the whole program",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "element-owners.owners can name the accountable person for element 11.2; control.owner is per control",
+     "fields": [],
+     "holder": "element-owners"
+    },
+    {
+     "item": "Who must be trained on the rules and who has finished",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-record.person, title, verb and completed_on hold who finished; who must is in training-plan.needs[].people",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "What shows that each one was done",
+     "state": "held",
+     "fix": null,
+     "note": "control.evidence says what one run leaves behind that a test can read. Not in the source of this row: see https://ucop.edu/ethics-compliance-audit-services/_files/fy910ethicscompprogplan.pdf",
+     "fields": [
+      "control.evidence"
+     ]
+    },
+    {
+     "item": "How the business will tell whether the program works",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.information_need, metric.measurement_function and metric.target hold a measure; control.tested_every covers one control and not the program",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.1.3",
+   "pcf": 14133,
+   "name": "Manage internal audits",
+   "document": "Internal audit report",
+   "alternative": "Audit findings memo with the replies",
+   "basis": "sourced",
+   "source": "https://theiia.org/globalassets/site/content/tools/executive/2017/audit-report-template-internal-audit-report-07---iia-executive-tool.pdf",
+   "writes": [
+    "audit",
+    "audit-finding"
+   ],
+   "contents": [
+    {
+     "item": "What the audit had to establish, what it looked at and what it left out",
+     "state": "held",
+     "fix": null,
+     "note": "audit.objective is written before the start, and audit.scope says what is in and what is out",
+     "fields": [
+      "audit.objective",
+      "audit.scope"
+     ]
+    },
+    {
+     "item": "What it was held against, for which period, and who did it",
+     "state": "held",
+     "fix": null,
+     "note": "audit.criteria, audit.period_start with audit.period_end, and audit.auditor",
+     "fields": [
+      "audit.criteria",
+      "audit.period_start",
+      "audit.period_end",
+      "audit.auditor"
+     ]
+    },
+    {
+     "item": "How the work was done and what was tested",
+     "state": "held",
+     "fix": null,
+     "note": "tests lists the control test ids run for the audit, passed ones too; each test holds its method, sample and evidence.",
+     "fields": [
+      "audit.tests"
+     ]
+    },
+    {
+     "item": "The overall opinion",
+     "state": "held",
+     "fix": null,
+     "note": "audit.conclusion holds it in a sentence; a one-word rating is computed from audit-finding.grade across audit.findings",
+     "fields": [
+      "audit.conclusion"
+     ]
+    },
+    {
+     "item": "For each problem, what should be, what was found and why",
+     "state": "held",
+     "fix": null,
+     "note": "audit-finding.criterion, audit-finding.condition and audit-finding.cause",
+     "fields": [
+      "audit-finding.criterion",
+      "audit-finding.condition",
+      "audit-finding.cause"
+     ]
+    },
+    {
+     "item": "How serious each problem is and what it costs or risks",
+     "state": "held",
+     "fix": null,
+     "note": "audit-finding.grade ranks it and audit-finding.effect says what it costs or risks",
+     "fields": [
+      "audit-finding.grade",
+      "audit-finding.effect"
+     ]
+    },
+    {
+     "item": "What the auditor recommends",
+     "state": "held",
+     "fix": null,
+     "note": "recommendation is what the auditor advises; what the business agrees to do is the corrective action.",
+     "fields": [
+      "audit-finding.recommendation"
+     ]
+    },
+    {
+     "item": "The reply of the person responsible, with a date",
+     "state": "held",
+     "fix": null,
+     "note": "response holds whether they accept the finding, their reason and the day they replied.",
+     "fields": [
+      "audit-finding.response.view",
+      "audit-finding.response.text",
+      "audit-finding.response.on"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.2.1.4",
+   "pcf": 14137,
+   "name": "Maintain controls-related technologies and tools",
+   "document": "Register of the tools that run and check controls",
+   "alternative": "Security and management technologies table of a system security plan",
+   "basis": "proposal",
+   "source": "NIST SP 800-137 section 2.3 and appendix D.1 for three of the seven contents; the rest is our own reading",
+   "writes": [
+    "control"
+   ],
+   "contents": [
+    {
+     "item": "Each kind of job a tool does, such as access, scanning or logging, and the tool that does it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "control.connection points at the tool; its name and its kind are connection.system and connection.cluster, which this activity only reads",
+     "fields": [
+      "control.connection"
+     ],
+     "holder": "connection"
+    },
+    {
+     "item": "Which controls each tool runs or gives proof for",
+     "state": "held",
+     "fix": null,
+     "note": "control.connection names the tool that enforces the control or leaves its evidence, and control.operation says automated or hybrid",
+     "fields": [
+      "control.connection",
+      "control.operation"
+     ]
+    },
+    {
+     "item": "What each tool, AI tools included, may read and change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "connection.access.reads and connection.access.writes hold the allowed scopes. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "connection"
+    },
+    {
+     "item": "Who looks after each tool, and the version in use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "configuration-item.owner and configuration-item.version, tied to the tool by configuration-item.connection; control.owner performs the control and need not run the tool. Not in the source of this row: see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "Whether each tool is working now, and what stops when it is not",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "connection.status is declared, connected, failing or revoked, and connection.failure lists what goes stale or is blocked. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "connection"
+    },
+    {
+     "item": "How often each control a tool runs is tried, so a quiet failure is caught",
+     "state": "held",
+     "fix": null,
+     "note": "control.tested_every says how often a control test is due",
+     "fields": [
+      "control.tested_every"
+     ]
+    },
+    {
+     "item": "The controls that need a tool and have none, and what was asked for",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the gap is computed from control.operation and an empty control.connection; the ask itself is request.about with request.status. Not in the source of this row: our own addition.",
+     "fields": [
+      "control.operation",
+      "control.connection"
+     ],
+     "holder": "request"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.1",
+   "pcf": 16464,
+   "name": "Develop regulatory compliance procedures",
+   "document": "Regulatory compliance procedure",
+   "alternative": "Checklist for one recurring duty",
+   "basis": "sourced",
+   "source": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "writes": [
+    "control"
+   ],
+   "contents": [
+    {
+     "item": "What the procedure is for and which legal duty it meets",
+     "state": "held",
+     "fix": null,
+     "note": "control.objective says what it is there to prevent, detect or put right, and control.obligations names the duties by id.",
+     "fields": [
+      "control.objective",
+      "control.obligations"
+     ]
+    },
+    {
+     "item": "When it is to be followed and what sets it off",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "control.frequency says how often, and its value on-event never says which event; process.trigger holds the event, schedule or request that starts a run.",
+     "fields": [
+      "control.frequency"
+     ],
+     "holder": "process"
+    },
+    {
+     "item": "The steps in order, and who does each one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control has no steps field; process.steps[].do and process.steps[].by hold the working procedure in order, and no field yet joins a control to its process.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "Who may do the work and what training or licence they need first",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "control.owner names who performs it; the level a role needs is skill.needed_by[].level, and proof of training is on training-record.certificate_expires.",
+     "fields": [
+      "control.owner"
+     ],
+     "holder": "skill"
+    },
+    {
+     "item": "The law and the house rules the steps are held to, cited",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.reference cites a control catalogue and not a law; the citation is obligation.basis, reached through control.obligations, and the house rule is policy.rules[].text.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "What each run leaves behind, where it is kept and for how long",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "control.evidence names what a run leaves and where; how long it is kept, and under which law, is regulatory-record.retention (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "control.evidence"
+     ]
+    },
+    {
+     "item": "Where the work is checked before it counts as done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.tested_every is a later test of the control and not a check inside the run; process.steps[].control_point marks the step that checks or approves before work goes on.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "Who approved this version and when it is next read again",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "review_date is the next reading; decision only links to who approved it, which is decision-record.provenance.approved_by.",
+     "fields": [
+      "control.decision",
+      "control.review_date"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.2",
+   "pcf": 16465,
+   "name": "Identify applicable regulatory requirements",
+   "document": "Register of legal duties",
+   "alternative": "Compliance calendar, one line per due date",
+   "basis": "sourced",
+   "source": "https://msutexas.edu/general-counsel/_assets/files/compliance-calendars/msu-business-office-calendar.pdf",
+   "writes": [
+    "obligation"
+   ],
+   "contents": [
+    {
+     "item": "Each duty and what it requires the business to do",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "obligation.title and kind name the duty; what it asks of the business, in a sentence, is obligation-assessment.asks (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "obligation.title",
+      "obligation.kind"
+     ]
+    },
+    {
+     "item": "The law, rule or contract clause behind it and who imposes it",
+     "state": "held",
+     "fix": null,
+     "note": "obligation.basis holds the citation and obligation.authority the body or counterparty that imposes it.",
+     "fields": [
+      "obligation.basis",
+      "obligation.authority"
+     ]
+    },
+    {
+     "item": "Whether the duty is federal, state or local, and for which place",
+     "state": "held",
+     "fix": null,
+     "note": "jurisdiction holds the place as a code: US for federal, US-TX for a state, and a county or city after a slash. Not in the source of this row: see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
+     "fields": [
+      "obligation.jurisdiction"
+     ]
+    },
+    {
+     "item": "Why it applies to this business, or why it was looked at and does not",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "obligation.status"
+     ]
+    },
+    {
+     "item": "When it is due, how often it comes back and how early to start",
+     "state": "held",
+     "fix": null,
+     "note": "obligation.due_date, obligation.recurrence and obligation.prep_days hold the next date, the repeat and the days of preparation. Part of this is not in the source of this row: our own addition.",
+     "fields": [
+      "obligation.due_date",
+      "obligation.recurrence",
+      "obligation.prep_days"
+     ]
+    },
+    {
+     "item": "The one person who answers for it",
+     "state": "held",
+     "fix": null,
+     "note": "obligation.owner names the person who files, signs or pays, by people id or role.",
+     "fields": [
+      "obligation.owner"
+     ]
+    },
+    {
+     "item": "What the business already does to meet it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.evidence proves a past meeting and names no standing practice; control.obligations lists the duties each control serves, so it is read from there. Not in the source of this row: see https://www.uvm.edu/d10-files/documents/2024-12/compliancecalendar.pdf",
+     "fields": [],
+     "holder": "control"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.3",
+   "pcf": 16466,
+   "name": "Monitor the regulatory environment for changing or emerging regulations",
+   "document": "Regulatory change log",
+   "alternative": "Impact assessment of one new or changed rule",
+   "basis": "sourced",
+   "source": "https://www.minneapolisfed.org/article/2016/managing-change-effectively",
+   "writes": [
+    "obligation"
+   ],
+   "contents": [
+    {
+     "item": "Each new or changed rule, with what is different from before",
+     "state": "held",
+     "fix": null,
+     "note": "changes has one entry for each change seen in the rule, and what says how it differs from before.",
+     "fields": [
+      "obligation.changes[].what"
+     ]
+    },
+    {
+     "item": "Whether it is proposed, final or in force, and the day it takes effect",
+     "state": "held",
+     "fix": null,
+     "note": "changes[] holds the day a rule change was proposed, made final, withdrawn and takes effect, and where it stands is read from those days. Not in the source of this row: see https://occ.gov/publications-and-resources/publications/comptrollers-handbook/files/compliance-mgmt-systems/pub-ch-compliance-management-systems.pdf",
+     "fields": [
+      "obligation.changes[].proposed_on",
+      "obligation.changes[].final_on",
+      "obligation.changes[].effective_on"
+     ]
+    },
+    {
+     "item": "Which of our policies, controls, tools and suppliers it touches",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "control.obligations shows only the controls already serving the duty; obligation-assessment.touches lists each system, product, supplier or unit a rule touches (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What must be done before that day, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.owner and obligation.due_date are for meeting the duty and not for getting ready; project.manager and project.milestones[].due hold work with an end date.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "Who must be trained on the change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No obligation field names training; training-plan.needs[].people and training-plan.actions[].starts hold who has the gap and when it is taught.",
+     "fields": [],
+     "holder": "training-plan"
+    },
+    {
+     "item": "Where each rule is read, and when it was last and is next read",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "obligation.basis is a citation with no address and no date of reading; rule-watch.sources[].url, how_often and last_read.on hold them (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
+     "fields": []
+    },
+    {
+     "item": "Whether the change worked once it was in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.evidence proves the duty was met and not that the new practice holds; control-test.result and control-test.tested_on after the effective date show it.",
+     "fields": [],
+     "holder": "control-test"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.4",
+   "pcf": 16467,
+   "name": "Assess current compliance position and identify weaknesses or shortfalls therein",
+   "document": "Compliance gap assessment",
+   "alternative": "Current and target compliance profile, side by side",
+   "basis": "sourced",
+   "source": "https://www.nist.gov/document/csf-20-organizational-profile-template",
+   "writes": [
+    "audit-finding"
+   ],
+   "contents": [
+    {
+     "item": "What was looked at, on which dates and by whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.audit only links to it; audit.scope, audit.period_start, audit.period_end and audit.auditor hold the coverage, the dates and the assessor. Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1301.pdf",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Every duty in scope, with a reason for each one left out",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit.criteria can list the duties looked at and obligation.status can say not-applicable, with no reason; obligation-assessment.reach.why gives it (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "How far each duty is met today and what shows it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "audit-finding.grade and audit-finding.condition cover only what somebody wrote up; the rest is computed from control-test.result, filing.filed_on and obligation.status.",
+     "fields": [
+      "audit-finding.grade",
+      "audit-finding.condition"
+     ],
+     "holder": "control-test"
+    },
+    {
+     "item": "The mark each one is measured against",
+     "state": "held",
+     "fix": null,
+     "note": "audit-finding.criterion cites the policy rule, duty or clause, and audit-finding.obligation links the duty itself.",
+     "fields": [
+      "audit-finding.criterion",
+      "audit-finding.obligation"
+     ]
+    },
+    {
+     "item": "Each shortfall, why it is there and what it could cost",
+     "state": "held",
+     "fix": null,
+     "note": "audit-finding.condition, audit-finding.cause and audit-finding.effect hold the three parts separately. Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1301.pdf",
+     "fields": [
+      "audit-finding.condition",
+      "audit-finding.cause",
+      "audit-finding.effect"
+     ]
+    },
+    {
+     "item": "Which shortfall to deal with first",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "audit-finding.grade gives severity in four steps and no order inside a step; the order is computed from risk.likelihood and risk.impact through audit-finding.risk.",
+     "fields": [
+      "audit-finding.grade",
+      "audit-finding.risk"
+     ],
+     "holder": "risk"
+    },
+    {
+     "item": "What will close each shortfall, by whom and by when",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "audit-finding.owner and audit-finding.due say who must answer and by when; the work itself is in corrective-action.steps[].step, reached through audit-finding.corrective_action. Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1301.pdf",
+     "fields": [
+      "audit-finding.owner",
+      "audit-finding.due",
+      "audit-finding.corrective_action"
+     ],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.5",
+   "pcf": 16468,
+   "name": "Implement missing or stronger regulatory compliance controls and policies",
+   "document": "Compliance improvement plan",
+   "alternative": "Plan of action and milestones, one line per weakness",
+   "basis": "sourced",
+   "source": "https://www.doa.virginia.gov/reference/ARMICS/ARMICS-Corrective-Action-Plan-Template.xlsx",
+   "writes": [
+    "control",
+    "policy"
+   ],
+   "contents": [
+    {
+     "item": "The shortfall being closed and the day it was found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Neither control nor policy names the weakness that prompted it; audit-finding.condition holds it, and the day is read from audit.reported_on or control-test.tested_on.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The control added or made stronger, and what it must now do",
+     "state": "held",
+     "fix": null,
+     "note": "control.name, control.objective and control.kind hold the control as it should run from now on.",
+     "fields": [
+      "control.name",
+      "control.objective",
+      "control.kind"
+     ]
+    },
+    {
+     "item": "The policy rule added or changed, with the law it comes from",
+     "state": "held",
+     "fix": null,
+     "note": "policy.rules[].text holds the rule and policy.rules[].basis cites the law, clause or decision behind it. Part of this is not in the source of this row: see https://np.edu/about/board-policy/documents/policy-template-npc.pdf",
+     "fields": [
+      "policy.rules[].text",
+      "policy.rules[].basis"
+     ]
+    },
+    {
+     "item": "The steps to put it in place, with who does each and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.owner performs the finished control and policy.owner answers for the policy; corrective-action.steps[].step, .owner and .due hold the work of getting there.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "What the work will cost",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No money field sits on control, policy or corrective-action, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
+     "fields": []
+    },
+    {
+     "item": "The day each new rule and control starts to bind",
+     "state": "held",
+     "fix": null,
+     "note": "policy.effective_from and control.effective_from each hold the day it starts to bind, from which a later test counts.",
+     "fields": [
+      "policy.effective_from",
+      "control.effective_from"
+     ]
+    },
+    {
+     "item": "The result that will show the shortfall is gone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.done_when.statement says what must be true for the shortfall to be gone; verified_on is the check against it.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Who approved the change",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "policy.decision and control.decision each link the decision; who approved it and when are decision-record.provenance.approved_by and approved_at.",
+     "fields": [
+      "policy.decision",
+      "control.decision"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.6",
+   "pcf": 16469,
+   "name": "Monitor and test regulatory compliance position and existing controls",
+   "document": "Control test worksheet",
+   "alternative": "Compliance monitoring log",
+   "basis": "sourced",
+   "source": "https://www.doa.virginia.gov/reference/ARMICS/ARMICS_Process_Template.xlsx",
+   "writes": [
+    "control-test",
+    "audit-finding"
+   ],
+   "contents": [
+    {
+     "item": "Which control was tested and what could go wrong without it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "control-test.control names the control; what it guards against is control.objective and control.risks, on a record this activity only reads.",
+     "fields": [
+      "control-test.control"
+     ],
+     "holder": "control"
+    },
+    {
+     "item": "How it was tested, on how many cases and over what period",
+     "state": "held",
+     "fix": null,
+     "note": "method, population and sample hold the way and the count, and period_start and period_end the days the runs were counted over.",
+     "fields": [
+      "control-test.method",
+      "control-test.population",
+      "control-test.sample",
+      "control-test.period_start",
+      "control-test.period_end"
+     ]
+    },
+    {
+     "item": "Who tested it, on which day, and what they read",
+     "state": "held",
+     "fix": null,
+     "note": "control-test.tested_by, control-test.tested_on and control-test.evidence hold all three.",
+     "fields": [
+      "control-test.tested_by",
+      "control-test.tested_on",
+      "control-test.evidence"
+     ]
+    },
+    {
+     "item": "How many cases failed and whether the control works",
+     "state": "held",
+     "fix": null,
+     "note": "control-test.exceptions counts the failures and control-test.result gives the verdict in four grades.",
+     "fields": [
+      "control-test.exceptions",
+      "control-test.result"
+     ]
+    },
+    {
+     "item": "What each failure was, why, and whether it is a one-off or a pattern",
+     "state": "held",
+     "fix": null,
+     "note": "condition and cause hold the failure and its reason, and extent says isolated, repeated or systemic. Not in the source of this row: see https://occ.gov/publications-and-resources/publications/comptrollers-handbook/files/compliance-mgmt-systems/pub-ch-compliance-management-systems.pdf",
+     "fields": [
+      "audit-finding.condition",
+      "audit-finding.cause",
+      "audit-finding.extent"
+     ]
+    },
+    {
+     "item": "How much risk is left with the control as it was found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.result judges the control and not the risk; risk.likelihood and risk.impact hold the current range, reached through control.risks.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What must change, who does it and by when",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "audit-finding.owner and audit-finding.due hold the person and date for the answer; the change itself is corrective-action.steps[].step.",
+     "fields": [
+      "audit-finding.owner",
+      "audit-finding.due"
+     ],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Which duties fall due next and which were missed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test and audit-finding hold no calendar; the list is computed from obligation.due_date, obligation.status and obligation.last_met.",
+     "fields": [],
+     "holder": "obligation"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.7",
+   "pcf": 19595,
+   "name": "Compile and communicate compliance scorecard(s)",
+   "document": "Compliance scorecard",
+   "alternative": "One-page compliance status report with a colour per area",
+   "basis": "sourced",
+   "source": "https://bov.vcu.edu/media/bov/assets/pdfs/agendas/audit-integrity-and-compliance-committee/MeetingBook-Audit,IntegrityandComplianceCommittee-OpenSession-1.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The few measures shown, and how each is worked out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "This activity writes no record; metric.information_need holds the question each measure answers and metric.measurement_function how it is computed.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Where each measure turns from good to a warning to a breach",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "This activity writes no record; metric.target, metric.bands.warning and metric.bands.breach set the lines the colours are read from.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "This period's figure beside the earlier ones",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "This activity writes no record; metric-reading.value and metric-reading.as_of keep one dated reading each, and the trend is read across them.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Legal duties met and missed, and filings made on time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Never a stored figure: it is computed from filing.filed_on against filing.due, with obligation.status for duties that need no filing. Part of this is not in the source of this row: see https://cdt.ca.gov/wp-content/uploads/2017/03/ITPL_10-13_-Security_Filing_Scorecard_Final_10042010-r1.pdf",
+     "fields": [],
+     "holder": "filing"
+    },
+    {
+     "item": "How many controls were tested and how many work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Never a stored figure: it is counted from control-test.result and control-test.tested_on against control.tested_every.",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "Known breaches and the fixes still open or late",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Never a stored figure: it is counted from corrective-action.steps[].due and steps[].done, with audit-finding.status for findings nobody has answered.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "In a sentence, why a measure is not good and what is being done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "This activity writes no record; metric-reading.note holds what moved the figure, and the work under way is read from corrective-action.steps[].step.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "Who it was sent to and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "This activity writes no record; stakeholder-update.audience and stakeholder-update.sent_on hold it for an investor or board update, the nearest existing home.",
+     "fields": [],
+     "holder": "stakeholder-update"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.8",
+   "pcf": 19596,
+   "name": "Compile and communicate internal and regulatory compliance reports",
+   "document": "Compliance report to an authority",
+   "alternative": "Annual compliance certification",
+   "basis": "sourced",
+   "source": "https://www.env.nm.gov/wp-content/uploads/sites/2/2017/06/TV-ACC-Form-Instructions-and-Sample-0418.pdf",
+   "writes": [
+    "filing"
+   ],
+   "contents": [
+    {
+     "item": "The permit or registration it is made under, with its number and site",
+     "state": "held",
+     "fix": null,
+     "note": "made_under is the route of the permit or registration, so its number and site are read there and not copied.",
+     "fields": [
+      "filing.made_under"
+     ]
+    },
+    {
+     "item": "Which authority it goes to, on which form and for which period",
+     "state": "held",
+     "fix": null,
+     "note": "filing.authority, filing.form, filing.period_start and filing.period_end hold these.",
+     "fields": [
+      "filing.authority",
+      "filing.form",
+      "filing.period_start",
+      "filing.period_end"
+     ]
+    },
+    {
+     "item": "Each requirement reported on, whether it was met and how that is known",
+     "state": "held",
+     "fix": null,
+     "note": "statements keeps what the business told the authority about each requirement, whether it was met and how it knew.",
+     "fields": [
+      "filing.statements[].requirement",
+      "filing.statements[].met",
+      "filing.statements[].known_by"
+     ]
+    },
+    {
+     "item": "Each departure from a requirement, with when it began and ended, its cause and its fix",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding holds the departure in condition, its cause and corrective_action, and its days in began_on and ended_on; filing.statements[].findings points at it.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "Who signed for it and the day it went",
+     "state": "held",
+     "fix": null,
+     "note": "filing.filed_by names the person who signed and filed it and filing.filed_on holds the day.",
+     "fields": [
+      "filing.filed_by",
+      "filing.filed_on"
+     ]
+    },
+    {
+     "item": "When it was due and the proof it arrived",
+     "state": "held",
+     "fix": null,
+     "note": "filing.due holds the deadline and filing.confirmation the authority's reference, receipt or proof of mailing. Part of this is not in the source of this row: our own addition.",
+     "fields": [
+      "filing.due",
+      "filing.confirmation"
+     ]
+    },
+    {
+     "item": "The exact copy that was sent",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.confirmation proves receipt and not content; disclosure.artifact and disclosure.sha256 keep the exact bytes sent to an outside party. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "disclosure"
+    },
+    {
+     "item": "For people inside, which reports are coming and which are late",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.due covers only filings already opened; the list ahead is computed from obligation.due_date, obligation.kind and obligation.status.",
+     "fields": [],
+     "holder": "obligation"
+    }
+   ]
+  },
+  {
+   "activity": "11.2.2.9",
+   "pcf": 16470,
+   "name": "Maintain relationships with regulators as appropriate",
+   "document": "Regulator contact record",
+   "alternative": "Inspection visit report",
+   "basis": "sourced",
+   "source": "https://www.utoledo.edu/depts/safety/docs/S-08-045.pdf",
+   "writes": [
+    "authority-notice"
+   ],
+   "contents": [
+    {
+     "item": "Each authority the business answers to and what it oversees",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "authority-notice.authority names a body only once it has written; partner.kind has government-body, partner.topics what it covers and partner.obligations the duties its rules create.",
+     "fields": [
+      "authority-notice.authority"
+     ],
+     "holder": "partner"
+    },
+    {
+     "item": "Who speaks to it for the business, and who they deal with there",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "authority-notice.responded_by is who answered one letter; partner.owner holds who keeps the relationship and partner.contacts[].party the people on the other side.",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Each visit, call or meeting, with the date, who came and what was said",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "authority-notice is one letter and its kind has no visit or call; interaction.happened_at, kind, party, by and outcome hold a dated exchange.",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "What an inspection covered and what it found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "authority-notice.subject says what a letter is about; audit.kind regulatory with audit.party, audit.scope and audit.findings holds the inspection itself.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Each letter from it, with its reference and the date an answer is due",
+     "state": "held",
+     "fix": null,
+     "note": "authority-notice.received_on, reference, subject and respond_by hold all four.",
+     "fields": [
+      "authority-notice.received_on",
+      "authority-notice.reference",
+      "authority-notice.subject",
+      "authority-notice.respond_by"
+     ]
+    },
+    {
+     "item": "What the business answered, when, and who answered",
+     "state": "held",
+     "fix": null,
+     "note": "authority-notice.response, responded_on and responded_by hold the answer, its day and the person.",
+     "fields": [
+      "authority-notice.response",
+      "authority-notice.responded_on",
+      "authority-notice.responded_by"
+     ]
+    },
+    {
+     "item": "What was promised to it and is not done yet",
+     "state": "held",
+     "fix": null,
+     "note": "response states the promise and corrective_action names the plan whose dated steps show what is not done yet.",
+     "fields": [
+      "authority-notice.response",
+      "authority-notice.corrective_action"
+     ]
+    },
+    {
+     "item": "The rules for dealing with it: who may speak, and no gifts or favours",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "authority-notice.responded_by records who did answer and not who may; policy.rules[].text holds the rule under the ethics or compliance topic. Part of this is not in the source of this row: see https://www.ecfr.gov/api/versioner/v1/full/2026-06-01/title-5.xml?part=2635&section=2635.202",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "11.3.1",
+   "pcf": 11201,
+   "name": "Create remediation plans",
+   "document": "Remediation plan",
+   "alternative": "Corrective action tracker, one row per finding",
+   "basis": "sourced",
+   "source": "https://www.mdeq.ms.gov/wp-content/uploads/2017/06/Cap.pdf",
+   "writes": [
+    "corrective-action"
+   ],
+   "contents": [
+    {
+     "item": "What was harmed, where, and how far it has spread",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.timeline[].what says what happened and finding points at an audit finding, but no field names the place, what got into it or its extent; the designed contaminated-site type holds this in place and substances[].spread",
+     "fields": []
+    },
+    {
+     "item": "The result that counts as put right, and how it will be measured",
+     "state": "held",
+     "fix": null,
+     "note": "done_when holds what will be true and the metrics that show it; the level itself is metric.target.",
+     "fields": [
+      "corrective-action.done_when.statement",
+      "corrective-action.done_when.metrics"
+     ]
+    },
+    {
+     "item": "What stops the harm now, kept apart from the lasting repair",
+     "state": "held",
+     "fix": null,
+     "note": "containment[] is its own list, each entry with a step, an owner, a due date and a done date. Not in the source of this row: see https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-11-01/title-40?part=280&section=280.66",
+     "fields": [
+      "corrective-action.containment[].step",
+      "corrective-action.containment[].owner",
+      "corrective-action.containment[].due"
+     ]
+    },
+    {
+     "item": "The repair work in order, each part with an owner and a date",
+     "state": "held",
+     "fix": null,
+     "note": "steps[] holds the work with one owner and one due date each, and target_date closes the whole schedule",
+     "fields": [
+      "corrective-action.steps[].step",
+      "corrective-action.steps[].owner",
+      "corrective-action.steps[].due"
+     ]
+    },
+    {
+     "item": "The ways of repairing it that were compared, and why this one was chosen",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.decision only links to the choice; decision-record.candidates[].label and why hold each way, and answer and reasons hold the one taken. Not in the source of this row: see https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-11-01/title-40?part=300&section=300.430",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What is measured during and after the work, how often, and the acceptable range",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of corrective-action holds a repeated reading; metric.frequency, bands.warning and bands.breach hold the schedule and the range, and metric-reading the results",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "What will be done if the repair does not work, and the reading that sets it off",
+     "state": "held",
+     "fix": null,
+     "note": "fallback holds the reading, date or event that sets it off and what is then done.",
+     "fields": [
+      "corrective-action.fallback.trigger",
+      "corrective-action.fallback.then"
+     ]
+    },
+    {
+     "item": "How the people doing the work are kept safe",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no corrective-action field names a danger of the work itself; hazardous-substance.protection and controls_held hold the equipment the material calls for and what is on the shelf",
+     "fields": [],
+     "holder": "hazardous-substance"
+    }
+   ]
+  },
+  {
+   "activity": "11.3.2",
+   "pcf": 11202,
+   "name": "Contact and confer with experts",
+   "document": "Expert consultation record",
+   "alternative": "Request for proposals to a qualified professional",
+   "basis": "sourced",
+   "source": "https://www.epa.gov/sites/default/files/2020-08/documents/epa_peer_review_handbook_4th_edition.pdf",
+   "writes": [
+    "corrective-action"
+   ],
+   "contents": [
+    {
+     "item": "The draft plan as it stood when the expert was asked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action is the live plan and keeps no copy of what was sent; disclosure.party, artifact and sha256 hold the exact snapshot given to an outside party",
+     "fields": [],
+     "holder": "disclosure"
+    },
+    {
+     "item": "The questions put to the expert",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "Who the expert is and what qualifies them to answer",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "Any interest of the expert that could bend the advice",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What the expert advised, and what the advice rests on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "The answer to each piece of advice: taken, taken in part or refused, with the reason",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What changed in the plan because of the advice",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "corrective-action.steps[].step"
+     ]
+    },
+    {
+     "item": "What the expert was engaged to do, by when and for what fee",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action names no engagement; contract.counterparty, terms[].text, terms[].due and amount hold it",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "11.3.3",
+   "pcf": 11203,
+   "name": "Identify/dedicate resources",
+   "document": "Remediation cost estimate and resource plan",
+   "alternative": "Budget request for the repair",
+   "basis": "sourced",
+   "source": "https://semspub.epa.gov/work/05/918808.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The cost of each piece of the repair",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "The costs that go on after the repair, year by year",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the activity writes nothing; budget.lines[].period, amount and source hold upkeep, sampling and reporting as they fall due",
+     "fields": [],
+     "holder": "budget"
+    },
+    {
+     "item": "The hours the business needs from its own people for each piece",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].hours is the need; people.people[].hours_per_week is what each person has to give. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "How far the estimate could be out, with the allowance for what is not yet known",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "Where each figure comes from, and what it assumes",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What cash is there to pay for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the activity reads this and writes nothing; money-summary.cash.amount, monthly_net and runway_months hold it. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "money-summary"
+    },
+    {
+     "item": "The money and people set aside, who agreed to it, and what was put off to free them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the remediation-resources decision is owed and has no module; decision-record.answer, reasons and provenance.approved_by hold the choice, and candidates[] what else was weighed. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.3.4",
+   "pcf": 11204,
+   "name": "Investigate legal aspects",
+   "document": "Legal position memorandum",
+   "alternative": "Table of the legal requirements the repair must meet",
+   "basis": "sourced",
+   "source": "https://19january2021snapshot.epa.gov/sites/static/files/2013-10/documents/litrep-se7003-mem.pdf",
+   "writes": [
+    "legal-matter",
+    "legal-hold"
+   ],
+   "contents": [
+    {
+     "item": "The facts the legal position turns on, in date order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.name is only a label and it has no facts field; corrective-action.timeline[].at, what and source hold them, and the activity reads that record",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Each law, permit or contract term that applies, cited exactly",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter links to a risk and to no duty; obligation.basis and authority cite the rule and who imposes it, and contract.terms[].text holds the agreed ones",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "Whether the business is liable, point by point, and the defenses it has",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "legal-matter.exposure is what is at stake and outcome is how it ended; legal-opinion.liable[].ground, laws and choices hold the points and the ways to answer them (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What the business may have to pay or do: fines, compensation and cleanup, each by itself",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "exposure is one sum with no parts; legal-opinion.owed[] holds each kind by itself, cleanup, compensation and fine among them, with the least and the most (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": [
+      "legal-matter.exposure.value"
+     ]
+    },
+    {
+     "item": "The dates that cannot be missed, among them the last day a claim can be brought",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "What must be kept as evidence, who holds it, and which deletions stop",
+     "state": "held",
+     "fix": null,
+     "note": "sources[] names each thing frozen and where it is, custodians who holds it, and suspends each routine deletion stopped. Part of this is not in the source of this row: our own addition.",
+     "fields": [
+      "legal-hold.sources[].what",
+      "legal-hold.custodians",
+      "legal-hold.suspends"
+     ]
+    },
+    {
+     "item": "Who acts for the business, and whether their advice is privileged",
+     "state": "held",
+     "fix": null,
+     "note": "counsel is the party id of the law firm acting, and privileged says whether what the matter holds came from counsel. Part of this is not in the source of this row: our own addition.",
+     "fields": [
+      "legal-matter.counsel",
+      "legal-matter.privileged"
+     ]
+    },
+    {
+     "item": "The course recommended, to settle, defend or comply, and who chose it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.outcome is written at the end and the engage-counsel decision is owed; decision-record.options, answer, reasons and provenance.approved_by hold the choice",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "11.3.5",
+   "pcf": 11205,
+   "name": "Investigate damage cause",
+   "document": "Damage investigation report",
+   "alternative": "Blameless postmortem",
+   "basis": "sourced",
+   "source": "https://www.osha.gov/sites/default/files/IncInvGuide4Empl_Dec2015.pdf",
+   "writes": [
+    "corrective-action"
+   ],
+   "contents": [
+    {
+     "item": "What or who was harmed, and how badly",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.title names the case and no field states the harm; incident.impact holds who or what is affected and how badly, and the activity reads it",
+     "fields": [],
+     "holder": "incident"
+    },
+    {
+     "item": "Where it happened, and what in that place or country bears on the cause",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no corrective-action or incident field holds a place; the designed damage-study type holds it in damage[].where, country and country_facts[]",
+     "fields": []
+    },
+    {
+     "item": "What happened before, during and after, in time order",
+     "state": "held",
+     "fix": null,
+     "note": "each timeline entry holds a date and time and what happened, and a gap is written as a gap",
+     "fields": [
+      "corrective-action.timeline[].at",
+      "corrective-action.timeline[].what"
+     ]
+    },
+    {
+     "item": "Who investigated, and when they began",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.owner answers for the plan, not for the inquiry, and no field dates the inquiry; it belongs on the designed damage-study type, whose draft names who ordered the study but not who did it",
+     "fields": []
+    },
+    {
+     "item": "The evidence: what each witness said, papers, samples and photographs",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "timeline[].source says what one event rests on, not what the witness said or the sample showed; the designed damage-study type holds each in evidence[] with its kind and where it is kept",
+     "fields": [
+      "corrective-action.timeline[].source"
+     ]
+    },
+    {
+     "item": "Every cause that contributed, each with the evidence that shows it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "root_cause is one sentence for one cause; postmortem.contributing_causes lists several with no kind and no evidence; the designed damage-study type holds causes[] with both",
+     "fields": [
+      "corrective-action.root_cause"
+     ]
+    },
+    {
+     "item": "The underlying cause, put as a condition and never as a person to blame",
+     "state": "held",
+     "fix": null,
+     "note": "root_cause is defined as the condition that let it happen, named as a condition and not as a person",
+     "fields": [
+      "corrective-action.root_cause"
+     ]
+    },
+    {
+     "item": "What should be done so it does not happen again, and what has been done",
+     "state": "held",
+     "fix": null,
+     "note": "steps[] is what puts it right and stops a repeat; an entry with no done date is recommended, and one with a date has been carried out",
+     "fields": [
+      "corrective-action.steps[].step",
+      "corrective-action.steps[].done",
+      "corrective-action.steps[].evidence"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.3.6",
+   "pcf": 11206,
+   "name": "Amend or create policy",
+   "document": "Policy amendment proposal",
+   "alternative": "Policy exception request, when the rule stays and one case departs from it",
+   "basis": "sourced",
+   "source": "https://www.wiu.edu/policies/docs/WIU%20Policy%20Request%20Form.docx",
+   "writes": [
+    "policy",
+    "policy-exception"
+   ],
+   "contents": [
+    {
+     "item": "The rule as it was and as it will be, side by side",
+     "state": "held",
+     "fix": null,
+     "note": "the new policy and the one its supersedes names are both policy records with rules[] by id, so the marked-up copy is worked out from the two",
+     "fields": [
+      "policy.rules[].text",
+      "policy.supersedes"
+     ]
+    },
+    {
+     "item": "Why it must change, and the harm that showed it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.purpose is why the policy exists and rules[].basis cites a law or clause, neither the case that broke the rule; decision-record.reasons holds it with its citations, reached through policy.decision. Not in the source of this row: see https://np.edu/about/board-policy/documents/policy-template-npc.pdf",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Whom the change touches, and what it will cost or change for them",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "scope says who and what the policy binds, not what the change does to them; decision-record.outcomes[].projected holds the effect expected and how it will be checked",
+     "fields": [
+      "policy.scope"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Who was consulted while it was drafted, and what they said",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of policy names anyone but its owner; meeting.attendees[].id and minutes[].text hold who was asked and what each said",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "When it takes effect, and when it is read again",
+     "state": "held",
+     "fix": null,
+     "note": "effective_from is the day it binds and review_date the day its owner next reads it against practice",
+     "fields": [
+      "policy.effective_from",
+      "policy.review_date"
+     ]
+    },
+    {
+     "item": "How the people it binds are told, and who has confirmed it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "policy has no list of readers; internal-message.about.policy is the telling, and message-receipt.known holds what shows each person knows it (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row: see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "fields": []
+    },
+    {
+     "item": "Who approved it, and on what date",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "status says approved without a name or a day; decision-record.provenance.approved_by and approved_at hold both, reached through policy.decision",
+     "fields": [
+      "policy.status"
+     ],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Any departure allowed from the rule meanwhile, what holds the risk down, and when it lapses",
+     "state": "held",
+     "fix": null,
+     "note": "rule, reason, compensating_controls and expires hold each part, and an exception cannot stand without an end date. Not in the source of this row: see https://vita.am.virginia.gov/media/vitavirginiagov/commonwealth-security/docs/CorrectiveActionPlanTemplate.doc",
+     "fields": [
+      "policy-exception.rule",
+      "policy-exception.reason",
+      "policy-exception.compensating_controls",
+      "policy-exception.expires"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.4.1",
+   "pcf": 11221,
+   "name": "Develop the business resilience strategy",
+   "document": "Business resilience strategy",
+   "alternative": "Continuity strategy options paper",
+   "basis": "sourced",
+   "source": "https://www.nmsbdc.org/wp-content/uploads/2025/10/Business-Resilience-Guide.2025.pdf",
+   "writes": [
+    "continuity-plan"
+   ],
+   "contents": [
+    {
+     "item": "The work the business cannot stop, ranked by how soon each piece must be back",
+     "state": "held",
+     "fix": null,
+     "note": "each continuity-plan names one activity, and the ranking is worked out by sorting them on rto_hours",
+     "fields": [
+      "continuity-plan.activity",
+      "continuity-plan.rto_hours"
+     ]
+    },
+    {
+     "item": "How long each may stop, how much work may be lost, and who set those limits",
+     "state": "held",
+     "fix": null,
+     "note": "rto_hours and rpo_hours are the two limits and set_by the person who chose them. Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+     "fields": [
+      "continuity-plan.rto_hours",
+      "continuity-plan.rpo_hours",
+      "continuity-plan.set_by"
+     ]
+    },
+    {
+     "item": "What a stoppage would do to sales, customers and duties, and how soon it begins to hurt",
+     "state": "held",
+     "fix": null,
+     "note": "stoppage_impact holds each loss, whether it is money, customers, a duty, safety or reputation, and after how many hours it begins.",
+     "fields": [
+      "continuity-plan.stoppage_impact[].what",
+      "continuity-plan.stoppage_impact[].kind",
+      "continuity-plan.stoppage_impact[].after_hours"
+     ]
+    },
+    {
+     "item": "The threats most likely to cause a stoppage, by likelihood and size",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "continuity-plan.risks lists ids only; risk.title, likelihood and impact hold the threat, and the order is worked out from the two ranges",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What each piece depends on, and where one supplier, person or tool is the only way",
+     "state": "held",
+     "fix": null,
+     "note": "dependencies[] marks each need with its kind and single_point; an AI model the work rests on is a platform there",
+     "fields": [
+      "continuity-plan.dependencies[].what",
+      "continuity-plan.dependencies[].kind",
+      "continuity-plan.dependencies[].single_point"
+     ]
+    },
+    {
+     "item": "How the business will cover each dependency if it is lost: a second supplier, a spare, a work-around or another site",
+     "state": "held",
+     "fix": null,
+     "note": "dependencies[].fallback names the way each one is covered, what it is and the day it was ready.",
+     "fields": [
+      "continuity-plan.dependencies[].fallback.way",
+      "continuity-plan.dependencies[].fallback.what",
+      "continuity-plan.dependencies[].fallback.ready_on"
+     ]
+    },
+    {
+     "item": "What will be made stronger beforehand, in the premises, the data and the staff",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "continuity-plan.steps[] acts only after a stoppage; risk.treatment and treatment_plan hold what is done to make one less likely",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Which losses insurance would pay for, and which it leaves out",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "contract.contract_type has no insurance value and contract.terms[] does not say what a policy covers; the designed insurance-review type holds losses[].cover and policies[].leaves_out",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "11.4.2",
+   "pcf": 11222,
+   "name": "Perform continuous business operations planning",
+   "document": "Business continuity plan",
+   "alternative": "Continuity runbook for one activity",
+   "basis": "sourced",
+   "source": "https://www.ready.gov/sites/default/files/2020-03/business-continuity-plan.pdf",
+   "writes": [
+    "continuity-plan"
+   ],
+   "contents": [
+    {
+     "item": "What the plan covers, and what it takes for granted",
+     "state": "held",
+     "fix": null,
+     "note": "activity names the work covered and assumptions what has to be true for the plan to work.",
+     "fields": [
+      "continuity-plan.activity",
+      "continuity-plan.assumptions"
+     ]
+    },
+    {
+     "item": "How quickly the work must be back, and to what point its data must be restored",
+     "state": "held",
+     "fix": null,
+     "note": "rto_hours is the recovery time and rpo_hours the point in time, both set by a person",
+     "fields": [
+      "continuity-plan.rto_hours",
+      "continuity-plan.rpo_hours"
+     ]
+    },
+    {
+     "item": "What counts as a disruption, and who may start the plan",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "Who does each part, and who takes over when that person cannot",
+     "state": "held",
+     "fix": null,
+     "note": "steps[].who names who acts and steps[].deputy who acts when they cannot.",
+     "fields": [
+      "continuity-plan.steps[].who",
+      "continuity-plan.steps[].deputy"
+     ]
+    },
+    {
+     "item": "The steps to recover the work, in order, and what the work needs",
+     "state": "held",
+     "fix": null,
+     "note": "steps[] is the runbook in order, needs names the credential or backup and where it is kept, and dependencies[].what lists everything else the activity needs",
+     "fields": [
+      "continuity-plan.steps[].step",
+      "continuity-plan.steps[].needs",
+      "continuity-plan.dependencies[].what"
+     ]
+    },
+    {
+     "item": "How to do the work by hand, or another way, until it is back",
+     "state": "held",
+     "fix": null,
+     "note": "dependencies[].fallback.what says, for a work-around, how the work is done meanwhile.",
+     "fields": [
+      "continuity-plan.dependencies[].fallback.what"
+     ]
+    },
+    {
+     "item": "Who is told during the outage, by when, how, and by whom",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    },
+    {
+     "item": "Where copies of the plan and the contact list are kept, so they open when the usual systems do not",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (record type drafted on 2026-12-23, not in the data model yet).",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "11.4.3",
+   "pcf": 11223,
+   "name": "Test continuous business operations",
+   "document": "After-action report with improvement plan",
+   "alternative": "Test results sheet for one recovery",
+   "basis": "sourced",
+   "source": "https://health.maryland.gov/mdr/Documents/Appendix%20EE_After%20Action%20Report%20-%20Template.pdf",
+   "writes": [
+    "exercise"
+   ],
+   "contents": [
+    {
+     "item": "Which plan was tested, by what kind of exercise, and when",
+     "state": "held",
+     "fix": null,
+     "note": "plan is the continuity plan id, kind runs from a walkthrough to a full run, and ran_on is the day",
+     "fields": [
+      "exercise.plan",
+      "exercise.kind",
+      "exercise.ran_on"
+     ]
+    },
+    {
+     "item": "The disruption that was acted out",
+     "state": "held",
+     "fix": null,
+     "note": "scenario says what was supposed to have failed, when and how badly.",
+     "fields": [
+      "exercise.scenario"
+     ]
+    },
+    {
+     "item": "What the exercise had to show",
+     "state": "held",
+     "fix": null,
+     "note": "objective is written before anything runs and is stated against the limits of the plan",
+     "fields": [
+      "exercise.objective"
+     ]
+    },
+    {
+     "item": "Who took part, and who judged the result",
+     "state": "held",
+     "fix": null,
+     "note": "participants names each person and the part they played, one of them the one who judged.",
+     "fields": [
+      "exercise.participants[].who",
+      "exercise.participants[].part"
+     ]
+    },
+    {
+     "item": "How long recovery took and what was lost, against the limits",
+     "state": "held",
+     "fix": null,
+     "note": "elapsed_minutes and data_lost_hours are the results, met_rto and met_rpo the comparison. Not in the source of this row: our own addition.",
+     "fields": [
+      "exercise.elapsed_minutes",
+      "exercise.data_lost_hours",
+      "exercise.met_rto",
+      "exercise.met_rpo"
+     ]
+    },
+    {
+     "item": "What each step showed, those that worked and those that did not",
+     "state": "held",
+     "fix": null,
+     "note": "steps[] gives each plan step an outcome of passed, failed or not-run with a note",
+     "fields": [
+      "exercise.steps[].outcome",
+      "exercise.steps[].note"
+     ]
+    },
+    {
+     "item": "Why each weak step failed",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "note is free text on what the step showed, with no cause asked for; corrective-action.root_cause holds the cause",
+     "fields": [
+      "exercise.steps[].note"
+     ],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "What will be fixed, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.exercise names the exercise, and its steps[] hold what is fixed, by whom and by when.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "11.4.4",
+   "pcf": 11224,
+   "name": "Maintain continuous business operations",
+   "document": "Business impact analysis, refreshed, with the record of plan changes",
+   "alternative": "Annual continuity review checklist",
+   "basis": "sourced",
+   "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+   "writes": [
+    "continuity-plan"
+   ],
+   "contents": [
+    {
+     "item": "Which work brings in the money, and how well it is running",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "continuity-plan.activity is a name with no figures; revenue is added up from invoice.lines[].line_amount by lines[].product, and process.measures holds how well the work runs. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "What an interruption would cost today, by how long it lasts and the season it falls in",
+     "state": "held",
+     "fix": null,
+     "note": "stoppage_impact holds each loss in money, after how long, and the season or hour at which it is worst. Part of this is not in the source of this row: see https://www.ready.gov/sites/default/files/2020-03/business-impact-analysis-worksheet.pdf",
+     "fields": [
+      "continuity-plan.stoppage_impact[].cost",
+      "continuity-plan.stoppage_impact[].after_hours",
+      "continuity-plan.stoppage_impact[].worst_when"
+     ]
+    },
+    {
+     "item": "Vital work that has no plan yet",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "covers names the services, products and processes that have a plan; the vital ones with none are computed from it against process and service. Not in the source of this row: our own addition.",
+     "fields": [
+      "continuity-plan.covers"
+     ],
+     "holder": "process"
+    },
+    {
+     "item": "Whether each limit still fits what customers were promised",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "rto_hours is our limit; service-level.targets[].target and support-policy.targets[].resolution_hours hold the promise, and the misfit is worked out from the two. Not in the source of this row: see https://www.nmsbdc.org/wp-content/uploads/2025/10/Business-Resilience-Guide.2025.pdf",
+     "fields": [
+      "continuity-plan.rto_hours"
+     ],
+     "holder": "service-level"
+    },
+    {
+     "item": "What has changed in the people, tools and suppliers the plan relies on",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "dependencies[].connection and party say what it relies on; connection.status, people.people[].id and supplier.status say what is still there, and the difference is worked out",
+     "fields": [
+      "continuity-plan.dependencies[].connection"
+     ],
+     "holder": "connection"
+    },
+    {
+     "item": "What the last exercise found, and whether it was put right",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "last_exercised is only a date; exercise.steps[].outcome holds the result, and corrective-action.steps[].done the repair",
+     "fields": [
+      "continuity-plan.last_exercised"
+     ],
+     "holder": "exercise"
+    },
+    {
+     "item": "What was changed in the plan, when and why",
+     "state": "held",
+     "fix": null,
+     "note": "updated gives the day and change.why the reason; what differs is worked out from the dated versions.",
+     "fields": [
+      "continuity-plan.change.why",
+      "continuity-plan.updated"
+     ]
+    },
+    {
+     "item": "When the plan is next read, and who keeps it current",
+     "state": "held",
+     "fix": null,
+     "note": "review_date is the day it is next read against the records, and owner is who keeps it current",
+     "fields": [
+      "continuity-plan.review_date",
+      "continuity-plan.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "11.4.5",
+   "pcf": 16471,
+   "name": "Share knowledge of specific risks across other parts of the organization",
+   "document": "Lessons learned bulletin on one risk",
+   "alternative": "Risk and control sheet for each function",
+   "basis": "sourced",
+   "source": "https://www.energy.gov/sites/default/files/2026-10/DOE-STD-7501-99_508_DOE%20Corporate%20Lessons%20Learned.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The lesson, in a sentence another function can use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the activity writes nothing; postmortem.lessons is defined as what another process or function can reuse",
+     "fields": [],
+     "holder": "postmortem"
+    },
+    {
+     "item": "What happened or could happen, and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.title, cause and consequence hold an event that has not happened yet; corrective-action.timeline and root_cause hold one that has",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "How urgent it is for the reader",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no record grades urgency and none should; it is worked out from risk.likelihood and risk.impact, and raised when a corrective-action names the risk as proven",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Which functions and which work it applies to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.functions lists every function that carries the risk, so who must be told is computed from it.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What each of them must do about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.objective, owner, frequency and risks say what is done, by whom, how often and for which risk; function-control-set, which would compile them, is owed",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "How the work carries on if it happens anyway",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.treatment_plan stops at prevention; continuity-plan.activity, steps[] and risks[] hold the recovery and the risk it answers",
+     "fields": [],
+     "holder": "continuity-plan"
+    },
+    {
+     "item": "Whom to ask, and which records it rests on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.owner is the person who answers for the treatment, and risk.related the routes of the records behind it",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Who has read it, and what they did with it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the adopt-control-set request that would carry the answer is owed; training-record.person, title, verb and completed_on hold one dated statement for each reader",
+     "fields": [],
+     "holder": "training-record"
+    }
+   ]
+  }
+ ]
+}

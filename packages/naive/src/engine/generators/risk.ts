@@ -6,7 +6,7 @@
 // so risks are ranked by money, not by ordinal scores (Hubbard), and no money figure is unsourced. The draft goes to
 // the write chain for legal/risks/<id>.json, which only the risk-and-compliance agent (risk-and-compliance-agent) or a
 // person may write.
-import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
+import { cli, drop, named, questions, schemaOf, slug, validate } from "./generate.ts";
 import type { Risk } from "../../records/types/records.d.ts";
 
 export const record = "risk";
@@ -19,9 +19,7 @@ export function draft(a: Partial<Risk>) {
     return { ok: false, record, errors: ["a risk needs a title, a cause, a consequence, a category, an owner, likelihood and impact ranges, a treatment and a review date"] };
   }
   const id = slug(a.id ?? a.title);
-  const rec = drop({ id, title: a.title, cause: a.cause, consequence: a.consequence, category: a.category, owner: a.owner,
-    likelihood: a.likelihood, impact: a.impact, treatment: a.treatment, treatment_plan: a.treatment_plan, status: a.status ?? "open",
-    review_date: a.review_date, related: a.related, note: a.note }) as Risk;
+  const rec = drop({ ...named(record, a), id, status: a.status ?? "open" }) as Risk;
   const v = validate(record, rec);
   const labels = ["source" in rec.impact, "estimate" in rec.impact].filter(Boolean).length;
   const more = [rec.likelihood.low > rec.likelihood.high ? "likelihood low is above high" : null, rec.impact.low > rec.impact.high ? "impact low is above high" : null,

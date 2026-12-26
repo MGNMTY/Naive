@@ -4,7 +4,7 @@
 // starts the status at upcoming. alertDate gives the day the calendar raises it: twice its preparation time before the
 // due date. The draft goes to the write chain for legal/obligations/<id>.json, which only the risk-and-compliance agent
 // (risk-and-compliance-agent) or a person may write.
-import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
+import { cli, drop, named, questions, schemaOf, slug, validate } from "./generate.ts";
 import type { Obligation } from "../../records/types/records.d.ts";
 
 export const record = "obligation";
@@ -17,9 +17,7 @@ export function draft(a: Partial<Obligation>) {
     return { ok: false, record, errors: ["an obligation needs a title, a kind, the authority and basis, its recurrence, the next due date, its preparation days and an owner"] };
   }
   const id = slug(a.id ?? a.title);
-  const rec = drop({ id, title: a.title, kind: a.kind, authority: a.authority, basis: a.basis, recurrence: a.recurrence,
-    due_date: a.due_date, prep_days: a.prep_days, owner: a.owner, fee: a.fee, cure: a.cure, status: a.status ?? "upcoming",
-    last_met: a.last_met, evidence: a.evidence, note: a.note }) as Obligation;
+  const rec = drop({ ...named(record, a), id, status: a.status ?? "upcoming" }) as Obligation;
   const v = validate(record, rec);
   return { ok: v.ok, record, route: `legal/obligations/${id}`, draft: rec, errors: v.errors };
 }
