@@ -16,8 +16,8 @@ export const Agreement = Schema.Struct({
 export type Agreement = typeof Agreement.Type;
 
 /**
- * Torian agreed the sentence beside the box on 2026-12-25. The policy is a draft for the United States, which neither he nor a
- * lawyer has agreed. No link is made with these words for a business until a person there agrees them (`agree_wording`). Changing one letter makes another wording, which has to be agreed again.
+ * Torian agreed the sentence beside the box on 2026-12-25. He agreed the policy on 2026-12-26, for Magnanimity's
+ * interviews in the United States; no lawyer has read it. No link is made with these words for a business until a person there agrees them (`agree_wording`). Changing one letter makes another wording, which has to be agreed again.
  */
 export const WORDS: Words = {
   title: "Before we talk",

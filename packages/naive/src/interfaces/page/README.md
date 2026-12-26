@@ -31,7 +31,7 @@ The guest was invited by the business, so nothing they see on this page names Na
 `/agree#<secret>` is for somebody invited to a talk.
 It has one box, that the talk is recorded and the recording and transcript kept, and it is never ticked beforehand. The business's privacy policy opens under it, from the same words the guest answers to, so a business needs no website and an answer always leads back to the policy that was read.
 The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript or a quote of a guest who did not agree before the talk began. The founder's own findings from the talk need no yes.
-The words are in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them, the policy included. That policy is a draft nobody has agreed yet.
+The words are in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them, the policy included. Torian agreed the policy's words on 2026-12-26, for Magnanimity's interviews (EE-563).
 
 ```mermaid
 stateDiagram-v2
