@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerAccount, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
@@ -24,7 +25,10 @@ export const e3_5_2_3: Element = {
     causes: proposed([{ record: SupportCase }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
     answer: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },

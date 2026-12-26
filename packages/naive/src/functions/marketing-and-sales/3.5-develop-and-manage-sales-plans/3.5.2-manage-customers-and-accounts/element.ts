@@ -6,7 +6,9 @@ import { CustomerTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { CommitAndEndAreAPersonsActsControl, CustomerAccount, CustomerContract, CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesOrderAccepted, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
@@ -35,6 +37,8 @@ export const e3_5_2: Element = {
   outputs: proposed([
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

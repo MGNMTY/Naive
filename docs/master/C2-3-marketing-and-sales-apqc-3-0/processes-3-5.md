@@ -54,7 +54,7 @@ Definition: Keeps each customer's relationship and account: which customers are 
 | Trigger | an opportunity is won, an order is accepted, or a key account plan's review falls due |
 | End state | each customer has one relationship (role customer) and one customer account, and every key account a current plan |
 | Primary output | customer-account |
-| Outputs | customer-account (Stored); relationship (Stored) |
+| Outputs | customer-account (Stored); relationship (Stored); decision-record (Stored); interaction (Stored) |
 | Inputs | opportunity (own); sales-order (own); relationship (venture); support-case (boundary); service-engagement (boundary); customer-measures (computed) |
 | Controls | decision class irreversible-data-change (a merge); commit and end are a person's acts (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

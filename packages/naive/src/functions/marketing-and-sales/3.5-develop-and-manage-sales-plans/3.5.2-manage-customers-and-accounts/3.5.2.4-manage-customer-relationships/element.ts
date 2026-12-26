@@ -29,13 +29,17 @@ export const e3_5_2_4: Element = {
     history: proposed([{ record: Interaction }, { record: SupportCase }], TEMPLATE_DRAFT),
     health: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: Relationship, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: SupportCase, place: "inside" },
     { record: ServiceEngagement, place: "inside" },
+    { record: Interaction, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: CommitAndEndAreAPersonsActsControl, source: E3_5_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
