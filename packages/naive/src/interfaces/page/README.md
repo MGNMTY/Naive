@@ -11,6 +11,7 @@ Everything is kept in Postgres.
 The link carries no right of its own.
 Signing in lets a person read what waits for them, in all their businesses, and nothing of anybody else.
 Each answer asks for the passkey again, and the passkey signs that exact answer to that exact sight of the question, so an assistant that holds a signed-in browser answers nothing.
+What a person typed stays in that one window until it is answered or they sign out, so nothing that goes wrong takes it.
 
 ```mermaid
 stateDiagram-v2
@@ -49,6 +50,7 @@ stateDiagram-v2
 - `node packages/naive/src/interfaces/tests/page-test.ts` runs the real MCP server, the real process 1.1.1 and the page on a local Postgres, and opens it in Chromium with a virtual passkey.
   With `--pictures <folder>` it keeps a picture of each screen.
 - `node packages/naive/src/interfaces/tests/page-gmail-test.ts` connects a Gmail on the page, with [a stand-in for Nango and Google](../../engine/connections/nango-for-tests.ts).
+- `node packages/naive/src/interfaces/tests/page-when-it-goes-wrong-test.ts` reloads, stops the server, ends the sign-in and changes the question while a person types, and opens the page in a browser with no passkeys and one with no script.
   No real account has signed in here yet.
 - `node test.ts` runs neither, because CI has no Postgres.
 

@@ -10,6 +10,7 @@ export const PAGE = `<!doctype html>
 <body>
 <header><a href="/">Naive</a><button id="sign-out" class="quiet" hidden>Sign out</button></header>
 <main>
+  <noscript><p class="note">Naive's page needs JavaScript, and this browser does not run it. Turn it on for this address, or open the link in another browser.</p></noscript>
   <p id="trouble" role="alert" hidden></p>
   <section id="loading"><p>One moment.</p></section>
   <section id="first" hidden>
@@ -65,7 +66,7 @@ export const PAGE = `<!doctype html>
       <p class="soft">Each asks for your passkey, and it signs exactly this answer. If your passkey is asked for and you did not press one of these, turn it down.</p>
     </form>
   </section>
-  <aside id="more" hidden><h2></h2><ul></ul></aside>
+  <aside id="more" hidden><h2></h2><div id="find-part" hidden><label for="find">Find one</label><input id="find" type="search" autocomplete="off"></div><ul></ul></aside>
   <p id="to-accounts" hidden><a href="/accounts/gmail">Your Gmail</a></p>
 </main>
 <script src="/page.js"></script>
@@ -83,16 +84,17 @@ header { padding-top: 1.75rem; display: flex; justify-content: space-between; al
 main { padding-top: 1.5rem; padding-bottom: 4rem; }
 h1 { font-size: 1.625rem; line-height: 1.25; margin: 0 0 .75rem; overflow-wrap: anywhere; } h1:focus { outline: none; }
 h2 { font-size: 1.125rem; margin: 1.75rem 0 .5rem; overflow-wrap: anywhere; }
-p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #where { margin: 0 0 .375rem; } #lines p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .75rem; }
+p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #where { margin: 0 0 .375rem; overflow-wrap: anywhere; } #lines p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .75rem; }
 .note, #trouble { padding: .75rem 1rem; border: 1px solid var(--rule); border-radius: .5rem; overflow-wrap: anywhere; } #trouble { color: var(--trouble); border-color: currentColor; }
 a { color: var(--act); overflow-wrap: anywhere; } ul { padding: 0; margin: 0; list-style: none; } li { border-top: 1px solid var(--rule); } li a { display: block; padding: .75rem 0; text-decoration: none; } li span { display: block; color: var(--soft); font-size: .9375rem; }
 label { display: block; margin: 1.5rem 0 .125rem; font-weight: 600; } .means { margin: 0 0 .375rem; }
-textarea, select { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
+textarea, select, input { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.75rem 0 1rem; } @media (max-width: 30rem) { .buttons { grid-template-columns: 1fr; } }
 button { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 1px solid var(--soft); border-radius: .5rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 a.act { display: block; min-height: 3.25rem; padding: .8rem 1rem; border-radius: .5rem; text-align: center; font-weight: 600; text-decoration: none; }
 button.act, a.act { background: var(--act); color: var(--on-act); border-color: var(--act); } button:disabled { opacity: .55; cursor: default; }
 button.quiet { width: auto; min-height: 2.75rem; border: none; color: var(--soft); font-weight: 400; font-size: .9375rem; padding: 0 .25rem; text-decoration: underline; }
 aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button { margin-top: .75rem; }
+[aria-invalid="true"] { border-color: var(--trouble); }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
 `;

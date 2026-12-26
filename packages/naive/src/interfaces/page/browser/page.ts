@@ -18,7 +18,8 @@ const ask = Effect.fnUntraced(function* <A>(path: string, body?: unknown) {
   const { why = "unavailable", message } = said as { why?: string; message?: string };
   return yield* new PageError({ why, message: why === "unavailable" || message === undefined ? "That did not work. Try again." : message });
 });
-const passkey = (use: () => Promise<Credential | null>, message: string) => Effect.tryPromise({ try: use, catch: () => new PageError({ why: "no-touch", message }) }).pipe(
+const canPasskey = (): boolean => typeof PublicKeyCredential === "function" && "parseRequestOptionsFromJSON" in PublicKeyCredential;
+const passkey = (use: () => Promise<Credential | null>, message: string) => !canPasskey() ? Effect.fail(new PageError({ why: "no-passkeys", message: "This browser cannot use passkeys. Open the same address in an up to date Chrome, Edge, Firefox or Safari." })) : Effect.tryPromise({ try: use, catch: () => new PageError({ why: "no-touch", message }) }).pipe(
   Effect.map((c) => (c as PublicKeyCredential).toJSON() as { id: string; rawId: string; type: string; response: Record<string, string> }));
 const touch = (options: unknown) => passkey(() => navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options as PublicKeyCredentialRequestOptionsJSON) }), "No passkey was used, so nothing was done.");
 
@@ -34,16 +35,31 @@ const when = (iso: string): string => new Date(iso).toLocaleString([], { dateSty
 
 const drawMore = (more: readonly Waiting[], heading: string | null): void => {
   at("more").hidden = more.length === 0;
+  at("find-part").hidden = more.length <= MANY;
   at("more").querySelector("h2")!.textContent = heading ?? "";
   at("more").querySelector("h2")!.hidden = heading === null;
   at("more").querySelector("ul")!.replaceChildren(...more.map((w) => { const a = made("a", w.asks, "", made("span", [w.business, w.process, ...(w.about ? [`for ${w.about}`] : [])].join(" · "))); a.href = `/q/${w.code}`; return made("li", "", "", a); }));
+  find();
 };
+/** What a person typed stays in this window until it is answered or they sign out, so a reload or a new sign-in takes none of it. */
+const typed = {
+  at: `typed:${code}`,
+  of: (): Readonly<Record<string, string>> => JSON.parse(sessionStorage.getItem(typed.at) ?? "{}") as Record<string, string>,
+  keep: (part: string, words: string): void => { sessionStorage.setItem(typed.at, JSON.stringify({ ...typed.of(), [part]: words })); },
+};
+const LONGEST = 10_000;
+/** Marks each part that cannot be taken, and puts the keyboard in the first one. */
+const mark = (wrong: readonly HTMLElement[]): void => { for (const b of wrong) b.setAttribute("aria-invalid", "true"); wrong[0]?.focus(); };
+/** With many that wait, a person types a word and sees the ones that hold it. */
+const MANY = 12, find = (): void => { const w = at<HTMLInputElement>("find").value.toLowerCase(); for (const li of at("more").querySelectorAll("li")) li.hidden = !li.textContent!.toLowerCase().includes(w); };
+at("find").addEventListener("input", find);
 const fieldOf = (f: Field, i: number): HTMLElement => {
   const id = `field-${i}`, label = made("label", f.needed ? f.label : `${f.label} `, "", ...(f.needed ? [] : [made("span", "(if you want to change it)", "soft")])), box = f.options ? made("select") : made("textarea");
   label.htmlFor = id; box.id = id; box.dataset["at"] = f.at; box.required = f.needed;
-  if (box instanceof HTMLTextAreaElement) { box.rows = f.many ? 3 : 1; box.maxLength = 10_000; }
+  if (box instanceof HTMLTextAreaElement) { box.rows = f.many ? 3 : 1; }
   else for (const o of ["", ...f.options!]) { const x = made("option", o === "" ? "Choose one" : o); x.value = o; box.add(x); }
-  box.value = f.now;
+  box.value = typed.of()[f.at] ?? f.now;
+  box.addEventListener("input", () => { box.removeAttribute("aria-invalid"); typed.keep(f.at, box.value); });
   const means = [f.means, f.many ? "One on each line." : null].filter((x) => x !== null).join(" ");
   if (means) box.setAttribute("aria-describedby", `${id}-means`);
   const says = made("p", means, "soft means"); says.id = `${id}-means`;
@@ -98,6 +114,18 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
 })), Effect.catch((e) => Effect.sync(() => {
   if (e.why === "signed-out") show("sign-in"); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
 })));
+/** The list a person leaves open brings in what is new. While nobody looks at the window it asks nothing. */
+const refresh: Effect.Effect<void> = Effect.gen(function* () {
+  let before = "";
+  while (true) {
+    yield* Effect.sleep("10 seconds");
+    if (document.hidden || at("list").hidden) continue;
+    const l = yield* ask<Look>("/api/questions").pipe(Effect.orElseSucceed(() => null)), now = JSON.stringify(l?.more);
+    if (l === null || now === before) continue;
+    if (before !== "" || at("more").querySelectorAll("li").length !== l.more.length) { at("none").hidden = l.more.length > 0; drawMore(l.more, null); }
+    before = now;
+  }
+});
 /** What the server is sent of a passkey's answer. */
 const signedBy = Effect.fnUntraced(function* ({ id, publicKey }: ToTouch) {
   const { id: used, rawId, type, response } = yield* touch(publicKey);
@@ -106,9 +134,19 @@ const signedBy = Effect.fnUntraced(function* ({ id, publicKey }: ToTouch) {
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
   const why = at<HTMLTextAreaElement>("why").value.trim();
-  const signed = yield* signedBy(yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen }));
+  const boxes = [...document.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("#fields textarea, #fields select")], long = boxes.filter((b) => b.value.length > LONGEST);
+  if (word === "yes" && long.length) { mark(long); return yield* new PageError({ why: "too-long", message: `${long[0]!.labels[0]?.innerText ?? "One part"} is ${long[0]!.value.length.toLocaleString()} letters long, and ${LONGEST.toLocaleString()} fit. Nothing was cut.` }); }
+  const signed = yield* signedBy(yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen }).pipe(Effect.tapError((e) => Effect.sync(() => { if (e.why === "incomplete") mark(boxes.filter((b) => b.required && b.value.trim() === "")); }))));
   drawTold({ is: "working" }); drawMore([], null); scrollTo(0, 0);
-  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, signed);
+  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, signed).pipe(Effect.catch((e) => e.why === "not-reached" ? Effect.succeed(null) : Effect.fail(e)));
+  if (got === null) {
+    // The answer may have arrived. Naive is asked what became of it, and the person is not asked to guess.
+    trouble("Naive could not be reached. This page looks again by itself.");
+    while (yield* ask<Look>(here).pipe(Effect.as(false), Effect.catch((e) => Effect.succeed(e.why === "not-reached")))) yield* Effect.sleep("3 seconds");
+    trouble(null);
+    return yield* look;
+  }
+  sessionStorage.removeItem(typed.at);
   if (got.told.is === "working") return yield* follow(got.id);
   drawTold(got.told);
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
@@ -157,7 +195,7 @@ const first = Effect.fnUntraced(function* (secret: string) {
   yield* ask("/api/auth/passkey/verify-registration", { response });
   show("added");
 });
-const signOut = Effect.andThen(ask("/api/auth/sign-out", {}), Effect.sync(() => { location.assign("/"); }));
+const signOut = Effect.andThen(ask("/api/auth/sign-out", {}), Effect.sync(() => { sessionStorage.clear(); location.assign("/"); }));
 
 /** Runs one press of a button: no second press while it works, and what went wrong is said on the page. */
 const run = (work: Effect.Effect<void, PageError>): void => {
@@ -176,4 +214,4 @@ if (location.pathname === "/first") {
   history.replaceState(null, "", "/first");
   onPress("add", () => first(secret));
   show("first");
-} else Effect.runFork(begin);
+} else Effect.runFork(Effect.andThen(begin, code === null && location.pathname === "/" ? refresh : Effect.void));
