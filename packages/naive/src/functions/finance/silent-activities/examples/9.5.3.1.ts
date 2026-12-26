@@ -17,8 +17,8 @@ const limits = (transit?: number) => [
 const TAX = "Employer payroll tax was 800 USD in each month so far, at 10 percent";
 const candidate = (id: string, label: string, most: number) => ({ id, label, why: `Everyone who works here may have it, up to ${most} USD a year`, proposed_by: { kind: "agent" as const, id: "9.5.3.1" } });
 const outcome = (id: string, saves: number) => ({ id, projected: `${saves} USD less employer payroll tax`, measure: "The payroll tax that would have been owed without it", by: "2026-12-31" });
-/** The plan as it is opened. Every figure in it follows the limits, the rate and what has been paid. */
-const plan = ({ transit = 2000, saves = [400, 200] as readonly [number, number], tax = TAX, due = "2026-03-31T00:00:00Z" as string | undefined } = {}): Rec => rec(DecisionRecord, {
+/** The plan as it is opened. Every figure in it follows the limits, the rate and what has been paid. Ana earns past the wage base with no benefit, so only what Ben is given saves tax. */
+const plan = ({ transit = 2000, saves = [200, 100] as readonly [number, number], tax = TAX, due = "2026-03-31T00:00:00Z" as string | undefined } = {}): Rec => rec(DecisionRecord, {
   id: "payroll-tax-plan-2026", question: "Which lawful savings on Test payroll tax does the business use in 2026?", status: "open", ...(due ? { due } : {}),
   candidates: [candidate("transit", "Test transit passes", transit), candidate("meals", "Test meals", 1000)],
   reasons: [
@@ -28,7 +28,7 @@ const plan = ({ transit = 2000, saves = [400, 200] as readonly [number, number],
   outcomes: [outcome("transit", saves[0]), outcome("meals", saves[1])],
 });
 const then = (leaves: readonly Rec[], cost: number | null = 8600): Result => ({ leaves, says: { [COST]: cost } });
-const lowerRate = plan({ saves: [320, 160], tax: "Employer payroll tax was 800 USD in each month so far, and the rate is now 8 percent" });
+const lowerRate = plan({ saves: [160, 80], tax: "Employer payroll tax was 800 USD in each month so far, and the rate is now 8 percent" });
 
 export const example: Example = {
   business: [
@@ -47,7 +47,7 @@ export const example: Example = {
   ],
   changed: [
     { input: PayRun, set: { employer_tax_total: usd(850) }, then: then([plan({ tax: "Employer payroll tax was 850 USD in each month so far, at 10 percent" })]) },
-    { input: Policy, set: { limits: limits(3000) }, then: then([plan({ transit: 3000, saves: [600, 200] })]) },
+    { input: Policy, set: { limits: limits(3000) }, then: then([plan({ transit: 3000, saves: [300, 100] })]) },
     { input: TaxRegistration, set: { rate_percent: 8 }, then: then([lowerRate], 6880) },
     { input: Obligation, set: { due_date: "2026-04-30" }, then: then([plan({ due: "2026-04-30T00:00:00Z" })]) },
   ],

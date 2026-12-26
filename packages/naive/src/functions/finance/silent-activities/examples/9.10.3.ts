@@ -28,12 +28,12 @@ const business = [
 ];
 const sales = "Another 20000 EUR of sales is expected in April and is not counted";
 /** The question, from what is open in dollars and the most the policy allows. Null is no limit, and then a person decides without one. */
-const question = (open: number, at: string, most: number | null = 20000, forecast = sales): Rec => rec(DecisionRecord, {
+const question = (open: number, at: string, most: number | null = 20000, forecast = sales, held = true): Rec => rec(DecisionRecord, {
   id: "cover-eur-2026-03-02", question: "How much of our open EUR do we cover before 2026-04-30?", status: "open", due: "2026-04-30T00:00:00Z",
   options: [...(most === null ? [] : [`Cover ${open - most} USD of it, which leaves the ${most} USD the policy allows`]), `Cover all ${open} USD of it`, "Cover nothing and carry the risk"],
   reasons: [
     { claim: most === null ? `EUR worth ${open} USD is open at ${at}, and no policy says how much may be` : `EUR worth ${open} USD is open at ${at}, more than the ${most} USD the policy allows`, kind: "for", citations: [{ ref: "finance/invoices/test-bill-eur.json" }] },
-    { claim: "The forward we hold fixes 1.2, which is below the rate today", kind: "against", citations: [{ ref: "finance/financial-instruments/test-forward.json" }] },
+    ...(held ? [{ claim: "The forward we hold fixes 1.2, which is below the rate today", kind: "against" as const, citations: [{ ref: "finance/instruments/test-forward.json" }] }] : []),
     { claim: forecast, kind: "context", citations: [{ ref: "finance/exchange-rates/test-eur-usd.json" }] },
   ],
   provenance: { drafted_by: { kind: "agent" } },
@@ -79,7 +79,7 @@ export const example: Example = {
     { input: JournalEntry, set: { status: "void" }, then: { leaves: [question(43750, "1.25")], says: says(43750, { cash: {} }) } },
     { input: Forecast, set: { status: "retired" }, then: noSales("The forecast was withdrawn, so expected sales are not counted") },
     { input: ExchangeRate, set: null },
-    { input: FinancialInstrument, set: { status: "retired" }, then: { leaves: [question(56250, "1.25")], says: says(56250) } },
+    { input: FinancialInstrument, set: { status: "retired" }, then: { leaves: [question(56250, "1.25", 20000, sales, false)], says: says(56250) } },
     { input: Policy, set: { status: "retired" }, then: noPolicy },
   ],
   // What was decided stands while the rate goes on moving. The figures show what is open now.

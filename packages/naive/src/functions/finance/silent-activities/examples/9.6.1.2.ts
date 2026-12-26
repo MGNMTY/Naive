@@ -13,7 +13,7 @@ const bill = (id: string, from: { direction: "received"; supplier: string } | { 
 });
 const paid = (id: string, method: "transfer" | "cash", end_to_end_id?: string): Rec => rec(Payment, { id, direction: "outgoing", kind: "payment", status: "fulfilled", method, amount: usd(120), value_date: "2026-02-10", ...(end_to_end_id ? { end_to_end_id } : {}) });
 const BILLS = ["invoice/test-bill-1", "invoice/test-bill-2", "invoice/test-bill-3"];
-const asked = (name: string, links: string, basis: string[] = ["supplier/test-paper", ...BILLS]): Rec => rec(Request, { id: "connection-electronic-bills", wants: "connection", about: `A link that brings in the bills of ${name} electronically. ${links}`, from: "9.6.1.2", basis, raised: "2026-03-02", status: "requested" });
+const asked = (name: string, links: string, basis: string[] = ["supplier/test-paper", ...BILLS]): Rec => rec(Request, { id: "wants-connection-electronic-bills", wants: "connection", about: `A link that brings in the bills of ${name} electronically. ${links}`, from: "9.6.1.2", basis, raised: "2026-03-02", status: "requested" });
 const BANK = "The links in place are Test Bank, and none of them brings in bills.";
 const sent = { "test-payment-1": { status: "fulfilled", reference: "TEST-E2E-1" } }, byHand = { "test-paper": 3 };
 const then = (leaves: readonly Rec[], payments: unknown = sent, bills: unknown = byHand): Result => ({ leaves, says: { [SENT]: payments, [BY_HAND]: bills } });

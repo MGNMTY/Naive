@@ -16,7 +16,7 @@ const DATES = { end: "2025-12-31", number: "TT-0042", due: "2026-01-31" };
 /** The request, whose words follow the tax for the period, the number it is filed under and the dates. */
 const asked = (tax: number, d: Partial<typeof DATES> = {}, basis: string[] = ["obligation/test-return", "tax-registration/test-payroll-tax"]): Rec => {
   const { end, number, due } = { ...DATES, ...d };
-  return rec(Request, { id: "filing-test-payroll-tax-2025-10", wants: "filing", about: `Sign and file the Test payroll tax return for 2025-10-01 to ${end} with Test Tax Office under ${number}, by ${due}. The tax for the period is ${tax} USD.`, from: "9.5.3.5", basis, raised: "2026-01-12", status: "requested" });
+  return rec(Request, { id: "wants-filing-test-payroll-tax-2025-10", wants: "filing", about: `Sign and file the Test payroll tax return for 2025-10-01 to ${end} with Test Tax Office under ${number}, by ${due}. The tax for the period is ${tax} USD.`, from: "9.5.3.5", basis, raised: "2026-01-12", status: "requested" });
 };
 const says = (people: number, owed: number, months: Record<string, number>) => ({ [PEOPLE]: people, [OWED]: owed, [MONTHS]: months });
 const asItWas = says(2, 1100, { "2025-11": 700, "2025-12": 1100 });
@@ -57,7 +57,7 @@ export const example: Example = {
     { record: Request, set: { status: "approved" }, input: Obligation, change: { due_date: "2026-02-15" }, leaves: [] },
     // The approved return would be filed 400 USD short, so a corrected one is asked for beside it.
     { record: Request, set: { status: "approved" }, input: PayRun, change: higher, leaves: [rec(Request, {
-      id: "filing-test-payroll-tax-2025-10-corrected-2200", wants: "filing", about: "Sign and file a corrected Test payroll tax return for 2025-10-01 to 2025-12-31 with Test Tax Office under TT-0042, by 2026-01-31. The tax for the period is 2200 USD.",
+      id: "wants-filing-test-payroll-tax-2025-10-corrected-2200", wants: "filing", about: "Sign and file a corrected Test payroll tax return for 2025-10-01 to 2025-12-31 with Test Tax Office under TT-0042, by 2026-01-31. The tax for the period is 2200 USD.",
       from: "9.5.3.5", basis: ["obligation/test-return", "tax-registration/test-payroll-tax"], raised: "2026-01-12", status: "requested",
     })] },
   ],

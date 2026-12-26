@@ -2,11 +2,32 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_6_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { metWith } from "../../figures-and-words.ts";
+import { notPut, questionTasks } from "../../open-questions.ts";
+import { lacksNothing, nobodyMade, whileNoneIsReady } from "../../records-of-a-run.ts";
+import { cardQuestions, cardsAsked, creditLeftIfGranted, noLimitWritten, nothingAsked } from "./card-requests.ts";
+
+const REASONS = [
+  "You are given a person, the company card asked for them, the business's rules on cards, and what the business already pays for the same thing.",
+  "Write two or three reasons a founder can check, each for, against or context. One says what the person's role is and what such spending costs in a month now. Where no such charge is on record, say that past spending was not checked; where it is paid by use, say that what it costs in a month is not known. Where there are rules, one says what they ask of a cardholder and, when the limit asked for is above the most they allow without asking, says both amounts.",
+  "Say everything under \"must say\" word for word, and cite only the files you were given, each beside the reason it was read for. Never write another amount, never judge the person, and never say which answer to choose.",
+];
+/** What a model is told, by what it is for. */
+export const prompts = {
+  askForCard: { id: "company-card", text: ["Give the reasons for and against a company card somebody asked for, so that a person can decide.", ...REASONS].join("\n") },
+  askAgain: { id: "company-card-again", text: ["This open question about a company card no longer says what the records say. Bring its reasons up to date. Keep every word that still holds, and change only what does not.", ...REASONS].join("\n") },
+};
+
+const NEEDS = [People, FinancialInstrument] as const, READS = [...NEEDS, Policy, SpendRegister] as const;
 
 export const program = process(e9_6_3, {
   title: "Manage corporate credit cards",
@@ -19,9 +40,18 @@ export const program = process(e9_6_3, {
     }),
     "9.6.3.2": activity({
       title: "Process corporate credit card requests",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: lacksNothing("it is known who asks for a card, and every card has its limit written", NEEDS, (f) => {
+        const none = [...nobodyMade(f, ...NEEDS), ...noLimitWritten(f)];
+        return none.length ? none : nothingAsked(f) ? [] : whileNoneIsReady(cardsAsked(f), "nobody asked for a card");
+      }),
+      exit: {
+        says: "a person is asked about every card somebody asked for", reads: [...READS, DecisionRecord].map(placeOf),
+        check: (f) => { const left = notPut(cardQuestions(f)); return left.length ? { ok: false, why: left.join("; ") } : metWith({ "Card credit left if this card is granted": creditLeftIfGranted(f) }, cardsAsked(f).waits, "nothing is left to work out"); },
+      },
+      tasks: questionTasks({
+        from: "9.6.3.2", title: "Ask whether a card is granted", ids: "card-", reads: NEEDS, mayRead: [Policy, SpendRegister], words: ["reasons"], settles: ["question", "options"],
+        prompts: { open: prompts.askForCard, again: prompts.askAgain }, questions: cardQuestions,
+      }),
     }),
     "9.6.3.3": activity({
       title: "Order corporate credit cards",
@@ -48,7 +78,8 @@ export const program = process(e9_6_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A clock and no record, because Strategy writes decisions beside it with no order between them (check-programs, B15 AE-3). Daily, so nobody waits long for a card.
+  triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, SpendRegister, MoneyAccount],
+  writes: [SpendRegister, MoneyAccount],
 });

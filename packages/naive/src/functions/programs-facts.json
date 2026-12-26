@@ -11680,6 +11680,77 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "state": "submitted",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "state": "cancelled",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "labour"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "people/schedules",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "fields": [
+            "entries"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "limits"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/schedules",
+          "fields": [
+            "shifts"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status",
+            "measurement_function",
+            "target"
+          ]
         }
       ],
       "requires": {
@@ -11696,26 +11767,38 @@
         {
           "id": "9.5.1.2",
           "title": "Collect and record employee time worked",
-          "tasks": []
+          "tasks": [
+            "9.5.1.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "9.5.1.3",
           "title": "Analyze and report paid and unpaid leave",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.5.1.4",
           "title": "Monitor regular, overtime, and other hours",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.5.1.5",
           "title": "Analyze and report employee utilization",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "people/timesheets"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "legal/policies",
+        "people",
+        "people/timesheets"
       ],
       "asks_model": [
         "intake",
@@ -11796,7 +11879,8 @@
       "title": "Manage and process payroll taxes",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -11808,12 +11892,21 @@
         {
           "id": "9.5.3.1",
           "title": "Develop tax plan",
-          "tasks": []
+          "tasks": [
+            "9.5.3.1.N1",
+            "9.5.3.1.N2",
+            "9.5.3.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.5.3.2",
           "title": "Manage tax plan",
-          "tasks": []
+          "tasks": [
+            "9.5.3.2.N1",
+            "9.5.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.5.3.3",
@@ -11823,17 +11916,40 @@
         {
           "id": "9.5.3.4",
           "title": "Produce and distribute employee annual tax statements",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.5.3.5",
           "title": "File regulatory payroll tax forms",
-          "tasks": []
+          "tasks": [
+            "9.5.3.5.N1",
+            "9.5.3.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "finance/budget/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/pay-runs",
+        "finance/payments",
+        "finance/tax-registrations",
+        "legal/filings",
+        "legal/obligations",
+        "legal/policies",
+        "people"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11847,7 +11963,8 @@
       "title": "Process accounts payable (AP)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -11864,7 +11981,11 @@
         {
           "id": "9.6.1.2",
           "title": "Maintain/Manage electronic commerce",
-          "tasks": []
+          "tasks": [
+            "9.6.1.2.N1",
+            "9.6.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.3",
@@ -11889,7 +12010,13 @@
         {
           "id": "9.6.1.7",
           "title": "Research/Resolve payable exceptions",
-          "tasks": []
+          "tasks": [
+            "9.6.1.7.N1",
+            "9.6.1.7.N2",
+            "9.6.1.7.N3",
+            "9.6.1.7.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.8",
@@ -11899,7 +12026,11 @@
         {
           "id": "9.6.1.9",
           "title": "Respond to AP inquiries",
-          "tasks": []
+          "tasks": [
+            "9.6.1.9.N1",
+            "9.6.1.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.10",
@@ -11914,8 +12045,26 @@
       ],
       "writes": [
         "decisions/[id]",
+        "finance/invoices",
         "finance/spend/[id]",
-        "money/[id]"
+        "money/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "it/connections",
+        "supply-chain/purchase-orders",
+        "supply-chain/shipments",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11981,7 +12130,8 @@
       "title": "Manage corporate credit cards",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -11998,7 +12148,11 @@
         {
           "id": "9.6.3.2",
           "title": "Process corporate credit card requests",
-          "tasks": []
+          "tasks": [
+            "9.6.3.2.N1",
+            "9.6.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.3.3",
@@ -12022,9 +12176,19 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "finance/spend/[id]",
         "money/[id]"
+      ],
+      "needs": [
+        "finance/instruments",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -12690,7 +12854,8 @@
       "title": "Monitor currency exposure/hedge currency",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -12698,9 +12863,33 @@
           "finance/9.1.1"
         ]
       },
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.10.3.N1",
+          "title": "Work out what is open in each currency and ask about cover",
+          "tasks": [
+            "9.10.3.N1.N1",
+            "9.10.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -12787,7 +12976,8 @@
       "title": "Classify products",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -12795,9 +12985,37 @@
           "finance/9.1.1"
         ]
       },
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.11.3.N1",
+          "title": "Settle the customs code of what is sent abroad",
+          "tasks": [
+            "9.11.3.N1.N1",
+            "9.11.3.N1.N2",
+            "9.11.3.N1.N3",
+            "9.11.3.N1.N4"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/authority-notices",
+        "product",
+        "supply-chain/bills-of-materials",
+        "supply-chain/items",
+        "supply-chain/shipments"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",

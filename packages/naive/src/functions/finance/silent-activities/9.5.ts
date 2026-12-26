@@ -290,7 +290,7 @@ export const payrollActivities: readonly SilentActivity[] = [
           { field: "status", from: ["open, until a person answers it"], by: "worked out by code" },
           { field: "due", from: ["obligation.due_date"], by: "worked out by code" },
           { field: "outcomes[].id", from: ["the name of each saving weighed"], by: "worked out by code" },
-          { field: "outcomes[].projected", from: ["pay-run.lines[].person", "tax-registration.rate_percent", "policy.limits[].amount.value"], by: "worked out by code" },
+          { field: "outcomes[].projected", from: ["pay-run.lines[].person", "pay-run.lines[].gross.value", "tax-registration.rate_percent", "tax-registration.wage_base.amount.value", "policy.limits[].amount.value"], by: "worked out by code" },
           { field: "outcomes[].measure", from: ["the payroll tax that would have been owed without it"], by: "worked out by code" },
           { field: "outcomes[].by", from: ["the end of the year the plan is for"], by: "worked out by code" },
         ],
