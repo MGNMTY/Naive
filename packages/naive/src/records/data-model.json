@@ -5181,7 +5181,7 @@
         {
           "field": "attachments",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "publication",
@@ -5263,52 +5263,52 @@
         {
           "field": "ip_assets",
           "to": "ip-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "option.leads_to",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "quote",
           "to": "quote",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "allowed_by",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "amends",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "replaces",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "selling_together.goals[].goal",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "selling_together.products",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "selling_together.segments",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
@@ -5347,7 +5347,7 @@
         {
           "field": "contract",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
@@ -5376,7 +5376,7 @@
         {
           "field": "co_holders[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "products",
