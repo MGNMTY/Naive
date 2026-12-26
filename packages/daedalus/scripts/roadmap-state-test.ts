@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The roadmap's state (D12): a view's level from its records, the roadmap's problems, and items derived in order.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -80,7 +79,8 @@ import {
   resolveVerificationLevel,
   scaffoldRoadmap,
 } from "../src/lifecycle-roadmap.ts";
-import { Item as ItemSchema, criticalPath, planChanges } from "./roadmap-state.ts";
+import { runPromise } from "../../effect-base/src/run.ts";
+import { Item as ItemSchema, criticalPath, planChanges, roadmapState } from "./roadmap-state.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { NotFound } from "../../effect-base/src/errors.ts";
 
@@ -191,9 +191,9 @@ test("createStarterRoadmapPlan and scaffoldRoadmap ship valid lifecycle defaults
   assert.deepEqual(second.wrote, []);
 });
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 test("--init-roadmap CLI wires scaffoldRoadmap end to end and produces a valid plan under problems(), planChanges(), and derive()", () => {
@@ -218,5 +218,61 @@ test("--init-roadmap CLI wires scaffoldRoadmap end to end and produces a valid p
     assert.match(out2, /0 files written/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Truthful: at every commit of a real repository the shown state is the one its records give, when a view moves forward and when it moves back", async () => {
+  const root = mkdtempSync(join(tmpdir(), "roadmap-truthful-"));
+  try {
+    const git = (...args: string[]): string => execFileSync("git", ["-c", "user.name=a", "-c", "user.email=a@example.test", "-c", "commit.gpgsign=false", ...args], { cwd: root, encoding: "utf8" }).trim();
+    /** Writes the files, removes the ones given as null, and commits. */
+    const commit = (says: string, files: Record<string, string | null>): string => {
+      for (const [path, text] of Object.entries(files)) {
+        if (text === null) { rmSync(join(root, path)); continue; }
+        mkdirSync(dirname(join(root, path)), { recursive: true });
+        writeFileSync(join(root, path), text);
+      }
+      git("add", "--all");
+      git("commit", "--quiet", "--allow-empty", "--message", says);
+      return git("rev-parse", "HEAD");
+    };
+    const shown = async (ref: string) => {
+      const { phases } = await runPromise(roadmapState(root, ref));
+      const printed = report(phases);
+      const [first, second] = phases.flatMap((p) => p.items);
+      return { first: first!.state, second: second!.state, phases: phases.map((p) => p.state), printed: ["first", "second"].map((id) => /: ([a-z-]+)/.exec(printed.find((l) => l.trim().startsWith(`${id}:`)) ?? "")?.[1]) };
+    };
+    const B1 = "docs/master/B1-one/README.md", B2 = "docs/master/B2-two/README.md";
+    const NO_TABLE = "packages/daedalus/src/checks/gap-table/b1.json", OPEN_LINE = "docs/debt/not-built/1--docs__master__B1-one__README.md.json";
+    const item = (id: string, over: object): string => JSON.stringify({ id, title: id, agreed_by: "EE-1", ...over });
+    git("init", "--quiet", "--initial-branch=main");
+    // Somebody typed a state into the first item's record. Nothing may show it.
+    commit("the plan", {
+      "docs/master/roadmap/plan.json": JSON.stringify({ says: "", phases: [{ phase: 0, title: "zero" }, { phase: 1, title: "one" }], agreed_by: "EE-1" }),
+      "docs/master/roadmap/items/first.json": item("first", { phase: 0, after: [], views: ["B1"], state: "done" }),
+      "docs/master/roadmap/items/second.json": item("second", { phase: 1, after: ["first"], views: ["B2"] }),
+    });
+    const walk: readonly (readonly [string, Record<string, string | null>, string, string])[] = [
+      ["no view yet", {}, "undesigned", "waiting"],
+      ["the first view is written", { [B1]: readme("folded", "no", "design definition") }, "undesigned", "waiting"],
+      ["it is verified, with no gap table", { [B1]: readme("verified by Torian", "no", "design definition"), [NO_TABLE]: JSON.stringify({ missing: "view:B1" }) }, "gapped", "waiting"],
+      ["its gap table is there", { [NO_TABLE]: null }, "building", "waiting"],
+      ["it is built, with one line open", { [B1]: readme("verified by Torian", "yes", "implemented and verified"), [OPEN_LINE]: "{}" }, "built", "waiting"],
+      ["the second view is finished first", { [B2]: readme("verified by Torian", "yes", "implemented and verified") }, "built", "waiting"],
+      ["the line is closed", { [OPEN_LINE]: null }, "done", "done"],
+      ["a line opens again", { [OPEN_LINE]: "{}" }, "built", "waiting"],
+      ["the first view is reopened", { [OPEN_LINE]: null, [B1]: readme("reopened", "yes", "implemented and verified") }, "undesigned", "waiting"],
+      ["it is verified again", { [B1]: readme("verified by Torian", "yes", "implemented and verified") }, "done", "done"],
+      ["the second view goes back to building", { [B2]: readme("verified by Torian", "no", "design definition") }, "done", "building"],
+    ];
+    const commits: string[] = [];
+    for (const [says, files, first, second] of walk) {
+      commits.push(commit(says, files));
+      assert.deepEqual(await shown("HEAD"), { first, second, phases: [first, second], printed: [first, second] }, says);
+    }
+    const again = await Promise.all(commits.map((c) => shown(c)));
+    assert.deepEqual(again.map((s) => [s.first, s.second]), walk.map(([, , first, second]) => [first, second]), "each commit still shows its own state, read in any order");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

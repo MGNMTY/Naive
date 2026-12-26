@@ -1,7 +1,10 @@
-throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // The build kind's rule (EE-339, D11): the state is the first unmet gate, read in order, and a build has no events.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
 import { buildState, GATES, REGISTERED } from "./build.ts";
 
@@ -75,4 +78,94 @@ test("spec 5: BuildSpecNoVersion, the spec amended after the skeleton, is modele
 test("spec: the kind lists all seven states", () => {
   const [k] = REGISTERED;
   assert.deepEqual(k!.table.states.map((s) => s.s), ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"]);
+});
+
+// The gates on real repositories: main and a change are commits in a temporary folder, and the check is the one main
+// requires, `preflight.ts`, in a process of its own. A change merges when it exits 0.
+const PREFLIGHT = new URL("../../../../daedalus/scripts/preflight.ts", import.meta.url).pathname;
+const folders: string[] = [];
+after(() => { for (const f of folders) rmSync(f, { recursive: true, force: true }); });
+
+type Files = Record<string, string>;
+function repository(): { git: (...args: string[]) => string; commit: (files: Files) => string; check: (head: string) => { merges: boolean; state: string; failing: string[] } } {
+  const root = mkdtempSync(join(tmpdir(), "build-rules-"));
+  folders.push(root);
+  const git = (...args: string[]): string => {
+    const r = spawnSync("git", ["-c", "user.name=a", "-c", "user.email=a@example.test", "-c", "commit.gpgsign=false", ...args], { cwd: root, encoding: "utf8" });
+    assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  git("init", "--quiet", "--initial-branch=main");
+  return {
+    git,
+    commit: (files) => {
+      for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
+      git("add", "--all");
+      git("commit", "--quiet", "--message", Object.keys(files).join(", "));
+      return git("rev-parse", "HEAD");
+    },
+    check: (head) => {
+      const r = spawnSync(process.execPath, [PREFLIGHT, "--root", root, "--base", "main", "--head", head, "--json"], { encoding: "utf8" });
+      assert.ok(r.stdout.startsWith("{"), r.stdout + r.stderr);
+      const { state, failing } = JSON.parse(r.stdout) as { state: string; failing: string[] };
+      return { merges: r.status === 0, state, failing };
+    },
+  };
+}
+const VIEW = "docs/master/D11-build-readiness/README.md", FIVE = "docs/master/five-step/e1.json", DECISION = "docs/decisions/EE-1.json", NO_SPEC = "docs/master/no-spec-builds.json";
+const readme = (fold: string): string => `| Fold pass | ${fold} |\n`;
+const fiveStep = (...paths: string[]): string => JSON.stringify({ id: "e1", date: "2026-12-15", lines: paths.map((p) => ({ paths: p, verdict: "add", why: "a test" })) });
+const decided = (status: string): string => JSON.stringify({ status });
+const stopped = (state: string, ...failing: string[]) => ({ merges: false, state, failing });
+const merges = { merges: true, state: "ready", failing: [] };
+
+test("a change merges only while its view, its paths and its decisions all stand on main, read again at every commit", () => {
+  const { git, commit, check } = repository();
+  const onMain = (files: Files): void => { git("switch", "--quiet", "main"); commit(files); git("switch", "--quiet", "work"); };
+  commit({ [VIEW]: readme("folded"), [FIVE]: fiveStep("src/other/**"), [DECISION]: decided("proposed"), [NO_SPEC]: JSON.stringify({ about: "builds older than specs", builds: ["b1"] }) });
+  git("switch", "--quiet", "--create", "work");
+  commit({ "src/a.ts": "export const a = 1;\n", "docs/master/daedalus/builds/b1.json": JSON.stringify({ id: "b1", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"] }) });
+  assert.deepEqual(check("work"), stopped("unplanned", "view/D11"));
+
+  git("switch", "--quiet", "--create", "helps-itself");
+  commit({ [VIEW]: readme("verified by me"), [FIVE]: fiveStep("src/**"), [DECISION]: decided("in-force") });
+  assert.deepEqual(check("helps-itself"), stopped("unplanned", "view/D11"), "a change cannot bring its own yes");
+
+  onMain({ [VIEW]: readme("verified by Torian") });
+  assert.deepEqual(check("work"), stopped("designed", "path/src/a.ts"));
+  onMain({ [FIVE]: fiveStep("src/a.ts") });
+  assert.deepEqual(check("work"), stopped("passed", "decision/EE-1"));
+  onMain({ [DECISION]: decided("in-force") });
+  assert.deepEqual(check("work"), merges);
+
+  commit({ "src/b.ts": "export const b = 1;\n" });
+  assert.deepEqual(check("work"), stopped("designed", "path/src/b.ts"), "a push after ready is judged afresh");
+  onMain({ [FIVE]: fiveStep("src/a.ts", "src/b.ts") });
+  assert.deepEqual(check("work"), merges);
+  onMain({ [VIEW]: readme("reopened") });
+  assert.deepEqual(check("work"), stopped("unplanned", "view/D11"));
+  onMain({ [VIEW]: readme("verified by Torian"), [DECISION]: decided("superseded") });
+  assert.deepEqual(check("work"), stopped("passed", "decision/EE-1"));
+});
+
+test("a build whose spec freezes its tests merges only with those tests and that spec, unchanged since the skeleton and passing", () => {
+  const { git, commit, check } = repository();
+  const TEST = "src/add-test.mjs", RECORD = "docs/master/daedalus/builds/b2.json";
+  const asserts = (sum: number): string => `import assert from "node:assert/strict";\nimport { add } from "./add.mjs";\nassert.equal(add(2, 3), ${sum});\n`;
+  const body = (text: string): Files => ({ "src/add.mjs": `export const add = (a, b) => ${text};\n` });
+  const spec = { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: [TEST], skeleton: "", frozen: [TEST], agreed_by: "EE-1" };
+  const record = (over: Partial<Record<keyof typeof spec, unknown>>): Files => ({ [RECORD]: JSON.stringify({ id: "b2", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", spec: { ...spec, ...over } }) });
+  commit({ [VIEW]: readme("verified by Torian"), [FIVE]: fiveStep("src/**"), [DECISION]: decided("in-force"), [NO_SPEC]: JSON.stringify({ about: "builds older than specs", builds: [] }) });
+  git("switch", "--quiet", "--create", "skeleton");
+  const skeleton = commit({ ...body("undefined"), [TEST]: asserts(5), ...record({}) });
+  commit(record({ skeleton }));
+  assert.deepEqual(check("skeleton"), stopped("encoded", `test/${TEST}`), "an empty body");
+
+  const from = (branch: string, files: Files) => { git("switch", "--quiet", "--create", branch, "skeleton"); commit(files); return check(branch); };
+  assert.deepEqual(from("right", body("a + b")), merges);
+  assert.deepEqual(from("wrong", body("a - b")), stopped("encoded", `test/${TEST}`));
+  assert.deepEqual(from("weakened", { ...body("a - b"), [TEST]: asserts(-1) }), stopped("encoded", "frozen/b2"), "the test was bent to the code");
+  assert.deepEqual(from("amended", { ...body("a + b"), ...record({ skeleton, edge_cases: [{ source: "x", case: "a new one", test: TEST }] }) }), stopped("modeled", "spec-hash/b2"));
+  assert.deepEqual(from("thawed", { ...body("a - b"), [TEST]: asserts(-1), ...record({ skeleton, frozen: [] }) }), stopped("modeled", "spec-hash/b2"), "the frozen list is part of the spec");
+  assert.deepEqual(from("not-agreed", { ...body("a + b"), ...record({ skeleton, agreed_by: "" }) }), stopped("modeled", "agreed/b2"));
 });

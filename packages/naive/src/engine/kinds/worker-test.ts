@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // Tests the digital worker kind (EE-235, EE-300, worker.ts) over every status, event and actor: ended absorbing,
 // only a person moving a worker into active, an expiry ending every live status, and reach only while active. The
 // rules are the ones the hand-written statechart shipped; this file is that test, rewritten on the one machine.
@@ -18,8 +17,8 @@ const all = PHASES.flatMap((p) => EVENTS.flatMap((e) => ACTORS.map((a) => ({ p, 
 
 expect("the machine is total: every status, event and actor gives a status", all.length === 60 && all.every((x) => PHASES.includes(x.r.to)));
 expect("a refused move leaves the status as it was, with a reason", all.every((x) => x.r.refused === null || (x.r.to === x.p && x.r.refused.length > 0)));
-expect("ended is absorbing", all.filter((x) => x.p === "ended").every((x) => x.r.to === "ended"));
-expect("only a person moves a worker into active", all.filter((x) => x.p !== "active" && x.r.to === "active").every((x) => x.a === "person"));
+expect("EndedStaysEnded: ended is absorbing", all.filter((x) => x.p === "ended").every((x) => x.r.to === "ended"));
+expect("OnlyAPersonActivates: only a person moves a worker into active", all.filter((x) => x.p !== "active" && x.r.to === "active").every((x) => x.a === "person"));
 expect("an agent's activate and resume are refused, naming the person", /only a person activates/.test(transition("proposed", "activate", "agent").refused ?? "") && /only a person resumes/.test(transition("suspended", "resume", "agent").refused ?? ""));
 expect("an expiry ends every status but absent, whoever causes it", all.filter((x) => x.e === "expire" && x.p !== "absent").every((x) => x.r.to === "ended"));
 expect("a worker is born only by propose", all.filter((x) => x.p === "absent" && x.r.to !== "absent").every((x) => x.e === "propose" && x.r.to === "proposed"));

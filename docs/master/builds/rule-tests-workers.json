@@ -65,7 +65,7 @@
       "packages/naive/src/engine/kinds/worker-test.ts",
       "packages/naive/src/interfaces/tests/workers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "62e5d55d8503516975e530c4453c8c1c25243119",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
   }

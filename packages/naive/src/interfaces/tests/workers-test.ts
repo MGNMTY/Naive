@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-workers names for this file");
 // Tests digital workers (EE-235): the deployment rules, a reach never wider than the role's or the deployer's, only a
 // person activating, the router refusing a write outside the reach or before activation or after the end, the router
 // refusing an agent that moves a worker record past its statechart, naive agent spawn as a temporary worker (EE-213),
@@ -7,18 +6,23 @@ throw new Error("not written yet: the rules build rule-tests-workers names for t
 //
 //   node packages/naive/src/interfaces/tests/workers-test.ts
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Effect } from "effect";
 import { call } from "../../router/router.ts";
+import { route } from "../api/server.ts";
+import { Refused } from "../../core/effect/errors.ts";
+import { VentureFs, nodeFs } from "../../core/effect/fs.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { agentBrief } from "../../engine/agents/brief.ts";
 import { functionAgent } from "../../engine/agents/function-spec.ts";
 import { deployerReach, intersectWrites, narrowWrites, reachRefusal, roleReach, within, workerOfAgent, workerReach } from "../../engine/agents/reach.ts";
 import { loadRoles } from "../../roles/roles.ts";
-import { controlsActivation, countWorkers, deploy, deployPlan, move, movePlan, promote, readWorkers, rolePlan, shipped, ttlMillis, workerId, workerWriteRefusal, writeRole } from "../../engine/agents/workers.ts";
-import type { DeployContext } from "../../engine/agents/workers.ts";
+import { controlsActivation, countWorkers, deploy, deployPlan, expireAll, history, issueWorkerToken, move, movePlan, promote, readWorkers, rolePlan, shipped, ttlMillis, workerId, workerWriteRefusal, writeRole } from "../../engine/agents/workers.ts";
+import type { DeployContext, MoveInput } from "../../engine/agents/workers.ts";
+import { listTokens } from "../../platform/worker-tokens.ts";
 import { approve, merge, propose } from "../../engine/decisions.ts";
 import { frameworkCells } from "../../engine/anatomy/framework.ts";
 import { buildGraph, toJson, type ElementGraph, type GraphInput } from "../../engine/element-graph.ts";
@@ -323,6 +327,155 @@ try {
   expect("merging a decision that moves a role against the role kind's table is refused, and the role stays durable", !demoted.ok && /does not go from durable to temporary/.test(demoted.error ?? "")
     && (JSON.parse(readFileSync(join(dir, "governance/roles/pricing-analyst/role.json"), "utf8")) as { status?: string }).status === "durable", demoted);
   expect("every worker record still validates", runSync(readWorkers(dir)).length === 8);
+
+  // The rules of the worker's contract (docs/master/D4-durability-cluster-and-workers/kinds/worker.json), each through
+  // the doors a worker is moved and written by. The sandbox rules are in engine/agents/openshell-bridge-test.ts.
+  const hire = (task: string, over: { at?: string, ttl?: string } = {}) => runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task, writes: ["purpose/competitor/*"], ...over }));
+  const step = (id: string, event: MoveInput["event"], by = PERSON, on?: string) => runSync(move(dir, id, { event, by, ...(on ? { at: on } : {}) }));
+  const hireActive = (task: string, over: { at?: string, ttl?: string } = {}) => { const w = hire(task, over); return step(w.id, "activate"); };
+  const stored = (id: string) => readFileSync(join(dir, `operations/workers/${id}.json`), "utf8");
+  const parsed = (id: string) => JSON.parse(stored(id)) as Worker;
+  /** The rule a move is refused by, or what happened when it was not refused. */
+  const ruleOf = (f: () => unknown): string => { try { f(); return "it landed"; } catch (e) { return e instanceof Refused ? e.rule : String(e); } };
+  const later = "2099-01-01T00:00:00.000Z";
+  const now = (): string => new Date().toISOString();
+
+  {
+    const waiting = hire("Wait for a person"), resting = hireActive("Rest until a person says so");
+    step(resting.id, "suspend", "strategy-agent");
+    for (const [w, event] of [[waiting, "activate"], [resting, "resume"]] as const) {
+      const before = stored(w.id);
+      const tries: Record<string, string> = {
+        "its deployer": ruleOf(() => step(w.id, event, "strategy-agent")),
+        "a lead": ruleOf(() => step(w.id, event, "strategy-lead")),
+        "the worker itself": ruleOf(() => step(w.id, event, w.id)),
+        "the clock's sweep": ruleOf(() => step(w.id, event, "naive-workers")),
+      };
+      process.env.MENTURA_ACTOR_ID = "strategy-agent";
+      tries["an agent in the person's name"] = ruleOf(() => step(w.id, event));
+      delete process.env.MENTURA_ACTOR_ID;
+      expect(`OnlyAPersonActivates: no agent may ${event} a worker, in its own name or in a person's`, Object.values(tries).every((r) => r === "worker-lifecycle") && stored(w.id) === before, tries);
+      const written = await ask({ route: `operations/workers/${w.id}`, action: "write", input: { ...parsed(w.id), status: "active", activated_by: PERSON, activated_at: now() }, actor: "agent", actor_id: "strategy-lead" });
+      expect(`OnlyAPersonActivates: an agent that writes the record active through the router is refused (${event})`, !written.ok && written.gate_rule === "worker-lifecycle" && /only a person/.test(written.error ?? "") && stored(w.id) === before, written);
+      expect(`OnlyAPersonActivates: a person's ${event} lands`, step(w.id, event).status === "active" && parsed(w.id).activated_by === PERSON);
+    }
+  }
+
+  {
+    const twoHoursAgo = new Date(Date.now() - 2 * 3600_000).toISOString();
+    const write = async (id: string, n: string, r = `purpose/competitor/${id}-${n}`) => {
+      const reply = await ask({ route: r, action: "write", input: { id: `${id}-${n}`, name: "Acme" }, actor: "agent", actor_id: id });
+      return { landed: reply.ok && existsSync(join(dir, `competitors/${id}-${n}.json`)), refused: !reply.ok && reply.gate_rule === "worker-reach" && !existsSync(join(dir, `competitors/${id}-${n}.json`)), reply };
+    };
+    const w = hire("Live a whole life");
+    const proposedWrite = await write(w.id, "proposed");
+    expect("NoWriteWithoutReach: a proposed worker's write is refused and leaves no file", proposedWrite.refused, proposedWrite.reply);
+    step(w.id, "activate");
+    const activeWrite = await write(w.id, "active");
+    expect("NoWriteWithoutReach: the same worker's write inside its reach lands once it is active", activeWrite.landed, activeWrite.reply);
+    const outsideWrite = await write(w.id, "outside", "strategy/telos");
+    expect("NoWriteWithoutReach: an active worker's write outside its reach is refused", outsideWrite.refused && outsideWrite.reply.may_write?.join() === "purpose/competitor/*", outsideWrite.reply);
+    step(w.id, "suspend");
+    const suspendedWrite = await write(w.id, "suspended");
+    expect("NoWriteWithoutReach: a suspended worker's write is refused", suspendedWrite.refused, suspendedWrite.reply);
+    step(w.id, "resume");
+    const resumedWrite = await write(w.id, "resumed");
+    expect("NoWriteWithoutReach: its write lands again once a person resumes it", resumedWrite.landed, resumedWrite.reply);
+    step(w.id, "end", w.id);
+    const endedWrite = await write(w.id, "ended");
+    expect("NoWriteWithoutReach: an ended worker's write is refused", endedWrite.refused, endedWrite.reply);
+    const late = hireActive("Outstay the hour", { at: twoHoursAgo, ttl: "1 hour" });
+    const lateWrite = await write(late.id, "late");
+    expect("NoWriteWithoutReach: a worker past its expiry is refused before any sweep has ended it", parsed(late.id).status === "active" && lateWrite.refused, lateWrite.reply);
+    const reachAt = (ms: number) => reachRefusal({ role: late.id, route: "purpose/competitor/acme", dir, now: new Date(Date.parse(late.expires ?? "") + ms).toISOString() });
+    expect("NoWriteWithoutReach: the reach is there one millisecond before the expiry and gone at it", reachAt(-1) === null && reachAt(0)?.rule === "worker-reach", { before: reachAt(-1), at: reachAt(0) });
+  }
+
+  {
+    process.env.MENTURA_WORKSPACE = ws;
+    let n = 0;
+    /** What the HTTP API answers a write that carries the token. */
+    const asks = async (token: string): Promise<number> => { const id = `by-token-${++n}`; return (await route("PUT", `/ventures/lab/purpose/competitor/${id}`, { id, name: "Acme" }, { authorization: `Bearer ${token}` }))[0]; };
+    const revoked = (id: string): boolean => listTokens(dir).filter((t) => t.worker === id).every((t) => !!t.revoked_at);
+    const other = hireActive("Keep the other token"), kept = issueWorkerToken(dir, other.id, PERSON);
+    const ends: Record<string, (w: Worker) => unknown> = {
+      "a person ends": (w) => step(w.id, "end"),
+      "that ends itself": (w) => step(w.id, "end", w.id),
+      "whose expiry the clock fires": (w) => step(w.id, "expire", "naive-workers", w.expires),
+    };
+    for (const [how, end] of Object.entries(ends)) {
+      const w = hire(`Hold a token ${++n}`);
+      const early = ruleOf(() => issueWorkerToken(dir, w.id, PERSON));
+      step(w.id, "activate");
+      const tokens = [issueWorkerToken(dir, w.id, PERSON).token, issueWorkerToken(dir, w.id, PERSON).token];
+      const live = [await asks(tokens[0]!), await asks(tokens[1]!)];
+      expect(`a token is issued once the worker is active and answers while it is, for a worker ${how}`, early === "token-live-worker" && live.join() === "200,200" && !revoked(w.id), { early, live });
+      end(w);
+      const after = [await asks(tokens[0]!), await asks(tokens[1]!)];
+      expect(`every token of a worker ${how} is revoked and answers 401, and no new one is issued`, revoked(w.id) && after.join() === "401,401" && ruleOf(() => issueWorkerToken(dir, w.id, PERSON)) === "token-live-worker", { after, listed: listTokens(dir).filter((t) => t.worker === w.id) });
+    }
+    // The router's write of an ended record revokes nothing. A command that dies between the record and the revocation leaves the same bytes.
+    const w = hireActive("End through the router"), { token } = issueWorkerToken(dir, w.id, PERSON);
+    const before = await asks(token);
+    const ended = await ask({ route: `operations/workers/${w.id}`, action: "write", input: { ...parsed(w.id), status: "ended", ended_at: now(), ended_by: PERSON, ended_how: "revoked" }, actor: "person", actor_id: PERSON });
+    const after = await asks(token);
+    expect("a token nobody revoked does not answer once the record says ended", before === 200 && ended.ok && after === 401, { before, ended, after });
+    expect("ending one worker leaves another's token answering", await asks(kept.token) === 200 && !revoked(other.id));
+  }
+
+  {
+    /** Runs `mine` with a disk on which another command's whole move lands after `mine` has read the worker's record. */
+    const overtaken = (id: string, mine: MoveInput["event"], theirs: () => unknown): string => {
+      let read = false;
+      const fs: typeof nodeFs = { ...nodeFs, readBytes: (path) => nodeFs.readBytes(path).pipe(Effect.tap(() => Effect.sync(() => {
+        if (read || !path.endsWith(`workers/${id}.json`)) return;
+        read = true;
+        theirs();
+      }))) };
+      return ruleOf(() => runSync(move(dir, id, { event: mine, by: PERSON }).pipe(Effect.provideService(VentureFs, fs))));
+    };
+    const notes = (id: string) => runSync(history(dir, id)).map((h) => /: (\w+ to \w+) \(/.exec(h.note)?.[1] ?? "deployed").join(", ");
+    const a = hireActive("End while someone suspends");
+    const lost = overtaken(a.id, "suspend", () => step(a.id, "end"));
+    expect("NoLostMove: a suspend that read the worker before its end landed is refused, and the end stands", lost === "worker-moved" && parsed(a.id).status === "ended" && notes(a.id) === "deployed, proposed to active, active to ended", { lost, notes: notes(a.id) });
+    const b = hire("Start twice at once");
+    let first = "";
+    const second = overtaken(b.id, "activate", () => { step(b.id, "activate"); first = stored(b.id); });
+    expect("NoLostMove: of two activations made from one read, one lands and the other is refused", second === "worker-moved" && first !== "" && stored(b.id) === first && notes(b.id) === "deployed, proposed to active", { second, notes: notes(b.id) });
+    const c = hireActive("Suspend while someone ends");
+    const early = overtaken(c.id, "end", () => step(c.id, "suspend"));
+    const between = parsed(c.id).status;
+    step(c.id, "end");
+    expect("NoLostMove: a refused move lands when it is made again from what is there now", early === "worker-moved" && between === "suspended" && notes(c.id) === "deployed, proposed to active, active to suspended, suspended to ended", { early, between, notes: notes(c.id) });
+    const d = hireActive("Take two commands at once");
+    const run = (event: string) => new Promise<number | null>((done) => { spawn(process.execPath, [join(repo, "packages/naive/src/interfaces/cli/naive.ts"), "workers", event, d.id, "--by", PERSON, "--venture", dir], { env, stdio: "ignore" }).on("close", done); });
+    const codes = await Promise.all([run("suspend"), run("end")]);
+    const told = notes(d.id).split(", ").slice(2);
+    const legal = ["active to ended", "active to suspended", "active to suspended, suspended to ended"];
+    expect("NoLostMove: of two commands started together, each one that said it landed is in the history, and nothing else is", codes.filter((code) => code === 0).length === told.length && legal.includes(told.join(", ")) && (told.at(-1) ?? "").endsWith(parsed(d.id).status), { codes, told, status: parsed(d.id).status });
+  }
+
+  {
+    const ends: Record<string, () => string> = {
+      "a person ended": () => step(hireActive("End by hand").id, "end").id,
+      "that ended itself": () => { const w = hireActive("Finish the run"); return step(w.id, "end", w.id).id; },
+      "that expired": () => { const w = hireActive("Expire on time"); return step(w.id, "expire", "naive-workers", w.expires).id; },
+      "ended before anyone activated it": () => step(hire("Never start").id, "end").id,
+    };
+    for (const [how, make] of Object.entries(ends)) {
+      const id = make(), before = stored(id);
+      const moves = Object.fromEntries((["activate", "resume", "suspend", "end", "expire"] as const).flatMap((event) => [PERSON, id].map((by) => [`${event} by ${by}`, ruleOf(() => step(id, event, by, later))])));
+      expect(`EndedStaysEnded: no event moves a worker ${how}, ending it again included`, parsed(id).status === "ended" && Object.values(moves).every((r) => r === "worker-lifecycle") && stored(id) === before, moves);
+      const writes = await Promise.all([{ status: "proposed" }, { status: "active", activated_by: PERSON, activated_at: now() }, { status: "suspended" }, { ended_how: "expired", ended_by: "someone else" }].map((over) =>
+        ask({ route: `operations/workers/${id}`, action: "write", input: { ...parsed(id), ...over }, actor: "person", actor_id: PERSON })));
+      expect(`EndedStaysEnded: through the router not even a person rewrites a worker ${how}`, writes.every((w) => !w.ok && w.gate_rule === "worker-lifecycle") && stored(id) === before, writes);
+    }
+    const alive = hireActive("Come back from a rest");
+    step(alive.id, "suspend");
+    expect("EndedStaysEnded: a suspended worker is not ended, so a person brings it back", step(alive.id, "resume").status === "active");
+    const swept = runSync(expireAll(dir, later)).map((w) => w.id), again = runSync(expireAll(dir, later));
+    expect("EndedStaysEnded: the expiry sweep ends each live worker once, and a second sweep ends none", swept.includes(alive.id) && again.length === 0 && runSync(readWorkers(dir)).every((w) => !w.expires || w.status === "ended"), { swept, again });
+  }
 }
 catch (e) { expect("the test ran", false, e instanceof Error ? e.stack ?? e.message : String(e)); }
 finally { rmSync(ws, { recursive: true, force: true }); }
