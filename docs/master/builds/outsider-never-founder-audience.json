@@ -1,0 +1,54 @@
+{
+  "id": "outsider-never-founder-audience",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-334",
+    "EE-303"
+  ],
+  "no_design": "a fix: per-audience rendering and the send log are built in B9 (Phase A), a disclosure goes to a party outside the business and names who that party is (EE-334), the founder is an audience cleared for internal fields (EE-303), and Torian agreed on 2026-12-26 that a document set for an outsider and marked for the founder is refused",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/orchestration/disclose.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-334",
+        "case": "a document for a party marked for the founder is refused, nothing is written, and the answer says why and names the audiences that may be used",
+        "test": "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "a kind written for the founder first is refused when no audience is named",
+        "test": "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "a kind written for nobody outside the business says so",
+        "test": "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+      },
+      {
+        "source": "EE-334",
+        "case": "the same document is drafted, approved and sent for an audience outside the business",
+        "test": "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+      },
+      {
+        "source": "EE-334",
+        "case": "one marked for the founder before the rule is not approved or sent, and a person withdraws it",
+        "test": "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/disclose-founder-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+  }
+}
