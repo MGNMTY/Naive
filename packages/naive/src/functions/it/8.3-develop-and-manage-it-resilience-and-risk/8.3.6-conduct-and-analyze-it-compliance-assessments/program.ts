@@ -2,38 +2,27 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_3_6 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { breachesPassedUp, controlRounds, repairProjects } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_6, {
   title: "Conduct and analyze IT compliance assessments",
   activities: {
-    "8.3.6.1": activity({
-      title: "Conduct projects to enhance IT compliance and remediate risk",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.3.6.2": activity({
-      title: "Conduct IT compliance control auditing of internal and external services",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.6.1": asSpecified(...repairProjects),
+    "8.3.6.2": asSpecified(...controlRounds),
     "8.3.6.3": activity({
       title: "Perform IT compliance reporting",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.6.4": activity({
-      title: "Identify and escalate IT compliance issues and remediation requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.6.4": asSpecified(...breachesPassedUp),
     "8.3.6.5": activity({
       title: "Support external audits and reports",
       entry: unwritten,
@@ -43,5 +32,5 @@ export const program = process(e8_3_6, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
+  writes: [DecisionRecord, Project, Request, Connection],
 });
