@@ -28,8 +28,8 @@ Definition: Finds potential customers, turns their interest into qualified oppor
 | Trigger | a lead arrives (inbound, campaign or referral), or the daily or weekly pipeline review |
 | End state | every lead answered or a reply drafted within the line, every open opportunity has a dated next step, every closed one its reason |
 | Primary output | opportunity |
-| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision) |
-| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary) |
+| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision); decision-record (Stored) |
+| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary); people (boundary) |
 | Controls | publication policy (venture, person-only); contacting a party is a person's act (C3); no contact details in any record (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | inbound leads answered within an hour; open opportunities with no next step (should be 0) |

@@ -10,9 +10,11 @@ import { owed } from "../../../../records/record-type.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
@@ -44,6 +46,7 @@ export const e3_5_1: Element = {
     { record: Interaction, type: "stored", place: "inside" },
     { record: Pipeline, type: "computed", place: "inside", by: PipelineComputation },
     { record: SalesResourceAllocationDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -55,6 +58,7 @@ export const e3_5_1: Element = {
     { record: Product, place: "inside" },
     { record: Competitor, place: "inside" },
     { record: Goal, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
