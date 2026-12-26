@@ -231,19 +231,23 @@
       "refs": [
         {
           "field": "item",
-          "to": "inventory-item"
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "return",
-          "to": "return-authorisation"
+          "to": "return-authorisation",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "lot",
-          "to": "lot"
+          "to": "lot",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "checks[].by",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {

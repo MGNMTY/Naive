@@ -109,11 +109,13 @@
       "refs": [
         {
           "field": "party",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "loyalty_program",
-          "to": "loyalty-program"
+          "to": "loyalty-program",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {
@@ -341,11 +343,13 @@
       "refs": [
         {
           "field": "joining.picked_by",
-          "to": "role"
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "run_by[].person",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {
@@ -627,47 +631,58 @@
       "refs": [
         {
           "field": "serves.project",
-          "to": "project"
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "serves.change_request",
-          "to": "change-request"
+          "to": "change-request",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "serves.services",
-          "to": "service"
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "serves.goals",
-          "to": "goal"
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "groups[].units",
-          "to": "org-unit"
+          "to": "org-unit",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "groups[].roles",
-          "to": "role"
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "channels[].keeper",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "messages[].speaker",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "messages[].writer",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "messages[].checker",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "replaces",
-          "to": "employee-communication"
+          "to": "employee-communication",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {
@@ -959,27 +974,33 @@
       "refs": [
         {
           "field": "party",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "owner",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "speaks_for_them[].person",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "found.referred_by",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "found.introduced_by",
-          "to": "relationship"
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "candidate.skills",
-          "to": "skill"
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {
@@ -1257,31 +1278,38 @@
       "refs": [
         {
           "field": "model",
-          "to": "prioritization-model"
+          "to": "prioritization-model",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "judges[].person",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "judges[].role",
-          "to": "role"
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "items[].moved.by",
-          "to": "people"
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "means.budget",
-          "to": "budget"
+          "to": "budget",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "replaces",
-          "to": "ranking"
+          "to": "ranking",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "decision",
-          "to": "decision-record"
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "need_now": {

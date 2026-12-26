@@ -144,7 +144,7 @@
         },
         "set_by": { "type": "string", "minLength": 1, "description": "Who set the weights" }
       },
-      "refs": [{ "field": "criteria[].goal", "to": "goal" }],
+      "refs": [{ "field": "criteria[].goal", "to": "goal", "checked_by": "packages/naive/src/checks/check-ventures.ts" }],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },
       "why": "Once there are more initiatives than the business can carry, they can only be compared if what they are scored on was written down before anything was scored"
     },
