@@ -5179,6 +5179,11 @@
           "checked_by": null
         },
         {
+          "field": "attachments",
+          "to": "artifact",
+          "checked_by": null
+        },
+        {
           "field": "publication",
           "to": "publications",
           "checked_by": null
@@ -5254,9 +5259,59 @@
           "field": "obligations",
           "to": "obligation",
           "checked_by": null
+        },
+        {
+          "field": "ip_assets",
+          "to": "ip-asset",
+          "checked_by": null
+        },
+        {
+          "field": "option.leads_to",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "lines[].item",
+          "to": "inventory-item",
+          "checked_by": null
+        },
+        {
+          "field": "quote",
+          "to": "quote",
+          "checked_by": null
+        },
+        {
+          "field": "allowed_by",
+          "to": "decision-record",
+          "checked_by": null
+        },
+        {
+          "field": "amends",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "replaces",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "selling_together.goals[].goal",
+          "to": "goal",
+          "checked_by": null
+        },
+        {
+          "field": "selling_together.products",
+          "to": "product",
+          "checked_by": null
+        },
+        {
+          "field": "selling_together.segments",
+          "to": "segment",
+          "checked_by": null
         }
       ],
-      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
+      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5288,9 +5343,14 @@
           "field": "risk",
           "to": "risk",
           "checked_by": null
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": null
         }
       ],
-      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
+      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5310,6 +5370,11 @@
       "refs": [
         {
           "field": "holder",
+          "to": "party",
+          "checked_by": null
+        },
+        {
+          "field": "co_holders[].party",
           "to": "party",
           "checked_by": null
         },
