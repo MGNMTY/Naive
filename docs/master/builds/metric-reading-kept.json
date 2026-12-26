@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "353b76ceb18f1115b623ee6f1a582026a6a0dc1b",
     "frozen": [
       "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
     ],
