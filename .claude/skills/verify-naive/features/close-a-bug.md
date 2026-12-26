@@ -17,7 +17,7 @@ A founder files a bug, an agent says it is fixed, and the bug stays open until t
 
 Preconditions: none. The play makes its own business.
 
-- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/close-a-bug.use.ts`. Exit 0.
+- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts packages/naive/test/founder/records/close-a-bug.use.ts`. Exit 0.
 - **End state.** The bug reads `fixed`, and only after the founder's yes.
 
 ## Gotchas

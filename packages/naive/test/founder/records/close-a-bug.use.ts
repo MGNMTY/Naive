@@ -1,9 +1,8 @@
 // A founder files a bug, an agent says it is fixed, and it stays open until the founder says yes (EE-585).
-//   node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/close-a-bug.use.ts
+//   node packages/daedalus/src/groundwork/run-use.ts packages/naive/test/founder/records/close-a-bug.use.ts
 import { Effect } from "effect";
-import type { Use } from "../../../../packages/daedalus/src/groundwork/use.ts";
 
-const NAIVE = ["node", new URL("../../../../packages/naive/src/interfaces/cli/naive.ts", import.meta.url).pathname] as const;
+const NAIVE = ["node", new URL("../../../src/interfaces/cli/naive.ts", import.meta.url).pathname] as const;
 const inside = (...words: readonly string[]): readonly string[] => ["env", "-C", "magnanimity", ...NAIVE, ...words];
 const BUG = { id: "b1", title: "TEST bug: the page does not load", severity: "P1", found_in: "0.1.0" };
 /** One write as it is typed: the record goes in by a pipe, and `who` says who types it. */
@@ -11,11 +10,12 @@ const write = (route: string, record: object, ...who: readonly string[]): readon
   ["sh", "-c", 'record=$1; shift; printf "%s" "$record" | "$@"', "sh", JSON.stringify(record), ...inside(route, "write", "--input", "-", ...who)];
 const FOUNDER = ["--as", "person", "--by", "Founder"] as const, AGENT = ["--as", "products-agent"] as const;
 
-export const use: Use = {
+/** Plain data: the build kit that plays it checks its shape, and nothing here imports the kit (EE-420). */
+export const use = {
   id: "close-a-bug",
   who: "a founder with an agent at work beside them",
   wants: "Only the founder moves a bug, and an agent's move waits for them",
-  world: (given) => Effect.succeed({ ...given, env: {} }),
+  world: (given: { readonly folder: string; readonly database?: string }) => Effect.succeed({ ...given, env: {} }),
   steps: [
     { _tag: "Type", says: "I start my business", at: ["harness", "records"], command: [...NAIVE, "new", "magnanimity", "--yes", "--skip-install"], sees: { exit: 0, words: ["Created magnanimity"] } },
     { _tag: "Type", says: "An agent files a bug, and it waits for me as a draft", at: ["harness", "rules"], command: write("product/bugs/b1", { ...BUG, status: "open" }, ...AGENT), sees: { exit: 0, words: ['"draft": true', "only a person moves a bug that way"] } },
