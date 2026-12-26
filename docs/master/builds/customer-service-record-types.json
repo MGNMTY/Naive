@@ -1,0 +1,42 @@
+{
+  "id": "customer-service-record-types",
+  "realizes": [
+    "C2.6",
+    "B7"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-390"
+  ],
+  "no_design": "A specification of record types only: drafted.ts is the shape, and no person has agreed it yet.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.6",
+        "case": "each of the five types is a record type of customer service with its class and its schema",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      },
+      {
+        "source": "C2.6",
+        "case": "an activity of this function writes each type, and the register contents it closes are held",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a content another activity only reads names the type that holds it and stores no copy",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+    ],
+    "skeleton": "be8f8aae495035c07052971005020bd84efb974f",
+    "frozen": [
+      "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
