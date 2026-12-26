@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-1-work-catalogue/README.md",
+  "anchor": "81fd323ea0d46917",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 35 requirements, 6 held, 0 held only against a stand-in, 19 failed and 10 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

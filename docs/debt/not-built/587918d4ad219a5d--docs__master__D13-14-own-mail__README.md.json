@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-14-own-mail/README.md",
+  "anchor": "587918d4ad219a5d",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 24 requirements, 0 held, 0 held only against a stand-in, 18 failed and 6 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

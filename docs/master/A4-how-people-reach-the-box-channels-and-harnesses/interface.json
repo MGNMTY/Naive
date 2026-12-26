@@ -19,5 +19,12 @@
     }
   ],
   "off_graph": [],
-  "requests": []
+  "requests": [
+    {
+      "id": "R1",
+      "raised_by": "D13.10",
+      "asks": "The way Naive and a harness talk, as Talking with a harness states it (H-17 and H-18 among its rules), as a part the harness layer of the hosted Naive platform can rely on.",
+      "status": "requested"
+    }
+  ]
 }

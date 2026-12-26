@@ -1,0 +1,15 @@
+{
+  "view": "D13.3",
+  "uses": [
+    {
+      "member": "B6:decision",
+      "why": "Structure: an answer of a table is kept beside the decisions of people."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Function: the table of which mail leaves from where chooses a connection."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

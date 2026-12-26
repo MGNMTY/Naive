@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-4-rules/README.md",
+  "anchor": "3caff5199762543f",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 33 requirements, 0 held, 0 held only against a stand-in, 20 failed and 13 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

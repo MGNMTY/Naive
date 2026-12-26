@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-15-traces/README.md",
+  "anchor": "6642d5a77efea33a",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 23 requirements, 3 held, 0 held only against a stand-in, 15 failed and 5 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

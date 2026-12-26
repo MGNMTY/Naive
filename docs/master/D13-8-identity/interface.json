@@ -1,0 +1,15 @@
+{
+  "view": "D13.8",
+  "uses": [
+    {
+      "member": "B12:signing-key",
+      "why": "Structure: the key of a business, which a person's key is not."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Authority: what a role may do."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

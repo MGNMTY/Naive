@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-10-harness/README.md",
+  "anchor": "adb28d230782f45a",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 65 requirements, 35 held, 0 held only against a stand-in, 7 failed and 23 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

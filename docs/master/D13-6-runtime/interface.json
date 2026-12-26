@@ -1,0 +1,15 @@
+{
+  "view": "D13.6",
+  "uses": [
+    {
+      "member": "B15:workflow-run",
+      "why": "Behavior and structure: the run this layer carries."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Effects: the connection a run waits for when a sign-in is refused."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}
