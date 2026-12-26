@@ -90,7 +90,7 @@ Definition: Answers a buyer's request for a price: understands what they need, s
 | Trigger | a request for a proposal or quote arrives, or a qualified opportunity asks for a price |
 | End state | a quote issued and answered (accepted, declined or expired), with the outcome on the opportunity |
 | Primary output | quote |
-| Outputs | quote (Stored); opportunity (Stored); customer-contract (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
+| Outputs | quote (Stored); opportunity (Stored); contract (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
 | Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); money-summary (computed); profitability (computed) |
 | Controls | decision classes legal-or-terms and public-commitment; the quote's validity timer moves it to expired |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -119,7 +119,7 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | End state | the order accepted and fulfilment requested; Finance's 9.2.2 imports the order to invoice it |
 | Primary output | sales-order |
 | Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request) |
-| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
+| Inputs | quote (own); opportunity (own); contract (boundary); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
 | Controls | decision class legal-or-terms; only a person accepts an order or commits a relationship (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from acceptance to fulfilment request; orders amended after acceptance |
@@ -144,7 +144,7 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
 | Outputs | relationship (Stored); interaction (Stored); partner-results (Computed) |
-| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
+| Inputs | contract (boundary); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
 | Controls | publication policy (venture, person-only): the agreement's publicity terms |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | partners reviewed on time |

@@ -204,7 +204,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
 | The connections view | A service system's parts cite connections (`C5:connection`). |
 | The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
-| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Marketing and sales view | Owner of sales orders and the price list, and the drafter of each contract with a customer, which External relationships owns; the port to the customer. |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |

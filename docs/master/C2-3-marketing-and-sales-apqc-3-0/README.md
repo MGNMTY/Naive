@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.
 
-Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the ten kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
+Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the twelve kinds listed under Build contracts, and one record type of the re-derivation, marketing-content, has no schema yet.
 
 ## Stakeholders and concerns
 
@@ -115,6 +115,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `customer-journey` | Document | 3.3 (3.3.5 and 3.3.6) | [customer-journey.json](kinds/customer-journey.json) |
 | `quote` | Commitment | writer 3.5.3, owner 3.5 | [quote.json](kinds/quote.json) |
 | `sales-order` | Commitment | 3.5 (3.5.4 and 3.5.6 to 3.5.8) | [sales-order.json](kinds/sales-order.json) |
+| `customer-account` | Register | the business (3.2.7, 3.3.5, 3.4.2, 3.5.2 to 3.5.4 and 6.3.1) | [customer-account.json](kinds/customer-account.json) |
+| `partner-course` | Program | writer 3.5.5, owner 3.5 | [partner-course.json](kinds/partner-course.json) |
 
 Every contract gives each event one sender by the same rule:
 
@@ -126,7 +128,7 @@ The schemas still open the draft events and `pause`, `complete` and `dispute` to
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
-The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `opportunity`, `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
+The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `opportunity`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
 
 ## Runtime view
 
@@ -275,11 +277,13 @@ Four points the December draft left as choices, and the owners of its record typ
 | Site copy as a new element 3.3.9.3 | The rule gives: no new element; site copy sits in 3.3.4.2 Develop marketing messages, the existing element the draft names as the nearest, and copy that describes a product stays in 3.3.9.2. | the membership test, which fails for 3.3.9.3 on its noun and on APQC's definition of 3.3.9 |
 | Who owns the relationship record | The rule gives: the venture owns it. 3.4.2, 3.5.1, 3.5.2, 3.5.4 and 3.5.5 write customer and partner relationships directly, and only a person commits or ends one. | one relationship kind with a role field is decided, and the placement rule puts it where its writers meet, in six functions |
 | Deal | The rule gives: a deal folds into opportunity with a side field, sell, or buy for an investment the business makes; no deal type. | the opportunity type is kept for the concept, and deal is retired |
-| Owners of the 23 record types | The rule gives each owner from its writers: campaign, customer-account, interaction and marketing-message sit at 3.0 because their writers span process groups; the rest sit at their process group. | the placement rule: the lowest common ancestor of the writers, raised to the process group, and 3.0 across groups |
+| Owners of the 23 record types | The rule gives each owner from its writers: campaign, interaction, loyalty-entry and marketing-message sit at 3.0 because their writers span process groups; customer-account belongs to the whole business, because Customer service writes its contact points; the rest sit at their process group. | the placement rule: the lowest common ancestor of the writers, raised to the process group, and 3.0 across groups |
 
 | Id | Decision | Agreed |
 |---|---|---|
 | | Needs N1 to N3 (customer-account, customer-contract, partner-agreement) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| EE-598 | One type, `contract`, holds every signed agreement with somebody outside, so N2 and N3 are withdrawn. | Torian, 2026-12-26 15:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA |
+| | The fields of customer-account, customer-merge, loyalty-entry and partner-course, and who writes them. The whole business owns customer-account. They are written down in [record-types-to-come](../../../packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts). | Torian, 2026-12-26 15:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
@@ -304,8 +308,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
-- One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
+- Not built; owner F-master: the record schema for marketing-content, `customer` taken out of use in favor of customer-account, the side field on opportunity, and campaign results and site presence made computed.
+- One build contract each for the opportunity and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.
