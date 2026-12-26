@@ -4,9 +4,9 @@
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
-import { Process } from "../../../kernel/src/ports/process.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
+import { Process } from "../../../effect-base/src/process.ts";
 
 const INSTALLED = "/usr/lib/postgresql";
 

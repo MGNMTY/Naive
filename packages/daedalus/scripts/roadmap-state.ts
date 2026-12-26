@@ -31,13 +31,13 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { NodeFs, Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
-import type { EdgeKind, Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, Instant, NodeId } from "../../statechart/src/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";

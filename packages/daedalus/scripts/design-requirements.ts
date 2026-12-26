@@ -6,8 +6,8 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { Files } from "../../kernel/src/ports/fs.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { Files } from "../../effect-base/src/fs.ts";
 import { definitionsOf } from "../src/standard/plumbing.ts";
 import { isOutside, readDesign, type Design, type Part, type Proof as Stated } from "../src/standard/shape.ts";
 import type { Claimed, Proof } from "./requirement-state.ts";

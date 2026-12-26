@@ -11,8 +11,8 @@
 // against another checkout.
 import { Effect } from "effect";
 import { resolve } from "node:path";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
 import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";

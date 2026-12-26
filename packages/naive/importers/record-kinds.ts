@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { blockProblems, coverageKey, describeBlock, resolve, type Block, type Catalog, type ResolvedBlock } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
-import type { KindId, RegisteredKind } from "../../kernel/src/machine/machine.ts";
+import type { KindId, RegisteredKind } from "../../statechart/src/machine.ts";
 import { parseFieldPath } from "../src/core/field-path.ts";
 import { registryOf, Validator, type Json } from "../src/records/validate.ts";
 import { readJson, VentureFs } from "../src/core/effect/fs.ts";

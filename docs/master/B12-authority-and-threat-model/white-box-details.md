@@ -45,7 +45,7 @@ Each class says who signs the entry and what weight it carries.
 | Draft | A worker or agent, with its worker id | Held by the gate until a person or a rule accepts it (check 6) |
 | Observation | The Naive platform's key: for bytes a connector fetched, or for a record that cites a person's act, such as an import | Origin grade `original` for fetched bytes, `stated` when it cites an act; it never decides anything |
 
-An entry class is not the machine's event class ([`EventClass` in machine.ts](../../../packages/kernel/src/machine/machine.ts#L155)), which says how a kind treats an event: act, observation, timer or reaction.
+An entry class is not the machine's event class ([`EventClass` in machine.ts](../../../packages/statechart/src/machine.ts#L155)), which says how a kind treats an event: act, observation, timer or reaction.
 The door maps one to the other by the sender (EE-398): a machine act from a person is an entry act, from an agent or a worker a draft, and from the Naive platform's own code, such as the cleanup singleton's `delete` of a box, an observation that cites the person's act it carries out.
 An import is one act: a person signs a manifest of the folder, and each record in it enters as an observation with origin grade `stated` that cites that act.
 Derived records never enter, because they are computed (the derivation aspect: never stored twice).
@@ -56,7 +56,10 @@ The runtime view of an import is part 7.1.
 ### 5.3 What never enters the box
 
 - **Credentials:** tokens live in the token vault, a Naive platform service (Nango behind one connection port. Decided 12-14). The box holds only connection records (provider, scopes, status) and a pointer.
-- **Contact details:** channels live only in the founder's own tools. The box keeps an HMAC of a normalized handle, so it can recognize an address but never produce one (C5. Decided 12-14 03:31Z). The HMAC secret is a Naive platform key service.
+- **Contact details:** they never enter a record. A record names a person by a code. Not built: the one table, `contact_detail`, that holds the name, email and phone number behind a code (EE-563). Proposed: a profile link too.
+  - Proposed: the founder's AI can add a row to it and never reads one. A person who may read interviews still needs a right of its own to read it.
+  - Deleting a person takes out their rows. The business's records stay, a transcript among them. Proposed: a keyed hash of each address stays, so they are not asked again under a new code.
+  - What came in through a channel is still recognized by its keyed hash (C5). The HMAC secret is a Naive platform key service.
 - **Secrets in records, logs or prompts:** referred to by variable name only; a redacted secret wrapper in the binding (D5).
 - **Confidential internals:** the research engine and the agent and training pipeline stay out of public docs and the package.
 
@@ -74,7 +77,7 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Door | Denial of service: one business floods its door | per-business serialized inbox with a mailbox limit (D4); rate limits on calls out (D5) | designed |
 | Timeline | Tampering: an edit to history at rest | hash chain plus signed acts; any deployment verifies on load (A1) | built (hash chains, signatures) |
 | Timeline | Repudiation: "I never approved that" | every person act is signed and on the timeline | built |
-| Timeline | Information disclosure: export leaks contact details or secrets | none are stored (part 5.3); the published subset passes the publication policy | designed; policy built |
+| Timeline | Information disclosure: export leaks contact details or secrets | no record holds one (part 5.3); the published subset passes the publication policy | designed; policy built |
 | Token vault | Information disclosure: tokens reach a box, a log or a model | vault is a Naive platform service; calls go through its proxy so the token never leaves it (C5) | designed |
 | Token vault | Elevation: a revoked connection keeps working | revoke is written box-first, then the vault connection is deleted, and a sweep removes strays (C5) | designed |
 | Harness adapter | Spoofing or tampering: relayed content poses as the original | pointer, then fetch: the harness passes an id, Naive fetches the bytes; unfetched stays relayed and never becomes a fact | designed (C5 model) |
