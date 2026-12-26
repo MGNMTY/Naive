@@ -1,0 +1,31 @@
+{
+  "id": "quick-check-groundwork",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-557"
+  ],
+  "no_design": "It adds one rule to the quick check, of the kind the check already has for the design docs, the stack register and the adopted standards. It adds no kind, port, table or screen.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-17-build-method",
+        "case": "scripts/quick-check.ts selects the new checks when the files they read change: a new view, a design, a decision or code under packages/ runs the groundwork check, and a note elsewhere does not",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/quick-check-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/scripts/quick-check-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

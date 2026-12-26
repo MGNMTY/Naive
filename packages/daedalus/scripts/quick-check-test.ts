@@ -107,6 +107,27 @@ check("a pull request runs the plan, and the merge queue and main run every step
   assert.match(workflow, /shards=\[1,2,3,4,5,6,7,8\]/);
 });
 
+// The groundwork check (EE-557) reads every view and every design under packages/ and names none of them: on 2026-12-26
+// fifteen views it refuses were added, and the quick check said "all passing".
+const groundwork = [...cheap, ...steps].filter((s) => s[2][0] === "packages/daedalus/src/checks/check-groundwork.ts").map((s) => s[0]);
+assert.equal(groundwork.length, 1, "the groundwork check is one step of test.ts");
+for (const [what, path, selected] of [
+  ["a new view", "docs/master/Z9-quick-fixture/README.md", true],
+  ["a new view of the build kit", "docs/master/daedalus/quick-fixture/README.md", true],
+  ["a design", "packages/naive/src/quick/quick.design.ts", true],
+  ["what a design's look back found", "packages/naive/src/quick/quick.before.json", true],
+  ["the steps of a use", "packages/naive/src/quick/quick.use.ts", true],
+  ["a decision, which a design may rest on", "docs/decisions/EE-99999.json", true],
+  ["code a design may stand on", "packages/naive/src/quick/quick.ts", true],
+  ["a note on the site", "company/site/quick-fixture.md", false],
+  ["a note beside the docs", "docs/quick-fixture.md", false],
+] as const) {
+  check(`${what} ${selected ? "runs" : "does not run"} the groundwork check`, () => {
+    put(path, "{}\n");
+    assert.equal(planned().includes(groundwork[0]!), selected, planned().join("\n"));
+  });
+}
+
 rmSync(planFile, { force: true });
 rmSync(dir, { recursive: true, force: true });
 console.log(`${passed} passed`);
