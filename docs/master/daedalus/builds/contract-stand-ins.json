@@ -1,0 +1,43 @@
+{
+  "id": "contract-stand-ins",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-25-live-state",
+  "decisions": [
+    "EE-558"
+  ],
+  "no_design": "One optional field of the kind contract, read by the live state. It touches no layer of the product, and the design it serves is on main in the roadmap state view.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-558",
+        "case": "CS-1: if a rule's contract says its tests stood in for an outside service, then a pass reads stand-in only and never passing",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "CS-2: if a rule names a service and no test names the rule, then it still has no proof",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "CS-3: if the service's name is empty, then the contract is refused",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "skeleton": "4e3839e4b5bdc546a2ba6f9039704b6f5b50c71e",
+    "frozen": [
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
