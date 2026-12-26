@@ -4,8 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PackagingStrategyDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";
+import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
@@ -28,7 +30,10 @@ export const e3_3_7_1: Element = {
     shown_by: proposed({ decision: PackagingStrategyDecision }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PackagingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PackagingStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Product, place: "inside" },
@@ -36,6 +41,7 @@ export const e3_3_7_1: Element = {
     { record: ValidationPricing, place: "inside" },
     { record: Segment, place: "inside" },
     { record: MarketingBrand, place: "inside" },
+    { record: PriceList, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_3_7 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

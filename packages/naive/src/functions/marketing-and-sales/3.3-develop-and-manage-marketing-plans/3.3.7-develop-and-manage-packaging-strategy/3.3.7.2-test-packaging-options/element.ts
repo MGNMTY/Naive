@@ -4,7 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PackagingStrategyDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { PreRegistration } from "../../../../../records/types/pre-registration.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 
@@ -24,10 +26,15 @@ export const e3_3_7_2: Element = {
     by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     next: proposed({ decision: PackagingStrategyDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PackagingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PackagingStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PackagingStrategyDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
+    { record: PreRegistration, place: "inside" },
     { record: Product, place: "inside" },
     { record: Segment, place: "inside" },
   ], CONTRACT_CHOICE),
