@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-throw new Error("not written yet: the rules build rule-tests-outward names for this file");
 // A generated kind's lifecycle through the router (EE-305, EE-300) on a venture made with init-venture. No record
 // type is named in the router: each of these doors comes from its schema's transitions block, so what is tested
 // here is the one generic path, with a bug (the shared case lifecycle), a meeting (its own status and each agenda
@@ -102,6 +101,39 @@ try {
   expect("a person closes it", personCloses.ok === true && stored("operations/meetings/m1.json").status === "closed", personCloses);
   const reopen = await write("operations/meeting/m1", meeting("open", [{ id: "a1", title: "What ships", status: "done" }, { id: "a2", title: "What waits", status: "done" }]));
   expect("a closed meeting stays closed for a person too", reopen.ok === false && /does not go from closed to open/.test(reopen.error ?? ""), reopen);
+
+  // ClosedLeavesNoPendingItem (MeetingWalk.tla): the schema's allOf holds it on every write of the record, whoever writes.
+  const items = (...statuses: string[]): Record<string, unknown>[] => statuses.map((status, i) => ({ id: `i${i + 1}`, title: `Item ${i + 1}`, status }));
+  const put = (id: string, status: string, agenda: Record<string, unknown>[], agent?: string): Promise<Result> => write(`operations/meeting/${id}`, { ...meeting(status, agenda), id }, agent);
+  const held = (id: string): Record<string, unknown> => stored(`operations/meetings/${id}.json`);
+  const pendingIn = (id: string): number => (held(id).agenda as { status: string }[]).filter((i) => i.status === "pending").length;
+  await put("m2", "planned", items("pending", "pending"));
+  await put("m2", "open", items("done", "pending"));
+  const left = await put("m2", "closed", items("done", "pending"));
+  expect("ClosedLeavesNoPendingItem: a person closing a meeting with one item still pending is refused, and it stays open",
+    left.ok === false && /does not match .*meeting\.schema\.json/.test(left.error ?? "") && /agenda/.test(left.error ?? "") && held("m2").status === "open", left);
+  const leftByAgent = await put("m2", "closed", items("done", "pending"), "operations-agent");
+  expect("ClosedLeavesNoPendingItem: an agent's close with an item pending is refused, not kept as a draft a person could accept", leftByAgent.ok === false && held("m2").status === "open", leftByAgent);
+  const whole = { ...meeting("closed", items("done", "done")), id: "m2" };
+  const { outcome: _outcome, ...noOutcome } = whole as Record<string, unknown>;
+  const { closed_at: _closedAt, ...noTime } = whole as Record<string, unknown>;
+  const [bare, timeless] = [await write("operations/meeting/m2", noOutcome), await write("operations/meeting/m2", noTime)];
+  expect("ClosedLeavesNoPendingItem: a close with no outcome, or no time it closed, is refused too", bare.ok === false && timeless.ok === false && held("m2").status === "open", { bare, timeless });
+  const worked = await put("m2", "closed", items("done", "skipped"));
+  expect("ClosedLeavesNoPendingItem: the same meeting closes once no item is pending, a skipped one included", worked.ok === true && held("m2").status === "closed", worked);
+  const added2 = await put("m2", "closed", items("done", "skipped", "pending"));
+  const revisited = await put("m2", "closed", items("done", "pending"));
+  expect("ClosedLeavesNoPendingItem: a closed meeting takes no new pending item, and a skipped one does not go back to pending", added2.ok === false && revisited.ok === false && pendingIn("m2") === 0, { added2, revisited });
+  const bornClosed = await put("m3", "closed", items("pending"));
+  expect("ClosedLeavesNoPendingItem: a meeting written down after it ended is refused with an item pending", bornClosed.ok === false && !existsSync(join(dir, "operations/meetings/m3.json")), bornClosed);
+  await put("m4", "planned", items("pending"));
+  await put("m4", "open", items("pending"));
+  const dropped = await put("m4", "abandoned", items("pending"));
+  expect("ClosedLeavesNoPendingItem: a meeting ended without an outcome keeps its pending item, because the rule is about a closed one", dropped.ok === true && held("m4").status === "abandoned" && pendingIn("m4") === 1, dropped);
+  await put("m5", "planned", items("done"));
+  await put("m5", "open", items("done"));
+  await Promise.all([put("m5", "closed", items("done")), put("m5", "open", items("done", "pending"), "operations-agent")]);
+  expect("ClosedLeavesNoPendingItem: a close and a new pending item written at once never leave a closed meeting with an item pending", held("m5").status !== "closed" || pendingIn("m5") === 0, held("m5"));
 
   // A goal: the plan lifecycle, which is what the hand-written LIFECYCLE in engine/goals.ts used to say.
   const proposed = await write("strategy/goals/g1", goal("proposed"), "strategy-agent");
