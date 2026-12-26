@@ -1,0 +1,410 @@
+{
+  "id": "shared-record-types",
+  "realizes": [
+    "B7",
+    "C3"
+  ],
+  "five_step": "2026-12-26-record-types-shared",
+  "decisions": [
+    "EE-184"
+  ],
+  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the registers of the function threads and the rule for what a record is; packages/naive/src/functions/shared/record-types-needed.md holds the vetting of the six December 23 drafts, the owner of each by the ownership rule and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "open_choices": [
+    {
+      "choice": "Where the order for a service visit lives",
+      "options": [
+        "no new type: the order on the service case, as the Customer Service view says, and each visit a service-run",
+        "service-order as drafted, with its visits inside",
+        "a small service-order for the order alone, and service-run for the visits"
+      ],
+      "recommended": "the first: the view already gives the order to the case, and the second writes later events into an earlier one",
+      "changes": "the service-run cases of the frozen test, or a sixth type"
+    },
+    {
+      "choice": "Who owns service-run",
+      "options": [
+        "the venture, because 6.3.4.2, 6.3.4.3 and 4.4.5.3 would write it beside 5.3.3 and 5.3.4",
+        "Service Delivery, as its view and its draft say, with Customer Service and Supply Chain asking for a run by request"
+      ],
+      "recommended": "the first, because those activities do the visit themselves; offer and system then stop being required for a run that names a case or a shipment",
+      "changes": "Service Delivery's test in pull request 1775; nothing in this test, which leaves the owner to that thread"
+    },
+    {
+      "choice": "returned-item, or more fields on what exists",
+      "options": [
+        "the type, one record for each unit",
+        "a serial, a lot, a received count and an end on return-authorisation.lines[], with an inspection of a new kind for each look"
+      ],
+      "recommended": "the first: a unit has its own serial, its own looks and its own end, and a line has a quantity",
+      "changes": "the returned-item cases of the frozen test"
+    },
+    {
+      "choice": "consent and the guest's consent tables of pull request 1723 (decision EE-563)",
+      "options": [
+        "one kind of fact: the type takes the shape the tables proved, a guest's answer later becomes a consent whose purpose is recording, and until then the type's table takes another name",
+        "two things for good: the type is renamed, for example to contact-permission"
+      ],
+      "recommended": "the first: who said yes to what is one question, and one type answers it",
+      "changes": "the name of the type or of the table; under the second, the id in the frozen test"
+    },
+    {
+      "choice": "customer-account beside customer and account",
+      "options": [
+        "the type as specified, owned by the venture, naming its relationship; account then folds into relationship and customer is looked at again",
+        "its fields on customer, which Marketing and Sales owns",
+        "its fields on account, which no function owns"
+      ],
+      "recommended": "the first: 37 contents in two registers name it, and under the second Customer Service's 6.3.1 would write a record of Marketing and Sales",
+      "changes": "the customer-account cases of the frozen test"
+    },
+    {
+      "choice": "Where the cost of a people program is stated",
+      "options": [
+        "on the program, as Human Capital asks",
+        "on a budget line, which Capabilities' register names today and which cannot name a program"
+      ],
+      "recommended": "the first, with the budget line naming the program later",
+      "changes": "the cost fields of people-program in the frozen test"
+    },
+    {
+      "choice": "Where the level of government a body works at lives",
+      "options": [
+        "on relationship, as External Relationships asks, beside the other facts that hold for one role only",
+        "on party, because it is true of the body in every role"
+      ],
+      "recommended": "the first for now: party names a body and nothing more, and no register shows one body in two roles",
+      "changes": "the government_level field of relationship in the frozen test"
+    },
+    {
+      "choice": "Where how a relationship stands now lives",
+      "options": [
+        "on External Relationships' relationship-assessment, one dated judgement, with relationship keeping only how strong it needs to be",
+        "on relationship.standing, as the draft had it and as two contents of Marketing and Sales read it"
+      ],
+      "recommended": "the first: a judgement is an event, and writing it onto a master record loses the earlier ones",
+      "changes": "a standing field added to relationship in the frozen test"
+    }
+  ],
+  "shared_changes": [
+    {
+      "change": "A customs code on a product, written as tariff_codes",
+      "on": "product, which Products owns",
+      "asked_by": "Finance",
+      "source": "pull request 1839, activity 9.11.3",
+      "note": "A bought part that is no product keeps its code on the decision"
+    },
+    {
+      "change": "candidates[].serves",
+      "on": "decision-record, which the venture owns",
+      "asked_by": "IT",
+      "source": "the hand-back notes of the function threads, kept outside this repository"
+    },
+    {
+      "change": "rules[].steward",
+      "on": "knowledge-sources, which the venture owns",
+      "asked_by": "IT",
+      "source": "the hand-back notes of the function threads, kept outside this repository"
+    },
+    {
+      "change": "data_class and destroy_by",
+      "on": "artifact, which the venture owns",
+      "asked_by": "IT",
+      "source": "the hand-back notes of the function threads, kept outside this repository"
+    },
+    {
+      "change": "The lifecycle mirror, added once",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "Finance and Human Capital",
+      "source": "pull requests 1842 and 1840",
+      "note": "Both drafts carry the same text. Finance's pay-deduction and withholding-statement and Human Capital's types use it"
+    },
+    {
+      "change": "The lifecycle opening",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "Human Capital",
+      "source": "pull request 1840"
+    },
+    {
+      "change": "The lifecycle improvement",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "Capabilities",
+      "source": "pull request 1847",
+      "note": "The brief for this work names decision EE-535 with it. That decision is not on main, and only pull request 1650 carries it"
+    },
+    {
+      "change": "The lifecycle shape system: planned, starting, live, held, retired",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "Service Delivery",
+      "source": "pull request 1775",
+      "note": "Finance is to agree, by the brief for this work"
+    },
+    {
+      "change": "The lifecycle shape service-run: due, interrupted, done, missed",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "Service Delivery",
+      "source": "pull request 1775",
+      "note": "Finance is to agree, by the brief for this work"
+    },
+    {
+      "change": "The lifecycles consent and relationship, which the December 23 drafts name and main lacks",
+      "on": "lifecycle-shapes.json",
+      "asked_by": "this specification",
+      "source": "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md",
+      "note": "The relationship's states are the statechart of the relationships view. returned-item uses case, customer-account register and people-program program, which exist"
+    },
+    {
+      "change": "One request record in place of every owed request kind",
+      "on": "packages/naive/src/functions/shared/owed.ts and the elements that name a request kind",
+      "asked_by": "Human Capital",
+      "source": "the hand-back notes of the function threads, kept outside this repository",
+      "note": "Main has one request record whose wants names the record type asked for, so no request kind needs a module. Human Capital's pay run and founder agreement are two cases"
+    },
+    {
+      "change": "forecast is written by several functions while Finance owns it",
+      "on": "forecast",
+      "asked_by": "several function threads",
+      "source": "the brief for this work; not checked here",
+      "note": "By the ownership rule a type several functions write is the venture's, or the others ask by request"
+    },
+    {
+      "change": "metric-reading is written by several functions while Capabilities owns it",
+      "on": "metric-reading",
+      "asked_by": "several function threads",
+      "source": "the brief for this work; not checked here",
+      "note": "The same question as forecast"
+    },
+    {
+      "change": "interaction is written by several functions while Marketing and Sales owns it",
+      "on": "interaction",
+      "asked_by": "several function threads",
+      "source": "the brief for this work; not checked here",
+      "note": "The same question as forecast"
+    },
+    {
+      "change": "A line under covered and a node kind for each of nine Assets types with a status",
+      "on": "packages/naive/src/checks/graph-coverage.json",
+      "asked_by": "Assets",
+      "source": "pull request 1838",
+      "note": "construction-plan, maintenance-procedure, waste-stream, part-disposition, site-closure, safe-work-permit, take-back-route, asset-booking, workplace-layout. The kind and the type have to land together"
+    },
+    {
+      "change": "A line under covered and a node kind for each of eight Finance types with a status",
+      "on": "packages/naive/src/checks/graph-coverage.json",
+      "asked_by": "Finance",
+      "source": "pull request 1842",
+      "note": "credit-review, account-reconciliation, variance-explanation, origin-certificate, group-company, hedge-designation, pay-deduction, withholding-statement"
+    },
+    {
+      "change": "A node kind for each of seven IT types with a status",
+      "on": "packages/naive/src/checks/graph-coverage.json",
+      "asked_by": "IT",
+      "source": "pull request 1789",
+      "note": "crisis-arrangement, system-test, it-calendar-entry, user-account, it-customer-need, security-alert, penetration-test"
+    },
+    {
+      "change": "The fields of a service order: the customer's own reference, who authorised the work and when, what is to be done, its priority and what it needs",
+      "on": "support-case of kind service, which Customer Service owns",
+      "asked_by": "this specification",
+      "source": "docs/master/C2-6-customer-service-apqc-6-0/processes-6-3.md",
+      "note": "Four contents of 6.3.4.1 and 6.3.4.2 wait on them"
+    },
+    {
+      "change": "case, shipment and parts_used[], and offer and system no longer required for a run that names a case or a shipment",
+      "on": "service-run, which Service Delivery specifies",
+      "asked_by": "this specification, for Customer Service and Supply Chain",
+      "source": "pull request 1775",
+      "note": "The frozen test here asks for the three fields"
+    },
+    {
+      "change": "handed_over, with when, who signed, the proof and remarks",
+      "on": "shipment, which Supply Chain owns",
+      "asked_by": "Supply Chain",
+      "source": "pull request 1836",
+      "note": "A service-run that delivers a shipment names it and does not repeat this"
+    },
+    {
+      "change": "partner folds into relationship, and the fields pull request 1770 added to partner move with it",
+      "on": "partner, which External Relationships owns",
+      "asked_by": "External Relationships",
+      "source": "pull requests 1770 and 1831"
+    },
+    {
+      "change": "survey and survey-response speak of customers only and are also used for staff",
+      "on": "survey and survey-response, which Customer Service owns",
+      "asked_by": "Capabilities",
+      "source": "the hand-back notes of the function threads, kept outside this repository"
+    },
+    {
+      "change": "service-request gains four kinds (hazard, training, leave, cover) and one field for the duty or policy behind a request",
+      "on": "service-request, which IT owns",
+      "asked_by": "Capabilities",
+      "source": "pull request 1847",
+      "note": "IT has no objection"
+    },
+    {
+      "change": "The baseline of handwritten sections counts sections bound to a record too",
+      "on": "packages/naive/src/checks/check-document-fetching.ts",
+      "asked_by": "Customer Service and IT",
+      "source": "the hand-back notes of the function threads, kept outside this repository",
+      "note": "A document cannot gain a section drawn from a record without failing the check"
+    },
+    {
+      "change": "The validator checks a date and not a date-time",
+      "on": "the record validator",
+      "asked_by": "IT",
+      "source": "the hand-back notes of the function threads, kept outside this repository",
+      "note": "A wrong moment is refused by the table with a raw database error and not by field name"
+    },
+    {
+      "change": "Shared drafts of December 23 that still have no owner's draft",
+      "on": "the drafts on the branch claude/functions-base",
+      "asked_by": "Assets, Human Capital and External Relationships",
+      "source": "pull requests 1838, 1840 and 1831",
+      "note": "ranking, design-specification, supplier-contract, data-erasure, technical-document, employee-case, employee-communication, employee-survey-response, internal-message, message-receipt, regulatory-record, reward-given, skill-check, training-program, rights-of-others, meeting-obligation"
+    }
+  ],
+  "owner_drafts": [
+    {
+      "type": "asset-book-record",
+      "has_owner_draft": "yes, as no type",
+      "where": "Finance (pull request 1842) and Assets (1838) both make it fields of fixed-asset"
+    },
+    {
+      "type": "variance-explanation",
+      "has_owner_draft": "yes",
+      "where": "Finance, pull request 1842"
+    },
+    {
+      "type": "supplier-check",
+      "has_owner_draft": "yes, as no type",
+      "where": "Supply Chain (pull request 1836) makes it fields of supplier"
+    },
+    {
+      "type": "freight-document",
+      "has_owner_draft": "yes, as no type",
+      "where": "Supply Chain (pull request 1836) makes it fields of shipment, because it is a document"
+    },
+    {
+      "type": "ehs-event",
+      "has_owner_draft": "yes",
+      "where": "Capabilities, pull request 1847. Human Capital's pull request 1840 does not name it"
+    },
+    {
+      "type": "obligation-assessment",
+      "has_owner_draft": "yes",
+      "where": "Risk and Compliance, pull request 1834"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "returned-item: the data model has it, owned by Customer Service, with the class transactional: one unit that came back, followed as a case from the day it arrived to where it ended up. Its writers 6.2.4.1, 6.2.4.2 and 6.3.2.3 are in two process groups of one function, so the function owns it and it is not shared",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "returned-item: its schema defines item, return, serial, lot, received_on, checks[].on, checks[].by, checks[].how, checks[].condition, ended.where, ended.on, and does not define quantity, because a record is one unit and how many arrived is counted",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "returned-item: activities 6.2.4.1 Authorize return, 6.2.4.2 Process return and record reason and 6.3.2.3 Investigate warranty issues write it, and four contents of Customer Service's register become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "consent: the data model has it, owned by the venture, with the class transactional: one answer one person gave on one day to one use of their details, never changed",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "consent: its schema defines party, purpose, answer, means, answered_on, source.way, told.wording, loyalty_program, and does not define withdrawn or in_force: taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "consent: activities 3.2.6.3 and 3.2.7.2 of Marketing and Sales, 6.2.2.6 and 6.5.2.1 of Customer Service and 7.2.2.3 of Human Capital write it, and six contents of those three registers become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "customer-account: the data model has it, owned by the venture, with the class master: what the business keeps to look after one customer, a lasting fact kept in dated versions",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "customer-account: its schema defines its 32 fields, among them relationship, owner, key.level, contacts[].party, contact_points[].system, memberships[].joined_on and plan.steps[].due, and does not define memberships[].unspent, which is counted from what a member earned and redeemed",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "customer-account: ten activities of Marketing and Sales and 6.3.1 Register products of Customer Service write it, and nineteen contents of those two registers become held by its fields; a contact point names the system that keeps a detail and never the detail",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "people-program: the data model has it, owned by the venture, with the class master: one program the business runs for its people, a lasting fact kept in dated versions",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "people-program: its schema defines its 17 fields, among them the three the draft lacked: gives[].worth.value with gives[].worth.currency, what each thing given is worth; gives[].when, how often or when it is given; and cost.value, cost.currency and cost.per, what the program costs",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "people-program: activities 7.1.2.4 and 7.1.2.9 of Human Capital and 13.3.4.6 and 13.4.2.6 of Capabilities write it, and thirteen contents of those two registers become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "C3",
+        "case": "relationship: the data model has it, owned by the venture, with the class master: one party in one role to the business, the one kind the relationships view decides, into which partner folds",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "C3",
+        "case": "relationship: its schema defines its 34 fields, among them government_level, the level of government a body works at, and the fields pull request 1770 added to partner (standing_wanted, owner_since, owner_duties, member, review_due, reach and a contact's checked_on), and does not define alignment, which is worked out from the relationship's evidence and stored nowhere",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "C3",
+        "case": "relationship: two activities of Marketing and Sales, nine of Human Capital and five of External Relationships write it, and twenty-nine contents of those three registers become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "C2.6",
+        "case": "service-order is no type: the order is on the service case and each visit is a service-run, so service-run's schema defines case, shipment, parts_used[].item and parts_used[].quantity beside the fields its draft has, and does not define attempts, because each try is a run of its own and how many succeeded first time is counted",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "C2.6",
+        "case": "service-run: activities 6.3.4.2 and 6.3.4.3 of Customer Service and 4.4.5.3 of Supply Chain write it, six contents of Customer Service's register and one of Supply Chain's become held by its fields, and a run that delivers a shipment names it and does not repeat when it was handed over or who signed",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a type more than one function writes is owned by the venture, which the data model writes as a type with no function; a type one function writes is owned by that function",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "an owed name of the same spelling does not count as a write, and a content is held only when its register says so and names the type's field",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/needed-record-types-shared-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/naive/src/checks/needed-record-types-shared-test.ts",
+      "packages/naive/src/checks/needed-record-types.ts",
+      "packages/naive/src/checks/needed-record-types-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
