@@ -123,6 +123,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   settle: (type, id, by, withdrawn) => settleHeld(dir, type, id, by, withdrawn && { session: runSession(withdrawn) }),
   walks: true,
   hold: (record) => Effect.asVoid(lockFile(claimFile(dir, "records", record))),
+  answer: (rule) => rule,
   text: (source) => VentureFs.pipe(Effect.flatMap((fs) => fs.readText(ventureFile(dir, `raw/sources/${source}/text.md`)))),
   wrote: (places, run) => wroteAt(dir, places, run),
   meant: (said) => Effect.sync(() => personMeant(dir, said)),
