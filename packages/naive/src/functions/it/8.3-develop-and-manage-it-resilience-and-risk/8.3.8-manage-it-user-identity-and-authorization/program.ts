@@ -3,9 +3,12 @@
 
 import { e8_3_8 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { accessRounds, sharedSignIn } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_8, {
   title: "Manage IT user identity and authorization",
@@ -37,12 +40,7 @@ export const program = process(e8_3_8, {
         "8.3.8.4.2": task.hole("Implement identity federation and single sign-on (SSO)", "not written yet"),
       },
     }),
-    "8.3.8.5": activity({
-      title: "Audit IT user identity and authorization systems",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.8.5": asSpecified(...accessRounds),
     "8.3.8.6": activity({
       title: "Respond to IT information security and network breaches",
       entry: unwritten,
@@ -55,14 +53,9 @@ export const program = process(e8_3_8, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.8.8": activity({
-      title: "Audit integration of user identity and authorization systems",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.8.8": asSpecified(...sharedSignIn),
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
+  writes: [DecisionRecord, Request, Connection],
 });
