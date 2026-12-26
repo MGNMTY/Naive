@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompetitorTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { IssueQuoteDecision, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -23,7 +23,7 @@ export const e3_5_3_4: Element = {
     comparison: proposed({ record: Competitor }, TEMPLATE_DRAFT),
     next_move: proposed({ record: Competitor }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: IssueQuoteDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Opportunity, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Opportunity, place: "inside" },

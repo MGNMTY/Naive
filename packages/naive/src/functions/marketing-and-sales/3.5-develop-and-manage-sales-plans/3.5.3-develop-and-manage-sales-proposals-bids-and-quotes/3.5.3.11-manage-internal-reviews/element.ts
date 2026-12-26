@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { IssueQuoteDecision, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
@@ -22,9 +23,9 @@ export const e3_5_3_11: Element = {
     of: proposed({ record: Quote }, TEMPLATE_DRAFT),
     against: proposed([{ record: Risk }, { record: Obligation }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: Quote }, { record: Risk }, { record: Obligation }], TEMPLATE_DRAFT),
-    found: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
-    by: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
-    next: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
+    found: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    by: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    next: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: Meeting, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

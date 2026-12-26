@@ -5,10 +5,11 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingAnalysis, PricingAnalysisComputation, PricingPerformanceComputation, PricingStrategyDecision, ProductAdded } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingAnalysis, PricingAnalysisComputation, PricingPerformanceComputation, ProductAdded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { BusinessModel } from "../../../../records/types/business-model.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -33,15 +34,15 @@ export const e3_2_3: Element = {
   object: proposed(objectOf(StrategyTemplate, { of: PriceList, words: "pricing" }, {
     end: proposed({ record: Goal }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Competitor }, TEMPLATE_DRAFT),
-    approach: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
-    gives_up: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
+    approach: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    gives_up: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     grounds: proposed({ record: ValidationPricing }, TEMPLATE_DRAFT),
     progress: proposed({ computed: PricingPerformanceComputation, from: E3_3_3_5 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: PricingAnalysis, type: "computed", place: "inside", by: PricingAnalysisComputation },
-    { record: PricingStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([

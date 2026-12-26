@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerContract, Founder, IssueQuoteDecision } from "../../../../shared/owed.ts";
+import { CustomerContract, Founder } from "../../../../shared/owed.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
@@ -20,12 +20,12 @@ export const e3_5_3_12: Element = {
   pcf_id: 20017,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.6), content: proposed("make", TEMPLATE_DRAFT) },
   object: proposed(objectOf(DecisionTemplate, { of: Quote, words: "whether a quote may be sent" }, {
-    question: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
-    options: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
+    question: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    options: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     criteria: proposed([{ record: Obligation }, { record: Opportunity }], TEMPLATE_DRAFT),
-    evidence: proposed([{ decision: IssueQuoteDecision }, { record: Quote }], TEMPLATE_DRAFT),
+    evidence: proposed([{ record: DecisionRecord }, { record: Quote }], TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    consequences: proposed([{ decision: IssueQuoteDecision }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    consequences: proposed([{ record: DecisionRecord }, { record: CustomerContract }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: CustomerContract, type: "stored", place: "inside" },

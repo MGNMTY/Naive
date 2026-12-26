@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingAnalysis, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingAnalysis } from "../../../../shared/owed.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
@@ -22,7 +22,7 @@ export const e3_2_3_2: Element = {
   pcf_id: 10124,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("set", TEMPLATE_DRAFT) },
   object: proposed(objectOf(PolicyTemplate, { of: PriceList, words: "prices and discounts" }, {
-    rules: proposed([{ decision: PricingStrategyDecision }, { record: PriceList }], TEMPLATE_DRAFT),
+    rules: proposed([{ record: DecisionRecord }, { record: PriceList }], TEMPLATE_DRAFT),
     binds: proposed([{ record: PriceList }, { record: Quote }], TEMPLATE_DRAFT),
     limits: proposed({ record: PriceList }, TEMPLATE_DRAFT),
     exceptions: proposed({ record: PolicyException }, TEMPLATE_DRAFT),
@@ -32,7 +32,6 @@ export const e3_2_3_2: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: DecisionRecord, type: "stored", place: "inside" },
-    { record: PricingStrategyDecision, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

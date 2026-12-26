@@ -5,7 +5,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerContract, IssueQuoteDecision, MarketingAndSalesAgent, OfferRequirementOrStaffingRequest, Profitability, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../shared/owed.ts";
+import { CustomerContract, MarketingAndSalesAgent, OfferRequirementOrStaffingRequest, Profitability, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -41,16 +41,15 @@ export const e3_5_3: Element = {
     entitled: proposed({ none: "a buyer needs no right to ask for a price" }, TEMPLATE_DRAFT),
     answered_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     due: proposed({ record: Opportunity }, TEMPLATE_DRAFT),
-    answer: proposed([{ record: Quote }, { record: ProposalDocument }, { decision: IssueQuoteDecision }], TEMPLATE_DRAFT),
+    answer: proposed([{ record: Quote }, { record: ProposalDocument }, { record: DecisionRecord }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Quote, type: "stored", place: "inside" },
     { record: Opportunity, type: "stored", place: "inside" },
     { record: CustomerContract, type: "stored", place: "inside" },
     { record: ProposalDocument, type: "compiled", place: "inside" },
-    { record: IssueQuoteDecision, type: "stored", place: "inside" },
-    { record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" },
     { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
     { record: Meeting, type: "stored", place: "inside" },
   ], VIEW_DRAFT),

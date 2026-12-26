@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, PricingAnalysis, PricingAnalysisComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { Founder, PricingAnalysis, PricingAnalysisComputation } from "../../../../shared/owed.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
@@ -19,9 +19,9 @@ export const e3_2_3_4: Element = {
   id: "3.2.3.4", level: 4, parent: E3_2_3,
   pcf_id: 10125,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("approve", NAME_PARSE, null, ["grounded"]) },
-  object: proposed(objectOf(DecisionTemplate, { of: PricingStrategyDecision, words: "how the business prices" }, {
-    question: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
-    options: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(DecisionTemplate, { of: E3_2_3, words: "how the business prices" }, {
+    question: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    options: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     criteria: proposed([{ record: Goal }, { record: ValueProposition }], TEMPLATE_DRAFT),
     evidence: proposed({ computed: PricingAnalysisComputation, from: E3_2_3_1 }, TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
@@ -29,12 +29,10 @@ export const e3_2_3_4: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: DecisionRecord, type: "stored", place: "inside" },
-    { record: PricingStrategyDecision, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: DecisionRecord, place: "inside" },
-    { record: PricingStrategyDecision, place: "inside" },
     { record: PricingAnalysis, place: "inside" },
     { record: PriceList, place: "inside" },
     { record: ValidationPricing, place: "inside" },

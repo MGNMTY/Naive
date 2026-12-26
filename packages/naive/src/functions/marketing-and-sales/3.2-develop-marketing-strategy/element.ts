@@ -3,9 +3,10 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { StrategyTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { BrandPerformanceComputation, ChannelPerformanceComputation, PricingStrategyDecision } from "../../shared/owed.ts";
+import { BrandPerformanceComputation, ChannelPerformanceComputation } from "../../shared/owed.ts";
 import { Channel } from "../../../records/types/channel.record.ts";
 import { Competitor } from "../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../records/types/goal.record.ts";
 import { MarketStudy } from "../../../records/types/market-study.record.ts";
@@ -24,7 +25,7 @@ export const e3_2: Element = {
   object: proposed(objectOf(StrategyTemplate, { of: MarketingPlan, words: "marketing" }, {
     end: proposed({ record: Goal }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Competitor }, TEMPLATE_DRAFT),
-    approach: proposed([{ record: MarketingMessage }, { record: Channel }, { decision: PricingStrategyDecision }], TEMPLATE_DRAFT),
+    approach: proposed([{ record: MarketingMessage }, { record: Channel }, { record: DecisionRecord }], TEMPLATE_DRAFT),
     gives_up: proposed({ record: Segment }, TEMPLATE_DRAFT),
     grounds: proposed({ record: MarketStudy }, TEMPLATE_DRAFT),
     progress: proposed([{ computed: ChannelPerformanceComputation, from: E3_2_5_2 }, { computed: BrandPerformanceComputation, from: E3_2_2_4 }], TEMPLATE_DRAFT),

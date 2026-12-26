@@ -5,10 +5,11 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { PriceTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompetitivePricingReview, CompetitivePricingReviewComputation, MarketingAndSalesAgent, PriceChangeNoticeDocument, PricingPerformance, PricingPerformanceComputation, PricingStrategyDecision, RegulatoryApprovalRequest, SalesForecast } from "../../../shared/owed.ts";
+import { CompetitivePricingReview, CompetitivePricingReviewComputation, MarketingAndSalesAgent, PriceChangeNoticeDocument, PricingPerformance, PricingPerformanceComputation, RegulatoryApprovalRequest, SalesForecast } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
@@ -55,7 +56,7 @@ export const e3_3_3: Element = {
     { record: MoneySummary, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
-    { ref: PricingStrategyDecision, source: E3 },
+    { ref: DecisionRecord, source: E3 },
     { ref: DecisionRights, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

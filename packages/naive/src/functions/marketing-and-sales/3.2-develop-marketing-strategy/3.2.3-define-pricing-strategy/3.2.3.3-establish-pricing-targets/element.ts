@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingAnalysis, PricingPerformanceComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingAnalysis, PricingPerformanceComputation } from "../../../../shared/owed.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
@@ -22,7 +22,7 @@ export const e3_2_3_3: Element = {
   pcf_id: 19999,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("set", TEMPLATE_DRAFT) },
   object: proposed(objectOf(GoalTemplate, { of: PriceList, words: "a product's price" }, {
-    true_when: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
+    true_when: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     measure: proposed({ computed: PricingPerformanceComputation, from: E3_3_3_5 }, TEMPLATE_DRAFT),
     due: proposed({ none: "the pricing decision gives a target price no date" }, TEMPLATE_DRAFT),
     owner: proposed({ none: "no record names who answers for reaching a target price" }, TEMPLATE_DRAFT),
@@ -31,7 +31,6 @@ export const e3_2_3_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: DecisionRecord, type: "stored", place: "inside" },
-    { record: PricingStrategyDecision, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

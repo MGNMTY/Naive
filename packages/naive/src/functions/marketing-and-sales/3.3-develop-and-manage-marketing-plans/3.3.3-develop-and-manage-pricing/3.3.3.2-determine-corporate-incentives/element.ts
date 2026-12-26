@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompensationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
@@ -22,7 +23,7 @@ export const e3_3_3_2: Element = {
     who: proposed([{ record: Partner }, { record: Channel }], TEMPLATE_DRAFT),
     what: proposed({ record: PriceList }, TEMPLATE_DRAFT),
     for: proposed({ record: PriceList }, TEMPLATE_DRAFT),
-    rule: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
+    rule: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     when: proposed({ record: PriceList }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
@@ -32,7 +33,7 @@ export const e3_3_3_2: Element = {
     { record: PriceList, place: "inside" },
     { record: MoneySummary, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: PricingStrategyDecision, source: E3_3_3 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRecord, source: E3_3_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

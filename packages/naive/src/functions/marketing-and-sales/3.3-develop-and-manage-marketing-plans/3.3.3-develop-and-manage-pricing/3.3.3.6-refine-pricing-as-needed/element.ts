@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompetitivePricingReview, CompetitivePricingReviewComputation, MarketingAndSalesAgent, PricingPerformance, PricingPerformanceComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { CompetitivePricingReview, CompetitivePricingReviewComputation, MarketingAndSalesAgent, PricingPerformance, PricingPerformanceComputation } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
@@ -33,7 +34,7 @@ export const e3_3_3_6: Element = {
     { record: CompetitivePricingReview, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
-    { ref: PricingStrategyDecision, source: E3_3_3 },
+    { ref: DecisionRecord, source: E3_3_3 },
     { ref: DecisionRights, source: E3_3_3 },
   ], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
