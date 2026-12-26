@@ -50,7 +50,7 @@
       "packages/naive/src/engine/program/gated-writes-test.ts",
       "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2d70ebbed3d1981becd60897c626f7137d0943b5",
     "frozen": [
       "packages/naive/src/engine/program/gated-writes-test.ts",
       "packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"
