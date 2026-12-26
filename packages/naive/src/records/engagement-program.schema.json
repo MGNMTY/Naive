@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engagement-program.schema.json",
+  "title": "Engagement program",
+  "description": "The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come. At <business>/relationships/engagement-programs/<id>.json (AA1000 Stakeholder Engagement Standard 2015, plan and prepare).",
+  "type": "object",
+  "required": [
+    "id",
+    "relationship",
+    "purpose",
+    "signs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "relationship": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The relationship id: one party in one role; one plan serves one relationship"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the business wants from the engagement, set before any contact"
+    },
+    "signs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What will show that it works, set before it starts"
+    },
+    "opening": {
+      "type": "object",
+      "required": [
+        "by"
+      ],
+      "additionalProperties": false,
+      "description": "Who makes the first contact, and through whom",
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever makes the first contact"
+        },
+        "through": {
+          "type": "string",
+          "description": "The party id of whoever introduces them, where someone does"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "The contacts planned, in order",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "means",
+          "purpose",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the contact, unique in the plan"
+          },
+          "means": {
+            "enum": [
+              "meeting",
+              "call",
+              "letter",
+              "email",
+              "paper",
+              "event",
+              "teaching",
+              "trade-group"
+            ],
+            "description": "How they are reached"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What this contact is for"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person id of whoever makes it"
+          },
+          "planned_for": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is planned for, where one is set"
+          },
+          "prepare": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What must be read or prepared first"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the other side gives back"
+          },
+          "answer_by": {
+            "type": "string",
+            "format": "date",
+            "description": "The day their answer is due"
+          }
+        }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "required": [
+        "wait",
+        "set_by"
+      ],
+      "additionalProperties": false,
+      "description": "How long to wait before the next contact",
+      "properties": {
+        "wait": {
+          "type": "string",
+          "pattern": "^P([0-9]+[YMWD])+$",
+          "description": "The least time between two contacts, as an ISO 8601 duration such as P30D"
+        },
+        "set_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever set it, because only a person does"
+        }
+      }
+    },
+    "most_contacts": {
+      "type": "object",
+      "required": [
+        "count",
+        "set_by"
+      ],
+      "additionalProperties": false,
+      "description": "The most contacts to make; with none set, only a refusal or a person ends it",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "set_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever set the limit"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Engagement program follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
