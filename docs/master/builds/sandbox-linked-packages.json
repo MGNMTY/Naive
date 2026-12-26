@@ -1,0 +1,38 @@
+{
+  "id": "sandbox-linked-packages",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-125"
+  ],
+  "no_design": "a fix: what the recipe sandbox may read is on main (realmReads in packages/naive/src/engine/recipes/sandbox.ts), and the child is let read the QuickJS packages where they really are, but looks them up by name, through a link it may not read",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/recipes/sandbox.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a recipe renders in a checkout whose node_modules is a link to another folder",
+        "test": "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "there the child can read the realm's file and the three QuickJS packages and no other file or package",
+        "test": "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
