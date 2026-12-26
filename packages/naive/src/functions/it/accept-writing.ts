@@ -6,6 +6,7 @@ import { valueOf, type Element } from "../metamodel/element.ts";
 import { valuesAt } from "../../core/field-path.ts";
 import { placeOf } from "../../engine/program/acts.ts";
 import type { Activity, Facts, Rec, Task } from "../../engine/program/program.ts";
+import { onlyIdOf } from "../../engine/program/records.ts";
 import type { Json } from "../../records/validate.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -39,7 +40,8 @@ type Placed = readonly (readonly [string, Rec])[];
 /** What the guards read when these records are there, every judge task of the activity having given its first answer. */
 const facts = (placed: Placed, a: Activity): Facts => {
   const records = new Map<string, Rec[]>();
-  for (const [place, r] of placed) records.set(place, [...(records.get(place) ?? []).filter((x) => x.id !== r.id), r]);
+  // A type kept as one file has one record, whatever id it is given, so a later one stands in place of the one before.
+  for (const [place, r] of placed) records.set(place, [...(onlyIdOf(place) !== null ? [] : records.get(place) ?? []).filter((x) => x.id !== r.id), r]);
   const judged = Object.entries(a.tasks).flatMap(([id, t]) => t.kind === "judge" ? [[id, new Map([...(records.get(t.judges) ?? [])].map((r) => [r.id, t.answers[0] ?? ""]))] as const] : []);
   return { today: "2026-01-31", records, met: new Set(a.entry.needs ?? []), verdicts: new Map(judged) };
 };
