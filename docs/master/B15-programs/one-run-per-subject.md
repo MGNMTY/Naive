@@ -260,7 +260,7 @@ sequenceDiagram
 | Effects | `runEngine` and `noteRunWait` are Effect programs in `durable.ts`. `ownersOf`, `isLive`, `activitiesOf` and the due rule are pure. |
 | Derivation | The intake, the owners and the due subjects are computed on every read. None is stored. |
 | Authority | A person's answer goes through the door as now, and covers only the subject it names. |
-| Observation | Every run line carries `run`, `started` and `for`. The open run's file says what it waits on and since when. When the kernel's timeline lands, that file becomes the `waiting` event on the run's node. |
+| Observation | Every run line carries `run`, `started` and `for`. The open run's file says what it waits on and since when. |
 | Purpose | None. Order among due subjects stays the order given. Ranking them belongs to the priority design. |
 
 ## Gap table
