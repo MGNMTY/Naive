@@ -10,7 +10,7 @@ import { input, rec, writes, type Specification } from "../../../what-an-activit
 const look: MarketingDesignSystem = { venture: "test-business", ethos: { statement: "A test shop for the whole street", traits: ["warm", "plain"], from: ["mission"] }, choices: [{ area: "voice", choice: "Short and formal sentences", why: "They are quick to read", from: ["mission"] }] };
 const mention: Interaction = { id: "test-mention-1", happened_at: "2026-02-20T10:00:00Z", kind: "mention", direction: "inbound", about: "The test shop's page", outcome: "Good bread, but the page reads like a bank", sentiment: [{ aspect: "tone", polarity: "negative" }] };
 const call: Interaction = { id: "test-call-1", happened_at: "2026-02-24T10:00:00Z", kind: "call", direction: "outbound", about: "A standing order", outcome: "The loaves are too dear for us", sentiment: [{ aspect: "price", polarity: "negative" }] };
-const by = { kind: "agent" as const, id: "marketing-and-sales" };
+const by = { kind: "agent" as const, id: "marketing-and-sales-agent" };
 const softer = { id: "change-the-voice", label: "Write in a warmer voice", why: "The voice chosen is short and formal sentences, and the mention is about how the page reads", proposed_by: by, evidence: ["marketing-design-system", "test-mention-1"] };
 const same = { id: "leave-as-it-is", label: "Leave the brand as it is", why: "This is one mention, and it may not speak for most buyers", proposed_by: by, evidence: ["test-mention-1"] };
 const meant = (as: string, locator = "ethos.traits") => ({ claim: `The brand is meant to be ${as}`, kind: "context" as const, citations: [{ ref: "marketing-design-system", locator }] });

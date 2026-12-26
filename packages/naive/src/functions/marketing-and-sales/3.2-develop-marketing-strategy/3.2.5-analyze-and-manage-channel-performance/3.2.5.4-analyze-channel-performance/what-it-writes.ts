@@ -14,7 +14,7 @@ const stall: Channel = { id: "test-stall", name: "Test market stall", kind: "own
 const sales: Metric = { id: "test-stall-sales", status: "active", name: "Test stall sales", information_need: "Does the stall sell enough to be kept?", kind: "base", attribute: "loaves sold in a month", unit: "loaves", target: { value: 100, direction: "up" } };
 const month = (id: string, as_of: string, value: number): MetricReading => ({ id, metric: "test-stall-sales", as_of, value, scenario: "actual" });
 const expected: MetricReading = { ...month("test-month-4-expected", "2026-04-30", 95), scenario: "forecast" };
-const by = { kind: "agent" as const, id: "marketing-and-sales" };
+const by = { kind: "agent" as const, id: "marketing-and-sales-agent" };
 const keep = { id: "keep", label: "Keep the stall as it is", why: "The road past the test market was shut, and sales may come back once it opens", proposed_by: by, evidence: ["test-stall"] };
 const improve = (march = 80) => ({ id: "improve", label: "Keep the stall and change how it is run", why: `It sold ${march} loaves in March, so there are buyers to win back`, proposed_by: by, evidence: ["test-month-3"] });
 const close = (april = 40) => ({ id: "close", label: "Close the stall", why: `It sold only ${april} loaves in April, and closing it frees the time it takes`, proposed_by: by, evidence: ["test-month-4"] });

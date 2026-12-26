@@ -13,7 +13,7 @@ import { ValidationPricing } from "../../../../../records/types/validation-prici
 import { besideTheirs, drawnUp, isTheirs, ours, type Candidate } from "../../../reasons-and-choices.ts";
 import { all, thisMoment } from "../../../what-a-run-reads.ts";
 import { says } from "../../../what-a-text-says.ts";
-import { PROPOSER, proposeBeside } from "../../one-open-question.ts";
+import { proposeBeside } from "../../one-open-question.ts";
 import { costedPoints, discountOf, isBeingDrawnUp, keeps, marginOf, mine, names, STRATEGY, strategyOf } from "../pricing-question.ts";
 
 const streams = (f: Facts): readonly string[] => (all(f, BusinessModel)[0]?.revenue_streams ?? []).map((s) => s.name);
@@ -95,7 +95,7 @@ const refuse = (r: Rec, f: Facts): string | null => wrongWith(drawnUp(r.value, s
 /** Every set drawn up now says so, whether or not its words changed, because the targets and the case are written for them all. */
 const finish = (r: Rec, f: Facts): Rec => {
   const at = stamp();
-  return { ...r, value: { ...r.value, candidates: besideTheirs(r.value, strategyOf(f), () => ({ proposed_by: PROPOSER, ...at })) } };
+  return { ...r, value: { ...r.value, candidates: besideTheirs(r.value, strategyOf(f), () => at) } };
 };
 const reads = [BusinessModel, Segment, ValidationPricing] as const;
 

@@ -20,7 +20,7 @@ import { TEST_NOW, input, rec, writes, type Specification } from "../../../what-
 const model: BusinessModel = { venture: "test-business", revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }, { name: "Test classes", pricing_model: "one-time" }] };
 const cafes: Segment = { id: "test-cafes", name: "Test cafes", definition: "A cafe that buys bread every day", status: "active", profile: { price_sensitivity: "high" } };
 const tested: ValidationPricing = { venture: "test-business", product: "test-bread", model: "one-time", buyer: "The owner of a test cafe", points: [{ name: "Loaf", amount: 5, cost: 3, currency: "USD" }], evidence: [] };
-const by = { kind: "agent" as const, id: "marketing-and-sales" };
+const by = { kind: "agent" as const, id: "marketing-and-sales-agent" };
 const KINDS = " Test bread is priced from its cost, and Test classes from what buyers will pay.";
 const cover = { id: "cover-the-cost", label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount goes over 10 percent.`, why: "A loaf costs 3 USD and was tested at 5, so there is room for a small discount and not for a deep one", proposed_by: by, created: TEST_NOW, evidence: ["validation-pricing"] };
 const loose = { id: "win-first-orders", label: `A first order may be sold at cost. Every later price keeps a margin of at least 20 percent.${KINDS} No other discount goes over 10 percent.`, why: "Test cafes weigh price heavily, and a first order at cost lets them try the bread", proposed_by: by, created: TEST_NOW, evidence: ["test-cafes", "validation-pricing"] };

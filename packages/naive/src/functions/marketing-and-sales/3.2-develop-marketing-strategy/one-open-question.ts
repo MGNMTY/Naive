@@ -10,7 +10,7 @@ import { create, modify, own, placeOf, type FieldOf } from "../../../engine/prog
 import { ofOwn, task, type Check, type Facts, type GenerateTask, type Prompt, type Rec } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
-import { besideTheirs, drawnUp, newOn, tooFew, wrongNextAnswer, type Candidate, type Reason } from "../reasons-and-choices.ts";
+import { AGENT, besideTheirs, drawnUp, newOn, tooFew, wrongNextAnswer, type Candidate, type Reason } from "../reasons-and-choices.ts";
 
 /**
  * What a worker wrote of a question: its choices less any a person put there or took off the table, which nobody but them
@@ -52,9 +52,6 @@ export type Topic = {
   readonly addsChoices?: true;
 };
 
-/** Who proposes, on every choice and proposal this process group writes. */
-export const PROPOSER = { kind: "agent", id: "marketing-and-sales" } as const;
-
 /** The id of the choice to change nothing, where a question has one, so that code can see that it is there. */
 export const LEAVE = "leave-as-it-is";
 
@@ -92,7 +89,7 @@ export const proposeBeside = (t: {
     },
     finish: (d, f) => {
       const was = standing(d.id, f), draft = d.value as Partial<DecisionRecord>;
-      return { ...d, value: { ...d.value, candidates: [...(was?.candidates ?? []), ...newOn(draft, was).map((c) => ({ ...c, proposed_by: PROPOSER, ...t.stamp?.() }))], proposed: { answer: draft.proposed?.answer, drafted_by: PROPOSER } } };
+      return { ...d, value: { ...d.value, candidates: [...(was?.candidates ?? []), ...newOn(draft, was).map((c) => ({ ...c, proposed_by: AGENT, ...t.stamp?.() }))], proposed: { answer: draft.proposed?.answer, drafted_by: AGENT } } };
     },
   });
 };
@@ -110,7 +107,7 @@ export const questionTasks = (t: Topic): Readonly<Record<string, GenerateTask>> 
   /** The draft with who proposed each choice, the choices people added, and the id its words give it. */
   const finish = (d: Rec, f: Facts): Rec => {
     const o = occasionOf(d.id, f), w = wordsOf(d.value, o?.stands), id = (o?.stands ? null : o?.named?.(w)) ?? d.id;
-    return { id, value: { ...d.value, id, candidates: besideTheirs(d.value, o?.stands, () => ({ proposed_by: PROPOSER })) } };
+    return { id, value: { ...d.value, id, candidates: besideTheirs(d.value, o?.stands) } };
   };
   const drawn = { refuse, finish };
   return {
