@@ -88,6 +88,7 @@
     "harness-and-email-design",
     "on-postgres-plan",
     "runs-on-postgres",
+    "postgres-18",
     "done-suite-plan",
     "done-suite"
   ],

@@ -144,3 +144,14 @@ test("a register that does not have the entry shape cannot be checked", async ()
   assert.equal(Exit.isFailure(exit), true);
   if (Exit.isFailure(exit)) assert.match(String(exit.cause), /CannotRun/);
 });
+
+test("the Postgres version the database tests accept and the one CI starts are both held to the register's", async () => {
+  const at = (tests: string, image: string): Change => (f) => {
+    f.register.entries.push(entry("postgres", "runtime", "18"));
+    f.files["/r/packages/naive/src/store/postgres/postgres-for-tests.ts"] = `export const POSTGRES_VERSION = "${tests}";\n`;
+    f.files["/r/.github/workflows/test.yml"] = `      postgres:\n        image: postgres:${image}\n      MENTURA_EVAL_DATABASE_URL: postgres://mentura@localhost:5432/x\n`;
+  };
+  assert.deepEqual((await result(at("18", "18"))).problems, []);
+  assert.match((await result(at("16", "18"))).problems.join("; "), /^version postgres 16 in packages\/naive\/src\/store\/postgres\/postgres-for-tests\.ts[^;]*$/);
+  assert.match((await result(at("18", "16"))).problems.join("; "), /^version postgres 16 in \.github\/workflows\/test\.yml[^;]*$/);
+});
