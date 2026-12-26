@@ -24,7 +24,7 @@ This view replaces the light-folded C2.1. Every authored item is marked (drafted
 |---|---|
 | Founders and leadership | Setting vision, mission, values, bets, goals, strategic initiatives, and business models with person-signed commitments and no agent-initiated state transitions. |
 | Downstream function owners (2.0 to 13.0) | Clean, single-owner Strategy records and explicit B8 boundary requests (RO1 to RO9) rather than undocumented handoffs. |
-| Builders of Naive | Concrete build contracts (`corporate-transaction`, `goal`, `research-synthesis`), T8 ownership routes, and schema work for N1 to N4. |
+| Builders of Naive | Concrete build contracts (`corporate-transaction`, `goal`, `research-synthesis`, `material-topic`, `prioritization-model`), T8 ownership routes, and schema work for N1 to N4. |
 | Auditors | Traceable APQC PCF 8.0 mapping, verified Goal/Document/Program sender restrictions, and explicit person confirmation on drafted items. |
 
 ## Context
@@ -56,7 +56,7 @@ What this view provides and requires, one row per aspect. Required graph members
 | Purpose | Vision, mission, values, strategic options, goals, strategic initiatives, and business models guiding the venture. | Need and amendment membership gate: `B5:idea-slot`. |
 | Function | 4 process groups (1.1 to 1.4), 24 processes, 83 activities, and boundary outputs (including `Compiled<key-document, strategic-plan>`). | Single-owner routes: `B7:route`. Boundary requests (RO1 to RO9): `B8:request`. |
 | Authority | Code submits schema-checked drafts (`create`, `revise`, `submit`); persons own every lifecycle transition (`activate`, `pause`, `complete`, `propose`). | Door signature and sender checks: `B12:permission`. |
-| Behavior | Three node-kind contracts (`corporate-transaction`, `goal`, `research-synthesis`) whose lifecycle models hold `AgentNeverMoves`, `PersonOnly`, `SystemOnly`, and `AbsorbingStays`. | Version-pinned workflow runs and escalation rules: `B15:workflow-run`. |
+| Behavior | Five node-kind contracts (`corporate-transaction`, `goal`, `research-synthesis`, `material-topic`, `prioritization-model`) whose lifecycle models hold `AgentNeverMoves`, `PersonOnly`, `SystemOnly`, and `AbsorbingStays`. | Version-pinned workflow runs and escalation rules: `B15:workflow-run`. |
 | Structure | 25 owned Strategy record types placed by T5 and T8 into four master records (`concept-and-vision.json`, `business-strategy.json`, `strategic-initiatives.json`, `business-models.json`) plus `strategy.json`. | None. |
 | Derivation | `strategic-plan` compiled at 1.0 from mission, values, vision, value-proposition, long-term-strategy, goals, and initiatives. | Computed and compiled output rules (B4) and snapshot rules (B9). |
 | Effects | Writes only to Strategy-owned routes; cross-function effects emit B8 requests (RO1 to RO9). | None. |
@@ -150,6 +150,8 @@ Each kind below is generated from its record schema's transitions block; its mac
 | `corporate-transaction` | Program | 1.1.5 | 1.1 | [corporate-transaction.json](kinds/corporate-transaction.json) |
 | `goal` | Goal | 1.2.6 | 1.2 | [goal.json](kinds/goal.json) |
 | `research-synthesis` | Document | 1.1.2.3 | 1.1 | [research-synthesis.json](kinds/research-synthesis.json) |
+| `material-topic` | Register | 1.2.2.8 | 1.2 | [material-topic.json](kinds/material-topic.json) |
+| `prioritization-model` | Register | 1.3.3.1 | 1.3 | [prioritization-model.json](kinds/prioritization-model.json) |
 
 Every contract gives each event one sender by the same rule:
 

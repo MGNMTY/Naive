@@ -100,6 +100,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 |---|---|---|---|---|
 | `bug` | Bug | 2.3.1 | 2.3 | [bug.json](kinds/bug.json) |
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
+| `warranty-claim-code` | Register | 2.3.4.2 | 2.3 | [warranty-claim-code.json](kinds/warranty-claim-code.json) |
 
 Every contract gives each event one sender by the same rule:
 
