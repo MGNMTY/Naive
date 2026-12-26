@@ -5,7 +5,10 @@ import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ChannelPerformance, ChannelPerformanceComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { Metric } from "../../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 
 // APQC PCF 8.0, element 16500, name: "Analyze channel performance"
 // APQC PCF 8.0, element 16500, definition: "Conducting an analysis to review channel performance with respect to chosen metrics, benchmarks and performance targets [16573]. Compare to past performance and forecasts for the channel."
@@ -22,10 +25,15 @@ export const e3_2_5_4: Element = {
     causes: proposed({ computed: ChannelPerformanceComputation, from: E3_2_5_3 }, TEMPLATE_DRAFT),
     answer: proposed({ record: Channel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Channel, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: MetricReading, place: "inside" },
     { record: ChannelPerformance, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
