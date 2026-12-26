@@ -74,13 +74,14 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "what was expected of the same measure before the data was looked at", needed: false,
-        missing: { go_on: "The figure stands on its own, and the result says that nobody had written down what they expected." },
+        missing: { go_on: "The figure stands on its own, and the result says that nobody had written down what they expected.", leaves: [] },
         good: { id: "left-over-price-forecast-2026-01-02", metric: "left-over-price", as_of: "2026-01-02", value: 50, unit: "percent", scenario: "forecast" },
-        poor: { when: "it is an older figure that was found, and not one that was expected", like: { scenario: "actual" }, then: { go_on: "It is shown as the figure before this one, and not as what was expected." } },
+        poor: { when: "it is an older figure that was found, and not one that was expected", like: { scenario: "actual" }, then: { go_on: "It is shown as the figure before this one, and not as what was expected.", leaves: [] } },
         changed: { go_on: "A reading is never edited. An expectation written after the result is not one, so it is not used." },
         taken_back: { mark: "The note is marked where it names what was expected. The figure found stands." },
       },
     ],
+    tries: [],
     left: [{ contents: [3, 4, 5, 6], why: "They wait for analysis-result, which would hold the shape of the data, the method and its assumptions, the range of uncertainty and the unusual values." }],
   },
 };

@@ -15,6 +15,7 @@ import { validateValue } from "../../records/validate.ts";
 import type { Answer, From, Specification } from "./specified.ts";
 import { unspecified, writes } from "./writes.ts";
 import { built, heldTo, schemaOf, whole, type Written } from "./writes-held.ts";
+import { casesOf, same, type Case } from "./writes-run.ts";
 
 const only = process.argv.slice(2);
 let pass = 0, fail = 0;
@@ -46,6 +47,74 @@ if (!only.length) {
 const isWait = (a: Answer) => "wait" in a || "ask" in a;
 const saysOf = (a: Answer): string => Object.values(a).join("");
 const drawn = (f: From): readonly string[] => ("copied" in f ? [f.copied] : "computed" in f ? f.computed : "written" in f ? f.written : []);
+type Values = Readonly<Record<string, unknown>>;
+/** Every single value at a path of a record, or of all of it. */
+const valuesAt = (v: unknown, path: readonly string[]): readonly unknown[] => {
+  if (Array.isArray(v)) return v.flatMap((x) => valuesAt(x, path));
+  const [head, ...rest] = path;
+  if (v === null || typeof v !== "object") return head === undefined && v !== undefined ? [v] : [];
+  return head === undefined ? Object.values(v).flatMap((x) => valuesAt(x, [])) : valuesAt((v as Values)[head.replace(/\[\]$/, "")], rest);
+};
+const seenIn = (c: Case, field: string): readonly unknown[] => { const at = splitField(field); return at ? [c.inputs.get(at.type), ...c.also.get(at.type) ?? []].flatMap((v) => valuesAt(v, at.path.split("."))) : []; };
+/**
+ * What is wrong with the runs a specification calls for, in words. What each must leave has to follow from its own inputs,
+ * and between them they have to tell a build that works things out from one that always writes the same.
+ */
+const runsWrong = (s: Specification): readonly string[] => {
+  const out: string[] = [], cases = casesOf(s), first = cases[0], goes = cases.filter((c) => c.holds === undefined && c.person === "answers");
+  const kinds = new Set(s.reads.map((r) => r.record.id));
+  for (const t of s.tries) for (const [type, v] of Object.entries(t.reads)) {
+    if (!kinds.has(type)) out.push(`"${t.when}" changes a ${type}, which the activity does not read`);
+    const read = s.reads.find((r) => r.record.id === type);
+    if (v === null && read?.needed) out.push(`"${t.when}" takes away the ${type}, which the activity needs`);
+  }
+  for (const [at, c] of cases.entries()) {
+    const twin = cases.slice(0, at).find((o) => o.day === c.day && o.person === c.person && [...c.inputs].every(([k, v]) => same(v, o.inputs.get(k)) && same(c.also.get(k) ?? [], o.also.get(k) ?? [])));
+    if (twin) out.push(`"${c.when}" and "${twin.when}" are the same run`);
+    for (const [type, v] of [...c.inputs, ...[...c.also].flatMap(([k, all]) => all.map((x) => [k, x] as const))]) if (v) {
+      const fits = validateValue(`${schemaOf(type)}.schema.json`, v);
+      if (fits.status !== 0) out.push(`"${c.when}": the ${type} could not be stored: ${fits.stdout}${fits.stderr}`.trim());
+    }
+  }
+  const differs = [...s.reads.flatMap((r) => [r.missing, r.poor.then].flatMap((a) => ("go_on" in a ? a.leaves : []))), ...s.tries.flatMap((t) => t.leaves)];
+  for (const d of differs) {
+    const w = s.writes[d.write];
+    if (!w) { out.push(`a run names write ${d.write}, and there are ${s.writes.length}, counted from 0`); continue; }
+    if ("not_written" in d) { if (w.only_when === undefined) out.push(`a run leaves no ${w.record.id} (write ${d.write}), and nothing says when it is not due`); continue; }
+    for (const f of [...Object.keys(d.is), ...(d.without ?? [])]) if (w.fields[f] === undefined) out.push(`a run gives ${w.record.id}.${f} (write ${d.write}), which the activity does not fill`);
+  }
+  for (const [n, w] of s.writes.entries()) {
+    const type = w.record.id, name = `${type} (write ${n})`;
+    if ((w.only_when === undefined) !== (w.due === undefined)) out.push(`${name} says when it is due in one place and not in the other`);
+    if (w.due?.by === "person" && (!w.due.in_order || !Object.values(w.fields).some((f) => "asked" in f))) out.push(`${name} is for a person to refuse, and a person is asked nothing about it`);
+    if (w.due?.by === "rule" && !(goes.some((c) => c.leaves[n]) && goes.some((c) => !c.leaves[n]))) out.push(`${name} is not due every time, and no two runs show it both written and not written`);
+    for (const c of goes) {
+      const v = c.leaves[n];
+      if (!v) continue;
+      const fits = validateValue(`${schemaOf(type)}.schema.json`, v);
+      if (fits.status !== 0) out.push(`"${c.when}": the ${name} it leaves does not fit its schema: ${fits.stdout}${fits.stderr}`.trim());
+      for (const [f, from] of Object.entries(w.fields)) {
+        if (v[f] === undefined) continue;
+        if ("copied" in from) {
+          const there = seenIn(c, from.copied);
+          if (!valuesAt(v[f], []).every((x) => there.includes(x))) out.push(`"${c.when}": ${name} holds ${f} ${JSON.stringify(v[f])}, copied from ${from.copied}, which is ${JSON.stringify(there)}`);
+        }
+        const types = [...new Set(drawn(from).map((d) => splitField(d)?.type))];
+        if (c !== first && types.length && types.every((t) => t !== undefined && !c.inputs.get(t)) && first?.leaves[n] && same(v[f], first.leaves[n][f])) out.push(`"${c.when}": ${name} still holds the same ${f}, and nothing it is drawn from is there`);
+        if (type === "request" && f === "basis" && Array.isArray(v[f])) for (const b of v[f] as readonly string[]) {
+          const [t = "", id = ""] = b.split(/\/(.*)/s), there = [c.inputs.get(t), ...c.also.get(t) ?? []].filter((x) => x !== null && x !== undefined);
+          if (!kinds.has(t)) out.push(`"${c.when}": ${name} rests on ${b}, and the activity reads no ${t}`);
+          else if (!there.some((x) => x["id"] === undefined || x["id"] === id)) out.push(`"${c.when}": ${name} rests on ${b}, which is not there`);
+        }
+      }
+    }
+    for (const [f, from] of Object.entries(w.fields)) if ("copied" in from || "computed" in from) {
+      const values = goes.flatMap((c) => (c.leaves[n] ? [JSON.stringify(c.leaves[n][f])] : []));
+      if (new Set(values).size < 2) out.push(`every run leaves the same ${f} on the ${name}, so nothing shows that it is ${"copied" in from ? "copied" : "worked out"}`);
+    }
+  }
+  return out;
+};
 /** What is wrong with one specification, in words. */
 const problems = (id: string, s: Specification): readonly string[] => {
   const out: string[] = [];
@@ -98,6 +167,7 @@ const problems = (id: string, s: Specification): readonly string[] => {
     if (Object.entries(r.poor.like).every(([k, v]) => JSON.stringify(v) === JSON.stringify(r.good[k]))) out.push(`the ${type} that is not good enough is the same as the good one`);
     for (const a of [r.missing, r.poor.then, r.changed, r.taken_back]) if (saysOf(a).length < 12) out.push(`${type} has an answer with no words`);
   }
+  out.push(...new Set(runsWrong(s)));
   const all = [...s.writes.flatMap((w) => w.closes), ...s.left.flatMap((l) => l.contents)].toSorted((a, b) => a - b);
   const want = contents.map((_, at) => at + 1);
   if (JSON.stringify(all) !== JSON.stringify(want)) out.push(`it accounts for contents ${all.join(", ")}, and the row has 1 to ${want.length}, each once`);

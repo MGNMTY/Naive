@@ -37,13 +37,14 @@ export const writes: Specifications = {
       },
       {
         record: Artifact, for: "the finished reports built from this model, whose readers must be told", needed: false,
-        missing: { go_on: "The request says no finished report was found that rests on the model." },
+        missing: { go_on: "The request says no finished report was found that rests on the model.", leaves: [] },
         good: { id: "test-december-report", kind: "document", title: "Test value: why clients leave, December", built_at: "2026-01-01T09:00:00Z", built_from: [{ record: "it/data-models/test-bookings-model.json" }] },
-        poor: { when: "it was built from something else", like: { built_from: [{ record: "capabilities/projects/test-other-project.json" }] }, then: { go_on: "It does not rest on this model, so the request does not name it." } },
+        poor: { when: "it was built from something else", like: { built_from: [{ record: "capabilities/projects/test-other-project.json" }] }, then: { go_on: "It does not rest on this model, so the request does not name it.", leaves: [] } },
         changed: { go_on: "The list of reports is worked out again each time it is shown. The change to the model is the same." },
         taken_back: { go_on: "One report fewer rests on the model. The change is still needed." },
       },
     ],
+    tries: [],
     left: [
       { contents: [1, 2, 3], why: "A change request has no field for the part of the model it is about, for who raised it and when, or for how soon it must be done." },
       { contents: [5], why: "The list is worked out from what each report was built from whenever it is shown. Nothing stores it." },

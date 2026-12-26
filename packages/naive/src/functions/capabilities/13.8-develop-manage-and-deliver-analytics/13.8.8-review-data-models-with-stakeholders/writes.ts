@@ -61,13 +61,14 @@ export const writes: Specifications = {
       },
       {
         record: DecisionRights, for: "who may accept a model, and by what right", needed: false,
-        missing: { go_on: "The founder decides, and the result says no written right was found." },
+        missing: { go_on: "The founder decides, and the result says no written right was found.", leaves: [] },
         good: { register: "decision-rights", classes: [{ id: "test-model-accepted", owner: "founder", level: "decide" }] },
-        poor: { when: "no right on it covers a model", like: { classes: [{ id: "test-spending", owner: "founder", level: "decide" }] }, then: { go_on: "The founder decides, as when there is none." } },
+        poor: { when: "no right on it covers a model", like: { classes: [{ id: "test-spending", owner: "founder", level: "decide" }] }, then: { go_on: "The founder decides, as when there is none.", leaves: [] } },
         changed: { go_on: "The person had the right on the day they decided. The new rights hold from the next review." },
         taken_back: { mark: "The decision is marked when the person who made it had no other right to." },
       },
     ],
+    tries: [],
     left: [
       { contents: [3], why: "Evidence holds each point checked and whether it passed, and has no field to say the check was of a model." },
       { contents: [5], why: "A change request has no field for the person who asked for the change. 13.8.9 asks for the change itself." },

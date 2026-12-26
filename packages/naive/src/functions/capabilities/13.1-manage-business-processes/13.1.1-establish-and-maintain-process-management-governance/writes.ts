@@ -87,13 +87,14 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "the roles that can lead or take part", needed: false,
-        missing: { go_on: "The founder is named as the lead, and the result says no team plan was read." },
+        missing: { go_on: "The founder is named as the lead, and the result says no team plan was read.", leaves: [] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "The same as when there is none." } },
+        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "The same as when there is none.", leaves: [] } },
         changed: { mark: "A role added or dropped marks the decision when the role leads process management." },
         taken_back: { mark: "The decision is marked, and the founder leads until a new plan stands." },
       },
     ],
+    tries: [],
     left: [],
   },
   "13.1.1.4": {
@@ -109,17 +110,17 @@ export const writes: Specifications = {
           inputs: { computed: ["process.id"], by: "each process counted, with the version read" },
         },
         example: {
-          id: "processes-reviewed-on-time-2026-01-02", metric: "processes-reviewed-on-time", as_of: "2026-01-02", value: 75, count: 4, source: "the process records",
-          inputs: [{ route: "capabilities/processes/test-onboarding", version: "1" }],
+          id: "processes-reviewed-on-time-2026-01-02", metric: "processes-reviewed-on-time", as_of: "2026-01-02", value: 50, count: 2, source: "the process records",
+          inputs: [{ route: "capabilities/processes/test-onboarding", version: "1" }, { route: "capabilities/processes/test-invoicing", version: "1" }],
         },
         closes: [4, 5],
       },
       {
         record: KnowledgeArticle, act: "create", one: "one article for each practice worth copying",
-        only_when: "one process does something better than the others and another could copy it",
+        only_when: "a person names something one process does better, which another could copy", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the practice in a few words" },
-          title: { written: ["process.name", "process.steps"], saying: "the practice in a few words" },
+          title: { asked: "Does one of these processes do something better, which another should copy? Say it in a few words." },
           issue: { written: ["process.purpose"], saying: "the need it answers" },
           resolution: { written: ["process.steps"], saying: "how it is done, so another process can copy it" },
           status: { set: "draft" },
@@ -128,17 +129,17 @@ export const writes: Specifications = {
         closes: [8],
       },
       asks({
-        from: "13.1.1.4", wants: Audit, closes: [1, 2], drawn: ["process.name", "process.governed_by"], basis: ["process/test-onboarding"],
+        from: "13.1.1.4", wants: Audit, closes: [1, 2], drawn: ["process.name", "process.governed_by"], basis: ["process/test-onboarding", "process/test-invoicing"],
         saying: "which processes were reviewed, over what period, and the questions each was held against",
-        about: "Test value: a review of all four processes for December. Is there one owner, are the steps followed, and can staff raise a problem?",
+        about: "Test value: a review of both processes for December. Is there one owner, are the steps followed, and can staff raise a problem?",
       }),
       asks({
-        from: "13.1.1.4", wants: AuditFinding, closes: [6], only_when: "a process has no owner, is late for review or falls short of a question it was held against", drawn: ["process.owner", "process.review_due"], basis: ["process/test-onboarding"],
+        from: "13.1.1.4", wants: AuditFinding, closes: [6], only_when: "an active process is late for review", due: { in_order: true, by: "rule" }, drawn: ["process.owner", "process.review_due"], basis: ["process/test-onboarding"],
         saying: "each gap: what should be so, what is so, why, and what it costs",
         about: "Test value: test onboarding was due for review on December 1 and was not read, because nobody was reminded.",
       }),
       asks({
-        from: "13.1.1.4", wants: CorrectiveAction, closes: [7], only_when: "a gap was found", drawn: ["process.owner", "process.review_due"], basis: ["process/test-onboarding"],
+        from: "13.1.1.4", wants: CorrectiveAction, closes: [7], only_when: "an active process is late for review", due: { in_order: true, by: "rule" }, drawn: ["process.owner", "process.review_due"], basis: ["process/test-onboarding"],
         saying: "what will be done about each gap, by whom and by when",
         about: "Test value: the owner reads test onboarding again by January 15.",
       }),
@@ -151,6 +152,7 @@ export const writes: Specifications = {
           id: "test-onboarding", name: "Test onboarding", purpose: "Test value", trigger: "A client signs", owner: "test-founder", status: "active", review_due: "2025-12-01",
           steps: [{ id: "hand-over", do: "Tick the five points on the list, then hand over", by: "test-founder" }],
         },
+        also: [{ id: "test-invoicing", name: "Test invoicing", purpose: "Test value", trigger: "A job is done", owner: "test-founder", status: "active", review_due: "2026-06-01" }],
         poor: { when: "every process is a draft", like: { status: "draft" }, then: { wait: "A draft is not in use yet. It opens once one process is active." } },
         changed: { propose_again: "The next review reads it as it then stands. The reading already taken is not altered, because it says what was true that day." },
         taken_back: { mark: "The reading is marked, since it counted a process that was never one." },
@@ -162,6 +164,28 @@ export const writes: Specifications = {
         poor: { when: "the measure is retired", like: { status: "retired" }, then: { ask: "Which measure takes its place?" } },
         changed: { propose_again: "The next reading uses the new definition. Readings under the old one are not compared with it." },
         taken_back: { mark: "Every reading of it is marked, since what it measured no longer stands." },
+      },
+    ],
+    tries: [
+      {
+        when: "the process that was late has been read again", reads: { process: { review_due: "2026-12-01" } },
+        leaves: [{ write: 0, is: { value: 100 } }, { write: 3, not_written: true }, { write: 4, not_written: true }],
+      },
+      {
+        when: "another process is late, and the measure has another name", reads: { process: { id: "test-packing" }, metric: { id: "test-kept-up-to-date" } },
+        leaves: [
+          { write: 0, is: { id: "test-kept-up-to-date-2026-01-02", metric: "test-kept-up-to-date", inputs: [{ route: "capabilities/processes/test-packing", version: "1" }, { route: "capabilities/processes/test-invoicing", version: "1" }] } },
+          { write: 2, is: { basis: ["process/test-packing", "process/test-invoicing"] } },
+          { write: 3, is: { basis: ["process/test-packing"] } },
+          { write: 4, is: { basis: ["process/test-packing"] } },
+        ],
+      },
+      {
+        when: "the late process is no longer in use", reads: { process: { status: "retired" } },
+        leaves: [
+          { write: 0, is: { value: 100, count: 1, inputs: [{ route: "capabilities/processes/test-invoicing", version: "1" }] } },
+          { write: 2, is: { basis: ["process/test-invoicing"] } }, { write: 3, not_written: true }, { write: 4, not_written: true },
+        ],
       },
     ],
     left: [{ contents: [3], why: "The list is worked out from process.owner and process.review_due whenever it is shown. Nothing stores it." }],

@@ -92,13 +92,14 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "the last figure before the change, and those taken since", needed: false,
-        missing: { go_on: "The reading taken now becomes the starting point, and why says that nothing was read before the change." },
+        missing: { go_on: "The reading taken now becomes the starting point, and why says that nothing was read before the change.", leaves: [] },
         good: { id: "test-onboarding-days-2025-10-31", metric: "test-onboarding-days", as_of: "2025-10-31", value: 9, count: 5 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "It is still the starting point, and why says it rests on one run." } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "It is still the starting point, and why says it rests on one run.", leaves: [] } },
         changed: { propose_again: "When the old figure is corrected, the starting point is worked out again." },
         taken_back: { propose_again: "The reading before it is proposed as the starting point." },
       },
     ],
+    tries: [],
     left: [{ contents: [6], why: "It is worked out whenever it is shown, by setting the latest reading beside the figure the change promised. Nothing stores it." }],
   },
   "13.4.4.2": {
@@ -164,9 +165,9 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "whether the change held, which 13.4.4.1 reads", needed: false,
-        missing: { go_on: "The look back says no figure was taken, and rests on what people say." },
+        missing: { go_on: "The look back says no figure was taken, and rests on what people say.", leaves: [] },
         good: { id: "test-onboarding-days-2026-01-02", metric: "test-onboarding-days", as_of: "2026-01-02", value: 5, count: 6 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "The figure is given with the words that it is one run and proves little." } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "The figure is given with the words that it is one run and proves little.", leaves: [] } },
         changed: { mark: "A corrected figure marks the look back, because its impact quotes the old one." },
         taken_back: { mark: "The impact is marked, because the figure behind it is gone." },
       },
@@ -184,6 +185,7 @@ export const writes: Specifications = {
         taken_back: { mark: "Each article made from it is marked, because the change it was learned from is no longer looked back on." },
       },
     ],
+    tries: [],
     left: [{ contents: [1], why: "13.4.3.5 wrote on the look back which change it is about. This activity reads it there and does not change it." }],
   },
   "13.4.4.3": {
@@ -247,16 +249,17 @@ export const writes: Specifications = {
       },
       {
         record: Postmortem, for: "why it slipped, when somebody has already looked back on the change", needed: false,
-        missing: { go_on: "The request says the cause is not yet known, and finding it becomes the first step of the plan." },
+        missing: { go_on: "The request says the cause is not yet known, and finding it becomes the first step of the plan.", leaves: [] },
         good: {
           id: "test-faster-onboarding-looking-back", title: "Looking back on test faster onboarding", date: "2025-11-30", trigger: "requested", project: "test-faster-onboarding", summary: "Test value",
           contributing_causes: ["The old form stayed open beside the new one"], actions: [], status: "reviewed",
         },
-        poor: { when: "no person has read it yet", like: { status: "draft" }, then: { go_on: "Its cause is given as likely and not as settled." } },
+        poor: { when: "no person has read it yet", like: { status: "draft" }, then: { go_on: "Its cause is given as likely and not as settled.", leaves: [] } },
         changed: { propose_again: "When the cause turns out to be another, a different step is changed." },
         taken_back: { mark: "The draft is marked, because the reason for the changed step is gone." },
       },
     ],
+    tries: [],
     left: [{ contents: [1, 2, 6], why: "They wait for the drafted type process-improvement. Until it stands, the change note and the request say in words what slipped and by how much." }],
   },
 };

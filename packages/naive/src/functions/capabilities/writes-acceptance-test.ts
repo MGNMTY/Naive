@@ -2,24 +2,30 @@
 // specification says (./specified.ts). It fails until the activity is written, and names what is left.
 //   node packages/naive/src/functions/capabilities/writes-acceptance-test.ts [<element id>...]
 //
+// Each activity is really run, once with everything in order, once with nobody answering, once for each input that is
+// missing or not good enough, and on other inputs (./writes-run.ts). ./writes-stand-in-test.ts shows that a right build
+// passes this and that a wrong one does not.
+//
 // What it does not prove: that a model writes good words, and that an input that changes after the activity is met is
 // noticed. The runner has no answer for that yet, so a specification states it and nothing here runs it.
 
 import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
 import { programs } from "./programs.ts";
+import { problemsOf } from "./writes-run.ts";
 import { heldTo, placesWritten } from "./writes-held.ts";
 import { writes } from "./writes.ts";
 
 const only = process.argv.slice(2);
+const SHOWN = 12;
 let pass = 0, fail = 0;
 for (const [id, spec] of Object.entries(writes)) {
   if (only.length && !only.includes(id)) continue;
-  const activity = programs.find((p) => id === p.element.id || id.startsWith(`${p.element.id}.`))?.activities[id];
+  const program = programs.find((p) => id === p.element.id || id.startsWith(`${p.element.id}.`)), activity = program?.activities[id];
   const element = elements.find((e) => e.id === id);
   const outputs = (element ? valueOf(element.outputs) ?? [] : []).map((o) => o.record);
-  const left = heldTo(id, spec, { outputs, activity, places: placesWritten(activity) });
-  if (left.length) { fail++; console.log(`not ok - ${id} ${spec.leaves}`); for (const l of left) console.log(`  ${l}`); }
+  const left = [...heldTo(id, spec, { outputs, activity, places: placesWritten(activity) }), ...(program && activity ? await problemsOf(id, spec, () => program) : [])];
+  if (left.length) { fail++; console.log(`not ok - ${id} ${spec.leaves}`); for (const l of left.slice(0, SHOWN)) console.log(`  ${l}`); if (left.length > SHOWN) console.log(`  and ${left.length - SHOWN} more`); }
   else { pass++; console.log(`ok - ${id}`); }
 }
 console.log(`${pass} passed, ${fail} failed`);

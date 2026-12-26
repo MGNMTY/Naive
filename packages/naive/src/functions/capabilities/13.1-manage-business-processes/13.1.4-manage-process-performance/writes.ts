@@ -53,13 +53,14 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "how the process runs today, to compare with after the training", needed: false,
-        missing: { go_on: "The request says there is no figure yet, and asks for the step to be watched once before and once after." },
+        missing: { go_on: "The request says there is no figure yet, and asks for the step to be watched once before and once after.", leaves: [] },
         good: { id: "test-orders-redone-2026-01-01", metric: "test-orders-redone", as_of: "2026-01-01", value: 20, count: 25 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "One run shows nothing, so the figure is left out and the request says so." } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "One run shows nothing, so the figure is left out and the request says so.", leaves: [] } },
         changed: { go_on: "Later readings are what the training is judged by. The request keeps the one from before it, so there is something to compare with." },
         taken_back: { mark: "The request is marked to have another figure from before the training put in its place." },
       },
     ],
+    tries: [],
     left: [{ contents: [3, 5], why: "A training plan has no field yet for the process it teaches, nor for who in the business gives the training. The words of the request name the process." }],
   },
 };

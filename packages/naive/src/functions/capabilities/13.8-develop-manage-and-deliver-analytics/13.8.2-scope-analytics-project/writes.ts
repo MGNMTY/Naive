@@ -54,7 +54,7 @@ export const writes: Specifications = {
       },
       {
         record: Connection, for: "which outside sources can be read now, and what stops when one fails", needed: false,
-        missing: { go_on: "The project counts on what the business holds itself, and the result says no outside source was found." },
+        missing: { go_on: "The project counts on what the business holds itself, and the result says no outside source was found.", leaves: [] },
         good: {
           id: "test-bookings", cluster: "test-cluster", status: "connected", authoritative_for: [], sync: { direction: "tool-to-repo", references_only: false },
           access: { reads: [{ what: "Test value: booking dates and prices", scope: "bookings.read" }], writes: [] }, events: [],
@@ -63,19 +63,20 @@ export const writes: Specifications = {
           exit: { deletion: "Test value: delete the copy", export: "Test value: download a file", disconnect: "Test value: remove the key" },
           failure: { stale: ["Test value: bookings"], blocks: [], degrades: ["Test value: the weekly count"] },
         },
-        poor: { when: "the source is failing", like: { status: "failing" }, then: { go_on: "The failing source is named as a thing that could stop the project." } },
+        poor: { when: "the source is failing", like: { status: "failing" }, then: { go_on: "The failing source is named as a thing that could stop the project.", leaves: [] } },
         changed: { mark: "The dates are marked when a source the project counts on gives less than it did." },
         taken_back: { mark: "The project is marked, because the answer may no longer be possible with what is left." },
       },
       {
         record: VentureDataModel, for: "what the business already stores, and so what it can answer", needed: false,
-        missing: { go_on: "The purpose stays as it was asked, and the result says nobody has written down what data the business holds." },
+        missing: { go_on: "The purpose stays as it was asked, and the result says nobody has written down what data the business holds.", leaves: [] },
         good: { id: "test-bookings-model", name: "Test bookings model", scope: "Test value: bookings and clients", status: "approved", entities: [{ id: "client", name: "Client", definition: "Test value: a person who has paid once" }] },
-        poor: { when: "a newer model has taken its place", like: { status: "superseded" }, then: { go_on: "The old model is not used, and the purpose is not narrowed by it." } },
+        poor: { when: "a newer model has taken its place", like: { status: "superseded" }, then: { go_on: "The old model is not used, and the purpose is not narrowed by it.", leaves: [] } },
         changed: { go_on: "The limits were agreed with a person. What the new model holds is read when the data is collected." },
         taken_back: { mark: "The project is marked when what it hands over was described from this model." },
       },
     ],
+    tries: [],
     left: [
       { contents: [2, 5], why: "They wait for project-plan, which would hold what is covered and left out, and every role with the checker. The project already names who backs it, who runs it and who accepts the result." },
       { contents: [4], why: "It waits for data-source-check, which would hold where the data comes from and whether it may be used. Data the business already holds would still have no place there." },
