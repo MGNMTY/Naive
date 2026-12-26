@@ -116,7 +116,32 @@ try {
   writeFileSync(file, JSON.stringify({ ...calendar, status: "failing" }, null, 2));
   const revived = await send("connected", { actor_id: "it-agent" });
   expect("ConnectOnlyByPerson, with a stand-in for the tool: an agent cannot write a failing connection back to connected", revived.ok === false && now() === "failing", revived);
-  expect("RevokedStays: not written yet", false);
+
+  // RevokedStays: a revoke that lands between an agent's check and its write is not undone. The outside tool is a
+  // stand-in here too: only Naive's own record and door run.
+  const pager = { ...base, id: "pager" }, at = join(dir, "it/connections/pager.json");
+  const status = (): string => (JSON.parse(readFileSync(at, "utf8")) as Connection).status ?? "declared";
+  for (const s of ["declared", "connected", "revoked"]) await send(s, { actor: "person" }, "pager");
+  for (const next of ["declared", "connected", "failing"]) for (const who of [{ actor: "person" }, { actor_id: "it-agent" }]) {
+    const r = await send(next, who, "pager");
+    expect(`RevokedStays, with a stand-in for the tool: ${who.actor_id ?? "a person"} writing ${next} on a revoked connection is refused`, !r.ok && status() === "revoked", r);
+  }
+  writeFileSync(at, JSON.stringify({ ...pager, status: "connected" }));
+  /** One write from its own process. `before` runs whole between that process's check and its write. */
+  const program = (input: unknown, who: Record<string, string>, before: string | null): string => `
+    import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; import { spawnSync } from "node:child_process";
+    let done = false; const before = ${JSON.stringify(before)};
+    // The moment is the first file this process touches to write the record: the lock it takes for it, or the record itself.
+    const first = (f) => { if (before && !done && /it\\/connections|\\.naive\\/locks/.test(String(f))) { done = true;
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", before], { encoding: "utf8" }); console.log("the revoke answers", r.stdout.trim(), r.stderr.slice(-300)); } };
+    for (const name of ["writeFileSync", "openSync", "linkSync"]) { const real = fs[name]; fs[name] = (...args) => { if (name !== "openSync" || String(args[1]).includes("w")) args.slice(0, 2).forEach(first); return real(...args); }; }
+    syncBuiltinESMExports();
+    const { call } = await import(${JSON.stringify(join(src, "router/router.ts"))});
+    const r = await call(${JSON.stringify({ venture: "v", workspace: ws, route: "it/connections/pager", action: "write", ...who, input })});
+    console.log(JSON.stringify({ ok: r.ok, error: r.error }));`;
+  const revoke = program({ ...pager, status: "revoked" }, { actor: "person" }, null);
+  const edit = spawnSync(process.execPath, ["--input-type=module", "-e", program({ ...pager, status: "connected", note: "the key was rotated" }, { actor_id: "it-agent" }, revoke)], { encoding: "utf8", env: env() });
+  expect("RevokedStays, with a stand-in for the tool: a revoke that lands while an agent's edit is being written stays revoked", /the revoke answers \{"ok":true/.test(edit.stdout) && status() === "revoked", { status: status(), out: edit.stdout, err: edit.stderr.slice(-300) });
 } finally {
   rmSync(ws, { recursive: true, force: true });
 }

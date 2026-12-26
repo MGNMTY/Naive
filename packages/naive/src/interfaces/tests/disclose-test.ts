@@ -233,7 +233,27 @@ try {
   expect("SentIsApproved: a record that changes while a logged send is stopped does not change the bytes delivered",
     cutAt === "SIGKILL" && resumed.ok && stored(cut.id).sha256 === cut.sha256 && digest(stored(cut.id).artifact) === cut.sha256 && !readFileSync(join(dir, cut.artifact), "utf8").includes("A different problem"), { cutAt, resumed });
 
-  expect("SentOnce: not written yet", false);
+  // SentOnce: a delivered disclosure is refused, and two sends of one deliver once.
+  const deliveries = (id: string): number => history(id).filter((s) => s === "delivered").length;
+  const once = await approved();
+  const inTurn = [await run(sent(dir, once.id, PERSON)), await run(sent(dir, once.id, "p-daniel"))];
+  expect("SentOnce: sent twice, one after the other, it is delivered once and the second is refused", inTurn[0]?.ok === true && ruleOf(inTurn[1]!) === "disclosure-delivered" && history(once.id).join() === "drafted,approved,logged,delivered", { inTurn, history: history(once.id) });
+  const sameTime = await approved();
+  const atOnce = await Promise.all([run(sent(dir, sameTime.id, PERSON)), run(sent(dir, sameTime.id, "p-daniel"))]);
+  expect("SentOnce: two people send it at once in one process, and one delivers while the other is refused", atOnce.filter((r) => r.ok).length === 1 && deliveries(sameTime.id) === 1, { atOnce, history: history(sameTime.id) });
+  // Two processes, with the overlap made certain: p-daniel's whole send runs between p-maya's check and her first write.
+  const across = await approved(), cli = join(new URL("../../", import.meta.url).pathname, "router/orchestration/disclose.ts");
+  const slow = `import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; import { spawnSync } from "node:child_process";
+    const write = fs.writeFileSync; let done = false;
+    fs.writeFileSync = (f, data, ...rest) => {
+      if (!done && String(data).includes(${JSON.stringify(across.id)}) && String(data).includes('"status": "logged"')) { done = true;
+        const r = spawnSync(process.execPath, ${JSON.stringify([cli, dir, "sent", across.id, "--by", "p-daniel"])}, { encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "" } });
+        console.log("p-daniel ran", r.status); }
+      return write(f, data, ...rest); };
+    syncBuiltinESMExports();`;
+  const outer = spawnSync(process.execPath, [`--import=data:text/javascript;base64,${Buffer.from(slow).toString("base64")}`, cli, dir, "sent", across.id, "--by", PERSON], { encoding: "utf8" });
+  expect("SentOnce: two processes send it at once, and one delivers while the other is refused", /p-daniel ran/.test(outer.stdout) && deliveries(across.id) === 1, { status: outer.status, out: outer.stdout, err: outer.stderr.slice(-300), history: history(across.id) });
+
   // The section diff on its own.
   const was = "# T\n\n## A\none\n\n## B\ntwo\n";
   expect("sectionChanges names a changed, an added and a removed section",

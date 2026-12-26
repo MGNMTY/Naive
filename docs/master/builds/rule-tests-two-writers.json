@@ -29,7 +29,7 @@
       "packages/naive/src/interfaces/tests/disclose-test.ts",
       "packages/naive/src/interfaces/tests/connection-door-test.ts"
     ],
-    "skeleton": "0",
+    "skeleton": "2c9522ac2cacea15936342b49ac248ab719f724a",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
