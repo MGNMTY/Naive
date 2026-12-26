@@ -32,9 +32,9 @@ These decisions are newer than the views beside them. Where a view disagrees wit
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
 
-## The shared kernel
+## The state rules
 
-The runtime every product runs on, separate from Daedalus (EE-491): the statechart machine, the door, the timeline, edges and propagation, durable work, the hosts and the proofs. Its part of the master design is [kernel/](kernel/README.md) (EE-497 to EE-502).
+What every node kind runs on: the statechart machine, the words it is typed in, edges and propagation, and the proofs. Their part of the master design is [kernel/](kernel/README.md), a name the folder keeps. Naive runs on Postgres and Effect ([EE-546](../decisions/EE-546.json)), so the kernel's own door, timeline, durable work and hosts are not on main ([EE-539](../decisions/EE-539.json)).
 
 ## A. Context
 

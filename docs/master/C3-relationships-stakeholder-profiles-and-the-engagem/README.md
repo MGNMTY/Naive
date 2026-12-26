@@ -42,7 +42,7 @@ The entity of interest is the venture's outside-party relationship model, stakeh
 |---|---|
 | Purpose | Represent every outside party per role on one graph, derive honest role coverage and alignment from evidence, and run one durable multi-round engagement program across all counterpart types. |
 | Function | Manage `stakeholder-profile` records (one per role), `relationship/<party>/<role>` nodes, derived `role-coverage` (`unchecked`, `checked-none`, `has`), derived `alignment`, and durable engagement runs keyed by relationship or team. |
-| Authority | Only a person approves a stakeholder profile, accepts, drops, contacts, re-engages, commits, or ends a relationship, sets round goals, sets spacing, and opens or abandons an engagement round. Agents may propose relationships, draft agendas, propose round goals, and prepare materials. |
+| Authority | Only a person approves a stakeholder profile, accepts, drops, contacts, re-engages, commits, or ends a relationship, sets round goals, sets spacing, and opens or abandons an engagement round. Agents may propose relationships, draft agendas, propose round goals, and prepare materials. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | Relationships move through `proposed -> prospect -> contacted -> engaged -> committed -> ended` (with `dropped`, `declined`, `lapsed` branches; committed never lapses). Engagement rounds loop over tagged outcomes (`AllMet`, `GoalsUnmet { factors }`, `NoReply`, `Declined`), waiting on both founder spacing and durable factor completion before opening the next round. |
 | Structure | Three core concepts: `stakeholder-profile` (shared document lifecycle, owned by 1.1), `relationship/<party>/<role>` (port functions write it, party record shared), and engagement runs (one `workflow-run` per relationship or team, one meeting node per round). Contact channels stay outside the box. |
 | Derivation | Both role coverage and alignment are derived on every read ([B4](../B4-output-types-and-derivation/README.md)) and never stored, preventing stale coverage or multi-writer conflicts. |
@@ -252,7 +252,7 @@ Bug paths, which are the failure scenarios below:
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| C3-1 | Only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
+| C3-1 | Until the business sets limits (EE-542), only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
 | C3-2 | No record holds a raw email address or phone number; the table `contact_detail` alone holds them, by the person's code. | code predicate | the contact-details check (EE-563) |
 | C3-3 | If a counterpart names factors for the next round, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
 | C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |

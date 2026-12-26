@@ -113,6 +113,8 @@ People sign acts; roles bound reach ([B14](../B14-operators/README.md)); workers
 
 **Who decides (EE-542).** Naive decides and acts on its own within limits the business sets. It stops for a person only where the law needs one, or where the business has said so. Every decision records who or what made it, on which inputs, and under which limit. Not built (owner F-master): the limits, so today the door still holds an agent's decision for a person.
 
+Where a view or a model leaves an act to a person, it says how the door works until the limits exist. After that, the act stays a person's where the law needs one or the business has said so, and any other act within a limit is Naive's own.
+
 Not built: a mechanism slot that names a role, and holdings for Naive's own builders (owner F-master).
 
 ### 5.2 What the door checks
@@ -168,7 +170,7 @@ Not built: messages between boxes, the relationship check for a sending box, and
 
 ### 5.10 A program's own draft (EE-531)
 
-A decision class drafts every write that is not a person's, with one exception. A program's own run works on such a record live while the record is only proposed, nothing but the class holds the write, and no person has acted on it. Only a person takes it further, and after that only a person changes it. The runner proves it is the runner with a mark no caller can say, and an agent, a kit or a batched call is held as before. What counts as a person having acted, the types it reaches, the eight aspects and the statechart are in [program-drafts.md](program-drafts.md).
+A decision class drafts every write that is not a person's, with one exception. A program's own run works on such a record live while the record is only proposed, nothing but the class holds the write, and no person has acted on it. Until the business sets limits (EE-542), only a person takes it further, and after that only a person changes it. The runner proves it is the runner with a mark no caller can say, and an agent, a kit or a batched call is held as before. What counts as a person having acted, the types it reaches, the eight aspects and the statechart are in [program-drafts.md](program-drafts.md).
 
 Built: [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts), asked by the router. Not built: a person's no that writes nothing counting as a person having acted (owner F-master).
 
