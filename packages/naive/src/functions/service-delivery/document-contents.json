@@ -1089,7 +1089,7 @@
      "item": "Each open deal, who it is with and which service it would buy",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.title and account name the deal and the buyer; which service it is for is only words in the title. opportunity gains offer (a service-offer id), left out for custom work.",
+     "note": "opportunity.title and account name the deal and the buyer; which service it is for is only words in the title. Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet; it is left out for custom work.",
      "fields": [
       "opportunity.title",
       "opportunity.account"
@@ -1121,7 +1121,7 @@
      "item": "How likely each deal is to be won",
      "state": "absent",
      "fix": "other-record",
-     "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. The drafted bid-review holds it in win_chance, with what the figure was counted from; a deal whose bid was not looked at yet has none.",
+     "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. Marketing and Sales proposes opportunity.win_probability for it, not agreed yet; what the figure was counted from has to be held beside it.",
      "fields": [],
      "holder": null
     },
@@ -1139,7 +1139,7 @@
      "item": "The hours of delivery work each deal would bring",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is, so it gains offer (a service-offer id); the total weighted by chance is computed. For custom work the drafted service-solution names the opportunity and holds takes.people[] in roles and days; it lacks the skill and hours of each.",
+     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. The total weighted by chance is computed. For custom work the drafted service-solution names the opportunity and holds takes.people[] in roles and days; it lacks the skill and hours of each.",
      "fields": [
       "service-offer.skills[].hours"
      ],
@@ -1210,7 +1210,7 @@
      "item": "The new work expected from open deals",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. The sum also needs the chance, which the drafted bid-review holds in win_chance, and which service the deal is for, which nothing holds: opportunity gains offer (a service-offer id).",
+     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. The sum also needs the chance and which service the deal is for, and neither is held. Marketing and Sales proposes opportunity.win_probability and opportunity.service (a service-offer id), not agreed yet.",
      "fields": [
       "opportunity.pipeline_stage",
       "opportunity.expected_close"
