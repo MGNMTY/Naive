@@ -1,7 +1,7 @@
 // What Supply Chain's silent activities should write (./silent-activities.ts), asked of the real programs on a real
 // Postgres. Each case (./silent-activities-cases.ts) keeps some records, runs the one activity through the real runner,
-// and reads back every version of every record the business then has. It fails today, because none of the 18 has a task
-// that writes. A case that expects nothing counts only once its activity has written something in another case.
+// and reads back every version of every record the business then has. A case that
+// expects nothing counts only once its activity has written something in another case, so an activity with no task fails.
 //   - Every activity runs a second time and must leave no more than before.
 //   - Where a record changes or is taken back between two runs, both runs are read.
 //   - Where a person answers what was written, the next run must leave that record exactly as the person left it.

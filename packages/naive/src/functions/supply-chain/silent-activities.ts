@@ -1,8 +1,7 @@
-// What Supply Chain's silent activities should write: the specification Torian agreed on 2026-12-26, not built. 40 of the 121 activities write no
-// record. 18 of them could today, and this file says what each writes and from what. Four wait for a type or a field
+// What Supply Chain's silent activities should write: the specification Torian agreed on 2026-12-26. 40 of the 121 activities had nothing
+// that wrote a record. 18 of them can, and this file says what each writes and from what. Four wait for a type or a field
 // another function owns, and 18 are worked out each time they are read, so they rightly store nothing.
-// `silent-activities-test.ts` runs the 18 on a real Postgres, by the cases in `silent-activities-cases.ts`, and fails
-// until they are built. No element is changed here.
+// `silent-activities-test.ts` runs the 18 on a real Postgres, by the cases in `silent-activities-cases.ts`.
 import type { RecordHandle } from "../../records/record-type.ts";
 import { BillOfMaterials } from "../../records/types/bill-of-materials.record.ts";
 import { ContinuityPlan } from "../../records/types/continuity-plan.record.ts";
