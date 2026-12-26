@@ -204,12 +204,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema
-      # The runner comes with Postgres 16, and the database tests refuse any version but the one Naive runs on (EE-546).
-      # The script is the one Postgres's own packages carry; it adds apt.postgresql.org.
-      - name: Postgres 18
-        run: |
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-18
       - run: npm ci
       # The Daedalus checks that judge this tree run from the release company/daedalus.json pins, never from the
       # branch under test (EE-371, docs/master/daedalus/models/inherit). The tag is checked out as a worktree, the way

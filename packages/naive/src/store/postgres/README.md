@@ -22,7 +22,7 @@ A business's records on Postgres, for the hosted Naive platform. Each business h
 ## Run and test
 
 - `node packages/naive/src/store/postgres/rights-test.ts` runs the attacks, and `node test.ts` runs it.
-- The tests need Postgres 18, the [version Neon gives a new project](https://neon.com/docs/postgresql/postgres-version-support), and refuse any other. Its major version is written in `postgres-for-tests.ts`, and [`check-stack-register.ts`](../../../../daedalus/scripts/check-stack-register.ts) holds CI and the stack register to it. On Debian and Ubuntu:
+- The tests need Postgres 18, the [version Neon gives a new project](https://neon.com/docs/postgresql/postgres-version-support), and refuse any other. Its major version is written in `postgres-for-tests.ts`, and [`check-stack-register.ts`](../../../../daedalus/scripts/check-stack-register.ts) holds the stack register and the Postgres that CI starts for the site to it. GitHub's Ubuntu 26.04 machines already have 18. On Debian and Ubuntu:
 
   ```sh
   sudo apt-get install -y postgresql-common

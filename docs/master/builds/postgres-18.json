@@ -25,7 +25,7 @@
       },
       {
         "source": "EE-355",
-        "case": "the version the tests accept, the image CI starts and the package CI installs drift apart: the register check fails and names the place",
+        "case": "the version the tests accept and the image CI starts drift apart: the register check fails and names the place",
         "test": "packages/daedalus/scripts/check-stack-register-test.ts"
       }
     ],
