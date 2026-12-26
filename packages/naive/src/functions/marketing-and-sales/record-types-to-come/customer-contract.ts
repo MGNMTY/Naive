@@ -1,6 +1,6 @@
 // One signed agreement between the business and a customer: the customer part of today's contract type (C1-E4, need N2).
 // It is specified here and not built: a person agrees it before it goes into the data model.
-import { E3_5_3_12, E3_5_3_15 } from "../handles.ts";
+import { E3_5_2_4, E3_5_3_12, E3_5_3_15, E3_5_4_2, E3_5_8 } from "../handles.ts";
 import type { TypeToCome } from "./shape.ts";
 
 const ID = "^[a-z0-9-]+$";
@@ -11,7 +11,7 @@ export const type: TypeToCome = {
   entry: {
     id: "customer-contract",
     title: "Customer contract",
-    description: "One agreement between the business and a customer: the quote it accepts, the terms each side is held to, how long it runs and where the signed copy is. What is sold and at what price stay on the quote; only an agreement made without a quote says them itself. A person signs it, because it binds the business.",
+    description: "One agreement between the business and a customer: the quote it accepts, the terms each side is held to, how long it runs and where the signed copy is. What is sold and at what price stay on the quote; only an agreement made without a quote says them itself. It can change an earlier one in part, which it names in amends, or take its place, which it names in replaces: an agreement named in the replaces of an issued one is no longer in force from the day the new one starts. A person signs it, because it binds the business.",
     folder: "sales/customer-contracts",
     data: "transactional",
     lifecycle: "commitment",
@@ -64,15 +64,30 @@ export const type: TypeToCome = {
       notice_days: { type: "integer", minimum: 0, description: "The days of notice needed to end it or stop a renewal" },
       signed_on: { type: "string", format: "date", description: "The day the last side signed" },
       document: { type: "string", pattern: ID, description: "The artifact id of the signed copy, which is kept outside this record" },
-      replaces: { type: "string", pattern: ID, description: "The customer contract id this one changes or takes the place of. The earlier one stays as it was signed" },
+      ending: {
+        type: "object",
+        required: ["notice_on", "by", "last_day"],
+        additionalProperties: false,
+        description: "The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back",
+        properties: {
+          notice_on: { type: "string", format: "date", description: "The day the notice was given" },
+          by: { enum: ["us", "them"], description: "Which side gave it. The business gives notice only after a person decided to" },
+          last_day: { type: "string", format: "date", description: "The last day it runs because of the notice, whatever day was signed in ends" },
+          reason: { ...TEXT, description: "Why it is ended, with no personal details" },
+        },
+      },
+      amends: { type: "string", pattern: ID, description: "The customer contract id this one changes, always the one first signed. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds" },
+      replaces: { type: "string", pattern: ID, description: "The customer contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled" },
     },
     refs: [
       { field: "counterparty", to: "party" },
       { field: "sale.quote", to: "quote" },
       { field: "allowed_by", to: "decision-record" },
       { field: "document", to: "artifact" },
+      { field: "amends", to: "customer-contract" },
       { field: "replaces", to: "customer-contract" },
     ],
+    still_open: { issued: ["ending"], disputed: ["ending"] },
     decision_class: "legal-or-terms",
     need_now: { discovery: 0, validation: 0.4, beachhead: 0.7, scale: 0.8, platform: 0.8 },
     why: "From the first paying customer, what was promised and until when has to be read by those who deliver it, bill it and answer for it",
@@ -86,11 +101,11 @@ export const type: TypeToCome = {
   writers: [
     {
       activity: E3_5_3_12,
-      fills: ["title", "counterparty", "sale", "allowed_by", "terms", "governing_law", "starts", "ends", "renewal", "notice_days", "replaces"],
+      fills: ["title", "counterparty", "sale", "allowed_by", "terms", "governing_law", "starts", "ends", "renewal", "notice_days", "amends", "replaces"],
       reads: ["quote", "opportunity", "obligation", "decision-record"],
       missing: { answer: "use-another", says: "Two sides can agree without a quote. What was sold and for how much are then taken from the opportunity and put before the approver. With neither there, no contract is drafted." },
       notGoodEnough: { answer: "ask-its-maker", days: 3, says: "An approver must see what is offered and on which terms, so whoever drew up the quote is asked for what is left out." },
-      changed: { answer: "start-again", says: "An approval holds for the quote it was given for. When the quote or a term changes, the draft is worked over, allowed_by is emptied and a new approval is asked for. A contract already signed stays as it is, and a new draft names it in replaces." },
+      changed: { answer: "start-again", says: "An approval holds for the quote it was given for. When the quote or a term changes, the draft is worked over, allowed_by is emptied and a new approval is asked for. A contract already signed stays as it is, and a new draft names it in amends when only some terms change, or in replaces when all is agreed anew." },
       takenBack: { answer: "stop", says: "With no quote there is nothing to agree to. The draft is voided and nobody is asked to sign." },
     },
     {
@@ -102,13 +117,24 @@ export const type: TypeToCome = {
       changed: { answer: "ask-its-maker", days: 3, says: "Terms the customer still wants changed are not worked in here. They go back to activity 3.5.3.12, which puts them before a person for a new approval. What both sides signed is never rewritten." },
       takenBack: { answer: "stop", says: "When the customer says no after all, the draft is voided. A signed contract ends only by its own terms or by a person." },
     },
+    {
+      activity: E3_5_2_4,
+      fills: ["ending"],
+      reads: ["customer-contract", "interaction", "decision-record"],
+      missing: { answer: "stop", says: "With no signed contract there is nothing to end, and with no notice from either side it runs on." },
+      notGoodEnough: { answer: "ask-its-maker", days: 2, says: "A last day read wrongly costs one side money, so whoever took the customer's notice is asked what was said and on which day. Notice from our side is not written before a person decided to give it." },
+      changed: { answer: "start-again", says: "When the two sides agree another last day, the notice is written again with it. What was signed stays as it is." },
+      takenBack: { answer: "start-again", says: "When both sides take the notice back, ending is emptied and the contract runs on as signed." },
+    },
   ],
   closes: [
     { activity: E3_5_3_15, item: "If we won, the signed contract and its start date", fields: ["document", "signed_on", "starts"] },
+    { activity: E3_5_4_2, item: "What the business has committed to do for it", fields: ["counterparty", "terms[].text", "terms[].on", "terms[].due"] },
+    { activity: E3_5_8, item: "How long the contract runs and how to end it", fields: ["starts", "ends", "renewal", "notice_days"] },
   ],
   waitingRefs: [],
   dropped: [
-    { what: "customer", why: "The customer account is found by the party in counterparty, and a buyer may sign before there is one." },
+    { what: "customer", why: "The customer account is found by the party in counterparty, through its relationship, and a buyer may sign before there is one. The contracts of a customer whose accounts were joined are found by the party of the kept account and of every joined one." },
     { what: "opportunity", why: "The quote it accepts already names the sale, and without a quote the sale is found by its buyer, who is the counterparty." },
     { what: "kind", why: "What sort of sale it is can be read from what the quote sells. No activity of ours chooses by it." },
     { what: "lines, and the amount beside a quote", why: "What is sold, how much of it and at what price are on the quote, and a price agreed later is a revised quote. Only an agreement made without a quote says what was sold and for how much." },
@@ -117,7 +143,7 @@ export const type: TypeToCome = {
     { what: "signatures", why: "Who signed, in which office and how is on the signed copy the record points to. No document of ours asks for it apart, so only the day is kept, as contract keeps it." },
     { what: "obligations", why: "Risk and compliance opens them and none of our activities fills the list. An obligation already cites the term it comes from in its basis." },
     { what: "starts_work and told", why: "Who starts the work is said where the work is kept, and who was told is a message that was sent." },
-    { what: "changes", why: "A change both sides signed is an agreement of its own, so it is a new record that names this one in replaces." },
+    { what: "changes", why: "A change both sides signed is an agreement of its own, so it is a new record that names this one in amends." },
     { what: "disputes", why: "That it is disputed is its state, and a dispute that needs handling is a legal matter of Risk and compliance." },
     { what: "voided_because", why: "The reason is given with the act that voids it and stays on the timeline." },
   ],
@@ -130,7 +156,7 @@ export const type: TypeToCome = {
         { id: "late-delivery", kind: "obligation", text: "The test business takes five percent off the price for each week it is late", on: "us", owner: "finance" },
         { id: "secrets", kind: "prohibition", text: "Neither side passes on what the other marked secret", on: "both", owner: "risk-and-compliance" },
       ],
-      governing_law: "The law of the test state, in the courts of test city", starts: "2026-05-01", ends: "2027-04-30", renewal: "automatic", notice_days: 60, signed_on: "2026-04-22", document: "test-signed-contract-two", replaces: "test-customer-two-first",
+      governing_law: "The law of the test state, in the courts of test city", starts: "2026-05-01", ends: "2027-04-30", renewal: "automatic", notice_days: 60, signed_on: "2026-04-22", document: "test-signed-contract-two", ending: { notice_on: "2026-11-02", by: "them", last_day: "2027-04-30", reason: "Test reason: the test customer closes its test shop" }, replaces: "test-customer-two-first",
     },
   ],
 };

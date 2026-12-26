@@ -11,7 +11,7 @@ export const type: TypeToCome = {
   entry: {
     id: "customer-merge",
     title: "Customer merge",
-    description: "One time customer accounts turned out to be the same customer and were joined: which were joined, which one stays, what showed it and which account was believed where they disagreed. A joined account keeps its state and its own fields. For as long as an entry names it as joined and no later entry undoes that one, every record that names it, such as an order, a loyalty entry or a contract, is read as naming the account in kept, and on from there when that one was joined in turn. An entry is appended once and never moved; a merge that proves wrong is taken back by a later entry, and from that day each account is read as itself again.",
+    description: "One time customer accounts turned out to be the same customer and were joined: which were joined, which one stays, what showed it and which account was believed where they disagreed. A joined account keeps its state and its own fields. For as long as an entry names it as joined and no later entry undoes that one, every record that names it, such as an order or a loyalty entry, is read as naming the account in kept, and on from there when that one was joined in turn. A contract names no account: the contracts of the customer are found by the party of the relationship of each account, the kept one and every joined one. A joined account is not worked while the merge stands: no visit, review or action is due from it, and its open goals, actions, planned contacts and memberships are carried to the kept account. An entry is appended once and never moved; a merge that proves wrong is taken back by a later entry, and from that day each account is read and worked as itself again.",
     folder: "customers/customer-merges",
     data: "transactional",
     lifecycle: null,
@@ -22,7 +22,7 @@ export const type: TypeToCome = {
     properties: {
       merged_on: { type: "string", format: "date", description: "The day the accounts were joined, or set apart again when this entry takes a merge back" },
       kept: id("The customer account id that stays"),
-      joined: { type: "array", minItems: 1, uniqueItems: true, description: "The customer accounts that were joined into it. Each keeps its state and is read as the one in kept", items: id("One customer account id") },
+      joined: { type: "array", minItems: 1, uniqueItems: true, description: "The customer accounts that were joined into it. Each keeps its state, is read as the one in kept and is not worked while the merge stands", items: id("One customer account id") },
       because: { type: "array", minItems: 1, description: "What showed that they are the same customer, or that they are not when this entry takes a merge back", items: text("One thing that showed it, such as that both gave the same tax number or that the customer said so, with no personal details") },
       differences: {
         type: "array", description: "Where the accounts disagreed and which one was believed. The account that stays takes that value, and both older values stay on the timeline, so an entry that takes the merge back can put them back",
@@ -60,7 +60,7 @@ export const type: TypeToCome = {
       activity: E3_5_2_5, fills: ["merged_on", "kept", "joined", "because", "differences", "decision", "undoes"], reads: ["customer-account", "party", "sales-order", "decision-record", "customer-merge"],
       missing: { answer: "stop", says: "A merge joins accounts that exist. With only one account there is nothing to join." },
       notGoodEnough: { answer: "ask-its-maker", days: 10, says: "A like name proves nothing and a wrong merge mixes two customers, so whoever knows them is asked, and the accounts stay apart until then." },
-      changed: { answer: "go-on", says: "The entry says what showed it on that day. If later facts show two customers, a new decision is opened, and after a yes a new entry takes the merge back. This one stays, the joined accounts are read as themselves again, and the values the account that stays took over are put back from the timeline." },
+      changed: { answer: "go-on", says: "The entry says what showed it on that day. If later facts show two customers, a new decision is opened, and after a yes a new entry takes the merge back. This one stays, the joined accounts are read and worked as themselves again, and the values the account that stays took over are put back from the timeline. An action, goal, planned contact or membership that was carried over goes back to the account it came from, with what was done on it since." },
       takenBack: { answer: "stop", says: "When one of the accounts is retired before a person agreed, there is nothing left to join, and the open decision is withdrawn." },
     },
   ],
@@ -70,7 +70,7 @@ export const type: TypeToCome = {
   waitingRefs: [],
   dropped: [
     { what: "How sure the match was", why: "An entry is written only once a person agreed that it is one customer. Until then the pair is an open decision record, which says what speaks for and against it." },
-    { what: "What moved over", why: "The timeline shows what changed on the account that stays, and orders keep the account they were placed under." },
+    { what: "What moved over", why: "What is carried over is every goal and action still open, every planned contact and every membership of the joined accounts, always, so there is nothing to choose and write down. The timeline shows what changed on the account that stays, and orders keep the account they were placed under." },
     { what: "Who allowed it and when", why: "The decision record named in decision says who said yes and on which day." },
   ],
   examples: [

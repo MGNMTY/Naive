@@ -1,6 +1,6 @@
 // One agreement on selling together, signed between the business and a sales partner: the sales partner part of today's
 // contract type (C1-E4, need N3). It is specified here and not built: a person agrees it before it goes into the data model.
-import { E3_4_2_7, E3_4_2_8, E3_4_2_9 } from "../handles.ts";
+import { E3_3_3_2, E3_4_2_7, E3_4_2_8, E3_4_2_9, E3_5_5_3, E3_5_5_4 } from "../handles.ts";
 import type { TypeToCome } from "./shape.ts";
 
 const ID = "^[a-z0-9-]+$";
@@ -11,7 +11,7 @@ export const type: TypeToCome = {
   entry: {
     id: "partner-agreement",
     title: "Partner agreement",
-    description: "One agreement between the business and a sales partner on selling together: the goals set with that partner, the places and customers it covers, what each side must and may do, how the two decide and settle disputes, where the partnership is headed and how it would be wound down. A person signs it, because it binds the business.",
+    description: "One agreement between the business and a sales partner on selling together: the goals set with that partner, the products, places and customers it covers, what each side must and may do, how the two decide and settle disputes, where the partnership is headed and how it would be wound down. It can change an earlier one in part, which it names in amends, or take its place, which it names in replaces: an agreement named in the replaces of an issued one is no longer in force from the day the new one starts. A person signs it, because it binds the business.",
     folder: "sales/partner-agreements",
     data: "transactional",
     lifecycle: "commitment",
@@ -32,10 +32,11 @@ export const type: TypeToCome = {
           properties: {
             goal: { type: "string", pattern: ID, description: "The goal id" },
             set_for: { enum: ["this-partner", "whole-alliance"], description: "Whether this partner alone is to reach it, or all partners of the alliance together" },
-            term: { type: "string", pattern: ID, description: "The id of the term in this agreement that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term" },
+            term: { type: "string", pattern: ID, description: "The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term" },
           },
         },
       },
+      products: { type: "array", items: { type: "string", pattern: ID }, uniqueItems: true, description: "The product ids the partner may sell. Left out when it covers everything the business sells" },
       regions: { type: "array", items: { ...TEXT }, uniqueItems: true, description: "The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place" },
       segments: { type: "array", items: { type: "string", pattern: ID }, uniqueItems: true, description: "The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group" },
       stages: {
@@ -113,33 +114,49 @@ export const type: TypeToCome = {
       notice_days: { type: "integer", minimum: 0, description: "The days of notice either side must give to end it or stop a renewal" },
       signed_on: { type: "string", format: "date", description: "The day the last side signed" },
       document: { type: "string", pattern: ID, description: "The artifact id of the signed copy, which is kept outside this record" },
-      replaces: { type: "string", pattern: ID, description: "The partner agreement id this one changes or takes the place of. The earlier one stays as it was signed" },
+      ending: {
+        type: "object",
+        required: ["notice_on", "by", "last_day"],
+        additionalProperties: false,
+        description: "The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back",
+        properties: {
+          notice_on: { type: "string", format: "date", description: "The day the notice was given" },
+          by: { enum: ["us", "them"], description: "Which side gave it. The business gives notice only after a person decided to" },
+          last_day: { type: "string", format: "date", description: "The last day it runs because of the notice, whatever day was signed in ends" },
+          reason: { ...TEXT, description: "Why it is ended, with no personal details" },
+        },
+      },
+      amends: { type: "string", pattern: ID, description: "The partner agreement id this one changes, always the one first signed. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds" },
+      replaces: { type: "string", pattern: ID, description: "The partner agreement id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled" },
     },
     refs: [
       { field: "counterparty", to: "party" },
       { field: "goals[].goal", to: "goal" },
+      { field: "products[]", to: "product" },
       { field: "segments[]", to: "segment" },
       { field: "document", to: "artifact" },
+      { field: "amends", to: "partner-agreement" },
       { field: "replaces", to: "partner-agreement" },
     ],
+    still_open: { issued: ["ending"], disputed: ["ending"] },
     decision_class: "legal-or-terms",
     need_now: { discovery: 0, validation: 0.1, beachhead: 0.4, scale: 0.7, platform: 0.8 },
-    why: "Once someone else sells for the business, what each side promised, where the partner may sell and how the two would part must be readable by those who train it, pay it and judge its results",
+    why: "Once someone else sells for the business, what each side promised, what and where the partner may sell and how the two would part must be readable by those who train it, pay it and judge its results",
   },
   aFactBecause: "Two sides are bound by it from the day they sign. Nothing else the business holds says what this partner agreed to, and it cannot be worked out from sales or meetings. The signed paper is the artifact it points to; this record is what was agreed.",
   nearest: [
-    { type: "contract", differs: "This is the part of contract whose other side is a sales partner. The decision to split contracts by the role of the other side (C1-E4) gives each part to the function that deals with that side, and contract keeps the roles External Relationships holds, such as lenders, agencies and trade groups. Its dates, renewal, notice, terms, law and signed copy work as they do there. New here are the goals, the places and customers covered, the stages, the wind-down, joint decisions and dispute steps. Until contract is narrowed, its kinds partnership and reseller still overlap with this type." },
+    { type: "contract", differs: "This is the part of contract whose other side is a sales partner. The decision to split contracts by the role of the other side (C1-E4) gives each part to the function that deals with that side, and contract keeps the roles External Relationships holds, such as lenders, agencies and trade groups. Its dates, renewal, notice, terms, law and signed copy work as they do there. New here are the goals, the products, places and customers covered, the stages, the wind-down, joint decisions and dispute steps. Until contract is narrowed, its kinds partnership and reseller still overlap with this type." },
     { type: "partner", differs: "A partner record says what an outside organization is to the business and who looks after it, whether anything is signed or not. This is one signed agreement, and one partner can sign several in turn." },
     { type: "goal", differs: "A goal says what is to be reached, by how much and by when. It names no partner. This lists the goals agreed with one partner and names the term that binds each. What was signed is the term's and stays as signed when the goal moves." },
   ],
   writers: [
     {
       activity: E3_4_2_8,
-      fills: ["title", "counterparty", "relationship", "goals", "regions", "segments"],
-      reads: ["relationship", "goal", "segment", "decision-record"],
+      fills: ["title", "counterparty", "relationship", "goals", "products", "regions", "segments"],
+      reads: ["relationship", "goal", "product", "segment", "decision-record"],
       missing: { answer: "wait", days: 14, says: "Goals are set with somebody, so it waits until a partner is chosen and asks after 14 days whether one will be." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, says: "A goal with no figure or no day cannot be agreed with a partner, so its owner is asked for them." },
-      changed: { answer: "start-again", says: "In a draft the goals and places are set again. Once the agreement is signed it stays as it is, and a new draft that names it in replaces waits for a person." },
+      changed: { answer: "start-again", says: "In a draft the goals, products and places are set again. Once the agreement is signed it stays as it is, and a new draft that names it in amends, or in replaces when all is agreed anew, waits for a person." },
       takenBack: { answer: "stop", says: "If the partner is no longer chosen, no goals are set with it, and a person or code voids the draft." },
     },
     {
@@ -153,12 +170,21 @@ export const type: TypeToCome = {
     },
     {
       activity: E3_4_2_9,
-      fills: ["terms", "goals[].term", "joint_decisions", "dispute_steps", "governing_law", "starts", "ends", "renewal", "notice_days", "signed_on", "document", "replaces"],
+      fills: ["terms", "goals[].term", "joint_decisions", "dispute_steps", "governing_law", "starts", "ends", "renewal", "notice_days", "signed_on", "document", "amends", "replaces"],
       reads: ["partner-agreement", "relationship", "decision-record", "obligation", "risk", "party"],
       missing: { answer: "wait", days: 14, says: "Terms are drawn up around goals and places, so it waits for the draft that holds them and asks for it after 14 days." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, says: "Nobody can sign for a party whose legal name is not known, so whoever chose the partner is asked for it before a person is asked to sign." },
-      changed: { answer: "start-again", says: "A changed duty or goal changes the draft. What both sides signed is never rewritten: a new draft names the old agreement in replaces and waits for a person." },
+      changed: { answer: "start-again", says: "A changed duty or goal changes the draft. What both sides signed is never rewritten: a new draft names the old agreement in amends, or in replaces when all is agreed anew, and waits for a person." },
       takenBack: { answer: "stop", says: "Nothing is put up for signature when the choice of partner is taken back. An agreement already signed ends only by its own terms or by a person." },
+    },
+    {
+      activity: E3_5_5_4,
+      fills: ["ending"],
+      reads: ["partner-agreement", "interaction", "decision-record"],
+      missing: { answer: "stop", says: "With no signed agreement there is nothing to end, and with no notice from either side it runs on." },
+      notGoodEnough: { answer: "ask-its-maker", days: 2, says: "Shared customers have to know who serves them from which day, so whoever took the partner's notice is asked what was said and on which day. Notice from our side is not written before a person decided to give it." },
+      changed: { answer: "start-again", says: "When the two sides agree another last day, the notice is written again with it. What was signed stays as it is." },
+      takenBack: { answer: "start-again", says: "When both sides take the notice back, ending is emptied and the agreement runs on as signed." },
     },
   ],
   closes: [
@@ -171,6 +197,8 @@ export const type: TypeToCome = {
     { activity: E3_4_2_9, item: "Rules on confidential information, copyright and the use of each other's name and logo", fields: ["terms[].kind", "terms[].text", "terms[].on"] },
     { activity: E3_4_2_9, item: "How long it runs, when it is reviewed and how either side can leave", fields: ["starts", "ends", "renewal", "notice_days", "terms[].due"] },
     { activity: E3_4_2_9, item: "The signed copy and the date it was signed", fields: ["document", "signed_on"] },
+    { activity: E3_3_3_2, item: "The distributor's signed acceptance of the terms", fields: ["counterparty", "terms[].text", "signed_on", "document"] },
+    { activity: E3_5_5_3, item: "The sales targets in the partner's agreement that its results are read against", fields: ["goals[].goal", "goals[].term", "terms[].text", "terms[].on", "terms[].measured_by", "terms[].due"] },
   ],
   waitingRefs: [{ field: "relationship", to: "relationship" }],
   dropped: [
@@ -184,7 +212,7 @@ export const type: TypeToCome = {
     {
       id: "test-partner-two-2026", status: "issued", title: "Test agreement with test partner two", counterparty: "test-partner-two", relationship: "test-partner-two-partner",
       goals: [{ goal: "test-yearly-sales", set_for: "this-partner", term: "yearly-target" }, { goal: "test-alliance-reach", set_for: "whole-alliance" }],
-      regions: ["Test region south", "Test region west"], segments: ["test-small-shops"],
+      products: ["test-product", "test-second-product"], regions: ["Test region south", "Test region west"], segments: ["test-small-shops"],
       stages: [
         { id: "try-out", stage: "The test partner sells one test product", opens_when: ["Both sides have signed"] },
         { id: "full-range", stage: "The test partner sells every test product", opens_when: ["Twenty test sales in six months", "Two test sellers have finished the course"] },
@@ -198,7 +226,7 @@ export const type: TypeToCome = {
         { id: "secrets", kind: "prohibition", text: "Neither side passes on what the other marked secret", on: "both", owner: "risk-and-compliance" },
         { id: "review", kind: "obligation", text: "Both sides review the agreement each year", on: "both", owner: "marketing-and-sales", due: "2027-03-15" },
       ],
-      governing_law: "The law of the test state, in the courts of test city", starts: "2026-04-01", ends: "2028-03-31", renewal: "on-notice", notice_days: 90, signed_on: "2026-03-20", document: "test-signed-agreement-two", replaces: "test-partner-two-2024",
+      governing_law: "The law of the test state, in the courts of test city", starts: "2026-04-01", ends: "2028-03-31", renewal: "on-notice", notice_days: 90, signed_on: "2026-03-20", document: "test-signed-agreement-two", ending: { notice_on: "2027-12-01", by: "us", last_day: "2028-03-31", reason: "Test reason: no test sale in six months" }, replaces: "test-partner-two-2024",
     },
   ],
 };

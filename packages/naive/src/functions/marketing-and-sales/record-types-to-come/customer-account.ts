@@ -1,6 +1,6 @@
 // Customer account: what the business keeps in order to look after one customer, beside the relationship that says who it is.
 // Not built: a person has not agreed the type yet, and nothing reads or writes it.
-import { E3_2_7_2, E3_2_7_4, E3_3_5_5, E3_4_2_4, E3_4_2_6, E3_4_2_11, E3_4_2_12, E3_5_2_1, E3_5_2_2, E3_5_2_3, E3_5_2_4, E3_5_2_5, E3_5_4_2 } from "../handles.ts";
+import { E3_2_7_2, E3_2_7_4, E3_3_5_5, E3_4_2_4, E3_4_2_6, E3_4_2_11, E3_4_2_12, E3_5_2_1, E3_5_2_2, E3_5_2_3, E3_5_2_4, E3_5_2_5, E3_5_3_6, E3_5_4_2 } from "../handles.ts";
 import type { TypeToCome } from "./shape.ts";
 
 const id = (description: string) => ({ type: "string", description, pattern: "^[a-z0-9-]+$" });
@@ -18,7 +18,7 @@ export const type: TypeToCome = {
   entry: {
     id: "customer-account",
     title: "Customer account",
-    description: "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. Billing terms and the credit limit are Finance's.",
+    description: "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Billing terms and the credit limit are Finance's.",
     folder: "customers/customer-accounts",
     data: "master",
     lifecycle: "register",
@@ -50,8 +50,9 @@ export const type: TypeToCome = {
         type: "object", required: ["does"], additionalProperties: false,
         description: "What the business has learned about how a business customer works and what matters to it",
         properties: {
-          does: text("What the customer's business is, in one or two sentences"),
+          does: text("What the customer's business does and whom it serves, in one or two sentences"),
           earns_by: text("How the customer makes its money"),
+          goals: { type: "array", description: "What the customer itself wants to reach with its business, which its purchases serve. What is planned together with it is in the goals of the account", items: text("One goal of the customer's own, in its own terms") },
           issues: { type: "array", description: "The issues that matter most to the customer, the most important first", items: text("One issue, in the customer's terms") },
         },
       },
@@ -281,12 +282,21 @@ export const type: TypeToCome = {
       changed: { answer: "start-again", says: "What a person last asked for counts, so the way and the rhythm are set again from it." },
       takenBack: { answer: "start-again", says: "When the relationship is ended, contact_rhythm is emptied, so no planned visit or call is left behind. What took place stays on the interactions." },
     },
+    // It fills only the relationship when it opens an account or points it at another one. It writes the other fields only
+    // when it carries out or undoes a customer merge a person agreed.
     {
-      activity: E3_5_2_5, fills: ["relationship"], reads: ["customer-account", "relationship", "customer-merge", "sales-order", "party"],
+      activity: E3_5_2_5, fills: ["relationship", "care", "planning", "customer_business", "joint_view", "category_roles", "contacts", "contact_points", "contact_rhythm", "goals", "not_doing", "actions", "changes", "next_review", "memberships"], reads: ["customer-account", "relationship", "customer-merge", "sales-order", "party"],
       missing: { answer: "stop", says: "An account is opened for a customer the business knows. With no relationship there is nobody to open it for." },
       notGoodEnough: { answer: "ask-its-maker", days: 5, says: "When the relationship may be one we have an account for already, whoever opened it is asked before a second account is made." },
-      changed: { answer: "start-again", says: "When the relationship is replaced by another for the same customer, the account is pointed at the new one, and a person agrees it." },
+      changed: { answer: "start-again", says: "When the relationship is replaced by another for the same customer, the account is pointed at the new one, and a person agrees it. When a person agreed a merge, the values it says were believed and the open goals and actions, the planned contacts and the memberships of each joined account are written on the account that stays. When a merge is taken back they are put back. Outside a merge it writes none of them." },
       takenBack: { answer: "go-on", says: "When the relationship is ended the account stays, because old orders and entries still name it. A person retires it." },
+    },
+    {
+      activity: E3_5_3_6, fills: ["customer_business.does", "customer_business.goals"], reads: ["customer-account", "relationship", "opportunity", "interaction"],
+      missing: { answer: "wait", days: 3, says: "A first buyer may have no account yet, so it waits for activity 3.5.2.5 to open one. The offer goes on meanwhile from what the buyer said." },
+      notGoodEnough: { answer: "ask-its-maker", days: 3, says: "An offer built on a guess about what the customer is after misses it, so whoever spoke with the buyer is asked." },
+      changed: { answer: "start-again", says: "When a later talk shows other goals, the new words wait beside the ones a person agreed, and the next offer rests on them." },
+      takenBack: { answer: "go-on", says: "What the customer's business does stays true when one sale is given up." },
     },
     {
       activity: E3_5_4_2, fills: ["relationship", "contacts[].party", "contacts[].about", "contact_points"], reads: ["customer-account", "relationship", "sales-order", "connection", "interaction"],
@@ -320,6 +330,8 @@ export const type: TypeToCome = {
     { activity: E3_5_2_3, item: "What the review changed in the plan and when the next one is due", fields: ["changes[].on", "changes[].what", "changes[].why", "next_review"] },
     { activity: E3_5_2_4, item: "Whom to contact at the customer on which subject, and how each likes to be reached", fields: ["contacts[].party", "contacts[].about", "contacts[].reach.ways", "contacts[].reach.when", "contacts[].reach.language"] },
     { activity: E3_5_2_4, item: "The visits and calls planned with each customer, how often and by whom", fields: ["contact_rhythm[].kind", "contact_rhythm[].every_days", "contact_rhythm[].by"] },
+    { activity: E3_5_3_6, item: "What the customer's business does and whom it serves", fields: ["customer_business.does"] },
+    { activity: E3_5_3_6, item: "The goals of the customer's own that the purchase serves", fields: ["customer_business.goals"] },
     { activity: E3_5_4_2, item: "Where the addresses, phone numbers and emails are kept", fields: ["contact_points[].kind", "contact_points[].system", "contact_points[].reference", "contact_points[].person", "contact_points[].uses"] },
     { activity: E3_5_4_2, item: "The people to deal with there and what each is for", fields: ["contacts[].party", "contacts[].about"] },
   ],
@@ -341,7 +353,7 @@ export const type: TypeToCome = {
     { what: "plan.changed_by_role and plan.changes told and told_how", why: "Who may change a plan is on the decision rights, and telling people is an interaction or a message." },
     { what: "held_facts", why: "Which facts are kept about customers, what they mean, where and for how long is the same for every customer and sits on the business's data model." },
     { what: "problems and checked_on", why: "What a quality check found is a metric reading, and the day a record was last confirmed is in the freshness log." },
-    { what: "merged_into", why: "The customer merge says which accounts were joined and which one stays." },
+    { what: "merged_into", why: "The customer merge says which accounts were joined and which one stays, and whether an account is worked now is read from it." },
     { what: "closing", why: "The relationship says when it ended, and the drafted data erasure says what was destroyed." },
   ],
   examples: [
@@ -350,7 +362,7 @@ export const type: TypeToCome = {
       id: "test-account-two", status: "active", updated: "2031-05-06", relationship: "test-relationship-two", 
       care: { level: "key", reason: "Test reason: the largest buyer in the test region", sponsor: "test-person-lead", review_on: "2032-01-15", ends_if: "Test rule: a year without an order" },
       planning: { depth: "shared-plan", reason: "Test reason: both sides promote together" },
-      customer_business: { does: "Test shops that sell household goods", earns_by: "Test margin on what is sold in the shops", issues: ["Test issue: empty shelves", "Test issue: fewer visits"] },
+      customer_business: { does: "Test shops that sell household goods to families in the test region", earns_by: "Test margin on what is sold in the shops", goals: ["Test goal of theirs: open two more shops"], issues: ["Test issue: empty shelves", "Test issue: fewer visits"] },
       joint_view: [
         { kind: "strength", seen_by: "us", point: "Test point: orders are steady" },
         { kind: "threat", seen_by: "them", point: "Test point: deliveries come late before holidays" },

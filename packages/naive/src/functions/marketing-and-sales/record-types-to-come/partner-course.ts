@@ -78,7 +78,7 @@ export const type: TypeToCome = {
       fills: ["title", "relationships", "topics", "finished_when", "sessions", "finished", "replaces"],
       reads: ["partner-agreement", "relationship", "product", "interaction"],
       missing: { answer: "wait", days: 14, says: "Until a partner has signed, nobody there sells for the business, so it waits and asks after 14 days. Before the first session the course has topics and no finishers." },
-      notGoodEnough: { answer: "ask-its-maker", days: 7, says: "If the agreement does not say what the partner may sell, the topics cannot be chosen, so whoever drew it up is asked." },
+      notGoodEnough: { answer: "ask-its-maker", days: 7, says: "The topics start from the products the agreement names, or from everything the business sells when it names none. When it is not clear which of them the partner means to sell first, whoever drew it up is asked." },
       changed: { answer: "start-again", says: "A changed product or agreement means a new draft course that names the old one in replaces and waits for a person. The course already running stays as it is, and its sessions and finishers are still added to it with no new yes, since they are what happened and not what a person approved." },
       takenBack: { answer: "stop", says: "When the agreement ends no more sessions are planned, and a person cancels the course. Who finished stays on record." },
     },

@@ -6,11 +6,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Register } from "../../checks/check-document-contents.ts";
+import { definesPath, type Register } from "../../checks/check-document-contents.ts";
 import { readDataModel } from "../../records/index.ts";
 import { schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { faultsOf, missingOf } from "./record-types-to-come/faults-for-tests.ts";
-import { ASKED_OF_US, NO_TYPE, TYPES_TO_COME } from "./record-types-to-come/index.ts";
+import { ASKED_OF_OTHERS, ASKED_OF_US, NO_TYPE, TYPES_TO_COME } from "./record-types-to-come/index.ts";
 import { LEFT, SPECIFIED } from "./silent-activities.ts";
 
 const register: Register = JSON.parse(readFileSync(new URL("document-contents.json", import.meta.url), "utf8"));
@@ -32,6 +32,12 @@ void test("a draft that is no type is not specified as one, and each field asked
     for (const f of n.insteadOn) assert.ok(model.some((r) => r.id === f.type) || COMES.includes(f.type), `${f.type} is no record type`);
   }
   for (const f of ASKED_OF_US) assert.equal(model.find((r) => r.id === f.type)?.function, "marketing-and-sales", `${f.type} is not ours`);
+  for (const f of ASKED_OF_OTHERS) {
+    const r = model.find((x) => x.id === f.type);
+    assert.equal(r?.function, f.owner, `${f.type} is not a record of ${f.owner}`);
+    assert.ok(f.owner !== "marketing-and-sales" && definesPath(f.type, f.field), `${f.type} of another function does not define ${f.field}`);
+    assert.ok(TYPES_TO_COME.some((t) => t.entry.id === f.to), `${f.to} is no type specified here`);
+  }
 });
 
 void test("a type built to its specification has nothing missing, and one built wrong is found", () => {

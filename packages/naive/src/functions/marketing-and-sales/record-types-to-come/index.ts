@@ -7,7 +7,7 @@ import { type as loyaltyEntry } from "./loyalty-entry.ts";
 import { type as partnerAgreement } from "./partner-agreement.ts";
 import { type as partnerCourse } from "./partner-course.ts";
 import type { TypeToCome } from "./shape.ts";
-import { E3_3_7_3, E3_5_3_13, E3_5_3_3, E3_5_3_4, E3_5_3_5 } from "../handles.ts";
+import { E3_2_6_7, E3_3_7_3, E3_5_3_13, E3_5_3_3, E3_5_3_4, E3_5_3_5, E3_5_5_4 } from "../handles.ts";
 
 export const TYPES_TO_COME: readonly TypeToCome[] = [customerAccount, customerMerge, loyaltyEntry, partnerAgreement, customerContract, partnerCourse];
 
@@ -55,5 +55,15 @@ export const ASKED_OF_US: readonly { readonly by: string; readonly type: string;
     holds: "The customer contract an order is placed under, by reference, when there is one.",
     spares: "Whoever fills, bills or answers for an order then reads the terms on the contract, and the order repeats none of them.",
     forActivities: ["3.5.4.1"],
+  },
+];
+
+/** References we ask another function to let point at a type of ours, once that type exists. The owner of the record adds each one after a person agreed it. */
+export const ASKED_OF_OTHERS: readonly { readonly owner: string; readonly type: string; readonly field: string; readonly to: string; readonly holds: string; readonly spares: string; readonly forActivities: readonly ElementId[] }[] = [
+  {
+    owner: "external-relationships", type: "partner", field: "agreement", to: "partner-agreement",
+    holds: "The agreement behind the relationship: a partner agreement when the partner sells for the business, and a contract as today for every other kind of partner.",
+    spares: "Whoever opens a sales partner then reaches the agreement that covers it. Today the field can name a contract only, and a sales partner's agreement will no longer be one.",
+    forActivities: [E3_2_6_7, E3_5_5_4],
   },
 ];
