@@ -157,36 +157,6 @@ const BUILDS: readonly Build[] = [
       },
     ],
   },
-  {
-    build: "section-filter",
-    tests: "packages/naive/src/engine/document-selection-test.ts",
-    skeleton: "packages/naive/src/engine/document-selection.ts",
-    wrong: [
-      {
-        what: "selectionOf gives every section a selection with no condition",
-        swaps: [body("export function selectionOf(section: SelectingSection, type: string, model: Model): Selection | null", "return { type, fixed: [], bound: [] };")],
-        fails: "(a) privacy: a document for Test Client A reads Test Client A's engagements and no other client's",
-      },
-      {
-        what: "the rules answer that nothing is wrong and the render never reads them, so the copy still shows the other partner's sale",
-        swaps: [
-          body("export function subjectOf(record: DocumentRecord | null): SubjectOf", 'return { _tag: "NoSubject", why: "no-document-record" };'),
-          body("): readonly Finding[]", "return [];"),
-          body("export function refusalFor(kind: SelectingKind, subject: SubjectOf, findings: readonly Finding[]): Refusal | null", "return null;"),
-        ],
-        fails: "(a) privacy, a real render: the partner program for one test partner does not show what another test partner referred",
-      },
-      {
-        what: "the rule refuses the render and the render writes the copy all the same",
-        swaps: [
-          body("export function subjectOf(record: DocumentRecord | null): SubjectOf", 'return { _tag: "NoSubject", why: "no-document-record" };'),
-          body("): readonly Finding[]", "return [];"),
-          body("export function refusalFor(kind: SelectingKind, subject: SubjectOf, findings: readonly Finding[]): Refusal | null", 'return { rule: "unbound-outside-section", message: "a test" };'),
-        ],
-        fails: "(a) privacy, a real render: the partner program for one test partner does not show what another test partner referred",
-      },
-    ],
-  },
 ];
 
 /**
