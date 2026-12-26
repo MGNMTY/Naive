@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-26-hosted-box-store",
+  "date": "2026-12-26",
+  "about": "Plans describing the hosted box as the store it is, rows in Neon Postgres (EE-546). Question: is the store module old? Its values already match the storage needs page. Only the words at its top still describe the storage EE-546 replaced. Delete: those words. Simplify: the module says what the page says. Accelerate: none. Automate: the test that holds the values also holds the description.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/records/stores/hosted-box.store.ts",
+      "verdict": "keep",
+      "why": "Same values, described as Neon Postgres."
+    },
+    {
+      "paths": "packages/naive/src/records/storage-needs-test.ts",
+      "verdict": "keep",
+      "why": "Holds the description beside the values."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    }
+  ]
+}
