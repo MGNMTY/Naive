@@ -24,7 +24,7 @@ Definition: Decides what the business wants from its information and analytics a
 | End state | objectives and governance decided |
 | Primary output | decision: data objectives and governance |
 | Outputs | decision: data objectives and governance (Decision); data-capability (Computed); goal (Stored); decision-rights (Stored); decision-record (Stored); service-request (Stored) |
-| Inputs | goal (boundary); requirement (boundary); system-of-record (own); connection (function); venture-data-model (function); metric (boundary); people (boundary); policy (boundary) |
+| Inputs | goal (boundary); requirement (boundary); knowledge-sources (venture); connection (function); venture-data-model (function); metric (boundary); people (boundary); policy (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | goals with the data they need |
@@ -48,8 +48,8 @@ Definition: Says what the business stores and where each kind of record is kept:
 |---|---|
 | Trigger | onboarding asks whether the business runs on other systems; a connection is declared; a person asks to move a record type |
 | End state | every record type the business keeps elsewhere has a setting; one system of record per type |
-| Primary output | system-of-record |
-| Outputs | system-of-record (Stored); venture-data-model (Stored); data-source-check (Stored); knowledge-sources (Stored); change-request (Stored) |
+| Primary output | knowledge-sources |
+| Outputs | knowledge-sources (Stored); venture-data-model (Stored); data-source-check (Stored); change-request (Stored) |
 | Inputs | connection (function); goal (boundary); product (boundary); requirement (boundary); system-of-record recommendation (computed); people (boundary); configuration-item (function); architecture-principle (function) |
 | Controls | decision rights (moves are person-only, never delegated); retire is a one-way door: override and reason |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
@@ -73,7 +73,7 @@ Definition: Sets how information is kept through its life (retention, residency,
 | End state | policy requested; conformance computed |
 | Primary output | data-lifecycle-conformance |
 | Outputs | data-lifecycle-conformance (Computed); policy (Stored, IT's own) |
-| Inputs | obligation (boundary); policy (boundary); system-of-record (own); venture-data-model (own) |
+| Inputs | obligation (boundary); policy (venture); knowledge-sources (venture); venture-data-model (own) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | records past retention (should be 0) |
@@ -98,7 +98,7 @@ Definition: Keeps the business's information healthy: fresh, fed, used as intend
 | End state | information health computed |
 | Primary output | information-health |
 | Outputs | information-health (Computed); request (Request); connection (Stored); venture-data-model (Stored) |
-| Inputs | system-of-record (own); connection (function); permission (function); knowledge-sources (boundary); configuration-item (function); policy (boundary) |
+| Inputs | knowledge-sources (venture); connection (function); permission (function); configuration-item (function); policy (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile) |
 | Measures | synced types stale |

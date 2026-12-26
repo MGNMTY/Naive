@@ -75,7 +75,7 @@ Definition: Plans the routine operational work each service needs: checks, jobs 
 | End state | each active service has a decided operations schedule |
 | Primary output | decision: operations plan |
 | Outputs | decision: operations plan (Decision); it-calendar-entry (Stored) |
-| Inputs | service (function); process (boundary); configuration-item (own); it-service-level (function) |
+| Inputs | service (function); process (boundary); configuration-item (own); service-level (venture) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | services with a schedule |
@@ -161,7 +161,7 @@ Definition: Runs the business's systems day to day: watches them, keeps workload
 | End state | each failure is an incident, recovered and recorded |
 | Primary output | incident |
 | Outputs | incident (Stored); operations-health (Computed); service (Stored); metric (Stored); metric-reading (Stored); job-run (Stored); decision-record (Stored); it-calendar-entry (Stored); artifact (Stored); security-alert (Stored); request (Request) |
-| Inputs | connection (function); configuration-item (own); service (function); continuity-plan (boundary); fixed-asset (boundary); postmortem (boundary); people (boundary); service-request (function); policy (boundary) |
+| Inputs | connection (function); configuration-item (own); service (function); continuity-plan (boundary); fixed-asset (boundary); postmortem (boundary); people (boundary); service-request (function); policy (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | time to detect; time to recover |

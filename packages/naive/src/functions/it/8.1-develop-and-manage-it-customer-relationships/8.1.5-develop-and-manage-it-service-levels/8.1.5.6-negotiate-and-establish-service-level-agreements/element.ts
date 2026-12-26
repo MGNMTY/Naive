@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BreachActionDecision, Founder, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { BreachActionDecision, Founder, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
@@ -17,22 +17,20 @@ export const e8_1_5_6: Element = {
   id: "8.1.5.6", level: 4, parent: E8_1_5,
   pcf_id: 20638,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("settle", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(AgreementTemplate, { of: ItServiceLevel, words: "one IT service with the people who use it" }, {
+  object: proposed(objectOf(AgreementTemplate, { of: ServiceLevel, words: "one IT service with the people who use it" }, {
     parties: proposed({ record: Service }, TEMPLATE_DRAFT),
-    promises: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    promises: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     signed: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    term: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    term: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     kept: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     broken: proposed({ decision: BreachActionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: ItServiceLevel, type: "stored", place: "inside" },
     { record: ServiceLevel, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
     { record: ServiceLevel, place: "inside" },
     { record: Requirement, place: "inside" },
   ], CONTRACT_CHOICE),

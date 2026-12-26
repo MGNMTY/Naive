@@ -3,12 +3,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ContinuityPlanRequest, ItAgent, ItContinuityGaps, ItContinuityGapsComputation, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ContinuityPlanRequest, ItAgent, ItContinuityGaps, ItContinuityGapsComputation } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20732, name: "Evaluate IT continuity"
 // APQC PCF 8.0, element 20732, definition: "Evaluating IT business needs and IT's ability to recover from internal or external threat exposure."
@@ -20,7 +21,7 @@ export const e8_3_4_1: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("carry out", TEMPLATE_DRAFT) },
   object: proposed(objectOf(AssessmentTemplate, { of: Service, words: "the business's ability to bring back each critical IT service" }, {
     of: proposed([{ record: Service }, { record: ConfigurationItem }], TEMPLATE_DRAFT),
-    against: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    against: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     evidence: proposed([{ record: ConfigurationItem }, { record: Risk }], TEMPLATE_DRAFT),
     found: proposed({ computed: ItContinuityGapsComputation, from: E8_3_4_1 }, TEMPLATE_DRAFT),
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
@@ -33,7 +34,7 @@ export const e8_3_4_1: Element = {
   output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Risk, place: "inside" },
     { record: Incident, place: "inside" },

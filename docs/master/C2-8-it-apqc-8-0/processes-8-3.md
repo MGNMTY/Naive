@@ -31,7 +31,7 @@ Definition: Sets how much IT risk the business accepts, what compliance it aims 
 | End state | IT risk tolerance and compliance objectives decided; a request raised for every IT risk found |
 | Primary output | decision: IT risk tolerance |
 | Outputs | decision: IT risk tolerance (Decision); request: risk entry (Request); control (Stored, IT's own); request (Request); org-unit (Stored); decision-rights (Stored); goal (Stored) |
-| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); constraints (boundary); connection (function); configuration-item (function); contract (boundary); money-summary (boundary); people (boundary); policy (boundary); incident (function); service (function); continuity-plan (boundary) |
+| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); constraints (boundary); connection (function); configuration-item (function); contract (boundary); money-summary (boundary); people (boundary); policy (venture); incident (function); service (function); continuity-plan (boundary) |
 | Controls | decision rights; delegation |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | IT risks with an owner |
@@ -56,7 +56,7 @@ Definition: Decides how resilient each IT service must be and how its critical r
 | End state | a resilience strategy decided |
 | Primary output | decision: IT resilience strategy |
 | Outputs | decision: IT resilience strategy (Decision); request: risk entry (Request); request (Request); project (Stored) |
-| Inputs | risk (boundary); service (function); it-service-level (function); configuration-item (function); spend-register (boundary); service-level (boundary); control (boundary); budget (boundary) |
+| Inputs | risk (boundary); service (function); service-level (venture); configuration-item (function); spend-register (boundary); control (venture); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | critical services with a mitigation |
@@ -87,7 +87,7 @@ Definition: Assesses IT threats against the business's obligations and asks Risk
 | End state | threats assessed; a request raised for every gap |
 | Primary output | it-threat-assessment |
 | Outputs | it-threat-assessment (Computed); policy (Stored, IT's own); control (Stored, IT's own); request: training (Request); decision: risk reporting (Decision); request (Request); training-plan (Stored); saved-view (Stored); decision-record (Stored) |
-| Inputs | obligation (boundary); risk (boundary); policy (boundary); control (boundary); connection (function); configuration-item (function); permission (own); process (boundary); people (boundary); skill (boundary); service (function); incident (function); spend-register (boundary); control-test (boundary); audit-finding (boundary) |
+| Inputs | obligation (boundary); risk (boundary); policy (venture); control (venture); connection (function); configuration-item (function); permission (own); process (boundary); people (boundary); skill (boundary); service (function); incident (function); spend-register (boundary); control-test (boundary); audit-finding (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | threats with a control |
@@ -111,7 +111,7 @@ Definition: Finds where the business's IT could not continue through a disruptio
 | End state | gaps computed; a request for each |
 | Primary output | it-continuity-gaps |
 | Outputs | it-continuity-gaps (Computed); request: continuity plan (Request); service (Stored); crisis-arrangement (Stored) |
-| Inputs | service (function); it-service-level (function); configuration-item (function); continuity-plan (boundary); risk (boundary); incident (function) |
+| Inputs | service (function); service-level (venture); configuration-item (function); continuity-plan (boundary); risk (boundary); incident (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | critical services with no continuity cover |
@@ -139,7 +139,7 @@ Definition: Reviews how the business's data and systems are protected and decide
 | End state | the review computed; governance decided |
 | Primary output | it-security-review |
 | Outputs | it-security-review (Computed); decision: data protection governance (Decision); policy (Stored, IT's own); decision-record (Stored); decision-rights (Stored); request (Request); configuration-item (Stored); security-alert (Stored) |
-| Inputs | obligation (boundary); policy (boundary); control (boundary); access-grant (boundary); permission (own); connection (function); configuration-item (function); people (boundary) |
+| Inputs | obligation (boundary); policy (venture); control (venture); access-grant (boundary); permission (own); connection (function); configuration-item (function); people (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | findings open |
@@ -165,7 +165,7 @@ Definition: Checks the business's IT against its controls, reports the status, a
 | End state | status computed; a request for every failing control |
 | Primary output | it-compliance-status |
 | Outputs | it-compliance-status (Computed); request: control test (Request); request: corrective action (Request); project (Stored); request (Request) |
-| Inputs | obligation (boundary); control (boundary); control-test (boundary); audit (boundary); connection (function); permission (own); change-request (function); audit-finding (boundary); supplier (boundary) |
+| Inputs | obligation (boundary); control (venture); control-test (boundary); audit (boundary); connection (function); permission (own); change-request (function); audit-finding (boundary); supplier (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | failing controls open |
@@ -192,7 +192,7 @@ Definition: Runs the business's IT resilience: improvement work, continuity exer
 | End state | every release checked against change control; exercises run |
 | Primary output | change-control-conformance |
 | Outputs | change-control-conformance (Computed); request: continuity plan (Request); request: training (Request); project (Stored); crisis-arrangement (Stored); request (Request); training-plan (Stored); training-record (Stored) |
-| Inputs | change-request (function); software-release (function); continuity-plan (boundary); supplier (boundary); connection (function); exercise (boundary); incident (function); service (function); configuration-item (function); policy (boundary); people (boundary); skill (boundary) |
+| Inputs | change-request (function); software-release (function); continuity-plan (boundary); supplier (boundary); connection (function); exercise (boundary); incident (function); service (function); configuration-item (function); policy (venture); people (boundary); skill (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | releases with no approved change (should be 0) |
@@ -221,7 +221,7 @@ Definition: Holds who and which agent role may reach what: each role's permissio
 | End state | every role's permission within the ceiling; the review computed |
 | Primary output | permission |
 | Outputs | permission (Stored); incident (Stored); access-review (Computed); user-account (Stored); request (Request); penetration-test (Stored) |
-| Inputs | people (boundary); team-plan (boundary); connection (function); service-request (function); configuration-item (function); policy (boundary) |
+| Inputs | people (boundary); team-plan (boundary); connection (function); service-request (function); configuration-item (function); policy (venture) |
 | Controls | delegation (the founder's ceiling); security-loosening approval class |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | permissions wider than used; days from leaver to access removed |

@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ItAgent, ItCustomerCapabilityComputation, ItLandscape, ItServiceCatalogDocument, ItServiceLevel, RelationshipMechanismDecision, RequirementRequest } from "../../../shared/owed.ts";
+import { ItAgent, ItCustomerCapabilityComputation, ItLandscape, ItServiceCatalogDocument, RelationshipMechanismDecision, RequirementRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
@@ -15,6 +15,7 @@ import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const FunctionGoalChanged = owed("function-goal-changed", "trigger", "an event with no module yet", "a function's goals change");
 const ItRelationshipReviewDue = owed("it-relationship-review-due", "trigger", "a schedule with no module yet", "the review of the relationship between IT and its customers falls due");
@@ -30,7 +31,7 @@ export const e8_1_6: Element = {
   object: proposed(objectOf(RelationshipTemplate, { of: RelationshipMechanismDecision, words: "each group that uses IT" }, {
     party: proposed({ record: Service }, TEMPLATE_DRAFT),
     gives: proposed({ record: Goal }, TEMPLATE_DRAFT),
-    owed: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    owed: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     contact: proposed({ decision: RelationshipMechanismDecision }, TEMPLATE_DRAFT),
     history: proposed({ record: ServiceRequest }, TEMPLATE_DRAFT),
     health: proposed({ computed: ItCustomerCapabilityComputation, from: E8_1_1_2 }, TEMPLATE_DRAFT),

@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ClassificationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, RelationshipMechanismDecision } from "../../../../shared/owed.ts";
+import { ItAgent, RelationshipMechanismDecision } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
@@ -11,6 +11,7 @@ import { People } from "../../../../../records/types/people.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { ItCustomerNeed } from "../../../../../records/types/it-customer-need.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20610, name: "Understand IT customer communities"
 // APQC PCF 8.0, element 20610, definition: "Interacting with IT customers to understand the IT needs through a collaborative community through involvement, connection, and informed communication."
@@ -24,7 +25,7 @@ export const e8_1_1_1: Element = {
     groups: proposed({ record: Service }, TEMPLATE_DRAFT),
     order: proposed({ record: OrgUnit }, TEMPLATE_DRAFT),
     test: proposed([{ record: Service }, { record: TeamPlan }], TEMPLATE_DRAFT),
-    used_by: proposed([{ decision: RelationshipMechanismDecision }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    used_by: proposed([{ decision: RelationshipMechanismDecision }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [{ record: Service, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }],

@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, OperationsPlanDecision } from "../../../../../shared/owed.ts";
+import { ItAgent, OperationsPlanDecision } from "../../../../../shared/owed.ts";
 import { ChangeRequest } from "../../../../../../records/types/change-request.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
+import { ServiceLevel } from "../../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20884, name: "Schedule change/release windows"
@@ -21,14 +22,14 @@ export const e8_7_3_1_3: Element = {
     times: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
     uses: proposed({ record: Service }, TEMPLATE_DRAFT),
     order: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
-    clash: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    clash: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: OperationsPlanDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

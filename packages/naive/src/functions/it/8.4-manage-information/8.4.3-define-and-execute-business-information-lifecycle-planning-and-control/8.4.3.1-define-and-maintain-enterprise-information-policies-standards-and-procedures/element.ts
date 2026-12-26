@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate, ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { DataLifecycleConformanceComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { DataLifecycleConformanceComputation, ItAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
@@ -45,7 +46,7 @@ export const e8_4_3_1: Element = {
     { record: Obligation, place: "inside" },
     { record: Policy, place: "inside" },
     { record: VentureDataModel, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

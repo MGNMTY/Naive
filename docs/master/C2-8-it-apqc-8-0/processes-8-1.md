@@ -73,7 +73,7 @@ Definition: Plans the services the business will offer its own people and agents
 | Trigger | the catalog or a service level changes |
 | End state | the catalog brief compiled and a request raised to send it |
 | Primary output | it-service-catalog |
-| Outputs | service (Stored); it-service-level (Stored); it-service-catalog (Compiled); request: communicate IT services (Request); metric (Stored) |
+| Outputs | service (Stored); service-level (Stored); it-service-catalog (Compiled); request: communicate IT services (Request); metric (Stored) |
 | Inputs | service (own); goal (boundary); team-plan (boundary); spend-register (boundary) |
 | Controls | publication policy |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -104,7 +104,7 @@ Definition: Turns IT needs into ranked opportunities and business cases a person
 | End state | each case decided by a person; the roadmap compiles |
 | Primary output | decision: IT business case |
 | Outputs | decision: IT business case (Decision); transformation roadmap (Compiled); strategic-initiative (Stored); it-customer-need (Stored); decision-record (Stored); project (Stored); system-test (Stored); research-synthesis (Stored) |
-| Inputs | requirement (boundary); service-request (function); it-landscape (computed); budget (boundary); spend-register (boundary); goal (boundary); project (boundary); configuration-item (function); quote (boundary) |
+| Inputs | requirement (boundary); service-request (function); it-landscape (computed); budget (boundary); spend-register (boundary); goal (boundary); project (venture); configuration-item (function); quote (boundary) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | cases decided within 30 days |
@@ -130,8 +130,8 @@ Definition: Promises each IT service at a level: its hours, targets and response
 |---|---|
 | Trigger | a service becomes active, or a service level review falls due |
 | End state | each active service has an accepted IT service level |
-| Primary output | it-service-level |
-| Outputs | it-service-level (Stored); service (Stored); it-demand-forecast (Computed); request: contract (Request); it-customer-need (Stored); requirement (Stored); forecast (Stored); service-level (Stored); change-request (Stored) |
+| Primary output | service-level |
+| Outputs | service-level (Stored); service (Stored); it-demand-forecast (Computed); request: contract (Request); it-customer-need (Stored); requirement (Stored); forecast (Stored); change-request (Stored) |
 | Inputs | service (own); spend-register (boundary); service-request (function); incident (function); obligation (boundary); supplier (boundary); team-plan (boundary); goal (boundary); metric-reading (boundary) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -158,7 +158,7 @@ Definition: Keeps a working relationship with each community that depends on IT:
 | End state | each community has a decided way to raise needs |
 | Primary output | decision: relationship mechanism |
 | Outputs | decision: relationship mechanism (Decision); request: requirement (Request); request (Request); artifact (Stored) |
-| Inputs | goal (boundary); it-landscape (computed); service (own); it-service-catalog (computed); service-request (function); strategic-initiative (boundary); project (boundary); configuration-item (function) |
+| Inputs | goal (boundary); it-landscape (computed); service (own); it-service-catalog (computed); service-request (function); strategic-initiative (boundary); project (venture); configuration-item (function) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | communities with a decided mechanism |
@@ -183,7 +183,7 @@ Definition: Measures how well each IT service kept its level, decides what to do
 | End state | performance computed; every breach has a decision |
 | Primary output | it-service-performance |
 | Outputs | it-service-performance (Computed); decision: breach action (Decision); it-performance-report (Compiled); decision-record (Stored); request (Request); artifact (Stored) |
-| Inputs | it-service-level (own); incident (function); service-request (function); support-case (boundary); bug (boundary); spend-register (boundary); service (function); service-level (boundary); metric-reading (boundary) |
+| Inputs | service-level (venture); incident (function); service-request (function); support-case (boundary); bug (boundary); spend-register (boundary); service (function); metric-reading (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | breaches per period; days from breach to decision |

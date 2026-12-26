@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { NeedTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItContinuityGaps, ItContinuityGapsComputation, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ItAgent, ItContinuityGaps, ItContinuityGapsComputation } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { ContinuityPlan } from "../../../../../records/types/continuity-plan.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20733, name: "Identify IT continuity gaps"
@@ -20,16 +21,16 @@ export const e8_3_4_2: Element = {
     who: proposed({ record: Service }, TEMPLATE_DRAFT),
     lack: proposed({ computed: ItContinuityGapsComputation, from: E8_3_4_2 }, TEMPLATE_DRAFT),
     kind: proposed({ record: ConfigurationItem }, TEMPLATE_DRAFT),
-    weight: proposed([{ record: ConfigurationItem }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    weight: proposed([{ record: ConfigurationItem }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     met_today: proposed({ record: ContinuityPlan }, TEMPLATE_DRAFT),
     evidence: proposed({ computed: ItContinuityGapsComputation, from: E8_3_4_2 }, TEMPLATE_DRAFT),
-    met_when: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    met_when: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: ItContinuityGaps, type: "computed", place: "inside", by: ItContinuityGapsComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: ContinuityPlan, place: "inside" },
   ], CONTRACT_CHOICE),

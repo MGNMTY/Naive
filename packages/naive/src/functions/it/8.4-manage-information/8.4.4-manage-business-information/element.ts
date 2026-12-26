@@ -5,7 +5,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { SystemTemplate } from "../../../metamodel/head-nouns.ts";
 import { PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_4 } from "../../../products/handles.ts";
-import { ConnectionFailed, InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../shared/owed.ts";
+import { ConnectionFailed, InformationHealth, InformationHealthComputation, ItAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
@@ -25,14 +25,14 @@ export const e8_4_4: Element = {
   id: "8.4.4", level: 3, parent: E8_4,
   pcf_id: 20779,
   verb: { generic: proposed("manage", TEMPLATE_DRAFT), content: proposed("run", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(SystemTemplate, { of: SystemOfRecord, words: "business information in daily use" }, {
-    does: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
-    parts: proposed([{ record: SystemOfRecord }, { record: Connection }], TEMPLATE_DRAFT),
+  object: proposed(objectOf(SystemTemplate, { of: KnowledgeSources, words: "business information in daily use" }, {
+    does: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
+    parts: proposed([{ record: KnowledgeSources }, { record: Connection }], TEMPLATE_DRAFT),
     connects: proposed({ record: Connection }, TEMPLATE_DRAFT),
     users: proposed({ record: Permission }, TEMPLATE_DRAFT),
     state: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
     failure: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    owner: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation },
@@ -42,10 +42,9 @@ export const e8_4_4: Element = {
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: Connection, place: "inside" },
     { record: Permission, place: "inside" },
-    { record: KnowledgeSources, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Policy, place: "inside" },
   ], VIEW_DRAFT),

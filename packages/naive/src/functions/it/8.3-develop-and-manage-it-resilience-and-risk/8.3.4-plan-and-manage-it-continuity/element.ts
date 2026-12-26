@@ -3,7 +3,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ContinuityTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ContinuityPlanRequest, ItAgent, ItContinuityGaps, ItContinuityGapsComputation, ItServiceLevel } from "../../../shared/owed.ts";
+import { ContinuityPlanRequest, ItAgent, ItContinuityGaps, ItContinuityGapsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
@@ -11,6 +11,7 @@ import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { CrisisArrangement } from "../../../../records/types/crisis-arrangement.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const CriticalServiceChanged = owed("critical-service-changed", "trigger", "an event with no module yet", "a critical service changes");
 const ContinuityReviewDue = owed("continuity-review-due", "trigger", "a schedule with no module yet", "the continuity review falls due");
@@ -26,7 +27,7 @@ export const e8_3_4: Element = {
   object: proposed(objectOf(ContinuityTemplate, { of: Service, words: "each IT service the business relies on" }, {
     vital: proposed({ record: Service }, TEMPLATE_DRAFT),
     threats: proposed({ record: Risk }, TEMPLATE_DRAFT),
-    time: proposed([{ record: ItServiceLevel }, { record: ContinuityPlan }], TEMPLATE_DRAFT),
+    time: proposed([{ record: ServiceLevel }, { record: ContinuityPlan }], TEMPLATE_DRAFT),
     way: proposed({ record: ContinuityPlan }, TEMPLATE_DRAFT),
     declared_by: proposed({ none: "no record names who may say that an IT recovery has begun" }, TEMPLATE_DRAFT),
     tested: proposed({ record: ContinuityPlan }, TEMPLATE_DRAFT),
@@ -40,7 +41,7 @@ export const e8_3_4: Element = {
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: ContinuityPlan, place: "inside" },
     { record: Risk, place: "inside" },

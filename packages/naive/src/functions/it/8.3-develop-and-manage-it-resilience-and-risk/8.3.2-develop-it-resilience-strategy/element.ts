@@ -5,7 +5,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_3 } from "../../../service-delivery/handles.ts";
-import { ItAgent, ItContinuityGapsComputation, ItResilienceStrategyDecision, ItServiceLevel, RiskEntryRequest } from "../../../shared/owed.ts";
+import { ItAgent, ItContinuityGapsComputation, ItResilienceStrategyDecision, RiskEntryRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -30,7 +30,7 @@ export const e8_3_2: Element = {
   pcf_id: 20716,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("set", TEMPLATE_DRAFT) },
   object: proposed(objectOf(StrategyTemplate, { of: ItResilienceStrategyDecision, words: "how IT services withstand trouble" }, {
-    end: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    end: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Risk }, TEMPLATE_DRAFT),
     approach: proposed({ decision: ItResilienceStrategyDecision }, TEMPLATE_DRAFT),
     gives_up: proposed({ decision: ItResilienceStrategyDecision }, TEMPLATE_DRAFT),
@@ -48,10 +48,9 @@ export const e8_3_2: Element = {
   inputs: proposed([
     { record: Risk, place: "inside" },
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: SpendRegister, place: "inside" },
-    { record: ServiceLevel, place: "inside" },
     { record: Control, place: "inside" },
     { record: Budget, place: "inside" },
   ], VIEW_DRAFT),

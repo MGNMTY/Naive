@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { DataLifecycleConformance, DataLifecycleConformanceComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { DataLifecycleConformance, DataLifecycleConformanceComputation, ItAgent } from "../../../../shared/owed.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
@@ -17,20 +18,20 @@ export const e8_4_3_2: Element = {
   id: "8.4.3.2", level: 4, parent: E8_4_3,
   pcf_id: 20778,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.45), content: proposed("run", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(ProcessTemplate, { of: SystemOfRecord, words: "storing records and erasing them on time" }, {
+  object: proposed(objectOf(ProcessTemplate, { of: KnowledgeSources, words: "storing records and erasing them on time" }, {
     start: proposed({ record: Policy }, TEMPLATE_DRAFT),
-    uses: proposed([{ record: SystemOfRecord }, { record: VentureDataModel }], TEMPLATE_DRAFT),
+    uses: proposed([{ record: KnowledgeSources }, { record: VentureDataModel }], TEMPLATE_DRAFT),
     steps: proposed({ record: Process }, TEMPLATE_DRAFT),
     rules: proposed([{ record: Policy }, { record: Obligation }], TEMPLATE_DRAFT),
     result: proposed({ computed: DataLifecycleConformanceComputation, from: E8_4_3_2 }, TEMPLATE_DRAFT),
     watched: proposed({ computed: DataLifecycleConformanceComputation, from: E8_4_3_2 }, TEMPLATE_DRAFT),
-    owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    owner: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: DataLifecycleConformance, type: "computed", place: "inside", by: DataLifecycleConformanceComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Policy, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: VentureDataModel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

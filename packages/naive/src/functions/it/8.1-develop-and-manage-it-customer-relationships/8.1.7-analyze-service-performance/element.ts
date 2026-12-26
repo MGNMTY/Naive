@@ -6,7 +6,7 @@ import { PerformanceTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
 import { E5_1_2, E5_3_1 } from "../../../service-delivery/handles.ts";
-import { BreachActionDecision, ItAgent, ItPerformanceReportDocument, ItServiceLevel, ItServicePerformance, ItServicePerformanceComputation, PeriodEnded } from "../../../shared/owed.ts";
+import { BreachActionDecision, ItAgent, ItPerformanceReportDocument, ItServicePerformance, ItServicePerformanceComputation, PeriodEnded } from "../../../shared/owed.ts";
 import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
@@ -31,8 +31,8 @@ export const e8_1_7: Element = {
   id: "8.1.7", level: 3, parent: E8_1,
   pcf_id: 20648,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("review", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(PerformanceTemplate, { of: ItServiceLevel, words: "the IT services people use" }, {
-    expected: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(PerformanceTemplate, { of: ServiceLevel, words: "the IT services people use" }, {
+    expected: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     happened: proposed([{ record: Incident }, { record: ServiceRequest }, { record: SupportCase }], TEMPLATE_DRAFT),
     gap: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     causes: proposed([{ record: Incident }, { record: Bug }], TEMPLATE_DRAFT),
@@ -48,14 +48,13 @@ export const e8_1_7: Element = {
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: Incident, place: "inside" },
     { record: ServiceRequest, place: "inside" },
     { record: SupportCase, place: "inside" },
     { record: Bug, place: "inside" },
     { record: SpendRegister, place: "inside" },
     { record: Service, place: "inside" },
-    { record: ServiceLevel, place: "inside" },
     { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),

@@ -466,7 +466,7 @@
      "item": "The dated steps from the level given today to the level expected",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-service-level would, in its steps with the level and the day of each, because strategic-initiative.milestones belong to a large move with its own budget and not to one service.",
+     "note": "No record type in the model holds it; service-level holds it once 8.1.2 writes each step as a promise with its own target and effective_from, because strategic-initiative.milestones belong to a large move with its own budget and not to one service.",
      "fields": [],
      "holder": null
     },
@@ -1778,7 +1778,7 @@
      "item": "Which IT service the levels are for",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-service-level would, in its service; service-level.offer can only name something sold from the service delivery catalogue",
+     "note": "no record type in the model holds it; service-level will in its service field, agreed and not added yet; service-level.offer can only name something sold from the service delivery catalogue",
      "fields": [],
      "holder": null
     },
@@ -1934,7 +1934,7 @@
      "item": "Who accepted the agreement on each side, and the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-service-level would, in its agreed with a line for each side; the version history shows who approved the record and not that the people who use the service said yes",
+     "note": "no record type in the model holds it; service-level will in its agreed lines, one for each side, agreed and not added yet; the version history shows who approved the record and not that the people who use the service said yes",
      "fields": [],
      "holder": null
     },
@@ -1942,7 +1942,7 @@
      "item": "What the people who use the service must do for the promise to hold",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-service-level would, in its duties for the side of the users; service-level.exclusions lists outages that do not count and not what anybody has to do",
+     "note": "no record type in the model holds it; service-level will in its user_duties, agreed and not added yet; service-level.exclusions lists outages that do not count and not what anybody has to do",
      "fields": [],
      "holder": null
     },
@@ -2464,7 +2464,7 @@
      "item": "Every promised target beside the result it got",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-service-level would, in its levels[].metric, whose latest reading is the result; a target on service-level is words with no metric to join it to a number",
+     "note": "no record type in the model holds it; service-level's targets[].metric, whose latest reading is the result, is agreed and not here yet; a target on service-level is words with no metric to join it to a number",
      "fields": [],
      "holder": null
     },
@@ -4172,7 +4172,7 @@
      "item": "The level of service people can count on",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model ties a promise to an IT service; drafted it-service-level would, in its service and levels; service-level.offer can only name something sold from the service delivery catalog.",
+     "note": "no record type in the model ties a promise to an IT service; service-level will in its service field and its targets, agreed and not added yet; service-level.offer can only name something sold from the service delivery catalog.",
      "fields": [],
      "holder": null
     },
@@ -10353,7 +10353,7 @@
      "item": "Who keeps it right from day to day",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model names who tends one kind of record from day to day, since a rule in knowledge-sources names only the accountable owner; drafted system-of-record would, in its steward.",
+     "note": "no record type in the model names who tends one kind of record from day to day, since a rule in knowledge-sources names only the accountable owner; a line there will, in a steward beside its owner, agreed and not added yet.",
      "fields": [],
      "holder": null
     },
@@ -10431,7 +10431,7 @@
      "item": "The system each kind of record should end up in",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds where a kind of record is headed: knowledge-sources gives only where it lives now, and target-architecture has slots for the business and none for a record type; drafted system-of-record would, in its moves_to.",
+     "note": "no record type in the model holds where a kind of record is headed: knowledge-sources gives only where it lives now, and target-architecture has slots for the business and none for a record type; a change-request names the new home of each kind that should move.",
      "fields": [],
      "holder": null
     },

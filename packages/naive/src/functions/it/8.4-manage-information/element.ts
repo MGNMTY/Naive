@@ -3,7 +3,8 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { InformationTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { DataObjectivesAndGovernanceDecision, InformationHealthComputation, SystemOfRecord } from "../../shared/owed.ts";
+import { DataObjectivesAndGovernanceDecision, InformationHealthComputation } from "../../shared/owed.ts";
+import { KnowledgeSources } from "../../../records/types/knowledge-sources.record.ts";
 import { Permission } from "../../../records/types/permission.record.ts";
 import { Policy } from "../../../records/types/policy.record.ts";
 import { VentureDataModel } from "../../../records/types/venture-data-model.record.ts";
@@ -18,7 +19,7 @@ export const e8_4: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.87, ["stable"]), content: proposed("manage", TEMPLATE_DRAFT) },
   object: proposed(objectOf(InformationTemplate, { of: VentureDataModel, words: "the business as a whole" }, {
     holds: proposed({ record: VentureDataModel }, TEMPLATE_DRAFT),
-    source: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    source: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     used_for: proposed({ decision: DataObjectivesAndGovernanceDecision }, TEMPLATE_DRAFT),
     correct: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),

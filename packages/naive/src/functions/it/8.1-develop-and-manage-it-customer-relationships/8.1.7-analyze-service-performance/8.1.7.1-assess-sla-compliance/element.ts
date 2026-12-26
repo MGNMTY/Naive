@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BreachActionDecision, ItAgent, ItServiceLevel, ItServicePerformance, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { BreachActionDecision, ItAgent, ItServicePerformance, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { ServiceRequest } from "../../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
@@ -16,9 +17,9 @@ export const e8_1_7_1: Element = {
   id: "8.1.7.1", level: 4, parent: E8_1_7,
   pcf_id: 20649,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.49), content: proposed("make", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(AssessmentTemplate, { of: ItServiceLevel, words: "each IT service's record of keeping its promises" }, {
+  object: proposed(objectOf(AssessmentTemplate, { of: ServiceLevel, words: "each IT service's record of keeping its promises" }, {
     of: proposed({ record: Service }, TEMPLATE_DRAFT),
-    against: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    against: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     evidence: proposed([{ record: Incident }, { record: ServiceRequest }], TEMPLATE_DRAFT),
     found: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     by: proposed({ none: "code works out the result from the targets" }, TEMPLATE_DRAFT),
@@ -27,7 +28,7 @@ export const e8_1_7_1: Element = {
   outputs: proposed([{ record: ItServicePerformance, type: "computed", place: "inside", by: ItServicePerformanceComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: Incident, place: "inside" },
     { record: ServiceRequest, place: "inside" },
   ], CONTRACT_CHOICE),

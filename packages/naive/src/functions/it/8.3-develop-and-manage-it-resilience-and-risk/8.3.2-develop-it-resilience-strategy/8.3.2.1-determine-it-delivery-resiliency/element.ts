@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ContinuityPlanRequest, Founder, ItResilienceStrategyDecision, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ContinuityPlanRequest, Founder, ItResilienceStrategyDecision } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
@@ -21,7 +21,7 @@ export const e8_3_2_1: Element = {
   object: proposed(objectOf(DecisionTemplate, { of: Service, words: "how much disruption each IT service must withstand" }, {
     question: proposed({ decision: ItResilienceStrategyDecision }, TEMPLATE_DRAFT),
     options: proposed({ decision: ItResilienceStrategyDecision }, TEMPLATE_DRAFT),
-    criteria: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    criteria: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     evidence: proposed([{ record: Service }, { record: ConfigurationItem }], TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ request: ContinuityPlanRequest, raised_by: E8_3_4_3 }, TEMPLATE_DRAFT),
@@ -33,9 +33,8 @@ export const e8_3_2_1: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
-    { record: ConfigurationItem, place: "inside" },
     { record: ServiceLevel, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E8_3_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ContractRequest, ItAgent, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { ContractRequest, ItAgent, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
@@ -33,7 +34,7 @@ export const e8_1_5_5: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: Supplier, place: "inside" },
     { record: Obligation, place: "inside" },
     { record: Contract, place: "inside" },

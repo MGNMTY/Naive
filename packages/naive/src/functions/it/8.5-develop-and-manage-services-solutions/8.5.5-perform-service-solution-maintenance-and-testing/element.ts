@@ -3,7 +3,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ChangeAsked, ItAgent, ItServiceLevel } from "../../../shared/owed.ts";
+import { ChangeAsked, ItAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ActivityAssignments } from "../../../../records/types/activity-assignments.record.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
@@ -15,6 +15,7 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const BugAssignedToSolution = owed("bug-assigned-to-solution", "trigger", "an event with no module yet", "a bug is assigned to a solution");
 const SupportCaseAssignedToSolution = owed("support-case-assigned-to-solution", "trigger", "an event with no module yet", "a support case is assigned to a solution");
@@ -28,7 +29,7 @@ export const e8_5_5: Element = {
   pcf_id: 20817,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.86, ["stable"]), content: proposed("run", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ProgramTemplate, { of: Bug, words: "keeping software in working order" }, {
-    benefit: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    benefit: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     work: proposed([{ record: Bug }, { record: SupportCase }], TEMPLATE_DRAFT),
     members: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     rules: proposed({ record: InstructionFile }, TEMPLATE_DRAFT),

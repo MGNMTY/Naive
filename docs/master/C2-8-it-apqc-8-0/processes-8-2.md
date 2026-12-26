@@ -54,7 +54,7 @@ Definition: Chooses which IT projects the business funds: sets the value criteri
 | End state | IT projects written, ranked and tied to goals; the founder accepted the priorities |
 | Primary output | project |
 | Outputs | project (Stored); decision: IT value criteria (Decision); request: resources (Request) |
-| Inputs | goal (boundary); budget (boundary); spend-register (boundary); strategic-initiative (boundary); project (boundary) |
+| Inputs | goal (boundary); budget (boundary); spend-register (boundary); strategic-initiative (boundary); project (venture) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | IT projects within budget |
@@ -79,7 +79,7 @@ Definition: Sets the few rules the business's systems are built to, publishes th
 | End state | principles active, each with a person's activation |
 | Primary output | architecture-principle |
 | Outputs | architecture-principle (Stored); request: policy exception (Request); decision-rights (Stored); request (Request); decision-record (Stored) |
-| Inputs | constraints (boundary); venture-data-model (function); configuration-item (function); connection (function); change-request (function); project (boundary) |
+| Inputs | constraints (boundary); venture-data-model (function); configuration-item (function); connection (function); change-request (function); project (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | exceptions open |
@@ -137,7 +137,7 @@ Definition: Watches IT as a whole: its measures, control points, performance, sp
 | End state | performance and spend computed; allocation decided |
 | Primary output | it-performance |
 | Outputs | it-performance (Computed); it-spend (Computed); decision: IT measures and allocation (Decision); control (Stored, IT's own); it-performance-report (Compiled); metric (Stored); decision-record (Stored); change-request (Stored) |
-| Inputs | spend-register (boundary); budget (boundary); goal (boundary); project (boundary); service (function); it-service-performance (computed); connection (function); control (boundary); metric-reading (boundary); people (boundary) |
+| Inputs | spend-register (boundary); budget (boundary); goal (boundary); project (venture); service (function); it-service-performance (computed); connection (function); control (venture); metric-reading (boundary); people (boundary) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | IT spend against budget; connections with no spend line |
@@ -162,7 +162,7 @@ Definition: Says what the IT portfolio is worth against its criteria, tells the 
 | End state | value computed; adjustments decided |
 | Primary output | it-portfolio-value |
 | Outputs | it-portfolio-value (Computed); decision: portfolio adjustment (Decision); artifact (Stored); decision-record (Stored); project (Stored) |
-| Inputs | project (boundary); it-spend (computed); budget (boundary); goal (boundary); service (function); metric-reading (boundary) |
+| Inputs | project (venture); it-spend (computed); budget (boundary); goal (boundary); service (function); metric-reading (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | projects reviewed for value |
@@ -190,7 +190,7 @@ Definition: Explores technology the business might use: chooses what to research
 | End state | a decision to promote or drop each concept |
 | Primary output | decision: promote concept |
 | Outputs | decision: promote concept (Decision); request (Request); pre-registration (Stored); configuration-item (Stored); research-synthesis (Stored); decision-record (Stored); project (Stored) |
-| Inputs | goal (boundary); bet (boundary); project (boundary); industry-anatomy (boundary); constraints (boundary); policy (boundary); budget (boundary) |
+| Inputs | goal (boundary); bet (boundary); project (venture); industry-anatomy (boundary); constraints (boundary); policy (venture); budget (boundary) |
 | Controls | spend approval classes |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | concepts decided |

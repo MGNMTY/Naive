@@ -3,12 +3,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { InformationHealth, InformationHealthComputation, ItAgent } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { TraceSpan } from "../../../../../records/types/trace-span.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 
 // APQC PCF 8.0, element 20782, name: "Perform internal usage audits"
 // APQC PCF 8.0, element 20782, definition: "Verification of information access and usage through regular reports on organizational performance."
@@ -19,7 +20,7 @@ export const e8_4_4_3: Element = {
   pcf_id: 20782,
   verb: { generic: proposed("manage", TEMPLATE_DRAFT), content: proposed("carry out", TEMPLATE_DRAFT) },
   object: proposed(objectOf(AssessmentTemplate, { of: Permission, words: "the use that people and agents make of business information" }, {
-    of: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    of: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     against: proposed({ record: Permission }, TEMPLATE_DRAFT),
     evidence: proposed({ record: TraceSpan }, TEMPLATE_DRAFT),
     found: proposed({ computed: InformationHealthComputation, from: E8_4_4_3 }, TEMPLATE_DRAFT),
@@ -33,7 +34,7 @@ export const e8_4_4_3: Element = {
   output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Permission, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: Connection, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

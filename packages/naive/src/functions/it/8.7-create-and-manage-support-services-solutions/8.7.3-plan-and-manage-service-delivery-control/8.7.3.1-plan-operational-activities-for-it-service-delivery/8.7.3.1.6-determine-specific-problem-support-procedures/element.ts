@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, OperationsPlanDecision } from "../../../../../shared/owed.ts";
+import { ItAgent, OperationsPlanDecision } from "../../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../../records/types/configuration-item.record.ts";
 import { Incident } from "../../../../../../records/types/incident.record.ts";
 import { Process } from "../../../../../../records/types/process.record.ts";
+import { ServiceLevel } from "../../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20887, name: "Determine specific problem support procedures"
@@ -21,7 +22,7 @@ export const e8_7_3_1_6: Element = {
     start: proposed({ record: Incident }, TEMPLATE_DRAFT),
     uses: proposed([{ record: Service }, { record: ConfigurationItem }], TEMPLATE_DRAFT),
     steps: proposed([{ decision: OperationsPlanDecision }, { record: Process }], TEMPLATE_DRAFT),
-    rules: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    rules: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     result: proposed({ record: Incident }, TEMPLATE_DRAFT),
     watched: proposed({ record: Incident }, TEMPLATE_DRAFT),
     owner: proposed({ record: Service }, TEMPLATE_DRAFT),

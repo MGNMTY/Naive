@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RoleTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, SystemOfRecord } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { VentureDataModel } from "../../../../../records/types/venture-data-model.record.ts";
@@ -17,22 +17,20 @@ export const e8_4_2_4: Element = {
   id: "8.4.2.4", level: 4, parent: E8_4_2,
   pcf_id: 20774,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.84, ["stable"]), content: proposed("fill", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(RoleTemplate, { of: SystemOfRecord, words: "looking after the business's records" }, {
-    does: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(RoleTemplate, { of: KnowledgeSources, words: "looking after the business's records" }, {
+    does: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     may: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     needs: proposed({ none: "no record says what a person who looks after records must be able to do" }, TEMPLATE_DRAFT),
-    holder: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    holder: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     reports_to: proposed({ record: People }, TEMPLATE_DRAFT),
     cover: proposed({ none: "no record names who stands in for a person who looks after records" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: SystemOfRecord, type: "stored", place: "inside" },
     { record: KnowledgeSources, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: VentureDataModel, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
     { record: KnowledgeSources, place: "inside" },
     { record: People, place: "inside" },
   ], CONTRACT_CHOICE),

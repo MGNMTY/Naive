@@ -83,7 +83,7 @@ Definition: Designs each solution within the principles: its constraints, integr
 | End state | an architecture decided; conformance computed |
 | Primary output | decision: solution architecture |
 | Outputs | decision: solution architecture (Decision); connection (Stored); instruction-file (Stored); architecture-conformance (Computed); request: policy exception (Request); configuration-item (Stored); requirement (Stored); it-calendar-entry (Stored); decision-record (Stored); project-stakeholder-register (Stored); request (Request) |
-| Inputs | architecture-principle (function); configuration-item (function); constraints (boundary); product (boundary); requirement (boundary); budget (boundary); venture-data-model (function); spend-register (boundary); service-level (boundary); goal (boundary); team-plan (boundary); policy (boundary) |
+| Inputs | architecture-principle (function); configuration-item (function); constraints (boundary); product (boundary); requirement (boundary); budget (boundary); venture-data-model (function); spend-register (boundary); service-level (venture); goal (boundary); team-plan (boundary); policy (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | designs with an exception open |

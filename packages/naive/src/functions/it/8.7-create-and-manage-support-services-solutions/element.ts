@@ -3,10 +3,11 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { CapabilityTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { ItServiceLevel, ItServicePerformanceComputation, SupportDemandComputation } from "../../shared/owed.ts";
+import { ItServicePerformanceComputation, SupportDemandComputation } from "../../shared/owed.ts";
 import { ConfigurationItem } from "../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../records/types/connection.record.ts";
 import { Incident } from "../../../records/types/incident.record.ts";
+import { ServiceLevel } from "../../../records/types/service-level.record.ts";
 import { Service } from "../../../records/types/service.record.ts";
 import { SupportPolicy } from "../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../records/types/team-plan.record.ts";
@@ -22,7 +23,7 @@ export const e8_7: Element = {
   object: proposed(objectOf(CapabilityTemplate, { of: Service, words: "delivering IT services and supporting the people who use them" }, {
     does: proposed({ record: Service }, TEMPLATE_DRAFT),
     level: proposed([{ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, { computed: SupportDemandComputation, from: E8_7_5_10 }], TEMPLATE_DRAFT),
-    needed: proposed([{ record: ItServiceLevel }, { record: SupportPolicy }], TEMPLATE_DRAFT),
+    needed: proposed([{ record: ServiceLevel }, { record: SupportPolicy }], TEMPLATE_DRAFT),
     rests_on: proposed([{ record: ConfigurationItem }, { record: Connection }, { record: TeamPlan }], TEMPLATE_DRAFT),
     shortfall: proposed({ record: Incident }, TEMPLATE_DRAFT),
     owner: proposed({ record: Service }, TEMPLATE_DRAFT),

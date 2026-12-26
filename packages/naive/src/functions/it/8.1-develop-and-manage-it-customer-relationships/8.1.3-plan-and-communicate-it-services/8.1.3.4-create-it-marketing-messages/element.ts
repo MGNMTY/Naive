@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItCustomerCapabilityComputation, ItServiceCatalogDocument, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ItAgent, ItCustomerCapabilityComputation, ItServiceCatalogDocument } from "../../../../shared/owed.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20621, name: "Create IT marketing messages"
@@ -27,7 +28,7 @@ export const e8_1_3_4: Element = {
   output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E8_1_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

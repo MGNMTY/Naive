@@ -3,7 +3,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, OperationsHealth, OperationsHealthComputation, OperationsPlanDecision } from "../../../shared/owed.ts";
+import { ItAgent, OperationsHealth, OperationsHealthComputation, OperationsPlanDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
@@ -23,6 +23,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const ProbeFailed = owed("probe-failed", "trigger", "an event with no module yet", "a probe fails");
 const CheckFailed = owed("check-failed", "trigger", "an event with no module yet", "a check fails");
@@ -40,7 +41,7 @@ export const e8_7_6: Element = {
     start: proposed([{ record: Service }, { decision: OperationsPlanDecision }], TEMPLATE_DRAFT),
     uses: proposed([{ record: ConfigurationItem }, { record: Connection }, { record: FixedAsset }], TEMPLATE_DRAFT),
     steps: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
-    rules: proposed([{ record: ItServiceLevel }, { record: ContinuityPlan }], TEMPLATE_DRAFT),
+    rules: proposed([{ record: ServiceLevel }, { record: ContinuityPlan }], TEMPLATE_DRAFT),
     result: proposed([{ record: Incident }, { computed: OperationsHealthComputation, from: E8_7_6_1 }], TEMPLATE_DRAFT),
     watched: proposed({ computed: OperationsHealthComputation, from: E8_7_6_4 }, TEMPLATE_DRAFT),
     owner: proposed({ record: Service }, TEMPLATE_DRAFT),

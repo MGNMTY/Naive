@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItDeliveryModelDecision, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ItAgent, ItDeliveryModelDecision } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
@@ -12,6 +12,7 @@ import { Service } from "../../../../../records/types/service.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20871, name: "Determine IT service delivery locations and activities"
 // APQC PCF 8.0, element 20871, definition: "Determining locations and types of IT services and solutions which need to be delivered."
@@ -24,7 +25,7 @@ export const e8_7_1_4: Element = {
   object: proposed(objectOf(DecisionTemplate, { of: Service, words: "where each IT service is delivered from and what is done there" }, {
     question: proposed({ record: Service }, TEMPLATE_DRAFT),
     options: proposed([{ record: Supplier }, { record: ConfigurationItem }], TEMPLATE_DRAFT),
-    criteria: proposed([{ record: Goal }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    criteria: proposed([{ record: Goal }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: Service }, { record: Product }], TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ decision: ItDeliveryModelDecision }, TEMPLATE_DRAFT),

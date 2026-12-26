@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { IssueTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BreachActionDecision, Founder, ItServiceLevel, ItServicePerformance, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { BreachActionDecision, Founder, ItServicePerformance, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Bug } from "../../../../../records/types/bug.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
@@ -20,7 +20,7 @@ export const e8_1_7_2: Element = {
   id: "8.1.7.2", level: 4, parent: E8_1_7,
   pcf_id: 20650,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("answer", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(IssueTemplate, { of: ItServiceLevel, words: "an IT service that missed its promised level" }, {
+  object: proposed(objectOf(IssueTemplate, { of: ServiceLevel, words: "an IT service that missed its promised level" }, {
     what: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     harmed: proposed({ record: Incident }, TEMPLATE_DRAFT),
     cause: proposed([{ record: Incident }, { record: Bug }], TEMPLATE_DRAFT),
@@ -36,11 +36,10 @@ export const e8_1_7_2: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ItServicePerformance, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: Incident, place: "inside" },
     { record: Bug, place: "inside" },
     { record: Service, place: "inside" },
-    { record: ServiceLevel, place: "inside" },
     { record: ServiceRequest, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

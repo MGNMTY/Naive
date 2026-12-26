@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { InformationHealth, InformationHealthComputation, ItAgent } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
@@ -18,8 +18,8 @@ export const e8_4_4_1: Element = {
   id: "8.4.4.1", level: 4, parent: E8_4_4,
   pcf_id: 20780,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("keep up", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(AssessmentTemplate, { of: SystemOfRecord, words: "the freshness of business information" }, {
-    of: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(AssessmentTemplate, { of: KnowledgeSources, words: "the freshness of business information" }, {
+    of: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     against: proposed({ record: Connection }, TEMPLATE_DRAFT),
     evidence: proposed({ record: Connection }, TEMPLATE_DRAFT),
     found: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
@@ -32,10 +32,9 @@ export const e8_4_4_1: Element = {
   ], CONTRACT_CHOICE),
   output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: Connection, place: "inside" },
     { record: VentureDataModel, place: "inside" },
-    { record: KnowledgeSources, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

@@ -14,7 +14,6 @@ import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../core/effect/model.ts";
 import { valuesAt } from "../../core/field-path.ts";
-import { functionWrites } from "../../engine/agents/reach.ts";
 import { placeOf } from "../../engine/program/acts.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
 import { process as programOf, type Activity, type ProgramElement } from "../../engine/program/program.ts";
@@ -26,8 +25,10 @@ import { Request } from "../../records/types/request.record.ts";
 import { free, idOf, isJson, keptAt, leavesOf, moved, pointsAt, put, sampleOf, type Node, type Round, type Say, stepsIn, without, wrongWith } from "./samples.ts";
 import { A_PERSON, THE_CLOCK, THE_RUN, type InputRule, type Write, type Writing } from "./writing.ts";
 
-// The router is reached by path, as the engine's own tests reach it, so this unit does not import a later one.
-await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts"));
+// The router and the agents' reach are found by path, as the engine's own tests find them, so this unit does not import a later one.
+const SRC = new URL("../../", import.meta.url).pathname;
+await import(join(SRC, "router/router.ts"));
+const { functionWrites } = (await import(join(SRC, "engine/agents/reach.ts"))) as { readonly functionWrites: (fn: string) => string[] };
 
 /** The person who answers in every run. */
 export const PERSON = "test-founder";

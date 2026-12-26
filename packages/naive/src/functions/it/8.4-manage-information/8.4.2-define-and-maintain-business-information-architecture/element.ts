@@ -5,7 +5,7 @@ import { readsAndWritesExist } from "../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ConnectionAdded, DataObjectivesAndGovernanceDecision, InformationHealthComputation, ItAgent, RetirementIsOneWayControl, SystemOfRecord, SystemOfRecordRecommendation } from "../../../shared/owed.ts";
+import { ConnectionAdded, DataObjectivesAndGovernanceDecision, InformationHealthComputation, ItAgent, RetirementIsOneWayControl, SystemOfRecordRecommendation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -31,20 +31,19 @@ export const e8_4_2: Element = {
   id: "8.4.2", level: 3, parent: E8_4,
   pcf_id: 20770,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.61), content: proposed("keep", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(DesignTemplate, { of: SystemOfRecord, words: "the business's whole store of information" }, {
+  object: proposed(objectOf(DesignTemplate, { of: KnowledgeSources, words: "the business's whole store of information" }, {
     does: proposed({ record: Requirement }, TEMPLATE_DRAFT),
-    made_of: proposed([{ record: VentureDataModel }, { record: SystemOfRecord }], TEMPLATE_DRAFT),
-    behaves: proposed([{ record: SystemOfRecord }, { record: Connection }], TEMPLATE_DRAFT),
+    made_of: proposed([{ record: VentureDataModel }, { record: KnowledgeSources }], TEMPLATE_DRAFT),
+    behaves: proposed([{ record: KnowledgeSources }, { record: Connection }], TEMPLATE_DRAFT),
     limits: proposed({ decision: DataObjectivesAndGovernanceDecision }, TEMPLATE_DRAFT),
     why: proposed({ record: SystemOfRecordRecommendation }, TEMPLATE_DRAFT),
     shown_by: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: SystemOfRecord, type: "stored", place: "inside" },
+    { record: KnowledgeSources, type: "stored", place: "inside" },
     { record: VentureDataModel, type: "stored", place: "inside" },
     { record: DataSourceCheck, type: "stored", place: "inside" },
-    { record: KnowledgeSources, type: "stored", place: "inside" },
     { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),

@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { ItAgent, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 
@@ -17,17 +18,17 @@ export const e8_1_3_3: Element = {
   id: "8.1.3.3", level: 4, parent: E8_1_3,
   pcf_id: 20620,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.86, ["stable"]), content: proposed("choose", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(MetricTemplate, { of: ItServiceLevel, words: "an IT service" }, {
+  object: proposed(objectOf(MetricTemplate, { of: ServiceLevel, words: "an IT service" }, {
     question: proposed({ record: Metric }, TEMPLATE_DRAFT),
-    measured: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    measured: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     calculation: proposed({ record: Metric }, TEMPLATE_DRAFT),
     latest: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     baseline: proposed({ none: "no reading is marked as the one later readings are compared with" }, TEMPLATE_DRAFT),
-    target: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
-    owner: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    target: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
+    owner: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

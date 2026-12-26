@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItResilienceStrategyDecision, ItServiceLevel, RiskEntryRequest } from "../../../../shared/owed.ts";
+import { ItAgent, ItResilienceStrategyDecision, RiskEntryRequest } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20719, name: "Prioritize IT risks"
@@ -19,7 +20,7 @@ export const e8_3_2_3: Element = {
   object: proposed(objectOf(DecisionTemplate, { of: Risk, words: "which IT risks to deal with first" }, {
     question: proposed({ decision: ItResilienceStrategyDecision }, TEMPLATE_DRAFT),
     options: proposed({ record: Risk }, TEMPLATE_DRAFT),
-    criteria: proposed([{ record: Service }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    criteria: proposed([{ record: Service }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     evidence: proposed({ record: Risk }, TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ request: RiskEntryRequest, raised_by: E8_3_2_4 }, TEMPLATE_DRAFT),
@@ -29,7 +30,7 @@ export const e8_3_2_3: Element = {
   inputs: proposed([
     { record: Risk, place: "inside" },
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

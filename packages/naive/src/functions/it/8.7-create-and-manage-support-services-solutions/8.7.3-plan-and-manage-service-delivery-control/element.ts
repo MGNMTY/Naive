@@ -4,7 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ControlTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_2, E5_3_3, E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { ItAgent, ItServiceLevel, OperationsHealthComputation, OperationsPlanDecision, ServiceBecameActive } from "../../../shared/owed.ts";
+import { ItAgent, OperationsHealthComputation, OperationsPlanDecision, ServiceBecameActive } from "../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -12,6 +12,7 @@ import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20880, name: "Plan and manage service delivery control"
 // APQC PCF 8.0, element 20880, definition: "Determine and manage service delivery flow across different business functions. Understand the level of services needed by different stakeholders. Identify major service delivery touch points and criticality associated. Ensure timely communication with users."
@@ -23,7 +24,7 @@ export const e8_7_3: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("set and run", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ControlTemplate, { of: Service, words: "IT service delivery" }, {
     risk: proposed([{ record: ConfigurationItem }, { record: Risk }], TEMPLATE_DRAFT),
-    check: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    check: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     by: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
     when: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
     evidence: proposed({ computed: OperationsHealthComputation, from: E8_7_6_2 }, TEMPLATE_DRAFT),
@@ -38,7 +39,7 @@ export const e8_7_3: Element = {
     { record: Service, place: "inside" },
     { record: Process, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

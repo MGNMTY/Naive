@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { ItAgent, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { ServiceRequest } from "../../../../../records/types/service-request.record.ts";
@@ -12,6 +12,7 @@ import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { ItCustomerNeed } from "../../../../../records/types/it-customer-need.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20633, name: "Understand IT service requirements"
 // APQC PCF 8.0, element 20633, definition: "Understand requirements related to information technology services considering enterprise-level effects and understand potential achievements in the business environment."
@@ -21,8 +22,8 @@ export const e8_1_5_1: Element = {
   id: "8.1.5.1", level: 4, parent: E8_1_5,
   pcf_id: 20633,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.51), content: proposed("understand", NAME_PARSE, null, ["grounded"]) },
-  object: proposed(objectOf(RequirementTemplate, { of: ItServiceLevel, words: "an IT service" }, {
-    must_hold: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(RequirementTemplate, { of: ServiceLevel, words: "an IT service" }, {
+    must_hold: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     asked_by: proposed([{ record: ServiceRequest }, { record: Obligation }, { record: TeamPlan }], TEMPLATE_DRAFT),
     met_by: proposed({ record: Service }, TEMPLATE_DRAFT),
     due: proposed([{ record: Obligation }, { record: ServiceRequest }], TEMPLATE_DRAFT),
@@ -30,7 +31,7 @@ export const e8_1_5_1: Element = {
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: ItCustomerNeed, type: "stored", place: "inside" },
     { record: Requirement, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),

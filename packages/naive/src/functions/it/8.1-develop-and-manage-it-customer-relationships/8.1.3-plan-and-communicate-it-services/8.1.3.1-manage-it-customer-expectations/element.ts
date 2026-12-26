@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceCatalogDocument, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { ItAgent, ItServiceCatalogDocument, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 
@@ -17,7 +18,7 @@ export const e8_1_3_1: Element = {
   pcf_id: 20618,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("keep up", TEMPLATE_DRAFT) },
   object: proposed(objectOf(InformationTemplate, { of: Service, words: "what people may expect from each IT service" }, {
-    holds: proposed([{ record: Service }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    holds: proposed([{ record: Service }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     source: proposed([{ record: Service }, { record: TeamPlan }], TEMPLATE_DRAFT),
     used_for: proposed({ record: ItServiceCatalogDocument }, TEMPLATE_DRAFT),
     correct: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),

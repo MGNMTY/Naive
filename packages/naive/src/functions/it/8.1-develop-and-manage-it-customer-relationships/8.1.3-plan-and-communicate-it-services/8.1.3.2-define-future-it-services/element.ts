@@ -3,12 +3,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, ItServicePerformanceComputation, ItVisionDecision } from "../../../../shared/owed.ts";
+import { ItAgent, ItServicePerformanceComputation, ItVisionDecision } from "../../../../shared/owed.ts";
 import { ArchitecturePrinciple } from "../../../../../records/types/architecture-principle.record.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { Constraints } from "../../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20619, name: "Define future IT services"
@@ -22,7 +23,7 @@ export const e8_1_3_2: Element = {
   object: proposed(objectOf(DesignTemplate, { of: Service, words: "the IT services the business will need next" }, {
     does: proposed({ record: Service }, TEMPLATE_DRAFT),
     made_of: proposed([{ record: Service }, { record: ConfigurationItem }], TEMPLATE_DRAFT),
-    behaves: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    behaves: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     limits: proposed([{ record: Constraints }, { record: ArchitecturePrinciple }], TEMPLATE_DRAFT),
     why: proposed([{ record: Goal }, { decision: ItVisionDecision }], TEMPLATE_DRAFT),
     shown_by: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),

@@ -6,9 +6,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ControlTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_4 } from "../../../products/handles.ts";
-import { DataLifecycleConformance, DataLifecycleConformanceComputation, ItAgent, ObligationAdded, SystemOfRecord, YearlyReviewDue } from "../../../shared/owed.ts";
+import { DataLifecycleConformance, DataLifecycleConformanceComputation, ItAgent, ObligationAdded, YearlyReviewDue } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
+import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
@@ -26,7 +27,7 @@ export const e8_4_3: Element = {
   object: proposed(objectOf(ControlTemplate, { of: Policy, words: "the keeping and erasing of information" }, {
     risk: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     check: proposed({ record: Policy }, TEMPLATE_DRAFT),
-    by: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    by: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     when: proposed({ none: "no record says how often the keeping and erasing of records is checked" }, TEMPLATE_DRAFT),
     evidence: proposed({ computed: DataLifecycleConformanceComputation, from: E8_4_3_2 }, TEMPLATE_DRAFT),
     failed: proposed({ record: CorrectiveAction }, TEMPLATE_DRAFT),
@@ -39,7 +40,7 @@ export const e8_4_3: Element = {
   inputs: proposed([
     { record: Obligation, place: "inside" },
     { record: Policy, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: VentureDataModel, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),

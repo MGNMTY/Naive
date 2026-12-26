@@ -3,13 +3,14 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, ItServiceLevel, OperationsHealthComputation, OperationsPlanDecision } from "../../../../shared/owed.ts";
+import { Founder, OperationsHealthComputation, OperationsPlanDecision } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { ItCalendarEntry } from "../../../../../records/types/it-calendar-entry.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 
 // APQC PCF 8.0, element 20881, name: "Plan operational activities for IT service delivery"
 // APQC PCF 8.0, element 20881, definition: "Planning different delivery services for operational activities within the IT function. Use service delivery systems to manage the IT service delivery services."
@@ -20,7 +21,7 @@ export const e8_7_3_1: Element = {
   pcf_id: 20881,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("make", TEMPLATE_DRAFT) },
   object: proposed(objectOf(PlanTemplate, { of: Service, words: "the daily running of each IT service" }, {
-    result: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    result: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     work: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
     who: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
     dates: proposed({ decision: OperationsPlanDecision }, TEMPLATE_DRAFT),
@@ -35,7 +36,7 @@ export const e8_7_3_1: Element = {
     { record: Service, place: "inside" },
     { record: Process, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

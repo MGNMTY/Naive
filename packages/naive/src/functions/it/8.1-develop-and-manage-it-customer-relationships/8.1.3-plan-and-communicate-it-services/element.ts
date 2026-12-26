@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CommunicationTemplate, PlanTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CommunicateItServicesRequest, ItAgent, ItCustomerCapabilityComputation, ItDemandForecastComputation, ItServiceCatalogDocument, ItServiceLevel, ItServicePerformanceComputation } from "../../../shared/owed.ts";
+import { CommunicateItServicesRequest, ItAgent, ItCustomerCapabilityComputation, ItDemandForecastComputation, ItServiceCatalogDocument, ItServicePerformanceComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -15,6 +15,7 @@ import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const ItServiceCatalogChanged = owed("it-service-catalog-changed", "trigger", "an event with no module yet", "the IT service catalog changes");
 const ItServiceLevelChanged = owed("it-service-level-changed", "trigger", "an event with no module yet", "an IT service level changes");
@@ -49,7 +50,7 @@ export const e8_1_3: Element = {
   ], TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Service, type: "stored", place: "inside" },
-    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: ItServiceCatalogDocument, type: "compiled", place: "inside" },
     { record: CommunicateItServicesRequest, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },

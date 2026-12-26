@@ -3,11 +3,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { SystemTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { InformationHealth, InformationHealthComputation, ItAgent } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { VentureDataModel } from "../../../../../records/types/venture-data-model.record.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 
 // APQC PCF 8.0, element 20781, name: "Maintain business information feeds and repositories"
 // APQC PCF 8.0, element 20781, definition: "Maintain information feedstock along with IT hardware and software needed for storage, access, and retrieval of business information."
@@ -19,12 +20,12 @@ export const e8_4_4_2: Element = {
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: proposed(objectOf(SystemTemplate, { of: Connection, words: "bringing outside data in and storing it" }, {
     does: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    parts: proposed([{ record: Connection }, { record: SystemOfRecord }], TEMPLATE_DRAFT),
+    parts: proposed([{ record: Connection }, { record: KnowledgeSources }], TEMPLATE_DRAFT),
     connects: proposed({ record: Connection }, TEMPLATE_DRAFT),
     users: proposed({ record: Permission }, TEMPLATE_DRAFT),
     state: proposed({ computed: InformationHealthComputation, from: E8_4_4_2 }, TEMPLATE_DRAFT),
     failure: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    owner: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation },
@@ -33,7 +34,7 @@ export const e8_4_4_2: Element = {
   output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Connection, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: VentureDataModel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
   ], CONTRACT_CHOICE),

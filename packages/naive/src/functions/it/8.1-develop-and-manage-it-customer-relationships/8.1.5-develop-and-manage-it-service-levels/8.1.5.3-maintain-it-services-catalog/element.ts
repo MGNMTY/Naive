@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceCatalogDocument, ItServiceLevel } from "../../../../shared/owed.ts";
+import { ItAgent, ItServiceCatalogDocument } from "../../../../shared/owed.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20635, name: "Maintain IT services catalog"
@@ -17,7 +18,7 @@ export const e8_1_5_3: Element = {
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("keep up", TEMPLATE_DRAFT) },
   object: proposed(objectOf(InformationTemplate, { of: Service, words: "every IT service on offer" }, {
     holds: proposed({ record: Service }, TEMPLATE_DRAFT),
-    source: proposed([{ record: Service }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
+    source: proposed([{ record: Service }, { record: ServiceLevel }], TEMPLATE_DRAFT),
     used_for: proposed({ record: ItServiceCatalogDocument }, TEMPLATE_DRAFT),
     correct: proposed({ none: "no record says when a service was last checked against what is really offered" }, TEMPLATE_DRAFT),
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
@@ -27,7 +28,7 @@ export const e8_1_5_3: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

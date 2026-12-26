@@ -7,7 +7,7 @@ import { NeedTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_3_1 } from "../../../products/handles.ts";
 import { E5_1_2, E5_3_1 } from "../../../service-delivery/handles.ts";
-import { IntakeFinished, ItAgent, ItCustomerCapability, ItCustomerCapabilityComputation, ItServiceLevel, PersonJoined, PersonLeft, VenturePhaseControl } from "../../../shared/owed.ts";
+import { IntakeFinished, ItAgent, ItCustomerCapability, ItCustomerCapabilityComputation, PersonJoined, PersonLeft, VenturePhaseControl } from "../../../shared/owed.ts";
 import { E1_2_2, E1_2_8 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
@@ -18,6 +18,7 @@ import { ServiceRequest } from "../../../../records/types/service-request.record
 import { Service } from "../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 
 const AgentRoleJoined = owed("agent-role-joined", "trigger", "an event with no module yet", "an agent role joins");
 const AgentRoleLeft = owed("agent-role-left", "trigger", "an event with no module yet", "an agent role leaves");
@@ -37,7 +38,7 @@ export const e8_1_1: Element = {
     weight: proposed([{ record: ServiceRequest }, { record: Incident }], TEMPLATE_DRAFT),
     met_today: proposed([{ record: Service }, { record: Permission }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: ServiceRequest }, { record: Incident }], TEMPLATE_DRAFT),
-    met_when: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    met_when: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Service, type: "stored", place: "inside" },

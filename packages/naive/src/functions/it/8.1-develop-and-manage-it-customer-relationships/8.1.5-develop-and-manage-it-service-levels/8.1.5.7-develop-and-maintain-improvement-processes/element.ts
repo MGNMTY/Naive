@@ -3,7 +3,7 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ItAgent, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { ItAgent, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
@@ -20,8 +20,8 @@ export const e8_1_5_7: Element = {
   id: "8.1.5.7", level: 4, parent: E8_1_5,
   pcf_id: 20640,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.9, ["stable"]), content: proposed("propose", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(ChangeTemplate, { of: ItServiceLevel, words: "an IT service that could serve people better" }, {
-    from_to: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(ChangeTemplate, { of: ServiceLevel, words: "an IT service that could serve people better" }, {
+    from_to: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     reason: proposed([{ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, { record: Incident }, { record: ServiceRequest }], TEMPLATE_DRAFT),
     touches: proposed({ record: Service }, TEMPLATE_DRAFT),
     risk: proposed({ record: ChangeRequest }, TEMPLATE_DRAFT),
@@ -30,16 +30,15 @@ export const e8_1_5_7: Element = {
     done: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: ChangeRequest, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
     { record: Incident, place: "inside" },
     { record: ServiceRequest, place: "inside" },
     { record: Service, place: "inside" },
-    { record: ServiceLevel, place: "inside" },
     { record: MetricReading, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

@@ -7,13 +7,14 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_2, E5_4_2 } from "../../../service-delivery/handles.ts";
-import { DataCapability, DataCapabilityComputation, DataObjectivesAndGovernanceDecision, IntakeFinished, ItAgent, SystemOfRecord } from "../../../shared/owed.ts";
+import { DataCapability, DataCapabilityComputation, DataObjectivesAndGovernanceDecision, IntakeFinished, ItAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
@@ -35,7 +36,7 @@ export const e8_4_1: Element = {
     obstacle: proposed({ computed: DataCapabilityComputation, from: E8_4_1_3 }, TEMPLATE_DRAFT),
     approach: proposed({ decision: DataObjectivesAndGovernanceDecision }, TEMPLATE_DRAFT),
     gives_up: proposed({ decision: DataObjectivesAndGovernanceDecision }, TEMPLATE_DRAFT),
-    grounds: proposed([{ record: Requirement }, { record: SystemOfRecord }], TEMPLATE_DRAFT),
+    grounds: proposed([{ record: Requirement }, { record: KnowledgeSources }], TEMPLATE_DRAFT),
     progress: proposed({ computed: DataCapabilityComputation, from: E8_4_1_3 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
@@ -51,7 +52,7 @@ export const e8_4_1: Element = {
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: Requirement, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: Connection, place: "inside" },
     { record: VentureDataModel, place: "inside" },
     { record: Metric, place: "inside" },

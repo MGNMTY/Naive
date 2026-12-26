@@ -3,10 +3,11 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { ItCustomerCapabilityComputation, ItServiceLevel, ItServicePerformanceComputation, RelationshipMechanismDecision } from "../../shared/owed.ts";
+import { ItCustomerCapabilityComputation, ItServicePerformanceComputation, RelationshipMechanismDecision } from "../../shared/owed.ts";
 import { Goal } from "../../../records/types/goal.record.ts";
 import { Incident } from "../../../records/types/incident.record.ts";
 import { People } from "../../../records/types/people.record.ts";
+import { ServiceLevel } from "../../../records/types/service-level.record.ts";
 import { ServiceRequest } from "../../../records/types/service-request.record.ts";
 import { Service } from "../../../records/types/service.record.ts";
 
@@ -21,7 +22,7 @@ export const e8_1: Element = {
   object: proposed(objectOf(RelationshipTemplate, { of: Service, words: "everyone who depends on IT" }, {
     party: proposed([{ record: Service }, { record: People }], TEMPLATE_DRAFT),
     gives: proposed({ record: Goal }, TEMPLATE_DRAFT),
-    owed: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    owed: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     contact: proposed({ decision: RelationshipMechanismDecision }, TEMPLATE_DRAFT),
     history: proposed([{ record: ServiceRequest }, { record: Incident }], TEMPLATE_DRAFT),
     health: proposed([{ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, { computed: ItCustomerCapabilityComputation, from: E8_1_1_2 }], TEMPLATE_DRAFT),

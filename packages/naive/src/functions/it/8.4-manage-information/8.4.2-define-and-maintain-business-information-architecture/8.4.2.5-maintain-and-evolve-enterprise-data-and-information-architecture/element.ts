@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, RetirementIsOneWayControl, SystemOfRecord, SystemOfRecordRecommendation } from "../../../../shared/owed.ts";
+import { Founder, RetirementIsOneWayControl, SystemOfRecordRecommendation } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
@@ -19,24 +19,23 @@ export const e8_4_2_5: Element = {
   id: "8.4.2.5", level: 4, parent: E8_4_2,
   pcf_id: 20775,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.32), content: proposed("carry out", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(ChangeTemplate, { of: SystemOfRecord, words: "where a kind of record is kept" }, {
-    from_to: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(ChangeTemplate, { of: KnowledgeSources, words: "where a kind of record is kept" }, {
+    from_to: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     reason: proposed({ record: SystemOfRecordRecommendation }, TEMPLATE_DRAFT),
-    touches: proposed([{ record: Connection }, { record: SystemOfRecord }], TEMPLATE_DRAFT),
+    touches: proposed([{ record: Connection }, { record: KnowledgeSources }], TEMPLATE_DRAFT),
     risk: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    back: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    back: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    done: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    done: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: SystemOfRecord, type: "stored", place: "inside" },
+    { record: KnowledgeSources, type: "stored", place: "inside" },
     { record: ChangeRequest, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: SystemOfRecordRecommendation, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
     { record: KnowledgeSources, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: ArchitecturePrinciple, place: "inside" },

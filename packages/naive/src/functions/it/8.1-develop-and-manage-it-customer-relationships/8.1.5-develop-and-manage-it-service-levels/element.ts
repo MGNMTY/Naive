@@ -5,7 +5,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { AgreementTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_3, E5_4_2 } from "../../../service-delivery/handles.ts";
-import { BreachActionDecision, ContractRequest, ItAgent, ItDemandForecast, ItDemandForecastComputation, ItServiceLevel, ItServicePerformanceComputation, ServiceBecameActive } from "../../../shared/owed.ts";
+import { BreachActionDecision, ContractRequest, ItAgent, ItDemandForecast, ItDemandForecastComputation, ItServicePerformanceComputation, ServiceBecameActive } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
@@ -33,23 +33,22 @@ export const e8_1_5: Element = {
   id: "8.1.5", level: 3, parent: E8_1,
   pcf_id: 20632,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.59), content: proposed("keep", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(AgreementTemplate, { of: ItServiceLevel, words: "how well each IT service runs" }, {
+  object: proposed(objectOf(AgreementTemplate, { of: ServiceLevel, words: "how well each IT service runs" }, {
     parties: proposed({ record: Service }, TEMPLATE_DRAFT),
-    promises: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    promises: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     signed: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    term: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    term: proposed({ record: ServiceLevel }, TEMPLATE_DRAFT),
     kept: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     broken: proposed({ decision: BreachActionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: Service, type: "stored", place: "inside" },
     { record: ItDemandForecast, type: "computed", place: "inside", by: ItDemandForecastComputation },
     { record: ContractRequest, type: "stored", place: "inside" },
     { record: ItCustomerNeed, type: "stored", place: "inside" },
     { record: Requirement, type: "stored", place: "inside" },
     { record: Forecast, type: "stored", place: "inside" },
-    { record: ServiceLevel, type: "stored", place: "inside" },
     { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),

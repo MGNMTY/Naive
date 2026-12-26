@@ -3,11 +3,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CapabilityTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { DataCapability, DataCapabilityComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { DataCapability, DataCapabilityComputation, ItAgent } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { ServiceRequest } from "../../../../../records/types/service-request.record.ts";
 import { VentureDataModel } from "../../../../../records/types/venture-data-model.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
@@ -20,13 +21,13 @@ export const e8_4_1_3: Element = {
   id: "8.4.1.3", level: 4, parent: E8_4_1,
   pcf_id: 20769,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("measure", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(CapabilityTemplate, { of: SystemOfRecord, words: "answering questions from data" }, {
+  object: proposed(objectOf(CapabilityTemplate, { of: KnowledgeSources, words: "answering questions from data" }, {
     does: proposed({ computed: DataCapabilityComputation, from: E8_4_1_3 }, TEMPLATE_DRAFT),
     level: proposed({ computed: DataCapabilityComputation, from: E8_4_1_3 }, TEMPLATE_DRAFT),
     needed: proposed([{ record: Requirement }, { record: Goal }], TEMPLATE_DRAFT),
-    rests_on: proposed([{ record: SystemOfRecord }, { record: Connection }], TEMPLATE_DRAFT),
+    rests_on: proposed([{ record: KnowledgeSources }, { record: Connection }], TEMPLATE_DRAFT),
     shortfall: proposed({ none: "no record says what a question left without data costs the business" }, TEMPLATE_DRAFT),
-    owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    owner: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: DataCapability, type: "computed", place: "inside", by: DataCapabilityComputation },
@@ -35,7 +36,7 @@ export const e8_4_1_3: Element = {
   ], CONTRACT_CHOICE),
   output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ServiceRequest, place: "inside" },
     { record: VentureDataModel, place: "inside" },

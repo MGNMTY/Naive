@@ -3,10 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, InformationHealthComputation, SystemOfRecord, SystemOfRecordRecommendation } from "../../../../shared/owed.ts";
+import { Founder, InformationHealthComputation, SystemOfRecordRecommendation } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { DataSourceCheck } from "../../../../../records/types/data-source-check.record.ts";
+import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 
 // APQC PCF 8.0, element 20773, name: "Identify and understand external data sources"
 // APQC PCF 8.0, element 20773, definition: "Identifying and understanding external sources of data in relevance of reliability, security, and authenticity."
@@ -19,17 +20,17 @@ export const e8_4_2_3: Element = {
   object: proposed(objectOf(InformationTemplate, { of: Connection, words: "each outside source of data" }, {
     holds: proposed({ record: Connection }, TEMPLATE_DRAFT),
     source: proposed({ record: SystemOfRecordRecommendation }, TEMPLATE_DRAFT),
-    used_for: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    used_for: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     correct: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
     access: proposed({ record: Connection }, TEMPLATE_DRAFT),
     kept_until: proposed({ record: Connection }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: [{ record: SystemOfRecord, type: "stored", place: "inside" }, { record: DataSourceCheck, type: "stored", place: "inside" }],
+  outputs: [{ record: KnowledgeSources, type: "stored", place: "inside" }, { record: DataSourceCheck, type: "stored", place: "inside" }],
   output_types: ["stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: SystemOfRecordRecommendation, place: "inside" },
-    { record: SystemOfRecord, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E8_4_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
