@@ -44,5 +44,12 @@ try {
   const kept = join(readings, "spend-per-month-2026-12-16.json");
   const reading = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) as { value: number; count: number } : null;
   expect("the reading is kept, with its figure and its count", reading?.value === 1500 && reading.count === 2, existsSync(readings) ? readdirSync(readings) : "no reading is there");
+
+  // A business may hold every agent's write to these readings for a person. A held reading is not kept, so no id comes back.
+  put("naive.config.json", { gate: { fail_closed: ["capabilities/metric-readings"] } });
+  process.env.NAIVE_NOW = "2026-12-17T12:00:00Z";
+  const held = await compute();
+  expect("a reading the business holds for a person is not reported as kept", Exit.isFailure(held) && /held for a person/.test(held.cause.toString()), String(held));
+  expect("and it is not among the readings", !existsSync(join(readings, "spend-per-month-2026-12-17.json")), readdirSync(readings));
 } finally { rmSync(ws, { recursive: true, force: true }); }
 process.exit(failed ? 1 : 0);

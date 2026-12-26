@@ -1,0 +1,36 @@
+{
+  "id": "metric-reading-kept",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "A repair of one write to what the design on main already says: code computes a reading and it is appended through the door.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-542",
+        "case": "MR-1: if Naive's own code computes a reading, then the real router keeps it with its figure, count and inputs",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "MR-2: if the business holds readings for a person, then the held reading is not reported as kept",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
+  }
+}
