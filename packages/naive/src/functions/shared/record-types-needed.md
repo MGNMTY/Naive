@@ -290,8 +290,18 @@ Pull request 1770 added seven things to `partner` for External Relationships' do
 
 ## Shared changes other threads handed over
 
-The build record lists them in one table, `shared_changes`: thirty-five changes to things no single thread owns, each with who asked and where it is written down.
-None is built or specified further here.
+The build record lists them in one table, `shared_changes`: forty-two changes to things no single thread owns, each with who asked, the pull request it comes from and where it is written down.
+None is built or specified further here, and a row says "not checked here" where this page took another thread's word.
+
+What arrived after the first version of this page:
+
+| From | What it asks | On |
+|---|---|---|
+| Marketing and Sales, 1854 | A statechart or an entry with a reason for four types with a status: `customer-account`, `partner-agreement`, `customer-contract`, `partner-course` | `graph-coverage.json` |
+| Marketing and Sales, 1853 | A person can give a field a new record must have, a wait has a time limit, and an option can be added to a decided question. Not checked here. | the runner and `packages/naive/src/engine/decisions.ts` |
+| Marketing and Sales, 1853 | A yes that changes one package changes that package and not the whole price list. Not checked here. | `packages/naive/src/engine/decisions.ts` |
+| Human Capital, 1840 | `found.reward_due`, `candidate.application`, `candidate.stage` | `relationship` |
+| This page, from 1834, 1789 and 1845 | One shared shape and test for "a record type asked for" in place of each thread's own copy, when the types are written | `needed-record-types.ts` |
 Six types that Assets waits on and does not own were checked for an owner's draft.
 
 | Type | Owner's draft | Where |
@@ -303,7 +313,7 @@ Six types that Assets waits on and does not own were checked for an owner's draf
 | `ehs-event` | Yes | Capabilities, 1847. Human Capital's 1840 does not name it. |
 | `obligation-assessment` | Yes | Risk and Compliance, 1834 |
 
-Sixteen shared drafts that Assets, Human Capital and External Relationships name still have no owner's draft. The table's last row lists them.
+Fourteen shared drafts that Assets, Human Capital and External Relationships name still have no owner's draft. The table's last row lists them. `ranking` and `employee-communication` were among them and are specified here now.
 
 ## Open choices for the owner
 

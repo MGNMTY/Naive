@@ -256,6 +256,13 @@
       "note": "crisis-arrangement, system-test, it-calendar-entry, user-account, it-customer-need, security-alert, penetration-test"
     },
     {
+      "change": "A statechart, or an entry with a reason, for each of four Marketing and Sales types with a status",
+      "on": "packages/naive/src/checks/graph-coverage.json",
+      "asked_by": "Marketing and Sales",
+      "source": "pull request 1854",
+      "note": "customer-account (the register lifecycle), partner-agreement and customer-contract (commitment) and partner-course (program). customer-merge and loyalty-entry name no lifecycle and need none. The lifecycles were read on the head of 1854; what graph-coverage.json would need was not checked here"
+    },
+    {
       "change": "The fields of a service order: the customer's own reference, who authorised the work and when, what is to be done, its priority and what it needs",
       "on": "support-case of kind service, which Customer Service owns",
       "asked_by": "this specification",
@@ -371,6 +378,48 @@
       "asked_by": "IT",
       "source": "the hand-back notes of the function threads, kept outside this repository",
       "note": "A wrong moment is refused by the table with a raw database error and not by field name"
+    },
+    {
+      "change": "The runner lets a person give a field that a new record must have",
+      "on": "the runner, in packages/naive/src/engine",
+      "asked_by": "Marketing and Sales",
+      "source": "pull request 1853",
+      "note": "Three of its activities take the hour of the yes in place of the hour of a message. Read from the body of 1853; not checked here"
+    },
+    {
+      "change": "A time limit on a wait",
+      "on": "the runner, in packages/naive/src/engine",
+      "asked_by": "Marketing and Sales",
+      "source": "pull request 1853",
+      "note": "Its specifications say how many days an activity waits, and nothing ends a wait after them, so that is not tested there. Read from the body of 1853; not checked here"
+    },
+    {
+      "change": "Adding an option to a decided question is allowed",
+      "on": "packages/naive/src/engine/decisions.ts",
+      "asked_by": "Marketing and Sales",
+      "source": "pull request 1853",
+      "note": "Answering a decided question with a new option is refused today and needs a change to the door. Read from the body of 1853; not checked here"
+    },
+    {
+      "change": "A yes that changes one package on a price list changes that package and not the whole list",
+      "on": "packages/naive/src/engine/decisions.ts and the price list it merges into",
+      "asked_by": "Marketing and Sales",
+      "source": "pull request 1853",
+      "note": "Today a yes to one package replaces the whole list of packages. Read from the body of 1853; not checked here"
+    },
+    {
+      "change": "found.reward_due, candidate.application and candidate.stage",
+      "on": "relationship, which this specification specifies",
+      "asked_by": "Human Capital",
+      "source": "pull request 1840 and the hand-back notes of the function threads, kept outside this repository",
+      "note": "Whether a reward is owed for a referral and on which day (7.2.2.5), the application paper with where they worked and their signed statement (7.2.5.2), and the hiring step a candidate stands at (7.2.5.3). None is in the frozen test. The hiring step comes near the relationship's own states, so it may be a state and no field"
+    },
+    {
+      "change": "One shared shape and test for a record type asked for, in place of each thread's own copy",
+      "on": "packages/naive/src/checks/needed-record-types.ts and the copies beside it",
+      "asked_by": "this specification",
+      "source": "pull requests 1834, 1789 and 1845",
+      "note": "Risk and Compliance (record-types-asked-for.ts and its test) and IT (record-types-asked-for/ and its test) each carry their own, and needed-record-types.ts of 1845, which this test uses, is a third. Marketing and Sales' record-types-to-come/shape.ts in 1854 and Capabilities' new-record-types.ts in 1847 are a fourth and a fifth. One version should replace them when the types are written. The files were seen on each head; the shapes were not compared here"
     },
     {
       "change": "Shared drafts of December 23 that still have no owner's draft",
