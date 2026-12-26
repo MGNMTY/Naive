@@ -31,4 +31,5 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
+- A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. Nothing writes the first one when a business is founded: not built.
 - Not built: the text of a raw source, a decision's signature, which functions a business has switched off, and what is due for a process that runs once for each record.

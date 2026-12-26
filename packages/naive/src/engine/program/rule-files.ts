@@ -1,7 +1,7 @@
 // What a hand-written rule (./code.ts) reads when the business's records are not in a folder. A rule asks for files, by the
 // path a record has in a business's folder. This answers from the keeper's records and its run log instead, so one rule
-// serves both. A file that holds neither, such as venture.json, is on no table: it is noted, and the rule's answer is
-// refused by name, because a rule takes a file that is not there for "the business has none".
+// serves both. A file that holds neither is on no table: it is noted, and the rule's answer is refused by name, because a
+// rule takes a file that is not there for "the business has none". So is venture.json while the business has no record of itself.
 
 import { isAbsolute, relative } from "node:path";
 import { Effect } from "effect";
@@ -19,12 +19,14 @@ export const NOT_KEPT = "not-kept-here";
 
 /** Where a record type keeps its files: at one path, or one for each record between `before` and `after` its id. */
 type Kept = { readonly type: string; readonly before: string; readonly after: string | null };
-/** Two types a folder holds and no table is ever filled with: the business's own file and its settings. */
-const FOLDER_ONLY: ReadonlySet<string> = new Set(["venture", "naive-config"]);
+/** The type a folder holds and no table is ever filled with: the business's settings. */
+const FOLDER_ONLY = "naive-config";
+/** The business's own record: its phase, the functions it runs. Every business has one, so none here means nobody kept it yet, and never that the business has no phase. */
+const OWN = "venture";
 const HERE = "instance/**/";
 let known: readonly Kept[] | undefined;
 /** Every type's files in a business's folder, from the data model, which ships with the code and is read once a process. The longest name around an id comes first, so `*.decision.json` is asked before `*.json`. */
-const everyKept = (): readonly Kept[] => known ??= readDataModel().records.filter((r) => !FOLDER_ONLY.has(r.id)).flatMap((r) => (r.paths ?? []).flatMap((p): readonly Kept[] => {
+const everyKept = (): readonly Kept[] => known ??= readDataModel().records.filter((r) => r.id !== FOLDER_ONLY).flatMap((r) => (r.paths ?? []).flatMap((p): readonly Kept[] => {
   const parts = p.startsWith(HERE) && p.endsWith(".json") ? p.slice(HERE.length).split("*") : [];
   return parts.length === 1 || parts.length === 2 ? [{ type: r.id, before: parts[0]!, after: parts[1] ?? null }] : [];
 })).toSorted((a, b) => Number(a.after !== null) - Number(b.after !== null) || (b.after ?? "").length - (a.after ?? "").length);
@@ -60,6 +62,7 @@ export const onRecords = Effect.fnUntraced(function* <A>(read: KeeperShape["read
     const holder = holderOf(path);
     if (holder === null) { missing(path); return null; }
     const records = yield* recordsOf(holder.kept), found = holder.id === null ? records[0] : records.find((r) => r.id === holder.id);
+    if (!found && holder.kept.type === OWN) missing(path);
     return found ? JSON.stringify(found.value) : null;
   });
   const namesIn = Effect.fnUntraced(function* (path: string) {

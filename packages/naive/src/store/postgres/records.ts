@@ -67,11 +67,13 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     Effect.flatMap((rows) => rows[0] ? Effect.succeed({ ...rows[0], key }) : Effect.fail(refuse("no-access", "this connection's key is not known"))));
   const as: RecordsShape["as"] = (who, work) => sql.withTransaction(signIn(who.key, who.via).pipe(Effect.andThen(work))).pipe(Effect.mapError(asRefused));
   /** The value as it is kept, with the business named where its type asks for it, or why it cannot be. */
-  const valid = Effect.fnUntraced(function* (business: string, type: string, given: Value) {
+  const valid = Effect.fnUntraced(function* (business: string, type: string, given: Value, id?: string) {
     const file = schemas.get(type), schema = file ? reg.get(file) : undefined;
     if (!file || schema === undefined) return yield* refuse("unknown-type", `Naive has no record type ${type}`);
     const value: Value = given["venture"] === undefined && asksForVenture(schema) ? { venture: business, ...given } : given;
-    if (typeof value["venture"] === "string" && value["venture"] !== business) return yield* refuse("another-business", `the record names the business ${value["venture"]}, but it is being written to ${business}`);
+    // A business keeps one record of itself, under its own id. Any other record names it, or names nobody.
+    const other = (type === "venture" ? [id, value["id"]] : [value["venture"]]).find((named) => typeof named === "string" && named !== business);
+    if (other !== undefined) return yield* refuse("another-business", `the record names the business ${other}, but it is being written to ${business}`);
     const wrong = validator.validate(value as Json, schema, file);
     if (wrong.length) return yield* new SchemaInvalid({ schema: file, errors: wrong.map((w) => `${w.path || "(record)"}: ${w.message}`) });
     return value;
@@ -87,7 +89,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   }));
   const history: RecordsShape["history"] = (who, type, id) => as(who, sql<Omit<Kept, "shaken">>`select ${columns} from version where type = ${type} and id = ${id} order by n`);
 
-  const change: RecordsShape["change"] = (who, to) => as(who, valid(who.business, to.type, to.value).pipe(
+  const change: RecordsShape["change"] = (who, to) => as(who, valid(who.business, to.type, to.value, to.id).pipe(
     Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}) as did`),
     Effect.map((rows) => rows[0]!.did)));
 
