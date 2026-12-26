@@ -6461,7 +6461,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "operations/requests",
         "people",
         "people/founders/[id]"
