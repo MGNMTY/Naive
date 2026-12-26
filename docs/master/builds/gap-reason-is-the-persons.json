@@ -52,7 +52,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/gap-reason-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "46b239dca6853d7b9b20fee2810df1faddbd900d",
     "frozen": [
       "packages/naive/src/interfaces/tests/gap-reason-test.ts"
     ],

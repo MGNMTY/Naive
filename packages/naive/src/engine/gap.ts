@@ -39,8 +39,11 @@
 // with the evidenced baseline value when the baseline differs (merge stamps it accepted by the person who merges) and
 // which is a label when the baseline is unknown, so the maker proposes the new part with naive target propose. A rerun
 // leaves a decision already filed as it is, whatever its status. Only a person decides. A decided change-the-target
-// clears the block when the person gave a reason (mentura decide <id> --answer change-the-target --reason <text>),
-// and a decided change-the-thing clears it once the evidence matches.
+// clears the block when the person who decided gave a reason of their own (mentura decide <id> --answer
+// change-the-target --reason <text>), and a decided change-the-thing clears it once the evidence matches. Whose a
+// reason is comes from the provenance log: an approval's line names the claims the person gave with it, and any other
+// claim is whoever's version it first stood in. A reason an agent drafted, or one the log cannot place because the
+// versions before it are gone from the blob store, never clears the block.
 //
 // The phase change refuses on a blocking gap (build plan item 6): gateGaps gives the phase gate
 // (packages/naive/src/engine/phase-gate.ts) every blocking gap with its decision and what clears it, and
@@ -54,8 +57,9 @@
 // decision doors in packages/naive/src/engine/decisions.ts write the decisions.
 
 import { createHash } from "node:crypto";
-import { Effect } from "effect";
-import { CannotRun, Refused, type NaiveError } from "../core/effect/errors.ts";
+import { Effect, Option } from "effect";
+import { readBlobEffect } from "../core/blobs.ts";
+import { CannotRun, ParseError, Refused, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { entriesEffect, type Entry } from "../core/provenance.ts";
@@ -65,16 +69,18 @@ import { nowIso } from "../platform/clock.ts";
 import type { Instant } from "../../../statechart/src/machine.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { addCandidate, decisionFile, propose } from "./decisions.ts";
+import { draftFile } from "./gate-drafts.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, normalize, readValues, type GapDecision, type Reading } from "./gap-state.ts";
 import { gapStateOf, holds, type GapState } from "./kinds/gap.ts";
 import { CANVAS } from "./lean-canvas.ts";
 import { filesFor } from "./phase-gate.ts";
 import { SETTLES } from "./phase-proof.ts";
+import { reasonGivers } from "./reasons.ts";
 import { TELOS_ROUTE, telosRecord } from "./telos-record.ts";
 import { productTargets, readTarget, where, type Level } from "./target.ts";
 import { isAccepted, partsById, slotText, unaccepted, type Part } from "./target-parts.ts";
 import { cellNamesOf, definitionEffect, recordsOf } from "./venture-anatomy.ts";
-import type { DecisionRecord, VentureAnatomy } from "../records/types/records.d.ts";
+import type { DecisionRecord, People, VentureAnatomy } from "../records/types/records.d.ts";
 
 /** Who drafts the gap decisions, and the class they carry: the target says what the venture is for. */
 const DRAFTER = "strategy-agent";
@@ -172,7 +178,7 @@ export function personBacked(file: string, bytesSha: string, lines: readonly Ent
 /** The decision id of a part's gap. Pure. */
 export const gapId = (level: Level, part: string): string => (level.product ? `gap-product-${level.product}-${part}` : `gap-business-${part}`);
 
-/** A decision record as the statechart reads it. Pure. */
+/** A decision record as the statechart reads it. Its reasons are read as the person's own, so a caller hands it a record that keeps no others (ownReasons). Pure. */
 export function decisionOf(d: Partial<DecisionRecord>): GapDecision {
   const reason = (d.reasons ?? []).map((r) => r.claim).filter((c) => typeof c === "string" && c.trim() !== "").join("; ");
   const who = typeof d.provenance?.approved_by === "string" ? d.provenance.approved_by : null;
@@ -262,12 +268,36 @@ const baselineOf = Effect.fnUntraced(function* (ctx: Ctx, p: Part, level: Level)
   return { target, ...valueBaseline(p.value, look) };
 });
 
-/** The gap decision filed for a part, or null. */
-const readDecision = Effect.fnUntraced(function* (dir: string, id: string) {
-  const file = decisionFile(dir, id);
+/** The activities whose person wrote what the line's version says. A baseline or a move takes the words as they stood. */
+const WROTE = new Set(["write", "create", "accept"]);
+
+/** The claims a version of a decision holds, from the bytes a provenance line names, or null when they are gone. */
+const claimsAt = Effect.fnUntraced(function* (dir: string, sha256: string) {
+  const bytes = yield* Effect.option(readBlobEffect(dir, sha256));
+  if (Option.isNone(bytes)) return null;
+  const rec = yield* Effect.orElseSucceed(Effect.try({ try: () => JSON.parse(bytes.value.toString("utf8")) as Partial<DecisionRecord>, catch: (cause) => new ParseError({ path: sha256, cause }) }), () => null);
+  return rec && (rec.reasons ?? []).map((r) => r.claim);
+});
+
+/** A decision with only the reasons the person who decided it gave as their own, as the provenance log tells it: an approval keeps an agent's reasons on the record beside the person's, and the record does not say whose each is. */
+const ownReasons = Effect.fnUntraced(function* (ctx: Ctx, file: string, d: Partial<DecisionRecord>) {
+  const by = d.provenance?.approved_by;
+  if (!d.reasons?.length || !by) return d;
+  const lines = ctx.lines.filter((l) => l.entity === file || l.entity.startsWith(draftFile(file)));
+  const givers = reasonGivers(yield* Effect.forEach(lines, (l) => Effect.map(claimsAt(ctx.dir, l.sha256), (claims) => ({ by: WROTE.has(l.activity) ? l.agent : undefined, claims, given: l.reasons_given }))));
+  const people = (yield* readRecord(ctx.dir, "people/people.json")) as Partial<People> | null;
+  const them = people?.people?.find((p) => p.id === by || p.name === by);
+  // A person's line may name no one (a write at the keyboard): it is a person's all the same.
+  const names = ["", by, ...(them ? [them.id, them.name] : [])];
+  return { ...d, reasons: d.reasons.filter((r) => names.some((n) => givers.get(r.claim)?.has(n))) };
+});
+
+/** The gap decision filed for a part, with the reasons its person gave, or null. */
+const readDecision = Effect.fnUntraced(function* (ctx: Ctx, id: string) {
+  const file = decisionFile(ctx.dir, id);
   if (!file) return null;
-  const rec = yield* readRecord(dir, file);
-  return isObject(rec) ? (rec as Partial<DecisionRecord>) : null;
+  const rec = yield* readRecord(ctx.dir, file);
+  return isObject(rec) ? yield* ownReasons(ctx, file, rec as Partial<DecisionRecord>) : null;
 });
 
 /** One target's gaps against the gate's record types. */
@@ -280,7 +310,7 @@ const targetGap = Effect.fnUntraced(function* (ctx: Ctx, level: Level, gate: Rea
     const b = yield* baselineOf(ctx, p, level);
     const reads = readsOf(p.slot, ctx.def);
     const id = gapId(level, p.id);
-    const d = yield* readDecision(ctx.dir, id);
+    const d = yield* readDecision(ctx, id);
     const node = gapStateOf({ reading: b.reading, decision: d ? decisionOf(d) : null, id, at: ctx.at });
     const state = node.s;
     const gated = reads.some((r) => gate.has(r));
@@ -325,7 +355,7 @@ export function clearsOf(g: PartGap, id: string): string {
   if (g.state === "changing_thing") return `a person chose change-the-thing in ${id}; it clears once a record cites evidence that matches ${JSON.stringify(g.target)} (now: ${g.why})`;
   if (!g.decision) return `no decision is filed yet: naive target gap --propose files ${id}, then a person decides it (${decide})`;
   if (g.decision.status === "open") return `${id} is open: a person decides it (${decide})`;
-  if (g.decision.status === "decided") return `${id} is decided ${g.decision.answer ?? "with no answer"}, which leaves the gap open (change-the-target needs the person's reason): a person reopens it with mentura reopen ${id} --by <person> and decides again`;
+  if (g.decision.status === "decided") return `${id} is decided ${g.decision.answer ?? "with no answer"}, which leaves the gap open (change-the-target needs a reason of the person's own, and the log shows none from them): a person reopens it with mentura reopen ${id} --by <person> and decides again`;
   return `${id} is ${g.decision.status}: a person reopens it with mentura reopen ${id} --by <person> and decides it`;
 }
 
