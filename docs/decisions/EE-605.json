@@ -1,0 +1,22 @@
+{
+  "id": "EE-605",
+  "date": "2026-12-26",
+  "decision": "A second record that a person's yes also writes is checked by its own act: which records it names, which fields it changes and whether it only makes new ones. The act of the record the person was asked about says nothing about it.",
+  "why": "The programs check read the second record by the first record's act, so it refused pairs that never touch one record and passed pairs that do. Torian agreed to correct it, as the fifth of fourteen recommendations on 2026-12-26: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn).",
+  "status": "in-force",
+  "related": [
+    "EE-484"
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-second-record-test.ts"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

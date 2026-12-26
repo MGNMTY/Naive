@@ -57,7 +57,7 @@ import { now } from "../../platform/clock.ts";
 import { judgeEffect } from "../caching.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
-import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
+import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
 import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
@@ -323,6 +323,12 @@ type Carried = {
   later: Map<string, string>;
   /** How many times a person said a tool was seen to, by its id. */
   seenTo: Map<string, number>;
+  /** The ids of the records each task that changes records was last shown, for the run to look once more before it is done. */
+  shown: Map<string, ReadonlySet<string>>;
+  /** The activities that went back only for records that appeared, where nobody is asked a second time about what they saw. */
+  again: Set<string>;
+  /** The records this run wrote, as place and id, which are no news to it. */
+  made: Set<string>;
   /** What a call asks about, when the run is one task on its own. */
   about?: string;
   /** The record the run is for: its type, the place of that type, its id, and the others of its type as last read. */
@@ -369,6 +375,26 @@ const whose = (c: Carried, place: string, r: Rec): "ours" | "another" | "none" =
 
 /** Whether this run is to touch a record: one that belongs to its subject, and in a call only the one it asks about. */
 const asked = (c: Carried, place: string, act: Act | undefined, r: Rec): boolean => isAbout(c.about, act, r) && whose(c, place, r) === "ours";
+/** The act of a task that changes whatever records of a type it is shown, so one that appears later is work for it too. Pure. */
+const changesAny = (t: Task): ModifyAct | null =>
+  (t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "repository" || t.kind === "person") && t.act?.act === "modify" && !t.act.raisedHere ? t.act : null;
+/** Whether fixed fields already on a record are a person's yes to it. A rule may date what it writes, so there `only` says what still waits. Pure. */
+const hasYes = (t: PersonTask, r: Rec): boolean => typeof t.confirm !== "function" && Object.entries(t.confirm).every(([k, v]) => JSON.stringify(r.value[k]) === JSON.stringify(v))
+  && (t.fill ?? []).every((k) => r.value[k] !== undefined && r.value[k] !== null);
+/** Whether a task has work on a record: a person's question that still waits, or a call to a model that is about it. Pure. */
+const hasWorkOn = (t: Task, r: Rec, f: Facts): boolean =>
+  t.kind === "person" ? (t.only ? t.only(r, f) : true) && !hasYes(t, r) : t.kind === "generate" && t.each ? t.each(f).some((b) => b.about === undefined || b.about === r.id) : true;
+/** The ids of the records at one place. Pure. */
+const idsAt = (all: ReadonlyMap<string, readonly Rec[]>, place: string): ReadonlySet<string> => new Set((all.get(place) ?? []).map((r) => r.id));
+/** Why an activity goes back to its tasks when records came after they read. Pure. */
+const cameSince = (news: readonly string[]): string => `${news.join(", ")} appeared since this was read`;
+/** The live records that appeared since the activity's tasks read, and that those tasks have work on, as routes. Pure. */
+const appearedSince = (c: Carried, tasks: readonly (readonly [string, Task])[], f: Facts): readonly string[] =>
+  [...new Set(tasks.flatMap(([tid, t]) => {
+    const act = changesAny(t), shown = c.shown.get(tid);
+    if (!act || !shown || act.place === c.subject?.place) return [];
+    return (f.records.get(act.place) ?? []).filter((r) => !shown.has(r.id) && misnamed(act, r.id) === null && whose(c, act.place, r) === "ours" && !c.made.has(`${act.place}/${r.id}`) && hasWorkOn(t, r, f)).map((r) => routeOf(act.place, r.id));
+  }))];
 /** Whether a record is the one that is wanted: any record when nothing is named. Pure. */
 const isAbout = (about: string | undefined, act: Act | undefined, r: Rec): boolean => about === undefined || (act?.act === "create" ? aboutOf(act, r) : r.id) === about;
 
@@ -459,7 +485,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
@@ -672,6 +698,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         return got;
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
+    if (w.ok && !w.there && !read.some((r) => r.id === rec.id)) c.made.add(`${type}/${rec.id}`);
     if (person === undefined && w.draft !== undefined) {
       const old = renamed(type, rec.id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
       c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,
@@ -751,13 +778,14 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   /** Drops what a task kept for a person, before it works it out again. */
   const forget = (tid: string): void => { for (const [k, x] of [...c.proposed]) if (x.task === tid) c.proposed.delete(k); };
 
-  const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null) {
+  const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, before?: ReadonlySet<string>) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
     const seen = handedTo(tid, t, records), looksFor = t.search?.(factsOf(seen, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
     if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
     const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(seen, c)) ?? [];
     if (wanted.length) c.texts = yield* textsOf(wanted);
     const briefs = t.each(factsOf(seen, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
+      && !(b.about !== undefined && before?.has(b.about) && current.find((r) => r.id === b.about)?.held === undefined)
       && whose(c, t.writes, { id: b.about ?? "", value: { ...current.find((r) => r.id === b.about)?.value, ...b.fixed } }) !== "another");
     if (!briefs.length) c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `no ${t.writes} to write, so no model is asked`));
     for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, { ...b, about: b.about ?? c.about });
@@ -919,9 +947,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
    */
   const person = Effect.fnUntraced(function* (aid: string, tid: string, t: PersonTask, records: ReadonlyMap<string, readonly Rec[]>, changing = false) {
     const yes = t.confirm;
-    // Fixed fields already on a record are its yes. A rule may date what it writes, so there `only` says what still waits.
-    const confirmed = (r: Rec) => !changing && typeof yes !== "function" && Object.entries(yes).every(([k, v]) => JSON.stringify(r.value[k]) === JSON.stringify(v))
-      && (t.fill ?? []).every((k) => r.value[k] !== undefined && r.value[k] !== null);
+    const confirmed = (r: Rec) => !changing && hasYes(t, r);
+    const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
     /** What waits for this person, by the records and the day as they are now. */
     const standing = Effect.fnUntraced(function* (now: ReadonlyMap<string, readonly Rec[]>) {
       // The person is asked about drafts, so the verdicts on them count here.
@@ -937,13 +964,14 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const first = x.basedOn.filter((f) => c.drafts.has(f));
         if (first.length) later.set(x.id, first); else if (mine(rec)) kept.push(rec);
       }
-      const open: readonly Open[] = [...kept, ...held, ...(now.get(t.writes) ?? []).filter((r) => mine(r) && !confirmed(r) && !held.some((h) => h.id === r.id))];
+      const open: readonly Open[] = [...kept, ...held, ...(now.get(t.writes) ?? []).filter((r) => mine(r) && !confirmed(r) && !before?.has(r.id) && !held.some((h) => h.id === r.id))];
       return { now, facts, later, taken, open };
     });
     const keeps = (): boolean => [...c.proposed.values()].some((x) => x.activity === aid && x.place === t.writes);
     /** What waits by the records as they are now, with whatever is kept for this person worked out again where it has to be. */
     const fresh = Effect.fnUntraced(function* () { return yield* standing(seenBy(yield* rework(aid, t.writes, yield* readAll()), [])); });
     let at = keeps() ? yield* fresh() : yield* standing(records), left: readonly Open[] = at.open;
+    if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
     for (const [id, first] of at.later) c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `${id} is not asked about yet: it was built on ${first.map(nameOfDraft).join(", ")}, which waits for a person first`));
     if (!left.length) { c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `nothing of ${t.writes} to confirm, so no one is asked`)); return; }
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${left.map((r) => r.id).join(", ")}`));
@@ -987,6 +1015,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `the records changed while this question stood, so it is worked out again${gone.length ? `; ${gone.join(", ")} no longer waits for an answer` : ""}`));
         // News is no failed try, so the tries start again. The records changed first, so this ends when they stop changing.
         c.tries.set(aid, 0);
+        if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
         left = at.open;
         continue;
       }
@@ -1197,9 +1226,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const taskOnce = Effect.fnUntraced(function* (aid: string, tid: string, t: Task, reason: string | null) {
     for (const tool of toolsOf(t)) yield* toolReady(tool);
     if (leavesOf(t) !== null) forget(tid);
-    const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t));
+    const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t)), any = changesAny(t);
+    const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
+    if (any && t.kind !== "person") c.shown.set(tid, idsAt(records, any.place));
     switch (t.kind) {
-      case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason); break;
+      case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before); break;
       case "judge": yield* judge(aid, tid, t, records); break;
       case "label": yield* label(aid, tid, t, records, builtFrom(all, t)); break;
       case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
@@ -1320,7 +1351,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       }
       const ruleFails = did;
       const records = yield* readAll(), v = exit.check(liveFacts(records));
-      const why = [...ruleFails, ...(v.ok ? [] : [v.why, ...[...c.undrafted.values()].map((e) => `what the model wrote was refused: ${inWords(e)}`)])].join("; ");
+      const news = appearedSince(c, tasks, liveFacts(records));
+      const other = [...ruleFails, ...(v.ok ? [] : [v.why, ...[...c.undrafted.values()].map((e) => `what the model wrote was refused: ${inWords(e)}`)])];
+      const why = [...other, ...(news.length ? [cameSince(news)] : [])].join("; ");
+      if (news.length && !other.length) c.again.add(aid); else c.again.delete(aid);
       if (!why) {
         c.failed.delete(aid);
         if (v.lowers) c.lowered.push(`${aid}: ${v.lowers}`);
@@ -1438,6 +1472,21 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       return yield* close({ outcome: "ended", why: `a person ended it at ${[...c.ended].join(", ")}` });
     }
     if (states.every(([, s]) => s === "met")) {
+      // A person or a later activity may have taken days, so what came since then is looked for once more.
+      const again = parts.flatMap((x) => { const news = c.handed.has(x.id) ? [] : appearedSince(c, x.tasks.map((tid) => [tid, p.activities[x.id]!.tasks[tid]!] as const), facts); return news.length ? [[x.id, news] as const] : []; });
+      if (again.length) {
+        for (const [id, news] of again) {
+          // Records that keep coming are a person's to settle, so no run goes round for ever.
+          if ((c.tries.get(id) ?? 0) >= max) {
+            if ((yield* askToRetry(id, id, cameSince(news), Object.values(p.activities[id]!.tasks), facts.records)) === "end") { c.ended.add(id); continue; }
+            c.tries.set(id, 0);
+          }
+          c.met.delete(id);
+          c.again.add(id);
+          c.failed.set(id, cameSince(news));
+        }
+        continue;
+      }
       return yield* close({ outcome: "done", why: `every activity is met${c.handed.size ? " or handed on" : ""}: ${ids.join(", ")}`, ...gradeOf(c) });
     }
     const held = new Set([...c.tools.values()].flatMap((t) => [...t.held]));

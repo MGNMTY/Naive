@@ -1,0 +1,84 @@
+{
+  "id": "last-look",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-484"
+  ],
+  "no_design": "The rule is a step of the run lifecycle the programs view already has, on the machine it already has: no record, screen or question is added. Its loop has a checked model, last-look. The failing tests came first. A trial of the code was written and set aside before Torian agreed it at 18:43Z on 2026-12-26 (EE-606), and was put in after this commit.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Workflow.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a record that appears after a process read is found before it says done, and changed too",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record that appears while a later activity works is found before the process says done",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "when nothing appears the work is done once",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record the run made itself is no news to it",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a process that says how its records are named looks again only for those",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run for one record does not take up the others that appear",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "when records keep appearing the run stops after its tries and asks a person",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "records that keep appearing after the work passed its check end in the same question to a person",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person is asked about a record that appeared while they answered, and not again about the one they settled",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person who said no to one record is not asked about it again because another appeared",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a model that is asked once for each record is asked only for the one that appeared",
+        "test": "packages/naive/src/engine/program/look-again-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/look-again-test.ts"
+    ],
+    "skeleton": "8d039cd497d9dd9d895e2122c545ecc271f7933d",
+    "frozen": [
+      "packages/naive/src/engine/program/look-again-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}

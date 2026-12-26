@@ -115,6 +115,17 @@ Model [`OutOfTries.tla`](models/out-of-tries/OutOfTries.tla), two runs on one re
 | oot-deaf (the run waits for the word retry) | breaks Noticed: the person writes the record, and the run waits on for good |
 | oot-echo (a program's write counts too) | breaks Bounded in 4 steps: run a is stuck, run b writes and fails, and that wakes run a although no person did anything |
 
+**The last look.** A process that changes records of a type works on the ones it was shown, and another process may make one more meanwhile. So the run looks once more after each activity, and again when every activity is met, for records that came since it read ([EE-606](../../decisions/EE-606.json)). It goes back to its tasks only when one of them has work on such a record. A person is asked about the new record alone, and a model that is asked once for each record is asked about the new one alone. A record the run made itself, one outside the names its act gives, and one of another subject are no news. The look reads nothing extra, and each time it goes back counts as a try, so a run that finds new records without end asks a person. A record made after the run said done waits until the process starts again.
+
+Model [`LastLook.tla`](models/last-look/LastLook.tla), one run and up to five records.
+
+| Config | Result |
+|---|---|
+| ll-design | holds, 92 distinct states: no record that was there when the run said done was passed over, nobody is asked twice, and the run ends |
+| ll-nolook (the run says done without looking) | breaks NoneMissed in 3 steps: the run works, a record is made, and the run says done |
+| ll-asksall (it goes back for every record) | breaks AskedOnce in 4 steps: the second try asks about the first record again |
+| ll-forever (it never asks a person) | breaks Bounded: a record comes after each try, and the run goes round |
+
 **An answer a person changes.** A process may say how an answer it took is changed (`again` on the person task). The founder names the answer, and the process asks the same question again. The old answer stays in force until a new yes changes it, and a no leaves it as it is. The run that asked goes on with the rest of the process itself, so a crash after the answer never leaves the rest resting on the old one. A process that does not say how is left out, because something may have acted on the answer already. Which answers may be changed in each function is not built, except in 1.1.1, 3.1.1 and 8.3.4.
 
 Model [`AnswerAgain.tla`](models/answer-again/AnswerAgain.tla), one process and four answers.
@@ -453,6 +464,7 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [request-owner](models/request-owner/RequestOwner.tla) | A request asks its owner's one program ([part 2](what-an-action-sets-off.md#whom-a-request-asks)) | `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold; `ro-every.cfg`, `ro-race.cfg` and `ro-silent.cfg` break |
 | [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
 | [out-of-tries](models/out-of-tries/OutOfTries.tla) | A run out of tries goes on once a person writes the record by hand, and never because a program did ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `oot-design.cfg` holds; `oot-deaf.cfg` and `oot-echo.cfg` break |
+| [last-look](models/last-look/LastLook.tla) | A run looks once more for records that came since it read before it says done ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break |
 | [answer-again](models/answer-again/AnswerAgain.tla) | An answer a person changes stands until the new one is taken, and the same run works the rest out from it ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `aa-design.cfg` holds; `aa-withdraws.cfg` and `aa-secondrun.cfg` break |
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |

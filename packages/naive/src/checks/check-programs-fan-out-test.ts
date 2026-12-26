@@ -128,10 +128,10 @@ test("fo-creates: two programs that only make new records pass; one that also ch
     return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`);
   };
   assert.deepEqual(made({}, {}), []);
-  assert.deepEqual(made({}, { makes: false, goal: ["title"] }), [`${B} ${C} goal`], "a create and a change of one type have no order");
+  assert.deepEqual(made({}, { makes: false, goal: ["title"] }), [`${B} ${C} goal`], "a create and a change that carries no act have no order");
   assert.deepEqual(made({}, { writes: [Goal] }), [`${B} ${C} goal`], "a carried write is the whole record");
 });
-test("fo-own: a program that only makes records and one that changes only its own subject's pass; two that both change, or a change with no subject, fail", () => {
+test("fo-own: a program that only makes records and one that changes a named field pass, with a subject or without one (EE-608); two that both change that field fail", () => {
   const typeOf = (place: string): string => place === placeOf(Goal) ? Goal.id : place;
   const changes = (id: string, subject: boolean): Program => process({ id: elementId(id), level: 3 }, {
     ...(subject ? { subject: Budget } : {}), triggers: [listens(Budget)],
@@ -140,7 +140,7 @@ test("fo-own: a program that only makes records and one that changes only its ow
   const made = (b: Program, c: Program): string[] => { const programs = asWritten([prog(A, { writes: [Budget] }), b, c], typeOf); return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`); };
   const makes = prog(B, { on: [listens(Budget)], makes: true });
   assert.deepEqual(made(makes, changes(C, true)), []);
-  assert.deepEqual(made(makes, changes(C, false)), [`${B} ${C} goal`]);
+  assert.deepEqual(made(makes, changes(C, false)), []);
   assert.deepEqual(made(changes(B, true), changes(C, true)), [`${B} ${C} goal`], "one record may name the subjects of both");
 });
 test("fo-raised: two programs that each correct only what they raised pass, and one that changes that field of any record fails", () => {

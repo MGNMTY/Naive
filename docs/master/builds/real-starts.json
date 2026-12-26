@@ -1,0 +1,53 @@
+{
+  "id": "real-starts",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484"
+  ],
+  "no_design": "It narrows what an existing check counts. No record, step or lifecycle is added, so there is nothing to walk or play.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program that only reads what was written is not counted, and one that also listens for it is counted once",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "twenty-one readers of one record pass the limit and twenty-one listeners do not",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two runs that wait for one record both go on when it is written, so two readers that write one record are still refused",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a way round through a reader is still refused as a loop",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the limit stays 20 with no exceptions",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-real-starts-test.ts"
+    ],
+    "skeleton": "682febaa86ba6d575b362850d33e257da994af8d",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-real-starts-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}
