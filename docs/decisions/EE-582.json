@@ -1,0 +1,28 @@
+{
+  "id": "EE-582",
+  "date": "2026-12-26",
+  "decision": "An input says beside itself what its element does when the record it read gets a new version, with one of three words. raise-at-gate puts the change in front of a person at the next phase gate. run-again asks for one run at once. leave does nothing, because the read was a snapshot by design. An input that states nothing is raised at the next phase gate. An input runs its element again only where a person wrote run-again on that input, one input at a time. Leaving a change alone is stated, and each change records that the element was left alone and why; it is never silent. A run started again writes its result beside a record a person approved and waits for a person to take it or keep the old one. A run that is still working, and is not standing at a question to a person, finishes on the version it read, and then its input's answer applies as to a finished run. A run standing at a question to a person is not decided here. Raising at the next gate is a seventh answer, added to the six that EE-543 lists.",
+  "why": "EE-543 asks every input to answer for a record that changed, and none did. When this was put to Torian, 6,276 inputs on 1,925 elements stated nothing, so running again by default would start runs across the business on every edit, and doing nothing by default is the silence the model breaks (RecordChangedSilence.cfg). Raising differs from the six answers of EE-543 in who acts and when: nothing stops or starts, and a person is asked later at a set moment. The six choices, their options and the recommended answer to each are in docs/master/builds/run-again-on-change.json. On 2026-12-26 at 15:50Z Torian was asked, as question 6 of nine: \"When a record a process read changes (1848). Recommended: raise it at the next phase gate by default, run again at once only where a person marks that input, and 'leave it alone' must be stated, never silent.\" (cmsg_01TRojivaFzywKqAKrsycdv8EcXsHxiu4J2iq53r7YixY3). Pull request 1848 lists the six choices, each with its recommendation. At 15:52Z he answered: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). The question named the default, which inputs run again, and stating a leave. The other three (an approved record, a run still working, and a seventh answer) were only in the pull request, and the agents read his answer as a yes to those too.",
+  "status": "in-force",
+  "related": [
+    "EE-543"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/metamodel/record-changed.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B2-the-element-contract-icom/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-inputs-on-change.ts"
+  }
+}

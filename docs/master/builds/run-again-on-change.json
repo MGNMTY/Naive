@@ -8,7 +8,7 @@
   "decisions": [
     "EE-543"
   ],
-  "no_design": "A specification with the owner's choices still open: the shape, the model and the failing tests are in the repository, and no design module is written until Torian has picked among the open choices below, because each choice changes what the module's finish line is.",
+  "no_design": "The build is one optional field on an element's input and two pure functions beside it. Its shape is the types in packages/naive/src/functions/metamodel/record-changed.ts and its behaviour is the model docs/master/B2-the-element-contract-icom/models/record-changed, which the frozen tests replay path by path, so a design module would say the same thing a second time. Torian settled the six choices on 2026-12-26 (EE-582).",
   "scope": {
     "keeps": "The rule: what an input answers when its record changes, for a finished run and for a run that is working.",
     "covered_by_pull_request_1809": "A run standing at a question to a person, and how any run is started again (https://github.com/MGNMTY/Naive/pull/1809).",
@@ -25,7 +25,10 @@
         "refuse an input that states nothing, so every input must be written"
       ],
       "recommended": "raise the change at the next phase gate",
-      "why": "It is the only option that costs nothing wrong on the day it ships: all 6,276 inputs that elements state today say nothing, so a default of running again would start runs across the whole business on every edit, a default of doing nothing is the silence the model breaks (RecordChangedSilence.cfg), and refusing would fail every element at once. The gate already puts records in front of a person (C1 3.1), so the default adds a line to a meeting that exists."
+      "why": "It is the only option that costs nothing wrong on the day it ships: all 6,276 inputs that elements state today say nothing, so a default of running again would start runs across the whole business on every edit, a default of doing nothing is the silence the model breaks (RecordChangedSilence.cfg), and refusing would fail every element at once. The gate already puts records in front of a person (C1 3.1), so the default adds a line to a meeting that exists.",
+      "chosen": "raise the change at the next phase gate",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26"
     },
     {
       "id": "b",
@@ -37,7 +40,10 @@
         "every input of a master record"
       ],
       "recommended": "none until a person writes it on the input, one input at a time",
-      "why": "Running again spends money and can reach outside the business, and no rule read from the record type alone knows where a stale fact costs real money. A person writing it on the input leaves a reviewed line for each one. The count of inputs that state nothing shows how far that has gone."
+      "why": "Running again spends money and can reach outside the business, and no rule read from the record type alone knows where a stale fact costs real money. A person writing it on the input leaves a reviewed line for each one. The count of inputs that state nothing shows how far that has gone.",
+      "chosen": "none until a person writes it on the input, one input at a time",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26"
     },
     {
       "id": "c",
@@ -49,7 +55,10 @@
       ],
       "recommended": "write the new result beside the approved one and wait for a person",
       "why": "This is the same question as the one pull request 1809 leaves open on its page for running a process again, under \"Open: a record that a person already approved\" (https://github.com/MGNMTY/Naive/pull/1809), and the recommendation is the same as its choice A, so the owner is asked once and one answer serves both. EE-543 already says a new version of a result that was approved or sent waits beside it, and the model's Overwrite path shows the other end: the business holds an approval of words that are gone. Refusing to run would leave the stale approved record standing with nothing beside it to compare.",
-      "same_question_as": "https://github.com/MGNMTY/Naive/pull/1809"
+      "same_question_as": "https://github.com/MGNMTY/Naive/pull/1809",
+      "chosen": "write the new result beside the approved one and wait for a person",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26"
     },
     {
       "id": "d",
@@ -59,7 +68,10 @@
         "silent: an input that states nothing is left alone and nothing is recorded"
       ],
       "recommended": "stated",
-      "why": "Silence cannot be told from neglect, which is the reason the gate records a skip (C1 3.1). With a stated leave the count of inputs that state nothing means nobody has looked yet, and it can only shrink."
+      "why": "Silence cannot be told from neglect, which is the reason the gate records a skip (C1 3.1). With a stated leave the count of inputs that state nothing means nobody has looked yet, and it can only shrink.",
+      "chosen": "stated",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26"
     },
     {
       "id": "e",
@@ -82,7 +94,10 @@
           "by": "https://github.com/MGNMTY/Naive/pull/1809",
           "recommended_there": "a run out of tries goes on when a person changed what its stuck step reads, and never on a write by a program's run"
         }
-      ]
+      ],
+      "chosen": "it finishes on the version it read, and the input's answer applies as to a finished run",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26"
     },
     {
       "id": "f",
@@ -93,7 +108,11 @@
         "not allowed: the default must be one of the six"
       ],
       "recommended": "a seventh answer, added by a new decision",
-      "why": "It differs from all six in who acts and when: nothing stops or starts, and a person is asked later at a set moment. Folding it into another answer would hide that a person is owed a look."
+      "why": "It differs from all six in who acts and when: nothing stops or starts, and a person is asked later at a set moment. Folding it into another answer would hide that a person is owed a look.",
+      "chosen": "a seventh answer, added by a new decision",
+      "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "agreed_on": "2026-12-26",
+      "decision": "EE-582"
     }
   ],
   "spec": {
@@ -172,6 +191,6 @@
     "frozen": [
       "packages/naive/src/functions/metamodel/record-changed-test.ts"
     ],
-    "agreed_by": ""
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
