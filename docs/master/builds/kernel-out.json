@@ -1,0 +1,44 @@
+{
+  "id": "kernel-out",
+  "realizes": [
+    "kernel/the-machine",
+    "kernel/vocabulary",
+    "kernel/edges-and-propagation",
+    "D14"
+  ],
+  "five_step": "2026-12-24-kernel-out",
+  "decisions": [
+    "EE-539"
+  ],
+  "no_design": "It moves files and deletes files and adds no behavior, so there is nothing to design. The change was prepared on 2026-12-24, and this record and its test were written on 2026-12-26, after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-539",
+        "case": "KO-1: if a file of the kernel's package or one of the seven views that left comes back, then the test fails",
+        "test": "scripts/kernel-left-test.ts"
+      },
+      {
+        "source": "EE-539",
+        "case": "KO-2: if a source file imports the kernel's package, then the test fails and names the file",
+        "test": "scripts/kernel-left-test.ts"
+      },
+      {
+        "source": "EE-539",
+        "case": "KO-3: if effect-base or statechart imports Naive or Daedalus, then the test fails and names the file",
+        "test": "scripts/kernel-left-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/kernel-left-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "scripts/kernel-left-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf"
+  }
+}
