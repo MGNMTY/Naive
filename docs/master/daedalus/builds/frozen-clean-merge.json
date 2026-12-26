@@ -1,0 +1,68 @@
+{
+  "id": "frozen-clean-merge",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "no_design": "It corrects one rule of preflight, a gate of the build kit, and touches no layer of the product.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/daedalus/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": [
+          "BuildSpecNoFreeze.cfg",
+          "BuildSpecNoVersion.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "the skeleton adds a test to a file main holds, and main changes another part of it: the clean merge of the two is not the builder's edit, also when main changes the file again later",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "main and the builder conflict in another file: a frozen file that merged cleanly is not the builder's edit",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      },
+      {
+        "source": "BuildSpecNoFreeze.cfg",
+        "case": "a test is loosened on top of main's change, or one space is added: the builder's edit, so gate 6 fails",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      },
+      {
+        "source": "BuildSpecNoFreeze.cfg",
+        "case": "main's version is put back, which drops the test the skeleton added: the builder's edit, so gate 6 fails",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "main changed the line the skeleton changed: a conflict settled by hand is the builder's edit, whichever text it keeps, also when the builder's .gitattributes tells git to keep both sides",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a frozen file is moved to another name: the builder's edit, so gate 6 fails",
+        "test": "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
