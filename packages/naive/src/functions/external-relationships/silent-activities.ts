@@ -201,7 +201,6 @@ export const SPECIFIED: readonly Specified[] = [
         missing: "nothing opens: nothing is licensed", poor: "one with no end date never falls due, so it is passed over",
         changed: REWORD, takenBack: DO_NOTHING },
     ],
-    notOnTheElement: { contract: "the element reads the right and the policy, and neither says that a licence exists or when it ends" },
   },
   {
     activity: "12.4.6.4",
@@ -212,7 +211,6 @@ export const SPECIFIED: readonly Specified[] = [
         missing: "nothing opens: no option is held", poor: "one that states no last day is passed over, and the register shows the day as missing",
         changed: REWORD + "; once it is taken up " + DO_NOTHING, takenBack: DO_NOTHING },
     ],
-    notOnTheElement: { contract: "the element reads the right and the policy, and neither says that an option exists or when it lapses" },
   },
   {
     activity: "12.4.7",

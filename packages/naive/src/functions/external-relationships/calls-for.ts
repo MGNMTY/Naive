@@ -5,9 +5,13 @@
 //   putsToAPerson    one open decision for each question called for
 //
 // Both write what is called for and not there yet. When the records change, an open one is worded again; when nothing
-// calls for it any more, it says so. One a person has answered is left as it stands, because the answer is theirs.
+// calls for it any more, it says so. One a person has answered is left as it stands, because the answer is theirs. So is
+// one that somebody else raised, a person or another process, under a name that begins as its own do.
 
+import { BLOCKS } from "../../engine/kinds/blocks.ts";
+import { statusIn } from "../../engine/kinds/record-kind.ts";
 import { create, modify, modifyRaised, placeOf, type Act, type TypedHandle } from "../../engine/program/acts.ts";
+import { routeOf } from "../../engine/program/records.ts";
 import { activity, task, taskId, type Activity, type Facts, type Rec } from "../../engine/program/program.ts";
 import { addDays } from "../../platform/clock.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -16,11 +20,11 @@ import { Request } from "../../records/types/request.record.ts";
 
 /** A record of the business: its id, how another record cites it, and what it holds. */
 export type Live<T> = { readonly id: string; readonly ref: string; readonly value: T };
-/** Every record of one type a run can see. */
+/** Every record of one type a run can see. One that does not say where it stands is where its type's lifecycle starts, such as an open dispute. */
 export const live = <T>(f: Facts, type: TypedHandle<T>): readonly Live<T>[] => {
-  const place = placeOf(type);
+  const place = placeOf(type), block = BLOCKS.find((b) => b.record === type.id && b.list === null);
   // The router checked each record against its schema when it was written, so its value has the type's shape.
-  return (f.records.get(place) ?? []).map((r) => ({ id: r.id, ref: place.endsWith(`/${r.id}`) ? place : `${place}/${r.id}`, value: r.value as T }));
+  return (f.records.get(place) ?? []).map((r) => ({ id: r.id, ref: routeOf(place, r.id), value: { ...r.value, ...(block && r.value[block.at] == null ? { [block.at]: statusIn(block, r.value) } : {}) } as T }));
 };
 /** Whether a day is still to come and at most this many days off. */
 export const within = (f: Facts, day: string | null | undefined, days: number): boolean => !!day && day >= f.today && day <= addDays(f.today, days);
@@ -29,6 +33,7 @@ export const within = (f: Facts, day: string | null | undefined, days: number): 
 export type Asked = { readonly wants: RecordHandle; readonly subject: string; readonly about: string; readonly basis: readonly [string, ...string[]] };
 /** One question for a person, and the record that raises it. */
 export type Question = {
+  /** What the activity's questions are named by, then the id of the record that raises this one. */
   readonly id: string;
   readonly question: string;
   readonly options: readonly [string, ...string[]];
@@ -38,7 +43,7 @@ export type Question = {
 export type Reason = { readonly kind: "for" | "against" | "context"; readonly claim: string };
 
 type Form<C> = {
-  /** The activity's own number, or the process's where it is one piece of work. */
+  /** The activity's own number, or the process's where it is one piece of work. The program then keys it `<process>.N1`. */
   readonly activity: string;
   readonly title: string;
   /** What has to be there for it to begin, in words. */
@@ -47,7 +52,7 @@ type Form<C> = {
   readonly reads: readonly [RecordHandle, ...RecordHandle[]];
   /** The records it looks at when they are there. */
   readonly mayRead?: readonly RecordHandle[];
-  /** Those of `reads` somebody is asked for when there is none. The others are only waited for. */
+  /** Those of `reads` somebody is asked for when there is none. With none of the others there is nothing to do, and nobody is asked. */
   readonly needs?: readonly RecordHandle[];
   readonly calls: (_f: Facts) => readonly C[];
 };
@@ -61,7 +66,11 @@ type Kind<C> = {
   readonly open: (_r: Rec) => boolean;
   /** What it says now that nothing calls for it, or null when it does not say what called for it. */
   readonly lapsed: (_r: Rec) => Value | null;
+  /** Whether another activity raised it, no longer calls for it and may hand it on to this one. */
+  readonly handedOn?: (_r: Rec) => boolean;
 };
+
+const processOf = (element: string): string => element.split(".").slice(0, 3).join(".");
 
 const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const place = placeOf(k.record), there = (f: Facts): readonly Rec[] => f.records.get(place) ?? [];
@@ -69,46 +78,60 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const missing = (f: Facts): readonly Rec[] => { const has = new Set(there(f).map((r) => r.id)); return called(f).filter((c) => !has.has(c.id)); };
   const stale = (f: Facts): readonly Rec[] => {
     const now = new Map(called(f).map((c) => [c.id, c.value]));
-    return there(f).filter(k.open).flatMap((r) => {
-      const next = now.get(r.id) ?? k.lapsed(r);
+    return there(f).flatMap((r) => {
+      const next = k.open(r) ? now.get(r.id) ?? k.lapsed(r) : k.handedOn?.(r) ? now.get(r.id) : null;
       if (!next) return [];
-      const owned = k.word.act === "modify" ? k.word.owns : [], value = { ...r.value, ...Object.fromEntries(owned.map((o) => [o, next[o]])) };
+      const owned = k.word.act === "modify" ? k.word.owns : [], value = { ...r.value, ...Object.fromEntries(owned.flatMap((o) => o in next ? [[o, next[o]]] : [])) };
       return JSON.stringify(value) === JSON.stringify(r.value) ? [] : [{ id: r.id, value }];
     });
   };
+  // A process that is one piece of work holds it as its first activity, so its tasks are numbered below that.
+  const at = processOf(form.activity) === form.activity ? taskId(form.activity, 1) : form.activity;
   const reads = form.reads, mayRead = [...form.mayRead ?? [], k.record], places = [...reads, ...mayRead].map(placeOf);
   return activity({
     title: form.title,
-    entry: { says: form.opens, reads: places, needs: (form.needs ?? []).map(placeOf), holds: (f) => missing(f).length + stale(f).length > 0 },
+    // The runner asks a person for each record type an entry reads and does not find, so the entry leaves out those nobody is
+    // asked for. It names what this activity writes itself, because a run that waits on no record at all counts as failed.
+    entry: { says: form.opens, reads: [...(form.needs ?? []).map(placeOf), place], holds: (f) => missing(f).length + stale(f).length > 0 },
     exit: { says: "everything the records call for is written, and nothing open says more than they do", reads: places, check: (f) => {
       const left = [...missing(f), ...stale(f)].map((r) => r.id);
       return left.length ? { ok: false, why: `not as the records stand: ${left.join(", ")}` } : { ok: true, why: "each one stands as the records call for it" };
     } },
     tasks: {
-      [taskId(form.activity, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
-      [taskId(form.activity, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads, mayRead, compute: stale }),
+      [taskId(at, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
+      [taskId(at, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads, mayRead, compute: stale }),
     },
   });
 };
 
+/** What a request says once the record it was raised from first no longer calls for it. */
+const doNothing = (r: Rec): string | null => { const by = (r.value["basis"] as readonly string[] | undefined)?.[0]; return by === undefined ? null : `Do nothing: ${by} no longer calls for this`; };
+/** Whether a request nobody has answered is one of these. The runner's own, for a record type that is not there at all, is named after the type alone. */
+const waiting = (r: Rec): boolean => r.value["status"] === "requested" && r.id.startsWith(`wants-${String(r.value["wants"])}-`);
+
 /** Raises a request for each thing its records call for. */
 export const asksFor = (form: Form<Asked>): Activity => built(form, {
-  record: Request, draw: create(Request), word: modifyRaised(Request, ["about"]),
+  record: Request, draw: create(Request), word: modifyRaised(Request, ["about", "from", "basis"]),
   drawn: (c, today) => {
     const id = `wants-${c.wants.id}-${c.subject}`;
     return { id, value: { id, wants: c.wants.id, about: c.about, from: form.activity, basis: c.basis, raised: today, status: "requested" } };
   },
-  open: (r) => r.value["from"] === form.activity && r.value["status"] === "requested",
-  lapsed: (r) => { const by = (r.value["basis"] as readonly string[] | undefined)?.[0]; return by === undefined ? null : { about: `Do nothing: ${by} no longer calls for this` }; },
+  open: (r) => r.value["from"] === form.activity && waiting(r),
+  lapsed: (r) => { const about = doNothing(r); return about === null ? null : { about }; },
+  // Two activities may want one thing for one subject and share the request. A run changes only what its own process raised.
+  handedOn: (r) => waiting(r) && processOf(String(r.value["from"])) === processOf(form.activity) && r.value["about"] === doNothing(r),
 });
 
-/** Opens a decision for each question its records raise. `named` starts the id of every one, which is how it knows its own. */
+/** The record a decision's first reason cites. */
+const citedBy = (r: Rec): string | undefined => (r.value["reasons"] as readonly { readonly citations?: readonly { readonly ref: string }[] }[] | undefined)?.[0]?.citations?.[0]?.ref;
+
+/** Opens a decision for each question its records raise. `named` starts the id of every one, and the id of the record that raises it ends it, which is how it knows its own. */
 export const putsToAPerson = (form: Form<Question> & { readonly named: string }): Activity => built(form, {
-  record: DecisionRecord, draw: create(DecisionRecord), word: modify(DecisionRecord, ["question", "options", "reasons"]),
+  record: DecisionRecord, draw: create(DecisionRecord, "id", { ids: [form.named] }), word: modify(DecisionRecord, ["question", "options", "reasons"], { ids: [form.named] }),
   drawn: ({ cites, reasons, ...q }) => ({ id: q.id, value: { ...q, reasons: reasons.map((r) => ({ ...r, citations: [{ ref: cites }] })), status: "open" } }),
-  open: (r) => r.id.startsWith(form.named) && r.value["status"] === "open",
+  open: (r) => r.value["status"] === "open" && r.id.startsWith(form.named) && [...form.reads, ...form.mayRead ?? []].some((t) => citedBy(r) === routeOf(placeOf(t), r.id.slice(form.named.length))),
   lapsed: (r) => {
-    const ref = (r.value["reasons"] as readonly { readonly citations?: readonly { readonly ref: string }[] }[] | undefined)?.[0]?.citations?.[0]?.ref;
-    return ref === undefined ? null : { question: r.value["question"], options: r.value["options"], reasons: [{ kind: "context", claim: `The ground for this question is gone: ${ref} no longer raises it. Withdraw it`, citations: [{ ref }] }] };
+    const ref = citedBy(r);
+    return ref === undefined ? null : { reasons: [{ kind: "context", claim: `The ground for this question is gone: ${ref} no longer raises it. Withdraw it`, citations: [{ ref }] }] };
   },
 });
