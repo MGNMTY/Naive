@@ -129,6 +129,25 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 1. A section held for a person's acceptance is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The person may save that same section while the agent's draft is held: the save supersedes the held draft, which is rejected with the reason and shown to the agent.
 2. Removing a section or a keyed entry (a competitor dropped, an objective retired) is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)), never a delete. Its history stays on the timeline, a reference to it resolves to the retired entry with a mark, and the door refuses new references to it.
 
+### 4.8 A master record keeps the period each version held
+
+A master record is the one class of record that is edited, so an edit must not destroy what it said
+before. A founder revisiting the problem statement at a phase gate reads what it said when the interviews
+that shaped it were run, and a report whose figures rest on the version that held in March still finds
+that version in June.
+
+So a write does not overwrite. The period the current version held closes on the day of the write and the
+new one opens from that day; two writes on one day leave one version, the day's last. The record type's
+own class decides which tables work this way: `master` is dated, an event, a list and a computed record
+are not. [The dated master record](models/dated-master-record/README.md) model-checks what that has to
+mean, and its three sabotage configs are the three ways to get it wrong. In Postgres 18 the invariant is
+the database's own: `primary key (business, id, during without overlaps)`
+([the shape](../../../packages/naive/src/store/postgres/shape/README.md)).
+
+Backdating a fact to the day it really started is not built (owner F-master): it needs a date on the
+write, and `version` has no field for one, so a record holds from the day it was written. Reading a record
+as it stood on an earlier date is not built either, though every period is there for it.
+
 ## 5. White box
 
 | Aspect | Internal design and binding (platform-independent) |
@@ -164,6 +183,7 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 - [7.2 The competitor list moves up to Strategy](runtime-scenarios.md#72-the-competitor-list-moves-up-to-strategy) (bug paths: `om-nomigration.cfg`, `om-partial.cfg`)
 - [7.3 The telos route opens for intake](runtime-scenarios.md#73-the-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
 - [7.4 The bank balance disagrees with the books](runtime-scenarios.md#74-the-bank-balance-disagrees-with-the-books)
+- [7.5 The founder renames a competitor the day after recording it](runtime-scenarios.md#75-the-founder-renames-a-competitor-the-day-after-recording-it) (bug paths: `DatedMasterRecordOverwrite.cfg`, `DatedMasterRecordTwoOpen.cfg`, `DatedMasterRecordGap.cfg`)
 - [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)
 - [An idea becomes a policy in force](record-draft.md#runtime-view-an-idea-becomes-a-policy-in-force) (bug paths: `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg`, `rd-replay.cfg`, `rd-anyread.cfg`, `rd-agent.cfg`)
 
@@ -189,30 +209,17 @@ stateDiagram-v2
   note right of held: other sections stay writable
 ```
 
-### 8.2 OwnerMigration model check
+Three model checks moved word for word to [runtime-scenarios.md](runtime-scenarios.md#model-checks-moved-out-of-the-readme), beside the scenarios that walk them:
 
-In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
+- [8.2 DatedMasterRecord](runtime-scenarios.md#82-datedmasterrecord-model-check): the design is `DatedMasterRecord.cfg`
+- [8.3 OwnerMigration](runtime-scenarios.md#83-ownermigration-model-check): the design is `om-design.cfg`
+- [8.4 PrereqLock](runtime-scenarios.md#84-prereqlock-model-check-a-route-locked-behind-itself): the design is `PrereqLock.cfg`
 
-| Config | Result |
-|---|---|
-| [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
-| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
-| [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
-
-### 8.3 PrereqLock model check: a route locked behind itself
-
-[PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
-
-| Config | Result |
-|---|---|
-| [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
-| [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |
-
-### 8.4 StorageNeed model check
+### 8.5 StorageNeed model check
 
 [StorageNeed](models/storage-need/StorageNeed.tla) checks [what a record type needs from storage](storage-needs.md) ([EE-486](../../decisions/EE-486.json)): `sn-design.cfg` holds in 15 states, and `sn-nowrite.cfg`, `sn-nopin.cfg` and `sn-mutable.cfg` each break `HeldMeansFits` in 3 steps.
 
-### 8.5 RecordDraft model check
+### 8.6 RecordDraft model check
 
 [RecordDraft](models/record-draft/RecordDraft.tla) checks [a record in draft](record-draft.md) ([EE-496](../../decisions/EE-496.json)): `rd-design.cfg` holds in 42 states. With one rule left out each, `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg` and `rd-replay.cfg` break `LiveIsComplete`, `rd-anyread.cfg` breaks `ReadIsLive` and `rd-agent.cfg` breaks `LiveIsAccepted`.
 

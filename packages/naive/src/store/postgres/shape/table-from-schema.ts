@@ -156,6 +156,64 @@ export const copyStatements = (t: Table): readonly string[] => {
   ];
 };
 
+/**
+ * The copy that fills a dated table, where the record's own history is the table. A master record is edited, so every
+ * version keeps the period it held: the open period closes on the day the next version is written, and the new one opens
+ * from that day. A second write on the same day replaces that day's row, because a period is a day and the day's last
+ * value is the day's value. Nothing earlier is ever touched, which is the one thing an `update` cannot promise
+ * (`docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md`).
+ *
+ * The day comes from the version's own clock, so a record holds from the day it was written. Backdating a fact to the
+ * day it really started is not built: it needs a date on the write, which `version` has no field for.
+ */
+export const datedCopyStatements = (t: Table): readonly string[] => {
+  const names = t.columns.map((c) => c.name);
+  const values = t.columns.map((c) => readsField(c));
+  const rest = restOf(t, "new.value");
+  return [
+    [
+      `create or replace function copy_${t.name}() returns trigger language plpgsql security definer set search_path = public, pg_temp as $copy$`,
+      "declare day date := new.at::date;",
+      "begin",
+      "  perform set_config('naive.engine', 'yes', true);",
+      "  -- A version that is not the newest changes nothing: the newest version is the record.",
+      `  if exists (select 1 from ${t.name} where business = new.business and id = new.id and n > new.n) then return new; end if;`,
+      "  -- The day's last value is the day's value.",
+      `  delete from ${t.name} where business = new.business and id = new.id and upper_inf(during) and lower(during) >= day;`,
+      "  -- The period the version before it held closes on this day.",
+      `  update ${t.name} set during = daterange(lower(during), day)`,
+      "   where business = new.business and id = new.id and upper_inf(during) and lower(during) < day;",
+      `  insert into ${t.name} (business, id, n, known, during, ${names.join(", ")}, rest)`,
+      `  values (new.business, new.id, new.n, now(), daterange(day, null), ${values.join(", ")}, ${rest});`,
+      "  return new;",
+      "end $copy$;",
+    ].join("\n"),
+    `drop trigger if exists fill_${t.name} on version;`,
+    `create trigger fill_${t.name} after insert or update on version for each row when (new.type = ${quote(t.type)}) execute function copy_${t.name}();`,
+  ];
+};
+
+/**
+ * Makes every period of a dated table again from the history alone: one row per version, each closing where the next
+ * one opens, the last left open. Two versions written on one day leave one row, the later one. Like the undated refill,
+ * this is what says the table is only ever a copy.
+ */
+export const datedRefillStatements = (t: Table): readonly string[] => {
+  const names = t.columns.map((c) => c.name);
+  const values = t.columns.map((c) => readsField(c, "v.value"));
+  return [
+    "select set_config('naive.engine', 'yes', true)",
+    `delete from ${t.name}`,
+    `insert into ${t.name} (business, id, n, known, during, ${names.join(", ")}, rest)
+     select v.business, v.id, v.n, now(), daterange(v.day, lead(v.day) over (partition by v.business, v.id order by v.day)), ${values.join(", ")}, ${restOf(t, "v.value")}
+     from (
+       select distinct on (business, id, at::date) business, id, n, value, at::date as day
+       from version where type = ${quote(t.type)}
+       order by business, id, at::date, n desc
+     ) v`,
+  ];
+};
+
 const restOf = (t: Table, from: string): string => t.inRest.length === 0 ? "'{}'::jsonb"
   : `coalesce((select jsonb_object_agg(k, v) from jsonb_each(to_jsonb(${from})) as e(k, v) where k in (${t.inRest.map(quote).join(", ")})), '{}'::jsonb)`;
 
