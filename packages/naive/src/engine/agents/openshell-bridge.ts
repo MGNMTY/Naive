@@ -10,6 +10,8 @@
 //
 // The sandbox id and its generation are lines in .naive/sandboxes.jsonl. They are never fields of the
 // worker record. A rerun applies a provenance line once, because the log names that line.
+// One sync runs at a time (.naive/sandboxes.lock), and a sandbox's id is logged before its policy is applied, so a
+// sync that is killed in between leaves a sandbox the next one finds in the log and deletes.
 // Create runs policyFor first. A worker wider than its role is refused and no command runs.
 // When openshell-prover is on PATH, create runs `openshell-prover check <policy> --boundary <boundary>`
 // before the hook. A refusal creates nothing.
@@ -34,20 +36,22 @@
 // A pending rule may be an MCP rule (openshell-proposals.ts): it carries its protocol, method and tool, and its
 // decision, its class and its candidate policy name the tool.
 //
+// Not built: finding a sandbox whose sync was killed while `sandbox create` was still running, because its id was never
+// printed. The commands here have run only against a stand-in, never a real OpenShell.
 // Not built: a workspace sandbox, because a worker belongs to one business and no workspace-level worker exists.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Effect, Option } from "effect";
+import { Effect, Option, Schedule } from "effect";
 import { readBlobEffect } from "../../core/blobs.ts";
 import { NotFound, Refused } from "../../core/effect/errors.ts";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
-import { entriesEffect } from "../../core/provenance.ts";
+import { entriesEffect, lockFile } from "../../core/provenance.ts";
 import type { Entry } from "../../core/provenance.ts";
-import { type AgentSandboxHook, type CommandResult, HostedRefusal, hostHook, isHosted, missingHook, sandboxHook } from "../../core/runtime.ts";
+import { type AgentCreateResult, type AgentDone, type AgentSandboxHook, type AgentSandboxSpec, type CommandResult, HostedRefusal, hostHook, isHosted, missingHook, sandboxHook } from "../../core/runtime.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { nowIso } from "../../platform/clock.ts";
 import { decisionFile, propose } from "../decisions.ts";
@@ -66,6 +70,16 @@ export const SANDBOX_LOG = ".naive/sandboxes.jsonl";
 
 /** Where a venture records an approved or denied network rule, by worker. Not a field of the worker. */
 export const RULES_LOG = ".naive/sandbox-rules.jsonl";
+
+/**
+ * `create` in two halves, which a host offers beside it when it can: `make` starts the sandbox and answers its id at
+ * once, and `ready` gives it its policy and providers. The bridge logs the id between them, so a sandbox whose maker is
+ * killed before `ready` is done is known and deleted. With `create` alone it cannot be.
+ */
+export type StagedSandboxHook = AgentSandboxHook & {
+  make?(_spec: AgentSandboxSpec): AgentCreateResult | Promise<AgentCreateResult>;
+  ready?(_sandboxId: string, _spec: AgentSandboxSpec): AgentDone | Promise<AgentDone>;
+};
 
 export type SandboxAction = "create" | "stop" | "delete";
 export type SandboxState = "none" | "running" | "stopped" | "deleted";
@@ -256,6 +270,17 @@ function viewsOf(lines: readonly SandboxLogLine[]): Map<string, SandboxView> {
   return views;
 }
 
+/** Every sandbox of the worker that the log says was made and not deleted, oldest first. One, unless an older bridge left more. */
+function liveOf(lines: readonly SandboxLogLine[], id: string): string[] {
+  const live = new Set<string>();
+  for (const line of lines) {
+    if (line.worker !== id || !line.sandbox_id) continue;
+    if (line.action === "delete") live.delete(line.sandbox_id);
+    else live.add(line.sandbox_id);
+  }
+  return [...live];
+}
+
 type WorkerFile = { readonly id: string; readonly status: WorkerStatus; readonly role: string; readonly writes: readonly string[] };
 
 function parseWorker(value: unknown): WorkerFile | null {
@@ -349,76 +374,69 @@ async function verdictFor(rule: PendingRule, boundary: string | null, injected: 
   }
 }
 
+/** How a host says that a sandbox it is asked to delete does not exist. Unproven against a real OpenShell. */
+const NOT_FOUND = /\bnot found\b|\bno such sandbox\b|\bdoes not exist\b/i;
+
+/** Runs `use` with the spec's policy in a temporary file, and removes the file however `use` ends. */
+async function withPolicyFile<T>(spec: AgentSandboxSpec, use: (_path: string) => Promise<T>): Promise<T> {
+  const dir = mkdtempSync(join(tmpdir(), "naive-sandbox-"));
+  const path = join(dir, "policy.yaml");
+  try {
+    writeTemp(path, spec.policy_yaml);
+    return await use(path);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** What a failed half of a create is reported as, once the sandbox it left was deleted, or could not be. */
+const halfMade = (why: string, id: string, kept: string | null): string => (kept ? `${why}; and openshell sandbox delete ${id} failed too, so it is still there: ${kept}` : why);
+
 /**
  * The OpenShell implementation of the agent hook. `run` is the openshell CLI.
- * create writes the policy, then `sandbox create`, `policy apply` and `provider attach`.
+ * make writes the policy and runs `sandbox create`; ready runs `policy apply` and `provider attach`; create is both.
  * The credential argument is the provider's name (`worker-token`), never the token.
  */
-export function openShellAgent(run: CommandRunner): AgentSandboxHook {
-  return {
-    async create(spec) {
-      const dir = mkdtempSync(join(tmpdir(), "naive-sandbox-"));
-      const path = join(dir, "policy.yaml");
-      try {
-        writeTemp(path, spec.policy_yaml);
-        const created = await run(["sandbox", "create", "--worker", spec.worker, "--generation", String(spec.generation), "--policy", path]);
-        const failed = commandError(created, "openshell sandbox create failed");
-        if (failed) throw new Error(failed);
-        const id = created.stdout.trim().split(/\s+/)[0] ?? "";
-        if (!id) throw new Error("openshell sandbox create printed no sandbox id");
-        // Past this point the sandbox exists and nothing has logged it. A step that fails deletes it before the
-        // failure is reported, or the next sync would make a second one beside it.
-        const unmake = async (why: string): Promise<never> => {
-          const removed = await run(["sandbox", "delete", id]);
-          const kept = commandError(removed, `and openshell sandbox delete ${id} failed too, so it is still there`);
-          throw new Error(kept ? `${why}; ${kept}` : why);
-        };
-        const applied = await run(["policy", "apply", id, "--policy", path]);
-        const applyFailed = commandError(applied, "openshell policy apply failed");
-        if (applyFailed) return await unmake(applyFailed);
-        for (const provider of spec.providers) {
-          const attached = await run(["provider", "attach", id, "--name", provider.name, "--credential", provider.credential]);
-          const attachFailed = commandError(attached, `openshell provider attach ${provider.name} failed`);
-          if (attachFailed) return await unmake(attachFailed);
-        }
-        return { sandbox_id: id };
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    },
-    async stop(sandboxId) {
-      const result = await run(["sandbox", "stop", sandboxId]);
-      const failed = commandError(result, "openshell sandbox stop failed");
-      if (failed) throw new Error(failed);
-      return { ok: true };
-    },
-    async delete(sandboxId) {
-      const result = await run(["sandbox", "delete", sandboxId]);
-      const failed = commandError(result, "openshell sandbox delete failed");
-      if (failed) throw new Error(failed);
-      return { ok: true };
-    },
+export function openShellAgent(run: CommandRunner): Required<StagedSandboxHook> {
+  const step = async (what: string, args: readonly string[], excuse?: RegExp): Promise<string> => {
+    const result = await run(args);
+    const failed = commandError(result, `openshell ${what} failed`);
+    if (failed && !excuse?.test(failed)) throw new Error(failed);
+    return result.stdout;
   };
+  const agent: Required<StagedSandboxHook> = {
+    make: (spec) => withPolicyFile(spec, (path) => step("sandbox create", ["sandbox", "create", "--worker", spec.worker, "--generation", String(spec.generation), "--policy", path])
+      .then((out) => ({ sandbox_id: out.trim().split(/\s+/)[0] ?? "" }))),
+    ready: (id, spec) => withPolicyFile(spec, async (path) => {
+      await step("policy apply", ["policy", "apply", id, "--policy", path]);
+      for (const provider of spec.providers) await step(`provider attach ${provider.name}`, ["provider", "attach", id, "--name", provider.name, "--credential", provider.credential]);
+      return { ok: true };
+    }),
+    async create(spec) {
+      const made = await agent.make(spec);
+      if (!made.sandbox_id) return made;
+      const { error } = await callHook(() => agent.ready(made.sandbox_id, spec));
+      if (!error) return made;
+      // The sandbox exists and only this call knows it, so it is deleted before the failure is reported.
+      throw new Error(halfMade(error, made.sandbox_id, (await callHook(() => agent.delete(made.sandbox_id))).error));
+    },
+    stop: (id) => step("sandbox stop", ["sandbox", "stop", id]).then(() => ({ ok: true })),
+    // A delete whose process was killed before it was logged is asked for again, and then there is nothing to delete.
+    delete: (id) => step("sandbox delete", ["sandbox", "delete", id], NOT_FOUND).then(() => ({ ok: true })),
+  };
+  return agent;
 }
 
 function providerNames(providers: readonly Provider[]): { name: string; credential: string }[] {
   return providers.map((provider) => ({ name: provider.name, credential: provider.credential }));
 }
 
-async function callHook(hook: AgentSandboxHook, action: SandboxAction, spec: Parameters<AgentSandboxHook["create"]>[0] | null, sandboxId: string | null): Promise<{ sandbox_id: string | null; error: string | null }> {
+/** One call to the hook: its answer, or the error it threw. */
+async function callHook<T>(call: () => T | Promise<T>): Promise<{ value: T | null; error: string | null }> {
   try {
-    if (action === "create") {
-      if (!spec) return { sandbox_id: null, error: "create had no policy" };
-      const created = await hook.create(spec);
-      if (!created.sandbox_id) return { sandbox_id: null, error: "create returned no sandbox id" };
-      return { sandbox_id: created.sandbox_id, error: null };
-    }
-    if (!sandboxId) return { sandbox_id: null, error: null };
-    if (action === "stop") await hook.stop(sandboxId);
-    else await hook.delete(sandboxId);
-    return { sandbox_id: sandboxId, error: null };
+    return { value: await call(), error: null };
   } catch (error) {
-    return { sandbox_id: null, error: error instanceof Error ? error.message : String(error) };
+    return { value: null, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -462,16 +480,32 @@ export const profileConnections = Effect.fnUntraced(function* (dir: string): Eff
   return out;
 });
 
+/** One sync at a time in a business. A second one waits, every 50 ms and up to ten minutes, because a create can pull an image. */
+export const SANDBOX_LOCK = ".naive/sandboxes.lock";
+const UNTIL_FREE = Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "10 minutes" }));
+
 /**
  * Applies every sandbox action the provenance log has not yet recorded.
+ * One sync runs at a time, because two that read the log before either wrote to it would make two sandboxes for one worker.
+ * A sandbox's id is logged as soon as the host gives it (key `<provenance>#made`), before its policy is applied, so a
+ * sync killed in between leaves a sandbox the next one deletes. A worker that has ended gets no sandbox any more: what
+ * it still had to create or stop is passed over, and every sandbox the log names for it is deleted.
  * Dry-run returns the actions and writes nothing. A worker whose create is refused blocks its later actions.
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
 export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
+  if (opts.dryRun) return yield* syncOnce(dir, opts);
+  const lock = lockFile(ventureFile(dir, SANDBOX_LOCK), 0).pipe(
+    Effect.retry({ schedule: UNTIL_FREE, while: (e) => e.op === "lock" }),
+    Effect.mapError((e): NaiveError => (e.op === "lock" ? new Refused({ rule: "sandbox-sync", message: "another sandbox sync of this business is still running" }) : e)));
+  return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts)));
+});
+
+const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
   // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
   const found = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
   if (!found) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
-  const hook: AgentSandboxHook = found;
+  const hook: StagedSandboxHook = found;
   const fs = yield* VentureFs;
   const venturePath = ventureFile(dir, "venture.json");
   if (!(yield* fs.exists(venturePath))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });
@@ -504,17 +538,47 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
   const blocked = new Set<string>(missing);
   for (const id of missing) errors.push({ worker: id, error: `${id} has a provenance line whose record bytes are missing, so its sandbox was not changed` });
   const dry = opts.dryRun === true;
+  const ended = new Set(transitions.filter((t) => worker.states[t.after].absorbing).map((t) => t.worker));
+  const log = Effect.fnUntraced(function* (transition: Transition, action: SandboxAction, sandboxId: string | null, generation: number, provenance: string) {
+    const line: SandboxLogLine = { at: nowIso(), worker: transition.worker, action, sandbox_id: sandboxId, generation, from: transition.before, to: transition.after, provenance };
+    yield* appendLog(logPath, line);
+    lines.push(line);
+    views.set(transition.worker, fold(views.get(transition.worker) ?? blank(transition.worker), line));
+  });
+  // Deletes sandboxes the log names, logging each under its own key, and answers the first error.
+  const remove = Effect.fnUntraced(function* (transition: Transition, ids: readonly string[], generation: number) {
+    for (const id of ids) {
+      const gone = yield* Effect.promise(() => callHook(() => hook.delete(id)));
+      if (gone.error) return gone.error;
+      yield* log(transition, "delete", id, generation, `${transition.key}#replaced`);
+    }
+    return null;
+  });
+  // Makes the sandbox, and logs its id before anything else can fail or be killed, when the host can say it that early.
+  const create = Effect.fnUntraced(function* (transition: Transition, spec: AgentSandboxSpec) {
+    const { make, ready } = hook;
+    const made = yield* Effect.promise(() => callHook(() => (make && ready ? make.call(hook, spec) : hook.create(spec))));
+    if (made.error || !made.value) return { value: null, error: made.error };
+    const id = made.value.sandbox_id;
+    if (!id) return { value: null, error: "create returned no sandbox id" };
+    if (!make || !ready) return { value: id, error: null };
+    yield* log(transition, "create", id, spec.generation, `${transition.key}#made`);
+    const done = yield* Effect.promise(() => callHook(() => ready.call(hook, id, spec)));
+    if (!done.error) return { value: id, error: null };
+    return { value: null, error: halfMade(done.error, id, yield* remove(transition, [id], spec.generation)) };
+  });
+  const apply = Effect.fnUntraced(function* (action: SandboxAction, id: string | null) {
+    if (!id) return { value: null, error: null };
+    const { error } = yield* Effect.promise(() => callHook<unknown>(() => (action === "stop" ? hook.stop(id) : hook.delete(id))));
+    return { value: id, error };
+  });
   for (const transition of transitions) {
-    if (appliedKeys.has(transition.key) || blocked.has(transition.worker)) continue;
     const action = sandboxActions(transition.before, transition.after);
-    if (!action) continue;
+    if (!action || appliedKeys.has(transition.key)) continue;
+    if (action === "delete" ? missing.includes(transition.worker) : blocked.has(transition.worker) || ended.has(transition.worker)) continue;
     const view = views.get(transition.worker) ?? blank(transition.worker);
-    if (action === "delete" && !view.sandbox_id) {
-      if (!dry) {
-        const line: SandboxLogLine = { at: nowIso(), worker: transition.worker, action, sandbox_id: null, generation: view.generation, from: transition.before, to: transition.after, provenance: transition.key };
-        yield* appendLog(logPath, line);
-        lines.push(line);
-      }
+    if (action === "delete" && !view.sandbox_id && liveOf(lines, transition.worker).length === 0) {
+      if (!dry) yield* log(transition, action, null, view.generation, transition.key);
       appliedKeys.add(transition.key);
       continue;
     }
@@ -523,7 +587,7 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
       errors.push({ worker: transition.worker, error: `${transition.worker} would stop a sandbox, and it has none` });
       continue;
     }
-    let spec: Parameters<AgentSandboxHook["create"]>[0] | null = null;
+    let spec: AgentSandboxSpec | null = null;
     let generation = view.generation;
     if (action === "create") {
       generation = view.generation + 1;
@@ -589,8 +653,8 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
         providers: providerNames(mapped.providers),
       };
     }
-    const planned = item(transition, action, action === "create" ? null : view.sandbox_id, generation);
     if (dry) {
+      const planned = item(transition, action, action === "create" ? null : view.sandbox_id, generation);
       pending.push(planned);
       views.set(transition.worker, fold(view, {
         at: "", worker: transition.worker, action, sandbox_id: action === "create" ? "dry-run" : view.sandbox_id,
@@ -599,34 +663,26 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
       appliedKeys.add(transition.key);
       continue;
     }
-    // Resume makes a new generation. The stopped sandbox it replaces is deleted first, under its own log key, so a
-    // create that then fails is still pending on the next sync and the old one is not deleted twice.
-    if (action === "create" && view.sandbox_id && view.state === "stopped") {
-      const replaced = yield* Effect.promise(() => callHook(hook, "delete", null, view.sandbox_id));
-      if (replaced.error) {
-        blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: replaced.error });
-        continue;
-      }
-      const gone: SandboxLogLine = { at: nowIso(), worker: transition.worker, action: "delete", sandbox_id: view.sandbox_id, generation: view.generation, from: transition.before, to: transition.after, provenance: `${transition.key}#replaced` };
-      yield* appendLog(logPath, gone);
-      views.set(transition.worker, fold(view, gone));
+    // Resume makes a new generation, and a create starts over when an earlier sync died after the host made the sandbox.
+    // Whatever the log still names for the worker is deleted first, under its own log key, so a create that then fails
+    // is still pending on the next sync and the old one is not deleted twice. An end deletes all but the last here too.
+    const live = liveOf(lines, transition.worker);
+    const old = action === "create" ? live : action === "delete" ? live.filter((id) => id !== view.sandbox_id) : [];
+    const kept = yield* remove(transition, old, view.generation);
+    if (kept) {
+      blocked.add(transition.worker);
+      errors.push({ worker: transition.worker, error: kept });
+      continue;
     }
-    const ran = yield* Effect.promise(() => callHook(hook, action, spec, view.sandbox_id));
+    const ran = spec ? yield* create(transition, spec) : yield* apply(action, view.sandbox_id);
     if (ran.error) {
       blocked.add(transition.worker);
       errors.push({ worker: transition.worker, error: ran.error });
       continue;
     }
-    const sandboxId = action === "create" ? ran.sandbox_id : view.sandbox_id;
-    const line: SandboxLogLine = {
-      at: nowIso(), worker: transition.worker, action, sandbox_id: action === "delete" ? sandboxId : sandboxId,
-      generation, from: transition.before, to: transition.after, provenance: transition.key,
-    };
-    yield* appendLog(logPath, line);
-    views.set(transition.worker, fold(view, line));
+    yield* log(transition, action, ran.value, generation, transition.key);
     appliedKeys.add(transition.key);
-    applied.push(item(transition, action, sandboxId, generation));
+    applied.push(item(transition, action, ran.value, generation));
   }
   return { ok: errors.length === 0, dry_run: dry, applied, pending, errors };
 });
