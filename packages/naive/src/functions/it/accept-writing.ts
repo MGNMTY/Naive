@@ -61,11 +61,14 @@ export const lacks = (s: Writing, e: Element, a: Activity): readonly string[] =>
     }
   }
 
-  const end: Placed = [...begin, ...s.writes.map((w) => [placeOf(left(w)), recordFor(s, w)] as const)];
+  // Each record stands under the id the activity gives it, so its check may ask for the very records its work called for.
+  const ids = (w: Write): readonly string[] => Object.values(a.tasks).flatMap((t) => t.kind === "generate" && t.writes === placeOf(left(w)) ? (t.each?.(facts(begin, a)) ?? []).flatMap((b) => b.about !== undefined && (w.act !== "ask" || b.fixed?.["wants"] === w.record.id) ? [b.about] : []) : []);
+  const mineOf = new Map(s.writes.map((w) => { const r = recordFor(s, w), id = ids(w)[0] ?? r.id; return [w, { ...r, id, value: "id" in r.value ? { ...r.value, id } : r.value }] as const; }));
+  const end: Placed = [...begin, ...s.writes.map((w) => [placeOf(left(w)), mineOf.get(w)!] as const)];
   if (!a.exit.check(facts(end, a)).ok) out.push("it is not done with every record it is to write there");
-  if (!a.exit.check(facts(end.filter(([p, r]) => !s.writes.some((w) => w.onlyIf !== undefined && w.act !== "modify" && p === placeOf(left(w)) && r.id === recordFor(s, w).id)), a)).ok) out.push("it is not done where nothing calls for what it writes only sometimes");
+  if (!a.exit.check(facts(end.filter(([p, r]) => !s.writes.some((w) => w.onlyIf !== undefined && w.act !== "modify" && p === placeOf(left(w)) && r.id === mineOf.get(w)!.id)), a)).ok) out.push("it is not done where nothing calls for what it writes only sometimes");
   for (const w of s.writes) {
-    const place = placeOf(left(w)), mine = recordFor(s, w);
+    const place = placeOf(left(w)), mine = mineOf.get(w)!;
     // Before a modify the record is there as the activity found it, so a record nobody touched must not count as done.
     const before = w.act === "modify" ? begin.filter(([p]) => p === place) : [];
     const rest = [...end.filter(([p, r]) => p !== place || r.id !== mine.id), ...before];

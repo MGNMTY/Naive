@@ -19,6 +19,7 @@ import { placeOf } from "../../engine/program/acts.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
 import { process as programOf, type Activity, type ProgramElement } from "../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace } from "../../engine/program/run.ts";
+import { readDataModel } from "../../records/index.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import type { Json } from "../../records/validate.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -42,6 +43,7 @@ const STEP: Readonly<Record<Giver, number>> = { input: 0, model: 2, person: 4, n
 export const SETTLED: readonly unknown[] = ["decided", "approved", "judged", "registered"];
 /** A state in which an input is there to be used, the likeliest first. An input whose specification calls for another one says so. */
 const IN_FORCE: readonly string[] = ["active", "live", "approved", "connected", "in-use", "issued", "registered", "submitted", "reviewed", "open"];
+const TYPES: ReadonlySet<string> = new Set(readDataModel().records.map((r) => r.id));
 /** A state in which an input is taken back. */
 const TAKEN_BACK: readonly string[] = ["retired", "withdrawn", "cancelled", "dropped", "superseded", "deleted", "revoked", "void", "disposed", "suspended", "not-applicable"];
 const enumOf = (s: Node): readonly Json[] => Array.isArray(s["enum"]) ? (s["enum"] as Json[]).filter((x) => x !== null) : [];
@@ -192,7 +194,7 @@ export const runAlone = async (s: Writing, a: Activity, runs: readonly [Run, ...
     const word = /exactly one word on the first line: ([a-z-]+)/i.exec(text)?.[1];
     if (word) return { text: `${word}\nThe test says so.`, calls: [], usage: null, model: "stand-in" };
     const wanted = /Write only the one record whose id is \\+"(.*?)\\+"/.exec(last)?.[1], asks = s.writes.filter((w) => w.act === "ask");
-    if (last.includes(`JSON array of ${placeOf(Request)} records`)) return { text: JSON.stringify(asks.filter((w) => wanted === undefined || asks.length === 1 || wanted.endsWith(w.record.id)).slice(0, wanted === undefined ? asks.length : 1).map((w) => ({ ...requested(w, now.round), ...(wanted === undefined ? {} : { id: wanted }) }))), calls: [], usage: null, model: "stand-in" };
+    if (last.includes(`JSON array of ${placeOf(Request)} records`)) return { text: JSON.stringify(asks.filter((w) => wanted === undefined || asks.length === 1 || wanted.endsWith(w.record.id) || w === asks.filter((x) => wanted.startsWith(`wants-${x.record.id}-`)).toSorted((x, y) => y.record.id.length - x.record.id.length)[0]).slice(0, wanted === undefined ? asks.length : 1).map((w) => ({ ...requested(w, now.round), ...(wanted === undefined ? {} : { id: wanted }) }))), calls: [], usage: null, model: "stand-in" };
     const answers = own.filter((w) => last.includes(`JSON array of ${placeOf(w.record)} records`)).map((w) => {
       const v = offered(w, last.includes("Your last answer was refused:") ? "clean" : "model", now.round, now.business, now.now);
       const about = /Write only the one record whose (\w+) is \\+"(.*?)\\+"/.exec(last);
@@ -270,8 +272,8 @@ export const restsOn = (from: readonly string[]): readonly string[] => from.filt
 const folderOf = (r: RecordHandle): readonly [string, string] => { const [head = "", tail = ""] = keptAt(r, "*").split("*"); return [head, tail]; };
 const isOf = (r: RecordHandle, file: string): boolean => { const [head, tail] = folderOf(r); return keptAt(r, "*").includes("*") ? file.startsWith(head) && file.endsWith(tail) && !file.slice(head.length, file.length - tail.length).includes("/") : file === keptAt(r, ""); };
 type Files = ReadonlyMap<string, Record<string, Json>>;
-/** The request the runner raises by itself for a type that has no record (`requestIdFor`). */
-const raisedByRunner = (file: string): boolean => /(^|\/)wants-[a-z0-9-]+\.json$/.test(file);
+/** The request the runner raises by itself for a type that has no record (`requestIdFor`). An activity's own request says what it is about as well: `wants-<type>-<subject>`. */
+const raisedByRunner = (file: string): boolean => { const type = /(^|\/)wants-([a-z0-9-]+)\.json$/.exec(file)?.[2]; return type !== undefined && TYPES.has(type); };
 const names = (t: RunTrace, r: RecordHandle): boolean => {
   const words = [...(t.waitsFor ?? []), ...(t.wants ?? []), t.why, ...t.lines.map((l) => `${l.note}${JSON.stringify(l.question ?? "")}`)].join("\n");
   return [r.id, placeOf(r), r.id.replaceAll("-", " ")].some((x) => words.includes(x));
