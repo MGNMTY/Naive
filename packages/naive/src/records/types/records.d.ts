@@ -298,6 +298,57 @@ export type Adapter = {
   note?: string;
 };
 
+/** One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it. At <business>/business/advice-given/<id>.json (ISO 37000:2021 stakeholder engagement). */
+export type AdviceGiven = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The question put to them */
+  question: string;
+  /** The relationship id: one party in one role, where the question bears on one */
+  relationship?: string;
+  /** The person id, or the party id of someone outside */
+  advisor: string;
+  /** What they know of the matter */
+  knows?: string;
+  /** What they were told */
+  told?: string;
+  /** What they were asked to keep to themselves */
+  keep_private?: string;
+  /** What they stand to gain from the answer, or that they stand to gain nothing */
+  stake: string;
+  /** What they advised, in writing */
+  said?: string;
+  /** Where another advisor said something else */
+  differs?: {
+    /** The id of the other advice */
+    advice: string;
+    /** Where the two differ */
+    how: string;
+  }[];
+  /**
+   * The day they gave it
+   * @format date
+   */
+  heard_on?: string;
+  /** The route of the meeting or interaction it was given in */
+  heard_in?: string;
+  /**
+   * When they are asked again
+   * @format date
+   */
+  ask_again_on?: string;
+  /** What was done with the advice, and why where it was not followed */
+  done?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One position the business takes on a rule or a public question: what it asks for, why, which bodies it would be put to, and whether asking crosses a lobbying registration or reporting line. Most businesses hold none, and a record saying the business does not lobby is a real answer. At <business>/relationships/advocacy/<id>.json (US Lobbying Disclosure Act LD-1 and LD-2 disclosure fields). */
 export type AdvocacyPosition = {
   /** The business this record belongs to */
@@ -1767,7 +1818,7 @@ export type ContinuityPlan = {
   updated?: string;
 };
 
-/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
+/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
 export type Contract = {
   /** The business this record belongs to */
   venture?: string;
@@ -1778,7 +1829,7 @@ export type Contract = {
   /** The party id of the person or organization on the other side */
   counterparty: string;
   /** What kind of agreement it is */
-  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "other";
+  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "investor-rights" | "side-letter" | "membership" | "memorandum" | "grant" | "sponsorship" | "other";
   /** Which side of it the business is on */
   our_role?: "buyer" | "seller" | "employer" | "borrower" | "lender" | "licensor" | "licensee" | "partner";
   /**
@@ -1808,7 +1859,7 @@ export type Contract = {
     kind: "obligation" | "permission" | "prohibition" | "covenant";
     text: string;
     /** Which side the term binds */
-    on?: "us" | "them";
+    on?: "us" | "them" | "both";
     /** The function or role that must meet it */
     owner?: string;
     /** The route of the record the figure comes from, where the term tests one */
@@ -1942,6 +1993,108 @@ export type Contract = {
     /** Which side asked */
     asked_by?: "us" | "them";
   }[];
+  /** What is to be supplied, one line per item. Left out where quote names a quote that holds the lines. How a charge is worked out sits in charges */
+  lines?: {
+    /** The good or service */
+    description: string;
+    /** The inventory item id, where the business holds one */
+    item?: string;
+    /** How much of it */
+    quantity?: number;
+    /** What one unit is, such as each, kilogram or hour */
+    unit?: string;
+    /** The price of one unit */
+    unit_price?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** When and how what is owed is paid, in the words of the agreement, such as 30 days from delivery */
+  payment_terms?: string;
+  /** The contract id this one changes, always the one first signed, which is never rewritten. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, a term named in removes is gone, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds */
+  amends?: string;
+  /** The ids of the terms of the contract in amends that no longer hold. Left out when amends is */
+  removes?: string[];
+  /** The contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled */
+  replaces?: string;
+  /** For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one */
+  quote?: string;
+  /** The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty */
+  allowed_by?: string;
+  /** The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back */
+  ending?: {
+    /**
+     * The day the notice was given
+     * @format date
+     */
+    notice_on: string;
+    /** Which side gave it. The business gives notice only after a person decided to */
+    by: "us" | "them";
+    /**
+     * The last day it runs because of the notice, whatever day was signed in ends
+     * @format date
+     */
+    last_day: string;
+    /** Why it is ended, with no personal details */
+    reason?: string;
+  };
+  /** For an agreement with a sales partner, what the two sides set out to do together. Left out for every other kind */
+  selling_together?: {
+    /** The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it */
+    goals?: {
+      /** The goal id */
+      goal: string;
+      /** Whether this partner alone is to reach it, or all partners of the alliance together */
+      set_for: "this-partner" | "whole-alliance";
+      /** The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term */
+      term?: string;
+    }[];
+    /** The product ids the partner may sell. Left out when it covers everything the business sells */
+    products?: string[];
+    /** The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place */
+    regions?: string[];
+    /** The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group */
+    segments?: string[];
+    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met */
+    stages?: {
+      /** A short name for the stage */
+      id: string;
+      /** What the two sides do together in this stage */
+      stage: string;
+      /** What must be true before the stage begins, one condition per line */
+      opens_when: string[];
+    }[];
+    /** How the partnership would be ended in good order */
+    wind_down?: {
+      /** What sets a wind-down off, one event per line */
+      set_off_by?: string[];
+      /** What happens to the customers the two sides share, and who serves them afterwards */
+      customers?: string;
+      /** What happens to stock, materials and anything else the two sides share or hold for each other */
+      assets?: string;
+    };
+    /** How the two sides decide what they must decide together */
+    joint_decisions?: {
+      /** What the decision is about, such as a joint promotion */
+      about: string;
+      /** Who from each side decides it, and how they reach a yes */
+      how: string;
+    }[];
+    /** The steps a dispute goes through before it reaches a court, in order */
+    dispute_steps?: {
+      /** What is done, and by whom on each side */
+      step: string;
+      /** How many days the step may take before the next one begins */
+      days?: number;
+    }[];
+  };
+  /**
+   * When the business next reviews it
+   * @format date
+   */
+  review_due?: string;
+  /** What the business may not tell others about it, one line each */
+  confidential?: string[];
   /**
    * When it last changed
    * @format date
@@ -2163,6 +2316,80 @@ export type CorrectiveAction = {
   verified_by?: string;
   /** The decision record id the person settled the plan and its displacement with */
   decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One piece of work asked of an outside lawyer or expert on one legal matter, such as advice, a filing or a report on how the case stands: what was asked for and by when, what it says of the case, what the business must choose, and what the check of it found. It is resolved when the work is handed over and closed when a person confirms that it answers what was asked. At <business>/relationships/counsel-work/<id>.json (ISO 9001:2015 clause 8.4 on what outside parties provide; UTBMS task codes). */
+export type CounselWork = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The legal matter id */
+  matter: string;
+  /** The party id of the lawyer or expert */
+  from: string;
+  /** What kind of work it is */
+  kind: "advice" | "filing" | "paper" | "status-report" | "expert-report" | "other";
+  /** What was asked for */
+  asked: string;
+  /**
+   * The day it was asked for
+   * @format date
+   */
+  asked_on?: string;
+  /**
+   * The day it is wanted
+   * @format date
+   */
+  due?: string;
+  /**
+   * The day it was handed over
+   * @format date
+   */
+  received_on?: string;
+  /** Where the case stands, as it says */
+  stands?: string;
+  /** What comes next */
+  next?: string;
+  /** What the business must choose */
+  choices?: {
+    /** What must be chosen */
+    choice: string;
+    /**
+     * The day it must be chosen by
+     * @format date
+     */
+    by: string;
+  }[];
+  /** How they think it will end */
+  likely_end?: string;
+  /** What that end could cost */
+  could_cost?: {
+    value: number;
+    currency: string;
+  };
+  /** Work done and not yet billed on the day it reports */
+  unbilled?: {
+    value: number;
+    currency: string;
+  };
+  /** What the next period is expected to cost */
+  next_cost?: {
+    value: number;
+    currency: string;
+  };
+  /** Whether it answers what was asked, and what is missing */
+  check_found?: string;
+  /** The artifact id of the work itself */
+  document?: string;
+  /** The person ids of those who may read it, so that it stays confidential */
+  readers?: string[];
   /**
    * When it last changed
    * @format date
@@ -3409,6 +3636,71 @@ export type ElementRetirement = {
   replaced_by?: string;
   /** The person who approved the retirement */
   decided_by?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come. At <business>/relationships/engagement-programs/<id>.json (AA1000 Stakeholder Engagement Standard 2015, plan and prepare). */
+export type EngagementProgram = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The relationship id: one party in one role; one plan serves one relationship */
+  relationship: string;
+  /** What the business wants from the engagement, set before any contact */
+  purpose: string;
+  /** What will show that it works, set before it starts */
+  signs: string[];
+  /** Who makes the first contact, and through whom */
+  opening?: {
+    /** The person id of whoever makes the first contact */
+    by: string;
+    /** The party id of whoever introduces them, where someone does */
+    through?: string;
+  };
+  /** The contacts planned, in order */
+  steps?: {
+    /** A short name for the contact, unique in the plan */
+    id: string;
+    /** How they are reached */
+    means: "meeting" | "call" | "letter" | "email" | "paper" | "event" | "teaching" | "trade-group";
+    /** What this contact is for */
+    purpose: string;
+    /** The person id of whoever makes it */
+    by: string;
+    /**
+     * The day it is planned for, where one is set
+     * @format date
+     */
+    planned_for?: string;
+    /** What must be read or prepared first */
+    prepare?: string[];
+    /** What the other side gives back */
+    answer?: string;
+    /**
+     * The day their answer is due
+     * @format date
+     */
+    answer_by?: string;
+  }[];
+  /** How long to wait before the next contact */
+  spacing?: {
+    /** The least time between two contacts, as an ISO 8601 duration such as P30D */
+    wait: string;
+    /** The person id of whoever set it, because only a person does */
+    set_by: string;
+  };
+  /** The most contacts to make; with none set, only a refusal or a person ends it */
+  most_contacts?: {
+    count: number;
+    /** The person id of whoever set the limit */
+    set_by: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -5705,6 +5997,41 @@ export type Interaction = {
   updated?: string;
 };
 
+/** One interest that someone who decides or acts for the business said they have in a matter: who they are, the matter, what they or someone close to them stands to gain, the day they said so, and what was done about it. A person closes it, which is the agreement to what was done. At <business>/relationships/interests/<id>.json (ISO 37009:2025 conflict of interest; ABA Model Rule 1.7). */
+export type InterestDeclaration = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The person id, or the party id of someone outside */
+  person: string;
+  /** In what capacity they decide or act for the business */
+  capacity: "director" | "manager" | "outside-counsel" | "other";
+  /** The route of the matter it bears on, such as a legal matter, a board meeting or a decision */
+  matter: string;
+  /** What they, someone close to them or another client stands to gain or lose */
+  interest: string;
+  /** Whose interest it is */
+  whose: "their-own" | "someone-close" | "another-client";
+  /**
+   * The day they said so
+   * @format date
+   */
+  declared_on: string;
+  /** What was done about it */
+  handled_by?: "nothing-needed" | "left-the-room" | "did-not-vote" | "gave-up-the-work" | "gave-up-the-interest" | "consent-in-writing";
+  /** Why that was enough */
+  reason?: string;
+  /** The person id of whoever said it was enough, who is never the one who declared it */
+  answered_by?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** Patterns that mark internal text, which public output must never contain (packages/naive/src/engine/check-leaks.ts). Naive's own list is packages/naive/src/engine/internal-terms.json; a venture's founder edits its own at <venture>/governance/internal-terms.json, for unannounced codenames and internal jargon. A pattern with severity warn is reported without failing, for a term whose status a person has not decided yet. */
 export type InternalTerms = {
   note?: string;
@@ -5911,6 +6238,52 @@ export type IpAsset = {
     /** The contract id or the rule it comes from */
     source?: string;
   }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it. At <business>/relationships/ip-uses/<id>.json (ISO 56005:2020 intellectual property management). */
+export type IpUse = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The id of the intellectual property asset */
+  right: string;
+  /** Who uses it, by the name they use it under */
+  used_by: string;
+  /** The party id, once the business holds a party record for them */
+  party?: string;
+  /** Where it was seen: a link, a shop, a product or a registry entry */
+  where: string;
+  /**
+   * Since when, as far as is known
+   * @format date
+   */
+  since?: string;
+  /**
+   * The day it was found
+   * @format date
+   */
+  found_on: string;
+  /** The person or program that found it */
+  found_by?: string;
+  /** Where they looked */
+  searched?: string;
+  /** Whether they may use it */
+  allowed: "unknown" | "licensed" | "allowed-by-law" | "not-allowed";
+  /** The contract id that allows it, where one does */
+  licence?: string;
+  /** Whether they keep to the licence's terms */
+  terms_kept?: "unknown" | "kept" | "broken";
+  /** What was done about it */
+  done?: string;
+  /** The legal matter id, where it became one */
+  matter?: string;
   /**
    * When it last changed
    * @format date
@@ -6566,7 +6939,7 @@ export type LegalHold = {
   updated?: string;
 };
 
-/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
+/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
 export type LegalMatter = {
   /** The business this record belongs to */
   venture?: string;
@@ -6644,6 +7017,56 @@ export type LegalMatter = {
     lapses_on?: string;
     /** What came of it */
     answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
+  /** What happened, as the business knows it, one fact per line */
+  facts?: {
+    /** The fact */
+    fact: string;
+    /** The routes of the records that show it */
+    evidence?: string[];
+  }[];
+  /** The legal question the business needs answered */
+  question?: string;
+  /** The laws, duties and contracts it turns on, by route where the business holds a record */
+  turns_on?: string[];
+  /** What the business could lose. The sum, where there is one, is in exposure */
+  could_lose?: string;
+  /** What the business could win */
+  could_win?: string;
+  /** The dates that must not be missed */
+  dates?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What is due */
+    what: string;
+    /** The route of the notice or contract that sets it */
+    from?: string;
+  }[];
+  /** The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record */
+  tasks?: {
+    /** A short name for the task, unique in the matter */
+    id: string;
+    /** What must be done */
+    what: string;
+    /** Who does it */
+    done_by: "business" | "outside-counsel";
+    /** The person id, for a task the business does itself */
+    person?: string;
+    /** What a lawyer has to know, for a task given to one */
+    knowledge?: string;
+    /**
+     * The day it has to be done by
+     * @format date
+     */
+    due?: string;
+    /** What it may cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
   }[];
   /**
    * When it last changed
@@ -7525,6 +7948,91 @@ export type MarketingSitemap = {
     [key: string]: unknown;
   };
   [key: string]: unknown;
+};
+
+/** One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it. At <business>/relationships/matter-budgets/<id>.json (LEDES budget format; UTBMS task codes; ABA Model Rule 1.5). */
+export type MatterBudget = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The legal matter id */
+  matter: string;
+  /** The party id of the lawyer or firm that sent it */
+  from: string;
+  /** Its number among the budgets sent for this matter */
+  version: number;
+  /**
+   * The day it was sent
+   * @format date
+   */
+  sent_on?: string;
+  /** How they mean to handle the matter */
+  plan?: string;
+  /** The result they expect */
+  expected_result?: string;
+  /** What each stage will cost; the total is the sum of the fees and the expenses */
+  stages: {
+    /** The stage of the work */
+    name: string;
+    /** The UTBMS code its hours are billed under, such as L110 */
+    task_code?: string;
+    /** What its fees will come to */
+    cost: {
+      value: number;
+      currency: string;
+    };
+    /**
+     * When it will be done
+     * @format date
+     */
+    by?: string;
+    /** The hours expected */
+    hours?: number;
+    /** What it will cost beside the fees */
+    expenses?: {
+      /** Travel, an expert, an investigator or another cost */
+      what: string;
+      /** What it will come to */
+      amount: {
+        value: number;
+        currency: string;
+      };
+    }[];
+  }[];
+  /** The hourly rates behind the figures */
+  rates?: {
+    /** The lawyer, or their level, the rate is for */
+    who: string;
+    /** What an hour costs */
+    rate: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** The guesses the figures rest on */
+  assumptions?: string[];
+  /** What Finance found when it read it */
+  finance_found?: string;
+  /** Which functions the work serves, and whether each stands behind the cost */
+  serves?: {
+    /** The function id */
+    function: string;
+    /** Whether it stands behind the cost */
+    backs: boolean;
+  }[];
+  /** What the business asked them about it before saying yes or no */
+  questions?: string[];
+  /** How a later change is told and agreed */
+  change_rule?: string;
+  /** The artifact id of the budget as it was sent */
+  document?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One meeting (EE-200), at operations/meetings/<id>.json (route operations/meeting/[id]): a goal, the outcome that shows it was reached, who attends (people and agents), an agenda worked in order, the minutes, the outcome and what each attendee takes away. A meeting may walk a function workflow (`workflow`), with one agenda item per step. It follows the practice that a meeting states its purpose and desired outcome before it starts and ends with decisions and owned actions recorded (Lencioni, Death by Meeting, 2004; Rogelberg, The Surprising Science of Meetings, 2019). Status: planned, then open, then closed or abandoned. A closed meeting has its outcome and the time it closed, and no agenda item is still pending. Closed meetings are what agents read as shared memory: an app derives each attendee's memory from them, and nothing copies a meeting into a second record. A meeting spans functions, so the type names none (function null); the gate and the team plan decide who writes it. */
@@ -11201,6 +11709,62 @@ export type Reference = {
       why: string;
     };
   }[];
+};
+
+/** One judgement, on one day, of the business's tie with one outside body: how much the body can help or harm the business, how good the tie is and what shows it, where it is weak, and what it would take to better it. A later judgement is a new record. Who holds the tie is on the relationship. At <business>/relationships/assessments/<id>.json (AA1000 Stakeholder Engagement Standard 2015, map stakeholders). */
+export type RelationshipAssessment = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The relationship id: one party in one role */
+  relationship: string;
+  /**
+   * The day it was judged
+   * @format date
+   */
+  assessed_on: string;
+  /** The person id of whoever judged it, because a judgement nobody owns is no fact */
+  assessed_by: string;
+  /** How much the body can help or harm the business */
+  influence: "low" | "medium" | "high";
+  /** How it can help */
+  can_help?: string;
+  /** How it can harm */
+  can_harm?: string;
+  /** How good the tie is */
+  standing: "none" | "weak" | "sound" | "strong";
+  /** The routes of the meetings, interactions or other records that show it, or that no record does */
+  shown_by: string[];
+  /** Whether the relationship does what it is for */
+  meets_purpose?: "yes" | "partly" | "no";
+  /** What is good about it */
+  works?: string[];
+  /** Where the tie is weak or missing */
+  gaps?: string[];
+  /** Each sign the engagement program set, and whether it was seen */
+  signs?: {
+    /** The sign, as the program words it */
+    sign: string;
+    /** Whether it was seen */
+    seen: boolean;
+  }[];
+  /** What it would take to better it */
+  takes?: {
+    /** Who it would take */
+    people?: string;
+    /** The working time it would take */
+    hours?: number;
+    /** The money it would take */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built. */
