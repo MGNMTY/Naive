@@ -65,7 +65,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-listed-writes-test.ts"
     ],
-    "skeleton": "185d7c7eeaa15679e61a05e02f913468a9648e5f",
+    "skeleton": "be4f98af158ea950ed6d37e46d771c8826bbb9ae",
     "frozen": [
       "packages/naive/src/checks/check-programs-listed-writes-test.ts"
     ],
