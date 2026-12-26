@@ -13,7 +13,8 @@
     "kinds": [],
     "effect": [
       "tools/repos/effect/packages/effect/src/cluster/RunnerStorage.ts",
-      "tools/repos/effect/packages/effect/src/cluster/ShardingConfig.ts"
+      "tools/repos/effect/packages/effect/src/cluster/ShardingConfig.ts",
+      "tools/repos/effect/packages/effect/src/cluster/Snowflake.ts"
     ],
     "edge_cases": [
       {
@@ -23,7 +24,7 @@
       },
       {
         "source": "2026-12-25-runs-on-postgres",
-        "case": "while a model is asked, no transaction is open and no lock is held but the run's own",
+        "case": "while a model is asked, no transaction is open and no lock is held but the run's own and its copy's number",
         "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
       },
       {
@@ -34,6 +35,16 @@
       {
         "source": "2026-12-25-runs-on-postgres",
         "case": "the same process started twice at once is one run",
+        "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "no two copies of the engine have one number, from their first message on, so none writes over another's message",
+        "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a copy that loses its session, and finds its number taken, goes on under another",
         "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
       }
     ],
