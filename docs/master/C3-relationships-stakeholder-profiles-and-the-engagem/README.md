@@ -70,7 +70,7 @@ The customer profile is the customer role's stakeholder profile: `icp-profile` m
 
 ### 4.2 Relationship (port functions write it)
 
-One node per party per role: `relationship/<party>/<role>`. A party may hold several roles, with one relationship per role (decided 03:04Z). The party record stays the one name for the person or organization (built). The role says which profile it answers. Mail and messages stay in the founder's own tools, which the box points at through a connection. A person's name, email, phone number and profile link are in one table of the business's own database, and a record names the person by a code (EE-563).
+One node per party per role: `relationship/<party>/<role>`. A party may hold several roles, with one relationship per role (decided 03:04Z). The party record stays the one name for the person or organization (built). The role says which profile it answers. Mail and messages stay in the founder's own tools, which the box points at through a connection. A person's name, email and phone number are in one table of the business's own database, and a record names the person by a code (EE-563).
 
 | Role | Port function that finds and keeps it | Element (membership test still to run) | Commit means |
 |---|---|---|---|
