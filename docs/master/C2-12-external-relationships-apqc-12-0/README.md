@@ -132,7 +132,7 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
 
-The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` is the draft's `stakeholder-agreement`, kept for 12's own counterparty roles, owner 12.4 as above. Record types the re-derivation binds and no contract here holds yet: `meeting-obligation`, `engagement-program` and 12's part of the out log (Open work).
+The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` stays one type for every party outside, owner 12.4 as above; the draft's `stakeholder-agreement` is not made (EE-598). Record types the re-derivation binds and no contract here holds yet: `meeting-obligation`, `engagement-program` and 12's part of the out log (Open work).
 
 ## Runtime view
 
