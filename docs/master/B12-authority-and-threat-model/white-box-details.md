@@ -56,9 +56,9 @@ The runtime view of an import is part 7.1.
 ### 5.3 What never enters the box
 
 - **Credentials:** tokens live in the token vault, a Naive platform service (Nango behind one connection port. Decided 12-14). The box holds only connection records (provider, scopes, status) and a pointer.
-- **Contact details:** they never enter a record. A record names a person by a code. Not built: the one table, `contact_detail`, that holds the name, email, phone number and profile link behind a code (EE-563).
-  - The founder's AI can add a row to it and never reads one. A person who may read interviews still needs a right of its own to read it.
-  - Deleting a person takes out their rows and leaves a keyed hash of each address, so they are not asked again under a new code. The business's records stay, a transcript among them.
+- **Contact details:** they never enter a record. A record names a person by a code. Not built: the one table, `contact_detail`, that holds the name, email and phone number behind a code (EE-563). Proposed: a profile link too.
+  - Proposed: the founder's AI can add a row to it and never reads one. A person who may read interviews still needs a right of its own to read it.
+  - Deleting a person takes out their rows. The business's records stay, a transcript among them. Proposed: a keyed hash of each address stays, so they are not asked again under a new code.
   - What came in through a channel is still recognized by its keyed hash (C5). The HMAC secret is a Naive platform key service.
 - **Secrets in records, logs or prompts:** referred to by variable name only; a redacted secret wrapper in the binding (D5).
 - **Confidential internals:** the research engine and the agent and training pipeline stay out of public docs and the package.
