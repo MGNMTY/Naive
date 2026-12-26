@@ -26,7 +26,8 @@ const BETWEEN = "--";
 const TYPE = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
 const NAME = new RegExp(`^wants-(${TYPE})(?:${BETWEEN}(${TYPE})${BETWEEN}(.+))?$`);
 
-/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. Pure. */
+/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. Pure.
+ * Asking for one is a fault in the program and not a failure of a run, so it throws the tagged error, as `placeOf` in acts.ts and `process` in program.ts do. */
 export const requestIdFor = (type: Named, about?: About): string => {
   if (about?.type.id === People.id) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} is about a person, and a person's id may be their name: name the record that is about them` });
   return [`wants-${type.id}`, ...(about ? [about.type.id, about.id] : [])].join(BETWEEN);
