@@ -34,7 +34,7 @@ const question = ({ owed = 2500, due = "2026-02-10", paid: got = 1500, name = "T
   provenance: { drafted_by: { kind: "agent" } },
 });
 const contract = (owed = 2500, name = "Test Cafe"): Rec => rec(Request, {
-  id: "contract-test-bill-7-2026-03-02", wants: "contract", from: "9.2.4.3", raised: "2026-03-02", status: "requested", basis: ["invoice/test-bill-7", "customer/test-cafe", "interaction/test-call-5"],
+  id: "wants-contract-test-bill-7-payment-plan", wants: "contract", from: "9.2.4.3", raised: "2026-03-02", status: "requested", basis: ["invoice/test-bill-7", "customer/test-cafe", "interaction/test-call-5"],
   about: `Write up and get signed what ${name} agreed. It owes ${owed} USD on bill TEST-107 and pays ${owed / 2} USD on 2026-03-16 and ${owed / 2} USD on 2026-03-30. When a payment is missed, the whole amount is due at once. The customer may still ask for other terms or dispute the bill.`,
 });
 const plan = (owed = 2500, total = 4000): Rec => ({ ...bill, value: { ...bill.value, payable_amount: usd(total), installments: [{ due_date: "2026-03-16", amount: usd(owed / 2) }, { due_date: "2026-03-30", amount: usd(owed / 2) }] } });

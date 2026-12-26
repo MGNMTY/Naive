@@ -26,11 +26,11 @@ const loan = (owed = 2500, status: "proposed" | "retired" = "proposed"): Rec => 
   payment_schedule: [{ due: "2026-04-30", principal: usd(owed / 2) }, { due: "2026-06-30", principal: usd(owed / 2) }],
 });
 const contract = (owed = 2500, name = "Test Cafe", status: "requested" | "withdrawn" = "requested"): Rec => rec(Request, {
-  id: "contract-test-bill-7-2026-03-02", wants: "contract", from: "9.2.4.6", raised: "2026-03-02", status, basis: ["decision-record/default-test-bill-7", "invoice/test-bill-7", "customer/test-cafe"],
+  id: "wants-contract-test-bill-7-loan", wants: "contract", from: "9.2.4.6", raised: "2026-03-02", status, basis: ["decision-record/default-test-bill-7", "invoice/test-bill-7", "customer/test-cafe"],
   about: `Write up and get signed the agreement to repay that ${name} made. It accepts that it owes ${owed} USD on bill TEST-107 as of 2026-03-02. It pays ${owed / 2} USD on 2026-04-30 and ${owed / 2} USD on 2026-06-30, at 6 percent fixed interest a year. While it pays on time, the business does not enforce the debt.`,
 });
 const matter = rec(Request, {
-  id: "legal-matter-test-bill-7-2026-03-02", wants: "legal-matter", from: "9.2.4.6", raised: "2026-03-02", status: "requested", basis: ["decision-record/default-test-bill-7", "invoice/test-bill-7"],
+  id: "wants-legal-matter-test-bill-7", wants: "legal-matter", from: "9.2.4.6", raised: "2026-03-02", status: "requested", basis: ["decision-record/default-test-bill-7", "invoice/test-bill-7"],
   about: "Recover 2500 USD that Test Cafe owes on bill TEST-107, due since 2026-02-10. The business chose: Use a lawyer or agency. Its reasons: The test cafe can pay once its season opens.",
 });
 const says = (owed = 2500) => ({ [DEBT]: owed });
