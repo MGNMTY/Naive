@@ -14,6 +14,7 @@ import { Service } from "../../../../records/types/service.record.ts";
 
 export const program = process(e8_7_2, {
   title: "Define and develop service support strategy",
+  behind: true,
   activities: {
     "8.7.2.1": activity({
       title: "Assess business objectives and IT service support delivery",

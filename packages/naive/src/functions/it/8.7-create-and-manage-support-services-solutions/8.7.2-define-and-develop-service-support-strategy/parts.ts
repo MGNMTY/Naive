@@ -1,6 +1,7 @@
 // What 8.7.2's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
 import type { Rec } from "../../../../engine/program/program.ts";
+import { addDays } from "../../../../platform/clock.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -14,7 +15,7 @@ import type { How } from "../../as-specified.ts";
 import { E8_7_2_2, E8_7_2_3, E8_7_2_4, E8_7_2_5, E8_7_2_6 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { asked, groupedBy, HELP, helpIn, inUse, linked, mayBeAbout, mayPayFor, stands, wordsAt } from "../which-records.ts";
+import { asked, groupedBy, HELP, helpIn, inUse, linked, lookedBackOn, mayBeAbout, mayPayFor, stands, wordsAt } from "../which-records.ts";
 import { writing } from "./what-it-writes.ts";
 
 /** Whether a request may be about one of these systems, by the service or the outside system it names. */
@@ -98,7 +99,8 @@ export const toolForHelp: readonly [Writing, How] = [specOf(writing, E8_7_2_6), 
         }] : [];
       },
       question: "Which tool should calls for help be taken and answered in? You may stay with the one you use now. Could you get your past requests out again, and what should get better?",
-      yes: () => ({ status: "decided" }),
+      // Three months of calls show whether the tool did what was hoped for.
+      yes: (r, f) => ({ status: "decided", ...lookedBackOn(r, addDays(f.today.slice(0, 10), 90)) }),
     },
   },
 }];

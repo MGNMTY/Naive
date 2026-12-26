@@ -45,3 +45,8 @@ test("one tool is chosen from the calls that came in, and only once there is one
   assert.deepEqual(items([rec("back", { status: "cancelled" })]), []);
   assert.deepEqual([about(items([rec("a"), rec("b")])), linksTo(items([rec("a")])[0], Connection.id)], [["tool-for-calls-for-help"], ["inbox"]]);
 });
+
+test("the tool is looked at again three months after it was picked", () => {
+  const yes = toolForHelp[1].parts[DecisionRecord.id]!.yes!;
+  assert.deepEqual(yes(rec("tool", { outcomes: [{ id: "one", projected: "test value" }] }), f, "test-person"), { status: "decided", outcomes: [{ id: "one", projected: "test value", by: "2026-05-31" }] });
+});
