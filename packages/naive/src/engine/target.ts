@@ -42,7 +42,7 @@ import { validateValue } from "../records/validate.ts";
 import { writeRecordEffect } from "../store/record-write.ts";
 import { TELOS_ROUTE, telosRecord } from "./telos-record.ts";
 import { addCandidate, approve, decisionFile, decisionFiles, merge, notVenturePerson, propose, refusedPerson } from "./decisions.ts";
-import { BORROW_PREFIX, BUSINESS_FILE, BUSINESS_ROUTE, CONOPS_FIELD, CONOPS_ID, isAccepted, partsById, productFile, productRoute, samePart, slotKind, slotText, unaccepted, type Part } from "./target-parts.ts";
+import { BORROW_PREFIX, BUSINESS_FILE, BUSINESS_ROUTE, CONOPS_FIELD, CONOPS_ID, isAccepted, partsById, productFile, productRoute, samePart, slotKind, slotText, unaccepted, usedTwice, type Part } from "./target-parts.ts";
 import type { DecisionRecord, PatternCatalog, TargetArchitecture } from "../records/types/records.d.ts";
 import { now as clockNow } from "../platform/clock.ts";
 
@@ -136,13 +136,16 @@ export const linkError = Effect.fnUntraced(function* (dir: string, p: Part): Eff
   return (yield* fs.exists(ventureFile(dir, `${route}.json`))) ? null : `part ${p.id} links ${route}, which the venture does not hold (${route}.json): write it first, since a target links a record and never copies it`;
 });
 
-/** The stored target of a level, or null when the file does not exist. */
+/** The stored target of a level, or null when the file does not exist. Refused when two of its parts share an id. */
 export const readTarget = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<Partial<TargetArchitecture> | null, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const f = ventureFile(dir, where(level).file);
   if (!(yield* fs.exists(f))) return null;
   const v = yield* readJson(f);
-  return isObject(v) ? (v as Partial<TargetArchitecture>) : null;
+  if (!isObject(v)) return null;
+  const twice = usedTwice(v);
+  if (twice) return yield* new Refused({ rule: "target-part", message: `${where(level).file}: ${twice}` });
+  return v as Partial<TargetArchitecture>;
 });
 
 /** The products that have a target, by file name. */

@@ -45,12 +45,18 @@ export const slotText = (slot: Slot): string =>
 /** Whether a part is accepted: it names who accepted it, or when. */
 export const isAccepted = (p: Partial<Part> | null | undefined): boolean => !!p && (p.accepted_by !== undefined || p.accepted_at !== undefined);
 
-/** Every part of a target keyed by its id, the concept of operations included. */
-export function partsById(t: Partial<TargetArchitecture> | null | undefined): Map<string, Part> {
-  const out = new Map<string, Part>();
-  for (const p of Array.isArray(t?.parts) ? t.parts : []) if (p && typeof p.id === "string") out.set(p.id, p);
-  if (t?.concept_of_operations) out.set(t.concept_of_operations.id ?? CONOPS_ID, t.concept_of_operations);
-  return out;
+/** Every part of a target in file order with the id it stands under, the concept of operations last. */
+export function partEntries(t: Partial<TargetArchitecture> | null | undefined): [string, Part][] {
+  const parts = (Array.isArray(t?.parts) ? t.parts : []).filter((p) => p && typeof p.id === "string").map((p): [string, Part] => [p.id, p]);
+  return t?.concept_of_operations ? [...parts, [t.concept_of_operations.id ?? CONOPS_ID, t.concept_of_operations]] : parts;
+}
+/** Every part of a target keyed by its id. Two parts under one id leave only the last, so ask usedTwice first. */
+export const partsById = (t: Partial<TargetArchitecture> | null | undefined): Map<string, Part> => new Map(partEntries(t));
+/** Why a target that holds two parts under one id is neither written nor read, or null when each id is used once. */
+export function usedTwice(t: Partial<TargetArchitecture> | null | undefined): string | null {
+  const ids = partEntries(t).map(([id]) => id);
+  const twice = ids.find((id, i) => ids.indexOf(id) < i);
+  return twice === undefined ? null : `part id ${twice} is used twice in the target, so nobody can tell which part a person accepted: write the target with each id once`;
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
