@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pay-deduction.schema.json",
+  "title": "Pay deduction",
+  "description": "One sum held back from one person's pay, run after run, as the payroll system holds it: how much, what allows it, the first and last pay it counts for, and to whom the money goes. The payroll system is the system of record, so only its connection's report changes this record, and a change is asked for with a request. What was actually held back in a run is on the pay run. At <business>/finance/pay-deductions/<id>.json (26 U.S.C. 3402 income tax withholding; IRS Publication 15; 29 CFR 516.2 records of deductions from wages).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "kind",
+    "allowed_by",
+    "starts_on",
+    "source",
+    "fetched_at",
+    "origin_grade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "accepted",
+        "refused",
+        "ended"
+      ],
+      "description": "Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The people id whose pay it is"
+    },
+    "kind": {
+      "enum": [
+        "income-tax",
+        "social-tax",
+        "court-order",
+        "benefit",
+        "retirement",
+        "loan-repayment",
+        "union-dues",
+        "other"
+      ],
+      "description": "What it is for"
+    },
+    "amount": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "The sum held back each pay, when it is a fixed sum"
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The share held back, when it is a share"
+    },
+    "of": {
+      "enum": [
+        "gross",
+        "taxable",
+        "disposable"
+      ],
+      "description": "What the share is taken of"
+    },
+    "allowed_by": {
+      "enum": [
+        "tax-law",
+        "tax-certificate",
+        "court-order",
+        "signed-consent"
+      ],
+      "description": "What allows it"
+    },
+    "withholding_statement": {
+      "type": "string",
+      "description": "The withholding statement id, when a tax certificate allows it"
+    },
+    "permission": {
+      "type": "string",
+      "description": "The path or artifact id of the court order or signed consent"
+    },
+    "starts_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The first pay date it counts for"
+    },
+    "ends_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The last pay date it counts for"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from_pay_date",
+          "change"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from_pay_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The first pay date the change counts for"
+          },
+          "change": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What changed"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it changed"
+          }
+        }
+      },
+      "description": "Each change to it, oldest first"
+    },
+    "passed_to": {
+      "type": "string",
+      "description": "The party id the money goes to"
+    },
+    "passed_by": {
+      "type": "string",
+      "description": "The day it must reach them, such as three business days after pay"
+    },
+    "source": {
+      "type": "string",
+      "description": "The connection to the payroll system, which is authoritative for it",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "The payroll system's own number for this deduction",
+      "minLength": 1
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version was read from the payroll system"
+    },
+    "origin_grade": {
+      "enum": [
+        "original",
+        "stated",
+        "relayed"
+      ],
+      "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Pay deduction follows the mirror lifecycle",
+      "default": "pending",
+      "states": {
+        "pending": {
+          "stage": "open"
+        },
+        "accepted": {
+          "stage": "done"
+        },
+        "refused": {
+          "stage": "gone"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+        },
+        "accept": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record accepted {id}."
+        },
+        "refuse": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record refused {id}."
+        },
+        "appeal": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that a refused {id} is being looked at again."
+        },
+        "end": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that {id} is over in the outside system of record."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "on": "accept",
+          "to": "accepted"
+        },
+        {
+          "from": "pending",
+          "on": "refuse",
+          "to": "refused"
+        },
+        {
+          "from": "refused",
+          "on": "appeal",
+          "to": "pending"
+        },
+        {
+          "from": "accepted",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "refused",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "pending",
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
+}
