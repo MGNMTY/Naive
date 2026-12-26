@@ -69,7 +69,7 @@ const SEEDS: Readonly<Record<string, Seed>> = {
   contract: { good: contract, poor: { ...contract, status: "draft", signed_on: undefined }, back: { ...contract, status: "void" }, other: "TEST ONLY drivers agreement" },
   "training-plan": { good: trainingPlan, poor: { ...trainingPlan, status: "draft" }, back: { ...trainingPlan, status: "retired" }, other: "TEST ONLY summer lessons" },
   "training-record": { good: trainingRecord, poor: { ...trainingRecord, verb: "failed" }, back: null, other: "TEST ONLY second week course" },
-  meeting: { good: meeting, poor: planned, back: { ...meeting, status: "abandoned", closed_at: undefined, outcome: undefined }, other: "TEST ONLY evenings are too long" },
+  meeting: { good: meeting, poor: planned, back: { ...meeting, status: "abandoned", closed_at: undefined, outcome: undefined }, other: "2027-01-12T10:00:00Z" },
   "org-unit": { good: orgUnit, poor: { ...orgUnit, status: "proposed" }, back: { ...orgUnit, status: "retired" }, other: "TEST ONLY day bakery" },
   timesheet: { good: timesheet, poor: { ...timesheet, status: "submitted" }, back: { ...timesheet, status: "cancelled" }, other: "2027-01-12" },
   "research-synthesis": { good: synthesis, poor: { ...synthesis, status: "in-review" }, back: { ...synthesis, status: "retired" }, other: "TEST ONLY why do people stay?" },

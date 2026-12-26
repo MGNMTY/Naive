@@ -11,17 +11,22 @@
 import { activity, task, type Activity, type Check, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
 import { create, modify, own, placeOf, type FieldOf, type ModifyAct, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
+import type { People } from "../../records/types/people.record.ts";
 import { nowIso } from "../../platform/clock.ts";
 
 type Value = Readonly<Record<string, unknown>>;
 /** One input: the record type, when one of its records is good enough, and what that is in words. A valid record is good enough when it says nothing. */
-export type Reads<T = unknown> = { readonly type: TypedHandle<T>; readonly waits: boolean; readonly says?: string; readonly good: (_v: Value) => boolean };
-type When<T> = { readonly says: string; readonly good: (_v: T) => boolean };
-const input = (waits: boolean) => <T>(type: TypedHandle<T>, when?: When<T>): Reads => ({ type: type as TypedHandle<unknown>, waits, ...(when ? { says: when.says } : {}), good: (v) => when === undefined || when.good(v as T) });
+export type Reads<T = unknown> = { readonly type: TypedHandle<T>; readonly waits: boolean; readonly says?: string; readonly good: (_v: Value) => boolean; readonly shows?: (_v: Value) => Value };
+/** `shows` is what a worker is shown of the record, whole when it is left out. What it is not shown it can never write where others read it. */
+type When<T> = { readonly says?: string; readonly good?: (_v: T) => boolean; readonly shows?: (_v: T) => Value };
+const input = (waits: boolean) => <T>(type: TypedHandle<T>, when?: When<T>): Reads => ({ type: type as TypedHandle<unknown>, waits, ...(when?.says === undefined ? {} : { says: when.says }), good: (v) => when?.good?.(v as T) ?? true, ...(when?.shows === undefined ? {} : { shows: (v: Value) => when.shows?.(v as T) ?? {} }) });
 /** An input the activity waits for. */
 export const needs = input(true);
 /** An input the activity goes on without, with its run graded lower. */
 export const helps = input(false);
+
+/** What a worker is shown of the people list where a name is nobody's business: each seat, by its role. */
+export const seatsOf = (list: People): Value => ({ people: list.people.map((p) => ({ role: p.role })) });
 
 /** The good records of each input, and the time, for what code settles. */
 export type Given = {
@@ -101,7 +106,7 @@ export const writesOneRecord = <T>(element: string, one: OneRecord<T>): Activity
     [`${element}.N2`]: task.code.compute({ title: `Write the ${one.writes.id} again when an input changed`, act: change, reads, mayRead, compute: (f) => { const r = outdated(f); return r ? [{ id: r.id, value: renewed(f, r) }] : []; } }),
   } });
   const { told, shows } = one.worded;
-  const shown = (f: Facts): Value => Object.fromEntries(one.from.filter((i) => shows === undefined || shows.some((t) => t.id === i.type.id)).map((i) => [i.type.id, goodOf(f, i).map((r) => r.value)] as const).filter(([, vs]) => vs.length > 0));
+  const shown = (f: Facts): Value => Object.fromEntries(one.from.filter((i) => shows === undefined || shows.some((t) => t.id === i.type.id)).map((i) => [i.type.id, goodOf(f, i).map((r) => i.shows?.(r.value) ?? r.value)] as const).filter(([, vs]) => vs.length > 0));
   return activity({ title: one.title, entry, exit, tasks: {
     [`${element}.N1`]: task.worker.generate({ title: `Word the ${one.writes.id}`, act: make, reads, mayRead, fills: words, prompt: { id: `${element}/word`, text: told },
       each: (f) => (mine(f) ? [] : [{ about: ownId(f), inputs: shown(f), fixed: settled(f) }]) }),
