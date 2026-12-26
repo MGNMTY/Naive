@@ -3,6 +3,7 @@
 // The page in the browser: sign in with a passkey, read the question, and answer it with the passkey again.
 // Everything that came from a business is put in as text, never as HTML.
 import { Data, Effect } from "effect";
+import type { Agreement } from "../../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
 import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
@@ -11,8 +12,8 @@ const code = /^\/q\/([^/]+)$/.exec(location.pathname)?.[1] ?? null, here = code 
 let open: { readonly question: Shown; readonly seen: string } | null = null;
 
 const ask = Effect.fnUntraced(function* <A>(path: string, body?: unknown) {
-  const unreached = () => new PageError({ why: "not-reached", message: "Naive could not be reached. Check your connection and try again." });
-  const r = yield* Effect.tryPromise({ try: () => fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), catch: unreached });
+  const unreached = () => new PageError({ why: "not-reached", message: "This page could not be reached. Check your connection and try again." });
+  const r = yield* Effect.tryPromise({ try: (signal) => fetch(path, body === undefined ? { cache: "no-store", signal } : { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), catch: unreached });
   const said = yield* Effect.tryPromise({ try: () => r.json() as Promise<unknown>, catch: unreached });
   if (r.ok) return said as A;
   const { why = "unavailable", message } = said as { why?: string; message?: string };
@@ -26,7 +27,7 @@ const made = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", name = "
 const show = (id: string): void => {
   for (const s of document.querySelectorAll<HTMLElement>("main > section")) s.hidden = s.id !== id;
   const h = at(id).querySelector("h1");
-  if (h) { document.title = `${h.textContent} - Naive`; h.focus({ preventScroll: true }); }
+  if (h) { document.title = location.pathname === "/agree" ? h.textContent : `${h.textContent} - Naive`; h.focus({ preventScroll: true }); }
 };
 const put = (id: string, text: string | null): void => { at(id).textContent = text ?? ""; at(id).hidden = text === null; };
 const trouble = (message: string | null): void => { put("trouble", message); if (message !== null) scrollTo(0, 0); };
@@ -149,8 +150,30 @@ const signIn = Effect.gen(function* () {
   yield* ask("/api/auth/passkey/verify-authentication", { response: yield* touch(yield* ask("/api/auth/passkey/generate-authenticate-options")) });
   if (location.pathname === "/first") location.replace("/"); else yield* begin;
 });
+/** The box is always drawn empty, also for a guest who ticked it before. Once the talk began it cannot be ticked. */
+const drawAgreement = (a: Agreement, asks: boolean): void => {
+  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box"), policy = at<HTMLAnchorElement>("agree-policy");
+  at("agree-title").textContent = says.title; at("agree-opens").textContent = says.opens;
+  put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so you can no longer agree to it." : `The talk is on ${when(a.starts)}.`);
+  put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${last.agreed ? "I agree. The talk is recorded, and the recording and transcript are kept." : "I don't agree. Nothing is recorded."}`);
+  at("agree-says").textContent = says.agree; at("agree-free").textContent = says.free; box.checked = false; box.disabled = a.began;
+  policy.textContent = says.policy; policy.href = a.policy;
+  at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.agreed);
+  show("agree");
+};
+/** A guest is told when no answer comes. Asking again is safe: the same answer twice says the same as once. */
+const askForGuest = (path: string, body: unknown) => ask<Agreement>(path, body).pipe(Effect.timeoutOrElse({ duration: "10 seconds", orElse: () => Effect.fail(new PageError({ why: "not-reached", message: "No answer came back. Check your connection and try again." })) }));
+const agreeing = (secret: string): Effect.Effect<void> => askForGuest("/api/agree/look", { secret }).pipe(Effect.map((a) => {
+  let now = a;
+  drawAgreement(now, now.answer === null);
+  at("agree-change").onclick = () => { trouble(null); drawAgreement(now, true); };
+  at("agree-form").onsubmit = (e) => {
+    e.preventDefault();
+    run(askForGuest("/api/agree", { secret, agreed: at<HTMLInputElement>("agree-box").checked }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
+  };
+}), Effect.catch((e) => Effect.sync(() => { at("loading").hidden = true; at("agree").hidden = true; trouble(e.message); })));
 /** What stands at this address, once somebody is signed in. */
-const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
+const begin: Effect.Effect<void> = location.pathname === "/agree" ? agreeing(location.hash.slice(1)) : location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
   const options = yield* ask<PublicKeyCredentialCreationOptionsJSON>("/api/first", { secret });
   const response = yield* passkey(() => navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) }), "No passkey was made, so nothing was added.");
@@ -164,7 +187,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
