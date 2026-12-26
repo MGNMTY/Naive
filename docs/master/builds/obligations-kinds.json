@@ -1,0 +1,61 @@
+{
+  "id": "obligations-kinds",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "the Risk and compliance view names the obligation as a record whose lifecycle model and contract are open work; this adds it on the one way every other record type is put on the graph, and adds no port, table or screen",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "obligation",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Obligation-design.cfg",
+        "bug_cfgs": [
+          "Obligation-anyone.cfg",
+          "Obligation-norecheck.cfg",
+          "Obligation-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Obligation-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/obligations-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/obligations-kinds-test.ts"
+      },
+      {
+        "source": "Obligation-norecheck.cfg",
+        "case": "a duty somebody ruled out is not marked met by a write judged before it was ruled out",
+        "test": "packages/naive/src/interfaces/tests/obligations-door-test.ts"
+      },
+      {
+        "source": "Obligation-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/obligations-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/obligations-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/obligations-door-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/engine/kinds/obligations-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/obligations-door-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
