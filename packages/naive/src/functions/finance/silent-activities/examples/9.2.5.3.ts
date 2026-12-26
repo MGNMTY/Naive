@@ -17,7 +17,7 @@ const decision = rec(DecisionRecord, {
 });
 const FREE = "The test delivery was promised free of charge", OFFER = "Take the test delivery off the bill, 300 USD", HALF = "Take half of the test delivery off the bill, 150 USD", LATE = "The test delivery was promised free of charge, and it came a week late";
 const asked = (about: string): Rec => rec(Request, {
-  id: "support-case-test-bill-7-2026-03-02", wants: "support-case", from: "9.2.5.3", raised: "2026-03-02", status: "requested", basis: ["decision-record/adjust-test-bill-7", "support-case/test-case-3", "invoice/test-bill-7"], about,
+  id: "wants-support-case-test-case-3-answer", wants: "support-case", from: "9.2.5.3", raised: "2026-03-02", status: "requested", basis: ["decision-record/adjust-test-bill-7", "support-case/test-case-3", "invoice/test-bill-7"], about,
 });
 const offer = (what = OFFER, said = FREE, amount = 4000) => ({ leaves: [asked(`Answer the customer, who said: ${said}. The bill is TEST-107, for ${amount} USD. We offer: ${what}. Our reasons: The seller promised free delivery.`)], says: {} });
 

@@ -10774,7 +10774,8 @@
       "title": "Process customer credit",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -10791,36 +10792,68 @@
         {
           "id": "9.2.1.2",
           "title": "Analyze/Approve new account applications",
-          "tasks": []
+          "tasks": [
+            "9.2.1.2.N1",
+            "9.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.3",
           "title": "Analyze credit scoring history",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.4",
           "title": "Forecast credit scoring requirement",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.5",
           "title": "Review existing accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.1.5.N1",
+            "9.2.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.6",
           "title": "Produce credit/collection reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.7",
           "title": "Reinstate or suspend accounts based on credit policies",
-          "tasks": []
+          "tasks": [
+            "9.2.1.7.N1",
+            "9.2.1.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "finance/invoices",
+        "finance/payments",
+        "legal/policies",
+        "parties",
+        "sales/opportunities"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10834,7 +10867,8 @@
       "title": "Invoice customer",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -10846,7 +10880,11 @@
         {
           "id": "9.2.2.1",
           "title": "Maintain customer/product master files",
-          "tasks": []
+          "tasks": [
+            "9.2.2.1.N1",
+            "9.2.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.2.2",
@@ -10871,7 +10909,18 @@
       ],
       "writes": [
         "decisions/[id]",
-        "finance/budget/[id]"
+        "finance/budget/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "sales/price-lists"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10885,7 +10934,8 @@
       "title": "Process accounts receivable (AR)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -10912,7 +10962,8 @@
         {
           "id": "9.2.3.4",
           "title": "Prepare AR reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.3.5",
@@ -10924,6 +10975,10 @@
         "decisions/[id]",
         "money/[id]",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/invoices",
+        "finance/payments"
       ],
       "asks_model": [
         "intake",
@@ -10937,7 +10992,8 @@
       "title": "Manage and process collections",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -10954,17 +11010,34 @@
         {
           "id": "9.2.4.2",
           "title": "Analyze delinquent account balances",
-          "tasks": []
+          "tasks": [
+            "9.2.4.2.N1",
+            "9.2.4.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.3",
           "title": "Correspond/Negotiate with delinquent accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.3.N1",
+            "9.2.4.3.N2",
+            "9.2.4.3.N3",
+            "9.2.4.3.N4",
+            "9.2.4.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.4",
           "title": "Discuss account resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.4.4.N1",
+            "9.2.4.4.N2",
+            "9.2.4.4.N3",
+            "9.2.4.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.5",
@@ -10974,16 +11047,51 @@
         {
           "id": "9.2.4.6",
           "title": "Perform recovery workout",
-          "tasks": []
+          "tasks": [
+            "9.2.4.6.N1",
+            "9.2.4.6.N2",
+            "9.2.4.6.N3",
+            "9.2.4.6.N4",
+            "9.2.4.6.N5",
+            "9.2.4.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.7",
           "title": "Manage default accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.7.N1",
+            "9.2.4.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "finance/instruments",
+        "finance/invoices",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "relationships/contracts"
+      ],
+      "makes": [
+        "decisions",
+        "finance/instruments",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "financial-instrument",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10997,7 +11105,8 @@
       "title": "Manage and process adjustments/deductions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -11014,17 +11123,31 @@
         {
           "id": "9.2.5.2",
           "title": "Analyze adjustments",
-          "tasks": []
+          "tasks": [
+            "9.2.5.2.N1",
+            "9.2.5.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.3",
           "title": "Correspond/Negotiate with customer",
-          "tasks": []
+          "tasks": [
+            "9.2.5.3.N1",
+            "9.2.5.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.4",
           "title": "Discuss resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.5.4.N1",
+            "9.2.5.4.N2",
+            "9.2.5.4.N3",
+            "9.2.5.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.5",
@@ -11038,8 +11161,24 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "finance/budget/[id]",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/invoices",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",

@@ -16,7 +16,7 @@ const business: readonly Rec[] = [
   rec(PriceList, { id: "test-prices", name: "Test prices", status: "approved", currency: "USD", valid_from: "2026-01-01", valid_to: "2026-12-31", lines: [line(120, "visit")] }),
   rec(ServiceOffer, { id: "test-fitting", name: "Test fitting", outcome: "The test benches stand level", includes: ["One visit"], price_model: "fixed", price: 120, currency: "USD", status: "offered" }),
 ];
-const asks = (wants: string, id: string, about: string, ...basis: readonly string[]): Rec => rec(Request, { id: `fix-${wants}-${id}`, wants, about, from: "9.2.2.1", basis: [...basis], raised: "2026-03-02", status: "requested" });
+const asks = (wants: string, id: string, about: string, ...basis: readonly string[]): Rec => rec(Request, { id: `wants-${wants}-${id}`, wants, about, from: "9.2.2.1", basis: [...basis], raised: "2026-03-02", status: "requested" });
 const party = (about: string): Rec => asks("party", "test-buyer-org", about, "customer/test-buyer", "party/test-buyer-org");
 const first = party(`Test Buyer cannot be billed yet. The party record lacks ${NUMBER}.`), both = `Test Buyer cannot be billed yet. The party record lacks ${NAME} and ${NUMBER}.`;
 const noParty = { leaves: [asks("party", "test-buyer-org", both, "customer/test-buyer")], says: { [LACKS]: { "test-buyer": [NAME, NUMBER] } } };
