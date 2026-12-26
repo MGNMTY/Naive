@@ -30,7 +30,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | employee-suggestion (schema not built) | 7.7.9 | 7.7.9 | 7.7 (lifted) | employee-information.json, one file per entry |
 | employee-survey (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
-| employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
+| employee-communication | 7.8.1, and activities of Capabilities and IT | the venture (0) | business | business/employee-communications/, one file per entry |
 
 Master record file names are drafted from each group's head noun (person confirms); 7.0 keeps today's name people.json. 7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
 
@@ -133,7 +133,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen, assistance programs | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N8 | benefit-enrollment | 7.5.2 | 7.5 (writer 7.5.2.2, a synced connection) | new synced transactional type; system of record the provider (R8) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N9 | employee-suggestion | 7.7.9 (and 7.5.5, the same APQC element) | 7.7 | new transactional type, appended once, with an answer | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new transactional type per period: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new master type, one plan per period or project: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built 2026-12-26 as a master record the venture owns, because Capabilities and IT write it too (build `shared-record-types`) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 

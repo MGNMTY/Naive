@@ -8,7 +8,7 @@
   "decisions": [
     "EE-184"
   ],
-  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the registers of the function threads and the rule for what a record is; packages/naive/src/functions/shared/record-types-needed.md holds the vetting of eight December 23 drafts, the owner of each by the ownership rule and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the registers of the function threads and the rule for what a record is; packages/naive/src/functions/shared/record-types-needed.md holds the vetting of eight December 23 drafts, the owner of each by the ownership rule and the reasons. The build adds the types from their catalogs: four node kinds generated from the record schemas, and one lifecycle, relationship, taken from the statechart view C3 already holds. It adds no program and designs nothing new, so it has no design module.",
   "open_choices": [
     {
       "choice": "Where the order for a service visit lives",

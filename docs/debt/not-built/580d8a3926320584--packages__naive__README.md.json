@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/README.md",
+  "anchor": "580d8a3926320584",
+  "owner": "V1",
+  "text": "One relationship record type, for one party in one role, is built with its node kind ([`relationship.schema.json`](./src/records/relationship.schema.json)). Its stakeholder profiles are designed and not built, and each function still keeps its own relationship record beside it (account, customer, investor, supplier) pointing at one party."
+}

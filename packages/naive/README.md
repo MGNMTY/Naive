@@ -81,7 +81,7 @@ A person's input enters only as a signed act through the router, and becomes an 
 Some moves are a person's alone: decide a decision, accept a target part, register a bet or a pre-registration, settle a goal, activate a worker or a key.
 Agents do the rest under the gate, which refuses or holds as a draft a write that is not theirs.
 Contact details live only in the founder's own tools, reached through a connection.
-One relationship node kind per party and role, with its stakeholder profiles, is designed and not built; today each function keeps its own relationship record (account, customer, investor, supplier) pointing at one party.
+One relationship record type, for one party in one role, is built with its node kind ([`relationship.schema.json`](./src/records/relationship.schema.json)). Its stakeholder profiles are designed and not built, and each function still keeps its own relationship record beside it (account, customer, investor, supplier) pointing at one party.
 
 ### The graph machine and the one timeline
 
@@ -95,8 +95,8 @@ Business time comes from one clock, [`platform/clock.ts`](./src/platform/clock.t
 
 How much of that stands on main today:
 
-- **113 node kinds are registered** in [`engine/kinds/index.ts`](./src/engine/kinds/index.ts): 26 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
-- **99 of 183 stateful things are on the graph.** The other 84 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 54 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
+- **119 node kinds are registered** in [`engine/kinds/index.ts`](./src/engine/kinds/index.ts): 28 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 91 generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
+- **103 of 187 stateful things are on the graph.** The other 84 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 54 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
 - Lean proves the machine for every table ([`packages/naive/lean/Naive/Graph/Machine.lean`](./lean/README.md)), and `node packages/daedalus/scripts/graph-lean.ts` writes each registered table and its cases for `lake build` to check.
 - Propagation over edges and the checkpoint cache are built ([`propagate.ts`](../statechart/src/propagate.ts), [`checkpoints.ts`](./src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built.
 - The element graph keeps its own statechart, [`engine/element-state.ts`](./src/engine/element-state.ts), beside the machine; moving it onto the machine is not built.

@@ -2,8 +2,12 @@
 
 Up: [functions](../README.md)
 
-A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json), the frozen specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts) and its acceptance test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
+Torian agreed this page on 2026-12-26, with the recommended option on each of its open choices.
+`returned-item`, `consent`, `people-program`, `relationship` and `employee-communication` are built: [Customer Service's catalog](../customer-service/record-types.json) holds the first and [the venture's catalog](./record-types.json) the other four.
+RANKING_LINE
+`relationship.candidate.requisition` takes an id and names no record type in the data model until Human Capital's `job-requisition` is there (pull request 1840).
+The table of a `consent` record is named `consent_answer`, so that the guest's `consent` table of pull request 1723 keeps its name.
+The specification it was built from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json), the frozen specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts) and its acceptance test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
 It follows the form of [Strategy's page](../strategy/record-types-needed.md) and reuses its eight rules, [`needed-record-types.ts`](../../checks/needed-record-types.ts).
 
 ## What was measured
@@ -105,7 +109,7 @@ With the venture.
 Pull request 1854 names thirteen activities of Marketing and Sales in process groups 3.2, 3.3, 3.4 and 3.5, which alone would make it that function's, and it files the type in Marketing and Sales' catalog.
 Customer Service's 6.3.1 writes where a product's holder is reached, and its register names this type for it.
 A type that two functions write belongs to the venture, which the data model writes as a type with no function.
-So the specification is 1854's, and its owner is an open choice below. Nothing in pull request 1854 is changed from here.
+So the specification is 1854's, and choice 5 below says who owns it. Nothing in pull request 1854 is changed from here.
 
 ## ranking, the scoring model and a decision's candidates
 
@@ -126,7 +130,7 @@ So the criteria leave `ranking`, each ranking names its `model`, and each score 
 Strategy's model was specified for one activity, 1.3.3.1.
 IT, Marketing and Sales and Assets set such criteria too, so by the rule the venture owns it, and it lacks three fields for them: `ranks`, what kind of thing it is for; `set_on`, the day the criteria were settled; and `criteria[].goal`, the goal a criterion comes from.
 The frozen test asks for those fields and leaves its owner and class to pull request 1845.
-Strategy's page puts an initiative's scores and rank on `strategic-initiative`. A round of scoring initiatives is a ranking like any other, and that is an open choice below.
+Strategy's page puts an initiative's scores and rank on `strategic-initiative`. A round of scoring initiatives is a ranking like any other, and choice 11 below settles it.
 
 `decision-record.candidates[]` is not the same thing.
 A candidate is a proposed body or patch of the one record a decision decides (EE-211), with a reason in its favour and evidence, and it has no mark against a criterion.
@@ -158,7 +162,7 @@ The registers name it for 15 contents: IT 9, Human Capital 3, and one each in Ma
 Its writers are in several functions, so the venture would own it. `message-receipt`, what became of one message for one person, waits the same way.
 
 Capabilities' thread says of its own `change-plan` that "a plan is a document" and that what people are told is a message.
-That reading gives no plan type at all, only messages. It is an open choice below.
+That reading gives no plan type at all, only messages. Choice 14 below settles it.
 
 ## Whether service-run covers service-order
 
@@ -199,7 +203,7 @@ An answer there is never changed, the newest one counts, and a no ends what an e
 Neither covers the other today.
 The type is specified here in the tables' shape: `answer` is yes or no, a taking back is a later record, and the schema has no `withdrawn`.
 A record type's own table is worked out from its id (pull request 1738), so a `consent` type and the `consent` table of 1723 cannot both keep the name in one database.
-Which gives way is an open choice below.
+Torian settled which gives way: the record type keeps its name, and its table is named `consent_answer` ([`table-from-schema.ts`](../../store/postgres/shape/table-from-schema.ts)).
 
 ## The types the build record specifies
 
@@ -587,7 +591,7 @@ Fourteen shared drafts that Assets, Human Capital and External Relationships nam
 
 ## Open choices for the owner
 
-Each has a recommendation, and none is taken. The specification is written to the recommendation, so a different answer changes the frozen test.
+Torian agreed all fourteen on 2026-12-26, each at its recommended option. The specification is written to those options.
 
 1. **Where the order for a service visit lives.** (a) No new type: the order on the service case, as the Customer Service view says, and each visit a `service-run`. (b) `service-order` as drafted, with its visits inside. (c) A small `service-order` for the order alone, and `service-run` for the visits. Recommended: (a). The view already gives the order to the case, and (b) writes later events into an earlier one.
 2. **Who owns `service-run`.** (a) The venture, because 6.3.4.2, 6.3.4.3 and 4.4.5.3 would write it beside 5.3.3 and 5.3.4. (b) Service Delivery, as its view and its draft say, with Customer Service and Supply Chain asking for a run by request. Recommended: (a), because those activities do the visit themselves. Under (a) its `offer` and `system` stop being required for a run that names a case or a shipment. It changes Service Delivery's test in pull request 1775, so that thread is told first.
