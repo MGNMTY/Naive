@@ -65,7 +65,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/worker-end-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "f9795622bafb59265366094c914fdddf43537e18",
     "frozen": [
       "packages/naive/src/interfaces/tests/worker-end-test.ts"
     ],
