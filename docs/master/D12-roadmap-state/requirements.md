@@ -2,9 +2,9 @@
 
 Up: [D12. Roadmap state](README.md)
 
-State: decided by [EE-558](../../decisions/EE-558.json) on 2026-12-25, and built for the rules of the kind contracts. Reading the requirements of a design written as code (EE-556) is not built.
+State: decided by [EE-558](../../decisions/EE-558.json) on 2026-12-25, and built for the rules of the kind contracts and the requirements of every design written as code ([EE-556](../../decisions/EE-556.json)).
 
-The roadmap says where a piece of work stands. This page says where each requirement under it stands: whether its code is there, whether a test proves it, and whether that test passes on the code as it is now. Nobody writes a state. It is worked out on every read from recorded runs, and a state written into a contract is refused.
+The roadmap says where a piece of work stands. This page says where each requirement under it stands: whether its code is there, whether a test proves it, and whether that test passes on the code as it is now. Nobody writes a state. It is worked out on every read from recorded runs, and a state written into a contract or a design is refused.
 
 ## The command
 
@@ -12,8 +12,8 @@ The roadmap says where a piece of work stands. This page says where each require
 node packages/daedalus/scripts/roadmap-state.ts --requirements [--run] [--only <text>] [--all-passing] [--json]
 ```
 
-- With no flag it reads the runs already recorded and prints every requirement under its view, with the run that decided its state: when, on which commit, on which exact code, and how long it took.
-- `--run` first runs each proof that has no run on today's code, four at a time, and records it.
+- With no flag it reads the runs already recorded and prints every requirement under its view or its design, with the run that decided its state: when, on which commit, on which exact code, and how long it took.
+- `--run` first runs each proof that has no run on today's code, four at a time, and records it. It also writes the receipt of each run that reached a real service.
 - `--only` keeps the requirements whose id holds the text.
 - It exits 1 when a requirement is failing and names it. With `--all-passing` it exits 1 when any is not passing: waiting and stand-in only included.
 
@@ -24,10 +24,10 @@ The rule is the `requirement` kind in [`kinds.ts`](../../../packages/daedalus/sr
 | State | When |
 |---|---|
 | not built | the code the requirement names is not in the tree |
-| built | the code is there, and nothing proves it: no test names it, its proof never ran, or its proof ran no test |
-| waiting | its proof needs a service nobody runs yet, such as Neon |
+| built | the code is there, and nothing proves it: no test names it, its proof never ran, its proof ran no test, or a proof that calls a real service got nothing back from it |
+| waiting | its proof needs a service nobody runs yet, such as Neon. A design says what the service needs and who gives it |
 | failing | the newest run on today's code failed |
-| stand-in only | the newest run on today's code passed, against something that plays an outside service such as Gmail. It is not proven for real |
+| stand-in only | the newest run on today's code passed, against something that plays an outside service such as Gmail. A run that says it is real and loaded such a file reads this too |
 | passing | the newest run on today's code passed, and nothing in it stood in for an outside service |
 | stale | it ran before, and something it read has changed since |
 
@@ -49,6 +49,36 @@ stateDiagram-v2
 ## What a requirement is today
 
 Each rule of a kind contract (`invariants` in `docs/master/<view>/kinds/<kind>.json`) is one requirement, named `<view>/<kind>/<rule>`. Its proof is every test file the contract lists that names the rule. Its code is the kind's own file, and the files and functions its text names.
+
+Each requirement of a design (`packages/**/*.design.ts`) is one more, named `<design>/<requirement>`, and so is the design's test of each aspect, named `<design>/test-of-<aspect>`. The design says its proof, what that ran against, and its plumbing. A requirement is not built while a part it lives in is not defined in the code, or while its own proof says so. [`design-requirements.ts`](../../../packages/daedalus/scripts/design-requirements.ts) reads them. Whether a design leaves a question blank is another check's job, `check-design-grid.ts`.
+
+## A run on a real service
+
+A proof that calls the real service adds each id the service gave back, as one line of JSON such as `{"service":"gmail","id":"18c2f0a9b3d4e5f6"}`, to the file the recorder names in `DAEDALUS_RECEIPT_FILE`. The id becomes part of the recorded run. The requirement passes only when the run passed, holds such an id and loaded no file that plays a service. Only then is the receipt the design names written, from the run. A receipt somebody typed changes no state.
+
+```mermaid
+sequenceDiagram
+  actor B as Builder
+  participant S as roadmap-state.ts
+  participant P as the proof
+  participant G as the real service
+  B->>S: --requirements --run
+  S->>P: starts it, with a file for ids
+  P->>G: one real call
+  G-->>P: an id only it gives out
+  P->>S: the id, and exit 0
+  S->>S: records the run, and looks for a stand-in among the files it loaded
+  alt an id came back and no stand-in was loaded
+    S->>S: writes the receipt from the run
+    S-->>B: passing
+  else a stand-in was loaded
+    S-->>B: stand-in only, naming the file
+  else nothing came back
+    S-->>B: built, because the service gave nothing back
+  end
+```
+
+No proof has called a real service yet.
 
 ## What a run holds
 
@@ -141,8 +171,10 @@ End state: no run is ever filed under code it did not run on, and the next `--ru
 - That a test really tests the rule it names. A rule named in a comment counts as named.
 - Which test of a file broke. A file runs whole, so one broken test shows every rule the file names as failing.
 - A change to a file read by a process that is not Node, such as `psql` or `lake`, unless the rule or the command names the file.
+- That an id really came from the service. A proof that makes one up reads as real, so a reader looks at the proof.
+- That a stand-in under a name nobody would expect is one: [`stand-ins.ts`](../../../packages/daedalus/src/standard/stand-ins.ts) says what it looks for.
 - That a line of the run log is honest. A person who edits their own log can fool their own clone, and nobody else's.
-- That a rule of a kind contract met the real service: a contract has no place to say its test uses a stand-in, so none reads stand-in only yet. A design written as code will say it (not built).
+- That a rule of a kind contract met the real service: a contract has no place to say its test uses a stand-in, so none reads stand-in only. A design written as code says it.
 - Anything about a fresh clone before `--run`: the log is local, and main's own runs are not published to it (not built).
 
 ## The eight aspects
@@ -150,12 +182,12 @@ End state: no run is ever filed under code it did not run on, and the next `--ru
 | Aspect | Answer |
 |---|---|
 | Purpose | Nobody calls a requirement done from memory: the list says what is proved, and what is not. |
-| Function | Reads the contracts, the code and the runs. Gives each requirement a state, a reason and the run behind it. |
+| Function | Reads the contracts, the designs, the code and the runs. Gives each requirement a state, a reason and the run behind it. |
 | Authority | Nobody can set a state. Whoever can change the code can run a proof. |
 | Behavior | [The states](#the-states), and the model. |
 | Structure | `Run` in [`runs.ts`](../../../packages/daedalus/scripts/runs.ts), and `Requirement` in [`requirement-state.ts`](../../../packages/daedalus/scripts/requirement-state.ts). |
 | Derivation | The state is derived on every read and stored nowhere. |
-| Effects | None outside the machine. It starts the proofs and adds lines to the clone's own log. |
+| Effects | None outside the machine. It starts the proofs, adds lines to the clone's own log and writes a receipt. A proof that calls a real service has that service's own effect. |
 | Observation | The log of runs: what ran, on which code, when, and what it said. |
 
 ## Gap table
@@ -170,7 +202,7 @@ End state: no run is ever filed under code it did not run on, and the next `--ru
 | 6 | answered | two runs on the same code are two lines, and the newest decides: [the states](#the-states) |
 | 7 | answered | what a test cannot catch is listed in [what it does not prove](#what-it-does-not-prove) |
 | 8 | answered | four proofs at a time, ten minutes for each, and a proof whose run still counts is not run again: [the command](#the-command) |
-| 9 | not applicable | nothing leaves the machine |
+| 9 | answered | nothing leaves the machine unless a proof calls a real service, and then the service's own ids are kept: [a run on a real service](#a-run-on-a-real-service) |
 | 10 | answered | two recorders at once each add their own line: [the second runtime view](#runtime-view-the-code-changes-or-the-machine-stops-while-a-proof-runs) |
 | 11 | answered | a run cut off records nothing: [the second runtime view](#runtime-view-the-code-changes-or-the-machine-stops-while-a-proof-runs) |
 | 12 | answered | nobody decides a state: [the eight aspects](#the-eight-aspects) |

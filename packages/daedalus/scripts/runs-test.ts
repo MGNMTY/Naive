@@ -1,7 +1,12 @@
 // Recorded runs (runs.ts): how a run ended, when it still speaks for the code, and the recorder on a real repository.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { endedOf, isCurrent, type Run } from "./runs.ts";
+import { join } from "node:path";
+import { Effect } from "effect";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { runPromise } from "../../kernel/src/ports/run.ts";
+import { endedOf, git, isCurrent, treeNow, type Run } from "./runs.ts";
 
 const out = (status: number | null, stdout = "", stderr = "") => ({ status, stdout, stderr });
 
@@ -31,3 +36,22 @@ test("a run speaks for the code until something it read changes", () => {
   assert.equal(isCurrent(run, ["cases/new.json"], known), false, "a new file in a folder it listed");
   assert.equal(isCurrent(run, ["package-lock.json"], known), false, "the packages it ran with");
 });
+
+test("an edit of the same size in the same second is still a change", () => runPromise(Effect.gen(function* () {
+  const fs = yield* Files;
+  const root = yield* fs.makeTempDirectory("runs-tree-");
+  const touch = (path: string, tenth: number) => runProcess({ feature: "runs-test", command: "touch", args: ["-d", `2026-01-01T00:00:00.${tenth}`, path], cwd: root });
+  yield* Effect.gen(function* () {
+    yield* git(root, ["init", "-q"]);
+    // git would also see the edit by the time the file itself was touched, when that second has passed.
+    yield* git(root, ["config", "core.trustctime", "false"]);
+    yield* fs.writeText(join(root, "a.ts"), "sent");
+    yield* touch("a.ts", 1);
+    yield* git(root, ["add", "a.ts"]);
+    yield* touch(".git/index", 5);
+    const before = yield* treeNow(root);
+    yield* fs.writeText(join(root, "a.ts"), "lost");
+    yield* touch("a.ts", 7);
+    assert.notEqual(yield* treeNow(root), before);
+  }).pipe(Effect.ensuring(Effect.ignore(fs.remove(root))));
+})));

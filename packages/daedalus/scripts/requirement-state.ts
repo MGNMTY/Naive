@@ -11,7 +11,8 @@
 //
 // Where requirements come from today: the rules of every kind contract, `docs/master/<view>/kinds/<kind>.json`
 // (`invariants`). A rule's proof is each test file its contract lists (`fixtures`) that names the rule by its model name.
-// The code a rule names is its kind's own file, and the files and functions its text names.
+// The code a rule names is its kind's own file, and the files and functions its text names. And the requirements of every
+// design written as code, `packages/**/*.design.ts` (packages/daedalus/scripts/design-requirements.ts).
 //
 // What it does not prove: that a test really tests the rule it names, or that a rule is the right one. A test file is run
 // whole, so one broken test in it shows every rule the file names as failing.
@@ -23,14 +24,18 @@ import { Files } from "../../kernel/src/ports/fs.ts";
 import type { Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
 import { KindContract } from "../src/checks/kind-contract.ts";
 import { REQUIREMENT_STATES, requirement, type RequirementFacts, type RequirementState } from "../src/kinds.ts";
+import { standInsReached } from "../src/standard/stand-ins.ts";
+import { readDesigned } from "./design-requirements.ts";
 import { changedBetween, git, isCurrent, readRuns, recordRuns, treeNow, type Run } from "./runs.ts";
 
 /**
  * What proves a requirement: commands that run here, a service nobody runs yet, or nothing and why. `standsInFor` names
- * the outside service the commands met only a stand-in of. Such a run never says passing.
+ * the outside service the commands met only a stand-in of. Such a run never says passing. `reaches` names the real
+ * service they call: a run says passing only when that service gave something back and no file it loaded plays a service.
  */
 export type Proof =
   | { readonly run: readonly (readonly string[])[]; readonly standsInFor?: string }
+  | { readonly run: readonly (readonly string[])[]; readonly reaches: string; readonly receipt: string }
   | { readonly waitsFor: string }
   | { readonly missing: string };
 
@@ -54,7 +59,7 @@ export interface Claimed {
 export interface Requirement extends Claimed {
   readonly state: RequirementState;
   readonly why: string;
-  readonly run: Pick<Run, "command" | "commit" | "tree" | "at" | "ms" | "ended"> | null;
+  readonly run: Pick<Run, "command" | "commit" | "tree" | "at" | "ms" | "ended" | "gave"> | null;
 }
 
 /** The repository as the rules read it. */
@@ -114,19 +119,22 @@ const NO_TIME = "1970-01-01T00:00:00.000Z" as Instant;
 
 const named = (command: readonly string[]): string => command.join(" ");
 
-/** One requirement's state from the runs of its proof, newest last. `current` says whether a run speaks for today's code. Pure. */
-export function stateOf(c: Claimed, runs: readonly Run[], current: (run: Run, files: readonly string[]) => boolean): Requirement {
+/** One requirement's state from the runs of its proof, newest last. `current` says whether a run speaks for today's code, and `plays` holds the files that play a service. Pure. */
+export function stateOf(c: Claimed, runs: readonly Run[], current: (run: Run, files: readonly string[]) => boolean, plays: ReadonlySet<string> = new Set()): Requirement {
   const proofs = "run" in c.proof ? c.proof.run.map((command) => {
     const own = runs.filter((r) => named(r.command) === named(command));
     return { command, last: own.at(-1), now: own.findLast((r) => current(r, c.files)) };
   }) : [];
   const failing = proofs.find((p) => p.now?.ended === "failed");
-  const empty = proofs.find((p) => p.now?.ended === "empty");
+  const service = "reaches" in c.proof ? c.proof.reaches : undefined;
+  const played = service === undefined ? [] : [...new Set(proofs.flatMap((p) => p.now?.files.filter((f) => plays.has(f)) ?? []))];
+  const silent = (run: Run | undefined) => service !== undefined && run?.ended === "passed" && !run.gave?.some((g) => g.service === service);
+  const empty = proofs.find((p) => p.now?.ended === "empty" || (played.length === 0 && silent(p.now)));
   const older = proofs.find((p) => p.now === undefined && p.last !== undefined);
   const never = proofs.find((p) => p.last === undefined);
   const facts: RequirementFacts = {
     coded: c.absent.length === 0,
-    proof: "run" in c.proof ? (c.proof.standsInFor === undefined ? "runs" : "stands-in") : "waitsFor" in c.proof ? "waits" : "none",
+    proof: "run" in c.proof ? (played.length > 0 || "standsInFor" in c.proof ? "stands-in" : "runs") : "waitsFor" in c.proof ? "waits" : "none",
     current: failing ? "failed" : older || never ? null : empty ? "empty" : "passed",
     ranBefore: older !== undefined,
   };
@@ -135,18 +143,18 @@ export function stateOf(c: Claimed, runs: readonly Run[], current: (run: Run, fi
   };
   const state = requirement.derive((edge) => edge === "naive:cites" ? [cited] : [], NO_TIME).s;
   const decided = state === "failing" ? failing!.now : state === "stale" ? older!.last : state === "passing" || state === "stand-in" ? proofs.at(-1)!.now : empty?.now;
-  return { ...c, state, why: whyOf(c, state, decided, never?.command), run: decided === undefined || state === "not-built" ? null : { command: decided.command, commit: decided.commit, tree: decided.tree, at: decided.at, ms: decided.ms, ended: decided.ended } };
+  return { ...c, state, why: whyOf(c, state, decided, never?.command, played), run: decided === undefined || state === "not-built" ? null : { command: decided.command, commit: decided.commit, tree: decided.tree, at: decided.at, ms: decided.ms, ended: decided.ended, ...(decided.gave === undefined ? {} : { gave: decided.gave }) } };
 }
 
 /** One sentence on why a requirement is in its state. Pure. */
-function whyOf(c: Claimed, state: RequirementState, run: Run | undefined, never: readonly string[] | undefined): string {
+function whyOf(c: Claimed, state: RequirementState, run: Run | undefined, never: readonly string[] | undefined, played: readonly string[]): string {
   switch (state) {
     case "not-built": return `the code does not hold ${c.absent.join(", ")}`;
-    case "built": return "missing" in c.proof ? c.proof.missing : run ? `${named(run.command)} proves nothing: ${run.said.join("; ")}` : `${named(never ?? [])} has never been recorded`;
+    case "built": return "missing" in c.proof ? c.proof.missing : run ? `${named(run.command)} proves nothing: ${run.said.join("; ") || `the real ${"reaches" in c.proof ? c.proof.reaches : "service"} gave nothing back to it`}` : `${named(never ?? [])} has never been recorded`;
     case "waiting": return `waits for ${"waitsFor" in c.proof ? c.proof.waitsFor : ""}`;
     case "stale": return `it ${run!.ended} before, and the code has changed since`;
     case "failing": return run!.said.join("; ");
-    case "stand-in": return `it passes against a stand-in for ${"run" in c.proof ? c.proof.standsInFor : ""}, and is not proven for real`;
+    case "stand-in": return played.length > 0 ? `it says it reaches the real service, and it loaded a stand-in, ${played.join(" and ")}` : `it passes against a stand-in for ${"standsInFor" in c.proof ? c.proof.standsInFor : ""}, and is not proven for real`;
     case "passing": return named(run!.command);
   }
 }
@@ -173,7 +181,7 @@ export const readClaimed = Effect.fn("requirement-state.readClaimed")(function* 
     // git grep exits 1 when nothing matches, which here means every name is absent.
     .pipe(Effect.orElseSucceed(() => ""));
   const tree: Tree = { files, words: new Set(lines(words)) };
-  return contracts.flatMap(({ file, contract }) => rulesOf(file, contract, tests, tree));
+  return [...contracts.flatMap(({ file, contract }) => rulesOf(file, contract, tests, tree)), ...yield* readDesigned(root, files)];
 });
 
 export interface Asked {
@@ -185,6 +193,7 @@ export interface Asked {
 
 /** Every requirement with its state on the working folder as it is now. */
 export const readRequirements = Effect.fn("requirement-state.readRequirements")(function* (root: string, asked: Asked) {
+  const fs = yield* Files;
   const claimed = (yield* readClaimed(root)).filter((c) => asked.only === undefined || c.id.includes(asked.only));
   const read = Effect.gen(function* () {
     const { runs, unreadable } = yield* readRuns(root);
@@ -198,13 +207,27 @@ export const readRequirements = Effect.fn("requirement-state.readRequirements")(
       const since = changed.get(r.tree);
       return since !== undefined && !since.some((p) => files.includes(p)) && isCurrent(r, since, (d) => d === "" || dirs.has(d));
     };
-    return { requirements: claimed.map((c) => stateOf(c, own, current)), own, current, unreadable };
+    const loaded = new Map<string, string>();
+    const reaching = new Set(claimed.flatMap((c) => "reaches" in c.proof ? c.proof.run.map(named) : []));
+    for (const f of new Set(own.flatMap((r) => reaching.has(named(r.command)) ? r.files : []))) {
+      const text = yield* fs.readText(join(root, f)).pipe(Effect.option);
+      if (text._tag === "Some") loaded.set(f, text.value);
+    }
+    const plays = new Set(standInsReached([...loaded.keys()], loaded));
+    return { requirements: claimed.map((c) => stateOf(c, own, current, plays)), own, current, unreadable };
   });
   const before = yield* read;
   const owed = !asked.run ? [] : [...new Map(before.requirements.flatMap((r) => r.state === "not-built" || !("run" in r.proof) ? [] :
     r.proof.run.filter((command) => !before.own.some((run) => named(run.command) === named(command) && before.current(run, r.files))).map((command) => [named(command), command] as const))).values()];
   const { recorded, moved } = owed.length === 0 ? { recorded: [], moved: [] } : yield* recordRuns(root, owed);
   const after = owed.length === 0 ? before : yield* read;
+  // The receipt of a real run is written from the run itself, so nobody types one.
+  for (const r of asked.run ? after.requirements : []) {
+    if (r.state !== "passing" || r.run === null || !("reaches" in r.proof)) continue;
+    const { reaches, receipt } = r.proof;
+    const ids = [...new Set((r.run.gave ?? []).filter((g) => g.service === reaches).map((g) => g.id))];
+    yield* fs.writeText(join(root, receipt), `${JSON.stringify({ service: reaches, run: r.run.command, at: r.run.at, ids }, null, 2)}\n`).pipe(Effect.mapError(failed(receipt)));
+  }
   return {
     requirements: after.requirements, unreadable: after.unreadable, ran: recorded.length, moved,
     commit: (yield* git(root, ["rev-parse", "--short", "HEAD"])).trim(),

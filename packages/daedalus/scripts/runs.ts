@@ -22,6 +22,9 @@ import { selects } from "../src/testing/step-reads-map.ts";
 export const Ended = Schema.Literals(["passed", "failed", "empty"]);
 export type Ended = typeof Ended.Type;
 
+/** One id a real service gave back. A proof that calls one adds it, as a line of JSON, to the file `DAEDALUS_RECEIPT_FILE` names. */
+const Gave = Schema.Struct({ service: Schema.NonEmptyString, id: Schema.NonEmptyString });
+
 export const Run = Schema.Struct({
   command: Schema.Array(Schema.String),
   /** The commit checked out when it ran. */
@@ -36,6 +39,8 @@ export const Run = Schema.Struct({
   /** The repository files its processes read and loaded, and the folders they listed. */
   files: Schema.Array(Schema.String),
   dirs: Schema.Array(Schema.String),
+  /** What a real service gave back to it: an id only that service hands out, such as a sent mail's. */
+  gave: Schema.optionalKey(Schema.Array(Gave)),
 });
 export type Run = typeof Run.Type;
 
@@ -90,7 +95,9 @@ export const treeNow = Effect.fn("runs.treeNow")(function* (root: string) {
   const dir = yield* fs.makeTempDirectory("daedalus-tree-").pipe(Effect.mapError(failed("the working folder's tree")));
   return yield* Effect.gen(function* () {
     const copy = join(dir, "index");
-    yield* fs.writeText(copy, yield* fs.readBytes(index)).pipe(Effect.mapError(failed("the working folder's tree")));
+    // The copy keeps the index's own time. git compares it with each file's to catch an edit of the same size in the same second.
+    const copied = yield* runProcess({ feature: FEATURE, command: "cp", args: ["-p", index, copy], cwd: root });
+    if (copied.status !== 0) return yield* new CannotRun({ message: `the working folder's tree: ${copied.stderr.trim()}` });
     const env = { GIT_INDEX_FILE: copy };
     yield* git(root, ["add", "--all", "--", ".", ":(exclude,glob)**/.env*"], env);
     return (yield* git(root, ["write-tree"], env)).trim();
@@ -136,6 +143,7 @@ const observe = Effect.fnUntraced(function* (root: string, command: readonly str
     env: {
       NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import ${PRELOAD}`.trim(),
       DAEDALUS_TRACE_FILE: traceFile, DAEDALUS_TRACE_STEP: command.join(" "), DAEDALUS_TRACE_ROOT: root, DAEDALUS_TRACE_MODULES: "1",
+      DAEDALUS_RECEIPT_FILE: `${traceFile}.gave`,
       // Set when this recorder itself runs inside a node:test run: the child would report to that run and print no summary.
       NODE_TEST_CONTEXT: undefined,
     },
@@ -146,7 +154,9 @@ const observe = Effect.fnUntraced(function* (root: string, command: readonly str
   const ms = Math.round(performance.now() - started);
   const text = yield* fs.readText(traceFile).pipe(Effect.orElseSucceed(() => ""));
   const traces = yield* Effect.forEach(lines(text), (l) => Schema.decodeUnknownEffect(TraceLine)(l)).pipe(Effect.mapError(failed("the read trace")));
-  return { command, at, ms, ...endedOf(outcome), files: traces.flatMap((t) => t.files), dirs: traces.flatMap((t) => t.dirs) };
+  const given = yield* fs.readText(`${traceFile}.gave`).pipe(Effect.orElseSucceed(() => ""));
+  const gave = yield* Effect.forEach(lines(given), (l) => Schema.decodeUnknownEffect(Schema.fromJsonString(Gave))(l)).pipe(Effect.mapError(failed("what a service gave back")));
+  return { command, at, ms, ...(gave.length > 0 ? { gave } : {}), ...endedOf(outcome), files: traces.flatMap((t) => t.files), dirs: traces.flatMap((t) => t.dirs) };
 });
 
 /**
