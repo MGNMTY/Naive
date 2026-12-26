@@ -43,14 +43,14 @@ export const e11_3_4: Element = {
     by: proposed([{ record: LegalMatter }, { record: DecisionRights }], TEMPLATE_DRAFT),
     next: proposed([{ decision: EngageCounselDecision }, { record: LegalHold }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: LegalOpinion, type: "stored", place: "inside" },
     { record: LegalMatter, type: "stored", place: "inside" },
     { record: LegalHold, type: "stored", place: "inside" },
     { record: EngageCounselDecision, type: "stored", place: "inside" },
     { record: CounselRelationshipRequest, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: CorrectiveAction, place: "inside" },
     { record: AuthorityNotice, place: "inside" },
