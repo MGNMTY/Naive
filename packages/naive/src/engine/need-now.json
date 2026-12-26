@@ -2624,6 +2624,96 @@
         "platform": 0.6
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
+    },
+    "crisis-arrangement": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.8
+      },
+      "why": "Once customers rely on the business, a crisis goes worse for every hour spent on asking who leads and who is told"
+    },
+    "data-source-check": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Before a decision rests on an outside source, somebody has to have seen how often it is wrong"
+    },
+    "it-calendar-entry": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Once jobs run by themselves and systems are changed while customers use them, the hours have to be known in one place"
+    },
+    "it-customer-need": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Once several groups use the systems, what each one lacks has to be on record before anybody picks what is built next"
+    },
+    "job-run": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.7
+      },
+      "why": "A job that did not run leaves no trace of its own, so a missed backup is found only on the day it is needed"
+    },
+    "penetration-test": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "Large customers ask for one, and nobody may attack a system without its owner's leave on record"
+    },
+    "security-alert": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.8
+      },
+      "why": "Once tools warn of attacks, each warning needs an answer, or the real one is lost among the false ones"
+    },
+    "system-test": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "A change that customers rely on needs a pass mark that was set before it was tried"
+    },
+    "user-account": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.8
+      },
+      "why": "Once more than one person or agent signs in to a system, an account that should have been closed is an open door"
     }
   }
 }

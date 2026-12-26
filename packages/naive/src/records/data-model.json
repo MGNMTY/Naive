@@ -7636,6 +7636,288 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "crisis-arrangement",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/crisis-arrangement.schema.json",
+      "generator": "packages/naive/src/engine/generators/crisis-arrangement.ts",
+      "route": "it/crisis-arrangements",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/crisis-arrangements/*.json",
+        "packages/naive/src/records/examples/**/it/crisis-arrangements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "signs[].starts[]",
+          "to": "continuity-plan",
+          "checked_by": null
+        }
+      ],
+      "note": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour."
+    },
+    {
+      "id": "data-source-check",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/data-source-check.schema.json",
+      "generator": "packages/naive/src/engine/generators/data-source-check.ts",
+      "route": "it/data-source-checks",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/data-source-checks/*.json",
+        "packages/naive/src/records/examples/**/it/data-source-checks/*.json"
+      ],
+      "refs": [
+        {
+          "field": "connection",
+          "to": "connection",
+          "checked_by": null
+        }
+      ],
+      "note": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found."
+    },
+    {
+      "id": "it-calendar-entry",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/it-calendar-entry.schema.json",
+      "generator": "packages/naive/src/engine/generators/it-calendar-entry.ts",
+      "route": "it/calendar",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/calendar/*.json",
+        "packages/naive/src/records/examples/**/it/calendar/*.json"
+      ],
+      "refs": [
+        {
+          "field": "services[]",
+          "to": "service",
+          "checked_by": null
+        },
+        {
+          "field": "configuration_items[]",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "connection",
+          "to": "connection",
+          "checked_by": null
+        },
+        {
+          "field": "artifact",
+          "to": "artifact",
+          "checked_by": null
+        },
+        {
+          "field": "after[]",
+          "to": "it-calendar-entry",
+          "checked_by": null
+        }
+      ],
+      "note": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back."
+    },
+    {
+      "id": "it-customer-need",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/it-customer-need.schema.json",
+      "generator": "packages/naive/src/engine/generators/it-customer-need.ts",
+      "route": "it/needs",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/needs/*.json",
+        "packages/naive/src/records/examples/**/it/needs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "service",
+          "to": "service",
+          "checked_by": null
+        },
+        {
+          "field": "requirements[]",
+          "to": "requirement",
+          "checked_by": null
+        }
+      ],
+      "note": "One group of the business's own people or agents needs something of its systems that it does not get today."
+    },
+    {
+      "id": "job-run",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/job-run.schema.json",
+      "generator": "packages/naive/src/engine/generators/job-run.ts",
+      "route": "it/job-runs",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/job-runs/*.json",
+        "packages/naive/src/records/examples/**/it/job-runs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "job",
+          "to": "it-calendar-entry",
+          "checked_by": null
+        }
+      ],
+      "note": "One job that was due at this hour ran and ended this way, or never started."
+    },
+    {
+      "id": "penetration-test",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/penetration-test.schema.json",
+      "generator": "packages/naive/src/engine/generators/penetration-test.ts",
+      "route": "it/penetration-tests",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/penetration-tests/*.json",
+        "packages/naive/src/records/examples/**/it/penetration-tests/*.json"
+      ],
+      "refs": [
+        {
+          "field": "leave[].system",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "found[].finding",
+          "to": "audit-finding",
+          "checked_by": null
+        }
+      ],
+      "note": "Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day."
+    },
+    {
+      "id": "security-alert",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/security-alert.schema.json",
+      "generator": "packages/naive/src/engine/generators/security-alert.ts",
+      "route": "it/security-alerts",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/security-alerts/*.json",
+        "packages/naive/src/records/examples/**/it/security-alerts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "control",
+          "to": "control",
+          "checked_by": null
+        },
+        {
+          "field": "incident",
+          "to": "incident",
+          "checked_by": null
+        }
+      ],
+      "note": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason."
+    },
+    {
+      "id": "system-test",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/system-test.schema.json",
+      "generator": "packages/naive/src/engine/generators/system-test.ts",
+      "route": "it/system-tests",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/system-tests/*.json",
+        "packages/naive/src/records/examples/**/it/system-tests/*.json"
+      ],
+      "refs": [
+        {
+          "field": "change",
+          "to": "change-request",
+          "checked_by": null
+        },
+        {
+          "field": "release",
+          "to": "software-release",
+          "checked_by": null
+        },
+        {
+          "field": "services[]",
+          "to": "service",
+          "checked_by": null
+        },
+        {
+          "field": "configuration_items[]",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "incident",
+          "to": "incident",
+          "checked_by": null
+        }
+      ],
+      "note": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer."
+    },
+    {
+      "id": "user-account",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/user-account.schema.json",
+      "generator": "packages/naive/src/engine/generators/user-account.ts",
+      "route": "it/user-accounts",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/user-accounts/*.json",
+        "packages/naive/src/records/examples/**/it/user-accounts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "directory",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "opens[].system",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "opens[].asked_in[]",
+          "to": "service-request",
+          "checked_by": null
+        },
+        {
+          "field": "reviewed.audit",
+          "to": "audit",
+          "checked_by": null
+        }
+      ],
+      "note": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day."
     }
   ],
   "ignore": [
