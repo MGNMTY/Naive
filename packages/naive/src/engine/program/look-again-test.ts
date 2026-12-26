@@ -15,7 +15,7 @@ import { record } from "../../core/provenance.ts";
 import { Project } from "../../records/types/project.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
 import "../../router/router.ts";
-import { create, modify, placeOf, type Act } from "./acts.ts";
+import { create, modify, own, placeOf, type Act } from "./acts.ts";
 import { activity, every, process as program, task, type Program, type Rec } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 
@@ -143,5 +143,17 @@ test("a model that is asked once for each record is asked only for the one that 
   }) } }) }), model);
   assert.equal((await b.run()).outcome, "done");
   assert.deepEqual([about, b.manager("p-1"), b.manager("p-2")], [["p-1", "p-2"], "Test Manager", "Test Manager"]);
+  await b.end();
+});
+
+test("a record another process wrote is no news to a task that reads back only its own", async () => {
+  let goes = 0;
+  const work = activity({ title: "Name a manager on its own projects", entry: always, exit: anything, tasks: { "13.2.2.1.N1": task.code.compute({ title: "Name one", act: modify(Project, ["manager"]), reads: [own(Project, ["p-"])], compute: (f) => {
+    if (++goes === 1) { b.appears("other-1"); b.appears("p-2"); }
+    return (f.records.get(PROJECTS) ?? []).map((r): Rec => ({ id: r.id, value: { ...r.value, manager: "Test Manager" } }));
+  } }) } }), b = business(only({ "13.2.2.1": work }));
+  const did = await b.run();
+  assert.deepEqual([did.outcome, goes, b.manager("p-1"), b.manager("p-2"), b.manager("other-1")], ["done", 2, "Test Manager", "Test Manager", "nobody yet"]);
+  assert.ok(!did.lines.some((l) => /other-1 appeared|other-1, /.test(l.note ?? "")), "the run went back for another process's record");
   await b.end();
 });

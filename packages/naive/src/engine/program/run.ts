@@ -389,8 +389,10 @@ const idsAt = (all: ReadonlyMap<string, readonly Rec[]>, place: string): Readonl
 /** Why an activity goes back to its tasks when records came after they read. Pure. */
 const cameSince = (news: readonly string[]): string => `${news.join(", ")} appeared since this was read`;
 /** The live records that appeared since the activity's tasks read, and that those tasks have work on, as routes. Pure. */
-const appearedSince = (c: Carried, tasks: readonly (readonly [string, Task])[], f: Facts): readonly string[] =>
+const appearedSince = (c: Carried, tasks: readonly (readonly [string, Task])[], all: Facts): readonly string[] =>
   [...new Set(tasks.flatMap(([tid, t]) => {
+    // A task that reads back only what its own process wrote is never handed another's, so another's is no news to it.
+    const f = t.kind === "compute" || t.kind === "generate" ? { ...all, records: handedTo(tid, t, all.records) } : all;
     const act = changesAny(t), shown = c.shown.get(tid);
     if (!act || !shown || act.place === c.subject?.place) return [];
     return (f.records.get(act.place) ?? []).filter((r) => !shown.has(r.id) && misnamed(act, r.id) === null && whose(c, act.place, r) === "ours" && !c.made.has(`${act.place}/${r.id}`) && hasWorkOn(t, r, f)).map((r) => routeOf(act.place, r.id));
