@@ -49,11 +49,16 @@ Each action of the model is one row of the kind's table.
 
 The table does not tell a computed component from a filled one once it is stale, so no guard keeps `DerivedIsNotApproved` there: that is not built.
 
+Nothing sends `bound-record-changed` to a component when a record it binds is written: the table declares the projector's reaction and the sending is not built.
+
 ## The bug path, for the runtime view's failure scenario
 
-`ComponentNoStale.cfg`, four states, as TLC gives it. A machine with no staleness lets a founder approve a passage and keeps it standing after the thing it says has changed:
+`ComponentNoStale.cfg`, five states, as TLC gives it. A machine with no staleness lets a founder approve a passage and keeps it standing after the thing it says has changed:
 
 1. Initial: `fact = "none"`, `comp = "empty"`, `by = "nobody"`.
 2. `FactWritten`: `fact = "set"`.
 3. `Fill`: `comp = "waiting"`.
-4. `PersonApproves`: `comp = "held"`, `by = "person"`. The record then moves and nothing happens to the passage, so `NothingHeldOnAMovedFact` is violated.
+4. `PersonApproves`: `comp = "held"`, `by = "person"`.
+5. The record moves and nothing happens to the passage: `fact = "moved"`, `comp = "held"`, `by = "person"`, so `NothingHeldOnAMovedFact` is violated.
+
+All four bug paths are walked in [the runtime view](../../runtime-and-controls.md#runtime-view-a-competitors-passage-is-filled-approved-and-computed).
