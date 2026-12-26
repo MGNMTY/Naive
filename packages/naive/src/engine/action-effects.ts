@@ -83,26 +83,9 @@ export interface SetsOff {
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** What one program writes, reads and listens for, as record types. */
-export interface ProgramRecords {
-  readonly writes: ReadonlySet<string>,
-  readonly reads: ReadonlySet<string>,
-  readonly listens: ReadonlySet<string>,
-  /** Per record type it listens for by field alone, the fields. Any other write of the type starts nothing, as when it runs (./due.ts). */
-  readonly wakes?: ReadonlyMap<string, readonly string[]>,
-  /** Per record type it writes, the fields its tasks change: none for a type it only makes records of or only lists. Left out when it may change any. */
-  readonly sets?: ReadonlyMap<string, readonly string[]>,
-}
+export interface ProgramRecords { readonly writes: ReadonlySet<string>, readonly reads: ReadonlySet<string>, readonly listens: ReadonlySet<string> }
 /** One way a program may start another: `from`'s write or missing read starts `to`, carried by one record type. */
 export interface CauseEdge { readonly from: string, readonly to: string, readonly cause: Cause, readonly record: string }
-
-/** Whether one key of a record is the other or lies inside it, as dotted paths. Pure. */
-export const overlap = (a: string, b: string): boolean => a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`);
-
-/** Whether a write by one program can start another that listens for fields: it changes one of them, or may change any. Pure. */
-const reaches = (by: ProgramRecords, to: ProgramRecords, record: string): boolean => {
-  const set = by.sets?.get(record), waits = to.wakes?.get(record);
-  return !set || !waits || set.some((k) => waits.some((l) => overlap(k, l)));
-};
 
 /** The programs a write of one record type may start: each that listens for it, and each other that reads it. Pure. */
 export const startedBy = (facts: ReadonlyMap<string, ProgramRecords>, record: string): { readonly program: string, readonly cause: Cause }[] =>
@@ -120,14 +103,13 @@ const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): r
 
 /**
  * Every edge by which one program may start another, over the programs as written: a write starts what listens for the
- * record type and re-runs what reads it, and a read asks what writes it. A program that says which fields wake it is
- * started by a write of one of them alone. Whether the record exists and which programs
+ * record type and re-runs what reads it, and a read asks what writes it. Whether the record exists and which programs
  * have run is the store's, so `setsOff` narrows these two rules by its `world` and a check over the programs does not. A
  * program starts itself by none. Pure.
  */
 export function causeEdges(facts: ReadonlyMap<string, ProgramRecords>): CauseEdge[] {
   return [...facts].flatMap(([from, f]) => [
-    ...[...f.writes].flatMap((record) => startedBy(facts, record).filter(({ program }) => reaches(f, facts.get(program)!, record)).map(({ program, cause }): CauseEdge => ({ from, to: program, cause, record }))),
+    ...[...f.writes].flatMap((record) => startedBy(facts, record).map(({ program, cause }): CauseEdge => ({ from, to: program, cause, record }))),
     ...[...f.reads].flatMap((record) => askedFor(facts, record).map((to): CauseEdge => ({ from, to, cause: "request", record }))),
   ]).filter((e) => e.from !== e.to);
 }
