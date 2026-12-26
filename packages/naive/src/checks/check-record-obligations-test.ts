@@ -1,7 +1,10 @@
 // What a class obliges, each rule broken on a made-up record type, and the real data model's counts.
 //   node packages/naive/src/checks/check-record-obligations-test.ts
-import { readDataModel } from "../records/index.ts";
+import { valueOf } from "../functions/metamodel/element.ts";
+import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
+import { dataOf, readDataModel } from "../records/index.ts";
 import { keeps, obligationsOf, unclassed, unkept, type Known } from "../records/obligations.ts";
+import { shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 import { BASELINE, countsOf, failures, keptTwice, over, rowsFor } from "./check-record-obligations.ts";
 
 let pass = 0, fail = 0;
@@ -51,6 +54,14 @@ ok("a count at the baseline passes and one above it fails", over({ ...BASELINE }
 const model = readDataModel();
 ok("every record type the data model holds is read", rowsFor(model.records as never, () => nothing).length === model.records.length);
 ok("the unclassed record types are the ones the baseline counts", unclassed(model.records as never).length === BASELINE.unclassed, unclassed(model.records as never).length);
+
+// The money summary is computed from the money accounts and the budget, so the same figures must not be kept twice.
+const shape = shapeOfRecords();
+ok("the money summary is computed, so it owes nothing but being stored nowhere", names(dataOf("money-summary") ?? undefined, { ...nothing, stored: true }).join() === "stored-nowhere", dataOf("money-summary"));
+ok("the money summary has no table of its own, and the shape says it is because it is computed", !shape.tables.some((t) => t.type === "money-summary") && (shape.owed.find((o) => o.type === "money-summary")?.why.includes("computed from other records") ?? false), shape.owed.find((o) => o.type === "money-summary"));
+const summaryOutputs = pcfElements.flatMap((e) => (valueOf(e.outputs) ?? [])
+  .filter((o) => o.record.id === "money-summary").map((o) => `${e.id} ${o.type}`));
+ok("every activity that puts out the money summary computes it, and none stores it", summaryOutputs.includes("9.7.2.1 computed") && summaryOutputs.every((o) => o.endsWith(" computed")), summaryOutputs);
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
