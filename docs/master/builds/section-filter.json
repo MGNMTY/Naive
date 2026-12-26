@@ -202,7 +202,7 @@
     "acceptance": [
       "packages/naive/src/engine/document-selection-test.ts"
     ],
-    "skeleton": "ad96668d09ab8ba897310398eb6f97eab5bec9be",
+    "skeleton": "4e44a36290141d29a684c6f0c58ac6b48a3edf1d",
     "frozen": [
       "packages/naive/src/engine/document-selection-test.ts"
     ],
