@@ -4,9 +4,9 @@ import { DecisionRecord } from "../../../records/types/decision-record.record.ts
 import { ExchangeRate } from "../../../records/types/exchange-rate.record.ts";
 import { FinancialInstrument } from "../../../records/types/financial-instrument.record.ts";
 import { Forecast } from "../../../records/types/forecast.record.ts";
-import { Interaction } from "../../../records/types/interaction.record.ts";
 import { Invoice } from "../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../records/types/money-account.record.ts";
 import { MoneySummary } from "../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
@@ -21,13 +21,12 @@ import { Raise } from "../../../records/types/raise.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
 import { Risk } from "../../../records/types/risk.record.ts";
 import { E9_7_1_8, E9_7_2_5, E9_7_2_8, E9_7_3_7, E9_7_4_2, E9_7_4_3, E9_7_4_4, E9_7_5_2, E9_7_5_3, E9_7_5_4 } from "../handles.ts";
-import { askMaker, goOn, startAgain, stop, useInstead, wait, type Fills, type SilentActivity } from "./shape.ts";
+import { askMaker, asksFor, goOn, startAgain, stop, useInstead, wait, type Fills, type SilentActivity } from "./shape.ts";
 
 /** The parts of a new decision that are filled the same way whatever is being decided. */
 const newDecision: readonly Fills[] = [
   { field: "id", from: ["a new id made from the question and the date"], by: "worked out by code" },
-  { field: "status", from: ["open until it is answered, then decided"], by: "worked out by code" },
-  { field: "decided_at", from: ["the time the answer was given"], by: "worked out by code" },
+  { field: "status", from: ["open, until a person answers it"], by: "worked out by code" },
 ];
 
 /** The parts of a new request that are filled the same way whatever is asked for. */
@@ -47,8 +46,8 @@ export const treasuryActivities: readonly SilentActivity[] = [
         asserts: "Finance asked for the bank links to be set up so that they keep to these rules.",
         fields: [
           ...newRequest,
-          { field: "wants", from: ["a change to the connection record, which IT keeps"], by: "worked out by code" },
-          { field: "about", from: ["money-account.name", "risk.title", "the rules on sign in and access drafted here"], by: "answered by a model" },
+          { field: "wants", from: ["the record type asked for, which is always connection, because IT keeps how the bank is reached"], by: "worked out by code" },
+          { field: "about", from: ["money-account.name", "risk.title", "policy.limits[].amount.value"], by: "answered by a model" },
           { field: "basis[]", from: ["money-account.id", "risk.id"], by: "copied" },
         ],
       },
@@ -65,10 +64,10 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask which bank holds the account, and write the general rules meanwhile."),
         changed: startAgain("A new account or bank means the rules are read again, and the approved ones stand until a person approves new ones."),
-        takenBack: goOn("Leave the closed account out of the next draft, because the rules still hold for the others."),
+        takenBack: stop("With no account left there is nothing to protect. A closed account among others is only left out of the next request."),
       },
       {
-        record: Risk, fields: ["id", "title", "cause", "consequence", "category"],
+        record: Risk, fields: ["id", "title", "cause", "consequence", "category", "status", "related[]"],
         missing: {
           nobodyLooked: goOn("Start from the usual dangers, a stolen sign in and a false payment, and say that no one has listed the business's own."),
           beingMade: goOn("Draft the rules now and check them against the risks when they arrive."),
@@ -76,7 +75,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("Keep the basic rules, because any account that can pay out needs them."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask for the titles alone, which are enough to write a rule."),
         },
-        notGoodEnough: goOn("Use the risks that name a cause, and list the ones that do not."),
+        notGoodEnough: goOn("Answer the risks that say which account they are about. Name the ones that do not, and keep the usual rules for them."),
         changed: startAgain("Check each rule against the changed risk and draft a new version only if a rule no longer answers it."),
         takenBack: goOn("Keep the rule and mark that the risk behind it is gone, so a person can drop it at the next review."),
       },
@@ -107,7 +106,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: goOn("Keep these rules in force and ask a person whether they still agree with what replaces the treasury policy."),
       },
     ],
-    worksOut: [{ what: "Whether any one person could both prepare and release a payment", from: ["people.people[].id", "people.people[].role"] }],
+    worksOut: [{ what: "Whether any one person could both prepare and release a payment", from: ["people.people[].id", "people.people[].hats[]"] }],
     waitsFor: ["money-account"],
   },
   {
@@ -115,6 +114,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
     writes: [{
       record: DecisionRecord,
       asserts: "The business chose which bills to chase sooner and which payments to send later, and why.",
+      answer: ["policy.limits[].amount.value", "policy.rules[].text", "a person where the policy sets no limit or the choice goes past it"],
       fields: [
         ...newDecision,
         { field: "question", from: ["forecast.lines[].period", "forecast.lines[].amount.value"], by: "worked out by code" },
@@ -122,14 +122,13 @@ export const treasuryActivities: readonly SilentActivity[] = [
         { field: "candidates[].id", from: ["the order the choices are listed in"], by: "worked out by code" },
         { field: "candidates[].label", from: ["invoice.due_date", "invoice.payable_amount.value", "financial-instrument.limit.value"], by: "worked out by code" },
         { field: "candidates[].why", from: ["invoice.payment_terms", "obligation.cure", "financial-instrument.rate_percent"], by: "answered by a model" },
-        { field: "candidates[].proposed_by.kind", from: ["whether a person or an agent put it forward"], by: "worked out by code" },
-        { field: "candidates[].proposed_by.id", from: ["the person or agent who put it forward"], by: "worked out by code" },
-        { field: "reasons[].claim", from: ["invoice.payment_terms", "obligation.cure", "financial-instrument.rate_percent"], by: "answered by a model" },
+        { field: "candidates[].proposed_by.kind", from: ["an agent, because this activity puts each choice forward"], by: "worked out by code" },
+        { field: "reasons[].claim", from: ["invoice.payment_terms", "obligation.cure", "financial-instrument.rate_percent", "policy.limits[].amount.value"], by: "answered by a model" },
         { field: "reasons[].kind", from: ["whether the reason speaks for or against the choice"], by: "answered by a model" },
+        { field: "outcomes[].id", from: ["the choice the result belongs to"], by: "worked out by code" },
         { field: "outcomes[].projected", from: ["forecast.lines[].amount.value", "invoice.payable_amount.value"], by: "worked out by code" },
         { field: "outcomes[].by", from: ["forecast.lines[].period"], by: "copied" },
         { field: "due", from: ["forecast.lines[].period"], by: "worked out by code" },
-        { field: "answer", from: ["policy.limits[].amount.value", "policy.rules[].text", "a person where the policy sets no limit or the choice goes past it"], by: "worked out by code" },
       ],
     }],
     reads: [
@@ -142,7 +141,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The business holds no money, so there are no payments to time."),
           mayNotBeSeen: askMaker(1, "ask a person", "Ask for the total alone, without the accounts behind it."),
         },
-        notGoodEnough: askMaker(1, "ask a person", "Ask for a fresh balance when the last one is more than a few days old."),
+        notGoodEnough: askMaker(1, "ask a person", "Ask for a fresh balance when the last one is more than a week old."),
         changed: startAgain("A new balance is compared with the forecast, and the question is asked again only if the shortfall moves."),
         takenBack: stop("Do not move any payment on a balance that was withdrawn, and tell the person which choice rested on it."),
       },
@@ -173,7 +172,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Take the bill out of the choices and work out the gap again."),
       },
       {
-        record: Payment, fields: ["invoice", "status", "amount.value", "requested_execution_date", "value_date"],
+        record: Payment, fields: ["invoice", "direction", "status", "amount.value", "requested_execution_date", "value_date"],
         missing: {
           nobodyLooked: askMaker(2, "stop", "Ask for the payments, because a bill already paid would be counted as money still owed."),
           beingMade: goOn("Treat a payment not yet released as one that can still move."),
@@ -183,7 +182,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: goOn("Leave out a payment that cannot be matched to a bill, and list it."),
         changed: startAgain("A payment that has left can no longer be put back, so take it out of the choices."),
-        takenBack: startAgain("A payment the bank returned is owed again, so put it back in the gap."),
+        takenBack: startAgain("A cancelled payment is owed again and has no day to move, so count the bill as owed and take the later day out of the choices."),
       },
       {
         record: Obligation, fields: ["title", "kind", "due_date", "cure", "status"],
@@ -228,7 +227,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
     worksOut: [
       { what: "The week cash runs short, and by how much", from: ["money-summary.cash.amount", "forecast.lines[].amount.value", "forecast.lines[].period"] },
       { what: "What is still owed on each bill", from: ["invoice.payable_amount.value", "payment.amount.value", "payment.invoice"] },
-      { what: "How many days of cash each choice frees", from: ["invoice.due_date", "payment.requested_execution_date"] },
+      { what: "How many days of cash each choice frees", from: ["invoice.due_date", "payment.requested_execution_date", "forecast.lines[].period"] },
     ],
     waitsFor: [],
   },
@@ -238,42 +237,29 @@ export const treasuryActivities: readonly SilentActivity[] = [
       {
         record: Invoice,
         beyondTheDesign: "The design keeps only the choice. Which charges were wrong is the reason for it.",
-        asserts: "These charges on the bank's fee bill are wrong, and this is how each one was settled. Only the list of what is wrong changes on the bill.",
+        asserts: "These charges on the bank's fee bill are wrong. Only the list of what is wrong changes on the bill.",
         fields: [
           { field: "exceptions[].kind", from: ["invoice.lines[].quantity", "invoice.lines[].unit_price.value", "quote.lines[].unit_price.value"], by: "worked out by code" },
           { field: "exceptions[].line", from: ["invoice.lines[].description"], by: "copied" },
-          { field: "exceptions[].detail", from: ["invoice.lines[].unit_price.value", "quote.lines[].unit_price.value", "payment.method"], by: "worked out by code" },
+          { field: "exceptions[].detail", from: ["invoice.lines[].unit_price.value", "quote.lines[].unit_price.value", "payment.method", "payment.value_date"], by: "worked out by code" },
           { field: "exceptions[].found_on", from: ["the day the difference was found"], by: "worked out by code" },
-          { field: "exceptions[].told_supplier_on", from: ["the day the bank was told"], by: "worked out by code" },
-          { field: "exceptions[].resolved_on", from: ["the day the bank settled it"], by: "worked out by code" },
-          { field: "exceptions[].resolution", from: ["the bank's own answer"], by: "copied" },
         ],
       },
       {
-        record: Interaction,
-        beyondTheDesign: "The design keeps only the choice. What the bank answered is recorded nowhere else.",
-        asserts: "The business asked the bank about its fees on this day, and this is what the bank answered.",
-        fields: [
-          { field: "id", from: ["a new id made from the bank and the date"], by: "worked out by code" },
-          { field: "happened_at", from: ["the time of the message, call or meeting"], by: "worked out by code" },
-          { field: "kind", from: ["whether it was a call, a message or a meeting"], by: "worked out by code" },
-          { field: "direction", from: ["whether the business or the bank reached out"], by: "worked out by code" },
-          { field: "about", from: ["invoice.lines[].description", "invoice.invoice_number"], by: "worked out by code" },
-          { field: "party", from: ["money-account.party"], by: "copied" },
-          { field: "by", from: ["the person who spoke to the bank"], by: "answered by a person" },
-          { field: "outcome", from: ["the bank's own answer"], by: "copied" },
-        ],
+        ...asksFor("interaction", "Finance asked for the talk with the bank about its fees to be put on record, with what the bank answers.",
+          { from: ["money-account.party", "invoice.invoice_number", "the charges found to be wrong here"], by: "worked out by code" }, ["money-account.id", "invoice.id"]),
+        beyondTheDesign: "The design keeps only the choice. What the bank answers is recorded nowhere else.",
       },
       {
         record: DecisionRecord,
         asserts: "The business chose to accept the bank's fees, change what it uses, or move to another bank, for these reasons.",
+        answer: ["the founder, who signs any new terms with a bank"],
         fields: [
           ...newDecision,
           { field: "question", from: ["money-account.name", "invoice.payable_amount.value"], by: "worked out by code" },
           { field: "options", from: ["accept the fees, change the services used, or move bank"], by: "worked out by code" },
-          { field: "reasons[].claim", from: ["invoice.lines[].line_amount.value", "quote.lines[].unit_price.value", "the bank's own answer"], by: "answered by a model" },
+          { field: "reasons[].claim", from: ["invoice.lines[].line_amount.value", "quote.lines[].unit_price.value"], by: "answered by a model" },
           { field: "reasons[].kind", from: ["whether the reason speaks for or against the choice"], by: "answered by a model" },
-          { field: "answer", from: ["the founder, who signs any new terms with a bank"], by: "answered by a person" },
         ],
       },
     ],
@@ -288,11 +274,11 @@ export const treasuryActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "stop", "Ask for the account's name and bank, never its number."),
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask which bank holds the account, and check the fees meanwhile."),
-        changed: goOn("Use the new name or bank from the next bill on."),
-        takenBack: goOn("The account is closed, so check its last fee bill and stop there."),
+        changed: startAgain("Use the new name in a question still open, and from the next bill on."),
+        takenBack: askMaker(5, "stop", "The account is no longer on record, so ask whose it was before its last fee bill is checked."),
       },
       {
-        record: Invoice, fields: ["direction", "supplier", "invoice_number", "lines[].description", "lines[].quantity", "lines[].unit_price.value", "lines[].line_amount.value", "payable_amount.value"],
+        record: Invoice, fields: ["id", "direction", "status", "supplier", "invoice_number", "issue_date", "lines[].description", "lines[].quantity", "lines[].unit_price.value", "lines[].line_amount.value", "payable_amount.value"],
         missing: {
           nobodyLooked: askMaker(10, "ask a person", "Ask for the bank's fee statement to be entered as a bill, or for the founder to fetch it."),
           beingMade: wait(10, "ask a person", "Wait for the fee statement to be entered."),
@@ -302,10 +288,10 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(10, "ask a person", "Ask the bank for a statement that shows each service, its quantity and its price."),
         changed: startAgain("Compare a corrected bill afresh, but not when the only change is the list written here."),
-        takenBack: stop("Close the differences as settled, because the bank withdrew the bill."),
+        takenBack: stop("Ask the bank for nothing, because it withdrew the bill."),
       },
       {
-        record: Quote, fields: ["direction", "supplier", "party", "valid_until", "lines[].description", "lines[].unit_price.value"],
+        record: Quote, fields: ["direction", "status", "supplier", "party", "valid_until", "lines[].description", "lines[].unit_price.value"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder for the price list the bank gave when the account was opened."),
           beingMade: wait(10, "go on without it", "Wait for the bank's price list, then check only quantities and repeated charges."),
@@ -318,7 +304,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: goOn("Stop calling a charge wrong on price until a price is agreed again."),
       },
       {
-        record: Payment, fields: ["money_account", "method", "direction", "value_date", "bank_charges.amount.value"],
+        record: Payment, fields: ["money_account", "method", "direction", "value_date", "returned", "bank_charges.amount.value"],
         missing: {
           nobodyLooked: goOn("Check prices only, and say that the number of payments was not checked."),
           beingMade: goOn("Count the payments the bank has reported, and count again when the rest arrive."),
@@ -326,14 +312,14 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("Check prices only."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask only how many payments of each kind there were, because some are wages."),
         },
-        notGoodEnough: goOn("Leave out a payment with no method or date, and say how many were left out."),
+        notGoodEnough: goOn("Leave out a payment with no method or date. When none is left, check prices only and say that the number was not checked."),
         changed: startAgain("Count again if the bill has not been settled with the bank."),
-        takenBack: startAgain("Count again, because the bank may still charge for a payment it returned."),
+        takenBack: startAgain("Keep a returned payment in the count, because the bank may still charge for it."),
       },
     ],
     worksOut: [
-      { what: "What the bank should have charged", from: ["quote.lines[].unit_price.value", "payment.method", "payment.value_date"] },
-      { what: "What the bank costs the business in a year", from: ["invoice.payable_amount.value", "payment.bank_charges.amount.value"] },
+      { what: "What the bank should have charged", from: ["quote.lines[].unit_price.value", "invoice.lines[].quantity", "payment.method", "payment.value_date"] },
+      { what: "What the bank has cost the business over the last twelve months", from: ["invoice.payable_amount.value", "invoice.issue_date", "payment.bank_charges.amount.value"] },
     ],
     waitsFor: ["money-account"],
   },
@@ -353,10 +339,10 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(5, "stop", "Ask who owns the account before anything is sent."),
         changed: goOn("Use the new name or owner from the next statement on."),
-        takenBack: goOn("Send a last statement up to the day the account closed."),
+        takenBack: askMaker(5, "stop", "The account is no longer on record, so ask whose it was before a last statement is sent."),
       },
       {
-        record: Payment, fields: ["money_account", "direction", "amount.value", "value_date", "status", "remittance_information", "on_behalf_of"],
+        record: Payment, fields: ["money_account", "direction", "amount.value", "value_date", "status", "remittance_information", "on_behalf_of", "returned"],
         missing: {
           nobodyLooked: askMaker(3, "stop", "Ask for the period's payments, because a statement without them would be wrong."),
           beingMade: goOn("Show a payment that has not settled apart, as sent and not yet settled."),
@@ -366,10 +352,10 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(3, "go on without it", "List a payment with no date or description as a question on the statement."),
         changed: startAgain("Draw a corrected statement and keep the one already sent beside it."),
-        takenBack: startAgain("Show the returned payment as its own line and draw a corrected statement if one was sent."),
+        takenBack: stop("Hold the statement until the return is booked, because the books still count the money."),
       },
       {
-        record: JournalEntry, fields: ["entry_date", "status", "memo", "lines[].account", "lines[].debit.value", "lines[].credit.value", "counterparty_entity"],
+        record: JournalEntry, fields: ["entry_date", "status", "source", "memo", "lines[].account", "lines[].debit.value", "lines[].credit.value", "counterparty_entity"],
         missing: {
           nobodyLooked: askMaker(5, "stop", "Ask for the entries, because the balance cannot be worked out without them."),
           beingMade: wait(5, "stop", "Interest and fees are still being booked, so wait for them before giving a closing balance."),
@@ -379,12 +365,25 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: stop("Hold the statement when the entries and the payments do not agree, and show the difference to the finance lead."),
         changed: startAgain("Draw a corrected statement and keep the one already sent beside it."),
-        takenBack: startAgain("Work the balance out again without the withdrawn entry, and send a corrected statement if one was sent."),
+        takenBack: stop("Hold the statement, because the payments no longer agree with the books once an entry is withdrawn."),
       },
       {
-        record: Contract, fields: ["contract_type", "counterparty", "terms[].text"],
+        record: LedgerAccount, fields: ["id", "name", "status", "money_account"],
         missing: {
-          nobodyLooked: askMaker(5, "go on without it", "Ask for the account agreement, and leave the time to question a mistake off the statement."),
+          nobodyLooked: askMaker(5, "stop", "Ask which ledger account holds each in-house account, because the entries name only the ledger account."),
+          beingMade: wait(5, "stop", "The ledger account is being opened, so the first statement waits."),
+          lookedAndNone: stop("The account is not kept in the books, so it has no balance to report."),
+          doesNotApply: stop("The account is not kept in the books, so it has no balance to report."),
+          mayNotBeSeen: askMaker(3, "stop", "Ask only which ledger account belongs to the in-house account."),
+        },
+        notGoodEnough: askMaker(5, "stop", "Ask which in-house account the ledger account stands for."),
+        changed: goOn("Only the link to the in-house account matters, so a new name changes no figure."),
+        takenBack: stop("Hold the statement, because a retired ledger account no longer says where the balance is kept."),
+      },
+      {
+        record: Contract, fields: ["contract_type", "status", "counterparty", "terms[].text"],
+        missing: {
+          nobodyLooked: goOn("Leave the time to question a mistake off the statement, and say that nobody looked for the agreement."),
           beingMade: goOn("Send the statement and say that the agreement is not signed yet."),
           lookedAndNone: goOn("Send the statement without a time to question it, and say that no agreement was found."),
           doesNotApply: goOn("Send the statement without a time to question it."),
@@ -396,9 +395,10 @@ export const treasuryActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "The balance at the start and at the end of the period", from: ["journal-entry.entry_date", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
-      { what: "The interest and fees added in the period", from: ["journal-entry.memo", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "The balance at the start and at the end of last month, credits less debits", from: ["ledger-account.money_account", "journal-entry.entry_date", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "The interest and fees added last month", from: ["journal-entry.source", "journal-entry.entry_date", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
       { what: "Payments sent and not yet settled", from: ["payment.status", "payment.value_date", "payment.amount.value"] },
+      { what: "What the agreement says about questioning a mistake", from: ["contract.terms[].text"] },
     ],
     waitsFor: ["money-account"],
   },
@@ -409,24 +409,24 @@ export const treasuryActivities: readonly SilentActivity[] = [
         record: DecisionRecord,
         beyondTheDesign: "The design only asks for the relationship to be recorded. Choosing the bank or broker comes first.",
         asserts: "The business agreed or refused to deal with this bank or broker, for these reasons.",
+        answer: ["the founder, who signs the firm's terms"],
         fields: [
           ...newDecision,
           { field: "question", from: ["party.name", "raise.ask.instrument"], by: "worked out by code" },
           { field: "decides.record", from: ["the partner record that would hold the relationship"], by: "worked out by code" },
           { field: "options", from: ["approve the firm, approve it for some uses, or refuse it"], by: "worked out by code" },
-          { field: "reasons[].claim", from: ["party.identifiers[].scheme", "policy.rules[].text", "the firm's own answers to our questions"], by: "answered by a model" },
+          { field: "reasons[].claim", from: ["party.legal_name", "party.identifiers[].value", "policy.rules[].text"], by: "answered by a model" },
           { field: "reasons[].kind", from: ["whether the reason speaks for or against the firm"], by: "answered by a model" },
-          { field: "answer", from: ["the founder, who signs the firm's terms"], by: "answered by a person" },
         ],
       },
       {
         record: Request,
-        asserts: "Finance asked for the approved bank or broker to be put on record as a standing relationship.",
+        asserts: "Finance asked for the bank or broker to be put on record as proposed for this use, until the founder approves it.",
         fields: [
           ...newRequest,
-          { field: "wants", from: ["a partner record, which External relationships keeps"], by: "worked out by code" },
-          { field: "about", from: ["party.name", "raise.ask.instrument", "what the firm was approved for"], by: "worked out by code" },
-          { field: "basis[]", from: ["party.id", "raise.id", "the decision that approved the firm"], by: "copied" },
+          { field: "wants", from: ["the record type asked for, which is always partner, because External relationships keeps it"], by: "worked out by code" },
+          { field: "about", from: ["party.name", "raise.ask.instrument", "partner.purpose", "partner.contacts[].role"], by: "worked out by code" },
+          { field: "basis[]", from: ["party.id", "raise.id", "the question opened here about the firm"], by: "copied" },
         ],
       },
     ],
@@ -455,7 +455,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: goOn("Name the missing contact or purpose in the request, so it is put right."),
         changed: startAgain("Ask about the firm again only if what it is used for has changed, never because the record asked for here has arrived."),
-        takenBack: goOn("The relationship has ended, so take the firm off the approved list from now on."),
+        takenBack: goOn("The earlier relationship has ended, so judge the firm as new and say so in the request."),
       },
       {
         record: Raise, fields: ["id", "status", "ask.instrument", "ask.amount", "milestone"],
@@ -468,7 +468,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: useInstead("a person", "Ask the founder what kind of money is wanted."),
         changed: startAgain("Check that the firm is still right for the new kind or size of money."),
-        takenBack: goOn("Keep an approved firm on the list and note that nothing is wanted of it now."),
+        takenBack: goOn("No money is being raised any more, so judge the firm for the everyday services it would give."),
       },
       {
         record: Policy, fields: ["topic", "status", "rules[].text", "limits[].text", "limits[].amount.value"],
@@ -501,9 +501,9 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The business holds no money, so there is nothing to report."),
           mayNotBeSeen: askMaker(1, "stop", "Ask for the total alone, because the report means nothing without it."),
         },
-        notGoodEnough: askMaker(1, "go on without it", "Ask for a fresh balance, and show the old one with its date."),
+        notGoodEnough: askMaker(1, "go on without it", "Ask for a fresh balance when the last one is more than a week old, and show the old one with its date."),
         changed: startAgain("Draw a new report with the new balance and its date."),
-        takenBack: startAgain("Mark the last report as resting on a balance that was withdrawn, and draw a new one when there is a balance."),
+        takenBack: askMaker(1, "stop", "Mark the last report as resting on a balance that was withdrawn, and ask for one to draw a new report from."),
       },
       {
         record: FinancialInstrument, fields: ["id", "kind", "status", "principal.value", "days_to_cash", "maturity_date", "limit.value", "valuations[].amount.value", "valuations[].as_of"],
@@ -559,9 +559,9 @@ export const treasuryActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "Cash that could be reached today, within a week and within a month", from: ["money-summary.cash.amount", "financial-instrument.principal.value", "financial-instrument.days_to_cash"] },
+      { what: "Cash that could be reached today, within a week and within a month", from: ["money-summary.cash.amount", "financial-instrument.valuations[].amount.value", "financial-instrument.principal.value", "financial-instrument.days_to_cash"] },
       { what: "Credit still free to draw", from: ["financial-instrument.limit.value", "journal-entry.lines[].credit.value", "journal-entry.lines[].debit.value"] },
-      { what: "How far cash is above or below the least to keep", from: ["money-summary.cash.amount", "forecast.lines[].amount.value", "policy.limits[].amount.value"] },
+      { what: "How far cash is above or below the least to keep, today and at the end of each week forecast", from: ["money-summary.cash.amount", "forecast.lines[].amount.value", "policy.limits[].amount.value"] },
     ],
     waitsFor: ["money-account"],
   },
@@ -579,7 +579,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The business places money with nobody but its own bank account."),
           mayNotBeSeen: askMaker(3, "stop", "Ask for the total held with each borrower."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Ask who the borrower is, and show the holding apart until that is known."),
+        notGoodEnough: askMaker(5, "go on without it", "Ask how much is placed with the borrower, and show the holding apart until that is known."),
         changed: startAgain("Add the holdings up again, and ask only if a limit is newly passed."),
         takenBack: startAgain("Take the holding out and work the shares out again."),
       },
@@ -605,7 +605,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("No limit is passed, so no leave is needed."),
           mayNotBeSeen: askMaker(3, "go on without it", "Ask only whether it is allowed and until when."),
         },
-        notGoodEnough: goOn("Leave with no end date does not count, so ask."),
+        notGoodEnough: goOn("Leave that names nobody who gave it does not count, so ask."),
         changed: startAgain("Ask again if the leave now ends sooner."),
         takenBack: startAgain("The limit binds again, so ask what to do."),
       },
@@ -613,6 +613,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
     worksOut: [
       { what: "How much is held with each borrower, and its share of everything invested", from: ["financial-instrument.counterparty", "financial-instrument.principal.value"] },
       { what: "How far each borrower is over or under the limit", from: ["financial-instrument.principal.value", "policy.limits[].amount.value"] },
+      { what: "Leave to stay over the limit, and until when", from: ["policy-exception.policy", "policy-exception.status", "policy-exception.approver", "policy-exception.expires"] },
     ],
     waitsFor: ["credit-review"],
   },
@@ -635,7 +636,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Take the loan out, and tell the founder if a deal was made to cover it."),
       },
       {
-        record: Forecast, fields: ["kind", "status", "assumptions[]", "lines[].period", "lines[].amount.value"],
+        record: Forecast, fields: ["kind", "status", "assumptions[]", "lines[].period", "lines[].measure", "lines[].amount.value"],
         missing: {
           nobodyLooked: goOn("Size the risk on what is owed today, and say that new borrowing is not counted."),
           beingMade: wait(5, "go on without it", "Wait for the forecast, then size the risk on what is owed today."),
@@ -662,9 +663,9 @@ export const treasuryActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "What a one point change in rates would cost in a year", from: ["financial-instrument.principal.value", "financial-instrument.rate_basis"] },
+      { what: "What a one point rise in rates would cost in a year after cover, today and once the borrowing expected is added", from: ["forecast.lines[].amount.value", "financial-instrument.principal.value", "financial-instrument.rate_basis"] },
       { what: "What falls due each year", from: ["financial-instrument.payment_schedule[].due", "financial-instrument.payment_schedule[].principal.value"] },
-      { what: "How much is left to cover under the policy", from: ["financial-instrument.principal.value", "policy.limits[].amount.value"] },
+      { what: "How much of what is owed today is left to cover under the policy", from: ["financial-instrument.principal.value", "policy.limits[].amount.value"] },
     ],
     waitsFor: ["hedge-designation", "market-rate"],
   },
@@ -682,9 +683,22 @@ export const treasuryActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The business works in one currency, so it has no currency risk."),
           mayNotBeSeen: askMaker(3, "stop", "Ask for the total held and owed in each currency."),
         },
-        notGoodEnough: goOn("Leave out a line with no currency, and say how much was left out."),
+        notGoodEnough: goOn("Leave out an entry that is still a draft, and say how much was left out."),
         changed: startAgain("Work the position out again."),
         takenBack: startAgain("Work the position out again without the withdrawn entry."),
+      },
+      {
+        record: LedgerAccount, fields: ["id", "status", "account_type"],
+        missing: {
+          nobodyLooked: askMaker(3, "stop", "Ask for the list of ledger accounts, because it says which lines are money held or owed and which are sales or costs."),
+          beingMade: wait(3, "stop", "Wait for the list of ledger accounts, because a sale counted as money held would double the position."),
+          lookedAndNone: stop("There are no ledger accounts, so the entries cannot be read."),
+          doesNotApply: stop("The business keeps no books, so there is no position to work out."),
+          mayNotBeSeen: askMaker(3, "stop", "Ask only which accounts are held, which are owed and which are neither."),
+        },
+        notGoodEnough: askMaker(3, "stop", "Ask for the type of an account that is only proposed to be settled, because the type says what counts."),
+        changed: startAgain("Work the position out again, because the type says what counts as held or owed."),
+        takenBack: goOn("Keep counting what is on a retired account, because it may still be owed."),
       },
       {
         record: ExchangeRate, fields: ["base_currency", "quote_currency", "rate", "rate_date", "kind", "source"],
@@ -697,7 +711,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(2, "go on without it", "Ask for a rate with a date and a source, and show the old one's date meanwhile."),
         changed: startAgain("Work the position out at the new rate, and keep the earlier report as it was."),
-        takenBack: startAgain("Work the position out again with the rate that replaces it."),
+        takenBack: askMaker(2, "stop", "Ask for the rate that replaces it, and work the position out again then."),
       },
       {
         record: FinancialInstrument, fields: ["kind", "status", "derivative_type", "maturity_date", "legs[].direction", "legs[].amount.value", "legs[].amount.currency", "contract_rate.rate"],
@@ -726,7 +740,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Show today's position alone."),
       },
       {
-        record: Policy, fields: ["topic", "status", "limits[].name", "limits[].amount.value", "limits[].text"],
+        record: Policy, fields: ["topic", "status", "limits[].name", "limits[].amount.value", "limits[].amount.currency", "limits[].text"],
         missing: {
           nobodyLooked: goOn("Show the position, and ask the founder how much may be left uncovered."),
           beingMade: goOn("Show the position now, and compare it when the policy is approved."),
@@ -740,9 +754,9 @@ export const treasuryActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "What is held and owed in each currency after cover", from: ["journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "financial-instrument.legs[].amount.value"] },
-      { what: "What a set move in each rate would cost", from: ["exchange-rate.rate", "journal-entry.lines[].debit.value", "forecast.lines[].amount.value"] },
-      { what: "How much is left to cover under the policy", from: ["policy.limits[].amount.value", "financial-instrument.legs[].amount.value"] },
+      { what: "What is held less what is owed in each foreign currency after cover", from: ["ledger-account.account_type", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "financial-instrument.legs[].amount.value"] },
+      { what: "What a ten percent move in each rate would cost, with the sales and costs expected", from: ["exchange-rate.rate", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "financial-instrument.legs[].amount.value", "forecast.lines[].amount.value"] },
+      { what: "How much of each foreign currency is left to cover under the policy", from: ["policy.limits[].amount.value", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "financial-instrument.legs[].amount.value"] },
     ],
     waitsFor: [],
   },
@@ -755,14 +769,14 @@ export const treasuryActivities: readonly SilentActivity[] = [
         record: Contract, fields: ["id", "title", "status", "counterparty", "amount.value", "amount.currency", "starts", "ends", "terms[].text"],
         missing: {
           nobodyLooked: askMaker(7, "go on without it", "Ask whether the customer or anyone else signed for the debt, and count it as unbacked meanwhile."),
-          beingMade: goOn("Record the security as proposed, and do not count on it until it is signed."),
-          lookedAndNone: goOn("Nobody has backed the debt, so report it as unbacked and record no security."),
+          beingMade: goOn("Show the security as proposed, and do not count on it until it is signed."),
+          lookedAndNone: goOn("Nobody has backed the debt, so report it as unbacked."),
           doesNotApply: goOn("The customer pays before delivery, so no security is needed."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask who backs the debt, for how much and until when."),
         },
         notGoodEnough: askMaker(7, "go on without it", "Ask for the amount and the end date, and count on nothing until both are known."),
-        changed: startAgain("Record the new amount or date as a new version once it is signed."),
-        takenBack: startAgain("Retire the security, because the debt is no longer backed, and tell the founder."),
+        changed: startAgain("Take off the new amount once it is signed."),
+        takenBack: startAgain("Count on nothing, because the debt is no longer backed, and tell the founder."),
       },
       {
         record: Invoice, fields: ["direction", "status", "customer", "due_date", "payable_amount.value", "payable_amount.currency"],
@@ -778,7 +792,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Take the bill out and work out what the customer owes again."),
       },
       {
-        record: Payment, fields: ["invoice", "direction", "status", "amount.value", "value_date"],
+        record: Payment, fields: ["invoice", "direction", "status", "amount.value", "value_date", "returned"],
         missing: {
           nobodyLooked: askMaker(3, "stop", "Ask for the payments, because a customer who has paid must not be shown as owing."),
           beingMade: goOn("Show money on its way apart, and do not count it as received."),
@@ -791,7 +805,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: startAgain("A returned payment is owed again, so add it back."),
       },
       {
-        record: DecisionRecord, fields: ["question", "status", "answer", "decided_at"],
+        record: DecisionRecord, fields: ["id", "question", "status", "answer", "decided_at"],
         missing: {
           nobodyLooked: askMaker(5, "go on without it", "Ask what credit the customer was given, and show what they owe with no limit beside it."),
           beingMade: wait(5, "go on without it", "The customer's credit is being decided, so wait before saying they are over."),
@@ -807,7 +821,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
     worksOut: [
       { what: "What each customer owes now, and how much of it is late", from: ["invoice.payable_amount.value", "invoice.due_date", "payment.amount.value"] },
       { what: "How many days late the customer usually pays", from: ["invoice.due_date", "payment.value_date"] },
-      { what: "Which customers owe more than they were allowed, after what backs the debt", from: ["decision-record.answer", "invoice.payable_amount.value", "contract.amount.value"] },
+      { what: "How much more each customer owes than they were allowed, after what backs the debt", from: ["decision-record.answer", "invoice.payable_amount.value", "contract.amount.value"] },
     ],
     waitsFor: ["credit-review"],
   },

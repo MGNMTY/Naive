@@ -13,7 +13,7 @@ import { Shipment } from "../../../records/types/shipment.record.ts";
 import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../records/types/supplier.record.ts";
 import { E9_6_1_2, E9_6_1_7, E9_6_1_9, E9_6_3_2 } from "../handles.ts";
-import { askMaker, goOn, startAgain, stop, useInstead, wait, type SilentActivity } from "./shape.ts";
+import { askMaker, asksFor, goOn, startAgain, stop, useInstead, wait, type SilentActivity } from "./shape.ts";
 
 export const payablesActivities: readonly SilentActivity[] = [
   {
@@ -23,8 +23,8 @@ export const payablesActivities: readonly SilentActivity[] = [
       asserts: "The business asks for a link that would bring these suppliers' bills in electronically, because no link it has does so.",
       fields: [
         { field: "id", from: ["the route the suppliers bill by"], by: "worked out by code" },
-        { field: "wants", from: ["a connection to an outside system"], by: "worked out by code" },
-        { field: "about", from: ["supplier.name", "connection.system", "how many bills arrive by hand from them"], by: "worked out by code" },
+        { field: "wants", from: ["the record type asked for, which is always connection"], by: "worked out by code" },
+        { field: "about", from: ["supplier.name", "connection.system"], by: "worked out by code" },
         { field: "from", from: ["this activity's own number"], by: "worked out by code" },
         { field: "basis", from: ["the suppliers and bills it was raised from"], by: "worked out by code" },
         { field: "raised", from: ["the day it is asked"], by: "worked out by code" },
@@ -35,18 +35,18 @@ export const payablesActivities: readonly SilentActivity[] = [
       {
         record: Supplier, fields: ["id", "name", "status"],
         missing: {
-          nobodyLooked: goOn("Work from the names on the bills themselves."),
+          nobodyLooked: goOn("Name the suppliers as the bills name them."),
           beingMade: goOn("Leave a supplier not yet approved out of the request."),
           lookedAndNone: stop("There are no suppliers, so no bills arrive and no link is needed."),
           doesNotApply: goOn("This supplier sends no bills, so leave it out."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask for the suppliers' names alone."),
         },
-        notGoodEnough: askMaker(10, "go on without it", "Ask the supplier whether it can bill electronically, and keep taking its bills by hand until it answers."),
-        changed: startAgain("Check whether the links in place still cover the supplier."),
-        takenBack: goOn("Leave the supplier out of the next request."),
+        notGoodEnough: goOn("Leave a supplier that is not approved yet out of the request. Whether it can bill electronically has no field, so whoever sets the link up asks it."),
+        changed: startAgain("Write the request again with the supplier as it now stands, while the request is open."),
+        takenBack: goOn("Leave the supplier out, and ask for nothing where no other bills by hand."),
       },
       {
-        record: Connection, fields: ["id", "system", "status", "actions[].kind", "actions[].approval", "idempotency.reconciliation.cadence", "idempotency.reconciliation.compares"],
+        record: Connection, fields: ["id", "system", "status", "authoritative_for[].record", "actions[].kind", "actions[].approval", "idempotency.reconciliation.cadence", "idempotency.reconciliation.compares"],
         missing: {
           nobodyLooked: askMaker(3, "go on without it", "Ask which links exist before asking for a new one, so the same link is not asked for twice."),
           beingMade: wait(14, "go on without it", "A link is being set up. Take the bills by hand and ask for nothing more."),
@@ -55,21 +55,21 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "go on without it", "Ask only which outside system it reaches and whether it works."),
         },
         notGoodEnough: goOn("A link that is failing is reported to whoever keeps it. Bills come in by hand until it works."),
-        changed: goOn("Read the new link's bills from its first day."),
+        changed: goOn("Name the links as they now stand on an open request. An approved one stands."),
         takenBack: startAgain("Bills go back to coming by hand, and a new link is asked for if they are still many."),
       },
       {
-        record: Invoice, fields: ["direction", "supplier", "invoice_number", "issue_date", "payable_amount.value", "document.received_on"],
+        record: Invoice, fields: ["status", "direction", "supplier", "invoice_number", "issue_date", "payable_amount.value", "document.received_on"],
         missing: {
-          nobodyLooked: goOn("Compare what the outside system received with what was recorded, and name the bills that are missing."),
+          nobodyLooked: goOn("No bill is recorded, so nothing shows that a link is needed. Show the payments alone."),
           beingMade: goOn("Show the bill as received and not yet recorded."),
           lookedAndNone: goOn("No bills arrived in the period, so there is nothing to ask for."),
           doesNotApply: goOn("The bill came on paper, so count it as one a link could have brought in."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask for the number of bills from each supplier."),
         },
-        notGoodEnough: goOn("List a bill with no received date apart, because it cannot be matched."),
-        changed: goOn("Show the corrected bill in the log."),
-        takenBack: goOn("Leave a cancelled bill in the log and mark it as cancelled."),
+        notGoodEnough: goOn("Count a bill with no received date by the day it was issued."),
+        changed: goOn("Count the bills again as they now stand."),
+        takenBack: goOn("Leave a cancelled bill out of the count."),
       },
       {
         record: Payment, fields: ["direction", "method", "status", "amount.value", "end_to_end_id", "value_date"],
@@ -86,8 +86,8 @@ export const payablesActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "The list of electronic bills and payments, each with the reference that follows it", from: ["invoice.invoice_number", "payment.end_to_end_id", "connection.system"] },
-      { what: "Bills and payments the outside system has and the business does not, or the other way round", from: ["connection.idempotency.reconciliation.compares", "invoice.invoice_number", "payment.end_to_end_id"] },
+      { what: "The electronic payments, each with where it stands and the reference that follows it", from: ["payment.method", "payment.status", "payment.end_to_end_id"] },
+      { what: "How many bills each supplier sent that no link brought in", from: ["invoice.supplier", "invoice.direction", "invoice.status", "connection.authoritative_for[].record"] },
     ],
     waitsFor: [],
   },
@@ -97,30 +97,24 @@ export const payablesActivities: readonly SilentActivity[] = [
       {
         record: Invoice,
         beyondTheDesign: "The design only shows the problems. Which line is wrong, and how it was settled, is recorded nowhere else.",
-        asserts: "What was holding this supplier's bill up has an owner, was put to the supplier and was settled this way; only these fields of the bill change.",
+        asserts: "What is holding this supplier's bill up has an owner and was put to the supplier, or was settled this way; only these fields of the bill change.",
         fields: [
           { field: "exceptions[].detail", from: ["invoice.lines", "purchase-order.lines", "shipment.lines[].quantity", "payment.amount.value"], by: "worked out by code" },
-          { field: "exceptions[].owner", from: ["the person or role who buys from this supplier"], by: "worked out by code" },
-          { field: "exceptions[].told_supplier_on", from: ["the day the supplier was told"], by: "worked out by code" },
+          { field: "exceptions[].owner", from: ["the person who disputes the bill, who then settles it"], by: "worked out by code" },
+          { field: "exceptions[].told_supplier_on", from: ["the day the person disputes the bill, because a bill is disputed by telling the supplier"], by: "worked out by code" },
           { field: "exceptions[].resolved_on", from: ["the day it was settled"], by: "worked out by code" },
-          { field: "exceptions[].resolution", from: ["what the supplier agreed to", "the business's rules on small differences, or a person where the amount is over them"], by: "worked out by code" },
-          { field: "status", from: ["the person who disputes the bill or lets it go on to be paid"], by: "answered by a person" },
+          { field: "exceptions[].resolution", from: ["what changed so that the order, the delivery and the bill agree"], by: "worked out by code" },
+          { field: "status", from: ["the person who disputes the bill, which stays disputed until it is paid or cancelled"], by: "answered by a person" },
         ],
       },
       {
-        record: Interaction,
-        beyondTheDesign: "The design only shows the problems. What the supplier answered is recorded nowhere else.",
-        asserts: "The business told the supplier what is wrong with the bill, and the supplier answered this.",
-        fields: [
-          { field: "id", from: ["invoice.id", "the day of the exchange"], by: "worked out by code" },
-          { field: "happened_at", from: ["when the message was sent or the call was held"], by: "worked out by code" },
-          { field: "kind", from: ["how the supplier was reached"], by: "worked out by code" },
-          { field: "direction", from: ["the business reached out"], by: "worked out by code" },
-          { field: "about", from: ["invoice.invoice_number", "invoice.exceptions[].kind"], by: "worked out by code" },
-          { field: "party", from: ["supplier.party"], by: "copied" },
-          { field: "by", from: ["whoever wrote or called"], by: "worked out by code" },
-          { field: "outcome", from: ["the supplier's own words"], by: "copied" },
-        ],
+        ...asksFor(
+          "interaction",
+          "The business told this supplier what is wrong with its bill, and that exchange has to be on record.",
+          { from: ["supplier.name", "invoice.invoice_number", "invoice.exceptions", "the day the supplier was told, and how it was settled"], by: "worked out by code" },
+          ["invoice.id", "supplier.id"],
+        ),
+        beyondTheDesign: "The design only shows the problems. That the supplier was told is recorded nowhere else, and Marketing and Sales owns the record of an exchange.",
       },
     ],
     reads: [
@@ -135,7 +129,7 @@ export const payablesActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(3, "ask a person", "Ask the supplier for a proper bill, and hold this one."),
         changed: startAgain("Check whether the corrected bill still has the problem. Settling a problem here does not start this again."),
-        takenBack: stop("The bill was cancelled, so close the problem with that as the reason."),
+        takenBack: stop("The bill was cancelled, so there is nothing left to settle."),
       },
       {
         record: PurchaseOrder, fields: ["id", "supplier", "lines", "total", "payment_terms", "status"],
@@ -146,12 +140,12 @@ export const payablesActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("Bills like rent or power have no order, so compare with the contract or last month's bill."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask for the price and quantity agreed."),
         },
-        notGoodEnough: askMaker(3, "ask a person", "Ask the buyer for the price or quantity the order leaves out."),
+        notGoodEnough: askMaker(3, "ask a person", "Ask the buyer what was ordered where no line of the order names the goods billed."),
         changed: startAgain("Compare the bill with the order as changed."),
         takenBack: useInstead("a person", "The order was cancelled, so ask whether the goods still came before refusing the bill."),
       },
       {
-        record: Shipment, fields: ["purchase_order", "lines[].item", "lines[].quantity", "arrived_on", "outcome"],
+        record: Shipment, fields: ["status", "purchase_order", "lines[].item", "lines[].quantity", "arrived_on", "outcome"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask whoever took the delivery what arrived."),
           beingMade: wait(7, "ask a person", "The goods are on their way, so hold the bill until they arrive."),
@@ -159,7 +153,7 @@ export const payablesActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The bill is for a service, so ask the person who received it whether it was done."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask only whether all of it arrived in good order."),
         },
-        notGoodEnough: askMaker(2, "ask a person", "Ask for a count where the delivery note gives none."),
+        notGoodEnough: askMaker(2, "ask a person", "Ask for a count of the goods billed where the delivery note only counts boxes."),
         changed: startAgain("Compare the bill with the new count."),
         takenBack: startAgain("Treat the goods as not received."),
       },
@@ -173,7 +167,7 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(1, "stop", "Ask only how much was paid on this bill."),
         },
         notGoodEnough: askMaker(3, "ask a person", "Ask which bill a payment was for where it does not say."),
-        changed: startAgain("Work out again what is still owed or has to come back."),
+        changed: startAgain("Say again how much of the bill is paid."),
         takenBack: startAgain("The bank sent the money back, so ask the supplier for its right details."),
       },
       {
@@ -186,7 +180,7 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "ask a person", "Ask the buyer to speak to the supplier."),
         },
         notGoodEnough: useInstead("a person", "Ask the buyer whom to reach there."),
-        changed: goOn("Speak to the new contact, once a person has confirmed it by a route known before."),
+        changed: goOn("Use the new name on an open request. A new contact counts only once a person has confirmed it by a route known before."),
         takenBack: goOn("A supplier no longer used is still owed what is right, so settle the bill."),
       },
     ],
@@ -199,21 +193,28 @@ export const payablesActivities: readonly SilentActivity[] = [
   {
     activity: E9_6_1_9,
     writes: [{
-      record: Interaction,
-      beyondTheDesign: "The design has the founder answer the supplier, and the answer is recorded nowhere else.",
-      asserts: "A supplier asked about a bill or its payment, and the business gave this answer.",
-      fields: [
-        { field: "id", from: ["supplier.id", "the day the supplier asked"], by: "worked out by code" },
-        { field: "happened_at", from: ["when the supplier wrote or called"], by: "worked out by code" },
-        { field: "kind", from: ["how the supplier reached the business"], by: "worked out by code" },
-        { field: "direction", from: ["the supplier reached the business"], by: "worked out by code" },
-        { field: "about", from: ["the supplier's question", "invoice.invoice_number"], by: "answered by a model" },
-        { field: "party", from: ["supplier.party"], by: "copied" },
-        { field: "by", from: ["whoever gave the answer"], by: "worked out by code" },
-        { field: "outcome", from: ["invoice.status", "invoice.due_date", "invoice.exceptions[].kind", "payment.value_date", "payment.end_to_end_id"], by: "answered by a model" },
-      ],
+      ...asksFor(
+        "interaction",
+        "A supplier asked about a bill or its payment, and the business gave this answer, which has to be on record.",
+        { from: ["interaction.about", "supplier.name", "invoice.invoice_number", "invoice.status", "invoice.due_date", "payment.value_date", "payment.end_to_end_id"], by: "answered by a model" },
+        ["interaction.id", "invoice.id"],
+      ),
+      beyondTheDesign: "The design has the founder answer the supplier, and the answer is recorded nowhere else. Marketing and Sales owns the record of an exchange.",
     }],
     reads: [
+      {
+        record: Interaction, fields: ["id", "direction", "party", "about", "happened_at", "outcome"],
+        missing: {
+          nobodyLooked: askMaker(2, "stop", "Ask whoever reads the business's messages whether a supplier has asked anything."),
+          beingMade: wait(1, "stop", "Wait until the question is written down in full."),
+          lookedAndNone: stop("No supplier has asked anything, so there is nothing to answer."),
+          doesNotApply: stop("The exchange was the business writing to the supplier, so it asks for no answer."),
+          mayNotBeSeen: askMaker(2, "ask a person", "Ask only which supplier wrote and about which bill."),
+        },
+        notGoodEnough: askMaker(2, "ask a person", "Ask the supplier which bill it means where the question names none."),
+        changed: startAgain("Answer the question as it now reads, while the answer is open."),
+        takenBack: stop("The question was taken back, so nothing is answered."),
+      },
       {
         record: Invoice, fields: ["id", "supplier", "invoice_number", "status", "due_date", "payable_amount.value", "payment_terms", "installments[].due_date", "installments[].amount.value", "exceptions[].kind", "exceptions[].detail", "exceptions[].resolved_on"],
         missing: {
@@ -224,8 +225,8 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(2, "ask a person", "Ask only for the bill's state and due date."),
         },
         notGoodEnough: goOn("Say what is known, say what is being checked, and give a day for the rest."),
-        changed: goOn("Answer from the bill as it stands now. If an answer already given is no longer true, a new message corrects it."),
-        takenBack: goOn("Tell the supplier the bill was cancelled and why."),
+        changed: goOn("Answer from the bill as it stands now. An answer already approved stands until the supplier asks again."),
+        takenBack: goOn("Tell the supplier the bill was cancelled."),
       },
       {
         record: Payment, fields: ["invoice", "status", "amount.value", "value_date", "end_to_end_id", "returned.on"],
@@ -250,7 +251,7 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(2, "ask a person", "Ask whether this person speaks for the supplier."),
         },
         notGoodEnough: useInstead("a person", "Where it is not clear that the person speaks for the supplier, have someone check by a route known before."),
-        changed: goOn("Answer the contact on record. A request to change bank details is never settled by a reply."),
+        changed: goOn("Use the name on record. A request to change bank details is never settled by a reply."),
         takenBack: goOn("Bills from a supplier no longer used are still answered."),
       },
     ],
@@ -262,16 +263,15 @@ export const payablesActivities: readonly SilentActivity[] = [
     writes: [{
       record: DecisionRecord,
       asserts: "The business granted or refused this person a company card, with this limit and for this reason.",
+      answer: ["policy.limits[].amount.value", "a person where the limit asked for is above what the rules allow"],
       fields: [
-        { field: "id", from: ["people.people[].id", "the day they asked"], by: "worked out by code" },
-        { field: "question", from: ["people.people[].name", "the use and the monthly limit asked for"], by: "worked out by code" },
-        { field: "options", from: ["grant it as asked, grant it with a lower limit, or refuse it"], by: "worked out by code" },
-        { field: "reasons[].claim", from: ["policy.rules[].text", "policy.limits[].amount.value", "spend-register.amount", "the reason the person gave"], by: "answered by a model" },
+        { field: "id", from: ["financial-instrument.id"], by: "worked out by code" },
+        { field: "question", from: ["people.people[].name", "financial-instrument.purpose"], by: "worked out by code" },
+        { field: "options", from: ["financial-instrument.limit.value", "policy.limits[].amount.value", "grant it as asked, grant it with a lower limit, or refuse it"], by: "worked out by code" },
+        { field: "reasons[].claim", from: ["policy.rules[].text", "policy.limits[].amount.value", "spend-register.amount", "spend-register.cadence", "people.people[].role", "financial-instrument.purpose"], by: "answered by a model" },
         { field: "reasons[].kind", from: ["whether the reason speaks for or against"], by: "answered by a model" },
         { field: "reasons[].citations[].ref", from: ["the rules and charges each reason was read from"], by: "worked out by code" },
-        { field: "answer", from: ["policy.limits[].amount.value", "a person where the limit asked for is above what the rules allow"], by: "worked out by code" },
-        { field: "status", from: ["whether the question has been answered"], by: "worked out by code" },
-        { field: "decided_at", from: ["the day the answer was given"], by: "worked out by code" },
+        { field: "status", from: ["open, until a person answers it"], by: "worked out by code" },
       ],
     }],
     reads: [
@@ -285,7 +285,7 @@ export const payablesActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(2, "stop", "Ask only whether the person works here and in what role."),
         },
         notGoodEnough: askMaker(2, "ask a person", "Ask for the person's role where the rules depend on it."),
-        changed: startAgain("A new role is a new question. The earlier answer stays beside it."),
+        changed: startAgain("Weigh an open question again by the new role. An answer already given stands until a card is asked for again."),
         takenBack: stop("The person has left, so close the question. A card already granted is cancelled elsewhere."),
       },
       {
@@ -310,12 +310,12 @@ export const payablesActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The card is for one-off costs such as travel, which the register does not list."),
           mayNotBeSeen: goOn("Decide from the reason given and the card rules."),
         },
-        notGoodEnough: goOn("Leave out charges with no function, because they cannot be tied to the person's work."),
-        changed: goOn("A new charge does not reopen the answer."),
+        notGoodEnough: goOn("Leave out a charge paid once or by use, because it does not show what a month costs."),
+        changed: goOn("Use the new charge while the question is open. It does not reopen an answer."),
         takenBack: goOn("Leave the cancelled charge out. An answer already given stands."),
       },
       {
-        record: FinancialInstrument, fields: ["kind", "status", "limit.value", "limit.currency", "counterparty", "purpose"],
+        record: FinancialInstrument, fields: ["id", "kind", "status", "limit.value", "limit.currency", "counterparty", "purpose"],
         missing: {
           nobodyLooked: askMaker(2, "ask a person", "Ask which cards the business already has before adding one."),
           beingMade: wait(5, "ask a person", "Another card is being ordered, so check that it does not meet the same need."),
@@ -325,10 +325,10 @@ export const payablesActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(3, "ask a person", "Ask for the limit of a card that has none written."),
         changed: startAgain("Check an open question against the credit that is left now."),
-        takenBack: goOn("Leave the retired card out, and count its limit as free only once the bank confirms."),
+        takenBack: goOn("Leave a card that is given up out of the count. Where the card asked for is itself given up, there is nothing to decide."),
       },
     ],
-    worksOut: [{ what: "Card credit left if this card is granted", from: ["financial-instrument.limit.value", "policy.limits[].amount.value"] }],
+    worksOut: [{ what: "Card credit left if this card is granted", from: ["financial-instrument.status", "financial-instrument.limit.value", "policy.limits[].amount.value"] }],
     waitsFor: ["card-holding"],
   },
 ];
