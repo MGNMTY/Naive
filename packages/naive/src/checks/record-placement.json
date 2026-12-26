@@ -12,7 +12,6 @@
     "architecture-principle",
     "artifact",
     "audit",
-    "audit-finding",
     "authority-notice",
     "benchmark-comparison",
     "bet",
@@ -37,7 +36,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -107,7 +105,6 @@
     "marketing-sitemap",
     "meeting",
     "metric",
-    "metric-reading",
     "mission",
     "money-account",
     "naive-config",
@@ -210,7 +207,5 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": [
-    "request"
-  ]
+  "unproved": []
 }
