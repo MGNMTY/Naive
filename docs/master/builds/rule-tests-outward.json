@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8c0ec6c6df6a8577d72ff3418656600bd6ab2412",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
