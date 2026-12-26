@@ -1,0 +1,33 @@
+{
+  "id": "EE-568",
+  "date": "2026-12-26",
+  "decision": "A document template is a set of bindings, and not a blank page. For each section it names the record and the field the section draws from, what the section shows when the field is empty, and who may approve it. The same bindings serve the screen and a file. A person sees a document drawn live in React from the records, and a file such as a PDF is made only when somebody asks for one. A founder can type into a document, and only in edit mode. In edit mode the document becomes a form, edited section by section, and notes can be left on it. What is typed becomes a record written through the door, and never loose text in a page. The form is generated from the record schemas. A note is a record type of its own. The state of a document (being viewed, a section being edited, waiting on approval) belongs to a node on the graph with its own statechart. React shows that state and sends acts back, and keeps only small matters of its own, such as which section is open. The bindings come first. The first screen of the web app is then one document with its edit mode. Open-source parts are used where they fit. The ones named so far, Radix or Base UI, Tailwind and TanStack Table, are the agent's picks. Not built on main.",
+  "why": "Torian changed his mind on 2026-12-24 at 05:35Z and asked for React, with \"No documents are created until you ask for them\" (cmsg_01TRojivaFzywKqAKrsycdv8PecvAn5uiWy72YPaWzCgVS). On 2026-12-26 at 02:41Z he asked for templates of our own (cmsg_01TRojivaFzywKqAKrsycdv8Hpapf33WNk2f3LQL1C6yjH) and the agent recommended bindings, because a template a person fills in holds only what they remembered and nothing in it can be checked (cmsg_01TRojivaFzywKqAKrsycdv84FKELGZkwPbzE4D5sd2mrA). At 02:45Z he decided the edit mode, leaning to a form, with sections and notes, and asked for open-source parts (cmsg_01TRojivaFzywKqAKrsycdv8JPynoxeDLDpN84HkSxvBXA). The agent answered with the generated form, the note as a record type, the state on the graph and the order of work (cmsg_01TRojivaFzywKqAKrsycdv8CqLmEvYW2H7hA9ANg5bH9S). At 03:18Z he wrote \"All agreed. Continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8JzuTknK2ZGPuHZryECJqRJ). Two machines, one in the browser and one on the graph, would give two answers to the same question.",
+  "status": "in-force",
+  "related": [
+    "EE-282",
+    "EE-549",
+    "EE-550",
+    "EE-566",
+    "EE-567"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D10-the-web-app/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A template section that names no record and field, a document edited outside edit mode, typed text that is not written through the door, a file made before anybody asks, or a document's state kept only in the browser.",
+    "owner": "F-master"
+  }
+}

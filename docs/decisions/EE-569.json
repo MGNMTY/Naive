@@ -1,0 +1,33 @@
+{
+  "id": "EE-569",
+  "date": "2026-12-26",
+  "decision": "A record and a document component are two different things. A record is a fact the business asserts, with an author, a time, an authority, a lifecycle and a retention period. A document component is a named passage that binds record fields and says what it shows when they are empty. Each component is a stateful node on the one graph with its own statechart, answered in all eight aspects, and it is an executable model and not a description. A component is written once and referenced by any number of documents: a function that needs the customers fetches them from their place and never writes them again. A document is never written to directly. It fetches from the database, and it states its inputs, which are the places it fetches from. The database can also answer the other way: for any piece of data, every place that fetches it. Whether a computed value is stored depends on the kind of document. A quarterly report stores its figures, and other values are worked out on each read. Every kind of document has a test suite and a lint, which prove that it fetches from the database and that nothing in it is written by hand. What documents must contain decides which facts must exist, and it does not decide where one record ends and another begins. This narrows EE-282: a passage is no longer itself a field of a record, and written prose is no longer kept in a record of the document's own (document-passages). The rest of EE-282 stands, and typing into a document follows EE-568. Not built on main.",
+  "why": "On 2026-12-26 at 03:55Z Torian said that records were meant to be the contents of the key documents (cmsg_01TRojivaFzywKqAKrsycdv8RNmxMwaTGvqfnCfq4NPDwv). The agent pushed back at 03:56Z: if a record became a passage, one fact would be written once for each document that shows it and could be checked against nothing. It proposed the component as the missing layer (cmsg_01TRojivaFzywKqAKrsycdv8UDiMh4Nj933TkRJVpNrZpj). At 03:59Z he answered \"You're correct\" and added that components are on the graph, have state and are executable models (cmsg_01TRojivaFzywKqAKrsycdv8RXzDvk5cYQpjiJzpXyZe92). The other rules are his: written once and fetched at 04:07Z (cmsg_01TRojivaFzywKqAKrsycdv8LjJk4TCvCe6nJXGq4bp5Tj), and the stored figures, both directions of the fetch, and the tests and lints for each document at 04:12Z (cmsg_01TRojivaFzywKqAKrsycdv8DbZzah7djxgwrYVAX9yWzu). The names of a component's states are the agent's and are not settled here. That EE-282 is narrowed is the agent's reading of these messages.",
+  "status": "in-force",
+  "related": [
+    "EE-282",
+    "EE-300",
+    "EE-319",
+    "EE-566",
+    "EE-568"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record whose content is a passage of one document, a component with no node kind, a fact copied into a document, a stored figure on a kind of document that does not declare it, or a kind of document with no test of where it fetches from.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "EE-570",
+  "date": "2026-12-26",
+  "decision": "Every record type has a real Postgres table with real columns, generated from its record definition and never written by hand. The one append-only log stays the only place a record is written, and it is the history. The tables are filled from it and hold what is true now, so a question is asked of columns and not of JSON. A field gets a column when an element filters, links, counts or decides on it, so each element first lists the questions it asks of its data. A link between two records is one that Postgres itself refuses when it is broken. Who may read and write is enforced inside Postgres. Two clocks are kept apart: when the database learned something, and when it was true in the world, for a fact that a person can date. The first tables are contact, outreach, interview, need and interview_need. How to build it follows the best practice for Postgres, not our habit. Not built on main.",
+  "why": "On 2026-12-25 at 20:48Z the agent showed that every record sat as JSON in one table, that a link to a need that does not exist was accepted, and proposed real tables generated from the definitions, starting with five (cmsg_01TRojivaFzywKqAKrsycdv85Tb8pH3UzGNrL88EJ1myLh). Torian answered \"Yes\" at 20:54Z (cmsg_01TRojivaFzywKqAKrsycdv8CEfzoSWRpMdTCWHFK4hZaL). On 2026-12-26 at 00:02Z he asked for it to be corrected everywhere, by the standards and not by his ideas (cmsg_01TRojivaFzywKqAKrsycdv8Aa8tL84hFiKQ9g8yBSi2r5). The agent set out the log, the typed tables and the two clocks at 00:04Z (cmsg_01TRojivaFzywKqAKrsycdv8EhzkWTp4o5TQPAje7hj7Fe), and at 00:14Z he answered: \"use the best standards when it comes to Postgres\" and \"Build it right\" (cmsg_01TRojivaFzywKqAKrsycdv8LJg6hioAKg5Ffh2LtpzEAQ). He did not answer the two clocks by name. Measured then on a local Postgres, one question over 5,000 contacts took about 3 seconds from JSON.",
+  "status": "in-force",
+  "related": [
+    "EE-546",
+    "EE-184"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type that can be queried only as JSON, a table written by hand, a write that goes to a table and not to the log, or an element that filters or counts on a field with no column.",
+    "owner": "F-master"
+  }
+}

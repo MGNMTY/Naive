@@ -1,0 +1,30 @@
+{
+  "id": "EE-574",
+  "date": "2026-12-26",
+  "decision": "Naive is built and tested on a real Postgres on the machine that runs the tests, and not on Neon for now. The version is Postgres 18, on our machines and in CI, because that is what Neon gives a new project and because the dated tables need it. A real Postgres is not a stand-in for the records, the rights, two people acting at once or a recovery after a crash. It proves nothing about what belongs to Neon itself: a database that falls asleep in the middle of work, Neon's sharing of connections, its stopping our code, and the delay of a database far away. Every test that needs Neon is written down in one list, marked as not run until it has run there. One short check on Neon happens before any real founder's data is kept there. Not decided: exactly what the change that moves the tests to 18 must do. Not built on main.",
+  "why": "On 2026-12-25 at 19:42Z the agent said what a local Postgres proves and what it cannot, and recommended building and testing there with one short check on Neon before a real founder's data (cmsg_01TRojivaFzywKqAKrsycdv8Jo5kpag4M8XG7fQYwjJTup). Torian answered \"Yes, and continue\" at 19:44Z (cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu), and at 21:14Z asked to \"continue to test locally\" and to save every test that has yet to be run on Neon (cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy). Postgres 18 was recommended to him on a card on 2026-12-26 at 01:19Z (cmsg_01TRojivaFzywKqAKrsycdv8VpdRKTPFbPW1488JBcwFqE). A post of 06:46Z named it as waiting on him (cmsg_01TRojivaFzywKqAKrsycdv8VcXw9FRZtjgX526b4Krtfh), and his approval of 06:47Z covered what that post named (cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf). He did not tap the card.",
+  "status": "in-force",
+  "related": [
+    "EE-546",
+    "EE-552"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A database test that runs on another major version of Postgres, a result from a local Postgres reported as proof about Neon, a test that needs Neon and is missing from the list, or a real founder's data on Neon before the check.",
+    "owner": "F-master"
+  }
+}

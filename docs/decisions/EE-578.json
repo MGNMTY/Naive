@@ -1,0 +1,25 @@
+{
+  "id": "EE-578",
+  "date": "2026-12-24",
+  "decision": "The record called industry anatomy is renamed industry analysis. The record and its fields stay: the five forces of Porter, regulation, the cost of an error, the money needed, the time to revenue and how fast things change. This narrows EE-157 in that one name. Not decided: whether market anatomy is renamed with it. The rename runs through the term pipeline. Not built: main still says industry-anatomy.",
+  "why": "Torian asked what the name meant. On 2026-12-24 at 09:04Z the agent said it is our own word from EE-157 and not a standard one, and proposed industry analysis, which people already know (cmsg_01TRojivaFzywKqAKrsycdv88z9K5zWqBS8etfBTxWocuw). At 09:10Z it named the rename as one of two things waiting on him (cmsg_01TRojivaFzywKqAKrsycdv852466CzYxHcaaN3xxTS3bL), and he answered \"Agreed\" at 10:02Z (cmsg_01TRojivaFzywKqAKrsycdv8QSYrnmYNoQwFxWDiLmLUs3). The other thing he agreed to there, that every element is built as the three trial elements were, is what EE-542 and EE-543 already say.",
+  "status": "in-force",
+  "related": [
+    "EE-157",
+    "EE-542",
+    "EE-543"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "New text or code that uses the name industry anatomy for this record.",
+    "owner": "F-master"
+  }
+}
