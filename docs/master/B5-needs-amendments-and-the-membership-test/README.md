@@ -302,7 +302,7 @@ Failure paths. Each bug config is one `alt` block, and each breaks one rule that
 - The unquoted.cfg path breaks `InferredQuotesWords`. The design refuses it because the `quoted` guard fails a reading with no words.
 - The unsure.cfg path breaks `KeptReadingSureEnough`. The design refuses it because the `sure-enough` guard fails a reading below 0.3.
 
-Built or not: the idea slot node kind and the idea engine that asks it before each write are built, and a slot's state is read back from the profile's bytes. Not built (owner F-master): the door admitting a profile write, because the router serves no workspace-level record; the judge as the one sender of a reading, because the code still lets anyone read; and a check that a profile did not change between its read and its write.
+Built or not: the idea slot node kind and the idea engine that asks it before each write are built, and a slot's state is read back from the profile's bytes. An act holds the profile's record lock from its read to its write, so the profile does not change between them. Not built (owner F-master): the door admitting a profile write, because the router serves no workspace-level record; and the judge as the one sender of a reading, because the code still lets anyone read.
 
 ## Waits and endings
 
