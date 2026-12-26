@@ -7738,7 +7738,7 @@
         {
           "field": "opening.through",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come.",
@@ -7780,17 +7780,17 @@
         {
           "field": "matter",
           "to": "legal-matter",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "from",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it.",
@@ -7815,17 +7815,17 @@
         {
           "field": "matter",
           "to": "legal-matter",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "from",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of work asked of an outside lawyer or expert on one legal matter, such as advice, a filing or a report on how the case stands: what was asked for and by when, what it says of the case, what the business must choose, and what the check of it found. It is resolved when the work is handed over and closed when a person confirms that it answers what was asked.",
@@ -7849,22 +7849,22 @@
         {
           "field": "right",
           "to": "ip-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "licence",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "matter",
           "to": "legal-matter",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it.",
@@ -7888,7 +7888,7 @@
         {
           "field": "differs[].advice",
           "to": "advice-given",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
