@@ -10,6 +10,7 @@ create table account (
   business text not null references business, connection text not null, service text not null, person text not null references person,
   ref uuid not null unique default gen_random_uuid(),
   outside text unique, -- the vendor's own id of the sign-in; null before there is one, and once it was deleted there
+  failed_why text, -- why the service last refused the sign-in; null while it is taken
   account_hash text, link_until timestamptz not null,
   primary key (business, connection)
 );
@@ -44,11 +45,11 @@ create function connection_now(cid text) returns version language sql stable sec
     and v.n = (select max(n) from version x where x.business = v.business and x.type = v.type and x.id = v.id)
 $$;
 -- Moves a connection's status, and nothing else in its record.
-create function move_connection(cid text, to_status text, why text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+create function move_connection(cid text, to_status text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   declare v version := connection_now(cid);
   begin
     perform set_config('naive.connecting', sealed('connecting ' || cid), true);
-    perform keep('connection', cid, v.n + 1, (v.value::jsonb || jsonb_build_object('status', to_status))::json, null, true, false, null, why);
+    perform keep('connection', cid, v.n + 1, (v.value::jsonb || jsonb_build_object('status', to_status))::json, null, true, false, null, null);
     perform set_config('naive.connecting', '', true);
   end
 $$;
@@ -108,20 +109,18 @@ create function connect_done(cid text, outside_id text, address text) returns vo
     if a.account_hash is not null and a.account_hash <> keyed(lower(address)) then
       perform refuse('another-account', format('this is not the account that connection %s was made with. Sign in to that one, or end the connection and make a new one.', cid));
     end if;
-    update account set outside = outside_id, account_hash = keyed(lower(address)) where business = here() and connection = cid;
-    if now_status <> 'connected' then perform move_connection(cid, 'connected', null); end if;
+    update account set outside = outside_id, account_hash = keyed(lower(address)), failed_why = null where business = here() and connection = cid;
+    if now_status <> 'connected' then perform move_connection(cid, 'connected'); end if;
   end
 $$;
--- What calls showed: the service refuses the sign-in, or takes it again.
-create function connect_seen(cid text, works boolean) returns void language plpgsql security definer set search_path = public, pg_temp as $$
-  declare now_status text;
+-- A call showed that the service refuses the sign-in, and `because` says so in our own words. Signing in again clears it.
+create function connect_failed(cid text, because text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   begin
     perform hold_still();
     perform 1 from account x where x.business = here() and x.connection = cid and x.person = me() and x.outside is not null for update;
-    if not found then return; end if;
-    now_status := (connection_now(cid)).value ->> 'status';
-    if works and now_status = 'failing' then perform move_connection(cid, 'connected', null);
-    elsif not works and now_status = 'connected' then perform move_connection(cid, 'failing', null); end if;
+    if not found or (connection_now(cid)).value ->> 'status' <> 'connected' then return; end if;
+    update account set failed_why = because where business = here() and connection = cid;
+    perform move_connection(cid, 'failing');
   end
 $$;
 -- A person ends it: its owner, or somebody who may approve everything, such as when the owner has left. It never comes back.
@@ -133,7 +132,7 @@ create function connect_end(cid text) returns void language plpgsql security def
     select * into a from account x where x.business = here() and x.connection = cid and (x.person = me() or i_can('approve', '*')) for update;
     if a.connection is null then perform refuse('no-connection', format('no connection %s that %s may end', cid, me())); end if;
     now_status := (connection_now(cid)).value ->> 'status';
-    if now_status in ('connected', 'failing') then perform move_connection(cid, 'revoked', null); end if;
+    if now_status in ('connected', 'failing') then perform move_connection(cid, 'revoked'); end if;
     if now_status = 'declared' then perform refuse('not-connected', format('connection %s was never signed in, so there is nothing to end', cid)); end if;
   end
 $$;
@@ -227,8 +226,8 @@ alter table account enable row level security; create policy see on account for 
 alter table permit enable row level security;  create policy see on permit for select using (business = (select here()) and (person = (select me()) or (select i_can('read', '*'))));
 alter table call enable row level security;    create policy see on call for select using (business = (select here()) and (person = (select me()) or (select i_can('read', '*'))));
 
-revoke execute on function keyed(text), connection_now(text), move_connection(text, text, text), status_guard(), must_reach(account, text, text), connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_seen(text, boolean), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) from public;
-grant execute on function connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_seen(text, boolean), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) to naive_app;
-grant select (business, connection, service, person, link_until) on account to naive_app;
+revoke execute on function keyed(text), connection_now(text), move_connection(text, text), status_guard(), must_reach(account, text, text), connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) from public;
+grant execute on function connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) to naive_app;
+grant select (business, connection, service, person, link_until, failed_why) on account to naive_app;
 grant select (business, key, connection, job, person, at) on permit to naive_app;
 grant select (business, call, key, n, connection, job, person, via, at, lands_by, state, outcome, why, again, settled_by, ended) on call to naive_app;

@@ -36,8 +36,8 @@ export type Looked<Kept> = { readonly there: Kept } | "not-there" | "cannot-tell
 
 /** The sign-in is refused at the service, or gone. The connection is failing until the person signs in again. */
 export class SignInRefused extends Data.TaggedError("SignInRefused")<{ readonly service: string; readonly message: string }> {}
-/** The tool said no and did nothing. */
-export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string }> {}
+/** The tool said no and did nothing. `missing` is true when what was asked about is not there. */
+export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string; readonly missing?: boolean }> {}
 /** The service, or Naive's way to it, is not taking calls now. Nothing was done. `wait` is in milliseconds, when it was said. */
 export class NotTaken extends Data.TaggedError("NotTaken")<{ readonly service: string; readonly message: string; readonly wait: number | null }> {}
 /** No answer. A change may have been made. */
@@ -99,6 +99,8 @@ export class Connections extends Context.Service<Connections, {
   readonly change: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _change: Change<I>) => Effect.Effect<K, ConnectionError>;
   /** What a change came to that was made already. */
   readonly made: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _key: string) => Effect.Effect<K, ConnectionError>;
+  /** What became of a change, without making it: nothing when it was never tried or did not happen, and `Unclear` while nobody knows. */
+  readonly became: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _change: Pick<Change<I>, "key" | "input">) => Effect.Effect<Option.Option<K>, ConnectionError>;
   /** What a person saw in the tool, when it could not be asked. */
   readonly looked: (_who: Session, _call: string, _there: boolean) => Effect.Effect<void, ConnectionError>;
 }>()("naive/connections/Connections") {}
@@ -121,7 +123,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   });
   /** Writes down that the service refuses this sign-in, whenever a call shows it. */
   const noticing = (who: Session, connection: string) => <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A, E | NaiveError> =>
-    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_seen(${connection}, false) as it`) : Effect.void);
+    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_failed(${connection}, ${e.message}) as it`) : Effect.void);
 
   const askToSignIn = Effect.fn("naive.connection.ask")(function* (who: Session, service: Service) {
     const a = yield* ask<{ connection: string; ref: string; outside: string | null; status: ConnectionStatus }>(who, sql`select connect_ask(${service.id}, ${JSON.stringify(service.terms)}::text::json) as it`);
@@ -170,7 +172,8 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   const keptOf = <I, O, K>(job: ChangeJob<I, O, K>, key: string, s: Stands) => Schema.decodeUnknownEffect(job.kept)(s.outcome).pipe(
     Effect.mapError(() => new Refused({ rule: "made-unnamed", message: `a person saw that ${key} was made, so it is not made again. Naive has no id for it.` })));
 
-  const change = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>): Effect.Effect<K, ConnectionError> => {
+  /** Everything about one change, asked for by one person. `sameInput` is false when the asker knows its name and not what was sent. */
+  const oneChange = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>, sameInput: boolean) => {
     const unclear = (s: Pick<Stands, "call" | "lands_by">, person = false) => new Unclear({ service: job.service, call: s.call, until: s.lands_by, person, message: person ? `${job.service} cannot say whether ${c.key} was made, so a person has to look` : `${c.key} may have been made. Naive looks after ${s.lands_by}.` });
 
     const asks = canon(job.gives(c.input)), standing = stands(who, c.key, asks);
@@ -207,7 +210,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     /** What an earlier try of this change came to, or null when it may be tried now. */
     const earlier: (_s: Stands) => Effect.Effect<Option.Option<K>, ConnectionError> = Effect.fnUntraced(function* (s: Stands) {
       if (s.state === "failed") return Option.none();
-      if (!s.same || s.job !== job.id || s.connection !== connection) return yield* new Refused({ rule: "key-used", message: `${c.key} already names another change` });
+      if (sameInput && !s.same || s.job !== job.id || s.connection !== connection) return yield* new Refused({ rule: "key-used", message: `${c.key} already names another change` });
       if (s.state === "done") return Option.some(yield* keptOf(job, c.key, s));
       if (s.over) return Option.fromNullishOr(yield* lookUp(s));
       if (s.state === "unclear") return yield* unclear(s);
@@ -216,6 +219,11 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       return next ? yield* earlier(next) : Option.none();
     });
 
+    return { asks, standing, earlier, go };
+  };
+
+  const change = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>): Effect.Effect<K, ConnectionError> => {
+    const { asks, standing, earlier, go } = oneChange(who, connection, job, c, true);
     return ending(Effect.gen(function* () {
       const was = yield* standing, done = was ? yield* earlier(was) : Option.none<K>();
       if (Option.isSome(done)) return done.value;
@@ -235,6 +243,10 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     })).pipe(Effect.withSpan("naive.connection.call", span(job, true)));
   };
 
+  const became = Effect.fnUntraced(function* <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Pick<Change<I>, "key" | "input">) {
+    const { standing, earlier } = oneChange(who, connection, job, c, false), was = yield* standing;
+    return was ? yield* earlier(was) : Option.none<K>();
+  });
   const made = Effect.fnUntraced(function* <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, key: string) {
     const s = yield* stands(who, key, "");
     if (s?.state !== "done" || s.connection !== connection || s.job !== job.id) return yield* new Refused({ rule: "not-made", message: `${key} was not made over ${connection}` });
@@ -242,5 +254,5 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   });
   const permit = (who: Session, connection: string, job: { readonly id: string }, yes: { readonly key: string; readonly covers: string }) => Effect.asVoid(ask(who, sql`select permit_change(${yes.key}, ${connection}, ${job.id}, ${yes.covers}) as it`));
   const looked = (who: Session, call: string, there: boolean) => Effect.asVoid(ask(who, sql`select call_looked(${call}::uuid, ${there}) as it`));
-  return Connections.of({ askToSignIn, signedIn, end, tidy, read, permit, change, made, looked });
+  return Connections.of({ askToSignIn, signedIn, end, tidy, read, permit, change, made, became, looked });
 }));
