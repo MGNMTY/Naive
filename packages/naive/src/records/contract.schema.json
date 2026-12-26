@@ -50,6 +50,8 @@
         "nda",
         "partnership",
         "reseller",
+        "option",
+        "insurance",
         "other"
       ],
       "description": "What kind of agreement it is"
@@ -157,6 +159,46 @@
             "type": "string",
             "format": "date",
             "description": "When it is next tested or owed"
+          },
+          "if_broken": {
+            "type": "string",
+            "description": "What follows when it is not kept"
+          },
+          "cure_days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The days there are to put a miss right"
+          },
+          "tests": {
+            "type": "array",
+            "description": "Each time a covenant was tested. Whether it was met is worked out from the figures, never typed",
+            "items": {
+              "type": "object",
+              "required": [
+                "tested_on",
+                "actual"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "tested_on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day it was tested"
+                },
+                "at_least": {
+                  "type": "number",
+                  "description": "The least the figure had to be"
+                },
+                "at_most": {
+                  "type": "number",
+                  "description": "The most it could be"
+                },
+                "actual": {
+                  "type": "number",
+                  "description": "What it was"
+                }
+              }
+            }
           }
         }
       }
@@ -175,6 +217,284 @@
         "type": "string"
       },
       "description": "The obligation ids risk and compliance opened from its terms"
+    },
+    "ip_assets": {
+      "type": "array",
+      "description": "The ids of the intellectual property assets it covers",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For a licence or an option, how far the right it gives reaches",
+      "properties": {
+        "exclusivity": {
+          "enum": [
+            "exclusive",
+            "sole",
+            "non-exclusive"
+          ],
+          "description": "Whether anyone else may hold the same right: exclusive shuts out everyone, sole leaves only the owner"
+        },
+        "field_of_use": {
+          "type": "string",
+          "description": "What the right may be used for; evaluation alone, for most options"
+        },
+        "territory": {
+          "type": "string",
+          "description": "Where it reaches"
+        },
+        "sublicensing": {
+          "type": "boolean",
+          "description": "Whether it may be passed on"
+        }
+      }
+    },
+    "charges": {
+      "type": "array",
+      "description": "How what is paid is worked out, one line per charge",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "fixed",
+              "rate",
+              "percent",
+              "minimum"
+            ],
+            "description": "A sum, a rate per unit, a share of something, or the least that is owed"
+          },
+          "for": {
+            "type": "string",
+            "description": "What it pays for: a deliverable, a person or grade of person, an expense, an extension"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The sum, or the price of one unit",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "unit": {
+            "type": "string",
+            "description": "What one unit is, such as hour or month"
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The share, where the charge is one"
+          },
+          "basis": {
+            "type": "string",
+            "description": "What a share is taken of, or why the rate is fair"
+          },
+          "due": {
+            "type": "string",
+            "description": "When it is billed or owed, in the words of the agreement"
+          }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For an option, how it is taken up and what follows",
+      "properties": {
+        "exercise_by": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it can be taken up"
+        },
+        "how": {
+          "type": "string",
+          "description": "What the holder must do to take it up"
+        },
+        "exercised_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was taken up"
+        },
+        "leads_to": {
+          "type": "string",
+          "description": "The id of the contract it became"
+        }
+      }
+    },
+    "insurance": {
+      "type": "object",
+      "required": [
+        "covers"
+      ],
+      "additionalProperties": false,
+      "description": "For an insurance policy, what it covers and how far",
+      "properties": {
+        "covers": {
+          "type": "array",
+          "description": "What it covers, one kind of loss per line",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limit": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "The most the insurer pays",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "excess": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "What the business pays first",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
+    "signers": {
+      "type": "array",
+      "description": "Who signed for each side",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "person"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "us",
+              "them"
+            ],
+            "description": "The side they signed for"
+          },
+          "person": {
+            "type": "string",
+            "description": "A person id, or the party id of someone outside"
+          },
+          "position": {
+            "type": "string",
+            "description": "The position they signed in"
+          },
+          "signed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they signed"
+          }
+        }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "description": "Who runs it on each side and who receives notices. No contact detail is kept here",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "person",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "us",
+              "them"
+            ],
+            "description": "Whose person they are"
+          },
+          "person": {
+            "type": "string",
+            "description": "A person id, or the party id of someone outside"
+          },
+          "role": {
+            "enum": [
+              "manages",
+              "receives-notices"
+            ],
+            "description": "What they are the contact for"
+          }
+        }
+      }
+    },
+    "negotiated": {
+      "type": "array",
+      "description": "What was changed from the standard terms to reach agreement",
+      "items": {
+        "type": "object",
+        "required": [
+          "clause"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "clause": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The clause"
+          },
+          "was": {
+            "type": "string",
+            "description": "What the standard said"
+          },
+          "now": {
+            "type": "string",
+            "description": "What it says now"
+          },
+          "asked_by": {
+            "enum": [
+              "us",
+              "them"
+            ],
+            "description": "Which side asked"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

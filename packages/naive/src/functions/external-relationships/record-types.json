@@ -29,7 +29,8 @@
             "properties": {
               "party": { "type": "string", "description": "The party id of the person" },
               "role": { "type": "string", "description": "The role they hold in that organization" },
-              "since": { "type": "string", "format": "date" }
+              "since": { "type": "string", "format": "date" },
+              "checked_on": { "type": "string", "format": "date", "description": "When this contact was last checked to be right" }
             }
           }
         },
@@ -41,7 +42,27 @@
           "description": "What membership or the relationship costs each period",
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
-        "renews_on": { "type": "string", "format": "date", "description": "The next renewal date, which is the cheap moment to leave" }
+        "renews_on": { "type": "string", "format": "date", "description": "The next renewal date, which is the cheap moment to leave" },
+        "standing_wanted": {
+          "enum": ["weak", "sound", "strong"],
+          "description": "How strong the business needs this relationship to be, so a reading of how it stands shows where the effort goes"
+        },
+        "owner_since": { "type": "string", "format": "date", "description": "When this owner took the relationship on, which is not when the relationship began" },
+        "owner_duties": { "type": "array", "description": "What the owner must do to hold the relationship, one duty per line", "items": { "type": "string", "minLength": 1 } },
+        "member": { "type": "string", "description": "In whose name a membership is held: the word business, or the person id of the one member" },
+        "review_due": { "type": "string", "format": "date", "description": "When the relationship is next reviewed" },
+        "reach": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "For an outlet or a publication, how far it reaches and whom",
+          "properties": {
+            "medium": { "enum": ["print", "broadcast", "online", "podcast", "newsletter", "social", "other"], "description": "What kind of outlet it is" },
+            "area": { "type": "string", "description": "The place or field it covers" },
+            "audience": { "type": "string", "description": "Who reads, hears or watches it" },
+            "size": { "type": "integer", "minimum": 0, "description": "How many people it reaches" },
+            "read_on": { "type": "string", "format": "date", "description": "The day the size was read" }
+          }
+        }
       },
       "refs": [
         { "field": "party", "to": "party" },
@@ -79,9 +100,27 @@
         "spend": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
           "description": "What the business spent on the activity in the period, as a disclosure would state it",
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+          "properties": {
+            "value": { "type": "number", "minimum": 0 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "method": { "enum": ["lda-definitions", "irc-6033-b-8", "irc-162-e"], "description": "Which of the form's three reporting methods the sum was counted under, because they give different sums" }
+          }
         },
-        "risk": { "type": "string", "description": "The risk id this position is read against, which is where a political risk assessment lives" }
+        "risk": { "type": "string", "description": "The risk id this position is read against, which is where a political risk assessment lives" },
+        "lobbyists": {
+          "type": "array",
+          "description": "Each person who lobbied on it",
+          "items": {
+            "type": "object",
+            "required": ["person"],
+            "additionalProperties": false,
+            "properties": {
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "former_office": { "type": "string", "description": "Any covered public office they held before, which the disclosure form asks for" }
+            }
+          }
+        },
+        "foreign_interest": { "type": "string", "description": "A foreign entity's interest in the issue, or that there is none" }
       },
       "refs": [
         { "field": "bodies", "to": "partner" },
@@ -112,7 +151,8 @@
             "type": "object", "required": ["said_by", "text"], "additionalProperties": false,
             "properties": {
               "said_by": { "type": "string", "description": "The person id, or the party id of someone outside" },
-              "text": { "type": "string", "minLength": 1 }
+              "text": { "type": "string", "minLength": 1 },
+              "role": { "type": "string", "description": "The position that makes them worth quoting, as printed" }
             }
           }
         },
@@ -122,7 +162,9 @@
         "url": { "type": "string", "format": "uri", "description": "Where it sits on the business's own pages" },
         "issued_to": { "type": "array", "items": { "type": "string" }, "description": "The partner ids of the outlets, journalists' publications and communities it went to" },
         "publication": { "type": "string", "description": "The entry in the publications register, which marketing and sales writes once it is out" },
-        "approval": { "type": "string", "description": "The decision id in which a person approved this exact text" }
+        "approval": { "type": "string", "description": "The decision id in which a person approved this exact text" },
+        "contact": { "type": "string", "description": "The person or role id who answers questions about it. No phone number or email is kept here" },
+        "attachments": { "type": "array", "description": "The artifact ids of the pictures and files sent with it", "items": { "type": "string" } }
       },
       "refs": [
         { "field": "issued_to", "to": "partner" },
@@ -213,7 +255,7 @@
         "title": { "type": "string", "minLength": 1 },
         "counterparty": { "type": "string", "description": "The party id of the person or organization on the other side" },
         "contract_type": {
-          "enum": ["service", "supply", "employment", "contractor", "licence", "lease", "loan", "nda", "partnership", "reseller", "other"],
+          "enum": ["service", "supply", "employment", "contractor", "licence", "lease", "loan", "nda", "partnership", "reseller", "option", "insurance", "other"],
           "description": "What kind of agreement it is"
         },
         "our_role": { "enum": ["buyer", "seller", "employer", "borrower", "lender", "licensor", "licensee", "partner"], "description": "Which side of it the business is on" },
@@ -239,13 +281,147 @@
               "on": { "enum": ["us", "them"], "description": "Which side the term binds" },
               "owner": { "type": "string", "description": "The function or role that must meet it" },
               "measured_by": { "type": "string", "description": "The route of the record the figure comes from, where the term tests one" },
-              "due": { "type": "string", "format": "date", "description": "When it is next tested or owed" }
+              "due": { "type": "string", "format": "date", "description": "When it is next tested or owed" },
+              "if_broken": { "type": "string", "description": "What follows when it is not kept" },
+              "cure_days": { "type": "integer", "minimum": 0, "description": "The days there are to put a miss right" },
+              "tests": {
+                "type": "array",
+                "description": "Each time a covenant was tested. Whether it was met is worked out from the figures, never typed",
+                "items": {
+                  "type": "object",
+                  "required": ["tested_on", "actual"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tested_on": { "type": "string", "format": "date", "description": "The day it was tested" },
+                    "at_least": { "type": "number", "description": "The least the figure had to be" },
+                    "at_most": { "type": "number", "description": "The most it could be" },
+                    "actual": { "type": "number", "description": "What it was" }
+                  }
+                }
+              }
             }
           }
         },
         "document": { "type": "string", "description": "The artifact id or path where the signed file sits; the file itself is kept outside this record" },
         "governing_law": { "type": "string", "description": "The law it is governed by, and the forum where it names one" },
-        "obligations": { "type": "array", "items": { "type": "string" }, "description": "The obligation ids risk and compliance opened from its terms" }
+        "obligations": { "type": "array", "items": { "type": "string" }, "description": "The obligation ids risk and compliance opened from its terms" },
+        "ip_assets": { "type": "array", "description": "The ids of the intellectual property assets it covers", "items": { "type": "string" } },
+        "grant": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "For a licence or an option, how far the right it gives reaches",
+          "properties": {
+            "exclusivity": {
+              "enum": ["exclusive", "sole", "non-exclusive"],
+              "description": "Whether anyone else may hold the same right: exclusive shuts out everyone, sole leaves only the owner"
+            },
+            "field_of_use": { "type": "string", "description": "What the right may be used for; evaluation alone, for most options" },
+            "territory": { "type": "string", "description": "Where it reaches" },
+            "sublicensing": { "type": "boolean", "description": "Whether it may be passed on" }
+          }
+        },
+        "charges": {
+          "type": "array",
+          "description": "How what is paid is worked out, one line per charge",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["fixed", "rate", "percent", "minimum"], "description": "A sum, a rate per unit, a share of something, or the least that is owed" },
+              "for": { "type": "string", "description": "What it pays for: a deliverable, a person or grade of person, an expense, an extension" },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The sum, or the price of one unit",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "unit": { "type": "string", "description": "What one unit is, such as hour or month" },
+              "percent": { "type": "number", "minimum": 0, "maximum": 100, "description": "The share, where the charge is one" },
+              "basis": { "type": "string", "description": "What a share is taken of, or why the rate is fair" },
+              "due": { "type": "string", "description": "When it is billed or owed, in the words of the agreement" }
+            }
+          }
+        },
+        "option": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "For an option, how it is taken up and what follows",
+          "properties": {
+            "exercise_by": { "type": "string", "format": "date", "description": "The last day it can be taken up" },
+            "how": { "type": "string", "description": "What the holder must do to take it up" },
+            "exercised_on": { "type": "string", "format": "date", "description": "The day it was taken up" },
+            "leads_to": { "type": "string", "description": "The id of the contract it became" }
+          }
+        },
+        "insurance": {
+          "type": "object",
+          "required": ["covers"],
+          "additionalProperties": false,
+          "description": "For an insurance policy, what it covers and how far",
+          "properties": {
+            "covers": { "type": "array", "description": "What it covers, one kind of loss per line", "items": { "type": "string", "minLength": 1 } },
+            "limit": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "The most the insurer pays",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            },
+            "excess": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "What the business pays first",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            }
+          }
+        },
+        "signers": {
+          "type": "array",
+          "description": "Who signed for each side",
+          "items": {
+            "type": "object",
+            "required": ["side", "person"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "enum": ["us", "them"], "description": "The side they signed for" },
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "position": { "type": "string", "description": "The position they signed in" },
+              "signed_on": { "type": "string", "format": "date", "description": "The day they signed" }
+            }
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "description": "Who runs it on each side and who receives notices. No contact detail is kept here",
+          "items": {
+            "type": "object",
+            "required": ["side", "person", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "enum": ["us", "them"], "description": "Whose person they are" },
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "role": { "enum": ["manages", "receives-notices"], "description": "What they are the contact for" }
+            }
+          }
+        },
+        "negotiated": {
+          "type": "array",
+          "description": "What was changed from the standard terms to reach agreement",
+          "items": {
+            "type": "object",
+            "required": ["clause"],
+            "additionalProperties": false,
+            "properties": {
+              "clause": { "type": "string", "minLength": 1, "description": "The clause" },
+              "was": { "type": "string", "description": "What the standard said" },
+              "now": { "type": "string", "description": "What it says now" },
+              "asked_by": { "enum": ["us", "them"], "description": "Which side asked" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "counterparty", "to": "party" },
@@ -290,7 +466,34 @@
         "risk": { "type": "string", "description": "The risk id it was opened against, where the register holds one" },
         "hold": { "type": "string", "description": "Which records must be kept and from what date while the matter is open" },
         "privileged": { "type": "boolean", "description": "Whether what it holds came from counsel, in which case it stays out of anything public" },
-        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" }
+        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" },
+        "case_number": { "type": "string", "description": "The number the court or agency gave it, which is not counsel's own billing number" },
+        "summary": { "type": "string", "description": "What the matter is about, in a sentence or two" },
+        "contract": { "type": "string", "description": "The contract id of the engagement letter counsel acts under" },
+        "expected_close": { "type": "string", "format": "date", "description": "When the work is expected to end" },
+        "offers": {
+          "type": "array",
+          "description": "What each side has demanded or offered to end it",
+          "items": {
+            "type": "object",
+            "required": ["by", "made_on"],
+            "additionalProperties": false,
+            "properties": {
+              "by": { "enum": ["us", "them"], "description": "Who made it" },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The sum asked or offered",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "terms": { "type": "string", "description": "What else it asks for" },
+              "made_on": { "type": "string", "format": "date", "description": "The day it was made" },
+              "lapses_on": { "type": "string", "format": "date", "description": "The day it lapses" },
+              "answer": { "enum": ["open", "accepted", "refused", "lapsed", "withdrawn"], "description": "What came of it" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "counsel", "to": "party" },
@@ -327,7 +530,40 @@
         "holder": { "type": "string", "description": "The party id of whoever holds it on paper, which is not always the business" },
         "creators": { "type": "array", "items": { "type": "string" }, "description": "The person or party ids of the inventors, authors or designers" },
         "assignment": { "type": "string", "description": "Where the assignment from each founder or contractor sits, or that none has been signed, which is the most expensive gap here" },
-        "products": { "type": "array", "items": { "type": "string" }, "description": "The product ids it protects" }
+        "products": { "type": "array", "items": { "type": "string" }, "description": "The product ids it protects" },
+        "priority_date": { "type": "string", "format": "date", "description": "The first filing date, which later filings abroad count from" },
+        "co_holders": {
+          "type": "array",
+          "description": "Anyone who holds it jointly",
+          "items": {
+            "type": "object",
+            "required": ["party"],
+            "additionalProperties": false,
+            "properties": {
+              "party": { "type": "string", "description": "The party id of the joint holder" },
+              "may_alone": { "type": "string", "description": "What they may do without the others" }
+            }
+          }
+        },
+        "protection": {
+          "type": "array",
+          "description": "How an unregistered asset is kept safe, such as limited access or a confidentiality agreement by contract id",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "notice": { "type": "string", "description": "The exact ownership line others must show beside it" },
+        "restrictions": {
+          "type": "array",
+          "description": "Limits on using this one asset",
+          "items": {
+            "type": "object",
+            "required": ["limit"],
+            "additionalProperties": false,
+            "properties": {
+              "limit": { "type": "string", "minLength": 1, "description": "The limit, in a sentence" },
+              "source": { "type": "string", "description": "The contract id or the rule it comes from" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "holder", "to": "party" },

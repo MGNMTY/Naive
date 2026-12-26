@@ -102,6 +102,66 @@
       },
       "description": "The product ids it protects"
     },
+    "priority_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The first filing date, which later filings abroad count from"
+    },
+    "co_holders": {
+      "type": "array",
+      "description": "Anyone who holds it jointly",
+      "items": {
+        "type": "object",
+        "required": [
+          "party"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "party": {
+            "type": "string",
+            "description": "The party id of the joint holder"
+          },
+          "may_alone": {
+            "type": "string",
+            "description": "What they may do without the others"
+          }
+        }
+      }
+    },
+    "protection": {
+      "type": "array",
+      "description": "How an unregistered asset is kept safe, such as limited access or a confidentiality agreement by contract id",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notice": {
+      "type": "string",
+      "description": "The exact ownership line others must show beside it"
+    },
+    "restrictions": {
+      "type": "array",
+      "description": "Limits on using this one asset",
+      "items": {
+        "type": "object",
+        "required": [
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The limit, in a sentence"
+          },
+          "source": {
+            "type": "string",
+            "description": "The contract id or the rule it comes from"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

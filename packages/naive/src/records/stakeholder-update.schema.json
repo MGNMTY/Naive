@@ -36,6 +36,7 @@
     },
     "highlights": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "lowlights": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What went wrong or is at risk. Bad news goes here first, before anyone hears it elsewhere" },
+    "priorities": { "type": "array", "maxItems": 5, "items": { "type": "string", "minLength": 1 }, "description": "What the next period is for, at most five lines, so the next update can be read against them" },
     "asks": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1 }, "description": "At most three asks, each specific enough to act on in a day" },
     "runway_months": { "type": ["number", "null"], "minimum": 0, "description": "Months of runway, from the money summary" },
     "approved_by": { "type": "string", "description": "The person who approved it" },
