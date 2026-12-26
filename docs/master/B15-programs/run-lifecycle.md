@@ -32,6 +32,20 @@ Model [`RunVersion.tla`](models/run-lifecycle/RunVersion.tla). Invariant: a live
 
 A program that says `behind: true` is told, before each of its steps, which of its process's own live records rest on an older input ([`behind.ts`](../../../packages/naive/src/engine/program/behind.ts)). For each it gets the record, the activity that read the input, the input, the version that was read and the version that stands, or null when that record is gone. It is worked out each time from what the writes named, in a folder and on Postgres, and decides nothing: a program reads it in a guard or a task and says itself what is worked out again.
 
+An entry also says who moved the input: `by` is the activity of the same process whose task wrote the version that stands, and is left out when anybody else did. So a program can leave a settled question closed when its own activity changed the input afterwards.
+
+What a person said rests on their record and on each record type their task names in `reads` and `mayRead`, at the versions that stood when they were asked. It is kept apart from what the activity's other tasks read, so neither hides the other. When the work was done again and only the person's words still rest on the older version, the entry says `redone`. Then the person is to be asked again, and the work is not to be done again.
+
+```mermaid
+stateDiagram-v2
+  [*] --> current: the work and the person read version 1
+  current --> behind: the input gets version 2
+  behind --> redone: the work reads version 2
+  behind --> current: the input says again what version 1 said
+  redone --> current: the person is shown version 2 and answers
+  redone --> behind: the input gets version 3
+```
+
 Three things it does not show. A record that a run looked at again and rightly left alone leaves no trace of that look, so it is still shown. A new record of a type that was read is not an older version of anything, so it is not shown. When an activity reads one input more than once for one record, only the last reading counts.
 
 Model [`Staleness.tla`](models/staleness/Staleness.tla). Invariants: current means fresh. Stale has an open request.

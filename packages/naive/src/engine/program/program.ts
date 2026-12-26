@@ -82,7 +82,13 @@ export type Facts = {
  * the input, the version that was read, and the version that stands now, or null when that record is gone. A version is the
  * hash a run names in `basedOn`.
  */
-export type Behind = { readonly place: string; readonly id: string; readonly element: string; readonly record: string; readonly input: string; readonly read: string; readonly now: string | null };
+export type Behind = {
+  readonly place: string; readonly id: string; readonly element: string; readonly record: string; readonly input: string; readonly read: string; readonly now: string | null;
+  /** The activity of the same process whose task wrote the version that stands now. Left out when anybody else did. */
+  readonly by?: string;
+  /** Set when the activity's own work has read the version that stands, and only what a person said still rests on the older one. So the person is to be asked again, and the work is not to be done again. */
+  readonly redone?: true;
+};
 
 /** One search a run made, as a record that names its searches holds it. */
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };

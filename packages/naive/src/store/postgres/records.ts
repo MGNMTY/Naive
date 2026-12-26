@@ -36,8 +36,8 @@ export type RecordsShape = {
   /** Saves a change, or keeps it as a draft when a person has to approve it. `reads: "as before"` is for code that tidies a record without reading anything new. */
   readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[] }) => Effect.Effect<Change, Failure>;
   readonly waiting: (who: Session) => Effect.Effect<readonly (Draft & { readonly yours: boolean })[], Failure>;
-  /** A person's answer to a draft. `words` is the record as they approve it, when they filled something in. `saw` is the draft's `rev` they looked at: the answer is refused when a run wrote in it since, and when several wrote in it and `saw` is not said. */
-  readonly decide: (who: Session, draft: string, yes: boolean, why?: string, words?: Value, saw?: number, task?: string) => Effect.Effect<Change | null, Failure>;
+  /** A person's answer to a draft. `words` is the record as they approve it, when they filled something in. `saw` is the draft's `rev` they looked at: the answer is refused when a run wrote in it since, and when several wrote in it and `saw` is not said. `shown` is what else the person was shown with the question. */
+  readonly decide: (who: Session, draft: string, yes: boolean, why?: string, words?: Value, saw?: number, task?: string, shown?: readonly Read[]) => Effect.Effect<Change | null, Failure>;
   /** Takes back a draft an AI wrote. */
   readonly withdraw: (who: Session, draft: string, why: string) => Effect.Effect<void, Failure>;
   readonly file: (who: Session, doc: { readonly title: string; readonly reader: string; readonly body: string; readonly reads: readonly Read[] }) => Effect.Effect<{ readonly document: string; readonly sha256: string }, Failure>;
@@ -95,13 +95,13 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     select draft::text as draft, type, id, base, value, draft_reads(draft) as reads, person, via, task, rev, paths, mine_to_decide(type, person, via) as yours
     from draft where verdict is null order by at`);
 
-  const decide: RecordsShape["decide"] = (who, draft, yes, why, words, saw, task) => as(who, Effect.gen(function* () {
+  const decide: RecordsShape["decide"] = (who, draft, yes, why, words, saw, task, shown) => as(who, Effect.gen(function* () {
     let kept = words;
     if (words) {
       const at = yield* sql<{ type: string }>`select type from draft where draft = ${draft}::uuid`;
       if (at[0]) kept = yield* valid(who.business, at[0].type, words);
     }
-    return (yield* sql<{ did: Change | null }>`select decide(${draft}::uuid, ${yes}, ${why ?? null}, ${kept ? written(kept) : null}, ${saw ?? null}, ${task ?? null}) as did`)[0]!.did;
+    return (yield* sql<{ did: Change | null }>`select decide(${draft}::uuid, ${yes}, ${why ?? null}, ${kept ? written(kept) : null}, ${saw ?? null}, ${task ?? null}, ${shown?.length ? json(shown) : null}) as did`)[0]!.did;
   }));
   const withdraw: RecordsShape["withdraw"] = (who, draft, why) => Effect.asVoid(as(who, sql`select withdraw(${draft}::uuid, ${why})`));
 

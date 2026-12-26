@@ -119,6 +119,20 @@ test("a step that is worked out again does not hide that a person's words rest o
   assert.deepEqual(told, [{ ...entry, read, now, redone: true }]);
 });
 
+test("once the work is done again and the person has said yes again, nothing is shown", async () => {
+  const b = business(), asksAgain = { ...sponsor, only: (r: { readonly id: string; readonly value: Value }, f: Facts) => r.value["sponsor"] === "nobody yet" || f.behind?.some((x) => x.place === PROJECTS && x.id === r.id && x.redone === true) === true };
+  b.supplier("Boxes Ltd");
+  const p = process(setUp, again, agree, asksAgain);
+  await b.done(p, await b.run(p), { sponsor: "ana" });
+  b.supplier("Crates Ltd");
+  const sponsorAsked = await b.run(p, await b.run(p));
+  assert.equal(sponsorAsked.outcome, "waiting", sponsorAsked.lines.map((l) => l.note).join("\n"));
+  await b.done(p, sponsorAsked, { sponsor: "ben" });
+  assert.deepEqual([b.get(`${PROJECTS}/boxes.json`)["purpose"], b.get(`${PROJECTS}/boxes.json`)["sponsor"]], ["TEST ONLY: Crates Ltd", "ben"]);
+  await b.done(p);
+  assert.deepEqual(told, []);
+});
+
 test("a handoff rests on what it was written from, though its page is written after it", async () => {
   const b = business(), read = b.supplier("Boxes Ltd"), p = process(task.code.compute({ title: "Hand the work out", act: create(Handoff), reads: [Supplier], compute: (f) => records(f, HANDOFFS).length ? [] : [{ id: "h-1", value: {
     id: "h-1", title: "TEST boxes", venture: "acme", role: "builder", brief: "h-1.md", brief_text: `# ${nameNow(f)}`, decision_classes: ["other"], done_criteria: [{ id: "there", kind: "review", check: "TEST ONLY", reviewer: "architect" }], status: "draft", attempts: 0, max_attempts: 1, run_cap: "1h",
