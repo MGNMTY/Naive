@@ -9,7 +9,7 @@
 //
 // One faulty input is never quietly used: a record that is not good enough counts as missing.
 import { activity, task, type Activity, type Check, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
-import { create, modify, own, placeOf, type FieldOf, type TypedHandle } from "../../engine/program/acts.ts";
+import { create, modify, own, placeOf, type FieldOf, type ModifyAct, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
 import { nowIso } from "../../platform/clock.ts";
 
@@ -48,6 +48,8 @@ export type OneRecord<T> = {
   readonly stamps?: readonly FieldOf<T>[];
   /** The fields a worker words, what it is told, and which inputs it is shown when not all of them. */
   readonly worded?: { readonly fields: readonly [FieldOf<T>, ...FieldOf<T>[]]; readonly told: string; readonly shows?: readonly TypedHandle<never>[] };
+  /** The record says which activity raised it (`from`), so it is changed only when an activity of the same process did. */
+  readonly raised?: true;
   /** Whether nobody has answered or approved the record yet, so it may still be drawn up again. */
   readonly open: (_v: T) => boolean;
 };
@@ -91,16 +93,17 @@ export const writesOneRecord = <T>(element: string, one: OneRecord<T>): Activity
   /** What stands of the record, with the settled fields that are drawn up again. */
   const renewed = (f: Facts, r: Rec): Value => ({ ...r.value, ...pick(settled(f), [...renews, ...stamps]) });
   const names = { ids: [one.named] as const }, make = create(one.writes, "id", names), again = [...words, ...renews, ...stamps] as unknown as readonly [FieldOf<T>, ...FieldOf<T>[]];
+  const change: ModifyAct = { ...modify(one.writes, again, names), ...(one.raised ? { raisedHere: true } : {}) };
   if (!one.worded) return activity({ title: one.title, entry, exit, renews: true, tasks: {
     [`${element}.N1`]: task.code.compute({ title: `Write the ${one.writes.id}`, act: make, reads, mayRead, compute: (f) => (mine(f) ? [] : [{ id: ownId(f), value: settled(f) }]) }),
-    [`${element}.N2`]: task.code.compute({ title: `Write the ${one.writes.id} again when an input changed`, act: modify(one.writes, again, names), reads, mayRead, compute: (f) => { const r = outdated(f); return r ? [{ id: r.id, value: renewed(f, r) }] : []; } }),
+    [`${element}.N2`]: task.code.compute({ title: `Write the ${one.writes.id} again when an input changed`, act: change, reads, mayRead, compute: (f) => { const r = outdated(f); return r ? [{ id: r.id, value: renewed(f, r) }] : []; } }),
   } });
   const { told, shows } = one.worded;
   const shown = (f: Facts): Value => Object.fromEntries(one.from.filter((i) => shows === undefined || shows.some((t) => t.id === i.type.id)).map((i) => [i.type.id, goodOf(f, i).map((r) => r.value)] as const).filter(([, vs]) => vs.length > 0));
   return activity({ title: one.title, entry, exit, renews: true, tasks: {
     [`${element}.N1`]: task.worker.generate({ title: `Word the ${one.writes.id}`, act: make, reads, mayRead, fills: words, prompt: { id: `${element}/word`, text: told },
       each: (f) => (mine(f) ? [] : [{ about: ownId(f), inputs: shown(f), fixed: settled(f) }]) }),
-    [`${element}.N2`]: task.worker.generate({ title: `Word the ${one.writes.id} again when an input changed`, act: modify(one.writes, again, names), reads, mayRead, fills: words,
+    [`${element}.N2`]: task.worker.generate({ title: `Word the ${one.writes.id} again when an input changed`, act: change, reads, mayRead, fills: words,
       prompt: { id: `${element}/word-again`, text: `${told}\nOne was written before from records that changed since. Write it from the records as they stand now. Where nothing it says has changed, keep its words.` },
       each: (f) => { const r = outdated(f); return r ? [{ about: r.id, inputs: { ...shown(f), before: pick(r.value, words) }, fixed: but(renewed(f, r), words) }] : []; } }),
   } });

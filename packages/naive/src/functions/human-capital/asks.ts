@@ -18,7 +18,7 @@ export const asksFor = (element: ElementId, ask: { readonly title: string; reado
   return writesOneRecord<Request>(element.split(".").length === 3 ? `${element}.N1` : element, {
     title: ask.title, writes: Request, named, from: ask.from,
     settled: (g) => ({ id: typeof which === "string" ? named : `${named}${which(g)}`, wants: ask.wants.id, from: element, status: "requested", basis: [...g.routes], raised: g.today }),
-    renews: ["basis"],
+    renews: ["basis"], raised: true,
     worded: { fields: ["about"], told: `${ask.told}\n${TO_WHOM}` },
     open: (r) => r.status === "requested",
   });
