@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.
 
-Not built; owner F-master: the re-derived contract of Human capital. The code today holds the 26 kinds listed under Build contracts, and no Human capital workflow writes any of them.
+Not built; owner F-master: the re-derived contract of Human capital. The code today holds the 26 kinds listed under Build contracts, and Human capital's activities write two of them, `org-unit` and `training-plan`.
 
 ## Stakeholders and concerns
 
