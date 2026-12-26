@@ -6371,10 +6371,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.1.2.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.2.1"
+          "id": "8.1.2.1.N1",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.1.2.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.2.1.N2",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.1.2.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.2.1.N3",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.1.2.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
         },
         {
           "id": "8.1.2.2.N0",
@@ -6383,10 +6404,31 @@
           "activity": "8.1.2.2"
         },
         {
-          "id": "8.1.2.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.2.3"
+          "id": "8.1.2.3.N1",
+          "do": "Write the goal",
+          "engine": "generate",
+          "activity": "8.1.2.3",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.1.2.3.N2",
+          "do": "Write the goal again",
+          "engine": "generate",
+          "activity": "8.1.2.3",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.1.2.3.N3",
+          "do": "Ask a person about the goal",
+          "engine": "person",
+          "activity": "8.1.2.3",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
           "id": "8.1.2.4.N0",
@@ -6418,10 +6460,31 @@
           "activity": "8.1.3.2"
         },
         {
-          "id": "8.1.3.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.3.3"
+          "id": "8.1.3.3.N1",
+          "do": "Write the metric",
+          "engine": "generate",
+          "activity": "8.1.3.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.1.3.3.N2",
+          "do": "Write the metric again",
+          "engine": "generate",
+          "activity": "8.1.3.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.1.3.3.N3",
+          "do": "Ask a person about the metric",
+          "engine": "person",
+          "activity": "8.1.3.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
         },
         {
           "id": "8.1.3.4.N0",
@@ -6447,10 +6510,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.1.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.4.1"
+          "id": "8.1.4.1.N1",
+          "do": "Write the strategic-initiative",
+          "engine": "generate",
+          "activity": "8.1.4.1",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.1.N2",
+          "do": "Write the strategic-initiative again",
+          "engine": "generate",
+          "activity": "8.1.4.1",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.1.N3",
+          "do": "Ask a person about the strategic-initiative",
+          "engine": "person",
+          "activity": "8.1.4.1",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
         },
         {
           "id": "8.1.4.2.N0",
@@ -6465,16 +6549,49 @@
           "activity": "8.1.4.3"
         },
         {
-          "id": "8.1.4.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.4.4"
+          "id": "8.1.4.4.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.1.4.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "8.1.4.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.4.5"
+          "id": "8.1.4.4.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.1.4.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.5.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.1.4.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.5.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.1.4.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.5.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.1.4.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.1.4.6.N0",
@@ -6483,10 +6600,49 @@
           "activity": "8.1.4.6"
         },
         {
-          "id": "8.1.4.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.4.7"
+          "id": "8.1.4.7.N1",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.1.4.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.7.N2",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.1.4.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.7.N3",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.1.4.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.7.N4",
+          "do": "Fill in the decision-record",
+          "engine": "generate",
+          "activity": "8.1.4.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.7.N5",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.1.4.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.1.4.8.N0",
@@ -6495,10 +6651,22 @@
           "activity": "8.1.4.8"
         },
         {
-          "id": "8.1.4.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.4.9"
+          "id": "8.1.4.9.N1",
+          "do": "Fill in the strategic-initiative",
+          "engine": "generate",
+          "activity": "8.1.4.9",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.1.4.9.N2",
+          "do": "Ask a person about the strategic-initiative",
+          "engine": "person",
+          "activity": "8.1.4.9",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
         }
       ]
     },
@@ -6512,16 +6680,58 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.1.5.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.5.1"
+          "id": "8.1.5.1.N1",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.1.5.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
         },
         {
-          "id": "8.1.5.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.5.2"
+          "id": "8.1.5.1.N2",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.1.5.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.1.N3",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.1.5.1",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.2.N1",
+          "do": "Write the forecast",
+          "engine": "generate",
+          "activity": "8.1.5.2",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.2.N2",
+          "do": "Write the forecast again",
+          "engine": "generate",
+          "activity": "8.1.5.2",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.2.N3",
+          "do": "Ask a person about the forecast",
+          "engine": "person",
+          "activity": "8.1.5.2",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
         },
         {
           "id": "8.1.5.3.N0",
@@ -6530,10 +6740,31 @@
           "activity": "8.1.5.3"
         },
         {
-          "id": "8.1.5.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.5.4"
+          "id": "8.1.5.4.N1",
+          "do": "Write the service-level",
+          "engine": "generate",
+          "activity": "8.1.5.4",
+          "writes": [
+            "service-delivery/service-levels/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.4.N2",
+          "do": "Write the service-level again",
+          "engine": "generate",
+          "activity": "8.1.5.4",
+          "writes": [
+            "service-delivery/service-levels/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.4.N3",
+          "do": "Ask a person about the service-level",
+          "engine": "person",
+          "activity": "8.1.5.4",
+          "writes": [
+            "service-delivery/service-levels/[id]"
+          ]
         },
         {
           "id": "8.1.5.5.N0",
@@ -6542,10 +6773,22 @@
           "activity": "8.1.5.5"
         },
         {
-          "id": "8.1.5.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.5.6"
+          "id": "8.1.5.6.N1",
+          "do": "Fill in the service-level",
+          "engine": "generate",
+          "activity": "8.1.5.6",
+          "writes": [
+            "service-delivery/service-levels/[id]"
+          ]
+        },
+        {
+          "id": "8.1.5.6.N2",
+          "do": "Ask a person about the service-level",
+          "engine": "person",
+          "activity": "8.1.5.6",
+          "writes": [
+            "service-delivery/service-levels/[id]"
+          ]
         },
         {
           "id": "8.1.5.7.N0",
@@ -6565,16 +6808,49 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.1.6.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.6.1"
+          "id": "8.1.6.1.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.1.6.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.1.6.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.6.2"
+          "id": "8.1.6.1.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.1.6.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.2.N1",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.1.6.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.2.N2",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.1.6.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.2.N3",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.1.6.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
         },
         {
           "id": "8.1.6.3.N0",
@@ -6583,16 +6859,49 @@
           "activity": "8.1.6.3"
         },
         {
-          "id": "8.1.6.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.6.4"
+          "id": "8.1.6.4.N1",
+          "do": "Write the artifact",
+          "engine": "generate",
+          "activity": "8.1.6.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
         },
         {
-          "id": "8.1.6.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.6.5"
+          "id": "8.1.6.4.N2",
+          "do": "Write the artifact again",
+          "engine": "generate",
+          "activity": "8.1.6.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.4.N3",
+          "do": "Ask a person about the artifact",
+          "engine": "person",
+          "activity": "8.1.6.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.5.N1",
+          "do": "Fill in the requirement",
+          "engine": "generate",
+          "activity": "8.1.6.5",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.1.6.5.N2",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.1.6.5",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
         }
       ]
     },
@@ -6612,10 +6921,49 @@
           "activity": "8.1.7.1"
         },
         {
-          "id": "8.1.7.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.7.2"
+          "id": "8.1.7.2.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.1.7.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.2.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.1.7.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.2.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.1.7.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.2.N4",
+          "do": "Ask for the corrective-action",
+          "engine": "generate",
+          "activity": "8.1.7.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.2.N5",
+          "do": "Ask again for the corrective-action",
+          "engine": "generate",
+          "activity": "8.1.7.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.1.7.3.N0",
@@ -6624,10 +6972,31 @@
           "activity": "8.1.7.3"
         },
         {
-          "id": "8.1.7.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.1.7.4"
+          "id": "8.1.7.4.N1",
+          "do": "Write the artifact",
+          "engine": "generate",
+          "activity": "8.1.7.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.4.N2",
+          "do": "Write the artifact again",
+          "engine": "generate",
+          "activity": "8.1.7.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.1.7.4.N3",
+          "do": "Ask a person about the artifact",
+          "engine": "person",
+          "activity": "8.1.7.4",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
         }
       ]
     },
@@ -6653,16 +7022,76 @@
           "activity": "8.2.1.2"
         },
         {
-          "id": "8.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.1.3"
+          "id": "8.2.1.3.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "8.2.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.1.4"
+          "id": "8.2.1.3.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.3.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.3.N4",
+          "do": "Write the strategic-initiative",
+          "engine": "generate",
+          "activity": "8.2.1.3",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.3.N5",
+          "do": "Write the strategic-initiative again",
+          "engine": "generate",
+          "activity": "8.2.1.3",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.3.N6",
+          "do": "Ask a person about the strategic-initiative",
+          "engine": "person",
+          "activity": "8.2.1.3",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.4.N1",
+          "do": "Fill in the strategic-initiative",
+          "engine": "generate",
+          "activity": "8.2.1.4",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.4.N2",
+          "do": "Ask a person about the strategic-initiative",
+          "engine": "person",
+          "activity": "8.2.1.4",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
         },
         {
           "id": "8.2.1.5.N0",
@@ -6671,10 +7100,49 @@
           "activity": "8.2.1.5"
         },
         {
-          "id": "8.2.1.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.1.6"
+          "id": "8.2.1.6.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.1.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.6.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.1.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.6.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.1.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.6.N4",
+          "do": "Fill in the strategic-initiative",
+          "engine": "generate",
+          "activity": "8.2.1.6",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
+        },
+        {
+          "id": "8.2.1.6.N5",
+          "do": "Ask a person about the strategic-initiative",
+          "engine": "person",
+          "activity": "8.2.1.6",
+          "writes": [
+            "strategy/initiatives/[id]"
+          ]
         }
       ]
     },
@@ -6753,10 +7221,22 @@
           "activity": "8.2.3.3"
         },
         {
-          "id": "8.2.3.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.3.4"
+          "id": "8.2.3.4.N1",
+          "do": "Fill in the decision-record",
+          "engine": "generate",
+          "activity": "8.2.3.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.3.4.N2",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.3.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -6770,40 +7250,211 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.2.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.1"
+          "id": "8.2.4.1.N1",
+          "do": "Write the goal",
+          "engine": "generate",
+          "activity": "8.2.4.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
-          "id": "8.2.4.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.2"
+          "id": "8.2.4.1.N2",
+          "do": "Write the goal again",
+          "engine": "generate",
+          "activity": "8.2.4.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
-          "id": "8.2.4.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.3"
+          "id": "8.2.4.1.N3",
+          "do": "Ask a person about the goal",
+          "engine": "person",
+          "activity": "8.2.4.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
-          "id": "8.2.4.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.4"
+          "id": "8.2.4.2.N1",
+          "do": "Fill in the service",
+          "engine": "generate",
+          "activity": "8.2.4.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.2.4.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.5"
+          "id": "8.2.4.2.N2",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.2.4.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.2.4.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.4.6"
+          "id": "8.2.4.2.N3",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.2.4.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.2.N4",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.2.4.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.2.N5",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.2.4.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.3.N1",
+          "do": "Write the service",
+          "engine": "generate",
+          "activity": "8.2.4.3",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.3.N2",
+          "do": "Write the service again",
+          "engine": "generate",
+          "activity": "8.2.4.3",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.3.N3",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.2.4.3",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.4.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.2.4.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.4.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.2.4.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.4.N3",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.2.4.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.4.N4",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.2.4.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.5.N1",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.2.4.5",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.5.N2",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.2.4.5",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.5.N3",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.2.4.5",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.6.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.2.4.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.6.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.2.4.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.6.N3",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.2.4.6",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.6.N4",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.2.4.6",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.2.4.6.N5",
+          "do": "Ask a person about the change-request",
+          "engine": "person",
+          "activity": "8.2.4.6",
+          "writes": [
+            "it/changes/[id]"
+          ]
         },
         {
           "id": "8.2.4.7.N0",
@@ -6823,10 +7474,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.2.5.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.5.1"
+          "id": "8.2.5.1.N1",
+          "do": "Write the metric",
+          "engine": "generate",
+          "activity": "8.2.5.1",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.1.N2",
+          "do": "Write the metric again",
+          "engine": "generate",
+          "activity": "8.2.5.1",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.1.N3",
+          "do": "Ask a person about the metric",
+          "engine": "person",
+          "activity": "8.2.5.1",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
         },
         {
           "id": "8.2.5.2.N0",
@@ -6847,16 +7519,49 @@
           "activity": "8.2.5.4"
         },
         {
-          "id": "8.2.5.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.5.5"
+          "id": "8.2.5.5.N1",
+          "do": "Fill in the decision-record",
+          "engine": "generate",
+          "activity": "8.2.5.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "8.2.5.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.5.6"
+          "id": "8.2.5.5.N2",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.5.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.6.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.5.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.6.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.5.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.6.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.5.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.2.5.7.N0",
@@ -6871,10 +7576,58 @@
           "activity": "8.2.5.8"
         },
         {
-          "id": "8.2.5.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.5.9"
+          "id": "8.2.5.9.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.5.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.9.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.5.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.9.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.5.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.9.N4",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.2.5.9",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.9.N5",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.2.5.9",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.2.5.9.N6",
+          "do": "Ask a person about the change-request",
+          "engine": "person",
+          "activity": "8.2.5.9",
+          "writes": [
+            "it/changes/[id]"
+          ]
         }
       ]
     },
@@ -6900,16 +7653,76 @@
           "activity": "8.2.6.2"
         },
         {
-          "id": "8.2.6.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.6.3"
+          "id": "8.2.6.3.N1",
+          "do": "Write the artifact",
+          "engine": "generate",
+          "activity": "8.2.6.3",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
         },
         {
-          "id": "8.2.6.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.6.4"
+          "id": "8.2.6.3.N2",
+          "do": "Write the artifact again",
+          "engine": "generate",
+          "activity": "8.2.6.3",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.3.N3",
+          "do": "Ask a person about the artifact",
+          "engine": "person",
+          "activity": "8.2.6.3",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.4.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.6.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.4.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.6.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.4.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.6.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.4.N4",
+          "do": "Fill in the project",
+          "engine": "generate",
+          "activity": "8.2.6.4",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.6.4.N5",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.2.6.4",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         }
       ]
     },
@@ -6923,10 +7736,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.2.7.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.7.1"
+          "id": "8.2.7.1.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.2.7.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.1.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.2.7.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.2.7.2.N0",
@@ -6947,22 +7772,112 @@
           "activity": "8.2.7.4"
         },
         {
-          "id": "8.2.7.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.7.5"
+          "id": "8.2.7.5.N1",
+          "do": "Fill in the pre-registration",
+          "engine": "generate",
+          "activity": "8.2.7.5",
+          "writes": [
+            "strategy/pre-registration/[id]"
+          ]
         },
         {
-          "id": "8.2.7.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.7.6"
+          "id": "8.2.7.5.N2",
+          "do": "Ask a person about the pre-registration",
+          "engine": "person",
+          "activity": "8.2.7.5",
+          "writes": [
+            "strategy/pre-registration/[id]"
+          ]
         },
         {
-          "id": "8.2.7.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.2.7.7"
+          "id": "8.2.7.5.N3",
+          "do": "Write the research-synthesis",
+          "engine": "generate",
+          "activity": "8.2.7.5",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.5.N4",
+          "do": "Write the research-synthesis again",
+          "engine": "generate",
+          "activity": "8.2.7.5",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.5.N5",
+          "do": "Ask a person for the research-synthesis",
+          "engine": "person",
+          "activity": "8.2.7.5",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.5.N6",
+          "do": "Ask a person about the research-synthesis",
+          "engine": "person",
+          "activity": "8.2.7.5",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.6.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.2.7.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.6.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.2.7.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.6.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.2.7.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.7.N1",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.2.7.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.7.N2",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.2.7.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.2.7.7.N3",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.2.7.7",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         }
       ]
     },
@@ -6976,10 +7891,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.3.1.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.1"
+          "id": "8.3.1.1.N1",
+          "do": "Ask for the obligation",
+          "engine": "generate",
+          "activity": "8.3.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.1.N2",
+          "do": "Ask again for the obligation",
+          "engine": "generate",
+          "activity": "8.3.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.1.2.N0",
@@ -6988,16 +7915,40 @@
           "activity": "8.3.1.2"
         },
         {
-          "id": "8.3.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.3"
+          "id": "8.3.1.3.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.3.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.3.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.4"
+          "id": "8.3.1.3.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.3.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.4.N1",
+          "do": "Ask for the risk",
+          "engine": "generate",
+          "activity": "8.3.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.4.N2",
+          "do": "Ask again for the risk",
+          "engine": "generate",
+          "activity": "8.3.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.1.5.N0",
@@ -7006,10 +7957,31 @@
           "activity": "8.3.1.5"
         },
         {
-          "id": "8.3.1.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.6"
+          "id": "8.3.1.6.N1",
+          "do": "Write the goal",
+          "engine": "generate",
+          "activity": "8.3.1.6",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.6.N2",
+          "do": "Write the goal again",
+          "engine": "generate",
+          "activity": "8.3.1.6",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.6.N3",
+          "do": "Ask a person about the goal",
+          "engine": "person",
+          "activity": "8.3.1.6",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
           "id": "8.3.1.7.N0",
@@ -7018,16 +7990,58 @@
           "activity": "8.3.1.7"
         },
         {
-          "id": "8.3.1.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.8"
+          "id": "8.3.1.8.N1",
+          "do": "Ask for the risk",
+          "engine": "generate",
+          "activity": "8.3.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.3.1.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.1.9"
+          "id": "8.3.1.8.N2",
+          "do": "Ask again for the risk",
+          "engine": "generate",
+          "activity": "8.3.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.9.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.9.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.9.N3",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.1.9.N4",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.1.10.1",
@@ -7053,10 +8067,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.3.2.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.2.1"
+          "id": "8.3.2.1.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.3.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.2.1.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.3.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.2.2.N0",
@@ -7071,10 +8097,49 @@
           "activity": "8.3.2.3"
         },
         {
-          "id": "8.3.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.2.4"
+          "id": "8.3.2.4.N1",
+          "do": "Ask for the risk",
+          "engine": "generate",
+          "activity": "8.3.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.2.4.N2",
+          "do": "Ask again for the risk",
+          "engine": "generate",
+          "activity": "8.3.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.2.4.N3",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.3.2.4",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.3.2.4.N4",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.3.2.4",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.3.2.4.N5",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.3.2.4",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         }
       ]
     },
@@ -7094,10 +8159,22 @@
           "activity": "8.3.3.1"
         },
         {
-          "id": "8.3.3.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.2"
+          "id": "8.3.3.2.N1",
+          "do": "Ask for the risk",
+          "engine": "generate",
+          "activity": "8.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.2.N2",
+          "do": "Ask again for the risk",
+          "engine": "generate",
+          "activity": "8.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.3.3.N0",
@@ -7112,40 +8189,184 @@
           "activity": "8.3.3.4"
         },
         {
-          "id": "8.3.3.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.5"
+          "id": "8.3.3.5.N1",
+          "do": "Write the training-plan",
+          "engine": "generate",
+          "activity": "8.3.3.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
-          "id": "8.3.3.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.6"
+          "id": "8.3.3.5.N2",
+          "do": "Write the training-plan again",
+          "engine": "generate",
+          "activity": "8.3.3.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
-          "id": "8.3.3.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.7"
+          "id": "8.3.3.5.N3",
+          "do": "Ask a person about the training-plan",
+          "engine": "person",
+          "activity": "8.3.3.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
-          "id": "8.3.3.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.8"
+          "id": "8.3.3.6.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.3.3.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.3.3.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.9"
+          "id": "8.3.3.6.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.3.3.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.3.3.10.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.3.10"
+          "id": "8.3.3.6.N3",
+          "do": "Write the saved-view",
+          "engine": "generate",
+          "activity": "8.3.3.6",
+          "writes": [
+            "views/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.6.N4",
+          "do": "Write the saved-view again",
+          "engine": "generate",
+          "activity": "8.3.3.6",
+          "writes": [
+            "views/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.6.N5",
+          "do": "Ask a person for the saved-view",
+          "engine": "person",
+          "activity": "8.3.3.6",
+          "writes": [
+            "views/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.6.N6",
+          "do": "Ask a person about the saved-view",
+          "engine": "person",
+          "activity": "8.3.3.6",
+          "writes": [
+            "views/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.7.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.3.3.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.7.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.3.3.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.8.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.3.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.8.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.3.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.8.N3",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.3.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.8.N4",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.3.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.9.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.3.3.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.9.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.3.3.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.9.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.3.3.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.10.N1",
+          "do": "Ask for the corrective-action",
+          "engine": "generate",
+          "activity": "8.3.3.10",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.3.10.N2",
+          "do": "Ask again for the corrective-action",
+          "engine": "generate",
+          "activity": "8.3.3.10",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -7159,10 +8380,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.3.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.4.1"
+          "id": "8.3.4.1.N1",
+          "do": "Fill in the service",
+          "engine": "generate",
+          "activity": "8.3.4.1",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.3.4.1.N2",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.3.4.1",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
           "id": "8.3.4.2.N0",
@@ -7206,16 +8439,94 @@
           "activity": "8.3.5.3"
         },
         {
-          "id": "8.3.5.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.5.4"
+          "id": "8.3.5.4.N1",
+          "do": "Ask for the control-test",
+          "engine": "generate",
+          "activity": "8.3.5.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.3.5.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.5.5"
+          "id": "8.3.5.4.N2",
+          "do": "Ask again for the control-test",
+          "engine": "generate",
+          "activity": "8.3.5.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.4.N3",
+          "do": "Fill in the configuration-item",
+          "engine": "generate",
+          "activity": "8.3.5.4",
+          "writes": [
+            "it/configuration-items/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.4.N4",
+          "do": "Ask a person about the configuration-item",
+          "engine": "person",
+          "activity": "8.3.5.4",
+          "writes": [
+            "it/configuration-items/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N3",
+          "do": "Ask for the control-test",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N4",
+          "do": "Ask again for the control-test",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N5",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.5.5.N6",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.5.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.5.6.N0",
@@ -7241,16 +8552,67 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.3.6.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.6.1"
+          "id": "8.3.6.1.N1",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.3.6.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         },
         {
-          "id": "8.3.6.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.6.2"
+          "id": "8.3.6.1.N2",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.3.6.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.1.N3",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.3.6.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.2.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.2.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.2.N3",
+          "do": "Ask for the control-test",
+          "engine": "generate",
+          "activity": "8.3.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.2.N4",
+          "do": "Ask again for the control-test",
+          "engine": "generate",
+          "activity": "8.3.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.6.3.N0",
@@ -7259,10 +8621,40 @@
           "activity": "8.3.6.3"
         },
         {
-          "id": "8.3.6.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.6.4"
+          "id": "8.3.6.4.N1",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.4.N2",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.4.N3",
+          "do": "Ask for the corrective-action",
+          "engine": "generate",
+          "activity": "8.3.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.6.4.N4",
+          "do": "Ask again for the corrective-action",
+          "engine": "generate",
+          "activity": "8.3.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.6.5.N0",
@@ -7282,28 +8674,85 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.3.7.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.7.1"
+          "id": "8.3.7.1.N1",
+          "do": "Write the project",
+          "engine": "generate",
+          "activity": "8.3.7.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         },
         {
-          "id": "8.3.7.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.7.2"
+          "id": "8.3.7.1.N2",
+          "do": "Write the project again",
+          "engine": "generate",
+          "activity": "8.3.7.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         },
         {
-          "id": "8.3.7.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.7.3"
+          "id": "8.3.7.1.N3",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.3.7.1",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
         },
         {
-          "id": "8.3.7.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.7.4"
+          "id": "8.3.7.2.N1",
+          "do": "Ask for the continuity-plan",
+          "engine": "generate",
+          "activity": "8.3.7.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.2.N2",
+          "do": "Ask again for the continuity-plan",
+          "engine": "generate",
+          "activity": "8.3.7.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.3.N1",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.7.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.3.N2",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.7.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.4.N1",
+          "do": "Ask for the exercise",
+          "engine": "generate",
+          "activity": "8.3.7.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.4.N2",
+          "do": "Ask again for the exercise",
+          "engine": "generate",
+          "activity": "8.3.7.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.7.5.N0",
@@ -7312,10 +8761,22 @@
           "activity": "8.3.7.5"
         },
         {
-          "id": "8.3.7.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.7.6"
+          "id": "8.3.7.6.N1",
+          "do": "Ask for the exercise",
+          "engine": "generate",
+          "activity": "8.3.7.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.7.6.N2",
+          "do": "Ask again for the exercise",
+          "engine": "generate",
+          "activity": "8.3.7.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -7359,10 +8820,40 @@
           "activity": "8.3.8.4"
         },
         {
-          "id": "8.3.8.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.8.5"
+          "id": "8.3.8.5.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.8.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.5.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.8.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.5.N3",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.8.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.5.N4",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.8.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.3.8.6.N0",
@@ -7377,10 +8868,40 @@
           "activity": "8.3.8.7"
         },
         {
-          "id": "8.3.8.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.3.8.8"
+          "id": "8.3.8.8.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.3.8.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.8.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.3.8.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.8.N3",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.8.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.3.8.8.N4",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.3.8.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -7394,10 +8915,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.4.1.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.4.1.1"
+          "id": "8.4.1.1.N1",
+          "do": "Write the goal",
+          "engine": "generate",
+          "activity": "8.4.1.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.1.N2",
+          "do": "Write the goal again",
+          "engine": "generate",
+          "activity": "8.4.1.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.1.N3",
+          "do": "Ask a person about the goal",
+          "engine": "person",
+          "activity": "8.4.1.1",
+          "writes": [
+            "strategy/goals/[id]"
+          ]
         },
         {
           "id": "8.4.1.2.N0",
@@ -7406,10 +8948,49 @@
           "activity": "8.4.1.2"
         },
         {
-          "id": "8.4.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.4.1.3"
+          "id": "8.4.1.3.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.4.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.3.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.4.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.3.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.4.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.3.N4",
+          "do": "Fill in the service-request",
+          "engine": "generate",
+          "activity": "8.4.1.3",
+          "writes": [
+            "it/service-requests/[id]"
+          ]
+        },
+        {
+          "id": "8.4.1.3.N5",
+          "do": "Ask a person about the service-request",
+          "engine": "person",
+          "activity": "8.4.1.3",
+          "writes": [
+            "it/service-requests/[id]"
+          ]
         }
       ]
     },
@@ -7447,10 +9028,31 @@
           "activity": "8.4.2.4"
         },
         {
-          "id": "8.4.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.4.2.5"
+          "id": "8.4.2.5.N1",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.4.2.5",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.4.2.5.N2",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.4.2.5",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.4.2.5.N3",
+          "do": "Ask a person about the change-request",
+          "engine": "person",
+          "activity": "8.4.2.5",
+          "writes": [
+            "it/changes/[id]"
+          ]
         }
       ]
     },
@@ -7499,10 +9101,40 @@
           "activity": "8.4.4.2"
         },
         {
-          "id": "8.4.4.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.4.4.3"
+          "id": "8.4.4.3.N1",
+          "do": "Ask for the audit",
+          "engine": "generate",
+          "activity": "8.4.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.4.4.3.N2",
+          "do": "Ask again for the audit",
+          "engine": "generate",
+          "activity": "8.4.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.4.4.3.N3",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.4.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.4.4.3.N4",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.4.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.4.4.4.N0",
@@ -7522,10 +9154,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.5.1.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.1.1"
+          "id": "8.5.1.1.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.5.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.1.1.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.5.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.1.1.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.5.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.5.1.2.N0",
@@ -7534,16 +9187,49 @@
           "activity": "8.5.1.2"
         },
         {
-          "id": "8.5.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.1.3"
+          "id": "8.5.1.3.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.5.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "8.5.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.1.4"
+          "id": "8.5.1.3.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.5.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.1.3.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.5.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.1.4.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.5.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.5.1.4.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.5.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.5.1.5.N0",
@@ -7581,22 +9267,112 @@
           "activity": "8.5.2.1"
         },
         {
-          "id": "8.5.2.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.2.2"
+          "id": "8.5.2.2.N1",
+          "do": "Fill in the service",
+          "engine": "generate",
+          "activity": "8.5.2.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.5.2.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.2.3"
+          "id": "8.5.2.2.N2",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.5.2.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.5.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.2.4"
+          "id": "8.5.2.3.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.5.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.3.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.5.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.3.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.5.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.3.N4",
+          "do": "Fill in the project",
+          "engine": "generate",
+          "activity": "8.5.2.3",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.3.N5",
+          "do": "Ask a person about the project",
+          "engine": "person",
+          "activity": "8.5.2.3",
+          "writes": [
+            "capabilities/projects/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.4.N1",
+          "do": "Fill in the configuration-item",
+          "engine": "generate",
+          "activity": "8.5.2.4",
+          "writes": [
+            "it/configuration-items/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.4.N2",
+          "do": "Ask a person about the configuration-item",
+          "engine": "person",
+          "activity": "8.5.2.4",
+          "writes": [
+            "it/configuration-items/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.4.N3",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.5.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.4.N4",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.5.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.5.2.4.N5",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.5.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.5.2.5.N0",
@@ -7616,16 +9392,40 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.5.3.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.3.1"
+          "id": "8.5.3.1.N1",
+          "do": "Fill in the configuration-item",
+          "engine": "generate",
+          "activity": "8.5.3.1",
+          "writes": [
+            "it/configuration-items/[id]"
+          ]
         },
         {
-          "id": "8.5.3.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.3.2"
+          "id": "8.5.3.2.N1",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.5.3.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.5.3.2.N2",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.5.3.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.5.3.2.N3",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.5.3.2",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
         },
         {
           "id": "8.5.3.3.N0",
@@ -7634,16 +9434,49 @@
           "activity": "8.5.3.3"
         },
         {
-          "id": "8.5.3.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.3.4"
+          "id": "8.5.3.4.N1",
+          "do": "Fill in the decision-record",
+          "engine": "generate",
+          "activity": "8.5.3.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "8.5.3.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.5.3.5"
+          "id": "8.5.3.5.N1",
+          "do": "Write the project-stakeholder-register",
+          "engine": "generate",
+          "activity": "8.5.3.5",
+          "writes": [
+            "capabilities/stakeholders/[id]"
+          ]
+        },
+        {
+          "id": "8.5.3.5.N2",
+          "do": "Write the project-stakeholder-register again",
+          "engine": "generate",
+          "activity": "8.5.3.5",
+          "writes": [
+            "capabilities/stakeholders/[id]"
+          ]
+        },
+        {
+          "id": "8.5.3.5.N3",
+          "do": "Ask a person for the project-stakeholder-register",
+          "engine": "person",
+          "activity": "8.5.3.5",
+          "writes": [
+            "capabilities/stakeholders/[id]"
+          ]
+        },
+        {
+          "id": "8.5.3.5.N4",
+          "do": "Ask a person about the project-stakeholder-register",
+          "engine": "person",
+          "activity": "8.5.3.5",
+          "writes": [
+            "capabilities/stakeholders/[id]"
+          ]
         },
         {
           "id": "8.5.3.6.N0",
@@ -7675,46 +9508,58 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.5.4.1.1",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N1",
+          "do": "Write the handoff",
+          "engine": "generate",
+          "activity": "8.5.4.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.4.1.2",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N2",
+          "do": "Write the handoff again",
+          "engine": "generate",
+          "activity": "8.5.4.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.4.1.3",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N3",
+          "do": "Ask a person for the handoff",
+          "engine": "person",
+          "activity": "8.5.4.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.4.1.4",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N4",
+          "do": "Ask a person about the handoff",
+          "engine": "person",
+          "activity": "8.5.4.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.4.1.5",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N5",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.5.4.1",
+          "writes": [
+            "it/changes/[id]"
+          ]
         },
         {
-          "id": "8.5.4.1.6",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
-        },
-        {
-          "id": "8.5.4.1.7",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.4.1"
+          "id": "8.5.4.1.N6",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.5.4.1",
+          "writes": [
+            "it/changes/[id]"
+          ]
         }
       ]
     },
@@ -7728,34 +9573,58 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.5.5.1.1",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.5.1"
+          "id": "8.5.5.1.N1",
+          "do": "Write the handoff",
+          "engine": "generate",
+          "activity": "8.5.5.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.5.1.2",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.5.1"
+          "id": "8.5.5.1.N2",
+          "do": "Write the handoff again",
+          "engine": "generate",
+          "activity": "8.5.5.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.5.1.3",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.5.1"
+          "id": "8.5.5.1.N3",
+          "do": "Ask a person for the handoff",
+          "engine": "person",
+          "activity": "8.5.5.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.5.1.4",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.5.1"
+          "id": "8.5.5.1.N4",
+          "do": "Ask a person about the handoff",
+          "engine": "person",
+          "activity": "8.5.5.1",
+          "writes": [
+            "operations/handoff/[id]"
+          ]
         },
         {
-          "id": "8.5.5.1.5",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "8.5.5.1"
+          "id": "8.5.5.1.N5",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.5.5.1",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.5.5.1.N6",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.5.5.1",
+          "writes": [
+            "it/changes/[id]"
+          ]
         }
       ]
     },
@@ -7781,16 +9650,40 @@
           "activity": "8.6.1.2"
         },
         {
-          "id": "8.6.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.6.1.3"
+          "id": "8.6.1.3.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.6.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.6.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.6.1.4"
+          "id": "8.6.1.3.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.6.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.6.1.4.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.6.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.6.1.4.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.6.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.6.1.5.N0",
@@ -7840,10 +9733,31 @@
           "activity": "8.6.2.4"
         },
         {
-          "id": "8.6.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.6.2.5"
+          "id": "8.6.2.5.N1",
+          "do": "Write the training-plan",
+          "engine": "generate",
+          "activity": "8.6.2.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
+        },
+        {
+          "id": "8.6.2.5.N2",
+          "do": "Write the training-plan again",
+          "engine": "generate",
+          "activity": "8.6.2.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
+        },
+        {
+          "id": "8.6.2.5.N3",
+          "do": "Ask a person about the training-plan",
+          "engine": "person",
+          "activity": "8.6.2.5",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
           "id": "8.6.2.6.N0",
@@ -7987,10 +9901,40 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.6.5.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.6.5.1"
+          "id": "8.6.5.1.N1",
+          "do": "Write the training-record",
+          "engine": "generate",
+          "activity": "8.6.5.1",
+          "writes": [
+            "people/training-records/[id]"
+          ]
+        },
+        {
+          "id": "8.6.5.1.N2",
+          "do": "Write the training-record again",
+          "engine": "generate",
+          "activity": "8.6.5.1",
+          "writes": [
+            "people/training-records/[id]"
+          ]
+        },
+        {
+          "id": "8.6.5.1.N3",
+          "do": "Ask a person for the training-record",
+          "engine": "person",
+          "activity": "8.6.5.1",
+          "writes": [
+            "people/training-records/[id]"
+          ]
+        },
+        {
+          "id": "8.6.5.1.N4",
+          "do": "Ask a person about the training-record",
+          "engine": "person",
+          "activity": "8.6.5.1",
+          "writes": [
+            "people/training-records/[id]"
+          ]
         },
         {
           "id": "8.6.5.2.N0",
@@ -8052,22 +9996,76 @@
           "activity": "8.7.1.2"
         },
         {
-          "id": "8.7.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.1.3"
+          "id": "8.7.1.3.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.7.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.1.4"
+          "id": "8.7.1.3.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.7.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.1.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.1.5"
+          "id": "8.7.1.4.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.1.4.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.1.4.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.1.5.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.1.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.1.5.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.1.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.1.5.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.1.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -8087,34 +10085,139 @@
           "activity": "8.7.2.1"
         },
         {
-          "id": "8.7.2.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.2.2"
+          "id": "8.7.2.2.N1",
+          "do": "Write the service",
+          "engine": "generate",
+          "activity": "8.7.2.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.7.2.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.2.3"
+          "id": "8.7.2.2.N2",
+          "do": "Write the service again",
+          "engine": "generate",
+          "activity": "8.7.2.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.7.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.2.4"
+          "id": "8.7.2.2.N3",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.7.2.2",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
-          "id": "8.7.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.2.5"
+          "id": "8.7.2.3.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.7.2.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.2.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.2.6"
+          "id": "8.7.2.3.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.7.2.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.3.N3",
+          "do": "Fill in the service",
+          "engine": "generate",
+          "activity": "8.7.2.3",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.3.N4",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.7.2.3",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.4.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.4.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.4.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.5.N1",
+          "do": "Ask for the policy",
+          "engine": "generate",
+          "activity": "8.7.2.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.5.N2",
+          "do": "Ask again for the policy",
+          "engine": "generate",
+          "activity": "8.7.2.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.6.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.6.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.2.6.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -8175,10 +10278,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "8.7.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.4.1"
+          "id": "8.7.4.1.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.4.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.1.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.4.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.1.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.4.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.7.4.2.N0",
@@ -8187,22 +10311,139 @@
           "activity": "8.7.4.2"
         },
         {
-          "id": "8.7.4.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.4.3"
+          "id": "8.7.4.3.N1",
+          "do": "Write the metric",
+          "engine": "generate",
+          "activity": "8.7.4.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
         },
         {
-          "id": "8.7.4.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.4.4"
+          "id": "8.7.4.3.N2",
+          "do": "Write the metric again",
+          "engine": "generate",
+          "activity": "8.7.4.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
         },
         {
-          "id": "8.7.4.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.4.5"
+          "id": "8.7.4.3.N3",
+          "do": "Ask a person about the metric",
+          "engine": "person",
+          "activity": "8.7.4.3",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.3.N4",
+          "do": "Write the requirement",
+          "engine": "generate",
+          "activity": "8.7.4.3",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.3.N5",
+          "do": "Write the requirement again",
+          "engine": "generate",
+          "activity": "8.7.4.3",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.3.N6",
+          "do": "Ask a person about the requirement",
+          "engine": "person",
+          "activity": "8.7.4.3",
+          "writes": [
+            "strategy/requirements/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.4.N1",
+          "do": "Write the change-request",
+          "engine": "generate",
+          "activity": "8.7.4.4",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.4.N2",
+          "do": "Write the change-request again",
+          "engine": "generate",
+          "activity": "8.7.4.4",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.4.N3",
+          "do": "Ask a person for the change-request",
+          "engine": "person",
+          "activity": "8.7.4.4",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.4.N4",
+          "do": "Ask a person about the change-request",
+          "engine": "person",
+          "activity": "8.7.4.4",
+          "writes": [
+            "it/changes/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.5.N1",
+          "do": "Write the forecast",
+          "engine": "generate",
+          "activity": "8.7.4.5",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.5.N2",
+          "do": "Write the forecast again",
+          "engine": "generate",
+          "activity": "8.7.4.5",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.5.N3",
+          "do": "Ask a person about the forecast",
+          "engine": "person",
+          "activity": "8.7.4.5",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.5.N4",
+          "do": "Ask for the budget",
+          "engine": "generate",
+          "activity": "8.7.4.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.4.5.N5",
+          "do": "Ask again for the budget",
+          "engine": "generate",
+          "activity": "8.7.4.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -8222,22 +10463,94 @@
           "activity": "8.7.5.1"
         },
         {
-          "id": "8.7.5.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.2"
+          "id": "8.7.5.2.N1",
+          "do": "Ask for the team-plan",
+          "engine": "generate",
+          "activity": "8.7.5.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.5.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.3"
+          "id": "8.7.5.2.N2",
+          "do": "Ask again for the team-plan",
+          "engine": "generate",
+          "activity": "8.7.5.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.5.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.4"
+          "id": "8.7.5.2.N3",
+          "do": "Ask for the skill",
+          "engine": "generate",
+          "activity": "8.7.5.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.2.N4",
+          "do": "Ask again for the skill",
+          "engine": "generate",
+          "activity": "8.7.5.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.3.N1",
+          "do": "Write the knowledge-article",
+          "engine": "generate",
+          "activity": "8.7.5.3",
+          "writes": [
+            "capabilities/knowledge-articles/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.3.N2",
+          "do": "Write the knowledge-article again",
+          "engine": "generate",
+          "activity": "8.7.5.3",
+          "writes": [
+            "capabilities/knowledge-articles/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.3.N3",
+          "do": "Ask a person about the knowledge-article",
+          "engine": "person",
+          "activity": "8.7.5.3",
+          "writes": [
+            "capabilities/knowledge-articles/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.4.N1",
+          "do": "Write the training-plan",
+          "engine": "generate",
+          "activity": "8.7.5.4",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.4.N2",
+          "do": "Write the training-plan again",
+          "engine": "generate",
+          "activity": "8.7.5.4",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.4.N3",
+          "do": "Ask a person about the training-plan",
+          "engine": "person",
+          "activity": "8.7.5.4",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
           "id": "8.7.5.5.N0",
@@ -8246,16 +10559,67 @@
           "activity": "8.7.5.5"
         },
         {
-          "id": "8.7.5.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.6"
+          "id": "8.7.5.6.N1",
+          "do": "Ask for the process",
+          "engine": "generate",
+          "activity": "8.7.5.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "8.7.5.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.7"
+          "id": "8.7.5.6.N2",
+          "do": "Ask again for the process",
+          "engine": "generate",
+          "activity": "8.7.5.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.7.N1",
+          "do": "Write the shift-schedule",
+          "engine": "generate",
+          "activity": "8.7.5.7",
+          "writes": [
+            "people/schedules/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.7.N2",
+          "do": "Write the shift-schedule again",
+          "engine": "generate",
+          "activity": "8.7.5.7",
+          "writes": [
+            "people/schedules/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.7.N3",
+          "do": "Ask a person about the shift-schedule",
+          "engine": "person",
+          "activity": "8.7.5.7",
+          "writes": [
+            "people/schedules/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.7.N4",
+          "do": "Fill in the service",
+          "engine": "generate",
+          "activity": "8.7.5.7",
+          "writes": [
+            "it/services/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.7.N5",
+          "do": "Ask a person about the service",
+          "engine": "person",
+          "activity": "8.7.5.7",
+          "writes": [
+            "it/services/[id]"
+          ]
         },
         {
           "id": "8.7.5.8.N0",
@@ -8270,10 +10634,31 @@
           "activity": "8.7.5.9"
         },
         {
-          "id": "8.7.5.10.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.5.10"
+          "id": "8.7.5.10.N1",
+          "do": "Write the metric",
+          "engine": "generate",
+          "activity": "8.7.5.10",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.10.N2",
+          "do": "Write the metric again",
+          "engine": "generate",
+          "activity": "8.7.5.10",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
+        },
+        {
+          "id": "8.7.5.10.N3",
+          "do": "Ask a person about the metric",
+          "engine": "person",
+          "activity": "8.7.5.10",
+          "writes": [
+            "capabilities/metrics/[id]"
+          ]
         }
       ]
     },
@@ -8299,10 +10684,31 @@
           "activity": "8.7.6.2"
         },
         {
-          "id": "8.7.6.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.6.3"
+          "id": "8.7.6.3.N1",
+          "do": "Write the decision-record",
+          "engine": "generate",
+          "activity": "8.7.6.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.6.3.N2",
+          "do": "Write the decision-record again",
+          "engine": "generate",
+          "activity": "8.7.6.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "8.7.6.3.N3",
+          "do": "Ask a person about the decision-record",
+          "engine": "person",
+          "activity": "8.7.6.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "8.7.6.4.N0",
@@ -8323,10 +10729,22 @@
           "activity": "8.7.6.6"
         },
         {
-          "id": "8.7.6.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "8.7.6.7"
+          "id": "8.7.6.7.N1",
+          "do": "Ask for the audit-finding",
+          "engine": "generate",
+          "activity": "8.7.6.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "8.7.6.7.N2",
+          "do": "Ask again for the audit-finding",
+          "engine": "generate",
+          "activity": "8.7.6.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "8.7.6.8.N0",

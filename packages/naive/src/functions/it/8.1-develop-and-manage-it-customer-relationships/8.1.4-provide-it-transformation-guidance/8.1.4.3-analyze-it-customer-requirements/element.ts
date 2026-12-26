@@ -26,8 +26,8 @@ export const e8_1_4_3: Element = {
     by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     next: proposed({ decision: ItBusinessCaseDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItBusinessCaseDecision, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ItBusinessCaseDecision, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Requirement, place: "inside" },
     { record: ItLandscape, place: "inside" },

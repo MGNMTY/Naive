@@ -27,8 +27,8 @@ export const e8_7_8_6: Element = {
     declared_by: proposed({ none: "no record says who may start a recovery" }, TEMPLATE_DRAFT),
     tested: proposed({ record: Exercise }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Incident, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Incident, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Incident, place: "inside" },
     { record: Service, place: "inside" },

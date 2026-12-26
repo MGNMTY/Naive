@@ -72,13 +72,16 @@ export const requestId = (wants: RecordHandle, about: string): string => `wants-
 /** The states that say a record was taken back, across the types IT reads. */
 const TAKEN_BACK: ReadonlySet<string> = new Set(["retired", "withdrawn", "cancelled", "dropped", "superseded", "deleted", "revoked", "void", "disposed", "suspended", "not-applicable"]);
 /** The types of the inputs a record of this activity rests on that have changed since, or are gone, where the specification says that this opens the work again. */
-const movedUnder = (s: Writing, f: Facts, place: string, id: string): readonly string[] => (f.behind ?? []).flatMap((b) => {
+const movedUnder = (s: Writing, item: Item, f: Facts, place: string, id: string): readonly string[] => (f.behind ?? []).flatMap((b) => {
   const i = b.element === s.activity && b.place === place && b.id === id ? s.inputs.find((x) => placeOf(x.record) === b.record) : undefined;
   // The runner names the versions and not who made the newer one. An input this activity changes itself opens nothing, or its
   // own work would call for itself again. Not built: opening the work when somebody else changed that input.
   if (i === undefined || s.writes.some((x) => x.act === "modify" && x.record.id === i.record.id)) return [];
-  const stands = of(f, i.record).find((r) => r.id === b.input);
-  return (b.now === null || TAKEN_BACK.has(String(stands?.value["status"])) ? i.takenBack : i.changed).does === "open again" ? [i.record.id] : [];
+  const stands = of(f, i.record).find((r) => r.id === b.input), back = b.now === null || TAKEN_BACK.has(String(stands?.value["status"]));
+  // The runner names every record of a type that was read. Where this work rests on others of the type, one it leaves out opens nothing.
+  const rests = item.from.flatMap(([t, rs]) => t.id === i.record.id ? rs : []);
+  if (!back && rests.length && !rests.some((r) => r.id === b.input)) return [];
+  return (back ? i.takenBack : i.changed).does === "open again" ? [i.record.id] : [];
 });
 
 type Settles = "person" | "clock" | "reference" | "model";
@@ -190,7 +193,12 @@ const settled = (s: Writing, w: Write, part: Part, item: Item, d: Rec, f: Facts,
   }
   for (const p of fieldsBy(w, "clock")) {
     const to = dayFor(nodeAt(w.record, p), part.days?.[p]?.(f, item) ?? f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
-    if (followsYes(w, p)) { if (list === null) v = cut(w, v, p); continue; }
+    if (followsYes(w, p)) {
+      // The day a person's yes set stays in the lines that stood.
+      const kept = was?.value[top(p)] as Json | undefined;
+      v = list === null ? cut(w, v, p) : kept !== undefined && v[top(p)] !== undefined ? { ...v, [top(p)]: asStood(v[top(p)]!, kept, stepsIn(p).slice(1)) } as Record<string, Json> : v;
+      continue;
+    }
     // A line that stood keeps its day.
     const stood = list === null || !was ? [] : leavesOf(was.value).filter(([at]) => at === p).map(([, x]) => x);
     v = list === null ? put(v, p, to) as Record<string, Json> : setIn(v, stepsIn(p), to, (line) => empty(line[k]) || !stood.includes(line[k]!)) as Record<string, Json>;
@@ -262,25 +270,30 @@ export const asSpecified = (s: Writing, how: How): Activity => {
   const kept = (w: Write): RecordHandle => w.act === "ask" ? Request : w.record;
   const standing = (w: Write, item: Item, f: Facts): Rec | undefined => of(f, kept(w)).find((r) => r.id === idFor(w, item)) ?? (onlyIdOf(placeOf(kept(w))) !== null ? of(f, kept(w))[0] : undefined);
   /** The fields a record still lacks that code and the model owe, and the ones a person owes. */
-  const lacksOf = (w: Write, item: Item, r: Rec, by: "worker" | "person"): readonly string[] => w.act === "ask" ? [] : Object.entries(w.fields).filter(([p, x]) => {
+  const lacksOf = (w: Write, item: Item, r: Rec, f: Facts, by: "worker" | "person"): readonly string[] => w.act === "ask" ? [] : Object.entries(w.fields).filter(([p, x]) => {
     const who = settles(x.from), theirs = who === "person" || (who === "clock" && followsYes(w, p));
     if (theirs !== (by === "person") || (by === "worker" && w.later?.includes(top(p)))) return false;
     if (who === "reference" && !mayName(item, x.from).length && !p.endsWith("citations[].ref")) return false;
-    return !filled(r.value, p);
+    if (filled(r.value, p)) return false;
+    if (by === "person") return true;
+    // Nothing is owed of a value whose every input is not there, or of a part that can't stand until a person has said theirs.
+    const none = x.from.every((y) => { const i = s.inputs.find((z) => y.startsWith(`${z.record.id}.`)); return i !== undefined && i.missing.does === "go on" && of(f, i.record).length === 0; });
+    const part$ = p.includes(".") ? p.slice(0, p.lastIndexOf(".")) : null;
+    return !none && !(part$ !== null && !filled(r.value, part$) && Object.entries(w.fields).some(([q, y]) => q.startsWith(`${part$}.`) && settles(y.from) === "person"));
   }).map(([p]) => p);
   /** The same, with what the activity's own folder says of a record whose fields may be filled before the work is done. */
-  const leftOf = (w: Write, item: Item, r: Rec, by: "worker" | "person"): readonly string[] => {
-    const left = lacksOf(w, item, r, by), own = w.act === "ask" ? undefined : by === "worker" ? partOf(w).written : partOf(w).said;
+  const leftOf = (w: Write, item: Item, r: Rec, f: Facts, by: "worker" | "person"): readonly string[] => {
+    const left = lacksOf(w, item, r, f, by), own = w.act === "ask" ? undefined : by === "worker" ? partOf(w).written : partOf(w).said;
     return left.length || !own || own(r, item) ? left : [by === "worker" ? "word yet of what this work adds" : "word yet from a person"];
   };
-  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || movedUnder(s, f, placeOf(kept(w)), r.id).length > 0 || leftOf(w, item, r, "worker").length > 0; };
+  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || movedUnder(s, item, f, placeOf(kept(w)), r.id).length > 0 || leftOf(w, item, r, f, "worker").length > 0; };
 
   const tasks: Record<string, Task> = {}, add = (t: Task): void => { tasks[`${s.activity}.N${Object.keys(tasks).length + 1}`] = t; };
   for (const w of s.writes) {
     const part = partOf(w);
     if (w.act !== "ask" && "status" in w.fields && settles(w.fields["status"]!.from) === "person" && !part.yes) throw new Refused({ rule: "program-definition", message: `${s.activity}: a person settles the status of the ${w.record.id}, and nothing says which one their yes sets` });
     const prompt = promptOf(s, w, part), others = s.inputs.map((i) => i.record).filter((r) => r.id !== w.record.id);
-    const brief = (item: Item, f: Facts, fixed?: Fields): Brief => ({ about: idFor(w, item), inputs: shown(s, w, item, f, w.act === "ask" ? undefined : standing(w, item, f)), ...(fixed ? { fixed } : {}) });
+    const brief = (item: Item, f: Facts, fixed?: Fields): Brief => ({ about: idFor(w, item), inputs: shown(s, w, item, f, w.act === "ask" ? undefined : standing(w, item, f)), ...(fixed || (w.act !== "ask" && item.settled) ? { fixed: { ...fixed, ...(w.act === "ask" ? {} : item.settled) } } : {}) });
     const single = onlyIdOf(placeOf(w.record)) !== null, itemAt = (id: string, f: Facts): Item | undefined => itemsOf(w, f).find((x) => single || idFor(w, x) === id);
     if (w.act === "ask") {
       const both = { reads: [], mayRead: [Request, ...s.inputs.map((i) => i.record)], prompt, fills: ["id", "about"] } as const;
@@ -307,13 +320,13 @@ export const asSpecified = (s: Writing, how: How): Activity => {
       // The states in which it still waits for them: the first one, and the one that called for the work.
       const waits = new Set<unknown>([firstOf(w.record, "status"), ...(w.act === "modify" ? [s.inputs.find((i) => i.record.id === w.record.id)?.calls?.["status"]] : [])]);
       // What only they can say is asked again when what it rests on has changed.
-      const again = (r: Rec, f: Facts): boolean => movedUnder(s, f, placeOf(w.record), r.id).some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
+      const again = (item: Item, r: Rec, f: Facts): boolean => movedUnder(s, item, f, placeOf(w.record), r.id).some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
       const question = {
         title: `Ask a person about the ${w.record.id}`, fill,
         asks: { id: `it/${s.activity}/${w.record.id}`, text: part.question ?? `Only you can say this about the ${w.record.id}: ${theirs.map((p) => w.fields[p]!.says).join(". ")}.` },
         confirm: (r: Rec, f: Facts, by: string): Fields => {
           const by$ = theirs.filter(isSigner).reduce<Json>((v, p) => put(v, p, by), r.value as Record<string, Json>), all = signed.reduce<Json>((v, p) => {
-            const to = dayFor(nodeAt(w.record, p), f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
+            const item = itemAt(r.id, f), to = dayFor(nodeAt(w.record, p), (item && part.days?.[p]?.(f, item)) ?? f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
             if (list === null) return put(v, p, to);
             // In a list the day goes to the lines the person has filled and that have none yet.
             const theirs$ = Object.keys(w.fields).filter((q) => q !== p && listOf(q) === list).map((q) => stepsIn(q).at(-1)!);
@@ -323,15 +336,15 @@ export const asSpecified = (s: Writing, how: How): Activity => {
         },
       };
       // Their yes makes a record that waits for them before it exists. One that stands is asked about in the task after it.
-      if (part.first && mayMake) add(task.person({ ...question, title: `Ask a person for the ${w.record.id}`, act: create(record), reads: [], mayRead: others, only: (r, f) => itemAt(r.id, f) !== undefined }));
+      if (part.first && mayMake) add(task.person({ ...question, title: `Ask a person for the ${w.record.id}`, act: create(record), reads: [], mayRead: others, only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && standing(w, item, f) === undefined; } }));
       add(task.person({
         ...question, act: modify(record, sets), reads: [w.record], mayRead: others,
-        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (again(r, f) || leftOf(w, item, r, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
+        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (again(item, r, f) || leftOf(w, item, r, f, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
       }));
     }
     if (w.later) {
-      const later = w.later, ready = (r: Rec, item: Item): boolean => !lacksOf(w, item, r, "person").length && laterLeft(w, r).length > 0;
-      add(task.worker.generate({ title: `Write what followed on the ${w.record.id}`, prompt: { id: `${prompt.id}-later`, text: [part.prompt, PLAIN, "What each field holds:", ...Object.entries(w.fields).filter(([p]) => later.includes(top(p))).map(([p, x]) => `- ${p}: ${x.says}`)].join("\n") }, act: modify(record, later), reads: [w.record], mayRead: others, fills: ["id", ...later], refuse: checks.refuse, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && ready(r, x) ? [brief(x, f)] : []; }) }));
+      const later = w.later, ready = (r: Rec, item: Item, f: Facts): boolean => !lacksOf(w, item, r, f, "person").length && laterLeft(w, r).length > 0;
+      add(task.worker.generate({ title: `Write what followed on the ${w.record.id}`, prompt: { id: `${prompt.id}-later`, text: [part.prompt, PLAIN, "What each field holds:", ...Object.entries(w.fields).filter(([p]) => later.includes(top(p))).map(([p, x]) => `- ${p}: ${x.says}`)].join("\n") }, act: modify(record, later), reads: [w.record], mayRead: others, fills: ["id", ...later], refuse: checks.refuse, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && ready(r, x, f) ? [brief(x, f)] : []; }) }));
     }
   }
 
@@ -346,7 +359,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     for (const item of items) {
       const r = standing(w, item, f);
       if (!r) return { why: `there is no ${name} ${idFor(w, item)}`, absent: true };
-      const left = [...leftOf(w, item, r, "worker"), ...leftOf(w, item, r, "person"), ...laterLeft(w, r)];
+      const left = [...leftOf(w, item, r, f, "worker"), ...leftOf(w, item, r, f, "person"), ...laterLeft(w, r)];
       if (left.length) return { why: `${r.id} has no ${left.join(" and no ")}`, absent: false };
     }
     return null;

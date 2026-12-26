@@ -27,8 +27,8 @@ export const e8_3_8_7: Element = {
     by: proposed({ record: ControlTest }, TEMPLATE_DRAFT),
     next: proposed({ record: CorrectiveAction }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PenetrationTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: PenetrationTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: Permission, place: "inside" },

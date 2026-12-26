@@ -29,12 +29,12 @@ export const e8_3_8_5: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ record: Permission }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: AccessReview, type: "computed", place: "inside", by: AccessReviewComputation },
     { record: UserAccount, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: People, place: "inside" },
     { record: TeamPlan, place: "inside" },

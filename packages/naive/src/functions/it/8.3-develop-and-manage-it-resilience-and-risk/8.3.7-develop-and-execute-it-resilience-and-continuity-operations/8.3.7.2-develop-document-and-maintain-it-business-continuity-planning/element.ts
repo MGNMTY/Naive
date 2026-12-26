@@ -16,7 +16,7 @@ import { ConfigurationItem } from "../../../../../records/types/configuration-it
 // APQC PCF 8.0, element 20751, name: "Develop, document, and maintain IT business continuity planning"
 // APQC PCF 8.0, element 20751, definition: "Develop, document, and maintain plans to ensure uninterrupted operations of critical IT services (for example, ransomware recovery). Determine resources such as specialized personnel, equipment, support infrastructure, third-party access, legal and financial aspects."
 // Ours, printed from the slots below, name: "Keep the plan for bringing critical IT services back after a disaster"
-// Ours, printed from the slots below, definition: "Keep the plan for bringing critical IT services back after a disaster, so that those who work on bringing critical IT services back after a disaster reach one result by a date, and each knows their part. The result it is meant to reach is stated by the continuity plan record. The work that gets there is stated by a continuity plan request that activity 8.3.7.2 raises. Who does each part is stated by the continuity plan record. By when each part is done is stated by the continuity plan record. The money and hours it may use are stated by nothing, because a continuity plan names no money and no hours. What it takes for granted is stated by the continuity plan record. Whether it is on course is seen from the continuity plan record. It is approved only by the decision rights record. It starts when a release is deployed or a continuity exercise falls due. It reads the continuity plan, supplier, connection, service and configuration item records. The IT agent performs it. It writes the crisis arrangement and request records. It raises a continuity plan request."
+// Ours, printed from the slots below, definition: "Keep the plan for bringing critical IT services back after a disaster, so that those who work on bringing critical IT services back after a disaster reach one result by a date, and each knows their part. The result it is meant to reach is stated by the continuity plan record. The work that gets there is stated by a continuity plan request that activity 8.3.7.2 raises. Who does each part is stated by the continuity plan record. By when each part is done is stated by the continuity plan record. The money and hours it may use are stated by nothing, because a continuity plan names no money and no hours. What it takes for granted is stated by the continuity plan record. Whether it is on course is seen from the continuity plan record. It is approved only by the decision rights record. It starts when a release is deployed or a continuity exercise falls due. It reads the continuity plan, supplier, connection, service and configuration item records. The IT agent performs it. It writes the crisis arrangement and request records."
 export const e8_3_7_2: Element = {
   id: "8.3.7.2", level: 4, parent: E8_3_7,
   pcf_id: 20751,
@@ -31,12 +31,11 @@ export const e8_3_7_2: Element = {
     progress: proposed({ record: ContinuityPlan }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
-    { record: ContinuityPlanRequest, type: "stored", place: "inside" },
+  outputs: [
     { record: CrisisArrangement, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ContinuityPlan, place: "inside" },
     { record: Supplier, place: "inside" },

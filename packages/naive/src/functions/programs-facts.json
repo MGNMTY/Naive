@@ -7883,7 +7883,12 @@
         {
           "id": "8.1.2.1",
           "title": "Understand business requirements for IT capabilities",
-          "tasks": []
+          "tasks": [
+            "8.1.2.1.N1",
+            "8.1.2.1.N2",
+            "8.1.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.2.2",
@@ -7893,7 +7898,12 @@
         {
           "id": "8.1.2.3",
           "title": "Develop IT visioning",
-          "tasks": []
+          "tasks": [
+            "8.1.2.3.N1",
+            "8.1.2.3.N2",
+            "8.1.2.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.2.4",
@@ -7903,7 +7913,26 @@
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "strategy/goals",
+        "strategy/goals/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "it/configuration-items",
+        "it/services",
+        "product/capabilities",
+        "strategy/goals",
+        "strategy/vision"
+      ],
+      "makes": [
+        "strategy/goals",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "goal",
+        "requirement"
       ],
       "asks_model": [
         "intake",
@@ -7939,7 +7968,12 @@
         {
           "id": "8.1.3.3",
           "title": "Determine IT performance indicators",
-          "tasks": []
+          "tasks": [
+            "8.1.3.3.N1",
+            "8.1.3.3.N2",
+            "8.1.3.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.3.4",
@@ -7953,8 +7987,21 @@
         }
       ],
       "writes": [
+        "capabilities/metrics",
+        "capabilities/metrics/[id]",
         "decisions/[id]",
         "it/connections/[id]"
+      ],
+      "needs": [
+        "finance/spend",
+        "it/services",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metrics"
+      ],
+      "acts": [
+        "metric"
       ],
       "asks_model": [
         "intake",
@@ -7980,7 +8027,12 @@
         {
           "id": "8.1.4.1",
           "title": "Develop IT transformation plans",
-          "tasks": []
+          "tasks": [
+            "8.1.4.1.N1",
+            "8.1.4.1.N2",
+            "8.1.4.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.4.2",
@@ -7995,12 +8047,21 @@
         {
           "id": "8.1.4.4",
           "title": "Identify and prioritize IT opportunities",
-          "tasks": []
+          "tasks": [
+            "8.1.4.4.N1",
+            "8.1.4.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.1.4.5",
           "title": "Facilitate solution design activities",
-          "tasks": []
+          "tasks": [
+            "8.1.4.5.N1",
+            "8.1.4.5.N2",
+            "8.1.4.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.4.6",
@@ -8010,7 +8071,14 @@
         {
           "id": "8.1.4.7",
           "title": "Develop business cases",
-          "tasks": []
+          "tasks": [
+            "8.1.4.7.N1",
+            "8.1.4.7.N2",
+            "8.1.4.7.N3",
+            "8.1.4.7.N4",
+            "8.1.4.7.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.1.4.8",
@@ -8020,11 +8088,36 @@
         {
           "id": "8.1.4.9",
           "title": "Develop transformation roadmap",
-          "tasks": []
+          "tasks": [
+            "8.1.4.9.N1",
+            "8.1.4.9.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "capabilities/projects",
+        "capabilities/projects/[id]",
+        "decisions",
+        "decisions/[id]",
+        "strategy/initiatives",
+        "strategy/initiatives/[id]"
+      ],
+      "needs": [
+        "finance/spend",
+        "it/configuration-items",
+        "strategy/goals",
+        "strategy/requirements"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "decisions",
+        "strategy/initiatives"
+      ],
+      "acts": [
+        "decision-record",
+        "project",
+        "strategic-initiative"
       ],
       "asks_model": [
         "intake",
@@ -8050,12 +8143,22 @@
         {
           "id": "8.1.5.1",
           "title": "Understand IT service requirements",
-          "tasks": []
+          "tasks": [
+            "8.1.5.1.N1",
+            "8.1.5.1.N2",
+            "8.1.5.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.5.2",
           "title": "Forecast IT service demand",
-          "tasks": []
+          "tasks": [
+            "8.1.5.2.N1",
+            "8.1.5.2.N2",
+            "8.1.5.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.5.3",
@@ -8065,7 +8168,12 @@
         {
           "id": "8.1.5.4",
           "title": "Define service level agreement",
-          "tasks": []
+          "tasks": [
+            "8.1.5.4.N1",
+            "8.1.5.4.N2",
+            "8.1.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.5.5",
@@ -8075,7 +8183,11 @@
         {
           "id": "8.1.5.6",
           "title": "Negotiate and establish service level agreements",
-          "tasks": []
+          "tasks": [
+            "8.1.5.6.N1",
+            "8.1.5.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.1.5.7",
@@ -8085,7 +8197,30 @@
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "finance/forecasts",
+        "finance/forecasts/[id]",
+        "it/connections/[id]",
+        "service-delivery/service-levels",
+        "service-delivery/service-levels/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "it/service-requests",
+        "it/services",
+        "people/team-plan",
+        "strategy/goals"
+      ],
+      "makes": [
+        "finance/forecasts",
+        "service-delivery/service-levels",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "forecast",
+        "requirement",
+        "service-level"
       ],
       "asks_model": [
         "intake",
@@ -8111,12 +8246,21 @@
         {
           "id": "8.1.6.1",
           "title": "Establish relationship management mechanisms",
-          "tasks": []
+          "tasks": [
+            "8.1.6.1.N1",
+            "8.1.6.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.1.6.2",
           "title": "Understand IT customer strategy",
-          "tasks": []
+          "tasks": [
+            "8.1.6.2.N1",
+            "8.1.6.2.N2",
+            "8.1.6.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.6.3",
@@ -8126,17 +8270,50 @@
         {
           "id": "8.1.6.4",
           "title": "Communicate IT capabilities",
-          "tasks": []
+          "tasks": [
+            "8.1.6.4.N1",
+            "8.1.6.4.N2",
+            "8.1.6.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.1.6.5",
           "title": "Manage IT requirements",
-          "tasks": []
+          "tasks": [
+            "8.1.6.5.N1",
+            "8.1.6.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "interface/artifact",
+        "interface/artifact/[id]",
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "it/configuration-items",
+        "it/service-requests",
+        "it/services",
+        "strategy/goals",
+        "strategy/initiatives"
+      ],
+      "makes": [
+        "interface/artifact",
+        "operations/requests",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "artifact",
+        "request",
+        "requirement"
       ],
       "asks_model": [
         "intake",
@@ -8167,7 +8344,14 @@
         {
           "id": "8.1.7.2",
           "title": "Triage SLA compliance issues",
-          "tasks": []
+          "tasks": [
+            "8.1.7.2.N1",
+            "8.1.7.2.N2",
+            "8.1.7.2.N3",
+            "8.1.7.2.N4",
+            "8.1.7.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.1.7.3",
@@ -8177,12 +8361,39 @@
         {
           "id": "8.1.7.4",
           "title": "Synthesize and distribute IT performance information",
-          "tasks": []
+          "tasks": [
+            "8.1.7.4.N1",
+            "8.1.7.4.N2",
+            "8.1.7.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
-        "it/connections/[id]"
+        "interface/artifact",
+        "interface/artifact/[id]",
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "it/incidents",
+        "it/service-requests",
+        "it/services",
+        "service-delivery/service-levels"
+      ],
+      "makes": [
+        "decisions",
+        "interface/artifact",
+        "operations/requests"
+      ],
+      "acts": [
+        "artifact",
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -8218,12 +8429,24 @@
         {
           "id": "8.2.1.3",
           "title": "Define and communicate digital transformation strategy",
-          "tasks": []
+          "tasks": [
+            "8.2.1.3.N1",
+            "8.2.1.3.N2",
+            "8.2.1.3.N3",
+            "8.2.1.3.N4",
+            "8.2.1.3.N5",
+            "8.2.1.3.N6"
+          ],
+          "written": true
         },
         {
           "id": "8.2.1.4",
           "title": "Develop IT strategic alignment",
-          "tasks": []
+          "tasks": [
+            "8.2.1.4.N1",
+            "8.2.1.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.2.1.5",
@@ -8233,12 +8456,36 @@
         {
           "id": "8.2.1.6",
           "title": "Maintain IT strategic alignment",
-          "tasks": []
+          "tasks": [
+            "8.2.1.6.N1",
+            "8.2.1.6.N2",
+            "8.2.1.6.N3",
+            "8.2.1.6.N4",
+            "8.2.1.6.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "strategy/initiatives",
+        "strategy/initiatives/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/processes",
+        "strategy/constraints",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "strategy/initiatives"
+      ],
+      "acts": [
+        "decision-record",
+        "strategic-initiative"
       ],
       "asks_model": [
         "intake",
@@ -8334,12 +8581,26 @@
         {
           "id": "8.2.3.4",
           "title": "Provide input to definition and prioritization of IT projects",
-          "tasks": []
+          "tasks": [
+            "8.2.3.4.N1",
+            "8.2.3.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "decisions",
+        "it/architecture-principles",
+        "it/configuration-items"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -8365,32 +8626,67 @@
         {
           "id": "8.2.4.1",
           "title": "Establish IT service management strategy and goals",
-          "tasks": []
+          "tasks": [
+            "8.2.4.1.N1",
+            "8.2.4.1.N2",
+            "8.2.4.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.2",
           "title": "Identify IT service operating and process requirements",
-          "tasks": []
+          "tasks": [
+            "8.2.4.2.N1",
+            "8.2.4.2.N2",
+            "8.2.4.2.N3",
+            "8.2.4.2.N4",
+            "8.2.4.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.3",
           "title": "Define IT service catalog",
-          "tasks": []
+          "tasks": [
+            "8.2.4.3.N1",
+            "8.2.4.3.N2",
+            "8.2.4.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.4",
           "title": "Establish IT service management framework",
-          "tasks": []
+          "tasks": [
+            "8.2.4.4.N1",
+            "8.2.4.4.N2",
+            "8.2.4.4.N3",
+            "8.2.4.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.5",
           "title": "Define and implement IT service management",
-          "tasks": []
+          "tasks": [
+            "8.2.4.5.N1",
+            "8.2.4.5.N2",
+            "8.2.4.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.6",
           "title": "Define and deploy support service management process tools and methods",
-          "tasks": []
+          "tasks": [
+            "8.2.4.6.N1",
+            "8.2.4.6.N2",
+            "8.2.4.6.N3",
+            "8.2.4.6.N4",
+            "8.2.4.6.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.2.4.7",
@@ -8399,8 +8695,45 @@
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/changes",
+        "it/changes/[id]",
+        "it/connections/[id]",
+        "it/services",
+        "it/services/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "strategy/goals",
+        "strategy/goals/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "finance/spend",
+        "it/connections",
+        "it/incidents",
+        "it/services",
+        "people",
+        "support/policy"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "it/changes",
+        "it/services",
+        "operations/requests",
+        "strategy/goals",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "change-request",
+        "goal",
+        "project",
+        "request",
+        "requirement",
+        "service"
       ],
       "asks_model": [
         "intake",
@@ -8426,7 +8759,12 @@
         {
           "id": "8.2.5.1",
           "title": "Determine IT performance measures",
-          "tasks": []
+          "tasks": [
+            "8.2.5.1.N1",
+            "8.2.5.1.N2",
+            "8.2.5.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.5.2",
@@ -8446,12 +8784,21 @@
         {
           "id": "8.2.5.5",
           "title": "Monitor and analyze IT value and benefits",
-          "tasks": []
+          "tasks": [
+            "8.2.5.5.N1",
+            "8.2.5.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.2.5.6",
           "title": "Optimize IT resource allocation",
-          "tasks": []
+          "tasks": [
+            "8.2.5.6.N1",
+            "8.2.5.6.N2",
+            "8.2.5.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.5.7",
@@ -8466,12 +8813,46 @@
         {
           "id": "8.2.5.9",
           "title": "Select, deploy, and operate IT performance analytics tools",
-          "tasks": []
+          "tasks": [
+            "8.2.5.9.N1",
+            "8.2.5.9.N2",
+            "8.2.5.9.N3",
+            "8.2.5.9.N4",
+            "8.2.5.9.N5",
+            "8.2.5.9.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/metrics",
+        "capabilities/metrics/[id]",
+        "decisions",
         "decisions/[id]",
+        "it/changes",
+        "it/changes/[id]",
         "it/connections/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/projects",
+        "decisions",
+        "finance/budget",
+        "finance/spend",
+        "it/connections",
+        "it/services",
+        "people",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metrics",
+        "decisions",
+        "it/changes"
+      ],
+      "acts": [
+        "change-request",
+        "decision-record",
+        "metric"
       ],
       "asks_model": [
         "intake",
@@ -8507,17 +8888,49 @@
         {
           "id": "8.2.6.3",
           "title": "Communicate business technology value contribution",
-          "tasks": []
+          "tasks": [
+            "8.2.6.3.N1",
+            "8.2.6.3.N2",
+            "8.2.6.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.6.4",
           "title": "Determine and implement IT portfolio adjustments",
-          "tasks": []
+          "tasks": [
+            "8.2.6.4.N1",
+            "8.2.6.4.N2",
+            "8.2.6.4.N3",
+            "8.2.6.4.N4",
+            "8.2.6.4.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
+        "decisions",
         "decisions/[id]",
+        "interface/artifact",
+        "interface/artifact/[id]",
         "it/connections/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/projects",
+        "finance/budget",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "interface/artifact"
+      ],
+      "acts": [
+        "artifact",
+        "decision-record",
+        "project"
       ],
       "asks_model": [
         "intake",
@@ -8543,7 +8956,11 @@
         {
           "id": "8.2.7.1",
           "title": "Establish selection criteria for research initiatives",
-          "tasks": []
+          "tasks": [
+            "8.2.7.1.N1",
+            "8.2.7.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.2.7.2",
@@ -8563,21 +8980,68 @@
         {
           "id": "8.2.7.5",
           "title": "Evaluate IT research project outcomes",
-          "tasks": []
+          "tasks": [
+            "8.2.7.5.N1",
+            "8.2.7.5.N2",
+            "8.2.7.5.N3",
+            "8.2.7.5.N4",
+            "8.2.7.5.N5",
+            "8.2.7.5.N6"
+          ],
+          "written": true
         },
         {
           "id": "8.2.7.6",
           "title": "Identify and promote viable concepts",
-          "tasks": []
+          "tasks": [
+            "8.2.7.6.N1",
+            "8.2.7.6.N2",
+            "8.2.7.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.2.7.7",
           "title": "Develop and plan IT investment projects",
-          "tasks": []
+          "tasks": [
+            "8.2.7.7.N1",
+            "8.2.7.7.N2",
+            "8.2.7.7.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "capabilities/projects",
+        "capabilities/projects/[id]",
+        "decisions",
+        "decisions/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "strategy/pre-registration",
+        "strategy/pre-registration/[id]",
+        "validation/research-syntheses",
+        "validation/research-syntheses/[id]"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/budget",
+        "strategy/constraints",
+        "strategy/goals",
+        "strategy/pre-registration"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "decisions",
+        "operations/requests",
+        "validation/research-syntheses"
+      ],
+      "acts": [
+        "decision-record",
+        "pre-registration",
+        "project",
+        "request",
+        "research-synthesis"
       ],
       "asks_model": [
         "intake",
@@ -8603,7 +9067,11 @@
         {
           "id": "8.3.1.1",
           "title": "Determine and evaluate IT regulatory and audit requirements",
-          "tasks": []
+          "tasks": [
+            "8.3.1.1.N1",
+            "8.3.1.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.2",
@@ -8613,12 +9081,20 @@
         {
           "id": "8.3.1.3",
           "title": "Establish IT risk tolerance",
-          "tasks": []
+          "tasks": [
+            "8.3.1.3.N1",
+            "8.3.1.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.4",
           "title": "Establish risk ownership",
-          "tasks": []
+          "tasks": [
+            "8.3.1.4.N1",
+            "8.3.1.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.5",
@@ -8628,7 +9104,12 @@
         {
           "id": "8.3.1.6",
           "title": "Establish compliance objectives",
-          "tasks": []
+          "tasks": [
+            "8.3.1.6.N1",
+            "8.3.1.6.N2",
+            "8.3.1.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.7",
@@ -8638,12 +9119,22 @@
         {
           "id": "8.3.1.8",
           "title": "Identify and evaluate IT risk",
-          "tasks": []
+          "tasks": [
+            "8.3.1.8.N1",
+            "8.3.1.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.9",
           "title": "Evaluate IT-related risks resiliency",
-          "tasks": []
+          "tasks": [
+            "8.3.1.9.N1",
+            "8.3.1.9.N2",
+            "8.3.1.9.N3",
+            "8.3.1.9.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.1.10",
@@ -8656,7 +9147,34 @@
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "strategy/goals",
+        "strategy/goals/[id]"
+      ],
+      "needs": [
+        "industries",
+        "it/configuration-items",
+        "it/connections",
+        "it/incidents",
+        "it/services",
+        "legal/continuity-plans",
+        "legal/obligations",
+        "legal/policies",
+        "legal/risks",
+        "people",
+        "purpose/money/summary",
+        "relationships/contracts",
+        "strategy/constraints"
+      ],
+      "makes": [
+        "operations/requests",
+        "strategy/goals"
+      ],
+      "acts": [
+        "goal",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -8682,7 +9200,11 @@
         {
           "id": "8.3.2.1",
           "title": "Determine IT delivery resiliency",
-          "tasks": []
+          "tasks": [
+            "8.3.2.1.N1",
+            "8.3.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.2.2",
@@ -8697,12 +9219,39 @@
         {
           "id": "8.3.2.4",
           "title": "Establish mitigation approaches for IT risks",
-          "tasks": []
+          "tasks": [
+            "8.3.2.4.N1",
+            "8.3.2.4.N2",
+            "8.3.2.4.N3",
+            "8.3.2.4.N4",
+            "8.3.2.4.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "it/configuration-items",
+        "it/services",
+        "legal/controls",
+        "legal/risks",
+        "service-delivery/service-levels"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "acts": [
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -8733,7 +9282,11 @@
         {
           "id": "8.3.3.2",
           "title": "Analyze IT security threat impact",
-          "tasks": []
+          "tasks": [
+            "8.3.3.2.N1",
+            "8.3.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.3",
@@ -8748,37 +9301,103 @@
         {
           "id": "8.3.3.5",
           "title": "Develop and deploy risk management training",
-          "tasks": []
+          "tasks": [
+            "8.3.3.5.N1",
+            "8.3.3.5.N2",
+            "8.3.3.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.6",
           "title": "Establish risk reporting capabilities and responsibilities",
-          "tasks": []
+          "tasks": [
+            "8.3.3.6.N1",
+            "8.3.3.6.N2",
+            "8.3.3.6.N3",
+            "8.3.3.6.N4",
+            "8.3.3.6.N5",
+            "8.3.3.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.7",
           "title": "Establish communication standards",
-          "tasks": []
+          "tasks": [
+            "8.3.3.7.N1",
+            "8.3.3.7.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.8",
           "title": "Conduct IT risk and threat assessments",
-          "tasks": []
+          "tasks": [
+            "8.3.3.8.N1",
+            "8.3.3.8.N2",
+            "8.3.3.8.N3",
+            "8.3.3.8.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.9",
           "title": "Monitor and manage IT activity risk",
-          "tasks": []
+          "tasks": [
+            "8.3.3.9.N1",
+            "8.3.3.9.N2",
+            "8.3.3.9.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.3.3.10",
           "title": "Identify, supervise and monitor IT risk mitigation measures",
-          "tasks": []
+          "tasks": [
+            "8.3.3.10.N1",
+            "8.3.3.10.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "people/training-plans",
+        "people/training-plans/[id]",
+        "views",
+        "views/[id]"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "finance/spend",
+        "it/configuration-items",
+        "it/connections",
+        "it/incidents",
+        "it/services",
+        "legal/audit-findings",
+        "legal/control-tests",
+        "legal/controls",
+        "legal/policies",
+        "legal/risks",
+        "people",
+        "people/skills"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests",
+        "people/training-plans",
+        "views"
+      ],
+      "acts": [
+        "decision-record",
+        "request",
+        "saved-view",
+        "training-plan"
       ],
       "asks_model": [
         "intake",
@@ -8804,7 +9423,11 @@
         {
           "id": "8.3.4.1",
           "title": "Evaluate IT continuity",
-          "tasks": []
+          "tasks": [
+            "8.3.4.1.N1",
+            "8.3.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.4.2",
@@ -8819,7 +9442,17 @@
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "it/services",
+        "it/services/[id]"
+      ],
+      "needs": [
+        "it/configuration-items",
+        "it/incidents",
+        "it/services"
+      ],
+      "acts": [
+        "service"
       ],
       "asks_model": [
         "intake",
@@ -8860,12 +9493,26 @@
         {
           "id": "8.3.5.4",
           "title": "Review and monitor physical and logical IT data security measures",
-          "tasks": []
+          "tasks": [
+            "8.3.5.4.N1",
+            "8.3.5.4.N2",
+            "8.3.5.4.N3",
+            "8.3.5.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.5.5",
           "title": "Review and monitor application security controls",
-          "tasks": []
+          "tasks": [
+            "8.3.5.5.N1",
+            "8.3.5.5.N2",
+            "8.3.5.5.N3",
+            "8.3.5.5.N4",
+            "8.3.5.5.N5",
+            "8.3.5.5.N6"
+          ],
+          "written": true
         },
         {
           "id": "8.3.5.6",
@@ -8880,7 +9527,25 @@
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/configuration-items",
+        "it/configuration-items/[id]",
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "assets/access",
+        "it/configuration-items",
+        "it/connections",
+        "it/permissions",
+        "legal/controls"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "configuration-item",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -8906,12 +9571,23 @@
         {
           "id": "8.3.6.1",
           "title": "Conduct projects to enhance IT compliance and remediate risk",
-          "tasks": []
+          "tasks": [
+            "8.3.6.1.N1",
+            "8.3.6.1.N2",
+            "8.3.6.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.3.6.2",
           "title": "Conduct IT compliance control auditing of internal and external services",
-          "tasks": []
+          "tasks": [
+            "8.3.6.2.N1",
+            "8.3.6.2.N2",
+            "8.3.6.2.N3",
+            "8.3.6.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.6.3",
@@ -8921,7 +9597,13 @@
         {
           "id": "8.3.6.4",
           "title": "Identify and escalate IT compliance issues and remediation requirements",
-          "tasks": []
+          "tasks": [
+            "8.3.6.4.N1",
+            "8.3.6.4.N2",
+            "8.3.6.4.N3",
+            "8.3.6.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.6.5",
@@ -8930,8 +9612,28 @@
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "legal/audit-findings",
+        "legal/control-tests",
+        "legal/controls",
+        "legal/corrective-actions",
+        "legal/obligations",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "acts": [
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -8957,22 +9659,39 @@
         {
           "id": "8.3.7.1",
           "title": "Conduct IT resilience improvement projects",
-          "tasks": []
+          "tasks": [
+            "8.3.7.1.N1",
+            "8.3.7.1.N2",
+            "8.3.7.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.3.7.2",
           "title": "Develop, document, and maintain IT business continuity planning",
-          "tasks": []
+          "tasks": [
+            "8.3.7.2.N1",
+            "8.3.7.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.7.3",
           "title": "Implement and enforce change control procedures",
-          "tasks": []
+          "tasks": [
+            "8.3.7.3.N1",
+            "8.3.7.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.7.4",
           "title": "Execute recurring IT service provider business continuity",
-          "tasks": []
+          "tasks": [
+            "8.3.7.4.N1",
+            "8.3.7.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.3.7.5",
@@ -8982,12 +9701,40 @@
         {
           "id": "8.3.7.6",
           "title": "Execute recurring IT business operations continuity",
-          "tasks": []
+          "tasks": [
+            "8.3.7.6.N1",
+            "8.3.7.6.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "it/changes",
+        "it/configuration-items",
+        "it/connections",
+        "it/incidents",
+        "it/releases",
+        "it/services",
+        "legal/continuity-plans",
+        "legal/exercises",
+        "legal/policies",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "acts": [
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9040,7 +9787,13 @@
         {
           "id": "8.3.8.5",
           "title": "Audit IT user identity and authorization systems",
-          "tasks": []
+          "tasks": [
+            "8.3.8.5.N1",
+            "8.3.8.5.N2",
+            "8.3.8.5.N3",
+            "8.3.8.5.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.3.8.6",
@@ -9055,12 +9808,33 @@
         {
           "id": "8.3.8.8",
           "title": "Audit integration of user identity and authorization systems",
-          "tasks": []
+          "tasks": [
+            "8.3.8.8.N1",
+            "8.3.8.8.N2",
+            "8.3.8.8.N3",
+            "8.3.8.8.N4"
+          ],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]",
-        "it/connections/[id]"
+        "it/connections/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "it/configuration-items",
+        "it/connections",
+        "it/permissions",
+        "legal/policies",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9086,7 +9860,12 @@
         {
           "id": "8.4.1.1",
           "title": "Establish data, information, and analytic objectives",
-          "tasks": []
+          "tasks": [
+            "8.4.1.1.N1",
+            "8.4.1.1.N2",
+            "8.4.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.4.1.2",
@@ -9096,13 +9875,41 @@
         {
           "id": "8.4.1.3",
           "title": "Access IT data/analytic capabilities",
-          "tasks": []
+          "tasks": [
+            "8.4.1.3.N1",
+            "8.4.1.3.N2",
+            "8.4.1.3.N3",
+            "8.4.1.3.N4",
+            "8.4.1.3.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "it/service-requests",
+        "it/service-requests/[id]",
+        "operations/handoff/[id]",
+        "strategy/goals",
+        "strategy/goals/[id]"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "it/data-models",
+        "it/service-requests",
+        "legal/policies",
+        "strategy/requirements"
+      ],
+      "makes": [
+        "decisions",
+        "strategy/goals"
+      ],
+      "acts": [
+        "decision-record",
+        "goal",
+        "service-request"
       ],
       "asks_model": [
         "intake",
@@ -9148,13 +9955,32 @@
         {
           "id": "8.4.2.5",
           "title": "Maintain and evolve enterprise data and information architecture",
-          "tasks": []
+          "tasks": [
+            "8.4.2.5.N1",
+            "8.4.2.5.N2",
+            "8.4.2.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]",
+        "it/changes",
+        "it/changes/[id]",
         "it/connections/[id]",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "it/architecture-principles",
+        "it/configuration-items",
+        "it/connections",
+        "knowledge/knowledge-sources"
+      ],
+      "makes": [
+        "it/changes"
+      ],
+      "acts": [
+        "change-request"
       ],
       "asks_model": [
         "intake",
@@ -9226,7 +10052,13 @@
         {
           "id": "8.4.4.3",
           "title": "Perform internal usage audits",
-          "tasks": []
+          "tasks": [
+            "8.4.4.3.N1",
+            "8.4.4.3.N2",
+            "8.4.4.3.N3",
+            "8.4.4.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.4.4.4",
@@ -9237,7 +10069,19 @@
       "writes": [
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "it/connections",
+        "it/permissions"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9263,7 +10107,12 @@
         {
           "id": "8.5.1.1",
           "title": "Determine IT service/solution development",
-          "tasks": []
+          "tasks": [
+            "8.5.1.1.N1",
+            "8.5.1.1.N2",
+            "8.5.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.5.1.2",
@@ -9273,12 +10122,21 @@
         {
           "id": "8.5.1.3",
           "title": "Identify, deploy, and support development methodologies and tools",
-          "tasks": []
+          "tasks": [
+            "8.5.1.3.N1",
+            "8.5.1.3.N2",
+            "8.5.1.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.5.1.4",
           "title": "Establish service component criteria",
-          "tasks": []
+          "tasks": [
+            "8.5.1.4.N1",
+            "8.5.1.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.5.1.5",
@@ -9297,9 +10155,27 @@
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "finance/spend",
+        "it/architecture-principles",
+        "product",
+        "strategy/constraints",
+        "strategy/requirements"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9330,17 +10206,35 @@
         {
           "id": "8.5.2.2",
           "title": "Identify IT services/solutions",
-          "tasks": []
+          "tasks": [
+            "8.5.2.2.N1",
+            "8.5.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.5.2.3",
           "title": "Determine IT service/solution approach",
-          "tasks": []
+          "tasks": [
+            "8.5.2.3.N1",
+            "8.5.2.3.N2",
+            "8.5.2.3.N3",
+            "8.5.2.3.N4",
+            "8.5.2.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.5.2.4",
           "title": "Define IT solution lifecycle",
-          "tasks": []
+          "tasks": [
+            "8.5.2.4.N1",
+            "8.5.2.4.N2",
+            "8.5.2.4.N3",
+            "8.5.2.4.N4",
+            "8.5.2.4.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.5.2.5",
@@ -9349,9 +10243,34 @@
         }
       ],
       "writes": [
+        "capabilities/projects",
+        "capabilities/projects/[id]",
+        "decisions",
         "decisions/[id]",
+        "it/configuration-items",
+        "it/configuration-items/[id]",
         "it/connections/[id]",
+        "it/services",
+        "it/services/[id]",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/budget",
+        "finance/spend",
+        "it/configuration-items",
+        "it/connections",
+        "it/services",
+        "strategy/requirements"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "configuration-item",
+        "decision-record",
+        "project",
+        "service"
       ],
       "asks_model": [
         "intake",
@@ -9377,12 +10296,20 @@
         {
           "id": "8.5.3.1",
           "title": "Assess IT application and infrastructure architecture constraints",
-          "tasks": []
+          "tasks": [
+            "8.5.3.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "8.5.3.2",
           "title": "Assess business constraints on IT service/solution",
-          "tasks": []
+          "tasks": [
+            "8.5.3.2.N1",
+            "8.5.3.2.N2",
+            "8.5.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.5.3.3",
@@ -9392,12 +10319,21 @@
         {
           "id": "8.5.3.4",
           "title": "Identify opportunities for IT component reuse",
-          "tasks": []
+          "tasks": [
+            "8.5.3.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "8.5.3.5",
           "title": "Promote adoption of existing service/solution architecture",
-          "tasks": []
+          "tasks": [
+            "8.5.3.5.N1",
+            "8.5.3.5.N2",
+            "8.5.3.5.N3",
+            "8.5.3.5.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.5.3.6",
@@ -9416,8 +10352,37 @@
         }
       ],
       "writes": [
+        "capabilities/stakeholders",
+        "capabilities/stakeholders/[id]",
+        "decisions",
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "it/configuration-items",
+        "it/configuration-items/[id]",
+        "operations/handoff/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "decisions",
+        "finance/budget",
+        "finance/spend",
+        "it/architecture-principles",
+        "it/configuration-items",
+        "legal/policy-exceptions",
+        "people/team-plan",
+        "service-delivery/service-levels",
+        "strategy/constraints",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/stakeholders",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "configuration-item",
+        "decision-record",
+        "project-stakeholder-register",
+        "requirement"
       ],
       "asks_model": [
         "intake",
@@ -9444,19 +10409,35 @@
           "id": "8.5.4.1",
           "title": "Execute IT service/solution development lifecycle",
           "tasks": [
-            "8.5.4.1.1",
-            "8.5.4.1.2",
-            "8.5.4.1.3",
-            "8.5.4.1.4",
-            "8.5.4.1.5",
-            "8.5.4.1.6",
-            "8.5.4.1.7"
-          ]
+            "8.5.4.1.N1",
+            "8.5.4.1.N2",
+            "8.5.4.1.N3",
+            "8.5.4.1.N4",
+            "8.5.4.1.N5",
+            "8.5.4.1.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]",
+        "it/changes",
+        "it/changes/[id]",
+        "operations/handoff",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "it/instruction-files",
+        "product/versions",
+        "strategy/requirements"
+      ],
+      "makes": [
+        "it/changes",
+        "operations/handoff"
+      ],
+      "acts": [
+        "change-request",
+        "handoff"
       ],
       "asks_model": [
         "intake",
@@ -9483,17 +10464,35 @@
           "id": "8.5.5.1",
           "title": "Execute IT service/solution maintenance lifecycle",
           "tasks": [
-            "8.5.5.1.1",
-            "8.5.5.1.2",
-            "8.5.5.1.3",
-            "8.5.5.1.4",
-            "8.5.5.1.5"
-          ]
+            "8.5.5.1.N1",
+            "8.5.5.1.N2",
+            "8.5.5.1.N3",
+            "8.5.5.1.N4",
+            "8.5.5.1.N5",
+            "8.5.5.1.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]",
+        "it/changes",
+        "it/changes/[id]",
+        "operations/handoff",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "it/configuration-items",
+        "product/bugs",
+        "support/cases"
+      ],
+      "makes": [
+        "it/changes",
+        "operations/handoff"
+      ],
+      "acts": [
+        "change-request",
+        "handoff"
       ],
       "asks_model": [
         "intake",
@@ -9529,12 +10528,20 @@
         {
           "id": "8.6.1.3",
           "title": "Define and create deployment procedure workflow",
-          "tasks": []
+          "tasks": [
+            "8.6.1.3.N1",
+            "8.6.1.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.6.1.4",
           "title": "Define IT change/release standards",
-          "tasks": []
+          "tasks": [
+            "8.6.1.4.N1",
+            "8.6.1.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.6.1.5",
@@ -9549,7 +10556,23 @@
       ],
       "writes": [
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "it/changes",
+        "it/configuration-items",
+        "it/connections",
+        "it/releases",
+        "it/services",
+        "legal/policies"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9595,7 +10618,12 @@
         {
           "id": "8.6.2.5",
           "title": "Develop IT training",
-          "tasks": []
+          "tasks": [
+            "8.6.2.5.N1",
+            "8.6.2.5.N2",
+            "8.6.2.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.6.2.6",
@@ -9610,7 +10638,20 @@
       ],
       "writes": [
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "people/training-plans",
+        "people/training-plans/[id]"
+      ],
+      "needs": [
+        "it/changes",
+        "people/skills",
+        "people/team-plan"
+      ],
+      "makes": [
+        "people/training-plans"
+      ],
+      "acts": [
+        "training-plan"
       ],
       "asks_model": [
         "intake",
@@ -9769,7 +10810,13 @@
         {
           "id": "8.6.5.1",
           "title": "Conduct IT training",
-          "tasks": []
+          "tasks": [
+            "8.6.5.1.N1",
+            "8.6.5.1.N2",
+            "8.6.5.1.N3",
+            "8.6.5.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.6.5.2",
@@ -9804,7 +10851,19 @@
       ],
       "writes": [
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "people/training-records",
+        "people/training-records/[id]"
+      ],
+      "needs": [
+        "it/releases",
+        "people/training-plans"
+      ],
+      "makes": [
+        "people/training-records"
+      ],
+      "acts": [
+        "training-record"
       ],
       "asks_model": [
         "intake",
@@ -9840,23 +10899,57 @@
         {
           "id": "8.7.1.3",
           "title": "Create and maintain IT service delivery model",
-          "tasks": []
+          "tasks": [
+            "8.7.1.3.N1",
+            "8.7.1.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.7.1.4",
           "title": "Determine IT service delivery locations and activities",
-          "tasks": []
+          "tasks": [
+            "8.7.1.4.N1",
+            "8.7.1.4.N2",
+            "8.7.1.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.1.5",
           "title": "Define IT service delivery sourcing strategy",
-          "tasks": []
+          "tasks": [
+            "8.7.1.5.N1",
+            "8.7.1.5.N2",
+            "8.7.1.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "finance/spend",
+        "governance/decision-rights",
+        "it/configuration-items",
+        "it/services",
+        "legal/obligations",
+        "people/team-plan",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -9887,33 +10980,81 @@
         {
           "id": "8.7.2.2",
           "title": "Define IT service support portfolio",
-          "tasks": []
+          "tasks": [
+            "8.7.2.2.N1",
+            "8.7.2.2.N2",
+            "8.7.2.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.2.3",
           "title": "Create and maintain IT support model",
-          "tasks": []
+          "tasks": [
+            "8.7.2.3.N1",
+            "8.7.2.3.N2",
+            "8.7.2.3.N3",
+            "8.7.2.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.7.2.4",
           "title": "Develop IT support service sourcing strategy",
-          "tasks": []
+          "tasks": [
+            "8.7.2.4.N1",
+            "8.7.2.4.N2",
+            "8.7.2.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.2.5",
           "title": "Establish support service framework",
-          "tasks": []
+          "tasks": [
+            "8.7.2.5.N1",
+            "8.7.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.7.2.6",
           "title": "Provide service support tools and technology",
-          "tasks": []
+          "tasks": [
+            "8.7.2.6.N1",
+            "8.7.2.6.N2",
+            "8.7.2.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "it/services",
+        "it/services/[id]",
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "finance/spend",
+        "it/configuration-items",
+        "it/connections",
+        "it/service-requests",
+        "people/team-plan"
+      ],
+      "makes": [
+        "decisions",
+        "it/services",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request",
+        "service"
       ],
       "asks_model": [
         "intake",
@@ -9977,7 +11118,12 @@
         {
           "id": "8.7.4.1",
           "title": "Develop IT service delivery strategy",
-          "tasks": []
+          "tasks": [
+            "8.7.4.1.N1",
+            "8.7.4.1.N2",
+            "8.7.4.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.4.2",
@@ -9987,23 +11133,83 @@
         {
           "id": "8.7.4.3",
           "title": "Determine ongoing IT infrastructure capabilities",
-          "tasks": []
+          "tasks": [
+            "8.7.4.3.N1",
+            "8.7.4.3.N2",
+            "8.7.4.3.N3",
+            "8.7.4.3.N4",
+            "8.7.4.3.N5",
+            "8.7.4.3.N6"
+          ],
+          "written": true
         },
         {
           "id": "8.7.4.4",
           "title": "Plan IT infrastructure change",
-          "tasks": []
+          "tasks": [
+            "8.7.4.4.N1",
+            "8.7.4.4.N2",
+            "8.7.4.4.N3",
+            "8.7.4.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.7.4.5",
           "title": "Plan and budget IT license usage volumes",
-          "tasks": []
+          "tasks": [
+            "8.7.4.5.N1",
+            "8.7.4.5.N2",
+            "8.7.4.5.N3",
+            "8.7.4.5.N4",
+            "8.7.4.5.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/metrics",
+        "capabilities/metrics/[id]",
+        "decisions",
         "decisions/[id]",
+        "finance/forecasts",
+        "finance/forecasts/[id]",
+        "it/changes",
+        "it/changes/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "strategy/requirements",
+        "strategy/requirements/[id]"
+      ],
+      "needs": [
+        "assets/register",
+        "capabilities/metric-readings",
+        "finance/budget",
+        "finance/forecasts",
+        "finance/spend",
+        "it/configuration-items",
+        "legal/continuity-plans",
+        "people/team-plan",
+        "product",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metrics",
+        "decisions",
+        "finance/forecasts",
+        "it/changes",
+        "operations/requests",
+        "strategy/requirements"
+      ],
+      "acts": [
+        "change-request",
+        "decision-record",
+        "forecast",
+        "metric",
+        "request",
+        "requirement"
       ],
       "asks_model": [
         "intake",
@@ -10034,17 +11240,33 @@
         {
           "id": "8.7.5.2",
           "title": "Determine required support resource levels, responsibilities, and capabilities",
-          "tasks": []
+          "tasks": [
+            "8.7.5.2.N1",
+            "8.7.5.2.N2",
+            "8.7.5.2.N3",
+            "8.7.5.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "8.7.5.3",
           "title": "Maintain service support knowledge repository",
-          "tasks": []
+          "tasks": [
+            "8.7.5.3.N1",
+            "8.7.5.3.N2",
+            "8.7.5.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.5.4",
           "title": "Maintain service support learning",
-          "tasks": []
+          "tasks": [
+            "8.7.5.4.N1",
+            "8.7.5.4.N2",
+            "8.7.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.5.5",
@@ -10054,12 +11276,23 @@
         {
           "id": "8.7.5.6",
           "title": "Define IT escalation mechanisms",
-          "tasks": []
+          "tasks": [
+            "8.7.5.6.N1",
+            "8.7.5.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.7.5.7",
           "title": "Manage IT service support resources",
-          "tasks": []
+          "tasks": [
+            "8.7.5.7.N1",
+            "8.7.5.7.N2",
+            "8.7.5.7.N3",
+            "8.7.5.7.N4",
+            "8.7.5.7.N5"
+          ],
+          "written": true
         },
         {
           "id": "8.7.5.8",
@@ -10074,13 +11307,55 @@
         {
           "id": "8.7.5.10",
           "title": "Monitor IT service support performance",
-          "tasks": []
+          "tasks": [
+            "8.7.5.10.N1",
+            "8.7.5.10.N2",
+            "8.7.5.10.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/knowledge-articles",
+        "capabilities/knowledge-articles/[id]",
+        "capabilities/metrics",
+        "capabilities/metrics/[id]",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "it/services",
+        "it/services/[id]",
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]",
+        "people/schedules",
+        "people/schedules/[id]",
+        "people/training-plans",
+        "people/training-plans/[id]"
+      ],
+      "needs": [
+        "capabilities/postmortems",
+        "it/changes",
+        "it/incidents",
+        "it/service-requests",
+        "it/services",
+        "people",
+        "people/skills",
+        "people/team-plan"
+      ],
+      "makes": [
+        "capabilities/knowledge-articles",
+        "capabilities/metrics",
+        "operations/requests",
+        "people/schedules",
+        "people/training-plans"
+      ],
+      "acts": [
+        "knowledge-article",
+        "metric",
+        "request",
+        "service",
+        "shift-schedule",
+        "training-plan"
       ],
       "asks_model": [
         "intake",
@@ -10116,7 +11391,12 @@
         {
           "id": "8.7.6.3",
           "title": "Manage service delivery workloads",
-          "tasks": []
+          "tasks": [
+            "8.7.6.3.N1",
+            "8.7.6.3.N2",
+            "8.7.6.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "8.7.6.4",
@@ -10136,7 +11416,11 @@
         {
           "id": "8.7.6.7",
           "title": "Monitor IT infrastructure security",
-          "tasks": []
+          "tasks": [
+            "8.7.6.7.N1",
+            "8.7.6.7.N2"
+          ],
+          "written": true
         },
         {
           "id": "8.7.6.8",
@@ -10145,9 +11429,28 @@
         }
       ],
       "writes": [
+        "decisions",
         "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests",
+        "operations/requests/[id]"
+      ],
+      "needs": [
+        "it/configuration-items",
+        "it/connections",
+        "it/service-requests",
+        "it/services",
+        "legal/policies",
+        "people"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",

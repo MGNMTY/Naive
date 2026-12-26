@@ -28,8 +28,8 @@ export const e8_3_8_4: Element = {
     evidence: proposed({ computed: AccessReviewComputation, from: E8_3_8_5 }, TEMPLATE_DRAFT),
     failed: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Permission, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Permission, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: People, place: "inside" },
     { record: Connection, place: "inside" },

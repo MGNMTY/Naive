@@ -24,8 +24,8 @@ export const e8_1_4_2: Element = {
     check: proposed({ record: Requirement }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: Requirement }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItBusinessCaseDecision, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ItBusinessCaseDecision, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Requirement, place: "inside" },
     { record: ServiceRequest, place: "inside" },

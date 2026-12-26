@@ -28,12 +28,12 @@ export const e8_7_6_7: Element = {
     evidence: proposed({ computed: OperationsHealthComputation, from: E8_7_6_7 }, TEMPLATE_DRAFT),
     failed: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation },
     { record: SecurityAlert, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },

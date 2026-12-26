@@ -23,10 +23,8 @@
     "bug",
     "business-model",
     "campaign",
-    "change-request",
     "channel",
     "configuration-item",
-    "connection",
     "continuity-plan",
     "contract",
     "control",
@@ -74,7 +72,6 @@
     "icp",
     "idea-dump",
     "idea-map",
-    "incident",
     "inspection",
     "instruction-file",
     "interaction",
@@ -121,7 +118,6 @@
     "pay-run",
     "payment",
     "people",
-    "permission",
     "permit",
     "pillar",
     "policy",
@@ -159,11 +155,9 @@
     "sales-order",
     "saved-view",
     "segment",
-    "service",
     "service-engagement",
     "service-level",
     "service-offer",
-    "service-request",
     "shift-schedule",
     "shipment",
     "signal",
@@ -171,7 +165,6 @@
     "signing-key",
     "site-presence",
     "skill",
-    "software-release",
     "spend-register",
     "stakeholder-update",
     "stock-count",
@@ -213,7 +206,5 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": [
-    "request"
-  ]
+  "unproved": []
 }

@@ -26,8 +26,8 @@ export const e8_3_8_2: Element = {
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ record: Policy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Permission, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Permission, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: People, place: "inside" },
     { record: TeamPlan, place: "inside" },

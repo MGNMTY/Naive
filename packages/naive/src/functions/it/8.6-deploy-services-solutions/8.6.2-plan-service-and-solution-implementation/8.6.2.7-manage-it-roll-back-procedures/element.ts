@@ -27,8 +27,8 @@ export const e8_6_2_7: Element = {
     watched: proposed({ record: SoftwareRelease }, TEMPLATE_DRAFT),
     owner: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangeRequest, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ChangeRequest, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ChangeRequest, place: "inside" },
     { record: ConfigurationItem, place: "inside" },

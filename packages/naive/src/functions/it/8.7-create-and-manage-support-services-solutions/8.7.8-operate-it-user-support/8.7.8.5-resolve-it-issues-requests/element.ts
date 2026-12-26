@@ -37,8 +37,8 @@ export const e8_7_8_5: Element = {
       answer: proposed({ record: ServiceRequest }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ServiceRequest, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ServiceRequest, type: "stored", place: "inside" }, { record: UserAccount, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ServiceRequest, place: "inside" },
     { record: Service, place: "inside" },

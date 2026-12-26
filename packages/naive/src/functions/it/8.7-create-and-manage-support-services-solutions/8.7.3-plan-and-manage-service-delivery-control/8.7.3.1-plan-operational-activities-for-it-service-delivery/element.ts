@@ -29,8 +29,8 @@ export const e8_7_3_1: Element = {
     progress: proposed({ computed: OperationsHealthComputation, from: E8_7_6_2 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OperationsPlanDecision, type: "stored", place: "inside" }, { record: ItCalendarEntry, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: OperationsPlanDecision, type: "stored", place: "inside" }, { record: ItCalendarEntry, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: Process, place: "inside" },

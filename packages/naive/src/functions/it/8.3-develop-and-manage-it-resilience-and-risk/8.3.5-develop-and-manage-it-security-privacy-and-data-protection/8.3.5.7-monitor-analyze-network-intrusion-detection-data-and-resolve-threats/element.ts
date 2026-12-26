@@ -27,8 +27,8 @@ export const e8_3_5_7: Element = {
     evidence: proposed({ computed: ItSecurityReviewComputation, from: E8_3_5_7 }, TEMPLATE_DRAFT),
     failed: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItSecurityReview, type: "computed", place: "inside", by: ItSecurityReviewComputation }, { record: SecurityAlert, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ItSecurityReview, type: "computed", place: "inside", by: ItSecurityReviewComputation }, { record: SecurityAlert, type: "stored", place: "inside" }],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },

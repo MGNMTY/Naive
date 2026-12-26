@@ -21,9 +21,15 @@ export const filled = (value: unknown, path: string): boolean =>
 /** The record a write leaves in the business's folder: the record itself, or the request that asks another function for it. */
 export const left = (w: Write): RecordHandle => w.act === "ask" ? Request : w.record;
 
+/** The record a write leaves: a new one, or the input it changes, which still says what the test's record said of its kind. */
+const changedFrom = (s: Writing, w: Write): Rec["value"] => {
+  const i = w.act === "modify" ? s.inputs.find((x) => x.record.id === w.record.id) : undefined, said = i?.shows ?? {};
+  const paths = Object.keys(w.fields), found = Object.keys(said).filter((p) => !paths.includes(p));
+  return sampleOf(w.record, [...paths, ...found], (at) => (paths.includes(at) ? undefined : said[at])).value;
+};
 const recordFor = (s: Writing, w: Write): Rec => w.act === "ask"
   ? { id: `ask-${w.record.id}`, value: { id: `ask-${w.record.id}`, wants: w.record.id, about: "test value", from: s.activity, basis: s.inputs.map((i) => `${i.record.id}/test-value`), raised: "2026-01-31", status: "requested" } }
-  : { id: "test-value", value: sampleOf(w.record, Object.keys(w.fields)).value };
+  : { id: "test-value", value: changedFrom(s, w) };
 /** An input as it is when there is work to do: good enough, and saying what calls for the activity. */
 export const inputFor = (i: InputRule): Rec => ({ id: "test-value", value: sampleOf(i.record, [...i.enough.fields, ...Object.keys({ ...i.calls, ...i.shows })], (at) => ({ ...i.shows, ...i.calls })[at]).value });
 /** What the schema says is wrong with that input, if anything. */

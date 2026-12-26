@@ -24,8 +24,8 @@ export const e8_4_2_3: Element = {
     access: proposed({ record: Connection }, TEMPLATE_DRAFT),
     kept_until: proposed({ record: Connection }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SystemOfRecord, type: "stored", place: "inside" }, { record: DataSourceCheck, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: SystemOfRecord, type: "stored", place: "inside" }, { record: DataSourceCheck, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: SystemOfRecordRecommendation, place: "inside" },

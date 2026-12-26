@@ -29,8 +29,8 @@ export const e8_6_2_4: Element = {
     progress: proposed({ record: SoftwareRelease }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: Delegation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangeRequest, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ChangeRequest, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ChangeRequest, place: "inside" },
     { record: Product, place: "inside" },

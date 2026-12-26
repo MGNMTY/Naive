@@ -27,8 +27,8 @@ export const e8_5_3_3: Element = {
     check: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Connection, type: "stored", place: "inside" }, { record: ItCalendarEntry, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Connection, type: "stored", place: "inside" }, { record: ItCalendarEntry, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Requirement, place: "inside" },
     { record: ConfigurationItem, place: "inside" },

@@ -111,6 +111,7 @@ export const writing: ProcessWriting = {
         },
         {
           record: ConfigurationItem, enough: { fields: ["kind", "data_class"], says: "Each store and device says what it is and how secret the data on it is" },
+          shows: { kind: "data-store", data_class: "restricted" },
           missing: { does: "wait", says: "Until the places where data sits are listed, nobody can check how it is protected there" },
           weak: { does: "go on", says: "A store that does not say how secret its data is gets looked at as if it held the most secret kind" },
           changed: { does: "open again", says: "A store that now holds more secret data has its protection looked at again" },

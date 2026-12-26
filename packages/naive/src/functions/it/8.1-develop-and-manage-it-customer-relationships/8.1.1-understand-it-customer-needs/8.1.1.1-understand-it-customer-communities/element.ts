@@ -27,8 +27,8 @@ export const e8_1_1_1: Element = {
     used_by: proposed([{ decision: RelationshipMechanismDecision }, { record: ItServiceLevel }], TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Service, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Service, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: People, place: "inside" },
     { record: TeamPlan, place: "inside" },

@@ -25,8 +25,8 @@ export const e8_7_5_5: Element = {
     effect: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
     approved_by: proposed({ none: "no record asks for approval of a message that stays inside the business" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SupportDemand, type: "computed", place: "inside", by: SupportDemandComputation }, { record: ItCustomerNeed, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
+  outputs: [{ record: SupportDemand, type: "computed", place: "inside", by: SupportDemandComputation }, { record: ItCustomerNeed, type: "stored", place: "inside" }],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: SupportDemand, place: "inside" },
     { record: SupportPolicy, place: "inside" },

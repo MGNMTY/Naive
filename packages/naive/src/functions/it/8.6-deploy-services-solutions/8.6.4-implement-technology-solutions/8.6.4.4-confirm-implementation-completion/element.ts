@@ -25,8 +25,8 @@ export const e8_6_4_4: Element = {
     by: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
     next: proposed({ record: Connection }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Connection, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Connection, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ChangeRequest, place: "inside" },
     { record: Connection, place: "inside" },
