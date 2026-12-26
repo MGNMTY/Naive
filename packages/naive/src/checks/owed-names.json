@@ -31,7 +31,7 @@
       "request": 13
     },
     "supply-chain": {
-      "record-type": 27,
+      "record-type": 25,
       "control": 5,
       "computation": 24,
       "document-kind": 2,
