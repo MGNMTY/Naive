@@ -23,5 +23,5 @@ Not modelled: the member hash and the stale pin, which belong to the interfaces 
 
 ## Where the code holds each action
 
-- `Flagged`, the derived finding, mirrors the orphan line of the module rule: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L82-L87) derives a module's state from typed facts and stores nothing. The capability kind that derives `Flagged` the same way is not built.
+- `Flagged`, the derived finding, mirrors the orphan line of the module rule: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L98-L103) derives a module's state from typed facts and stores nothing. The capability kind that derives `Flagged` the same way is not built.
 - `Retire` is a five-step delete, whose acceptance test is [the deletions check](../../../../../packages/daedalus/src/deletions.ts).

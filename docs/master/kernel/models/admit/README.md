@@ -18,4 +18,4 @@ Not modelled: more than two writers, guards, authority. `router.ts` reads a stor
 
 ## The code it is held to
 
-- [The router reads the stored worker outside the timeline lock and judges it](../../../../../packages/naive/src/router/router.ts#L739-L742), the action `Judge`; the write that follows is the action `Log`, with no expected head.
+- [The router reads the stored worker outside the timeline lock and judges it](../../../../../packages/naive/src/router/router.ts#L741-L744), the action `Judge`; the write that follows is the action `Log`, with no expected head.

@@ -5,11 +5,10 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { openRuns } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
+import { Keeper } from "./keeper.ts";
 import { plainOf, theirs, toolId, toolText } from "./lacks.ts";
-import { freedBy, PROGRAMS } from "./open-runs.ts";
 import { readProgramFacts } from "./read-facts.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
@@ -36,14 +35,14 @@ const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
 /** Every question that waits on a person, in the order of the processes, or those of one process. */
 export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
-  const { programs } = yield* readProgramFacts(), out: OpenQuestion[] = [];
-  for (const r of yield* openRuns(dir, PROGRAMS)) {
+  const { programs } = yield* readProgramFacts(), keeper = (yield* Keeper)(dir), out: OpenQuestion[] = [];
+  for (const r of yield* keeper.runs.list()) {
     const cut = r.name.indexOf("#"), subject = r.name.slice(cut + 1) || null;
     const program = programs.find((p) => p.process === r.name.slice(0, cut));
     if (!program || !r.waits || (only.process ?? program.process) !== program.process || (only.subject ?? subject) !== subject) continue;
     const { wait, since } = r.waits, line = (r.waits.lines as readonly TraceLine[]).findLast((l) => l.wait === wait), q = line?.question;
     if (!line || !q) continue;
-    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* freedBy(dir, r.waits) };
+    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* keeper.runs.freed(r.waits) };
     if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
     if (q.kind === "lacks") {
       const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {

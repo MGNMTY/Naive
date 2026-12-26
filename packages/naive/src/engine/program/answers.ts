@@ -4,11 +4,11 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { entriesEffect } from "../../core/provenance.ts";
 import { now } from "../../platform/clock.ts";
+import { Keeper, type Written } from "./keeper.ts";
 import { type Facts, type Program, type Rec, typesOf } from "./program.ts";
-import { readType, typeAt } from "./records.ts";
-import { onlyIdOf, personTask } from "./run.ts";
+import { typeAt } from "./records.ts";
+import { personTask } from "./run.ts";
 import { ownersOf } from "./subject.ts";
 
 /** One answer that was taken: its code, what it was about, who gave it and when, what it says now, and why it can no longer be changed, or null when it can. */
@@ -21,20 +21,16 @@ export type GivenAnswer = {
 
 /** Every answer these programs took that a person may look at again, the newest first. */
 export const answersGiven = Effect.fnUntraced(function* (dir: string, programs: readonly Program[]) {
-  const last = new Map<string, { readonly p: Program; readonly task: string; readonly route: string; readonly by: string; readonly at: string; readonly hash: string }>();
-  for (const e of yield* entriesEffect(dir)) {
-    const task = /^run:[^/]+\/(.+)$/.exec(e.agent?.session ?? "")?.[1], by = e.agent?.id;
-    if (task === undefined || by === undefined || e.route === undefined) continue;
-    const p = programs.find((x) => personTask(x, task)?.task.again), t = p && personTask(p, task)!.task;
-    // A person's task writes as the person, and everything else of a run writes as the function's agent.
-    if (!p || !t || by.endsWith("-agent") || (e.route !== t.writes && !e.route.startsWith(`${t.writes}/`))) continue;
-    last.set(`${task} ${e.route}`, { p, task, route: e.route, by, at: e.at, hash: e.hash });
+  const last = new Map<string, { readonly p: Program; readonly e: Written }>(), keeper = (yield* Keeper)(dir);
+  for (const e of yield* keeper.wrote([...new Set(programs.flatMap(typesOf))])) {
+    const p = programs.find((x) => personTask(x, e.task)?.task.again), t = p && personTask(p, e.task)!.task;
+    if (p && t && e.person && e.place === t.writes) last.set(`${e.task} ${e.place}/${e.id}`, { p, e });
   }
   const out: GivenAnswer[] = [], today = now().toISOString().slice(0, 10);
-  for (const { p, task, route, by, at, hash } of last.values()) {
+  for (const { p, e: { task, id, by, at, hash } } of last.values()) {
     const t = personTask(p, task)!.task, places = typesOf(p);
-    const records = new Map(yield* Effect.forEach(places, (x) => Effect.map(readType(dir, x), (rs): readonly [string, readonly Rec[]] => [x, rs])));
-    const id = onlyIdOf(t.writes) ?? route.slice(t.writes.length + 1), record = records.get(t.writes)?.find((r) => r.id === id);
+    const records = new Map(yield* Effect.forEach(places, (x) => Effect.map(keeper.read(x), (rs): readonly [string, readonly Rec[]] => [x, rs])));
+    const record = records.get(t.writes)?.find((r) => r.id === id);
     if (!record) continue;
     const facts: Facts = { today, records, met: new Set(), verdicts: new Map() };
     // A record of another type belongs to the run of the one it names. One that names none, or several, is in no one run.

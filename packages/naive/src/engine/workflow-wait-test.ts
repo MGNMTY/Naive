@@ -90,7 +90,8 @@ const seen = existsSync(where) ? JSON.parse(readFileSync(where, "utf8")) : {};
 seen[step] = (seen[step] ?? 0) + 1;
 writeFileSync(where, JSON.stringify(seen));
 // A slow first step keeps the run's process alive, so a second process can try the same run while it holds it.
-if (step === "read-what-exists" && process.env.NAIVE_WAIT_SLOW) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.NAIVE_WAIT_SLOW));
+// It goes on when the test says so and not after a set time, which a busy machine outlasts. It gives up after two minutes.
+if (step === "read-what-exists" && process.env.NAIVE_WAIT_UNTIL) for (let i = 0; i < 2400 && !existsSync(process.env.NAIVE_WAIT_UNTIL); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 if (step === "read-what-exists") {
   const r = await call({ workspace: process.env.NAIVE_WAIT_WS, venture: "v", route: "strategy/pre-registration/looked", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input: { id: "looked", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } } });
@@ -270,14 +271,16 @@ try {
   // opened run 1 and both recorded it (Concurrent.cfg: OneProcessPerRun breaks).
   const race = venture("c");
   const env = { ...process.env, NAIVE_AGENT_CMD: cmd, NAIVE_WAIT_COUNT: count(race), NAIVE_WAIT_WS: race };
-  const slow = spawn(process.execPath, [RUNNER, race, "strategy/intake", "--json"], { env: { ...env, NAIVE_WAIT_SLOW: "3000" }, stdio: ["ignore", "pipe", "pipe"] });
+  const goOn = `${count(race)}.go-on`;
+  const slow = spawn(process.execPath, [RUNNER, race, "strategy/intake", "--json"], { env: { ...env, NAIVE_WAIT_UNTIL: goOn }, stdio: ["ignore", "pipe", "pipe"] });
   let slowOut = "";
   slow.stdout.on("data", (b: Buffer) => { slowOut += b.toString(); });
   slow.stderr.on("data", (b: Buffer) => { slowOut += b.toString(); });
   const slowDone = new Promise<number | null>((ok) => slow.on("close", ok));
   // The stand-in agent counts its run before it sleeps, so once it has counted the first process is inside a step.
-  for (let i = 0; i < 400 && !ran(race)["read-what-exists"]; i++) await new Promise((ok) => setTimeout(ok, 25));
+  for (let i = 0; i < 2400 && !ran(race)["read-what-exists"]; i++) await new Promise((ok) => setTimeout(ok, 25));
   const second = spawnSync(process.execPath, [RUNNER, race, "strategy/intake", "--json"], { encoding: "utf8", env });
+  writeFileSync(goOn, "");
   const firstCode = await slowDone;
   const raceLog = existsSync(join(race, ".naive", "workflow-runs.jsonl")) ? readFileSync(join(race, ".naive", "workflow-runs.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as WorkflowRun) : [];
   expect("a second run of one workflow and subject while the first is running is refused at once with exit 5, naming the run",

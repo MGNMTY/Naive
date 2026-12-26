@@ -59,6 +59,14 @@ export function requestIdFor(type: Handle): string {
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
+/** The request a missing record type raises, or the one that is there joined by this importer, or a null input when it is named there already. Pure. */
+export const requestFor = (type: Handle, importer: Importer, today: string, existing: Readonly<Record<string, unknown>> | undefined) => {
+  const id = requestIdFor(type), who = `${importer.element}@${importer.run}`, basis = strings(existing?.["basis"]);
+  const input = !existing ? { id, wants: type.id, about: `${type.id} is missing`, from: importer.element, basis: [who], raised: today, status: "requested" }
+    : basis.includes(who) ? null : { ...existing, basis: [...basis, who] };
+  return { id, who, joined: existing !== undefined, input };
+};
+
 /**
  * Reads every record of `type` in the business at `dir`. Present: Option.some of the records, sorted by id, each with
  * its version. Missing and optional: Option.none, writing nothing. Missing and required: writes or joins the request
@@ -72,16 +80,11 @@ export const importRecord = Effect.fn("importRecord")(function* (
   if (found.length > 0) return Option.some(found);
   if (!opts.required) return Option.none();
 
-  const request = requestIdFor(type);
-  const who = `${importer.element}@${importer.run}`;
+  const asked = requestFor(type, importer, opts.today, (yield* recordsOf(dir, Request)).find((r) => r.id === requestIdFor(type))?.value);
+  const { id: request, who, input } = asked;
   const gone = (why: string) => new RecordMissing({ record_type: type.id, request, owner: type.function, message: `${type.id} is missing for ${who}: ${why}` });
-  const existing = (yield* recordsOf(dir, Request)).find((r) => r.id === request)?.value;
-  const basis = strings(existing?.["basis"]);
-  if (existing && basis.includes(who)) return yield* gone(`request ${request} already names this importer`);
+  if (input === null) return yield* gone(`request ${request} already names this importer`);
 
-  const input = existing
-    ? { ...existing, basis: [...basis, who] }
-    : { id: request, wants: type.id, about: `${type.id} is missing`, from: importer.element, basis: [who], raised: opts.today, status: "requested" };
   const call = theRouter();
   if (!call) return yield* gone(NO_ROUTER);
   const answer = yield* call({
@@ -90,5 +93,5 @@ export const importRecord = Effect.fn("importRecord")(function* (
     provenance: { agent: { id: `program:${importer.element}`, session: `run:${importer.run}/${importer.element}` } },
   }).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
   if (!answer.ok) return yield* gone(`the request was not written: ${answer.error ?? "the door refused the write"}`);
-  return yield* gone(existing ? `joined request ${request}` : `raised request ${request}`);
+  return yield* gone(asked.joined ? `joined request ${request}` : `raised request ${request}`);
 });

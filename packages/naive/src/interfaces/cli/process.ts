@@ -25,24 +25,25 @@ import { readJson } from "../../core/effect/fs.ts";
 import { err, out } from "../../core/effect/print.ts";
 import { runMain } from "../../core/effect/run.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
-import { actingAgent, entriesEffect } from "../../core/provenance.ts";
-import { personMeant } from "../../engine/decisions.ts";
+import { actingAgent } from "../../core/provenance.ts";
 import { dueAmong } from "../../engine/due.ts";
 import { answersGiven, type GivenAnswer } from "../../engine/program/answers.ts";
 import { firstLines } from "../../engine/program/first.ts";
-import { openProgramRuns } from "../../engine/program/open-runs.ts";
+import { Keeper } from "../../engine/program/keeper.ts";
 import { activitiesOf } from "../../engine/program/intake.ts";
 import { meaningOf } from "../../engine/program/lacks.ts";
-import { unwritten, type Program } from "../../engine/program/program.ts";
+import { typesOf, unwritten, type Program } from "../../engine/program/program.ts";
 import { answerTo, fillOf, linesOf, missing, openQuestions, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
-import { readType, typeAt } from "../../engine/program/records.ts";
-import { onlyIdOf, versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { routeOf, typeAt } from "../../engine/program/records.ts";
+import { onlyIdOf } from "../../engine/program/records.ts";
+import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
 import { programFacts } from "../../engine/agents/function-spec.ts";
 import { allPrograms } from "../../functions/programs.ts";
 import { now } from "../../platform/clock.ts";
 import { readSchema } from "../../records/index.ts";
+import { Request } from "../../records/types/request.record.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import "../../router/router.ts";
 
@@ -86,7 +87,7 @@ const inWords = (p: Program, text: string): string => text.replace(/\b\d+(?:\.\d
 
 /** The records the process runs once for that have not ended, by id. */
 const subjectsOf = Effect.fnUntraced(function* (dir: string, place: string) {
-  return new Map((yield* readType(dir, place)).filter((r) => isLive({ id: typeAt(place) }, r)).map((r) => [r.id, r.value]));
+  return new Map((yield* (yield* Keeper)(dir).read(place)).filter((r) => isLive({ id: typeAt(place) }, r)).map((r) => [r.id, r.value]));
 });
 
 /** Each number or text a person may change inside a held value, by its path. A cell's own value is what they change, not how it was reached. */
@@ -193,19 +194,16 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
 /** How many records a finished run names before it says how many more there are. */
 const NAMED = 12;
 /** The records a run wrote, by name, in the order it first wrote them, or null when it wrote none or has not finished. */
-const madeText = Effect.fnUntraced(function* (dir: string, s: Started) {
+const madeText = Effect.fnUntraced(function* (dir: string, p: Program, s: Started) {
   if (s.kind === "under-way" || s.trace.outcome !== "done" || s.trace.run === undefined) return null;
-  const wrote = (yield* entriesEffect(dir)).filter((e) => e.agent?.session?.startsWith(`run:${s.trace.run}/`));
-  const routes = [...new Set(wrote.flatMap((e) => e.route ?? []))];
-  if (!routes.length) return null;
+  const keeper = (yield* Keeper)(dir), made = new Map((yield* keeper.wrote([...typesOf(p), Request.route ?? "operations/requests"], s.trace.run)).map((w) => [routeOf(w.place, w.id), w]));
+  if (!made.size) return null;
   const lines: string[] = [];
-  for (const route of routes.slice(0, NAMED)) {
-    // A type with many records is written at `<place>/<id>`; the one record of a type is written at its place.
-    const at = route.lastIndexOf("/"), id = route.slice(at + 1), type = typeAt(route);
-    const kept = (yield* readType(dir, route.slice(0, at))).find((r) => r.id === id) ?? (yield* readType(dir, route))[0];
+  for (const [route, { place, id }] of [...made].slice(0, NAMED)) {
+    const type = typeAt(place), kept = (yield* keeper.read(place)).find((r) => r.id === id);
     lines.push(`  - ${kept ? named(type, id, kept.value) : `${named(type, id, undefined)}, which waits as a draft for a person`} (${route})`);
   }
-  if (routes.length > NAMED) lines.push(`  - and ${routes.length - NAMED} more`);
+  if (made.size > NAMED) lines.push(`  - and ${made.size - NAMED} more`);
   return ["  It wrote:", ...lines].join("\n");
 });
 
@@ -218,12 +216,12 @@ const show = Effect.fnUntraced(function* (c: Call, questions: readonly OpenQuest
 });
 
 /** Who answers, once they are known to be a person here, or why they may not. */
-const personOf = (dir: string, by: string | undefined): { readonly by: string } | { readonly why: string } => {
+const personOf = Effect.fnUntraced(function* (dir: string, by: string | undefined): Effect.fn.Return<{ readonly by: string } | { readonly why: string }, NaiveError, VentureServices> {
   const agent = actingAgent(by?.trim());
   if (!by?.trim()) return { why: agent ? `only a person answers a process, and an agent (${agent}) is acting` : "say who is answering: --by <your name>" };
-  const who = personMeant(dir, by.trim());
+  const who = yield* (yield* Keeper)(dir).meant(by.trim());
   return "by" in who ? who : { why: `only a person answers a process: ${who.why}` };
-};
+});
 
 /** What of a refused answer still stands and what has to be typed again, by its fields, or nothing when it put nothing in. Pure. */
 const keptOf = (q: OpenQuestion, said: Said | "retry" | "end", next: readonly OpenQuestion[]): string => {
@@ -252,7 +250,7 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   else if (!refused && said !== "end") yield* out(taken);
   if (again !== undefined) yield* out(`Your ${typeof said === "object" && said.answer !== "confirm" ? "no" : "yes"} was not taken: ${again}. ${keptOf(q, said, next)}You are asked again.`);
   if (told) yield* out(told);
-  const made = yield* madeText(c.dir, ran);
+  const made = yield* madeText(c.dir, p, ran);
   if (made) yield* out(made);
   return ran;
 });
@@ -327,12 +325,12 @@ const putAll = Effect.fnUntraced(function* (c: Call, only: Parameters<typeof ope
     const said = yield* putTo(c, q, prompt);
     if (said === "stop") return code;
     if (said === null) { later.add(q.code); continue; }
-    let who = personOf(c.dir, by);
+    let who = yield* personOf(c.dir, by);
     while ("why" in who) {
       if (by !== undefined) yield* out(sentence(who.why));
       const name = yield* prompt("Your name: ");
       if (!name?.trim()) return code;
-      by = name; who = personOf(c.dir, by);
+      by = name; who = yield* personOf(c.dir, by);
     }
     // One answer that cannot be taken leaves the question where it was, and the person at it.
     const ran = yield* give(c, q, said, who.by).pipe(Effect.catchTag("CannotRun", (e) => Effect.as(out(sentence(e.message)), null)));
@@ -358,9 +356,10 @@ const sayNow = Effect.fnUntraced(function* (c: Call, questions: readonly OpenQue
 const list = Effect.fnUntraced(function* (c: Call): Effect.fn.Return<number, NaiveError, VentureServices> {
   // A question is kept as it was asked. One whose records changed since is worked out again first, so nobody answers old news.
   // A run that cannot go on now keeps its question, and says why when it is started by name.
-  for (const r of yield* openProgramRuns(c.dir)) {
-    const p = r.wait?.moved ? programOf(r.process) : undefined;
-    if (p) yield* startRun(p, c.dir, { subject: r.subject ?? "", saved: c.saved }).pipe(Effect.catchTag("CannotRun", () => Effect.void));
+  const { runs } = (yield* Keeper)(c.dir);
+  for (const r of yield* runs.list()) {
+    const cut = r.name.indexOf("#"), p = cut >= 0 && r.waits && (yield* runs.news(r.waits)) ? programOf(r.name.slice(0, cut)) : undefined;
+    if (p) yield* startRun(p, c.dir, { subject: r.name.slice(cut + 1), saved: c.saved }).pipe(Effect.catchTag("CannotRun", () => Effect.void));
   }
   const questions = yield* openQuestions(c.dir);
   if (c.json) { yield* out(JSON.stringify({ questions }, null, 2)); return 0; }
@@ -395,7 +394,7 @@ const start = Effect.fnUntraced(function* (c: Call, id: string, about: string | 
     // The intake of a process with nothing new to take in has nothing to say. What it found is run next.
     if (told && quiet && !(place && subject === null && codeOf(started) === 0)) {
       yield* quiet(told);
-      const made = yield* madeText(c.dir, started);
+      const made = yield* madeText(c.dir, p, started);
       if (made) yield* quiet(made);
     }
   });
@@ -408,6 +407,7 @@ const start = Effect.fnUntraced(function* (c: Call, id: string, about: string | 
   } else {
     if (!place || activitiesOf(p, "intake").length) yield* run(null, "");
     if (place) {
+      if (!(yield* Keeper)(c.dir).runs.scheduled) return yield* new CannotRun({ message: `${process} runs once for each ${type}, and what is due is not worked out on Postgres yet. Name one with --for` });
       const due = (yield* dueAmong(c.dir, now().toISOString(), [fact])).filter((e) => e.subject !== null && e.status === "due"), records = yield* subjectsOf(c.dir, place);
       for (const e of due) yield* run(e.subject, ` for ${named(type, e.subject!, records.get(e.subject!))}`);
       if (quiet && !due.length && !(yield* openQuestions(c.dir, { process })).length) yield* quiet(records.size ? `Nothing to do now: ${process} runs once for each ${type}, and none of the ${records.size} it knows is due. Name one with --for to run it all the same.` : `Nothing to do now: ${process} runs once for each ${type}, and there is none yet.`);
@@ -449,7 +449,7 @@ const change = Effect.fnUntraced(function* (c: Call, code: string): Effect.fn.Re
 const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
   const found = (yield* openQuestions(c.dir)).filter((q) => q.code === code.toLowerCase()), [q] = found;
   if (!q || found.length > 1) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
-  const who = personOf(c.dir, c.by);
+  const who = yield* personOf(c.dir, c.by);
   if ("why" in who) return yield* new CannotRun({ message: `not answered: ${who.why}` });
   const got = saidOf(q, word, changes, why);
   if ("why" in got) return yield* new CannotRun({ message: `not answered: ${got.why}` });
@@ -532,10 +532,13 @@ const terminal = (): { readonly prompt: Prompt; readonly close: () => void } | n
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir = ".", ...args] = process.argv.slice(2), at = terminal();
   // A refusal is printed as it is said, with no word before it for the kind of error it is.
-  const code = await runMain(processCommand(dir, args, at?.prompt ?? null).pipe(Effect.catchTags({
+  const put = (where: string) => processCommand(where, args, at?.prompt ?? null);
+  const { isOnPostgres, signedIn, signOut } = await import("../signed-in.ts");
+  const code = await runMain((isOnPostgres() ? signedIn(put) : put(dir)).pipe(Effect.catchTags({
     CannotRun: (e) => Effect.as(err(sentence(e.message)), 2),
     Refused: (e) => Effect.as(err(sentence(e.message)), 1),
   })));
   at?.close();
+  await signOut();
   if (code !== undefined) process.exitCode = code;
 }

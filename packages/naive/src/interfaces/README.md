@@ -145,6 +145,8 @@ The site harness (`harness/site.ts`) and `cli/naive.ts` write a venture's record
 
 `naive process` ([`cli/process.ts`](./cli/process.ts)) is how a person works a level 3 process (B15) from the terminal.
 
+With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` work on the business that `NAIVE_KEY` opens, on Postgres, and read no business folder ([`signed-in.ts`](./signed-in.ts)). An assistant holds a key of its own, which can start a process and read its questions and cannot answer one. The database's address stays on a server: signing in to a server of ours over HTTP is not built. When a harness can open links and `NAIVE_PAGE_URL` names Naive's page, the first open question is put in the harness's own window as a link, and what the harness says back is never an answer ([`mcp/ask-person.ts`](./mcp/ask-person.ts), EE-554). The page itself is not built.
+
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
 - `naive process <id> [--for <record>]` starts a process, such as 6.2.2, or carries it on, and shows what it asks. One that runs once for each record of a type takes in what is new and then runs for each record that is due, or for the one `--for` names by its name or id.
 - `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
