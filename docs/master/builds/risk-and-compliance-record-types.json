@@ -8,12 +8,7 @@
   "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet.",
   "spec": {
     "version": 1,
-    "kinds": [
-      "insurance-review",
-      "obligation-assessment",
-      "rule-watch",
-      "damage-study"
-    ],
+    "kinds": [],
     "effect": [],
     "edge_cases": [],
     "acceptance": [
