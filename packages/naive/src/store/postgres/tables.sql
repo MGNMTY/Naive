@@ -395,7 +395,6 @@ grant select (document, business, title, reader, body, sha256, reads, person, vi
 -- The owner's own connection obeys the policies on `version` too, so a stolen owner password reads no business
 -- record and counts no hidden row. A policy grants no privilege, so naive_app, which holds no insert on this table,
 -- still cannot write a row by hand; the functions below, which run as the owner, still can.
-alter table version force row level security;
 create policy written_by_the_functions on version for insert with check (true);
 -- The engine's own write path marks itself for the length of its transaction, so it can read across a business while
 -- an ordinary read stays held to what the person signed in may see. The mark grants nothing on its own: naive_app

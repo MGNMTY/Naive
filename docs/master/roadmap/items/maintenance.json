@@ -93,6 +93,7 @@
     "harness-and-email-design",
     "on-postgres-plan",
     "runs-on-postgres",
+    "record-tables",
     "done-suite-plan",
     "done-suite",
     "done-rows-design",
