@@ -80,6 +80,18 @@ test("a step before it whose records no longer pass runs again (rr-trusts)", asy
   } finally { await b.stop(); }
 });
 
+test("a step before it that was worked out from one that runs again runs again too (rr-chain)", async () => {
+  const b = business();
+  try {
+    const old = await b.run();
+    await b.end(old);
+    b.put(`${SUPPLIERS}/sup-1.json`, { ...boxes, status: "suspended" });
+    const next = await b.run({ rerun: again(old, APPROVE) });
+    assert.ok(!next.lines.some((l) => l.carried && l.activity === ORDER), "the order still says whom it is from, and that supplier no longer passes");
+    assert.match(next.lines.find((l) => l.activity === ORDER)?.note ?? "", /runs again, because it rests on 4\.2\.4\.2/);
+  } finally { await b.stop(); }
+});
+
 test("a step the old run never met is not taken over, though its records pass now", async () => {
   const b = business();
   try {

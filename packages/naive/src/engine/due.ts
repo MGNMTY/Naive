@@ -112,8 +112,10 @@ export type WorkflowRun = {
   for?: string;
   /** For a child run (a step that `calls` another workflow): the parent run and the step its own id is derived from. */
   parent?: { run: string; step: string };
-  /** For a run a person reran from a step (`naive workflow rerun`): the run it reran and the step it ran from. */
-  rerun?: { from: string; step: string };
+  /** For a run a person reran from a step (`naive process rerun`, or `naive workflow rerun` for an old workflow): the run it reran, the step it ran from, and who asked where the program's runner knows. */
+  rerun?: { from: string; step: string; by?: string };
+  /** On a program's rerun, the steps it took over from the run it reran, which are among `steps` too. */
+  carried?: readonly string[];
   /**
    * Set on a run packages/naive/importers/run-program.ts recorded: the program version it ran (B15 section 8.1). Its outcome is the
    * durable engine's, so a done line means every activity's exit check passed.

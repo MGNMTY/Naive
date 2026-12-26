@@ -48,6 +48,7 @@ import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-run
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
 import { handleAt, onlyIdOf, routeOf, typeAt } from "./records.ts";
+import { carryOver, Rerun } from "./rerun.ts";
 import { CannotRun, Refused, type NaiveError } from "../../core/effect/errors.ts";
 import { lackIn, Model, NO_MODEL, type ToolLack } from "../../core/effect/model.ts";
 import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
@@ -116,6 +117,8 @@ export type TraceLine = {
   readonly question?: Question;
   /** On a wait for "retry", what the run saw of the records it could not finish, so it goes on once somebody writes one (./open-runs.ts, `freedBy`). */
   readonly saw?: Saw;
+  /** On a step a rerun took over (./rerun.ts), the run that did it. */
+  readonly carried?: string;
   readonly note: string;
 };
 
@@ -135,6 +138,8 @@ export type RunTrace = {
   readonly run?: string;
   /** When the run began, by the business clock. A change after it that the run did not write is one the run may have missed. */
   readonly started?: string;
+  /** Set on a rerun: the run and the step it runs again from, and who asked (./rerun.ts). */
+  readonly rerun?: Omit<Rerun, "met">;
   /** Set when the run was closed because the record it was for has ended, so nobody was asked any more. */
   readonly subjectEnded?: true;
   /** The record a call got, by its place and id, when one task ran on its own. */
@@ -400,7 +405,7 @@ export type Call = typeof Call.Type;
  * joins that run, and asked again after it closed starts a new one.
  */
 export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
-  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String), call: Schema.optional(Call), again: Schema.optional(AskAgain) },
+  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String), call: Schema.optional(Call), again: Schema.optional(AskAgain), rerun: Schema.optional(Rerun) },
   success: Schema.String,
   idempotencyKey: (x) => x.run,
 });
@@ -438,7 +443,7 @@ const live = new Map<string, TraceLine[]>();
 const seen = new Map<string, Seen>();
 
 /** The body of one program's workflow: the loop at the top of this file. Its result is the run's trace, as JSON. */
-const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string; readonly call?: Call; readonly again?: AskAgain }) {
+const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string; readonly call?: Call; readonly again?: AskAgain; readonly rerun?: Rerun }) {
   const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
@@ -1307,6 +1312,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     }
   }
   const parts = partsOf(p, payload.subject ? "subject" : "intake"), ids = parts.map((x) => x.id);
+  // What a rerun takes over is decided once, on the records as they are when it starts (Rerun.tla).
+  if (payload.rerun) {
+    const { from } = payload.rerun;
+    for (const took of carryOver(p, ids, payload.rerun, liveFacts(yield* readAll()))) {
+      if ("again" in took) { c.lines.push({ activity: took.step, note: `runs again, because ${took.again}` }); continue; }
+      const { why, lowers } = took.carried;
+      c.met.add(took.step);
+      if (lowers) c.lowered.push(`${took.step}: ${lowers}`);
+      c.lines.push({ activity: took.step, state: "met", carried: from, note: `exit check passes: ${why}, as run ${from} left it${lowers ? ` (graded lower: ${lowers})` : ""}` });
+    }
+  }
   while (true) {
     const facts = liveFacts(yield* readAll());
     const states = ids.map((id) => [id, c.handed.has(id) ? "met" : activityState(p.activities[id]!, facts, id, { tries: c.tries.get(id) ?? 0, failed: false, ended: c.ended.has(id) })] as const);
@@ -1429,7 +1445,7 @@ const waitingOn = (p: Program, version: string, run: string, started: string, wa
  * In a program with a subject, no subject means the intake. A subject no record has is refused. One that has ended gets no
  * run, and its open run is closed with its question unanswered.
  */
-export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly subject?: string; readonly answer?: WaitAnswer; readonly call?: Call; readonly again?: AskAgain | undefined } = {}) {
+export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly subject?: string; readonly answer?: WaitAnswer; readonly call?: Call; readonly again?: AskAgain | undefined; readonly rerun?: Rerun | undefined } = {}) {
   const subject = opts.subject ?? "";
   const name = runName(p, subject, opts.call);
   const engines = yield* RunEngines, keeper = (yield* Keeper)(dir);
@@ -1437,6 +1453,8 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
   return yield* Effect.scoped(Effect.gen(function* () {
     yield* keeper.runs.claim(name);
     const open = yield* keeper.runs.standing(name);
+    const rerun = opts.rerun ?? (open?.rerun as Rerun | null | undefined) ?? undefined;
+    const as = rerun ? { rerun: { from: rerun.from, step: rerun.step, by: rerun.by } } : {};
     if (p.subject && !opts.call && subject !== "") {
       const about = `${p.subject.id} ${subject}`, record = yield* keeper.subject(p.subject, placeOf(p.subject), subject);
       if (!record || (!record.live && !p.evenEnded)) {
@@ -1444,10 +1462,11 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
         const started = yield* keeper.runs.began(name);
         yield* keeper.runs.close(name, open.id);
         live.delete(open.id);
-        return { process: p.id, version: versionOf(p), outcome: "ended", why: `${about} ${record ? "has ended" : "is gone"}, so its run is closed${open.waits ? ` and ${open.waits.wait} is asked of nobody` : ""}`, run: open.id, started, subjectEnded: true, lines: (open.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
+        return { process: p.id, version: versionOf(p), outcome: "ended", why: `${about} ${record ? "has ended" : "is gone"}, so its run is closed${open.waits ? ` and ${open.waits.wait} is asked of nobody` : ""}`, run: open.id, started, ...as, subjectEnded: true, lines: (open.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
       }
     }
     if (opts.again && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was asked again. Answer or end what it asks first` });
+    if (opts.rerun && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was run again. Answer or end what it asks first` });
     const says = (worded(opts.answer) as { readonly answer?: string } | undefined)?.answer;
     // An answer is taken only by the run it names, and only while that run waits on that question. One sent twice, or
     // sent before anybody was asked, would otherwise settle a question nobody read.
@@ -1460,7 +1479,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     // An answer no wait can read would be kept with the run and fail every later drive of it, so it is refused here and
     // the question stands. One an older version kept that way is let go, and the question is asked again.
     const read = opts.answer ? answerOf(opts.answer) : null, keptAnswer = open?.answer ? answerOf(open.answer as WaitAnswer) : null;
-    const run = yield* keeper.runs.open(name, versionOf(p), typesOf(p));
+    const run = yield* keeper.runs.open(name, versionOf(p), typesOf(p), opts.rerun);
     if (opts.again) yield* keeper.runs.again(name, opts.again);
     const again = opts.again ?? (open?.again as AskAgain | null | undefined) ?? undefined;
     const started = yield* keeper.runs.began(name);
@@ -1468,16 +1487,16 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     // the pin is checked before anything replays: a run whose program changed since it was opened is refused, and it
     // stays waiting on its pinned version, because a person ends it and starts a new one.
     const pinned = (yield* keeper.runs.standing(name))?.version ?? null;
-    const payload = { dir, run, subject, ...(pinned === null ? {} : { version: pinned }), ...(opts.call ? { call: opts.call } : {}), ...(again ? { again } : {}) };
+    const payload = { dir, run, subject, ...(pinned === null ? {} : { version: pinned }), ...(opts.call ? { call: opts.call } : {}), ...(again ? { again } : {}), ...(rerun ? { rerun } : {}) };
     // A person may end a run at any question, and one pinned to an older program can only be ended: nothing is replayed.
     if (says === "end" && (opts.answer!.wait.startsWith("confirm/") || (pinned !== null && pinned !== versionOf(p)))) {
       yield* keeper.runs.close(name, run);
       live.delete(run);
-      return { process: p.id, version: pinned ?? versionOf(p), outcome: "ended", why: `a person ended it at ${opts.answer!.wait}`, run, started, lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
+      return { process: p.id, version: pinned ?? versionOf(p), outcome: "ended", why: `a person ended it at ${opts.answer!.wait}`, run, started, ...as, lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
     }
     const mismatch = yield* pinCheck(p, payload).pipe(Effect.catchTag("VersionMismatch", (m) => Effect.succeed(m)));
     if (mismatch) {
-      return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}. Answer end to end it, and the next run asks again.`, run, started, ...(open?.waits ? { waitsOn: open.waits.wait } : {}), lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
+      return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}. Answer end to end it, and the next run asks again.`, run, started, ...as, ...(open?.waits ? { waitsOn: open.waits.wait } : {}), lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
     }
     if (opts.answer && !read) return yield* new CannotRun({ message: `the answer to ${opts.answer.wait} cannot be read, so it is not taken and the question stands: ${opts.answer.wait.startsWith("confirm/") ? "say who answers in `by`, and give `answer` as yes or no, for the one record or for each under `records`" : "give `answer` as retry or end"}` });
     // A run out of tries goes on by itself once somebody wrote what it could not (OutOfTries.tla), and a question is held
@@ -1485,19 +1504,19 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     const freed = open?.waits && !opts.answer ? yield* keeper.runs.freed(open.waits) : null;
     const answer: WaitAnswer | undefined = read ?? (freed && open?.waits ? { run: open.id, wait: open.waits.wait, answer: "retry" } : undefined);
     const look: Handed | null = !answer && open?.waits && ((yield* keeper.runs.news(open.waits)) || waitsOnUs(open.waits.lines as readonly TraceLine[], open.waits.wait)) ? { run, wait: open.waits.wait, answer: "look", by: "the runner" } : null;
-    if (open?.waits && !answer && !look) return waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]);
+    if (open?.waits && !answer && !look) return { ...waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]), ...as };
     if (answer) yield* keeper.runs.answered(name, answer);
     // An answer a process took and died with is still on the run's file, so this one hands it over again.
     const got = yield* drive(p, payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines(name)));
     if (got.kind === "waits") {
       yield* keeper.runs.waits(name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
-      return waitingOn(p, versionOf(p), run, started, got.on, got.lines);
+      return { ...waitingOn(p, versionOf(p), run, started, got.on, got.lines), ...as };
     }
     // The engine keeps a finished workflow's result, a crash included, so its run closes whatever the outcome and the next
     // request is a new run that reads the records afresh.
     yield* keeper.runs.close(name, run);
     live.delete(run);
     const text = yield* got.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
-    return { ...JSON.parse(text) as RunTrace, run, started };
+    return { ...JSON.parse(text) as RunTrace, run, started, ...as };
   }));
 });

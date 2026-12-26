@@ -1,15 +1,15 @@
 ---- MODULE Rerun ----
-\* A person runs a process again from one of its steps. The old run is over. Its steps are Look, Plan and Write, in the
-\* order of the program, and the person names Write. Look is listed first and reads what Write makes, as "Identify
-\* competitors" reads a later activity of process 1.1.1. The records of a step may stop passing its check at any time
+\* A person runs a process again from one of its steps. The old run is over. Its steps are Look, Plan, Price and Write, in
+\* the order of the program, and the person names Write. Look is listed first and reads what Write makes, as "Identify
+\* competitors" reads a later activity of process 1.1.1. Price is worked out from what Plan makes. The records of a step may stop passing its check at any time
 \* before the new run looks, somebody else may start the same process, and the process that drives the run may die once.
 EXTENDS Naturals
-CONSTANTS Together, Recheck, Follow, Claim, PersonOnly, NewRun
+CONSTANTS Together, Recheck, Follow, Chain, Claim, PersonOnly, NewRun
 VARIABLES old, passes, asked, opens, mark, up, decided, carried, unproven, ran, crashed
 vars == <<old, passes, asked, opens, mark, up, decided, carried, unproven, ran, crashed>>
 
-Steps == {"look", "plan", "write"}
-Before == {"look", "plan"}
+Steps == {"look", "plan", "price", "write"}
+Before == {"look", "plan", "price"}
 Follows == {"look"}
 
 \* old: how the first run stands.  passes: whose records pass their check now.  asked: who asked for the rerun.
@@ -40,7 +40,8 @@ SomebodyPicksItUp == /\ ~up /\ up' = TRUE
 \* an open run with no mark is an ordinary run, so it carries nothing
 ItDecidesWhatToCarry ==
   /\ asked # "nobody" /\ up /\ ~decided /\ (mark \/ crashed) /\ decided' = TRUE
-  /\ carried' = IF mark THEN {s \in Before : (Recheck => s \in passes) /\ (Follow => s \notin Follows)} ELSE {}
+  /\ carried' = IF mark THEN {s \in Before : (Recheck => s \in passes) /\ (Follow => s \notin Follows)
+                                         /\ (Chain /\ s = "price" => "plan" \in passes)} ELSE {}
   /\ unproven' = carried' \ passes /\ ran' = carried'
   /\ UNCHANGED <<old, passes, asked, opens, mark, up, crashed>>
 AStepRuns == /\ up /\ decided /\ \E s \in Steps \ ran : ran' = ran \cup {s}
@@ -57,6 +58,8 @@ StaysARerun == decided => mark
 CarriesOnlyProven == unproven = {}
 \* it carries nothing that was worked out from what is made again
 CarriesNothingBuiltOnIt == carried \cap Follows = {}
+\* nor from a step before it that runs again because its records no longer pass
+CarriesNothingBuiltOnRedone == "price" \in carried => "plan" \in carried
 \* the step the person named always runs
 TheNamedStepRuns == "write" \notin carried
 \* one run of a process at a time
