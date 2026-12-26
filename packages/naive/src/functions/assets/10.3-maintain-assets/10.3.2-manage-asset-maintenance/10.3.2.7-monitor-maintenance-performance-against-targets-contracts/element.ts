@@ -4,7 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AssetsAgent, MaintenancePerformance, MaintenancePerformanceComputation, SupplierContract } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
+import { Metric } from "../../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 19252, name: "Monitor maintenance performance against targets/contracts"
@@ -22,12 +26,18 @@ export const e10_3_2_7: Element = {
     causes: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     answer: proposed({ none: "no request or decision follows when a target is missed" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: MaintenancePerformance, type: "computed", place: "inside", by: MaintenancePerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: MaintenancePerformance, type: "computed", place: "inside", by: MaintenancePerformanceComputation },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: WorkOrder, place: "inside" },
     { record: MaintenancePlan, place: "inside" },
     { record: SupplierContract, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: MetricReading, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
