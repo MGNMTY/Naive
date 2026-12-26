@@ -1,0 +1,37 @@
+{
+  "id": "agent-prompt",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-agent-prompt",
+  "decisions": [
+    "EE-340",
+    "EE-545"
+  ],
+  "no_design": "It corrects the words of one prompt to name the command that exists, and adds no behavior to a process.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-340",
+        "case": "AP-1: if a function agent's prompt names a command to start a process, then that command starts a process the same prompt lists",
+        "test": "packages/naive/src/interfaces/tests/naive-agent-test.ts"
+      },
+      {
+        "source": "EE-340",
+        "case": "AP-2: if a function agent's prompt is printed, then it names neither the old workflow command nor a record by hand as proof",
+        "test": "packages/naive/src/interfaces/tests/naive-agent-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/naive-agent-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/naive-agent-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
