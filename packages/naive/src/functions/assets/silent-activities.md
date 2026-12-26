@@ -21,7 +21,7 @@ stateDiagram-v2
 ```
 
 A missing input that the activity can do without never holds it up. What it writes says what was not known.
-An activity writes only a record Assets owns, a decision or a request. It asks for a record another function owns, because the door refuses the write.
+An activity writes only a record Assets owns, a decision or a request. It asks the owner for any other record. The door refuses an Assets write of a corrective action, a filing, an obligation or an audit. It would take a requirement, a market study or a financial instrument from a task that declares it, and we still ask there, so that one function decides what goes in the record.
 
 ## The 14 that are specified
 
