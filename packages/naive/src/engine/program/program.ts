@@ -179,13 +179,13 @@ export const anyOf = (...checks: readonly Check[]): Check => ({
  * joined with others by `both`, `allOf` or `anyOf` afterwards still sees only its own, but counts as reading them all. Pure.
  */
 export const ofOwn = <T extends Guard | Check>(process: string, g: T, first: OwnRecords, ...more: readonly OwnRecords[]): T => {
-  const places = new Map([first, ...more].map((o) => [placeOf(o.own), o]));
-  const seen = (f: Facts): Facts => ({ ...f, records: new Map([...f.records].map(([place, rs]) => { const o = places.get(place); return [place, o ? rs.filter((r) => isOwnRecord(o, r, process)) : rs]; })) });
-  const ownOf: OwnReads = { process, places };
-  if ("check" in g) return { ...g, ownOf, check: (f: Facts) => g.check(seen(f)) };
+  const own: T = { ...g, ownOf: { process, places: new Map([first, ...more].map((o) => [placeOf(o.own), o])) } };
+  if ("check" in g) return { ...own, check: (f: Facts) => g.check(shownTo(own, f)) };
   const { lacks } = g;
-  return { ...g, ownOf, ...(lacks ? { lacks: (f: Facts) => lacks(seen(f)) } : {}), holds: (f: Facts) => g.holds(seen(f)) };
+  return { ...own, ...(lacks ? { lacks: (f: Facts) => lacks(shownTo(own, f)) } : {}), holds: (f: Facts) => g.holds(shownTo(own, f)) };
 };
+/** The facts a guard or a check is shown: of a type it looks at only its own process's records of, those. Pure. */
+const shownTo = ({ ownOf }: Guard | Check, f: Facts): Facts => ownOf ? { ...f, records: narrowed(ownOf.places, f.records, ownOf.process) } : f;
 
 /** The check that passes when every one of the given checks passes. Its reason is the first failure, else every pass. */
 export const allOf = (...checks: readonly Check[]): Check => ({
@@ -227,6 +227,8 @@ export type GenerateTask = Acting & {
   readonly title: string;
   readonly reads: readonly string[];
   readonly writes: string;
+  /** The places it reads only its own process's records of (`own` and `ownRaised` in ./acts.ts). */
+  readonly ownOf?: ReadonlyMap<string, OwnRecords>;
   /** The schema the drafts are validated against, by its file name under records/. */
   readonly schema: string;
   readonly prompt: Prompt;
@@ -309,9 +311,11 @@ export type ComputeTask = Acting & {
   readonly ownOf?: ReadonlyMap<string, OwnRecords>;
   readonly compute: (_f: Facts) => readonly Rec[];
 };
-/** The records a compute task is handed: of a place it reads only its own of, those its process wrote. Pure. */
-export const handedTo = (task: string, t: ComputeTask, records: ReadonlyMap<string, readonly Rec[]>): ReadonlyMap<string, readonly Rec[]> =>
-  !t.ownOf ? records : new Map([...records].map(([place, rs]) => { const o = t.ownOf?.get(place); return [place, o ? rs.filter((r) => isOwnRecord(o, r, task)) : rs]; }));
+/** The records a task is handed: of a place it reads only its own of, those its process wrote. Pure. */
+export const handedTo = (task: string, t: ComputeTask | GenerateTask, records: ReadonlyMap<string, readonly Rec[]>): ReadonlyMap<string, readonly Rec[]> => !t.ownOf ? records : narrowed(t.ownOf, records, task);
+/** The records with each place of `own` cut down to what the process of `task` wrote. Pure. */
+const narrowed = (own: ReadonlyMap<string, OwnRecords>, records: ReadonlyMap<string, readonly Rec[]>, task: string): ReadonlyMap<string, readonly Rec[]> =>
+  new Map([...records].map(([place, rs]) => { const o = own.get(place); return [place, o ? rs.filter((r) => isOwnRecord(o, r, task)) : rs]; }));
 /** A task a hand-written rule settles (./code.ts): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };
 /** Fields of a record, by name. */
@@ -425,12 +429,18 @@ export const performerOf = (t: Task): Performer | null =>
 type WithAct<T extends { readonly reads: readonly string[] }> = Omit<T, "kind" | "reads" | "writes" | "schema" | "owns" | "needs" | "act"> & {
   readonly act: Act; readonly reads: readonly RecordHandle[]; readonly mayRead?: readonly RecordHandle[];
 };
-/** A compute task may also read back only what its own process wrote of a type. */
-type ComputeWithAct = Omit<WithAct<ComputeTask>, "reads" | "mayRead" | "ownOf"> & { readonly reads: readonly (RecordHandle | OwnRecords)[]; readonly mayRead?: readonly (RecordHandle | OwnRecords)[] };
+/** A task code or a model writes with may also read back only what its own process wrote of a type. */
+type ReadingOwn<T extends ComputeTask | GenerateTask> = Omit<WithAct<T>, "reads" | "mayRead" | "ownOf"> & { readonly reads: readonly (RecordHandle | OwnRecords)[]; readonly mayRead?: readonly (RecordHandle | OwnRecords)[] };
 /** The fields a task's act settles, in the shape the runner reads. Pure. */
 const acting = <T extends WithAct<GenerateTask | ComputeTask | PersonTask | LabelTask>>(t: T) => {
   const { mayRead = [], ...rest } = t;
   return { ...rest, needs: t.reads, reads: [...t.reads, ...mayRead].map(placeOf), writes: t.act.place, schema: t.act.record.schema, ...(t.act.act === "modify" ? { owns: t.act.owns } : {}) };
+};
+/** The same for a task that may read back only its own process's records of a type. A type it also reads in full is not narrowed. Pure. */
+const readingOwn = <T extends ReadingOwn<ComputeTask> | ReadingOwn<GenerateTask>>(t: T) => {
+  const { mayRead = [], ...rest } = t, all = [...t.reads, ...mayRead], isOwn = (r: RecordHandle | OwnRecords): r is OwnRecords => "own" in r, typeRead = (r: RecordHandle | OwnRecords): RecordHandle => (isOwn(r) ? r.own : r);
+  const full = new Set(all.filter((r) => !isOwn(r)).map((r) => typeRead(r).id)), back = all.filter(isOwn).filter((r) => !full.has(r.own.id));
+  return { ...acting({ ...rest, reads: t.reads.map(typeRead), mayRead: mayRead.map(typeRead) }), ...(back.length ? { ownOf: new Map(back.map((r) => [placeOf(r.own), r])) } : {}) };
 };
 /** Whether a task is written with an act. Pure. */
 const hasAct = (t: object): t is { readonly act: Act } => "act" in t && t.act !== undefined;
@@ -441,7 +451,7 @@ const hasAct = (t: object): t is { readonly act: Act } => "act" in t && t.act !=
  */
 export const task = {
   worker: {
-    generate: (t: Omit<GenerateTask, "kind" | "act"> | (WithAct<GenerateTask> & { readonly fills: readonly string[] })): GenerateTask => ({ kind: "generate", ...(hasAct(t) ? acting(t) : t) }),
+    generate: (t: Omit<GenerateTask, "kind" | "act" | "ownOf"> | (ReadingOwn<GenerateTask> & { readonly fills: readonly string[] })): GenerateTask => ({ kind: "generate", ...(hasAct(t) ? readingOwn(t) : t) }),
     judge: (t: Omit<JudgeTask, "kind">): JudgeTask => ({ kind: "judge", ...t }),
     label: (t: Omit<LabelTask, "kind" | "act"> | (WithAct<LabelTask> & { readonly act: ModifyAct })): LabelTask => {
       if (!hasAct(t)) return { kind: "label", ...t };
@@ -450,13 +460,7 @@ export const task = {
     },
   },
   code: {
-    compute: (t: Omit<ComputeTask, "kind" | "act" | "ownOf"> | ComputeWithAct): ComputeTask => {
-      if (!hasAct(t)) return { kind: "compute", ...t };
-      const { mayRead = [], ...rest } = t, all = [...t.reads, ...mayRead], isOwn = (r: RecordHandle | OwnRecords): r is OwnRecords => "own" in r, typeRead = (r: RecordHandle | OwnRecords): RecordHandle => (isOwn(r) ? r.own : r);
-      // A type the task also reads in full is not narrowed.
-      const full = new Set(all.filter((r) => !isOwn(r)).map((r) => typeRead(r).id)), back = all.filter(isOwn).filter((r) => !full.has(r.own.id));
-      return { kind: "compute", ...acting({ ...rest, reads: t.reads.map(typeRead), mayRead: mayRead.map(typeRead) }), ...(back.length ? { ownOf: new Map(back.map((r) => [placeOf(r.own), r])) } : {}) };
-    },
+    compute: (t: Omit<ComputeTask, "kind" | "act" | "ownOf"> | ReadingOwn<ComputeTask>): ComputeTask => ({ kind: "compute", ...(hasAct(t) ? readingOwn(t) : t) }),
     /** With acts, one modify for each record type it checks, whose fields are the ones that hold the citations. */
     sources: (t: Omit<SourcesTask, "kind" | "acts"> | (Pick<SourcesTask, "title" | "only"> & { readonly acts: readonly [ModifyAct, ...ModifyAct[]] })): SourcesTask =>
       ({ kind: "sources", ...t, of: "acts" in t ? t.acts.map((a) => a.place) : t.of }),

@@ -244,7 +244,7 @@ const worksFrom = (p: Program): readonly string[] => {
     const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
     return [id, {
       ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
-      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, t.kind === "compute" && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
+      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, (t.kind === "compute" || t.kind === "generate") && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
     }];
   }));
   return placesOf({ ...p, activities }).reads;
@@ -317,7 +317,7 @@ export const unionCycles = (programs: readonly Program[], typeOf: TypeOf = (plac
 
 /** The records a program reads back as its own by how their ids begin (`own` in ../engine/program/acts.ts), each with those beginnings. */
 const ownNames = (p: Program): readonly { readonly place: string; readonly ids: readonly string[] }[] => Object.values(p.activities).flatMap((a) =>
-  [a.entry.ownOf?.places, a.exit.ownOf?.places, ...Object.values(a.tasks).map((t) => (t.kind === "compute" ? t.ownOf : undefined))].flatMap((places) => [...(places ?? [])].flatMap(([place, o]) => ("ids" in o ? [{ place, ids: o.ids }] : []))));
+  [a.entry.ownOf?.places, a.exit.ownOf?.places, ...Object.values(a.tasks).map((t) => (t.kind === "compute" || t.kind === "generate" ? t.ownOf : undefined))].flatMap((places) => [...(places ?? [])].flatMap(([place, o]) => ("ids" in o ? [{ place, ids: o.ids }] : []))));
 
 /**
  * The reads of a program's own records that another program's records would come in with: the way their ids begin is the
