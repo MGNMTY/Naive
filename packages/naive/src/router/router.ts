@@ -86,7 +86,7 @@ import { commitRawSourceEffect } from "./raw-source.ts";
 import { claimHandoffEffect, handoffWriteRuleEffect } from "./handoff-claim.ts";
 import { preRegistrationWriteRuleEffect } from "./pre-registration.ts";
 import { betWriteRuleEffect } from "./bets.ts";
-import { requestWriteRuleEffect } from "./requests.ts";
+import { joinHeldRequestEffect, requestWriteRuleEffect } from "./requests.ts";
 import { briefPath, splitBrief } from "./handoff-brief.ts";
 import { LOCAL, attributeSources, connect, sourceFor } from "../store/connectors/index.ts";
 // Caching (packages/naive/src/engine/caching.ts): per-action memo, the record-level cache for command routes, and system/cache, system/judge, system/answer.
@@ -1058,7 +1058,15 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // revert of an accepted write resolves it as a miss. Without the detector file it is null and nothing changes.
   const ledger = ledgerHook({ dir, venture, workspace, r, route, file, draftFile: draftPath(file), actor, actor_id, via, provenance, draft });
   // Gate group hook (X-2): the held draft, the owner it was sent to and any variants kept side by side.
-  const held2 = draft ? heldDraft(dir, { draft: draftPath(file), file, text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!provenance.derived_from?.includes(draftPath(file)) }) : null;
+  // A second ask for a record joins the request that already waits, under the draft's lock, and takes its place (EE-345).
+  const holdDraft = Effect.gen(function* () {
+    const waiting = r.record === "request" ? yield* joinHeldRequestEffect({ dir, draft: draftPath(file), input: rec as Request, run: programRun?.run ?? null }) : null;
+    if (waiting && !waiting.ok) return { held: null, refused: waiting };
+    return { refused: null, held: heldDraft(dir, { draft: draftPath(file), file, text: waiting ? JSON.stringify(waiting.record, null, 2) + "\n" : text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!waiting || !!provenance.derived_from?.includes(draftPath(file)) }) };
+  });
+  const kept = !draft ? { held: null, refused: null } : yield* (r.record === "request" ? withRecordLockEffect(dir, draftPath(file), holdDraft) : holdDraft);
+  if (kept.refused) return { ...kept.refused, ...deprecated };
+  const held2 = kept.held;
   // A compared write holds the record's lock (withRecordLockEffect, the lock writeRecordEffect in
   // packages/naive/src/store/record-write.ts holds for a door's write) from its compare through its provenance line,
   // so a decision door and this write never interleave, and the last line names the bytes the file holds.

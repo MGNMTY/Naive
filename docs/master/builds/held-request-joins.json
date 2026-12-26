@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/request-join-held-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "e90e29872720cc22f170c91b1e5cacb2b52195ee",
     "frozen": [
       "packages/naive/src/interfaces/tests/request-join-held-test.ts"
     ],
