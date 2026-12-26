@@ -61,6 +61,7 @@
     "skeleton": "2c9e3bf9435bd2e31c1a3aeff62e03b2a06eb60f",
     "frozen": [
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
-    ]
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
   }
 }
