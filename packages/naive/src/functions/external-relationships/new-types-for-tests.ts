@@ -36,8 +36,13 @@ export const differences = (got: unknown, want: unknown, at = ""): readonly stri
   if (isObject(got) && isObject(want)) return [...new Set([...Object.keys(want), ...Object.keys(got)])].flatMap((k) => differences(got[k], want[k], at ? `${at}.${k}` : k));
   return JSON.stringify(got) === JSON.stringify(want) ? [] : [`${at} is ${JSON.stringify(got) ?? "not there"}, not ${JSON.stringify(want) ?? "there"}`];
 };
-/** The data model files a type under a layer of its function's other types, which nobody agrees here. */
-const unlayered = (entry: unknown): unknown => isObject(entry) ? Object.fromEntries(Object.entries(entry).filter(([k]) => k !== "layer")) : entry;
+/** An entry without what the importer decides and nobody agrees here: the layer a type is filed under, and the check that
+ *  follows each reference (nameCheck in record-references.ts). check-string-references fails on a reference no check follows. */
+const agreed = (entry: unknown): unknown => {
+  if (!isObject(entry)) return entry;
+  const { refs } = entry;
+  return { ...entry, layer: undefined, refs: Array.isArray(refs) ? refs.map((r: unknown) => isObject(r) ? { field: r.field, to: r.to } : r) : refs };
+};
 
 /** What is missing before one new type is built as agreed and the contents it closes are closed. Empty when it is done. */
 export const missing = (t: NewType, b: Build): readonly string[] => {
@@ -45,7 +50,7 @@ export const missing = (t: NewType, b: Build): readonly string[] => {
   if (!model) return [`no record type ${t.id} exists`];
   const entry = entryOf(t.id);
   return [
-    ...differences(unlayered(model), unlayered(dataModelEntryOf(entry, t.owner, ""))).map((d) => `its data model entry: ${d}`),
+    ...differences(agreed(model), agreed(dataModelEntryOf(entry, t.owner, ""))).map((d) => `its data model entry: ${d}`),
     ...differences(b.schema(t.id), schemaOf(entry, shapes)).map((d) => `its schema: ${d}`),
     ...t.writers.filter((a) => !b.writes(a).includes(t.id)).map((a) => `${a} does not write it`),
     ...t.closes.flatMap((c) => {

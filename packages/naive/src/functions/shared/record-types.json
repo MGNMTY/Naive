@@ -96,8 +96,7 @@
       "refs": [
         {
           "field": "differs[].advice",
-          "to": "advice-given",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+          "to": "advice-given"
         }
       ],
       "source_role": "of-record",

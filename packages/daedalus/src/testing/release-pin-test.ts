@@ -46,6 +46,11 @@ test("the pin is 0.3.7 or later, the first kit whose draft check asks for runnin
   assert.ok(version !== null && notNewer("0.3.7", version), `the pin is ${version ?? "none"}`);
 });
 
+test("the pin is 0.3.8 or later, the first kit whose corpus holds no case for the models that left with the kernel, so the canary runs from the release again (EE-565)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.8", version), `the pin is ${version ?? "none"}`);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });
