@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-Not built; owner F-master: the re-derived contract of Assets. The code today holds the seven kinds listed under Build contracts, and eight of the 22 processes write no record of their own.
+Not built; owner F-master: the re-derived contract of Assets. The code today holds the seventeen kinds listed under Build contracts, and eight of the 22 processes write no record of their own.
 
 ## Stakeholders and concerns
 
@@ -80,7 +80,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows what it holds, keeps it working, and lets go of it lawfully. | Goals and weights from Strategy, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the seventeen kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 14 record types owned at 10.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Systems an item is connected to: `C5:connection`. |
 | Derivation | Computed: capital program variance, construction progress, the maintenance forecast and performance, the end-of-life watchlist, dispositions due. Compiled: the asset return, the handover pack, the audit pack. | Budget and spend, both Finance's. |
 | Effects | None of its own. A shipment leaves through Supply chain and a filing through Risk and compliance. | None. |
@@ -114,6 +114,16 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `maintenance-plan` | Document | 10.3.1 | 10.3 | [maintenance-plan.json](kinds/maintenance-plan.json) |
 | `hazardous-substance` | Register | 10.4 | 10.4 | [hazardous-substance.json](kinds/hazardous-substance.json) |
 | `waste-manifest` | Commitment | 10.4.11 | 10.4 | [waste-manifest.json](kinds/waste-manifest.json) |
+| `asset-booking` | Request | 10.3.2 | 10.3 | [asset-booking.json](kinds/asset-booking.json) |
+| `construction-plan` | Program | 10.2 | 10.2 | [construction-plan.json](kinds/construction-plan.json) |
+| `cost-estimate` | Document | 10.0 | 10.0 | [cost-estimate.json](kinds/cost-estimate.json) |
+| `maintenance-procedure` | Document | 10.3.1 | 10.3 | [maintenance-procedure.json](kinds/maintenance-procedure.json) |
+| `part-disposition` | Case | 10.4 | 10.4 | [part-disposition.json](kinds/part-disposition.json) |
+| `safe-work-permit` | Request | 10.0 | 10.0 | [safe-work-permit.json](kinds/safe-work-permit.json) |
+| `site-closure` | Program | 10.4.10 | 10.4 | [site-closure.json](kinds/site-closure.json) |
+| `take-back-route` | Register | 10.4.4 | 10.4 | [take-back-route.json](kinds/take-back-route.json) |
+| `waste-stream` | Register | 10.4.11 | 10.4 | [waste-stream.json](kinds/waste-stream.json) |
+| `workplace-layout` | Document | 0 | 0 | [workplace-layout.json](kinds/workplace-layout.json) |
 
 Every contract gives each event one sender by the same rule:
 
@@ -122,20 +132,24 @@ Every contract gives each event one sender by the same rule:
 - `settle` is code's, as the schemas already say.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The ten newest kinds, from `asset-booking` to `workplace-layout`, already name code or a person for each draft event, so an agent's attempt is held.
+The schemas of the other seven still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
+| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. Record types the re-derivation binds and no contract holds yet: `fixed-asset`, `lease`, and the new types of the needs, `property-strategy`, `capital-plan`, `construction-plan`, `take-back-route` and `part-disposition` (Open work).
+The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. Record types the re-derivation binds and no contract holds yet: `fixed-asset`, `lease` and `property-strategy` (Open work).
+There is no `capital-plan`: the maintenance plan keeps the large things the business plans to buy (Torian, 2026-12-26).
 
 ## Runtime view
 
@@ -243,7 +257,7 @@ The register entry, the lease and the five new types have no model (Open work).
 |---|---|---|
 | One owner per record type | every record type of Assets has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists all 14 as having no declared writer in code yet |
 | No orphan read | every input has a writer, a computing element or a request | the same script |
-| A person commits | no agent signs a lease, approves a build, or disposes of an item | the design configs of the four shapes |
+| A person commits | no agent signs a lease, approves a build, or disposes of an item | the design configs of the six shapes |
 | One fact, one place | cost sits on the work order, the lease and the capital plan line, each citing its spend line, and is never copied from the spend register | not measured yet |
 
 ### Conditions
@@ -300,8 +314,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the five new types of the needs, and moving capital lines out of the maintenance plan.
-- One build contract each for the register entry, the lease and the five new types, with lifecycle models, and the access grant's contract brought to owner 10.0.
+- Not built; owner F-master: a record of the business's position on property. Its needs are requirements and its choice a decision today, and no field holds the day the position is looked at again.
+- One build contract each for the register entry and the lease, with lifecycle models, and the access grant's contract brought to owner 10.0.
 - The writers of all 14 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions AS-2 and AS-4 to AS-8.
