@@ -1,0 +1,60 @@
+{
+  "id": "sandbox-sync-killed",
+  "realizes": [
+    "D4"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the three sandbox rules are on main for the worker kind (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla), whose model took a create and its log line as one step and one sync at a time",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "worker",
+        "model": "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+        "design_cfg": "Sync.cfg",
+        "bug_cfgs": [
+          "SyncNoLock.cfg",
+          "SyncLateLog.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/engine/agents/openshell-bridge.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Sync.tla EveryLiveSandboxIsLogged",
+        "case": "a sync killed after the host made the sandbox and before its policy is applied: the next sync deletes it and makes one",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      },
+      {
+        "source": "Sync.tla AtMostOneRunning",
+        "case": "two syncs started at once make one sandbox",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      },
+      {
+        "source": "Sync.tla EndedLeavesNoSandbox",
+        "case": "a sync killed after the host deleted a sandbox and before the log says so: the next sync asks again and goes on",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      },
+      {
+        "source": "Worker.tla EndedLeavesNoSandbox",
+        "case": "a worker whose resume was refused and which then ended leaves no stopped sandbox, and is given no new one",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "packages/naive/src/interfaces/tests/openshell-stand-in.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
