@@ -28,6 +28,6 @@ export const asksFor = (element: ElementId, ask: { readonly title: string; reado
 export const asksTheFounder = (element: ElementId, ask: { readonly title: string; readonly id: string; readonly question: string; readonly from: From; readonly told: string }): Activity => writesOneRecord<DecisionRecord>(element, {
   title: ask.title, writes: DecisionRecord, named: ask.id, from: ask.from,
   settled: () => ({ id: ask.id, question: ask.question, status: "open" }),
-  worded: { fields: ["options"], told: `${ask.told}\nWrite two to four options in \`options\`. Each is one thing the founder could choose, whole in itself, with what it would cost or ask of them where the records say so. Favor none, and do not say which to take.\n${TO_WHOM}` },
+  worded: { fields: ["options"], told: `${ask.told}\nWrite two to four options in \`options\`. Each is one thing the founder could choose, whole in itself, with what it would cost or ask of them where the records say so. Favor none, and do not say which to take. Give each option two or three short sentences, and say a thing is missing only where the founder needs it to choose, and once.\n${TO_WHOM}` },
   open: (d) => d.status === "open",
 });
