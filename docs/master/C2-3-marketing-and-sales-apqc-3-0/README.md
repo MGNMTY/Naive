@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.
 
-Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the ten kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
+Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the eleven kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
 
 ## Stakeholders and concerns
 
@@ -78,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows who buys, reaches them in its own words at its own prices, and turns their interest into accepted orders. | Goals, the value proposition and the customer profile from Strategy, read as records. |
 | Function | 31 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person accepts segments, approves words and price lists, activates campaigns, issues quotes and orders, and commits or ends a relationship. | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the ten kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the eleven kinds under Build contracts: ten in four shared shapes, and the opportunity's own. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 23 record types owned at 3.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The tool that runs a channel: `C5:connection`. |
 | Derivation | Computed: market share, channel and site performance, pricing and promotion performance, customer measures and insight, the sales forecast, the sales budget proposal, profitability. Compiled: the marketing plan, the go-to-market plan, the proposal, the site reading copy and the communication calendar. | The money summary, Finance's. |
 | Effects | None of its own. The founder sends quotes and contacts buyers from their own tools; publishing passes the venture's publish gate. | None. |
@@ -115,6 +115,38 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `customer-journey` | Document | 3.3 (3.3.5 and 3.3.6) | [customer-journey.json](kinds/customer-journey.json) |
 | `quote` | Commitment | writer 3.5.3, owner 3.5 | [quote.json](kinds/quote.json) |
 | `sales-order` | Commitment | 3.5 (3.5.4 and 3.5.6 to 3.5.8) | [sales-order.json](kinds/sales-order.json) |
+| `opportunity` | Opportunity | 3.5 (3.5.1, 3.5.3 and 3.5.7) | [opportunity.json](kinds/opportunity.json) |
+
+An opportunity has a lifecycle of its own, on its `pipeline_stage` field. A proposal can be made again after talks, and a lost opportunity is not reopened: new interest is a new opportunity. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Opportunity" as Opportunity {
+    state "lead" as opportunity_lead
+    state "qualified" as opportunity_qualified
+    state "proposal" as opportunity_proposal
+    state "negotiation" as opportunity_negotiation
+    state "won" as opportunity_won
+    state "lost" as opportunity_lost
+    [*] --> opportunity_lead: capture !
+    opportunity_lead --> opportunity_qualified: qualify !
+    opportunity_qualified --> opportunity_proposal: offer
+    opportunity_negotiation --> opportunity_proposal: offer
+    opportunity_proposal --> opportunity_negotiation: negotiate
+    opportunity_proposal --> opportunity_won: win
+    opportunity_negotiation --> opportunity_won: win
+    opportunity_lead --> opportunity_lost: lose
+    opportunity_qualified --> opportunity_lost: lose
+    opportunity_proposal --> opportunity_lost: lose
+    opportunity_negotiation --> opportunity_lost: lose
+    opportunity_won --> [*]
+    opportunity_lost --> [*]
+  }
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`opportunity-door-test.ts`](../../../packages/naive/src/interfaces/tests/opportunity-door-test.ts) runs them.
+
+Not built (owner F-master): the guards on the opportunity, that a won one names its customer record, and that a won or lost one says why and who gave the reason.
 
 Every contract gives each event one sender by the same rule:
 
@@ -205,6 +237,33 @@ sequenceDiagram
 8. A quote issued from PL1 before step 4 is not checked again against PL2 (gap table, row 2).
 9. End: PL2 is approved, PL1 is superseded, and new quotes cite PL2.
 
+### Scenario 3: two people act on one opportunity, and a process dies (3.5.3)
+
+Trigger: the founder records a sale as won while a co-founder records that the buyer walked away. Where: the business's own folder, through the router.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: O was won
+  Note over D: opportunity:O: negotiation, and the move is judged from it
+  B->>D: O was lost, the buyer chose another
+  D->>T: lost, by the co-founder
+  Note over D: opportunity:O: negotiation to lost
+  D-->>A: refused: the record changed while this was being checked
+  Note over D: opportunity:O: stays lost
+```
+
+1. The founder records that O was won. Node `opportunity:O`: negotiation. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder records that the buyer walked away. Node `opportunity:O`: negotiation to lost (`lose`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `opportunity:O`: stays lost.
+4. Failure: without that compare, the pipeline would count a sale the buyer had turned down (Opportunity-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (Opportunity-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Opportunity-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: O is lost once, with its reason, and the founder knows.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -236,8 +295,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Document-anyone.cfg | the code today | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for segments and channels | holds |
 | Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+| [Opportunity](../D2-element-and-record-type-modules-in-effect/models/record-types/Opportunity.tla) | Opportunity-design.cfg holds | Opportunity-anyone.cfg breaks AgentNeverMoves, Opportunity-norecheck.cfg breaks EveryMoveHasARow, Opportunity-logfirst.cfg breaks LineIsNeverAhead |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The opportunity, the customer account and the other unbound types have no model (Open work).
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The customer account and the other unbound types have no model (Open work).
 
 ## Quality
 
@@ -305,7 +365,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
-- One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
+- One build contract each for the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.

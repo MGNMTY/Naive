@@ -840,6 +840,39 @@ def obligation : Table := {
     { src := "met", event := "come-round", to := some "upcoming", guards := [] }
   ]
 }
+/-- The opportunity kind's table, as describe in machine.ts gives it. -/
+def opportunity : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "lead", stage := .proposed, absorbing := false },
+    { name := "qualified", stage := .«open», absorbing := false },
+    { name := "proposal", stage := .«open», absorbing := false },
+    { name := "negotiation", stage := .«open», absorbing := false },
+    { name := "won", stage := .done, absorbing := true },
+    { name := "lost", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "capture", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "qualify", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "offer", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "negotiate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "win", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "lose", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "capture", to := some "lead", guards := [] },
+    { src := "lead", event := "qualify", to := some "qualified", guards := [] },
+    { src := "qualified", event := "offer", to := some "proposal", guards := [] },
+    { src := "negotiation", event := "offer", to := some "proposal", guards := [] },
+    { src := "proposal", event := "negotiate", to := some "negotiation", guards := [] },
+    { src := "proposal", event := "win", to := some "won", guards := [] },
+    { src := "negotiation", event := "win", to := some "won", guards := [] },
+    { src := "lead", event := "lose", to := some "lost", guards := [] },
+    { src := "qualified", event := "lose", to := some "lost", guards := [] },
+    { src := "proposal", event := "lose", to := some "lost", guards := [] },
+    { src := "negotiation", event := "lose", to := some "lost", guards := [] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/
