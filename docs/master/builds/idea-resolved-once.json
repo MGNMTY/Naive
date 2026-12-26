@@ -1,0 +1,51 @@
+{
+  "id": "idea-resolved-once",
+  "realizes": [
+    "B5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-114",
+    "EE-271",
+    "EE-279"
+  ],
+  "no_design": "a fix: EE-271 says an idea already resolved is refused without an override, and EE-114 that an idea is never rewritten; both held for one command at a time and not for two at once",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/idea-resolve.ts",
+      "packages/naive/src/engine/idea.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-271",
+        "case": "of two resolutions of one idea at once, one lands and the other is told where the idea went; the business that lost is not seeded",
+        "test": "packages/naive/src/engine/idea-resolve-race-test.ts"
+      },
+      {
+        "source": "EE-271",
+        "case": "an override that lost the race keeps the resolution it replaced",
+        "test": "packages/naive/src/engine/idea-resolve-race-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "seeding a business keeps what landed in venture.json meanwhile",
+        "test": "packages/naive/src/engine/idea-resolve-race-test.ts"
+      },
+      {
+        "source": "EE-114",
+        "case": "of two new ideas under one id at once, the first one's words stand and the second is refused",
+        "test": "packages/naive/src/engine/idea-resolve-race-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/idea-resolve-race-test.ts"
+    ],
+    "skeleton": "9b0cb86fb0dce35a2549905f8a59bceed33eb1a9",
+    "frozen": [
+      "packages/naive/src/engine/idea-resolve-race-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
