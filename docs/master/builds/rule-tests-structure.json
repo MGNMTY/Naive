@@ -56,7 +56,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-structure-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0d752dec458bd0f440b69cd4e9065929f94edc1b",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
