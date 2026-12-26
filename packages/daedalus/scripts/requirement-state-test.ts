@@ -63,6 +63,13 @@ test("a proof that met only a stand-in is counted apart and is never enough", ()
   assert.deepEqual(unmet([r], false), []);
 });
 
+test("a rule whose contract says what its tests stood in for is proven against a stand-in only", () => {
+  const says = { ...rule("Shut", "mayOpen in packages/a/gate.ts"), stands_in_for: "the locksmith" };
+  const named = only(contract([says], ["packages/a/gate-test.ts"]), { "packages/a/gate-test.ts": "// Shut: it stays shut" });
+  assert.deepEqual(named.proof, { run: [["node", "packages/a/gate-test.ts"]], standsInFor: "the locksmith" });
+  assert.ok("missing" in only(contract([says], ["packages/a/gate-test.ts"])).proof, "naming the service is no test");
+});
+
 test("the newest run on today's code decides, wherever it stands among the others", () => {
   assert.equal(state(claimed(proof), [run("passed", "now", "1"), run("failed", "now", "2")]), "failing");
   assert.equal(state(claimed(proof), [run("passed", "now", "1"), run("failed", "old", "2")]), "passing", "the code went back to what passed");
@@ -125,6 +132,17 @@ test("someone saves the code meanwhile", () => { appendFileSync(new URL("./gate.
   assert.deepEqual(read.moved, [["node", "packages/a/gate-test.ts"]]);
   assert.equal(read.ran, 0);
   assert.equal(read.requirements[0]!.state, "built", "it was never recorded, so it proves nothing");
+})));
+
+test("a contract file that names what its test stood in for reads stand-in only after a pass, and an empty name is refused", () => withRepo((root, write) => Effect.gen(function* () {
+  const file = "docs/master/D1-doors/kinds/gate.json";
+  const says = (stands_in_for: string) => JSON.stringify(contract([{ ...rule("Shut", "mayOpen in packages/a/gate.ts"), stands_in_for }], ["packages/a/gate-test.ts"]));
+  yield* write(file, says("the locksmith"));
+  const [read] = (yield* readRequirements(root, { run: true })).requirements;
+  assert.equal(read?.state, "stand-in", read?.why);
+  assert.match(read?.why ?? "", /stand-in for the locksmith/);
+  yield* write(file, says(""));
+  assert.equal((yield* Effect.exit(readRequirements(root, { run: false })))._tag, "Failure");
 })));
 
 test("a file no run read changes nothing, and a new commit alone changes nothing", () => withRepo((root, write) => Effect.gen(function* () {
