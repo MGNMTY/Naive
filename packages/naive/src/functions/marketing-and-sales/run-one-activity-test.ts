@@ -1,6 +1,5 @@
-// Proves the acceptance tests can pass, and that they fail for the right reasons. Today every one of them is red, and a
-// test nothing can pass says nothing. So 3.2.6.1 is written here as it might be built, in a stand-in program that no
-// business ever runs: with it every check holds, and each fault put into it is found.
+// Proves the acceptance tests fail for the right reasons. 3.2.6.1 is written here a second time, in a stand-in program that
+// no business ever runs: with it every check holds, and each fault put into it is found.
 //   node packages/naive/src/functions/marketing-and-sales/run-one-activity-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -47,11 +46,12 @@ test("a run that never looks at a changed campaign again is found", async () => 
 test("a run that takes the model's word for a field that is not the model's to give is found", async () => {
   assert.match((await problemsOf(specification, element, built(both(has(CAMPAIGNS), ready), open, ["schedule", "name"]))).join("\n"), /with every input in order: campaign open-day: name is "[^"]+-made-up"/);
 });
-test("the activity as it is today is found, and so is an element that does not name the record", async () => {
-  const today = (await problemsOf(specification, e3_2_6_1, built({ says: "the activity is written", reads: [], holds: () => false }, open))).join("\n");
-  assert.match(today, /the element does not name campaign among its outputs/);
-  assert.match(today, /with every input in order: campaign open-day: schedule is undefined/);
-  assert.match(today, /with campaign missing: the run does not say it waits for campaign/);
+test("an activity nobody has written is found, and so is an element that does not name the record", async () => {
+  const nameless = { ...e3_2_6_1, outputs: [] } as unknown as typeof e3_2_6_1;
+  const unbuilt = (await problemsOf(specification, nameless, built({ says: "the activity is written", reads: [], holds: () => false }, open))).join("\n");
+  assert.match(unbuilt, /the element does not name campaign among its outputs/);
+  assert.match(unbuilt, /with every input in order: campaign open-day: schedule is undefined/);
+  assert.match(unbuilt, /with campaign missing: the run does not say it waits for campaign/);
 });
 
 // The same for what 3.2.6.1 never does, on an activity that exists only here: it opens a question for a person, draws the
