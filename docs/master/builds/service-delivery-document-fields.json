@@ -2,5 +2,30 @@
   "id": "service-delivery-document-fields",
   "realizes": ["C2.5"],
   "five_step": "2026-12-15b",
-  "decisions": []
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.5",
+        "case": "MissingInput: if a record an activity requires is missing, then it raises one request for it and writes nothing else",
+        "test": "packages/naive/src/functions/service-delivery/what-silent-activities-write-test.ts"
+      },
+      {
+        "source": "C2.5",
+        "case": "WrongShape: if a record of a proposed type leaves out what its contents rest on, then it is refused",
+        "test": "packages/naive/src/functions/service-delivery/new-record-types-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/service-delivery/records-test.ts",
+      "packages/naive/src/functions/service-delivery/what-silent-activities-write-test.ts",
+      "packages/naive/src/functions/service-delivery/new-record-types-test.ts"
+    ],
+    "skeleton": "91b7829f5da486b44772744e24c27e4e17cfc17b",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
 }
