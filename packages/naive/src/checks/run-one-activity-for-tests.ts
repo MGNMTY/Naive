@@ -44,7 +44,9 @@ type Run = { readonly business: readonly Rec[]; readonly offers: readonly Rec[];
 /** The most questions one run may ask a person before the test gives up on it. */
 const MOST_ASKED = 5;
 /** What the runner and the router keep for themselves, and the request the runner raises by itself for a record type that has none. */
-const notARecord = (file: string): boolean => /^(venture\.json$|\.naive\/)/.test(file) || /(^|\/)wants-[a-z-]+\.json$/.test(file);
+const notARecord = (file: string): boolean => /^(venture\.json$|\.naive\/)/.test(file);
+/** Whether a record is the request the runner raises by itself for a record type nobody has made (../engine/program/import.ts). */
+const raisedByTheRunner = (v: Value): boolean => typeof v["wants"] === "string" && v["id"] === `wants-${v["wants"]}` && v["about"] === `${v["wants"]} is missing`;
 /** The question of its own a run waits on a person with: a yes to a record, and not a list of what the run lacks. */
 const asking = (t: RunTrace) => { const q = t.waitsOn === undefined ? undefined : t.lines.findLast((l) => l.wait === t.waitsOn)?.question; return q?.kind === "confirm" ? q : null; };
 
@@ -101,6 +103,7 @@ const runActivity = async (p: Program, activity: string, runs: readonly Run[]): 
     const files = new Map<string, Value>(), all = readdirSync(dir, { recursive: true, encoding: "utf8" });
     for (const f of all) if (f.endsWith(".json") && !f.startsWith("_drafts") && !notARecord(f)) files.set(f, read(f) ?? {});
     for (const f of drafts()) if (f.endsWith(".draft") && !notARecord(placeOfDraft(f))) files.set(placeOfDraft(f), read(`_drafts/${f}`) ?? {});
+    for (const [f, v] of files) if (raisedByTheRunner(v)) files.delete(f);
     return { trace, shown, files };
   } finally {
     await rt.dispose(); rmSync(dir, { recursive: true, force: true });

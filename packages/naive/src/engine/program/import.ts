@@ -52,9 +52,14 @@ export class RecordMissing extends Data.TaggedError("RecordMissing")<{
   readonly message: string;
 }> {}
 
-/** The id of the one request a missing record type raises: `wants-<record type>`. Pure. */
-export function requestIdFor(type: Handle): string {
-  return `wants-${type.id}`;
+/**
+ * The id of a request: the record type wanted, and what it is about when more than one of that type can be wanted. It
+ * never names who asks, so two that want the same thing meet on one request. A day is no subject: the same want on
+ * another day is the same want. With no subject it is the one request a missing record type raises. Pure.
+ */
+export function requestIdFor(type: Pick<Handle, "id">, subject?: string): string {
+  const about = subject?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return about ? `wants-${type.id}-${about}` : `wants-${type.id}`;
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
