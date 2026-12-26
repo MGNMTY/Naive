@@ -1,0 +1,40 @@
+{
+  "id": "postgres-18",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546"
+  ],
+  "no_design": "It pins one version and touches no layer of the product. The code came first: it was written before this record, so no commit exists where its tests failed, and skeleton is left empty.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a machine has several versions, a newer one among them: the tests run on 18",
+        "test": "packages/naive/src/store/postgres/postgres-version-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a machine has only another version, or none, or the server it is given is another version: refused, with what it has and what it needs",
+        "test": "packages/naive/src/store/postgres/postgres-version-test.ts"
+      },
+      {
+        "source": "EE-355",
+        "case": "the version the tests accept, the image CI starts and the package CI installs drift apart: the register check fails and names the place",
+        "test": "packages/daedalus/scripts/check-stack-register-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/postgres-version-test.ts",
+      "packages/daedalus/scripts/check-stack-register-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf"
+  }
+}
