@@ -1,0 +1,60 @@
+{
+  "id": "approved-document-holds",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-312",
+    "EE-300"
+  ],
+  "no_design": "a fix: only a person approves or publishes a document and an agent's attempt is held or refused (EE-312), and what a person approved stays what they approved (EE-300), and the door never asked the document kind about an artifact write",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/kinds/document.ts",
+      "packages/naive/src/engine/agents/workers.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-312",
+        "case": "an agent's or a program's change to a document a person approved is held, and the stored record is untouched",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      },
+      {
+        "source": "EE-312",
+        "case": "an agent's approval in a person's name is held, on a new document too",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "an agent's taking an approval away, or a published document back, is held",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      },
+      {
+        "source": "EE-312",
+        "case": "an agent may not publish a document, approved or not",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      },
+      {
+        "source": "EE-312",
+        "case": "an agent still drafts and redrafts a document nobody approved, and the same bytes again pass",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "a person approves, rewords, publishes and takes an approval away",
+        "test": "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
