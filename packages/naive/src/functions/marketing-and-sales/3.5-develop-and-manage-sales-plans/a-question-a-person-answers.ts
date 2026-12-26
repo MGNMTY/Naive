@@ -12,12 +12,12 @@
 //
 // A model never takes an option off that a person put there or withdrew, never says who proposed one, and never answers.
 
-import { liveCandidates, type Candidate } from "../../../engine/decision-candidates.ts";
+import { liveCandidates } from "../../../engine/decision-candidates.ts";
 import { create, modify } from "../../../engine/program/acts.ts";
 import type { Brief, Facts, GenerateTask, Rec } from "../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
-import { MarketingAndSalesAgent } from "../../shared/owed.ts";
-import { all, type Kept } from "./what-a-run-reads.ts";
+import { AGENT, besideTheirs, isTheirs, newOn, wrongNextAnswer, wrongReasons, type Candidate } from "../reasons-and-choices.ts";
+import { all, drafted, refusedIn, type Kept } from "../what-a-run-reads.ts";
 import { notShown } from "./words-the-records-hold.ts";
 
 /** One question that is due: its id, its words, what the model is shown, and the records a reason may name. */
@@ -31,21 +31,11 @@ export type Due = {
 };
 
 const FEWEST = 2, MOST = 3;
-const AGENT = { kind: "agent" as const, id: MarketingAndSalesAgent.id };
-const decisionOf = (r: Rec): Kept<DecisionRecord> => ({ ...(r.value as unknown as DecisionRecord), id: r.id });
-/** An option only a person may change: one they put there, or one they withdrew. */
-const isAPersons = (c: Candidate): boolean => c.proposed_by.kind === "person" || c.withdrawn_at !== undefined;
-const byUs = (c: Candidate): Candidate => ({ ...c, proposed_by: AGENT });
+/** The quarter a day is in, as an id holds it: `2026-q1`. */
+export const quarterOf = (day: string): string => `${day.slice(0, 4)}-q${Math.ceil(Number(day.slice(5, 7)) / 3)}`;
 
-const unsoundReason = (d: Pick<DecisionRecord, "reasons">, due: Due): string | null => {
-  if (!d.reasons?.length) return "it gives no reason";
-  for (const r of d.reasons) {
-    const stray = r.citations?.find((c) => !due.refs.includes(c.ref));
-    if (stray) return `the reason "${r.claim}" rests on ${stray.ref}, which is none of the records this question rests on now: ${due.refs.join(", ")}`;
-    if (!r.citations?.length && !due.gap) return `the reason "${r.claim}" names no record it rests on`;
-  }
-  return null;
-};
+/** Why the reasons do not rest on the records there are now, or null. */
+const unsoundReason = (d: Pick<DecisionRecord, "reasons">, due: Due): string | null => wrongReasons(d.reasons, due.refs, undefined, () => due.gap);
 /** An option as the model may put it: with its reason, and with no name or number the records do not hold. */
 const unsoundOption = (c: Candidate, due: Due): string | null => !c.why?.trim() ? `option ${c.id} does not say why` : notShown(c.label, [due.question, due.shown]) ?? notShown(c.why, [due.question, due.shown]);
 
@@ -58,7 +48,7 @@ export const questions = (prefix: string, due: (_f: Facts) => readonly Due[]) =>
 
   /** What is wrong with the options and reasons of a draft that is not answered, or null. */
   const refuse = (r: Rec, f: Facts): string | null => {
-    const d = decisionOf(r), q = dueOf(f, r.id), options = d.candidates ?? [], theirs = (standing(f, r.id)?.candidates ?? []).filter(isAPersons);
+    const d = drafted(DecisionRecord, r), q = dueOf(f, r.id), options = d.candidates ?? [], theirs = (standing(f, r.id)?.candidates ?? []).filter(isTheirs);
     if (!q) return `${r.id} is not a question that is due`;
     if (options.length < FEWEST || options.length > MOST) return `it gives ${options.length} option${options.length === 1 ? "" : "s"}, and ${FEWEST} or ${MOST} are wanted`;
     if (new Set(options.map((c) => c.id)).size < options.length) return "two options have one id";
@@ -67,7 +57,7 @@ export const questions = (prefix: string, due: (_f: Facts) => readonly Due[]) =>
     return options.map((c) => unsoundOption(c, q)).find((x) => x !== null) ?? unsoundReason(d, q) ?? (d.reasons ?? []).map((x) => notShown(x.claim, [q.question, q.shown])).find((x) => x !== null) ?? null;
   };
   /** The options are the agent's, whatever the model said, and a person's own stay beside them. */
-  const finish = (r: Rec, f: Facts): Rec => ({ ...r, value: { ...r.value, candidates: [...(standing(f, r.id)?.candidates ?? []).filter(isAPersons), ...(decisionOf(r).candidates ?? []).map(byUs)] } });
+  const finish = (r: Rec, f: Facts): Rec => ({ ...r, value: { ...r.value, candidates: besideTheirs(r.value, standing(f, r.id)) } });
 
   /** What the task that asks a question for the first time does. */
   const ask = {
@@ -84,20 +74,17 @@ export const questions = (prefix: string, due: (_f: Facts) => readonly Due[]) =>
     act: modify(DecisionRecord, ["candidates", "proposed"], names), fills: ["candidates", "proposed"],
     each: (f: Facts) => due(f).flatMap((q) => { const d = standing(f, q.id); return d?.status === "decided" ? [brief(q, { the_question_as_it_stands: stands(d), the_answer_a_person_gave: d.answer, ...(d.proposed ? { the_proposal_that_waits: d.proposed.answer } : {}) })] : []; }),
     refuse: (r: Rec, f: Facts): string | null => {
-      const d = decisionOf(r), q = dueOf(f, r.id), had = standing(f, r.id)?.candidates ?? [], added = (d.candidates ?? []).filter((c) => !had.some((h) => h.id === c.id));
-      if (!q) return `${r.id} is not a question that is due`;
-      if (!d.proposed) return "it proposes no answer";
-      if (!liveCandidates({ candidates: [...had, ...added] }).some((c) => c.id === d.proposed?.answer)) return `${d.proposed.answer} is the id of no option that is still on the table`;
-      return added.map((c) => unsoundOption(c, q)).find((x) => x !== null) ?? null;
+      const d = drafted(DecisionRecord, r), q = dueOf(f, r.id), was = standing(f, r.id);
+      if (!q || !was) return `${r.id} is not a question that is due and answered`;
+      return wrongNextAnswer(d, was) ?? newOn(d, was).map((c) => unsoundOption(c, q)).find((x) => x !== null) ?? null;
     },
     /** Every option stays as it stands, a new one is added at the end, and the answer that was given is no proposal. */
     finish: (r: Rec, f: Facts): Rec => {
-      const d = decisionOf(r), was = standing(f, r.id), had = was?.candidates ?? [], answer = d.proposed?.answer;
+      const d = drafted(DecisionRecord, r), was = standing(f, r.id), answer = d.proposed?.answer;
       if (!was || answer === undefined) return r;
       if (answer === was.answer) { const { proposed: _waits, ...rest } = was; return { ...r, value: rest }; }
       if (answer === was.proposed?.answer) return { ...r, value: { ...was } };
-      const added = (d.candidates ?? []).filter((c) => c.id === answer && !had.some((h) => h.id === c.id)).map(byUs);
-      return { ...r, value: { ...r.value, candidates: [...had, ...added], proposed: { answer, drafted_by: AGENT } } };
+      return { ...r, value: { ...r.value, candidates: [...(was.candidates ?? []), ...newOn(d, was).map((c) => ({ ...c, proposed_by: AGENT }))], proposed: { answer, drafted_by: AGENT } } };
     },
   };
   /** Every question that is due and is not kept as it should be. A person's answer is never held against the records. */
@@ -109,7 +96,7 @@ export const questions = (prefix: string, due: (_f: Facts) => readonly Due[]) =>
       const fault = liveCandidates(d).length < FEWEST ? "it leaves fewer than two options to choose from" : unsoundReason(d, q);
       return fault ? [`${q.id}: ${fault}`] : [];
     }),
-    ...tasks.flatMap((t) => f.undrafted?.get(t) ?? []),
+    ...refusedIn(f, ...tasks),
   ];
   return { ask, again, propose, wrong } satisfies { ask: Partial<GenerateTask>; again: Partial<GenerateTask>; propose: Partial<GenerateTask>; wrong: unknown };
 };

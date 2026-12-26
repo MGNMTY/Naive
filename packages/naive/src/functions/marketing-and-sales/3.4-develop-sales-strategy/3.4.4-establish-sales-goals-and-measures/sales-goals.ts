@@ -5,7 +5,11 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { firstOf, isCurrency, moneyIn, names, nextRequestFor, recordsOf, requestsFor, sameSet, says } from "../what-the-words-rest-on.ts";
+import { nextId, under } from "../../records-under-one-name.ts";
+import { all } from "../../what-a-run-reads.ts";
+import { names, says } from "../../what-a-text-says.ts";
+import { isCurrency, moneyIn } from "../money-in-a-text.ts";
+import { firstOf, sameSet } from "../what-is-wrong-with-a-draft.ts";
 
 export const SALES_GOALS = "wants-goal-sales-";
 /** The words a request uses when it can propose no number, and why it cannot. */
@@ -29,13 +33,13 @@ const read = (f: Facts, goal: Goal): Served => {
   return { goal, target: measure?.unit !== undefined && due !== undefined ? { amount: Number(measure.target), currency: measure.unit, due } : null, lacks: [...(measure ? [] : [LACKS_TARGET]), ...(due === undefined ? [LACKS_DATE] : [])] };
 };
 /** The goal of the business as a whole that is in force. One that says how much money by when comes first, and of those the earliest. A goal of the sales function is what this process asks for, so it is never read as the goal to serve. */
-export const servedGoal = (f: Facts): Served | null => recordsOf(f, Goal).filter((g) => g.status === "active" && g.kind === "venture").map((g) => read(f, g))
+export const servedGoal = (f: Facts): Served | null => all(f, Goal).filter((g) => g.status === "active" && g.kind === "venture").map((g) => read(f, g))
   .toSorted((a, b) => Number(b.target !== null) - Number(a.target !== null) || (a.goal.due ?? "9999").localeCompare(b.goal.due ?? "9999") || a.goal.id.localeCompare(b.goal.id))[0] ?? null;
 
 const STAGES: readonly Opportunity["pipeline_stage"][] = ["won", "negotiation", "proposal", "qualified", "lead"];
 /** Every opportunity that is not lost, the furthest on first. */
-const inHand = (f: Facts): readonly Opportunity[] => recordsOf(f, Opportunity).filter((o) => o.pipeline_stage !== "lost").toSorted((a, b) => STAGES.indexOf(a.pipeline_stage) - STAGES.indexOf(b.pipeline_stage) || a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
-const sold = (f: Facts): readonly Product[] => recordsOf(f, Product).filter((p) => p.status === "live");
+const inHand = (f: Facts): readonly Opportunity[] => all(f, Opportunity).filter((o) => o.pipeline_stage !== "lost").toSorted((a, b) => STAGES.indexOf(a.pipeline_stage) - STAGES.indexOf(b.pipeline_stage) || a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
+const sold = (f: Facts): readonly Product[] => all(f, Product).filter((p) => p.status === "live");
 
 /** How the sales in hand stand against a target, and which of them cannot be counted: they have no value, or one in another currency. */
 const standing = (f: Facts, t: Target): { readonly is: keyof typeof STANDS; readonly uncounted: readonly Opportunity[] } => {
@@ -66,7 +70,7 @@ const targetUnsaid = (about: string, t: Target): string | null => firstOf([
 ]);
 /** What a request says that the records no longer do, or null. An open request is brought up to date by this and its basis alone. */
 export const goalsProblem = (about: string, f: Facts): string | null => {
-  const g = servedGoal(f), all = recordsOf(f, Product), live = sold(f), gone = all.filter((p) => p.status !== "live" && says(about, p.name) && !live.some((l) => says(l.name, p.name)));
+  const g = servedGoal(f), live = sold(f), gone = all(f, Product).filter((p) => p.status !== "live" && says(about, p.name) && !live.some((l) => says(l.name, p.name)));
   const products = [...live.map((p) => !says(about, p.name) && `it does not name ${p.name}, which can be sold`), gone.length > 0 && `it names ${gone.map((p) => p.name).join(", ")}, which cannot be sold`];
   if (!g?.target) return firstOf([
     !says(about, NO_NUMBER) && `it does not say "${NO_NUMBER}"`, moneyIn(about).length > 0 && "it names a sum of money that no goal on record asks for",
@@ -87,10 +91,10 @@ export const goalsDraftProblem = (about: string, f: Facts): string | null => {
 
 const base = (f: Facts): string => `${SALES_GOALS}${f.today.slice(0, 4)}`;
 /** The requests of this year, first to last. */
-export const goalRequests = (f: Facts): readonly Request[] => requestsFor(recordsOf(f, Request), base(f));
+export const goalRequests = (f: Facts): readonly Request[] => under(all(f, Request), base(f));
 /** The id of the request to raise now, or null. One a person has answered gets another beside it only for a new target, a new date, or a gap that opened or closed. */
 export const requestToRaise = (f: Facts): string | null => {
-  const last = goalRequests(f).at(-1), id = nextRequestFor(goalRequests(f), base(f), f.today), t = servedGoal(f)?.target;
+  const last = goalRequests(f).at(-1), id = nextId(goalRequests(f), base(f), f.today), t = servedGoal(f)?.target;
   if (!last) return id;
   if (last.status === "requested" || !t) return null;
   return targetUnsaid(last.about, t) !== null || says(last.about, STANDS.reach) !== (standing(f, t).is === "reach") ? id : null;

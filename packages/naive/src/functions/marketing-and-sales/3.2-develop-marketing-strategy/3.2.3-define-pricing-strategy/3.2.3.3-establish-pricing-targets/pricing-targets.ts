@@ -11,8 +11,9 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
-import type { Candidate } from "../../one-open-question.ts";
-import { all, numbersIn, says } from "../../what-the-records-say.ts";
+import { type Candidate } from "../../../reasons-and-choices.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { numbersIn, says } from "../../../what-a-text-says.ts";
 import { STRATEGY, costedPoints, isBeingDrawnUp, keeps, marginOf, names, setsOf, strategyOf, type Point } from "../pricing-question.ts";
 
 type Outcome = NonNullable<DecisionRecord["outcomes"]>[number];

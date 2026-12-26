@@ -6,7 +6,8 @@ import { daysBetween } from "../../../../../platform/clock.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
-import { AGENT, refusedIn, unanswered, valuesOf, wrongReason } from "../../what-a-worker-may-say.ts";
+import { AGENT, citing, isUnanswered, wrongReasons } from "../../../reasons-and-choices.ts";
+import { all, refusedIn } from "../../../what-a-run-reads.ts";
 
 const SPEND = "Spend what the plan asks for";
 /** A money summary older than this many days says nothing about today. */
@@ -18,8 +19,8 @@ const MONEY = "money-summary";
 type Asking = MarketingPlan & { readonly budget_request: NonNullable<MarketingPlan["budget_request"]> };
 const sum = (m: Asking["budget_request"]): string => `${m.value} ${m.currency}`;
 /** The plans that ask for a sum. A plan that was retired or replaced asks for nothing. */
-export const plansAsking = (f: Facts): readonly Asking[] => valuesOf(f, MarketingPlan).filter((p): p is Asking => p.budget_request !== undefined && p.status !== "retired" && p.status !== "superseded");
-const askedOf = (f: Facts, plan: MarketingPlan): DecisionRecord | undefined => valuesOf(f, DecisionRecord).find((d) => d.id === idOf(plan));
+export const plansAsking = (f: Facts): readonly Asking[] => all(f, MarketingPlan).filter((p): p is Asking => p.budget_request !== undefined && p.status !== "retired" && p.status !== "superseded");
+const askedOf = (f: Facts, plan: MarketingPlan): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === idOf(plan));
 
 const questionOf = (p: Asking): string => `Should the business spend the ${sum(p.budget_request)} the marketing plan ${p.id} asks for, spend less, or put the money elsewhere?`;
 const outcomesOf = (p: Asking): NonNullable<DecisionRecord["outcomes"]> => p.objectives.map((o) => ({ id: o.id, projected: o.statement, ...(o.measure === undefined ? {} : { measure: o.measure }), ...(o.by === undefined ? {} : { by: o.by }) }));
@@ -28,7 +29,7 @@ const outcomesOf = (p: Asking): NonNullable<DecisionRecord["outcomes"]> => p.obj
 const whole = (m: NonNullable<MoneySummary["cash"]>) => ({ value: m.amount / 10 ** (new Intl.NumberFormat("en", { style: "currency", currency: m.currency }).resolvedOptions().maximumFractionDigits ?? 2), currency: m.currency });
 /** What the worker is shown of the business's cash. A summary that is too old is shown by its day alone, so no reason can claim anything about today from it. */
 const cashAt = (f: Facts) => {
-  const m = valuesOf(f, MoneySummary)[0];
+  const m = all(f, MoneySummary)[0];
   if (!m) return { state: "none" as const, says: "No money summary is on record." };
   const day = (m.as_of ?? m.synced_at)?.slice(0, 10);
   if (day === undefined || daysBetween(day, f.today) > A_MONTH) return { state: "old" as const, ref: MONEY, as_of: day ?? "a day it does not name" };
@@ -44,7 +45,7 @@ const briefFor = (f: Facts, p: Asking): Brief => {
   };
 };
 /** The questions nobody has answered, to be brought up to date with the plan and the cash. */
-export const toRedraw = (f: Facts): readonly Brief[] => plansAsking(f).filter((p) => { const d = askedOf(f, p); return d !== undefined && unanswered(d); }).map((p) => briefFor(f, p));
+export const toRedraw = (f: Facts): readonly Brief[] => plansAsking(f).filter((p) => { const d = askedOf(f, p); return d !== undefined && isUnanswered(d); }).map((p) => briefFor(f, p));
 /** The plans whose question was never put. */
 export const toAsk = (f: Facts): readonly Brief[] => plansAsking(f).filter((p) => !askedOf(f, p)).map((p) => briefFor(f, p));
 
@@ -52,9 +53,9 @@ export const toAsk = (f: Facts): readonly Brief[] => plansAsking(f).filter((p) =
 export const wrongWith = (draft: Rec, f: Facts): string | null => {
   const p = plansAsking(f).find((x) => idOf(x) === draft.id), reasons = (draft.value as DecisionRecord).reasons ?? [];
   if (!p) return `no marketing plan asks for money under ${draft.id}`;
-  const shown = shownFor(f, p), cash = shown.cash, wrong = wrongReason(reasons, shown, [planRef(p), ...(cash.state === "none" ? [] : [MONEY])]);
+  const shown = shownFor(f, p), cash = shown.cash, wrong = wrongReasons(reasons, [planRef(p), ...(cash.state === "none" ? [] : [MONEY])], shown, (r) => cash.state === "none" && r.kind === "context");
   if (wrong !== null) return wrong;
-  const on = (ref: string) => reasons.filter((r) => r.citations?.some((c) => c.ref === ref));
+  const on = (ref: string) => citing(reasons, ref);
   if (!on(planRef(p)).length) return `no reason says what the money is asked for, resting on ${planRef(p)}`;
   if (cash.state === "none") return reasons.some((r) => r.kind === "context" && !r.citations?.length) ? null : "no money summary is on record, and no reason of kind context says that what the business can afford was not looked at";
   if (cash.state === "old") return on(MONEY).length && on(MONEY).every((r) => r.kind === "context" && r.claim.includes(cash.as_of)) ? null : `the money summary is too old to speak for or against, so a reason that rests on it is of kind context and names ${cash.as_of}`;
@@ -84,7 +85,7 @@ export const spendingWrong = (...tasks: readonly string[]) => (f: Facts): readon
     const d = askedOf(f, p), now = sum(p.budget_request);
     if (!d) return [`nobody is asked about the ${now} of ${p.id}`];
     // The new answer beside a given one is held for a person, so it is not live and no check can ask for it here.
-    if (!unanswered(d)) return [];
+    if (!isUnanswered(d)) return [];
     if (d.question !== questionOf(p) || JSON.stringify(d.outcomes) !== JSON.stringify(outcomesOf(p))) return [`${d.id} does not ask about ${p.id} as it is now`];
     const wrong = wrongWith({ id: d.id, value: d }, f);
     return wrong === null ? [] : [`${d.id}: ${wrong}`];

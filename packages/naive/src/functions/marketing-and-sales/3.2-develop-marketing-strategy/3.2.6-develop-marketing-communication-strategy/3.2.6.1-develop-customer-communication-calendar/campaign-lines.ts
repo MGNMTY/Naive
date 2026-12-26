@@ -12,7 +12,7 @@ import { modify, placeOf } from "../../../../../engine/program/acts.ts";
 import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";
-import { all } from "../../what-the-records-say.ts";
+import { all } from "../../../what-a-run-reads.ts";
 
 type Line = NonNullable<Campaign["schedule"]>[number];
 

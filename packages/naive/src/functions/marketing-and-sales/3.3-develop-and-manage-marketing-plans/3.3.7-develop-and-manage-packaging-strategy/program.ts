@@ -16,7 +16,7 @@ import { Segment } from "../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
-import { nothingWrong, once } from "../what-a-worker-may-say.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { optionsWrong, settled as settledOptions, toDraw, toDrawAgain, toPackage, withPatches, wrongOptions } from "./3.3.7.1-plan-packaging-strategy/packaging-options.ts";
 import { toOpen, toWeigh, untold, wrongFinding } from "./3.3.7.2-test-packaging-options/what-the-tests-showed.ts";
 import { chosen, reworded, toSendOn, unasked } from "./3.3.7.3-execute-packaging-strategy/packaging-request.ts";
@@ -53,7 +53,7 @@ export const program = process(e3_3_7, {
   activities: {
     "3.3.7.1": activity({
       title: "Plan packaging strategy",
-      entry: once("a product is being built or on sale", [Product], (f) => toPackage(f).length > 0),
+      entry: needs("a product is being built or on sale", [Product], (f) => toPackage(f).length > 0),
       exit: nothingWrong("each product being built or on sale has a question how to package it, and until a person answers its options fit the records as they are now", [Product, DecisionRecord], optionsWrong("3.3.7.1.N1", "3.3.7.1.N2")),
       // What is there is brought up to date before anything new is drafted, so a question is never drafted twice in one run.
       tasks: {
@@ -73,7 +73,7 @@ export const program = process(e3_3_7, {
     }),
     "3.3.7.2": activity({
       title: "Test packaging options",
-      entry: once("a packaging decision with at least two options waits, and a test planned for it has results", [DecisionRecord, PreRegistration], (f) => toWeigh(f).length > 0),
+      entry: needs("a packaging decision with at least two options waits, and a test planned for it has results", [DecisionRecord, PreRegistration], (f) => toWeigh(f).length > 0),
       exit: nothingWrong("each packaging decision whose tests have results is put to a person with what they showed", [DecisionRecord, PreRegistration], untold("3.3.7.2.N1")),
       tasks: {
         "3.3.7.2.N1": task.worker.generate({
@@ -84,7 +84,7 @@ export const program = process(e3_3_7, {
     }),
     "3.3.7.3": activity({
       title: "Execute packaging strategy",
-      entry: once("a person has chosen a new package for a product that has a record and is not retired", [DecisionRecord, Product], chosen),
+      entry: needs("a person has chosen a new package for a product that has a record and is not retired", [DecisionRecord, Product], chosen),
       exit: nothingWrong("each package a person chose has a request to put it on its product, in the words of the answer as it is now", [DecisionRecord, Product, Request], unasked),
       tasks: {
         "3.3.7.3.N1": task.code.compute({
@@ -99,7 +99,7 @@ export const program = process(e3_3_7, {
     }),
     "3.3.7.4": activity({
       title: "Refine packaging",
-      entry: once("a person has chosen a package and a customer has met trouble", [DecisionRecord, SupportCase], someTrouble),
+      entry: needs("a person has chosen a package and a customer has met trouble", [DecisionRecord, SupportCase], someTrouble),
       exit: nothingWrong("each question whether to change a package rests on the cases there are, and no new trouble with a package is left unread", [DecisionRecord, SupportCase], changeWrong("3.3.7.4.N1", "3.3.7.4.N2", "3.3.7.4.N3")),
       tasks: {
         "3.3.7.4.N1": task.worker.generate({

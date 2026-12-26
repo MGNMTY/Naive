@@ -4,8 +4,8 @@ import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
-import { questions, type Due } from "../../a-question-a-person-answers.ts";
-import { all, fileOf, quarterOf } from "../../what-a-run-reads.ts";
+import { quarterOf, questions, type Due } from "../../a-question-a-person-answers.ts";
+import { all, fileOf } from "../../../what-a-run-reads.ts";
 
 /** The people the work can be shared among: two at least, in a business that is not one person doing everything. */
 export const team = (f: Facts): NonNullable<People["people"]> => all(f, People).flatMap((p) => p.mode === "solo" || (p.people ?? []).length < 2 ? [] : p.people ?? []);

@@ -5,25 +5,27 @@
 import type { Brief, Facts, Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-import { AGENT, citedIn, madeUpNumber, refusedIn, unanswered, valuesOf, wrongReason } from "../../what-a-worker-may-say.ts";
-import { CHANGE, FIND_CAUSE, KEEP, chosenIn, packagesInUse, productOf, type Candidate } from "../packaging-decisions.ts";
+import { AGENT, citedIn, isUnanswered, newOn, wrongNextAnswer, wrongReasons, type Candidate } from "../../../reasons-and-choices.ts";
+import { all, refusedIn } from "../../../what-a-run-reads.ts";
+import { madeUpNumber } from "../../../what-a-text-says.ts";
+import { CHANGE, FIND_CAUSE, KEEP, chosenIn, packagesInUse, productOf } from "../packaging-decisions.ts";
 
 const refOf = (c: SupportCase): string => `support-case/${c.id}`;
 /** The cases in which a customer met trouble. A question asks for something and reports none. */
-const troubles = (f: Facts): readonly SupportCase[] => valuesOf(f, SupportCase).filter((c) => c.kind !== "question");
+const troubles = (f: Facts): readonly SupportCase[] => all(f, SupportCase).filter((c) => c.kind !== "question");
 /** The questions put about changing one product's package, latest first. */
-const changesOf = (f: Facts, product: string): readonly DecisionRecord[] => valuesOf(f, DecisionRecord).filter((d) => d.id.startsWith(`${CHANGE}${product}-`) && productOf(d) === product).toSorted((a, b) => (a.id < b.id ? 1 : -1));
+const changesOf = (f: Facts, product: string): readonly DecisionRecord[] => all(f, DecisionRecord).filter((d) => d.id.startsWith(`${CHANGE}${product}-`) && productOf(d) === product).toSorted((a, b) => (a.id < b.id ? 1 : -1));
 /** The cases a question rests on. */
 const behind = (d: DecisionRecord): readonly string[] => [...new Set([...citedIn(d.reasons), ...(d.candidates ?? []).flatMap((c) => c.evidence ?? [])])];
 
 type InUse = { readonly product: string; readonly chosen: DecisionRecord; readonly changes: readonly DecisionRecord[]; readonly open: DecisionRecord | undefined };
 export const inUse = (f: Facts): readonly InUse[] => packagesInUse(f).flatMap((chosen) => {
   const product = productOf(chosen), changes = product === null ? [] : changesOf(f, product);
-  return product === null ? [] : [{ product, chosen, changes, open: changes.find(unanswered) }];
+  return product === null ? [] : [{ product, chosen, changes, open: changes.find(isUnanswered) }];
 });
 /** The cases a new question may rest on: those that came in once the package was chosen, less those an earlier question was already answered on. */
 const unheard = (f: Facts, u: InUse): readonly SupportCase[] => {
-  const heard = new Set(u.changes.filter((d) => !unanswered(d)).flatMap(behind));
+  const heard = new Set(u.changes.filter((d) => !isUnanswered(d)).flatMap(behind));
   return troubles(f).filter((c) => !heard.has(refOf(c)) && c.opened.slice(0, 10) >= (u.chosen.decided_at ?? "").slice(0, 10));
 };
 /** Whether a package is in use and a customer has met trouble. */
@@ -60,10 +62,8 @@ export const wrongQuestion = (draft: Rec, f: Facts): string | null => {
   const d = draft.value as DecisionRecord, u = usedIn(f, d);
   if (!u) return `${draft.id} is about no package in use`;
   const cases = unheard(f, u), shown = shownFor(u, cases);
-  const wrong = wrongOptions(d.candidates ?? [], cases, shown) ?? wrongReason(d.reasons, shown, cases.map(refOf));
+  const wrong = wrongOptions(d.candidates ?? [], cases, shown) ?? wrongReasons(d.reasons, cases.map(refOf), shown);
   if (wrong !== null) return wrong;
-  const bare = d.reasons?.find((r) => !r.citations?.length);
-  if (bare) return `"${bare.claim}" names no case it comes from`;
   if (!d.outcomes?.length) return "it does not say what should be better afterwards";
   const unchecked = d.outcomes.find((o) => !o.measure?.trim());
   return unchecked ? `${unchecked.id} does not say how it is checked` : d.outcomes.map((o) => madeUpNumber(`${o.projected} ${o.measure ?? ""}`, shown)).find((x) => x !== null) ?? null;
@@ -84,22 +84,18 @@ const answered = (f: Facts): readonly { readonly u: InUse; readonly d: DecisionR
 export const toQuestionAnswer = (f: Facts): readonly Brief[] => answered(f).map(({ u, d, cases }) => ({
   about: d.id, inputs: { cases: shownFor(u, cases).cases, options: (d.candidates ?? []).map((c) => ({ id: c.id, label: c.label, why: c.why ?? null })), answer: d.answer ?? null, reasons_then: d.reasons ?? [], waiting_answer: d.proposed?.answer ?? null }, fixed: { id: d.id },
 }));
-const fresh = (draft: Rec, d: DecisionRecord): readonly Candidate[] => ((draft.value as DecisionRecord).candidates ?? []).filter((c) => !d.candidates?.some((x) => x.id === c.id));
 /** What is wrong with an answer put beside the one a person gave, or null. */
 export const wrongProposal = (draft: Rec, f: Facts): string | null => {
-  const at = answered(f).find((x) => x.d.id === draft.id), to = (draft.value as DecisionRecord).proposed?.answer;
+  const at = answered(f).find((x) => x.d.id === draft.id), d = draft.value as DecisionRecord;
   if (!at) return `${draft.id} is no answered question whose cases are there`;
-  const added = fresh(draft, at.d), known = [...(at.d.candidates ?? []), ...added];
-  if (to === undefined || !known.some((c) => c.id === to)) return "the proposed answer is the id of one of the options";
-  if (to === at.d.answer) return "the proposed answer is the one the person gave already, so leave the record out";
-  if (added.some((c) => c.id !== to)) return "add no option but the one you propose";
+  if (d.proposed?.answer === at.d.answer) return "the proposed answer is the one the person gave already, so leave the record out";
   const shown = shownFor(at.u, at.cases);
-  return added.map((c) => (c.why?.trim() ? madeUpNumber(`${c.label} ${c.why}`, shown) ?? wrongOption(c, at.cases) : `${c.id} does not say why`)).find((x) => x !== null) ?? null;
+  return wrongNextAnswer(d, at.d) ?? newOn(d, at.d).map((c) => (c.why?.trim() ? madeUpNumber(`${c.label} ${c.why}`, shown) ?? wrongOption(c, at.cases) : `${c.id} does not say why`)).find((x) => x !== null) ?? null;
 };
 /** The answer that waits, and its option added to the ones there, which are not touched. */
 export const proposal = (draft: Rec, f: Facts): Rec => {
   const d = answered(f).find((x) => x.d.id === draft.id)?.d;
-  return d ? { id: d.id, value: { ...d, candidates: [...(d.candidates ?? []), ...fresh(draft, d).map(option)], proposed: { answer: (draft.value as DecisionRecord).proposed?.answer, drafted_by: AGENT } } } : draft;
+  return d ? { id: d.id, value: { ...d, candidates: [...(d.candidates ?? []), ...newOn(draft.value as DecisionRecord, d).map(option)], proposed: { answer: (draft.value as DecisionRecord).proposed?.answer, drafted_by: AGENT } } } : draft;
 };
 
 /** What is still wrong once the tasks have run. A product with trouble and no question is none: the worker found no case that speaks of the package. */

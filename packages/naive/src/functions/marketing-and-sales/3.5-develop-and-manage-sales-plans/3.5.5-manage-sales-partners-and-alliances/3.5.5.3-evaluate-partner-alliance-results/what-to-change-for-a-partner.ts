@@ -3,8 +3,8 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { questions, type Due } from "../../a-question-a-person-answers.ts";
-import { all, quarterOf } from "../../what-a-run-reads.ts";
+import { quarterOf, questions, type Due } from "../../a-question-a-person-answers.ts";
+import { all } from "../../../what-a-run-reads.ts";
 import { activePartners } from "../active-partners.ts";
 
 /** One question for each company, also when two partner records name it. */

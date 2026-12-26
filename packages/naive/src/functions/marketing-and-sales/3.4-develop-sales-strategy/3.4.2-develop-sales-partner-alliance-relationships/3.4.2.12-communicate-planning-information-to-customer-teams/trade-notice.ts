@@ -2,7 +2,9 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import type { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
-import { firstOf, names, recordsOf, says } from "../../what-the-words-rest-on.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { names, says } from "../../../what-a-text-says.ts";
+import { firstOf } from "../../what-is-wrong-with-a-draft.ts";
 import { pairsOf, tradePrograms, type Pair } from "../trade-programs.ts";
 
 export const NOTICE = "trade-notice-";
@@ -18,7 +20,7 @@ export const notices = (f: Facts): readonly Notice[] => toTell(f).flatMap((p) =>
   const { campaign } = p;
   if (!isAgreed(campaign) || !p.customer) return [];
   const id = `${NOTICE}${campaign.id}-${p.who}-${campaign.starts}-${campaign.ends}`;
-  return [{ ...p, campaign, id, now: recordsOf(f, Interaction).find((x) => x.id === id) }];
+  return [{ ...p, campaign, id, now: all(f, Interaction).find((x) => x.id === id) }];
 });
 
 /** What is wrong with what a message is said to be about, or null. It names the promotion and its two days, and no other day. */

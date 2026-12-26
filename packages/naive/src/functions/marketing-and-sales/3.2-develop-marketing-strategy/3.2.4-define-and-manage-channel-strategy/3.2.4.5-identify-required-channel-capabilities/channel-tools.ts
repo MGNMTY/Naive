@@ -11,7 +11,9 @@ import { task, type Check, type Facts, type Guard, type Rec } from "../../../../
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
-import { all, numbersIn, says } from "../../what-the-records-say.ts";
+import { isWaiting, nextId, under } from "../../../records-under-one-name.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { numbersIn, says } from "../../../what-a-text-says.ts";
 
 const AT = "3.2.4.5", IDS = "wants-connection-";
 /** The forms in which people meet the business in person. */
@@ -57,9 +59,10 @@ const isShort = (u: Used, f: Facts): boolean => !u.tool || beyond(u, f).length >
 type Ask = { readonly u: Used; readonly id: string; readonly waits: Request | undefined };
 const askedFor = (r: Request, u: Used): number => numbersIn(r.about, [u.channel.name])[0] ?? 0;
 const asks = (f: Facts): readonly Ask[] => sized(f).filter((u) => isShort(u, f)).flatMap((u): readonly Ask[] => {
-  const first = `${IDS}${u.channel.id}`, mine = all(f, Request).filter((r) => r.id === first || (r.id.startsWith(`${first}-`) && /^\d{4}-\d{2}-\d{2}$/.test(r.id.slice(first.length + 1)))), waits = mine.find((r) => r.status === "requested"), id = waits?.id ?? (mine.length ? `${first}-${f.today}` : first);
-  const answered = mine.filter((r) => r.status !== "requested"), more = answered.every((r) => (beyond(u, f)[0] ?? 0) > askedFor(r, u));
-  return waits || (more && !mine.some((r) => r.id === id)) ? [{ u, id, waits }] : [];
+  const name = `${IDS}${u.channel.id}`, raised = under(all(f, Request), name), waits = raised.find(isWaiting);
+  if (waits) return [{ u, id: waits.id, waits }];
+  const id = nextId(raised, name, f.today);
+  return id !== null && raised.every((r) => (beyond(u, f)[0] ?? 0) > askedFor(r, u)) ? [{ u, id, waits }] : [];
 });
 const basisOf = (u: Used): readonly string[] => [`${Channel.id}/${u.channel.id}`, ...(u.tool ? [`${Connection.id}/${u.tool.id}`] : [])];
 const misworded = (u: Used, about: string, f: Facts): string | null => {

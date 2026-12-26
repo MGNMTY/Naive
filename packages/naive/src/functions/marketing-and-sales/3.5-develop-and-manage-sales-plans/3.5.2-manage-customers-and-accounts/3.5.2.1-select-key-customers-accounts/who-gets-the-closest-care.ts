@@ -2,7 +2,8 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { questions, type Due } from "../../a-question-a-person-answers.ts";
-import { all, customersOf } from "../../what-a-run-reads.ts";
+import { customersOf } from "../customers-who-ordered.ts";
+import { all } from "../../../what-a-run-reads.ts";
 
 /** The customers there are to choose between: none when only one has bought. */
 export const toChooseBetween = (f: Facts): readonly string[] => { const customers = customersOf(all(f, SalesOrder)); return customers.length < 2 ? [] : customers; };

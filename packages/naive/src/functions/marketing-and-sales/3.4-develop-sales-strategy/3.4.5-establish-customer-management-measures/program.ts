@@ -13,7 +13,8 @@ import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
-import { DRAFTED, always, asCandidates, drafted, nothingWrong } from "../what-the-words-rest-on.ts";
+import { besideTheirs, DRAFTED } from "../../reasons-and-choices.ts";
+import { always, drafted, nothingWrong } from "../../what-a-run-reads.ts";
 
 const LABEL = `A label begins with the name of its first measure and a colon. It says for each measure how it is worked out and from which records, in what unit, how often it is read, and, in the words "${ACTS}", the reading at which something is done. When a need in segments gives a time or an amount for a measure, say "${TARGET}" and that time or amount, in hours when it is a time to answer. When none does, say "${NO_TARGET}" and set the reading against the measure's own earlier readings. Never make up a target.`;
 const WHY = `In why, say what the customers of each segment need, by the name of the segment and in the words of its needs as they stand, but for the first capital. When segments is empty, say "${NO_NEED}, so no target is proposed." Then say the words in say_of_cases as they stand, and when they are not "${CASES.timed}", that there is nothing to count until that changes.`;
@@ -47,13 +48,13 @@ export const program = process(e3_4_5, {
           title: "Ask which measures to keep", act: create(DecisionRecord, "id", { ids: [MEASURES] }), reads: [], mayRead: [Segment, SupportCase, DecisionRecord], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => customerDecision(f) ? [] : [{ about: MEASURES, inputs: customerInputs(f), fixed: { id: MEASURES, question: measuresQuestion, status: "open", decides: { record: "metric" }, provenance: DRAFTED } }],
           refuse: (r, f) => customerProblem(drafted(DecisionRecord, r), f),
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), undefined, () => customerEvidence(f)) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined, () => ({ evidence: customerEvidence(f) })) } }),
         }),
         "3.4.5.N1.N2": task.worker.generate({
           title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates"], { ids: [MEASURES] }), reads: [DecisionRecord], mayRead: [Segment, SupportCase], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => { const d = customerDecision(f); return d?.status === "open" && customerProblem(d, f) !== null ? [{ about: MEASURES, inputs: { ...customerInputs(f), choices_now: d.candidates }, fixed: { id: MEASURES } }] : []; },
           refuse: (r, f) => customerProblem(drafted(DecisionRecord, r), f),
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), customerDecision(f), () => customerEvidence(f)) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), customerDecision(f), () => ({ evidence: customerEvidence(f) })) } }),
         }),
         "3.4.5.N1.N3": task.worker.generate({
           title: "Offer the choice a person made with its new target", act: modify(DecisionRecord, ["candidates", "proposed"], { ids: [MEASURES] }), reads: [DecisionRecord, Segment], mayRead: [SupportCase], fills: ["id", "candidates"], prompt: prompts.offerNewTarget,

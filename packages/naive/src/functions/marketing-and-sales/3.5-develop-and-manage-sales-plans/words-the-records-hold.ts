@@ -4,17 +4,17 @@
 //
 // A name of one word that opens a sentence looks like any other word there, so it is not caught.
 
-const NUMBER = /\d[\d.,:/-]*/g, WORD = /[\p{L}\p{N}]+/gu;
-const numbersIn = (text: string): readonly string[] => (text.match(NUMBER) ?? []).map((n) => n.replace(/\D+$/, ""));
+import { madeUpNumber } from "../what-a-text-says.ts";
+
+const WORD = /[\p{L}\p{N}]+/gu;
 const isCapital = (word: string | undefined): boolean => word !== undefined && /^\p{Lu}\p{Ll}/u.test(word);
 const namesIn = (text: string): readonly string[] => text.split(/(?<=[.!?:;])\s+|\n+/).flatMap((sentence) => {
   const words = sentence.match(WORD) ?? [];
   return words.filter((w, n) => isCapital(w) && (n > 0 || isCapital(words[1])));
 });
 
-/** The first name or number in `text` that `shown` does not hold, in words, or null. */
+/** The first number or name in `text` that `shown` does not hold, in words, or null. */
 export const notShown = (text: string, shown: unknown): string | null => {
-  const held = JSON.stringify(shown), numbers = new Set(numbersIn(held)), words = new Set((held.match(WORD) ?? []).map((w) => w.toLowerCase()));
-  const number = numbersIn(text).find((n) => !numbers.has(n)), name = namesIn(text).find((w) => !words.has(w.toLowerCase()));
-  return number !== undefined ? `"${text}" gives the number ${number}, which stands in none of the records it was shown` : name !== undefined ? `"${text}" names ${name}, which stands in none of the records it was shown` : null;
+  const words = new Set((JSON.stringify(shown).match(WORD) ?? []).map((w) => w.toLowerCase())), name = namesIn(text).find((w) => !words.has(w.toLowerCase()));
+  return madeUpNumber(text, shown) ?? (name === undefined ? null : `"${text}" names ${name}, which stands in none of the records it was shown`);
 };

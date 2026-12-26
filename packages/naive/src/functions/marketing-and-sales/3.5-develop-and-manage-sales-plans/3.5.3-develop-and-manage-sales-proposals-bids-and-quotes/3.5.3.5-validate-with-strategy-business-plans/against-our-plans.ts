@@ -6,7 +6,9 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
-import { besidePersons, BID, cashShown, dayOf, fileOf, hasChoices, isOld, notLost, of, poorChoices, shown, text, verdict, without } from "../what-a-bid-rests-on.ts";
+import { besideTheirs } from "../../../reasons-and-choices.ts";
+import { all, fileOf, refusedIn, verdict } from "../../../what-a-run-reads.ts";
+import { BID, cashShown, dayOf, hasChoices, isOld, notLost, poorChoices, shown, text, without } from "../what-a-bid-rests-on.ts";
 
 export const prompts = {
   choices: { id: "weighTheBid", text: `Read the question, its reasons, the sale, our goals and our cash. Write the two choices a person has, and what further work winning could open up.
@@ -19,23 +21,23 @@ When stands shows choices that are there already and every word still holds, ans
 const IDS = { ids: [BID] } as const, CHOICES = ["bid", "do-not-bid"], WEIGH = "3.5.3.5.N1";
 
 /** The bid questions a person has still to see or to answer, each with its sale. One that has its choices and is deferred was put off by a person. */
-const toWeigh = (f: Facts): readonly { readonly d: DecisionRecord; readonly o: Opportunity }[] => of(f, Opportunity).filter(notLost).flatMap((o) =>
-  of(f, DecisionRecord).filter((d) => d.id === `${BID}-${o.id}` && (d.status === "open" || (d.status === "deferred" && !hasChoices(d, CHOICES)))).map((d) => ({ d, o })));
+const toWeigh = (f: Facts): readonly { readonly d: DecisionRecord; readonly o: Opportunity }[] => all(f, Opportunity).filter(notLost).flatMap((o) =>
+  all(f, DecisionRecord).filter((d) => d.id === `${BID}-${o.id}` && (d.status === "open" || (d.status === "deferred" && !hasChoices(d, CHOICES)))).map((d) => ({ d, o })));
 
 /** What we aim for. A goal with no status is proposed, as its lifecycle says, and one that is met, missed or dropped is no aim any more. */
-const goals = (f: Facts): readonly Goal[] => of(f, Goal).filter((g) => ["active", "proposed"].includes(g.status ?? "proposed"));
+const goals = (f: Facts): readonly Goal[] => all(f, Goal).filter((g) => ["active", "proposed"].includes(g.status ?? "proposed"));
 const goalAt = (g: Goal): string => fileOf(Goal, g.id), CASH = fileOf(MoneySummary);
 const inputsOf = (f: Facts, d: DecisionRecord, o: Opportunity) => ({
   question: shown(fileOf(DecisionRecord, d.id), d, "question", "reasons"),
   sale: shown(fileOf(Opportunity, o.id), o, "title", "value", "note"),
   goals: goals(f).map((g) => ({ ...shown(goalAt(g), g, "statement"), agreed: g.status === "active" })),
-  cash: cashShown(of(f, MoneySummary)[0], CASH, f.today),
+  cash: cashShown(all(f, MoneySummary)[0], CASH, f.today),
   stands: hasChoices(d, CHOICES) ? { candidates: d.candidates, outcomes: d.outcomes } : null,
 });
 
 /** What is wrong with a draft of the choices, or null. */
 const poorWeighing = (r: Rec, f: Facts): string | null => {
-  const found = toWeigh(f).find((x) => x.d.id === r.id), { candidates = [], outcomes = [] } = r.value as DecisionRecord, [money] = of(f, MoneySummary);
+  const found = toWeigh(f).find((x) => x.d.id === r.id), { candidates = [], outcomes = [] } = r.value as DecisionRecord, [money] = all(f, MoneySummary);
   if (!found) return `${r.id} is no question that waits for its choices`;
   const poor = poorChoices(found.d, candidates, CHOICES, [fileOf(DecisionRecord, r.id), fileOf(Opportunity, found.o.id), ...goals(f).map(goalAt), ...(money ? [CASH] : [])]);
   if (poor !== null) return poor;
@@ -51,7 +53,7 @@ export const againstOurPlans = activity({
   exit: {
     says: "each question of whether to bid has both choices, with a case for each, and is put to a person",
     reads: [DecisionRecord, Opportunity, Goal, MoneySummary].map(placeOf),
-    check: (f) => verdict(f, [WEIGH], toWeigh(f).filter(({ d }) => d.status !== "open" || !hasChoices(d, CHOICES)).map(({ d }) => `${d.id} has no choices yet, so nobody is asked`),
+    check: (f) => verdict([...refusedIn(f, WEIGH), ...toWeigh(f).filter(({ d }) => d.status !== "open" || !hasChoices(d, CHOICES)).map(({ d }) => `${d.id} has no choices yet, so nobody is asked`)],
       "each question of whether to bid is put to a person", [without(f, Goal, "what we aim for"), without(f, MoneySummary, "what cash we have")]),
   },
   tasks: {
@@ -60,7 +62,7 @@ export const againstOurPlans = activity({
       title: "Write the choices and put the question to a person", act: modify(DecisionRecord, ["candidates", "outcomes", "status"], IDS), reads: [DecisionRecord, Opportunity], mayRead: [Goal, MoneySummary],
       fills: ["id", "candidates", "outcomes"], prompt: prompts.choices, refuse: poorWeighing,
       each: (f): readonly Brief[] => toWeigh(f).map(({ d, o }) => ({ about: d.id, inputs: inputsOf(f, d, o), fixed: { status: "open" } })),
-      finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besidePersons(of(f, DecisionRecord).find((d) => d.id === r.id), (r.value as DecisionRecord).candidates ?? []) } }),
+      finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(r.value, all(f, DecisionRecord).find((d) => d.id === r.id)) } }),
     }),
   },
 });

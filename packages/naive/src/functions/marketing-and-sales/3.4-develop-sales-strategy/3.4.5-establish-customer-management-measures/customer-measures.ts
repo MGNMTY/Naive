@@ -4,7 +4,11 @@ import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
-import { added, chosen, fileOf, firstOf, isFree, otherMeasure, ours, recordsOf, says, tooFew, withChoiceBeside } from "../what-the-words-rest-on.ts";
+import { ours } from "../../reasons-and-choices.ts";
+import { all, fileOf } from "../../what-a-run-reads.ts";
+import { says } from "../../what-a-text-says.ts";
+import { added, chosen, isFree, otherMeasure, withChoiceBeside } from "../a-choice-beside-an-answer.ts";
+import { firstOf, poorSet } from "../what-is-wrong-with-a-draft.ts";
 
 export const MEASURES = "customer-management-measures";
 export const measuresQuestion = "Which measures show how well customers are kept, and at what reading does the business act?";
@@ -20,13 +24,13 @@ export const CASES = {
 const MOST = 20;
 
 /** The segments that come first and say what their customers need. */
-const first = (f: Facts): readonly Segment[] => recordsOf(f, Segment).filter((s) => s.status !== "retired" && s.priority === "primary" && (s.profile?.needs?.length ?? 0) > 0);
+const first = (f: Facts): readonly Segment[] => all(f, Segment).filter((s) => s.status !== "retired" && s.priority === "primary" && (s.profile?.needs?.length ?? 0) > 0);
 const needs = (f: Facts): readonly string[] => first(f).flatMap((s) => s.profile?.needs ?? []);
-const cases = (f: Facts): readonly SupportCase[] => recordsOf(f, SupportCase).toSorted((a, b) => b.opened.localeCompare(a.opened) || a.id.localeCompare(b.id));
+const cases = (f: Facts): readonly SupportCase[] => all(f, SupportCase).toSorted((a, b) => b.opened.localeCompare(a.opened) || a.id.localeCompare(b.id));
 const timed = (f: Facts): readonly SupportCase[] => cases(f).filter((c) => !!c.first_response);
 const caseWords = (f: Facts): string => CASES[timed(f).length ? "timed" : cases(f).length ? "untimed" : "none"];
 
-export const customerDecision = (f: Facts): DecisionRecord | undefined => recordsOf(f, DecisionRecord).find((d) => d.id === MEASURES);
+export const customerDecision = (f: Facts): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === MEASURES);
 export const customerInputs = (f: Facts): Readonly<Record<string, unknown>> => ({
   segments: first(f).map((s) => ({ id: s.id, name: s.name, needs: s.profile?.needs })),
   cases: cases(f).slice(0, MOST).map((c) => ({ id: c.id, opened: c.opened, first_response: c.first_response ?? null })),
@@ -45,7 +49,7 @@ const whyProblem = (why: string, f: Facts): string | null => firstOf([
 ]);
 /** What is wrong with the choices, by the records as they are now, or null. */
 export const customerProblem = (d: DecisionRecord, f: Facts): string | null => firstOf([
-  tooFew(d), ...ours(d).map((c) => { const p = labelProblem(c.label, f); return p && `the choice ${c.id}: ${p}`; }), whyProblem(ours(d).map((c) => c.why ?? "").join(" "), f),
+  poorSet(d), ...ours(d).map((c) => { const p = labelProblem(c.label, f); return p && `the choice ${c.id}: ${p}`; }), whyProblem(ours(d).map((c) => c.why ?? "").join(" "), f),
 ]);
 
 /** The choice a person made, by its id without the day, and that id with today's. */

@@ -12,7 +12,8 @@ import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
-import { all, says } from "../../what-the-records-say.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { says } from "../../../what-a-text-says.ts";
 import { realReadings } from "../real-readings.ts";
 
 type Entry = NonNullable<Channel["influences"]>[number];

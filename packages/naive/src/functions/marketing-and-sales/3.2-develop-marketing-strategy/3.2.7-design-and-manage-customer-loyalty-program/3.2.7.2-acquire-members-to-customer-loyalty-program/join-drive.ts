@@ -12,7 +12,7 @@ import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
-import { all } from "../../what-the-records-say.ts";
+import { all } from "../../../what-a-run-reads.ts";
 
 const isOver = (p: LoyaltyProgram, today: string): boolean => p.status === "cancelled" || p.status === "completed" || (p.ends !== undefined && p.ends < today);
 const canBeJoined = (p: LoyaltyProgram): boolean => p.status === "active" && p.starts !== undefined;

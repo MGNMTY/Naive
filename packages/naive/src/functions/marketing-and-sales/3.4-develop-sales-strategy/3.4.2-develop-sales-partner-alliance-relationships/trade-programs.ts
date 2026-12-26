@@ -3,17 +3,17 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
-import { recordsOf } from "../what-the-words-rest-on.ts";
+import { all } from "../../what-a-run-reads.ts";
 
 /** The trade programs nobody has called off and that are not over. Pure. */
 export const tradePrograms = (f: Facts): readonly Campaign[] =>
-  recordsOf(f, Campaign).filter((c) => c.kind === "trade-program" && c.status !== "cancelled" && c.status !== "completed" && !(c.ends !== undefined && c.ends < f.today));
+  all(f, Campaign).filter((c) => c.kind === "trade-program" && c.status !== "cancelled" && c.status !== "completed" && !(c.ends !== undefined && c.ends < f.today));
 
 /** One trade program and one customer it names. `customer` is missing when the business has no record of them. */
 export type Pair = { readonly campaign: Campaign; readonly who: string; readonly customer: Customer | undefined };
 /** Each customer of each of these programs. Pure. */
 export const pairsOf = (f: Facts, programs: readonly Campaign[]): readonly Pair[] => {
-  const known = new Map(recordsOf(f, Customer).map((c) => [c.id, c]));
+  const known = new Map(all(f, Customer).map((c) => [c.id, c]));
   return programs.flatMap((campaign) => [...new Set(campaign.trade_terms?.open_to?.customers ?? [])].map((who) => ({ campaign, who, customer: known.get(who) })));
 };
 /** The customers a program names that the business has no record of, said so that whoever wrote the program can answer. Pure. */

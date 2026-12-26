@@ -11,8 +11,12 @@ import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.rec
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
-import { LEAVE, questionAsked, questionTasks, type Occasion, type Reason, type Topic, type Words } from "../../one-open-question.ts";
-import { all, citesWrongly, says } from "../../what-the-records-say.ts";
+import { citedIn, type Reason } from "../../../reasons-and-choices.ts";
+import { eachMonthUnder } from "../../../records-under-one-name.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { says } from "../../../what-a-text-says.ts";
+import { LEAVE, questionAsked, questionTasks, type Occasion, type Topic, type Words } from "../../one-open-question.ts";
+import { citesWrongly } from "../../what-a-reason-cites.ts";
 
 const MONEY = MoneySummary.id;
 /** The most orders and answers a worker is shown, the latest first to go in. */
@@ -33,7 +37,7 @@ const countsOf = (orders: readonly SalesOrder[]) => [...new Set(orders.map((o) =
   return { customer, month, orders: of.length, days: of.map((o) => o.issue_date) };
 });
 
-const cites = (r: Reason, ref: string): boolean => (r.citations ?? []).some((c) => c.ref === ref);
+const cites = (r: Reason, ref: string): boolean => citedIn([r]).includes(ref);
 const wrongWith = (f: Facts, p: LoyaltyProgram) => (w: Words): string | null => {
   const orders = counted(f), latest = orders.at(-1), said = answersOf(f), net = all(f, MoneySummary)[0]?.monthly_net, words = w.candidates.map((c) => `${c.label} ${c.why ?? ""}`).join("\n"), cost = p.cost_per_redemption;
   const known = new Map<string, unknown>([[p.id, p], ...orders.map((o) => [o.id, o] as const), ...said.map((s) => [s.id, s] as const), ...(net ? [[MONEY, { monthly_net: net }] as const] : [])]);
@@ -56,7 +60,7 @@ const wrongWith = (f: Facts, p: LoyaltyProgram) => (w: Words): string | null => 
 const occasions = (f: Facts): readonly Occasion[] => {
   const orders = counted(f), month = orders.at(-1)?.issue_date.slice(0, 7), money = all(f, MoneySummary)[0];
   return month === undefined ? [] : judgeable(f).map((p) => {
-    const start = `loyalty-change-${p.id}-`, id = `${start}${month}`, mine = all(f, DecisionRecord).filter((d) => d.id.startsWith(start) && /^\d{4}-\d{2}$/.test(d.id.slice(start.length)));
+    const name = `loyalty-change-${p.id}`, id = `${name}-${month}`, mine = eachMonthUnder(all(f, DecisionRecord), name);
     return {
       id, stands: mine.find((d) => d.status === "open") ?? mine.find((d) => d.id === id), opens: true,
       settled: { question: `Customers buy less often than ${p.name} is meant to make them. What should change?`, decides: { record: LoyaltyProgram.id } },

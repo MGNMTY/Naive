@@ -3,7 +3,12 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
-import { chosen, fileOf, firstOf, moneyIn, names, otherMeasure, ours, recordsOf, says, tooFew } from "../what-the-words-rest-on.ts";
+import { ours } from "../../reasons-and-choices.ts";
+import { all, fileOf } from "../../what-a-run-reads.ts";
+import { names, says } from "../../what-a-text-says.ts";
+import { chosen, otherMeasure } from "../a-choice-beside-an-answer.ts";
+import { moneyIn } from "../money-in-a-text.ts";
+import { firstOf, poorSet } from "../what-is-wrong-with-a-draft.ts";
 import { servedGoal } from "./sales-goals.ts";
 
 export const MEASURES = "sales-measures";
@@ -11,7 +16,7 @@ export const measuresQuestion = "Which measures show how sales are doing, and at
 /** The words a measure uses for its reading, and for who answers for it. */
 export const ACTS = "The business acts when", ANSWERS = "answers for it", UNNAMED = "Who answers for it is still to be named";
 
-export const measuresDecision = (f: Facts): DecisionRecord | undefined => recordsOf(f, DecisionRecord).find((d) => d.id === MEASURES);
+export const measuresDecision = (f: Facts): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === MEASURES);
 export const measuresInputs = (f: Facts): Readonly<Record<string, unknown>> => {
   const g = servedGoal(f);
   return { goal_with_a_target: g?.target ? g.goal.id : null, owner: g?.goal.owner ?? null };
@@ -29,13 +34,13 @@ const labelProblem = (label: string, f: Facts): string | null => {
   ]);
 };
 /** What is wrong with the choices, by the records as they are now, or null. */
-export const measuresProblem = (d: DecisionRecord, f: Facts): string | null => firstOf([tooFew(d), ...ours(d).map((c) => { const p = labelProblem(c.label, f); return p && `the choice ${c.id}: ${p}`; })]);
+export const measuresProblem = (d: DecisionRecord, f: Facts): string | null => firstOf([poorSet(d), ...ours(d).map((c) => { const p = labelProblem(c.label, f); return p && `the choice ${c.id}: ${p}`; })]);
 
 const inForce = (d: DecisionRecord): string => chosen(d)?.label ?? d.answer ?? "";
 /** Whether a wording says something of the goal or its owner that is no longer so. What a person worded without either is never old. */
 const isOld = (text: string, f: Facts): boolean => {
   const g = servedGoal(f), owner = g?.goal.owner, open = says(text, UNNAMED);
-  return (owner ? open || (says(text, ANSWERS) && !says(text, `${owner} ${ANSWERS}`)) : !open && says(text, ANSWERS)) || recordsOf(f, Goal).some((x) => x.id !== (g?.target ? g.goal.id : null) && names(text, x.id));
+  return (owner ? open || (says(text, ANSWERS) && !says(text, `${owner} ${ANSWERS}`)) : !open && says(text, ANSWERS)) || all(f, Goal).some((x) => x.id !== (g?.target ? g.goal.id : null) && names(text, x.id));
 };
 /** The settled question whose choice needs new wording that nobody has offered yet. Wording a person put forward is left to them. */
 export const needsNewWording = (f: Facts): DecisionRecord | null => {

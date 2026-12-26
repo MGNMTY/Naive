@@ -6,7 +6,10 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-import { BID, BY_US, fileOf, isOnTheTable, isUnanswered, notLost, of, refsOf, shown, uncited, verdict, without } from "../what-a-bid-rests-on.ts";
+import { liveCandidates } from "../../../../../engine/decision-candidates.ts";
+import { AGENT, citedIn, isUnanswered, wrongNextAnswer, wrongReasons } from "../../../reasons-and-choices.ts";
+import { all, fileOf, refusedIn, verdict } from "../../../what-a-run-reads.ts";
+import { BID, notLost, shown, without } from "../what-a-bid-rests-on.ts";
 
 const REASONS = `Read the sale, what our product can do and the open risks. Say where our answer to the buyer's formal request is strong and where it is weak.
 Write one reason for each strength, of kind for, and one for each weakness, of kind against. Hold each thing the buyer will judge the offers by against what we can do. When nothing on record shows that we can do it, that is a weakness, and the reason says so in plain words. A capability that is still being built is a weakness until it is live. A risk counts against the bid when it would keep us from what the buyer asks for.
@@ -28,16 +31,16 @@ const idFor = (o: Opportunity): string => `${BID}-${o.id}`;
 /** The moment offers close, as the buyer gave it, or nothing when they gave none. */
 const dueOf = (o: Opportunity): Pick<DecisionRecord, "due"> => o.solicitation?.due_at === undefined ? {} : { due: o.solicitation.due_at };
 /** The sales with a request to review: a buyer's formal request for an offer, on a sale we said to pursue. */
-const toReview = (f: Facts): readonly Opportunity[] => of(f, Opportunity).filter((o) => o.solicitation !== undefined && o.pursuit?.call === "pursue" && notLost(o));
-const bidOn = (f: Facts, o: Opportunity): DecisionRecord | undefined => of(f, DecisionRecord).find((d) => d.id === idFor(o));
+const toReview = (f: Facts): readonly Opportunity[] => all(f, Opportunity).filter((o) => o.solicitation !== undefined && o.pursuit?.call === "pursue" && notLost(o));
+const bidOn = (f: Facts, o: Opportunity): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === idFor(o));
 /** The requests under review whose question is there and `holds`. */
 const asked = (f: Facts, holds: (_d: DecisionRecord) => boolean): readonly { readonly o: Opportunity; readonly d: DecisionRecord }[] =>
   toReview(f).flatMap((o) => { const d = bidOn(f, o); return d && holds(d) ? [{ o, d }] : []; });
 /** A person can only have picked from choices, so an answer to a question that has none is not one another choice can stand beside. */
 const isAnswered = (d: DecisionRecord): boolean => d.status === "decided" && d.candidates !== undefined && d.candidates.length > 0;
 
-const able = (f: Facts): readonly ProductCapability[] => of(f, ProductCapability).filter((c) => c.status !== "retired");
-const dangers = (f: Facts): readonly Risk[] => of(f, Risk).filter((r) => r.status !== "closed");
+const able = (f: Facts): readonly ProductCapability[] => all(f, ProductCapability).filter((c) => c.status !== "retired");
+const dangers = (f: Facts): readonly Risk[] => all(f, Risk).filter((r) => r.status !== "closed");
 const ableAt = (c: ProductCapability): string => fileOf(ProductCapability, c.id), dangerAt = (r: Risk): string => fileOf(Risk, r.id);
 const inputsOf = (f: Facts, o: Opportunity) => ({
   sale: shown(fileOf(Opportunity, o.id), o, "title", "qualification", "solicitation"),
@@ -51,17 +54,17 @@ const poorReasons = (d: Rec, f: Facts): string | null => {
   const unready = able(f).filter((c) => c.status !== "live").map(ableAt), late = dangers(f).filter((r) => r.review_date < f.today);
   for (const r of reasons) {
     if (r.kind === "context") return `"${r.claim}" is neither for nor against the bid`;
-    if (r.kind === "for" && refsOf(r).some((x) => unready.includes(x))) return `"${r.claim}" counts a capability that is not live yet as a strength`;
-    const silent = late.find((x) => refsOf(r).includes(dangerAt(x)) && !r.claim.includes(x.review_date));
+    if (r.kind === "for" && citedIn([r]).some((x) => unready.includes(x))) return `"${r.claim}" counts a capability that is not live yet as a strength`;
+    const silent = late.find((x) => citedIn([r]).includes(dangerAt(x)) && !r.claim.includes(x.review_date));
     if (silent) return `"${r.claim}" does not say that a new look at the risk is due since ${silent.review_date}`;
   }
-  return uncited(reasons, [...sales, ...able(f).map(ableAt), ...dangers(f).map(dangerAt)]);
+  return wrongReasons(reasons, [...sales, ...able(f).map(ableAt), ...dangers(f).map(dangerAt)]);
 };
 
 const poorProposal = (d: Rec, f: Facts): string | null => {
-  const was = asked(f, isAnswered).find((x) => x.d.id === d.id)?.d, next = (d.value as DecisionRecord).proposed?.answer;
-  if (next === was?.answer) return "it proposes the answer that stands already";
-  return was?.candidates?.some((c) => c.id === next && isOnTheTable(c)) ? null : `${next ?? "nothing"} is none of the choices the person had`;
+  const was = asked(f, isAnswered).find((x) => x.d.id === d.id)?.d, draft = d.value as DecisionRecord;
+  if (!was) return `${d.id} is no question a person has answered`;
+  return draft.proposed?.answer === was.answer ? "it proposes the answer that stands already" : wrongNextAnswer(draft, was);
 };
 
 export const whetherToBid = activity({
@@ -70,7 +73,7 @@ export const whetherToBid = activity({
   exit: {
     says: "each formal request on a sale we pursue has its question of whether to bid, with reasons that cite records",
     reads: [Opportunity, DecisionRecord, ProductCapability, Risk].map(placeOf),
-    check: (f) => verdict(f, [T.again, T.start, T.propose], toReview(f).filter((o) => !bidOn(f, o)?.reasons?.length).map((o) => `nobody has reviewed the request on ${o.id} yet`),
+    check: (f) => verdict([...refusedIn(f, T.again, T.start, T.propose), ...toReview(f).filter((o) => !bidOn(f, o)?.reasons?.length).map((o) => `nobody has reviewed the request on ${o.id} yet`)],
       "each formal request is reviewed", [without(f, ProductCapability, "what our product can do"), without(f, Risk, "what could go wrong")]),
   },
   tasks: {
@@ -84,7 +87,7 @@ export const whetherToBid = activity({
       title: "Start the question of whether to bid", act: create(DecisionRecord, "id", IDS), reads: [Opportunity], mayRead: [ProductCapability, Risk, DecisionRecord],
       fills: ["id", "reasons"], prompt: prompts.start, refuse: poorReasons,
       each: (f): readonly Brief[] => toReview(f).filter((o) => !bidOn(f, o)).map((o) => ({ about: idFor(o), inputs: inputsOf(f, o), fixed: {
-        status: "deferred", decides: { record: Opportunity.id, path: fileOf(Opportunity, o.id) }, provenance: { drafted_by: BY_US },
+        status: "deferred", decides: { record: Opportunity.id, path: fileOf(Opportunity, o.id) }, provenance: { drafted_by: AGENT },
         question: `We already chose to pursue this sale: ${o.title}. Do we also bid on its formal request${o.solicitation?.reference === undefined ? "" : ` ${o.solicitation.reference}`}, for all it asks and by the day it sets?`,
         ...dueOf(o),
       } })),
@@ -96,8 +99,8 @@ export const whetherToBid = activity({
     [T.propose]: task.worker.generate({
       title: "Put another choice beside an answer that no longer fits", act: modify(DecisionRecord, ["proposed"], IDS), reads: [DecisionRecord, Opportunity], mayRead: [ProductCapability, Risk],
       fills: ["id", "proposed"], prompt: prompts.propose, refuse: poorProposal,
-      each: (f): readonly Brief[] => asked(f, isAnswered).map(({ o, d }) => ({ about: d.id, inputs: { ...inputsOf(f, o), answer: d.answer, answered_on: d.decided_at, choices: d.candidates?.filter(isOnTheTable), reasons_they_saw: d.reasons, proposed: d.proposed } })),
-      finish: (d) => ({ ...d, value: { ...d.value, proposed: { answer: (d.value as DecisionRecord).proposed?.answer, drafted_by: BY_US } } }),
+      each: (f): readonly Brief[] => asked(f, isAnswered).map(({ o, d }) => ({ about: d.id, inputs: { ...inputsOf(f, o), answer: d.answer, answered_on: d.decided_at, choices: liveCandidates(d), reasons_they_saw: d.reasons, proposed: d.proposed } })),
+      finish: (d) => ({ ...d, value: { ...d.value, proposed: { answer: (d.value as DecisionRecord).proposed?.answer, drafted_by: AGENT } } }),
     }),
   },
 });

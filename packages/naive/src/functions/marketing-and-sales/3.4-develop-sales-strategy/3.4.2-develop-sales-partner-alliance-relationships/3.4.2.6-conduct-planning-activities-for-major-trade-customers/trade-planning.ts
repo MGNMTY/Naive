@@ -4,7 +4,9 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import type { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { firstOf, names, recordsOf, says } from "../../what-the-words-rest-on.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { names, says } from "../../../what-a-text-says.ts";
+import { firstOf } from "../../what-is-wrong-with-a-draft.ts";
 import { pairsOf, tradePrograms, type Pair } from "../trade-programs.ts";
 
 export const PLANNING = "trade-planning-";
@@ -17,11 +19,11 @@ export const planned = (f: Facts): readonly Pair[] => pairsOf(f, tradePrograms(f
 /** The meetings to hold: one before each of those promotions that has not opened yet, with each customer on record. */
 export const sessions = (f: Facts): readonly Session[] => planned(f).flatMap((p) => {
   const { campaign } = p, id = `${PLANNING}${campaign.id}-${p.who}`;
-  return isReady(campaign) && campaign.starts > f.today && p.customer ? [{ ...p, campaign, id, now: recordsOf(f, Meeting).find((m) => m.id === id) }] : [];
+  return isReady(campaign) && campaign.starts > f.today && p.customer ? [{ ...p, campaign, id, now: all(f, Meeting).find((m) => m.id === id) }] : [];
 });
 export const nameOf = (p: Pair): string => p.customer?.name?.trim() || p.who;
 
-const ordersOf = (f: Facts, s: Session): readonly SalesOrder[] => recordsOf(f, SalesOrder).filter((o) => o.customer === s.who);
+const ordersOf = (f: Facts, s: Session): readonly SalesOrder[] => all(f, SalesOrder).filter((o) => o.customer === s.who);
 /** This customer's orders whose promised day has passed with no delivery. A draft was never placed, and nobody waits for a void one. */
 const lateOrders = (f: Facts, s: Session): readonly SalesOrder[] =>
   ordersOf(f, s).filter((o) => (o.status ?? "draft") !== "draft" && o.status !== "void" && o.delivery?.promised_by !== undefined && o.delivery.promised_by < f.today && o.delivery.delivered_on === undefined);

@@ -2,6 +2,7 @@
 // goods. A request nobody has answered follows the order and the stock. One a person has answered stays as it is, and a new
 // one is raised beside it only when the order itself changed, so stock that runs out later never asks twice. Pure.
 import type { Facts, Rec } from "../../../../../engine/program/program.ts";
+import type { RecordHandle } from "../../../../../records/record-type.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -11,7 +12,11 @@ import { ServiceEngagement } from "../../../../../records/types/service-engageme
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 import { E3_5_4_4 } from "../../../handles.ts";
-import { all, refOf, type Kept } from "../../what-a-run-reads.ts";
+import { isWaiting, nextId, under } from "../../../records-under-one-name.ts";
+import { all, type Kept } from "../../../what-a-run-reads.ts";
+
+/** A record as a request's `basis` names it: `sales-order/<id>`. */
+const refOf = (type: RecordHandle, id: string): string => `${type.id}/${id}`;
 
 type Order = Kept<SalesOrder>;
 type Line = Order["lines"][number];
@@ -26,8 +31,8 @@ export const accepted = (f: Facts): readonly Order[] => all(f, SalesOrder).filte
 export const REQUESTS = [`wants-${KINDS.work}-`, `wants-${KINDS.goods}-`] as const;
 const idOf = (o: Order, kind: Kind): string => `wants-${KINDS[kind]}-${o.id}`;
 /** Every request for one part of an order, oldest first: the first one, then each raised beside it with its day at the end. */
-const askedFor = (f: Facts, o: Order, kind: Kind): readonly Asked[] => all(f, Request).filter((r) => r.id === idOf(o, kind) || (r.id.startsWith(`${idOf(o, kind)}-`) && /^\d{4}-\d{2}-\d{2}$/.test(r.id.slice(idOf(o, kind).length + 1)))).toSorted((a, b) => a.id.localeCompare(b.id));
-const answered = (r: Asked | undefined): boolean => r !== undefined && r.status !== "requested";
+const askedFor = (f: Facts, o: Order, kind: Kind): readonly Asked[] => under(all(f, Request), idOf(o, kind));
+const answered = (r: Asked | undefined): boolean => r !== undefined && !isWaiting(r);
 
 const amount = (l: Line): string => `${l.quantity} ${l.description}`;
 const offerFor = (f: Facts, l: Line): Kept<ServiceOffer> | undefined => { const offers = all(f, ServiceOffer).filter((x) => x.product !== undefined && x.product === l.product); return offers.find((x) => x.status === "offered") ?? offers[0]; };
@@ -65,13 +70,13 @@ const ofTheOrder = (about: string): string => about.replaceAll(FROM_STOCK, "").r
 type Step = { readonly do: "raise" | "reword"; readonly request: Rec };
 /** What is to be done about the requests of every accepted order. */
 const steps = (f: Facts): readonly Step[] => accepted(f).flatMap((o) => (["work", "goods"] as const).flatMap((kind): readonly Step[] => {
-  const lines = o.lines.filter((l) => kindOf(f, o, l) === kind), last = askedFor(f, o, kind).at(-1);
+  const lines = o.lines.filter((l) => kindOf(f, o, l) === kind), asked = askedFor(f, o, kind), last = asked.at(-1), next = nextId(asked, idOf(o, kind), f.today);
   if (!lines.length) return [];
-  const words = wording(f, o, kind, lines), raise = (id: string): Step => ({ do: "raise", request: { id, value: { id, wants: KINDS[kind], ...words, from: E3_5_4_4, raised: f.today, status: "requested" } } });
-  if (!last) return [raise(idOf(o, kind))];
+  const words = wording(f, o, kind, lines), raise: readonly Step[] = next === null ? [] : [{ do: "raise", request: { id: next, value: { id: next, wants: KINDS[kind], ...words, from: E3_5_4_4, raised: f.today, status: "requested" } } }];
+  if (!last) return raise;
   if (last.about === words.about) return [];
   if (!answered(last)) return [{ do: "reword", request: { id: last.id, value: { ...last, ...words } } }];
-  return ofTheOrder(last.about) === ofTheOrder(words.about) ? [] : [raise(`${idOf(o, kind)}-${f.today}`)];
+  return ofTheOrder(last.about) === ofTheOrder(words.about) ? [] : raise;
 }));
 export const toRaise = (f: Facts): readonly Rec[] => steps(f).flatMap((s) => s.do === "raise" ? [s.request] : []);
 export const toReword = (f: Facts): readonly Rec[] => steps(f).flatMap((s) => s.do === "reword" ? [s.request] : []);

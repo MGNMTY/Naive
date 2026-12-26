@@ -4,7 +4,7 @@
 import { e3_5_1 } from "./element.ts";
 import { askPipelineRule } from "./3.5.1.2-identify-receive-leads-opportunities/selling-already.ts";
 import { allocation, team } from "./3.5.1.7-determine-sales-resource-allocation/who-works-on-what.ts";
-import { leaves, needs } from "../what-a-run-reads.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
@@ -77,7 +77,7 @@ export const program = process(e3_5_1, {
     "3.5.1.7": activity({
       title: "Determine sales resource allocation",
       entry: needs("two people or more can share the sales work", [People], (f) => team(f).length > 0),
-      exit: leaves("the question which sales each person works on is asked, and what it says rests on the records there are", [People, DecisionRecord], (f) => allocation.wrong(f, ["3.5.1.7.N1", "3.5.1.7.N2", "3.5.1.7.N3"])),
+      exit: nothingWrong("the question which sales each person works on is asked, and what it says rests on the records there are", [People, DecisionRecord], (f) => allocation.wrong(f, ["3.5.1.7.N1", "3.5.1.7.N2", "3.5.1.7.N3"])),
       tasks: {
         "3.5.1.7.N1": task.worker.generate({ title: "Draft the open question again from the records as they are now", reads: [People, DecisionRecord], mayRead: [Segment, Goal, Opportunity], ...allocation.again, prompt: prompts.shareAgain }),
         "3.5.1.7.N2": task.worker.generate({ title: "Put what fits now beside an answer a person gave", reads: [People, DecisionRecord], mayRead: [Segment, Goal, Opportunity], ...allocation.propose, prompt: prompts.proposeShare }),

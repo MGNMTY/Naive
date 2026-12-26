@@ -2,7 +2,6 @@
 // what each option is and why. Code shows it only what may be used, refuses a line, a part or a segment that is not there,
 // and writes the change an option carries to a price list. Everything here is pure, and the program (../program.ts) names it.
 import type { Brief, Facts, Rec } from "../../../../../engine/program/program.ts";
-import { filesOf } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
@@ -10,33 +9,34 @@ import { Product } from "../../../../../records/types/product.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
-import { AGENT, madeUpNumber, refusedIn, unanswered, valuesOf } from "../../what-a-worker-may-say.ts";
-import { FIND_CAUSE, FIRST, KEEP, productOf, type Candidate } from "../packaging-decisions.ts";
+import { AGENT, isUnanswered, type Candidate } from "../../../reasons-and-choices.ts";
+import { all, fileOf, refusedIn } from "../../../what-a-run-reads.ts";
+import { madeUpNumber } from "../../../what-a-text-says.ts";
+import { FIND_CAUSE, FIRST, KEEP, productOf } from "../packaging-decisions.ts";
 
 type Package = NonNullable<PriceList["packages"]>[number];
 const isPackage = (v: unknown): v is Package => typeof v === "object" && v !== null && "line" in v && typeof v.line === "string";
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** The products that need a package: being built or on sale. An idea may never be made, and a retired one is not sold. */
-export const toPackage = (f: Facts): readonly Product[] => valuesOf(f, Product).filter((p) => p.status === "building" || p.status === "live");
+export const toPackage = (f: Facts): readonly Product[] => all(f, Product).filter((p) => p.status === "building" || p.status === "live");
 const questionOf = (p: Product): string => `How should ${p.name} be packaged, and for whom?`;
-const askedOf = (f: Facts, p: Product): DecisionRecord | undefined => valuesOf(f, DecisionRecord).find((d) => d.id === `${FIRST}${p.id}`);
+const askedOf = (f: Facts, p: Product): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === `${FIRST}${p.id}`);
 /** Whether 3.3.7.2 has not opened a question yet. One that is deferred and has reasons was opened and then put off by a person. */
 const isDraft = (d: DecisionRecord): boolean => d.status === "deferred" && !d.reasons?.length;
 
-const FILE = filesOf(PriceList)[0] ?? "", fileOf = (list: PriceList): string => FILE.replace("*", list.id);
 /** The price lists a package may be written on. A list that is retired or replaced takes no change. */
-const lists = (f: Facts): readonly PriceList[] => valuesOf(f, PriceList).filter((l) => l.status !== "retired" && l.status !== "superseded");
+const lists = (f: Facts): readonly PriceList[] => all(f, PriceList).filter((l) => l.status !== "retired" && l.status !== "superseded");
 /** What the worker may build an option from. What is missing or may not be used is left out, so nothing is said about it. */
 const shownFor = (f: Facts, p: Product) => ({
   product: { id: p.id, name: p.name, description: p.description },
-  services: valuesOf(f, ServiceOffer).filter((s) => s.product === p.id && s.status !== "retired").map((s) => ({ name: s.name, outcome: s.outcome, includes: s.includes })),
-  prices: valuesOf(f, ValidationPricing).filter((v) => v.product === p.id).flatMap((v) => v.points ?? []),
-  segments: valuesOf(f, Segment).filter((s) => s.status !== "retired").map((s) => ({ id: s.id, name: s.name, definition: s.definition })),
-  known_for: valuesOf(f, MarketingBrand).flatMap((b) => b.associations ?? []).map((a) => a.statement),
+  services: all(f, ServiceOffer).filter((s) => s.product === p.id && s.status !== "retired").map((s) => ({ name: s.name, outcome: s.outcome, includes: s.includes })),
+  prices: all(f, ValidationPricing).filter((v) => v.product === p.id).flatMap((v) => v.points ?? []),
+  segments: all(f, Segment).filter((s) => s.status !== "retired").map((s) => ({ id: s.id, name: s.name, definition: s.definition })),
+  known_for: all(f, MarketingBrand).flatMap((b) => b.associations ?? []).map((a) => a.statement),
   lists: lists(f).flatMap((l) => {
     const lines = l.lines.filter((x) => x.product === p.id);
-    return lines.length ? [{ file: fileOf(l), list: l.id, lines: lines.map((x) => ({ id: x.id, name: x.name, price: x.price, includes: x.includes ?? [] })), packages_there: (l.packages ?? []).map((x) => ({ line: x.line })) }] : [];
+    return lines.length ? [{ file: fileOf(PriceList, l.id), list: l.id, lines: lines.map((x) => ({ id: x.id, name: x.name, price: x.price, includes: x.includes ?? [] })), packages_there: (l.packages ?? []).map((x) => ({ line: x.line })) }] : [];
   }),
 });
 
@@ -54,7 +54,7 @@ export const toDraw = (f: Facts): readonly Brief[] => toPackage(f).filter((p) =>
 
 /** The change an option carries to the packages of a price list, when it carries one. */
 const packagesPatch = (c: Candidate) => c.patch?.find((x) => x.field === "packages");
-const listOf = (f: Facts, file: string | undefined): PriceList | undefined => lists(f).find((l) => fileOf(l) === file);
+const listOf = (f: Facts, file: string | undefined): PriceList | undefined => lists(f).find((l) => fileOf(PriceList, l.id) === file);
 /** The one package an option is about: the entry for a line of this product that is not simply what the list has already. */
 const ownIn = (value: unknown, list: PriceList, product: string): readonly Package[] => {
   const theirs = (Array.isArray(value) ? value : []).filter(isPackage).filter((x) => list.lines.some((l) => l.id === x.line && l.product === product));
@@ -62,7 +62,7 @@ const ownIn = (value: unknown, list: PriceList, product: string): readonly Packa
   return fresh.length ? fresh : theirs.slice(-1);
 };
 /** The change that puts one package on a list. A yes replaces all the packages there, so every other one goes along as it stands. */
-const patchWith = (list: PriceList, own: Package): NonNullable<Candidate["patch"]> => [{ file: fileOf(list), field: "packages", value: [...(list.packages ?? []).filter((x) => x.line !== own.line), own] }];
+const patchWith = (list: PriceList, own: Package): NonNullable<Candidate["patch"]> => [{ file: fileOf(PriceList, list.id), field: "packages", value: [...(list.packages ?? []).filter((x) => x.line !== own.line), own] }];
 
 /** What is wrong with the change one option carries, or null. */
 const wrongPatch = (f: Facts, p: Product, c: Candidate): string | null => {
@@ -108,7 +108,7 @@ const upToDate = (f: Facts, product: string | null, c: Candidate): Candidate => 
   return list && own && list.lines.some((l) => l.id === own.line && l.product === product) ? { ...inWords, patch: patchWith(list, own) } : inWords;
 };
 /** The questions that are opened and not answered, each with the changes its options carry brought up to date. Nothing else of them moves. */
-export const withPatches = (f: Facts): readonly Rec[] => valuesOf(f, DecisionRecord).filter((d) => d.id.startsWith(FIRST) && unanswered(d) && !isDraft(d) && d.candidates?.length).map((d) => ({ id: d.id, value: { ...d, candidates: d.candidates?.map((c) => upToDate(f, productOf(d), c)) } }));
+export const withPatches = (f: Facts): readonly Rec[] => all(f, DecisionRecord).filter((d) => d.id.startsWith(FIRST) && isUnanswered(d) && !isDraft(d) && d.candidates?.length).map((d) => ({ id: d.id, value: { ...d, candidates: d.candidates?.map((c) => upToDate(f, productOf(d), c)) } }));
 
 /** What is still wrong once the tasks have run: a product nobody asked about, a draft that is not about the records as they are, or an option whose change no longer fits its list. */
 export const optionsWrong = (...tasks: readonly string[]) => (f: Facts): readonly string[] => [
@@ -116,7 +116,7 @@ export const optionsWrong = (...tasks: readonly string[]) => (f: Facts): readonl
   ...toPackage(f).flatMap((p) => {
     const d = askedOf(f, p);
     if (!d) return [`nobody is asked how to package ${p.id}`];
-    if (!unanswered(d)) return [];
+    if (!isUnanswered(d)) return [];
     const stale = (d.candidates ?? []).filter((c) => !same(upToDate(f, p.id, c).patch, c.patch)).map((c) => `the change ${c.id} of ${d.id} carries does not fit its price list as it is now`);
     const wrong = isDraft(d) ? (d.question === questionOf(p) ? wrongOptions({ id: d.id, value: d }, f) : `it does not ask about ${p.name}`) : null;
     return [...(wrong === null ? [] : [`${d.id}: ${wrong}`]), ...stale];

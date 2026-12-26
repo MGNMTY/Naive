@@ -9,7 +9,7 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { MarketingPlan } from "../../../../records/types/marketing-plan.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
-import { nothingWrong, once } from "../what-a-worker-may-say.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { plansAsking, spendingWrong, toAsk, toProposeAgain, toRedraw, wrongWith } from "./3.3.2.4-determine-projected-roi-for-marketing-investment/spending-question.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -46,7 +46,7 @@ export const program = process(e3_3_2, {
     }),
     "3.3.2.4": activity({
       title: "Determine projected ROI for marketing investment",
-      entry: once("a marketing plan that is not retired says how much money it asks for", [MarketingPlan], (f) => plansAsking(f).length > 0),
+      entry: needs("a marketing plan that is not retired says how much money it asks for", [MarketingPlan], (f) => plansAsking(f).length > 0),
       exit: nothingWrong("each marketing plan that asks for money has one question about that sum, with reasons that rest on the plan and the cash as they are now", [MarketingPlan, DecisionRecord], spendingWrong("3.3.2.4.N1", "3.3.2.4.N2")),
       // What is there is brought up to date before anything new is drafted, so a question is never drafted twice in one run.
       tasks: {

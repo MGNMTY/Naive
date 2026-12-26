@@ -8,7 +8,9 @@ import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
-import { dayOf, fileOf, ISSUE, isOurDraft, isReady, lastMoment, notLost, of, refsOf, reviewsOf, saleOf, shown, text, uncited, verdict } from "../what-a-bid-rests-on.ts";
+import { citedIn, wrongReasons } from "../../../reasons-and-choices.ts";
+import { all, fileOf, refusedIn, verdict } from "../../../what-a-run-reads.ts";
+import { dayOf, isOurDraft, isReady, ISSUE, lastMoment, notLost, reviewsOf, saleOf, shown, text } from "../what-a-bid-rests-on.ts";
 
 export const prompts = {
   reasons: { id: "sayWhatTheApproverTakesOn", text: `A person will decide whether this quote may go to the customer. Read the quote's terms, the sale, the duties and the review, and write the reasons that person needs, in this order.
@@ -25,15 +27,15 @@ const OUTSIDE = "public-commitment", FOUNDER = "founder";
 
 type Case = { readonly d: DecisionRecord; readonly q: Quote; readonly sale: Opportunity | undefined; readonly review: Meeting | undefined };
 /** The questions a person has neither answered nor put off, each on a quote that could go out and says its terms. One that has its reasons and is deferred was put off by a person. */
-const unanswered = (f: Facts): readonly Case[] => of(f, Quote).filter((q) => isOurDraft(q) && text(q.terms)).flatMap((q) => {
-  const sale = saleOf(of(f, Opportunity), q), review = reviewsOf(f, q).at(-1);
-  return sale && !notLost(sale) ? [] : of(f, DecisionRecord).filter((d) => d.id === `${ISSUE}-${q.id}` && (d.status === "open" || (d.status === "deferred" && !d.reasons?.length))).map((d) => ({ d, q, sale, review }));
+const unanswered = (f: Facts): readonly Case[] => all(f, Quote).filter((q) => isOurDraft(q) && text(q.terms)).flatMap((q) => {
+  const sale = saleOf(all(f, Opportunity), q), review = reviewsOf(f, q).at(-1);
+  return sale && !notLost(sale) ? [] : all(f, DecisionRecord).filter((d) => d.id === `${ISSUE}-${q.id}` && (d.status === "open" || (d.status === "deferred" && !d.reasons?.length))).map((d) => ({ d, q, sale, review }));
 });
 /** The approver is asked with the reviewers' yes in hand, or told that there is none to wait for: nobody reviewed the quote, or the review was called off. */
 const isReviewed = ({ review }: Case): boolean => !review || review.status === "abandoned" || isReady(review);
 const toApprove = (f: Facts): readonly Case[] => unanswered(f).filter(isReviewed);
 
-const duties = (f: Facts): readonly Obligation[] => of(f, Obligation).filter((o) => o.status !== "not-applicable");
+const duties = (f: Facts): readonly Obligation[] => all(f, Obligation).filter((o) => o.status !== "not-applicable");
 const dutyAt = (o: Obligation): string => fileOf(Obligation, o.id), isOverdue = (o: Obligation, today: string): boolean => o.due_date < today && o.status !== "met";
 const inputsOf = (f: Facts, { d, q, sale, review }: Case) => ({
   quote: shown(fileOf(Quote, q.id), q, "terms", "valid_until"),
@@ -48,19 +50,19 @@ const poorReasons = (r: Rec, f: Facts): string | null => {
   const c = toApprove(f).find((x) => x.d.id === r.id), reasons = (r.value as DecisionRecord).reasons ?? [];
   if (!c) return `${r.id} is no question that waits for its reasons`;
   const quoteAt = fileOf(Quote, c.q.id), reviewAt = c.review ? fileOf(Meeting, c.review.id) : null;
-  const bad = uncited(reasons, [quoteAt, ...(c.sale ? [fileOf(Opportunity, c.sale.id)] : []), ...duties(f).map(dutyAt), ...(reviewAt === null ? [] : [reviewAt])]);
+  const bad = wrongReasons(reasons, [quoteAt, ...(c.sale ? [fileOf(Opportunity, c.sale.id)] : []), ...duties(f).map(dutyAt), ...(reviewAt === null ? [] : [reviewAt])]);
   if (bad !== null) return bad;
-  const late = duties(f).find((o) => isOverdue(o, f.today) && reasons.some((x) => refsOf(x).includes(dutyAt(o)) && !x.claim.includes(o.due_date)));
+  const late = duties(f).find((o) => isOverdue(o, f.today) && reasons.some((x) => citedIn([x]).includes(dutyAt(o)) && !x.claim.includes(o.due_date)));
   if (late) return `it does not say that ${late.title} was due on ${late.due_date}`;
-  if (reviewAt === null) return reasons.some((x) => x.kind === "context" && refsOf(x).every((at) => at === quoteAt)) ? null : "it does not say, as context that cites the quote, that nobody reviewed it";
-  const told = reasons.filter((x) => refsOf(x).includes(reviewAt)), day = c.review && isReady(c.review) && c.review.closed_at !== undefined ? dayOf(c.review.closed_at) : null;
+  if (reviewAt === null) return reasons.some((x) => x.kind === "context" && citedIn([x]).every((at) => at === quoteAt)) ? null : "it does not say, as context that cites the quote, that nobody reviewed it";
+  const told = reasons.filter((x) => citedIn([x]).includes(reviewAt)), day = c.review && isReady(c.review) && c.review.closed_at !== undefined ? dayOf(c.review.closed_at) : null;
   if (!told.length) return `it does not say what became of the review in ${reviewAt}`;
   return day === null || told.some((x) => x.claim.includes(day)) ? null : `it does not say that the review was held on ${day}`;
 };
 
 /** Who decides, by which class, and by when: the role the class for sending something outside belongs to, or the founder. */
 const settled = (f: Facts, c: Case): Partial<Pick<DecisionRecord, "class" | "due">> & Pick<DecisionRecord, "assigned_to"> => {
-  const right = of(f, DecisionRights)[0]?.classes.find((k) => k.id === OUTSIDE), due = lastMoment(c.q, c.sale);
+  const right = all(f, DecisionRights)[0]?.classes.find((k) => k.id === OUTSIDE), due = lastMoment(c.q, c.sale);
   return { ...(right ? { class: right.id } : {}), assigned_to: right?.owner ?? FOUNDER, ...(due === undefined ? {} : { due }) };
 };
 
@@ -75,7 +77,7 @@ export const putToWhoeverDecides = activity({
     reads: [DecisionRecord, Quote, Opportunity, Meeting].map(placeOf),
     check: (f) => {
       const waits = unanswered(f).filter((c) => !isReviewed(c)).map((c) => c.q.id), bare = toApprove(f).filter((c) => !c.review).map((c) => c.q.id);
-      return verdict(f, [T.reasons], toApprove(f).filter(({ d }) => d.status !== "open" || !d.reasons?.length || !text(d.assigned_to)).map(({ d }) => `${d.id} is put to nobody yet`), "each quote that is ready is put to whoever decides",
+      return verdict([...refusedIn(f, T.reasons), ...toApprove(f).filter(({ d }) => d.status !== "open" || !d.reasons?.length || !text(d.assigned_to)).map(({ d }) => `${d.id} is put to nobody yet`)], "each quote that is ready is put to whoever decides",
         [waits.length ? `${waits.join(", ")} waits for the reviewers' yes` : null, bare.length ? `${bare.join(", ")} goes to the approver marked as not reviewed` : null]);
     },
   },

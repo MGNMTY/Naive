@@ -15,7 +15,8 @@ import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { AGENT, DRAFTED, always, asCandidates, drafted, nothingWrong } from "../what-the-words-rest-on.ts";
+import { AGENT, besideTheirs, DRAFTED } from "../../reasons-and-choices.ts";
+import { always, drafted, nothingWrong } from "../../what-a-run-reads.ts";
 import { NO_GOAL, NO_NUMBER, SALES_GOALS, goalRequests, goalsBasis, goalsDraftProblem, goalsInputs, goalsProblem, requestToRaise, requestToRedraw } from "./sales-goals.ts";
 import { ACTS, ANSWERS, MEASURES, UNNAMED, measuresDecision, measuresEvidence, measuresInputs, measuresProblem, measuresQuestion, needsNewWording, newWordingInputs, newWordingProblem } from "./sales-measures.ts";
 
@@ -76,13 +77,13 @@ export const program = process(e3_4_4, {
           title: "Ask which measures to keep", act: create(DecisionRecord, "id", { ids: [MEASURES] }), reads: [], mayRead: [Goal, DecisionRecord], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => measuresDecision(f) ? [] : [{ about: MEASURES, inputs: measuresInputs(f), fixed: { id: MEASURES, question: measuresQuestion, status: "open", decides: { record: "metric" }, provenance: DRAFTED } }],
           refuse: (r, f) => measuresProblem(drafted(DecisionRecord, r), f),
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), undefined, () => measuresEvidence(f)) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined, () => ({ evidence: measuresEvidence(f) })) } }),
         }),
         "3.4.4.N2.N2": task.worker.generate({
           title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates"], { ids: [MEASURES] }), reads: [DecisionRecord], mayRead: [Goal], fills: ["id", "candidates"], prompt: prompts.offerMeasures,
           each: (f) => { const d = measuresDecision(f); return d?.status === "open" && measuresProblem(d, f) !== null ? [{ about: MEASURES, inputs: { ...measuresInputs(f), choices_now: d.candidates }, fixed: { id: MEASURES } }] : []; },
           refuse: (r, f) => measuresProblem(drafted(DecisionRecord, r), f),
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), measuresDecision(f), () => measuresEvidence(f)) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), measuresDecision(f), () => ({ evidence: measuresEvidence(f) })) } }),
         }),
         "3.4.4.N2.N3": task.worker.generate({
           title: "Offer the choice a person made in new wording", act: modify(DecisionRecord, ["proposed"], { ids: [MEASURES] }), reads: [DecisionRecord], mayRead: [Goal], fills: ["id", "proposed"], prompt: prompts.offerNewWording,

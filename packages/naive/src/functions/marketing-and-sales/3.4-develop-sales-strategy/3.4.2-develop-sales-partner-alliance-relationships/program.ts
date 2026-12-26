@@ -12,7 +12,6 @@
 import { e3_4_2 } from "./element.ts";
 import { create, modify } from "../../../../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { now } from "../../../../platform/clock.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
@@ -27,7 +26,8 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
-import { DRAFTED, asCandidates, drafted, guard, nothingWrong } from "../what-the-words-rest-on.ts";
+import { besideTheirs, DRAFTED } from "../../reasons-and-choices.ts";
+import { drafted, needs, nothingWrong, thisMoment } from "../../what-a-run-reads.ts";
 import { PROGRAM, partnerChannels, programInputs, programProblem, programQuestion, programQuestionOf } from "./3.4.2.2-design-alliance-programs-and-methods-for-selecting-and-managing-relationships/alliance-program.ts";
 import { NONE, SELECTION, canChoose, candidateFiles, selectionInputs, selectionProblem, selectionQuestion, selections } from "./3.4.2.3-select-alliances/alliance-selection.ts";
 import { PLANNING, dayProblem, lacksDay, nameOf, planned, planningInputs, planningMoved, planningProblem, sessions } from "./3.4.2.6-conduct-planning-activities-for-major-trade-customers/trade-planning.ts";
@@ -96,7 +96,7 @@ export const program = process(e3_4_2, {
     }),
     "3.4.2.2": activity({
       title: "Design alliance programs and methods for selecting and managing relationships",
-      entry: guard("a channel that reaches buyers through a partner is in use or proposed", [Channel], (f) => partnerChannels(f).length > 0),
+      entry: needs("a channel that reaches buyers through a partner is in use or proposed", [Channel], (f) => partnerChannels(f).length > 0),
       exit: nothingWrong("the business has its question on the partner program, and while it is open its choices and reasons rest on the records as they are", [Channel, Segment, Product, DecisionRecord], (f) => {
         const d = programQuestionOf(f), wrong = d?.status === "open" ? programProblem(d, f) : null;
         return d ? wrong === null ? [] : [`${d.id}: ${wrong}`] : [`no decision ${PROGRAM} is there`];
@@ -107,20 +107,20 @@ export const program = process(e3_4_2, {
           fills: ["id", "candidates", "reasons"], prompt: prompts.designProgram,
           each: (f) => programQuestionOf(f) ? [] : [{ about: PROGRAM, inputs: programInputs(f), fixed: { id: PROGRAM, question: programQuestion, status: "open", provenance: DRAFTED } }],
           refuse: (r, f) => programProblem(drafted(DecisionRecord, r), f),
-          finish: (r) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), undefined) } }),
+          finish: (r) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined) } }),
         }),
         "3.4.2.2.N2": task.worker.generate({
           title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.program), reads: [Channel, DecisionRecord], mayRead: [Segment, Product],
           fills: ["id", "candidates", "reasons"], prompt: prompts.designProgram,
           each: (f) => { const d = programQuestionOf(f); return d?.status === "open" && programProblem(d, f) !== null ? [{ about: PROGRAM, inputs: { ...programInputs(f), choices_now: d.candidates, reasons_now: d.reasons }, fixed: { id: PROGRAM } }] : []; },
           refuse: (r, f) => programProblem(drafted(DecisionRecord, r), f),
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), programQuestionOf(f)) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), programQuestionOf(f)) } }),
         }),
       },
     }),
     "3.4.2.3": activity({
       title: "Select alliances",
-      entry: guard("a partner channel stands, and a partner still proposed says what the relationship would be for", [Channel, Partner], canChoose),
+      entry: needs("a partner channel stands, and a partner still proposed says what the relationship would be for", [Channel, Partner], canChoose),
       exit: nothingWrong("each partner put forward is up for a person's choice, and every open question rests on the records as they are", [Channel, Partner, DecisionRecord, Risk], (f) => selections(f).flatMap((s) => {
         const wrong = s.now?.status === "open" ? selectionProblem(s.now, f, s) : null;
         return s.now === undefined ? [`no question ${s.id} asks about ${s.up.map((p) => p.id).join(", ")}`] : wrong === null ? [] : [`${s.id}: ${wrong}`];
@@ -131,14 +131,14 @@ export const program = process(e3_4_2, {
           fills: ["id", "candidates", "reasons"], prompt: prompts.weighCandidates,
           each: (f) => selections(f).filter((s) => s.now === undefined).map((s) => ({ about: s.id, inputs: selectionInputs(f, s), fixed: { question: selectionQuestion(s.kind), status: "open", options: [NONE], provenance: DRAFTED } })),
           refuse: (r, f) => { const s = selections(f).find((x) => x.id === r.id); return s ? selectionProblem(drafted(DecisionRecord, r), f, s) : `${r.id} is no question that is owed`; },
-          finish: (r) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), undefined, candidateFiles) } }),
+          finish: (r) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), undefined, (c) => ({ evidence: candidateFiles(c) })) } }),
         }),
         "3.4.2.3.N2": task.worker.generate({
           title: "Bring the open question up to date", act: modify(DecisionRecord, ["candidates", "reasons"], names.selection), reads: [Channel, Partner, DecisionRecord], mayRead: [Risk],
           fills: ["id", "candidates", "reasons"], prompt: prompts.weighCandidates,
           each: (f) => selections(f).filter((s) => s.now?.status === "open" && selectionProblem(s.now, f, s) !== null).map((s) => ({ about: s.id, inputs: selectionInputs(f, s) })),
           refuse: (r, f) => { const s = selections(f).find((x) => x.id === r.id); return s ? selectionProblem(drafted(DecisionRecord, r), f, s) : `${r.id} is no question that is owed`; },
-          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: asCandidates(drafted(DecisionRecord, r), selections(f).find((s) => s.id === r.id)?.now, candidateFiles) } }),
+          finish: (r, f) => ({ ...r, value: { ...r.value, candidates: besideTheirs(drafted(DecisionRecord, r), selections(f).find((s) => s.id === r.id)?.now, (c) => ({ evidence: candidateFiles(c) })) } }),
         }),
       },
     }),
@@ -156,7 +156,7 @@ export const program = process(e3_4_2, {
     }),
     "3.4.2.6": activity({
       title: "Conduct planning activities for major trade customers",
-      entry: guard("a trade program (a campaign) that names a customer on record has its first day and an owner", [Campaign, Customer], (f) => planned(f).some((p) => p.customer !== undefined)),
+      entry: needs("a trade program (a campaign) that names a customer on record has its first day and an owner", [Campaign, Customer], (f) => planned(f).some((p) => p.customer !== undefined)),
       exit: nothingWrong("each promotion still to open has its planning meeting with each customer it names, on an agreed day before it opens", [Campaign, Customer, SalesOrder, Meeting], (f) => [
         ...unknown(planned(f)),
         ...sessions(f).flatMap((s) => {
@@ -191,7 +191,7 @@ export const program = process(e3_4_2, {
     }),
     "3.4.2.7": activity({
       title: "Develop partner and alliance management strategies",
-      entry: guard("a sales partner in use has a renewal date still to come", [Partner], (f) => renewals(f).length > 0),
+      entry: needs("a sales partner in use has a renewal date still to come", [Partner], (f) => renewals(f).length > 0),
       exit: nothingWrong("each renewal still to come has its question, with its last day and reasons as the records are, and a choice beside one whose plan has changed", [Partner, Contract, Risk, DecisionRecord], (f) => renewals(f).flatMap((r) => [
         ...(r.now ? [] : [`no question ${r.id} is there`]),
         ...(renewalMoved(f, r) && r.now ? [`${r.id}: ${renewalProblem(r.now, f, r) ?? "its last day to choose is another one now"}`] : []),
@@ -235,7 +235,7 @@ export const program = process(e3_4_2, {
     }),
     "3.4.2.10": activity({
       title: "Develop promotional and category management calendars (trade marketing calendars)",
-      entry: guard("a trade program (a campaign) has a first day", [Campaign], (f) => datedPrograms(f).length > 0),
+      entry: needs("a trade program (a campaign) has a first day", [Campaign], (f) => datedPrograms(f).length > 0),
       exit: nothingWrong("each trade program with a first day has a line for the days it is up, and nothing it needs is due after it opens", [Campaign], (f) => datedPrograms(f).filter((c) => lacksLines({ id: c.id, value: c }, f)).map((c) => `nobody has said what must be ready before ${c.id} opens on ${c.starts}`)),
       tasks: {
         "3.4.2.10.N1": task.person({
@@ -252,7 +252,7 @@ export const program = process(e3_4_2, {
     }),
     "3.4.2.12": activity({
       title: "Communicate planning information to customer teams",
-      entry: guard("a trade program (a campaign) that a person has started has its days and names a customer on record", [Campaign, Customer], (f) => toTell(f).some((p) => p.customer !== undefined)),
+      entry: needs("a trade program (a campaign) that a person has started has its days and names a customer on record", [Campaign, Customer], (f) => toTell(f).some((p) => p.customer !== undefined)),
       exit: nothingWrong("each customer of each promotion under way was told its days, and somebody said who sent it and how", [Campaign, Customer, Interaction], (f) => [
         ...unknown(toTell(f)),
         ...notices(f).filter((n) => !n.now || isUnsent(n.now, f)).map((n) => `nobody has said that ${n.who} was told of ${n.campaign.id} from ${n.campaign.starts} to ${n.campaign.ends}`),
@@ -264,7 +264,7 @@ export const program = process(e3_4_2, {
           each: (f) => notices(f).filter((n) => !n.now).map((n) => ({
             about: n.id, inputs: { promotion: n.campaign.name, starts: n.campaign.starts, ends: n.campaign.ends },
             // The moment a person is asked: they cannot give the hour themselves yet, because a record is never kept without a field its schema needs.
-            fixed: { happened_at: now().toISOString().replace(".000Z", "Z"), kind: "message", direction: "outbound", customer: n.who, campaign: n.campaign.id, ...(n.customer?.party ? { party: n.customer.party } : {}) },
+            fixed: { happened_at: thisMoment(), kind: "message", direction: "outbound", customer: n.who, campaign: n.campaign.id, ...(n.customer?.party ? { party: n.customer.party } : {}) },
           })),
           refuse: (r, f) => { const n = notices(f).find((x) => x.id === r.id); return n ? aboutProblem(drafted(Interaction, r).about, n) : `${r.id} is no message that is owed`; },
         }),

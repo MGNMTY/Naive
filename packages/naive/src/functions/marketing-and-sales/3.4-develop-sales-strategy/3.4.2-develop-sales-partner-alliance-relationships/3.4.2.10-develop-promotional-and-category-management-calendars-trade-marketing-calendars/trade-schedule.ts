@@ -2,7 +2,8 @@
 // No record says how long anything takes, so nothing here works out or proposes a day.
 import type { Facts, Rec } from "../../../../../engine/program/program.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
-import { drafted, firstOf } from "../../what-the-words-rest-on.ts";
+import { drafted } from "../../../what-a-run-reads.ts";
+import { firstOf } from "../../what-is-wrong-with-a-draft.ts";
 import { tradePrograms } from "../trade-programs.ts";
 
 type Line = NonNullable<Campaign["schedule"]>[number];

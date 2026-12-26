@@ -5,7 +5,7 @@ import { e3_5_5 } from "./element.ts";
 import { allowed, choice, notAllowed, notSent, privateNames, sends, toSend } from "./3.5.5.2-provide-marketing-materials-to-sales-partners-alliances/pieces-a-partner-may-have.ts";
 import { review } from "./3.5.5.3-evaluate-partner-alliance-results/what-to-change-for-a-partner.ts";
 import { activePartners } from "./active-partners.ts";
-import { leaves, needs } from "../what-a-run-reads.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { notShown } from "../words-the-records-hold.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
@@ -58,7 +58,7 @@ export const program = process(e3_5_5, {
     "3.5.5.2": activity({
       title: "Provide marketing materials to sales partners/alliances",
       entry: needs("a partner is active, somebody keeps the names that must stay private, and a piece may go", [Partner, PublicAssets, PublishTerms], (f) => activePartners(f).length > 0 && allowed(f).length > 0),
-      exit: leaves("every partner there is a piece for has been sent what a person picked", [Partner, PublicAssets, PublishTerms, Interaction], notSent),
+      exit: nothingWrong("every partner there is a piece for has been sent what a person picked", [Partner, PublicAssets, PublishTerms, Interaction], notSent),
       tasks: {
         "3.5.5.2.N1": task.worker.generate({ title: "Open a note for each partner, with what the pieces are for", reads: [Partner, PublicAssets, PublishTerms], mayRead: [Interaction], act: sends.opens, fills: ["about"], each: toSend, refuse: (r, f) => typeof r.value["about"] === "string" && r.value["about"].trim() ? notShown(r.value["about"], [toSend(f).find((b) => b.about === r.id)?.inputs]) : "it does not say what the pieces are for", prompt: prompts.piecesFor }),
         "3.5.5.2.N2": task.person({ title: "Say which pieces went to the partner", reads: [Interaction, PublicAssets, PublishTerms], act: sends.tells(["by", "materials", "happened_at", "kind"]), asks: prompts.piecesSent, fill: ["by", "materials"], mayFill: ["happened_at", "kind"], only: sends.waits, shows: choice, refuses: notAllowed, restsOn: (_r, f) => JSON.stringify([allowed(f), privateNames(f)]), confirm: {} }),
@@ -67,7 +67,7 @@ export const program = process(e3_5_5, {
     "3.5.5.3": activity({
       title: "Evaluate partner/alliance results",
       entry: needs("a partner is active", [Partner], (f) => activePartners(f).length > 0),
-      exit: leaves("the question what changes for each partner is asked, and what it says rests on the records there are", [Partner, DecisionRecord], (f) => review.wrong(f, ["3.5.5.3.N1", "3.5.5.3.N2", "3.5.5.3.N3"])),
+      exit: nothingWrong("the question what changes for each partner is asked, and what it says rests on the records there are", [Partner, DecisionRecord], (f) => review.wrong(f, ["3.5.5.3.N1", "3.5.5.3.N2", "3.5.5.3.N3"])),
       tasks: {
         "3.5.5.3.N1": task.worker.generate({ title: "Draft the open question again from the records as they are now", reads: [Partner, DecisionRecord], mayRead: [Contract, Opportunity, SalesOrder], ...review.again, prompt: prompts.reviewAgain }),
         "3.5.5.3.N2": task.worker.generate({ title: "Put what fits now beside an answer a person gave", reads: [Partner, DecisionRecord], mayRead: [Contract, Opportunity, SalesOrder], ...review.propose, prompt: prompts.proposeChange }),

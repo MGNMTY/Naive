@@ -5,22 +5,23 @@ import type { Brief, Facts, Rec } from "../../../../../engine/program/program.ts
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { PreRegistration } from "../../../../../records/types/pre-registration.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
-import { refusedIn, valuesOf, wrongReason } from "../../what-a-worker-may-say.ts";
+import { wrongReasons } from "../../../reasons-and-choices.ts";
+import { all, refusedIn } from "../../../what-a-run-reads.ts";
 import { FIRST, productCalled, productOf } from "../packaging-decisions.ts";
 
 type Tried = PreRegistration & { readonly results: NonNullable<PreRegistration["results"]> };
 /** The tests that were planned for one decision and have a result. A withdrawn or replaced test shows nothing. */
-const testsOf = (f: Facts, d: DecisionRecord): readonly Tried[] => valuesOf(f, PreRegistration).filter((t): t is Tried => t.decision === d.id && t.status !== "withdrawn" && t.status !== "superseded" && (t.results?.length ?? 0) > 0);
+const testsOf = (f: Facts, d: DecisionRecord): readonly Tried[] => all(f, PreRegistration).filter((t): t is Tried => t.decision === d.id && t.status !== "withdrawn" && t.status !== "superseded" && (t.results?.length ?? 0) > 0);
 /** The decisions a test may still speak to: as 3.3.7.1 left them, or open and not answered, with a real choice in them, about a product that is not retired. */
-export const toWeigh = (f: Facts): readonly DecisionRecord[] => valuesOf(f, DecisionRecord).filter((d) => d.id.startsWith(FIRST) && (d.status === "open" || (d.status === "deferred" && !d.reasons?.length))
+export const toWeigh = (f: Facts): readonly DecisionRecord[] => all(f, DecisionRecord).filter((d) => d.id.startsWith(FIRST) && (d.status === "open" || (d.status === "deferred" && !d.reasons?.length))
   && (d.candidates?.length ?? 0) >= 2 && productCalled(f, productOf(d))?.status !== "retired" && testsOf(f, d).length > 0);
 
 const testRef = (t: Tried): string => `pre-registration/${t.id}`;
 /** The groups the options are meant for: the ones they name, else every group the business still has. */
 const groupsOf = (f: Facts, d: DecisionRecord): readonly Segment[] => {
-  const all = valuesOf(f, Segment).filter((s) => s.status !== "retired"), named = JSON.stringify((d.candidates ?? []).map((c) => c.patch ?? []));
-  const aimed = all.filter((s) => named.includes(`"segment":${JSON.stringify(s.id)}`));
-  return aimed.length ? aimed : all;
+  const groups = all(f, Segment).filter((s) => s.status !== "retired"), named = JSON.stringify((d.candidates ?? []).map((c) => c.patch ?? []));
+  const aimed = groups.filter((s) => named.includes(`"segment":${JSON.stringify(s.id)}`));
+  return aimed.length ? aimed : groups;
 };
 const shownFor = (f: Facts, d: DecisionRecord) => ({
   question: d.question,
@@ -38,10 +39,8 @@ export const toOpen = (f: Facts): readonly Brief[] => toWeigh(f).map((d) => ({ a
 /** What is wrong with the reasons of one decision, or null: every result is spoken for, and none is said to have gone the other way. */
 export const wrongFinding = (draft: Rec, f: Facts): string | null => {
   const d = draft.value as DecisionRecord, reasons = d.reasons ?? [], shown = shownFor(f, d);
-  const wrong = wrongReason(reasons, shown, [...shown.tests, ...shown.segments].map((x) => x.ref));
+  const wrong = wrongReasons(reasons, [...shown.tests, ...shown.segments].map((x) => x.ref), shown);
   if (wrong !== null) return wrong;
-  const bare = reasons.find((r) => !r.citations?.length);
-  if (bare) return `"${bare.claim}" names no record it rests on`;
   const results = shown.tests.flatMap((t) => t.results.map((r) => ({ ...r, ref: t.ref }))), cites = reasons.flatMap((r) => (r.citations ?? []).map((c) => ({ ...c, reason: r })));
   const strange = cites.find((c) => c.locator?.startsWith("results/") && !results.some((r) => r.ref === c.ref && r.locator === c.locator));
   if (strange) return `${strange.ref} has no ${strange.locator}`;

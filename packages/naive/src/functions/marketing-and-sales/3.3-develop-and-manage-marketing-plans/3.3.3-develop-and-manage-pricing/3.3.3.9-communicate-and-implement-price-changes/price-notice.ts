@@ -2,11 +2,10 @@
 // both from the two price lists and the orders. Only a person can say that a notice was sent, so nothing is kept until one
 // does. Everything here is pure, and the program (../program.ts) names it.
 import type { Facts, Rec } from "../../../../../engine/program/program.ts";
-import { nowIso } from "../../../../../platform/clock.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { valuesOf } from "../../what-a-worker-may-say.ts";
+import { all, thisMoment } from "../../../what-a-run-reads.ts";
 
 type Line = PriceList["lines"][number];
 type Change = { readonly line: Line; readonly was: Line };
@@ -33,29 +32,29 @@ type Notice = { readonly id: string; readonly customer: string; readonly about: 
  * names nobody is left out, and so is a customer who first bought once the new price was in force or the others were told.
  */
 const noticesOf = (f: Facts, list: PriceList): readonly Notice[] => {
-  const old = valuesOf(f, PriceList).find((l) => l.id === list.supersedes);
+  const old = all(f, PriceList).find((l) => l.id === list.supersedes);
   if (list.status !== "approved" || !old) return [];
-  const changes = changesOn(list, old), told = valuesOf(f, Interaction).filter((i) => i.id.startsWith(noticeId(list.id, ""))).map((i) => i.happened_at.slice(0, 10)).toSorted()[0];
-  const bought = valuesOf(f, SalesOrder).filter((o) => o.status !== "draft" && o.status !== "void" && (!list.valid_from || o.issue_date < list.valid_from) && (!told || o.issue_date <= told));
+  const changes = changesOn(list, old), told = all(f, Interaction).filter((i) => i.id.startsWith(noticeId(list.id, ""))).map((i) => i.happened_at.slice(0, 10)).toSorted()[0];
+  const bought = all(f, SalesOrder).filter((o) => o.status !== "draft" && o.status !== "void" && (!list.valid_from || o.issue_date < list.valid_from) && (!told || o.issue_date <= told));
   return [...new Set(bought.flatMap((o) => o.customer ?? []))].toSorted().flatMap((customer) => {
     const products = new Set(bought.filter((o) => o.customer === customer).flatMap((o) => o.lines.flatMap((l) => l.product ?? [])));
     const theirs = changes.filter(({ line }) => line.product !== undefined && products.has(line.product));
     return theirs.length ? [{ id: noticeId(list.id, customer), customer, about: wordsOf(list, theirs, f.today) }] : [];
   });
 };
-const kept = (f: Facts, n: Notice): boolean => valuesOf(f, Interaction).some((i) => i.id === n.id);
+const kept = (f: Facts, n: Notice): boolean => all(f, Interaction).some((i) => i.id === n.id);
 /** The notices of one list nobody has said were sent. What a customer was told is never altered, so one that is kept is left alone. */
 const unsent = (f: Facts, list: PriceList): readonly Notice[] => noticesOf(f, list).filter((n) => !kept(f, n));
 
 /** Whether any new price calls for a notice, sent or not. */
-export const someoneToTell = (f: Facts): boolean => valuesOf(f, PriceList).some((l) => noticesOf(f, l).length > 0);
+export const someoneToTell = (f: Facts): boolean => all(f, PriceList).some((l) => noticesOf(f, l).length > 0);
 /** Whether a list still has a customer nobody was told to have written to. */
 export const waitsForAWord = (r: Rec, f: Facts): boolean => unsent(f, r.value as PriceList).length > 0;
 /** What the person reads about one list: each customer and the words of their notice. */
 export const noticesToSend = (r: Rec, f: Facts): string => unsent(f, r.value as PriceList).map((n) => `to ${n.customer}: ${n.about}`).join("\n");
 /** What a yes keeps: one exchange for each customer, sent by the person who says so at the moment they say it. */
 export const exchanges = (r: Rec, f: Facts, by: string): readonly Rec[] => unsent(f, r.value as PriceList).map((n) => ({
-  id: n.id, value: { id: n.id, kind: "message", direction: "outbound", customer: n.customer, about: n.about, happened_at: nowIso().replace(/\.\d+Z$/, "Z"), by } satisfies Interaction,
+  id: n.id, value: { id: n.id, kind: "message", direction: "outbound", customer: n.customer, about: n.about, happened_at: thisMoment(), by } satisfies Interaction,
 }));
 /** Each notice nobody has said was sent. */
-export const unsaid = (f: Facts): readonly string[] => valuesOf(f, PriceList).flatMap((l) => unsent(f, l).map((n) => `nobody has said that ${n.customer} was told of the prices on ${l.id}`));
+export const unsaid = (f: Facts): readonly string[] => all(f, PriceList).flatMap((l) => unsent(f, l).map((n) => `nobody has said that ${n.customer} was told of the prices on ${l.id}`));

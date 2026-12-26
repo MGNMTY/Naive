@@ -7,7 +7,9 @@ import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-import { dayOf, FIX, goalOf, isOurDraft, isPriced, isReady, lastMoment, notLost, of, READY, reviewId, reviewsOf, ROLE, saleOf, text, verdict } from "../what-a-bid-rests-on.ts";
+import { AGENT } from "../../../reasons-and-choices.ts";
+import { all, verdict } from "../../../what-a-run-reads.ts";
+import { dayOf, FIX, goalOf, isOurDraft, isPriced, isReady, lastMoment, notLost, READY, reviewId, reviewsOf, saleOf, text } from "../what-a-bid-rests-on.ts";
 
 export const prompts = {
   held: { id: "sayWhatTheReviewFound", text: `Has this review been held? If it has, say yes and give when it began and ended, and in minutes what each reviewer found strong, weak, unclear or left out: one entry for each finding, with who said it and the part of the agenda it is about. In outcome, say whether the review reached a verdict, and open the summary with "${READY}" or "${FIX}". When there is something to fix, say in follow_up who fixes what.` },
@@ -16,9 +18,9 @@ export const prompts = {
 const IDS = { ids: ["quote-review"] } as const, PLAN = ["attendees", "scheduled_for", "agenda"] as const;
 const T = { plan: "3.5.3.11.N1", replan: "3.5.3.11.N2", held: "3.5.3.11.N3" } as const;
 
-const sales = (f: Facts): readonly Opportunity[] => of(f, Opportunity);
+const sales = (f: Facts): readonly Opportunity[] => all(f, Opportunity);
 /** The quotes to review: ours, finished, not gone out, and on a sale that is not lost. A quote with no sale on record can still be read. */
-const drafts = (f: Facts): readonly Quote[] => of(f, Quote).filter((q) => { const sale = saleOf(sales(f), q); return isOurDraft(q) && (!sale || notLost(sale)); });
+const drafts = (f: Facts): readonly Quote[] => all(f, Quote).filter((q) => { const sale = saleOf(sales(f), q); return isOurDraft(q) && (!sale || notLost(sale)); });
 const toReview = (f: Facts): readonly Quote[] => drafts(f).filter(isPriced);
 
 /** The last day the quote or what the customer asks for changed, or nothing when no record says. */
@@ -41,8 +43,8 @@ const partsOf = (f: Facts, q: Quote): readonly Part[] => {
   const sale = saleOf(sales(f), q);
   return [
     ...(sale ? [{ id: "what-was-asked", title: "What the customer asked for", owner: sale.owner }] : []),
-    ...of(f, Risk).filter((r) => r.status !== "closed" && (isAbout(r, `${placeOf(Quote)}/${q.id}`) || (q.opportunity !== undefined && isAbout(r, `${placeOf(Opportunity)}/${q.opportunity}`)))).map((r) => ({ id: `risk-${r.id}`, title: `What could go wrong: ${r.title}`, owner: r.owner })),
-    ...of(f, Obligation).filter((o) => o.status !== "not-applicable").map((o) => ({ id: `duty-${o.id}`, title: `A duty it brings: ${o.title}`, owner: o.owner })),
+    ...all(f, Risk).filter((r) => r.status !== "closed" && (isAbout(r, `${placeOf(Quote)}/${q.id}`) || (q.opportunity !== undefined && isAbout(r, `${placeOf(Opportunity)}/${q.opportunity}`)))).map((r) => ({ id: `risk-${r.id}`, title: `What could go wrong: ${r.title}`, owner: r.owner })),
+    ...all(f, Obligation).filter((o) => o.status !== "not-applicable").map((o) => ({ id: `duty-${o.id}`, title: `A duty it brings: ${o.title}`, owner: o.owner })),
   ];
 };
 
@@ -60,7 +62,7 @@ const dateFor = (f: Facts, q: Quote): string | null => {
 type Plan = Pick<Meeting, "attendees" | "agenda"> & { readonly scheduled_for: string };
 /** The plan for a review as the records stand, or null when nobody but whoever wrote the quote could read it, or no day is left. */
 const planFor = (f: Facts, q: Quote): Plan | null => {
-  const parts = partsOf(f, q), day = dateFor(f, q), writers = [saleOf(sales(f), q)?.owner, ROLE], readers = [...new Set(parts.map((p) => p.owner).filter(text))];
+  const parts = partsOf(f, q), day = dateFor(f, q), writers = [saleOf(sales(f), q)?.owner, AGENT.id], readers = [...new Set(parts.map((p) => p.owner).filter(text))];
   if (day === null || readers.every((r) => writers.includes(r))) return null;
   return { attendees: readers.map((id) => ({ id, kind: id.endsWith("-agent") ? "agent" : "person" })), scheduled_for: day, agenda: parts.map((p) => ({ ...p, status: "pending" })) };
 };
@@ -74,7 +76,7 @@ const isUpToDate = (f: Facts, q: Quote, m: Meeting): boolean => { const plan = r
 /** The review with a new plan over it, in the shape it is written. */
 const write = (m: Meeting, plan: Plan): Rec => ({ id: m.id, value: JSON.parse(JSON.stringify({ ...m, ...plan })) as Rec["value"] });
 const newReview = (q: Quote, n: number, plan: Plan): Rec => write({
-  id: reviewId(q, n), title: `Review ${n > 1 ? `${n} ` : ""}of quote ${q.id}`, goal: goalOf(q), outcome_expected: [`A verdict: ${READY.toLowerCase()}, or ${FIX.toLowerCase()}`], called_by: ROLE, attendees: [], agenda: [], status: "planned",
+  id: reviewId(q, n), title: `Review ${n > 1 ? `${n} ` : ""}of quote ${q.id}`, goal: goalOf(q), outcome_expected: [`A verdict: ${READY.toLowerCase()}, or ${FIX.toLowerCase()}`], called_by: AGENT.id, attendees: [], agenda: [], status: "planned",
 }, plan);
 
 const summaryOf = (r: Rec, f: Facts): string => {
@@ -99,7 +101,7 @@ export const reviewTheQuote = activity({
     reads: [Quote, Opportunity, Risk, Obligation, Meeting].map(placeOf),
     check: (f) => {
       const alone = toReview(f).filter((q) => owed(f, q) !== null && planFor(f, q) === null).map((q) => q.id), unpriced = drafts(f).filter((q) => !isPriced(q)).map((q) => q.id);
-      return verdict(f, [], toReview(f).filter((q) => waiting(f, q) !== undefined || (owed(f, q) !== null && planFor(f, q) !== null)).map((q) => `the review of quote ${q.id} has not been held`), "each finished quote is reviewed",
+      return verdict(toReview(f).filter((q) => waiting(f, q) !== undefined || (owed(f, q) !== null && planFor(f, q) !== null)).map((q) => `the review of quote ${q.id} has not been held`), "each finished quote is reviewed",
         [alone.length ? `${alone.join(", ")} goes unreviewed, because nobody but whoever wrote it could read it in time` : null, unpriced.length ? `${unpriced.join(", ")} waits for whoever prices the work, because its price is not whole` : null]);
     },
   },

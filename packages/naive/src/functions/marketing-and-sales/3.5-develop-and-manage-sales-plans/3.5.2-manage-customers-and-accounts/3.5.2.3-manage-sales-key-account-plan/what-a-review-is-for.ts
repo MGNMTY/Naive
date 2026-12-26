@@ -5,7 +5,8 @@ import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { exchanges } from "../../an-exchange-a-person-tells.ts";
-import { all, customersOf } from "../../what-a-run-reads.ts";
+import { customersOf } from "../customers-who-ordered.ts";
+import { all } from "../../../what-a-run-reads.ts";
 
 export const reviews = exchanges({ prefix: "account-review-", told: (n) => !!n.outcome?.trim() });
 export const reviewed = (f: Facts): readonly string[] => customersOf(all(f, SalesOrder));

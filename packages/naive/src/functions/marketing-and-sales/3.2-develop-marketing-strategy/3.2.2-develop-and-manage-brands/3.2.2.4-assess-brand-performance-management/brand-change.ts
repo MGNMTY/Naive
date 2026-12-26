@@ -9,8 +9,11 @@ import type { Facts, Guard } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { MarketingDesignSystem } from "../../../../../records/types/marketing-design-system.record.ts";
+import { citedIn, citing } from "../../../reasons-and-choices.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { says } from "../../../what-a-text-says.ts";
 import { LEAVE, questionAsked, questionTasks, type Occasion, type Topic, type Words } from "../../one-open-question.ts";
-import { all, citesWrongly, says } from "../../what-the-records-say.ts";
+import { citesWrongly } from "../../what-a-reason-cites.ts";
 
 const BRAND = MarketingDesignSystem.id, IDS = "brand-change-";
 
@@ -23,13 +26,12 @@ const aim = (b: MarketingDesignSystem): string => {
   const traits = b.ethos.traits ?? [];
   return traits.length > 1 ? `${traits.slice(0, -1).join(", ")} and ${traits.at(-1)}` : traits[0] ?? b.ethos.statement;
 };
-const citedIn = (w: Pick<Words, "reasons">): ReadonlySet<string> => new Set(w.reasons.flatMap((r) => (r.citations ?? []).map((c) => c.ref)));
 const ends = (text: string, words: string): boolean => says(text, words) && says(text.slice(-words.length - 2), words);
 
 const wrongWith = (b: MarketingDesignSystem, heard: readonly Interaction[]) => (w: Words): string | null => {
-  const meant = `meant to be ${aim(b)}`, known = new Map<string, unknown>([[BRAND, b], ...heard.map((m) => [m.id, m] as const)]), cited = citedIn(w), quoted = heard.filter((m) => cited.has(m.id));
+  const meant = `meant to be ${aim(b)}`, known = new Map<string, unknown>([[BRAND, b], ...heard.map((m) => [m.id, m] as const)]), cited = citedIn(w.reasons), quoted = heard.filter((m) => cited.includes(m.id));
   if (![...w.off, ...w.candidates.map((c) => c.id)].includes(LEAVE)) return `one choice is to leave the brand as it is, with the id ${LEAVE}`;
-  if (!says(w.question, meant) || !w.reasons.some((r) => (r.citations ?? []).some((c) => c.ref === BRAND) && ends(r.claim, meant))) return `the question and a reason have to say what the brand is ${meant}`;
+  if (!says(w.question, meant) || !citing(w.reasons, BRAND).some((r) => ends(r.claim, meant))) return `the question and a reason have to say what the brand is ${meant}`;
   if (!quoted.length || !quoted.some((m) => says(w.question, m.outcome!))) return "the question has to quote a mention it rests on";
   if (!w.candidates.some((c) => b.choices.some((x) => says(`${c.label} ${c.why ?? ""}`, x.choice)))) return "no choice says which of the brand's choices it would change, in the words it is kept in";
   const lost = w.candidates.flatMap((c) => c.evidence ?? []).find((e) => !known.has(e));
@@ -43,12 +45,12 @@ const occasions = (f: Facts): readonly Occasion[] => {
   const settledAt = (d: DecisionRecord): string => d.decided_at ?? d.withdrawn_at ?? "", settled = mine.filter((d) => d.status === "decided" || d.status === "withdrawn").toSorted((x, y) => settledAt(x) < settledAt(y) ? -1 : 1);
   const waiting = mine.find((d) => d.status === "open") ?? mine.find((d) => d.status === "deferred"), last = settled.at(-1), stands = waiting ?? last;
   const shown = (of: readonly Interaction[]) => ({ brand: { id: BRAND, meant_to_be: aim(b), ethos: b.ethos, choices: b.choices }, mentions: of.map(({ id, happened_at, about, outcome, sentiment }) => ({ id, happened_at, about, outcome, sentiment })) });
-  const cited = stands ? citedIn({ reasons: stands.reasons ?? [] }) : new Set<string>(), first = heard.find((m) => cited.has(m.id)), newest = heard.findLast((m) => cited.has(m.id));
+  const cited = new Set(citedIn(stands?.reasons)), first = heard.find((m) => cited.has(m.id)), newest = heard.findLast((m) => cited.has(m.id));
   // Mentions made from the first one it rests on belong to a waiting question. An answered one keeps to those it was asked about.
   const its = heard.filter((m) => cited.has(m.id) || (waiting !== undefined && m.happened_at > (first?.happened_at ?? ""))), since = heard.filter((m) => !cited.has(m.id) && m.happened_at > (last ? settledAt(last) : ""));
   return [
     ...(stands ? [{ id: stands.id, stands, opens: false, settled: {}, shown: shown(its), wrong: wrongWith(b, its), news: its.some((m) => !cited.has(m.id) && m.happened_at > (newest?.happened_at ?? "")) }] : []),
-    ...(waiting || !since.length ? [] : [{ id: null, named: (w: Words) => { const c = citedIn(w), at = since.find((m) => c.has(m.id)); return at ? `${IDS}${at.id}` : null; }, stands: undefined, opens: true, settled: {}, shown: shown(since), wrong: wrongWith(b, since) }]),
+    ...(waiting || !since.length ? [] : [{ id: null, named: (w: Words) => { const c = citedIn(w.reasons), at = since.find((m) => c.includes(m.id)); return at ? `${IDS}${at.id}` : null; }, stands: undefined, opens: true, settled: {}, shown: shown(since), wrong: wrongWith(b, since) }]),
   ];
 };
 

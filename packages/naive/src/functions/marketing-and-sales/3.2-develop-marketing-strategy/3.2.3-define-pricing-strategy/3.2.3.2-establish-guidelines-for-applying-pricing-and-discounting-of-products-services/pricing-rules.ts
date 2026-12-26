@@ -6,13 +6,14 @@
 // says the costs it rests on. That is how code tells which rules no longer hold when a cost, a buyer or a kind changes.
 import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";
 import { task, type Check, type Facts, type Guard, type Rec } from "../../../../../engine/program/program.ts";
-import { nowIso } from "../../../../../platform/clock.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
-import { PROPOSER, isTheirs, proposeBeside, type Candidate } from "../../one-open-question.ts";
-import { all, says } from "../../what-the-records-say.ts";
+import { besideTheirs, drawnUp, isTheirs, ours, type Candidate } from "../../../reasons-and-choices.ts";
+import { all, thisMoment } from "../../../what-a-run-reads.ts";
+import { says } from "../../../what-a-text-says.ts";
+import { PROPOSER, proposeBeside } from "../../one-open-question.ts";
 import { STRATEGY, costedPoints, discountOf, isBeingDrawnUp, keeps, marginOf, names, strategyOf } from "../pricing-question.ts";
 
 const streams = (f: Facts): readonly string[] => (all(f, BusinessModel)[0]?.revenue_streams ?? []).map((s) => s.name);
@@ -54,19 +55,14 @@ const wrongWith = (sets: readonly Candidate[], f: Facts): string | null => {
   return sets.map((c) => unfit({ ...c, why: `${c.why ?? ""} ${together}` }, f)).find((x) => x !== null) ?? null;
 };
 
-const drafted = (d: DecisionRecord | undefined, value: Readonly<Record<string, unknown>>): readonly Candidate[] => {
-  const kept = (d?.candidates ?? []).filter(isTheirs);
-  return ((value as Partial<DecisionRecord>).candidates ?? []).filter((c) => !isTheirs(c) && !kept.some((k) => k.id === c.id));
-};
-const mine = (d: DecisionRecord): readonly Candidate[] => (d.candidates ?? []).filter((c) => !isTheirs(c));
-const staleRules = (f: Facts): string | null => { const d = strategyOf(f); return !d ? "no rules are drawn up yet" : isBeingDrawnUp(d) ? wrongWith(mine(d), f) : null; };
+const staleRules = (f: Facts): string | null => { const d = strategyOf(f); return !d ? "no rules are drawn up yet" : isBeingDrawnUp(d) ? wrongWith(ours(d), f) : null; };
 /** What no longer holds of the rules a person chose, while nothing waits beside them. A set a person wrote is theirs to weigh. */
 const staleAnswer = (f: Facts): string | null => {
   const d = strategyOf(f), chosen = d?.status === "decided" && !d.proposed ? d.candidates?.find((c) => c.id === d.answer) : undefined;
   return chosen && !isTheirs(chosen) ? unfitAlone(chosen, d!, f) : null;
 };
 /** One set by itself: the numbers it leaves out were in the sets it was offered with. */
-const unfitAlone = (c: Candidate, d: DecisionRecord, f: Facts): string | null => unfit({ ...c, why: [c, ...mine(d).filter((x) => x.created === c.created && x.id !== c.id)].map((x) => x.why ?? "").join(" ") }, f);
+const unfitAlone = (c: Candidate, d: DecisionRecord, f: Facts): string | null => unfit({ ...c, why: [c, ...ours(d).filter((x) => x.created === c.created && x.id !== c.id)].map((x) => x.why ?? "").join(" ") }, f);
 
 export const anyRecord: Guard = {
   says: "rules can be drawn up from whatever is known: how the business is paid, whom it sells to and what a sale costs",
@@ -93,13 +89,13 @@ const shown = (f: Facts) => ({
   kinds: (all(f, BusinessModel)[0]?.revenue_streams ?? []).map(({ name, pricing_model }) => ({ name, pricing_model })), prices: costedPoints(f), none_costed: costedPoints(f).length === 0,
   groups: sensitive(f).map((s) => ({ id: s.id, name: s.name, definition: s.definition, price_sensitivity: s.profile?.price_sensitivity })),
 });
-/** The time the rules are drawn up, to the second. */
-const stamp = () => ({ created: nowIso().replace(/\.\d+Z$/, "Z") });
-const refuse = (r: Rec, f: Facts): string | null => wrongWith(drafted(strategyOf(f), r.value), f);
+/** When the rules are drawn up. */
+const stamp = () => ({ created: thisMoment() });
+const refuse = (r: Rec, f: Facts): string | null => wrongWith(drawnUp(r.value, strategyOf(f)), f);
 /** Every set drawn up now says so, whether or not its words changed, because the targets and the case are written for them all. */
 const finish = (r: Rec, f: Facts): Rec => {
-  const d = strategyOf(f), at = stamp();
-  return { ...r, value: { ...r.value, candidates: [...drafted(d, r.value).map((c) => ({ ...c, proposed_by: PROPOSER, ...at })), ...(d?.candidates ?? []).filter(isTheirs)] } };
+  const at = stamp();
+  return { ...r, value: { ...r.value, candidates: besideTheirs(r.value, strategyOf(f), () => ({ proposed_by: PROPOSER, ...at })) } };
 };
 const reads = [BusinessModel, Segment, ValidationPricing] as const;
 
@@ -111,7 +107,7 @@ export const rulesTasks = {
   // Rules drawn up again put an open question off in the same write: its targets were set for the old ones.
   "3.2.3.2.N2": task.worker.generate({
     title: "Draw the rules up again from the records as they are now", act: modify(DecisionRecord, ["candidates", "status"], names), reads: [DecisionRecord], mayRead: reads, fills: ["id", "candidates"], prompt: prompts.again, refuse, finish,
-    each: (f) => { const d = strategyOf(f), why = staleRules(f); return d && why !== null ? [{ about: STRATEGY, inputs: { ...shown(f), now: mine(d).map(({ id, label, why: because, evidence }) => ({ id, label, why: because, evidence })), no_longer_holds: why }, fixed: { status: "deferred" } }] : []; },
+    each: (f) => { const d = strategyOf(f), why = staleRules(f); return d && why !== null ? [{ about: STRATEGY, inputs: { ...shown(f), now: ours(d).map(({ id, label, why: because, evidence }) => ({ id, label, why: because, evidence })), no_longer_holds: why }, fixed: { status: "deferred" } }] : []; },
   }),
   "3.2.3.2.N3": proposeBeside({
     names, reads: [], mayRead: reads, prompt: prompts.propose, addsChoices: true, stamp,

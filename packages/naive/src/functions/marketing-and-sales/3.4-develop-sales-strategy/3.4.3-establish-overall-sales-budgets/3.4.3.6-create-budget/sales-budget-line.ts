@@ -9,7 +9,11 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { firstOf, moneyIn, names, nextRequestFor, recordsOf, requestsFor, sameSet, says } from "../../what-the-words-rest-on.ts";
+import { nextId, under } from "../../../records-under-one-name.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { names, says } from "../../../what-a-text-says.ts";
+import { moneyIn } from "../../money-in-a-text.ts";
+import { firstOf, sameSet } from "../../what-is-wrong-with-a-draft.ts";
 
 export const LINE = "wants-budget-selling-";
 /** The words a request uses for an amount nobody can name, and for a quarter with no sale before it. */
@@ -24,7 +28,7 @@ export const nextQuarter = (today: string): { readonly id: string; readonly mont
 
 /** The budget selling is read from: the base one in force this month, or else another in force, whose amounts are not used. */
 const budgetInForce = (f: Facts): Budget | undefined => {
-  const month = f.today.slice(0, 7), now = recordsOf(f, Budget).filter((b) => b.start <= month && month <= b.end).toSorted((a, b) => (a.start < b.start ? 1 : -1));
+  const month = f.today.slice(0, 7), now = all(f, Budget).filter((b) => b.start <= month && month <= b.end).toSorted((a, b) => (a.start < b.start ? 1 : -1));
   return now.find((b) => b.scenario === "base") ?? now[0];
 };
 /** What a base budget in force plans to spend each month, by category: its amounts in the last three months before the quarter. */
@@ -41,7 +45,7 @@ const spending = (f: Facts): ReadonlyMap<string, readonly number[]> => {
 /** The categories a base budget plans spending for in the quarter already. */
 const plannedAlready = (f: Facts): ReadonlySet<string> => {
   const months = nextQuarter(f.today).months;
-  return new Set(recordsOf(f, Budget).filter((b) => b.scenario === "base").flatMap((b) => b.lines.filter((l) => l.kind === "spend" && months.includes(l.period)).map((l) => l.category)));
+  return new Set(all(f, Budget).filter((b) => b.scenario === "base").flatMap((b) => b.lines.filter((l) => l.kind === "spend" && months.includes(l.period)).map((l) => l.category)));
 };
 /** Whether any base budget plans spending in the quarter, so that the money for selling may be in it. */
 export const quarterIsPlanned = (f: Facts): boolean => plannedAlready(f).size > 0;
@@ -54,7 +58,7 @@ const threeMonthsBefore = (day: string): string => {
   return d.toISOString().slice(0, 10);
 };
 /** The orders of the last three months that stand. A draft was never placed. */
-const sales = (f: Facts): readonly SalesOrder[] => recordsOf(f, SalesOrder).filter((o) => (o.status ?? "draft") !== "draft" && o.status !== "void" && o.issue_date >= threeMonthsBefore(f.today) && o.issue_date <= f.today);
+const sales = (f: Facts): readonly SalesOrder[] => all(f, SalesOrder).filter((o) => (o.status ?? "draft") !== "draft" && o.status !== "void" && o.issue_date >= threeMonthsBefore(f.today) && o.issue_date <= f.today);
 export const basisOf = (f: Facts): string[] => { const b = budgetInForce(f); return [...(b ? [`${Budget.id}/${b.id}`] : []), ...sales(f).map((o) => `${SalesOrder.id}/${o.id}`)]; };
 
 /** All the worker is shown. */
@@ -98,8 +102,8 @@ export const draftProblem = (about: string, f: Facts, mustNameAnAmount: boolean)
 
 /** The requests for the quarter so far, first to last, and the id of the next, or null when it has to wait for another day. */
 const base = (f: Facts): string => `${LINE}${nextQuarter(f.today).id}`;
-export const requestsSoFar = (f: Facts): readonly Request[] => requestsFor(recordsOf(f, Request), base(f));
-export const nextRequest = (f: Facts): string | null => nextRequestFor(requestsSoFar(f), base(f), f.today);
+export const requestsSoFar = (f: Facts): readonly Request[] => under(all(f, Request), base(f));
+export const nextRequest = (f: Facts): string | null => nextId(requestsSoFar(f), base(f), f.today);
 
 /** What is to be done about the last request: raise one, bring the open one up to date, let the worker read the budget again, or nothing. */
 export type Owed = "raise" | "redraw" | "read-again" | "raise-if-named" | null;

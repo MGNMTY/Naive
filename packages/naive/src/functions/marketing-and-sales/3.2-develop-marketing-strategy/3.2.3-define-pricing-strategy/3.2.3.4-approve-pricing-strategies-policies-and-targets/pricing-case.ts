@@ -9,8 +9,10 @@ import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 import { ValueProposition } from "../../../../../records/types/value-proposition.record.ts";
-import type { Reason } from "../../one-open-question.ts";
-import { all, citesWrongly, numbersIn, says } from "../../what-the-records-say.ts";
+import { citedIn, type Reason } from "../../../reasons-and-choices.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { numbersIn, says } from "../../../what-a-text-says.ts";
+import { citesWrongly } from "../../what-a-reason-cites.ts";
 import { STRATEGY, costedPoints, drawnAt, isBeingDrawnUp, isWritten, isWrittenFor, names, setsOf, strategyOf, writtenFor } from "../pricing-question.ts";
 
 const lists = (f: Facts): readonly PriceList[] => all(f, PriceList).filter((l) => l.status === "approved");
@@ -27,7 +29,7 @@ const isPriced = (d: DecisionRecord): boolean => {
   return sets.length > 0 && lines.length > 0 && (lines.some((o) => !sets.some((s) => o.id.startsWith(`${s.id}-`))) || sets.every((s) => lines.some((o) => o.id.startsWith(`${s.id}-`))));
 };
 
-const cites = (r: Reason, ref: string): boolean => (r.citations ?? []).some((c) => c.ref === ref);
+const cites = (r: Reason, ref: string): boolean => citedIn([r]).includes(ref);
 /** What is wrong with the reasons as the records are now, or null. */
 const wrongWith = (reasons: readonly Reason[], d: DecisionRecord, f: Facts): string | null => {
   const inForce = lists(f), points = costedPoints(f), sayings = [promise(f)?.statement, ...goals(f).map((g) => g.statement)].flatMap((s) => s === undefined ? [] : [s]), lines = inForce.flatMap((l) => l.lines);

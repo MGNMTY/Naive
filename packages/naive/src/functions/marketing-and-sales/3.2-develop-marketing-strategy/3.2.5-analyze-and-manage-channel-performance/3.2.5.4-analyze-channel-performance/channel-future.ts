@@ -10,8 +10,11 @@ import { Channel } from "../../../../../records/types/channel.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
+import { eachMonthUnder } from "../../../records-under-one-name.ts";
+import { all } from "../../../what-a-run-reads.ts";
+import { says } from "../../../what-a-text-says.ts";
 import { questionAsked, questionTasks, type Occasion, type Topic, type Words } from "../../one-open-question.ts";
-import { all, citesWrongly, says } from "../../what-the-records-say.ts";
+import { citesWrongly } from "../../what-a-reason-cites.ts";
 import { realReadings } from "../real-readings.ts";
 
 /** The three choices, by the ids an answer names. */
@@ -50,7 +53,7 @@ const wrongWith = (c: Channel, figures: readonly Figure[]) => (w: Words): string
 const occasions = (f: Facts): readonly Occasion[] => live(f).flatMap((c): readonly Occasion[] => {
   const figures = figuresOf(f, c), month = figures.map((x) => x.latest.as_of.slice(0, 7)).toSorted().at(-1);
   if (month === undefined) return [];
-  const id = `channel-future-${c.id}-${month}`, short = figures.some((x) => x.short), mine = all(f, DecisionRecord).filter((d) => d.id.startsWith(`channel-future-${c.id}-`) && /^\d{4}-\d{2}$/.test(d.id.slice(`channel-future-${c.id}-`.length)));
+  const name = `channel-future-${c.id}`, id = `${name}-${month}`, short = figures.some((x) => x.short), mine = eachMonthUnder(all(f, DecisionRecord), name);
   return [{
     id, stands: mine.find((d) => d.status === "open") ?? mine.find((d) => d.id === id), opens: short,
     settled: { question: `${c.name} ${short ? "falls short" : "no longer falls short"}. Keep it, change it or close it?` },

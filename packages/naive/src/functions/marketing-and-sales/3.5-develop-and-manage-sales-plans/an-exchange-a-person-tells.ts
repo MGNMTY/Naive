@@ -4,14 +4,12 @@
 // while one waits no second one is opened for the same party.
 import { create, modify, type FieldOf } from "../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../engine/program/program.ts";
-import { now } from "../../../platform/clock.ts";
 import { withoutContacts } from "../../../platform/redact.ts";
 import { Interaction } from "../../../records/types/interaction.record.ts";
-import { all, type Kept } from "./what-a-run-reads.ts";
+import { under } from "../records-under-one-name.ts";
+import { all, thisMoment, type Kept } from "../what-a-run-reads.ts";
 
 export type Note = Kept<Interaction>;
-/** The moment a note is opened, by the business clock, to the second. */
-const opened = (): string => `${now().toISOString().slice(0, 19)}Z`;
 
 /** One kind of exchange: how its ids begin, whom it is with, and when a person has finished telling it. */
 export type Kind = { readonly prefix: string; readonly told: (_n: Note) => boolean };
@@ -19,11 +17,11 @@ export type Kind = { readonly prefix: string; readonly told: (_n: Note) => boole
 export const exchanges = ({ prefix, told }: Kind) => {
   const names = { ids: [prefix] as const };
   const idOf = (f: Facts, whom: string): string => `${prefix}${whom}-${f.today}`;
-  const mine = (f: Facts, whom: string): readonly Note[] => all(f, Interaction).filter((n) => n.id.startsWith(`${prefix}${whom}-`) && /^\d{4}-\d{2}-\d{2}$/.test(n.id.slice(prefix.length + whom.length + 1)));
+  const mine = (f: Facts, whom: string): readonly Note[] => under(all(f, Interaction), `${prefix}${whom}`);
   return {
     idOf,
     /** What code settles of a new note, whoever it is with. */
-    settled: (f: Facts, whom: string) => ({ id: idOf(f, whom), happened_at: opened(), direction: "outbound" as const }),
+    settled: (f: Facts, whom: string) => ({ id: idOf(f, whom), happened_at: thisMoment(), direction: "outbound" as const }),
     opens: create(Interaction, "id", names),
     tells: (fields: readonly [FieldOf<Interaction>, ...FieldOf<Interaction>[]]) => modify(Interaction, fields, names),
     /** Whether a note is to be opened today: none waits for a person, and none was opened today. */

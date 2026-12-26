@@ -1,11 +1,16 @@
 // 3.4.2.7: which partnerships come up for renewal, the last day to choose, what the choice rests on, and what is offered
 // beside a choice already made once the plan it rested on has changed.
 import type { Facts } from "../../../../../engine/program/program.ts";
+import { addDays } from "../../../../../platform/clock.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import type { Risk } from "../../../../../records/types/risk.record.ts";
-import { added, chosen, citing, fileOf, firstOf, isFree, miscited, names, recordsOf, says, withChoiceBeside } from "../../what-the-words-rest-on.ts";
+import { citing } from "../../../reasons-and-choices.ts";
+import { all, fileOf } from "../../../what-a-run-reads.ts";
+import { names, says } from "../../../what-a-text-says.ts";
+import { added, chosen, isFree, withChoiceBeside } from "../../a-choice-beside-an-answer.ts";
+import { citedWrongly, firstOf } from "../../what-is-wrong-with-a-draft.ts";
 import { isSalesPartner, openRisksOn, riskFile, risksUnsaid } from "../sales-partners.ts";
 
 export const RENEWAL = "alliance-renewal-";
@@ -17,24 +22,23 @@ export const ENDS = "does not renew by itself", DAYS_UNKNOWN = "is not known", N
 
 /** A partnership in use with a renewal date still to come. */
 export type Renewal = { readonly partner: Partner; readonly on: string; readonly id: string; readonly now: DecisionRecord | undefined };
-export const renewals = (f: Facts): readonly Renewal[] => recordsOf(f, Partner).flatMap((partner) => {
+export const renewals = (f: Facts): readonly Renewal[] => all(f, Partner).flatMap((partner) => {
   const on = partner.renews_on;
   if (partner.status !== "active" || !isSalesPartner(partner) || on === undefined || on <= f.today) return [];
   const id = `${RENEWAL}${partner.id}-${on}`;
-  return [{ partner, on, id, now: recordsOf(f, DecisionRecord).find((d) => d.id === id) }];
+  return [{ partner, on, id, now: all(f, DecisionRecord).find((d) => d.id === id) }];
 });
 export const renewalQuestion = (r: Renewal): string => `What should happen to the partnership with ${r.partner.party} when it comes up for renewal on ${r.on}?`;
 
 /** The signed contracts on selling with this partner that are not void. */
 const inForce = (f: Facts, r: Renewal): readonly Contract[] =>
-  recordsOf(f, Contract).filter((c) => c.counterparty === r.partner.party && (c.contract_type === "partnership" || c.contract_type === "reseller") && (c.status === "issued" || c.status === "disputed"));
+  all(f, Contract).filter((c) => c.counterparty === r.partner.party && (c.contract_type === "partnership" || c.contract_type === "reseller") && (c.status === "issued" || c.status === "disputed"));
 /** How many days before the renewal date one contract asks for a choice, or null when that is not known. One that does not renew by itself asks for none. */
 const noticeOf = (c: Contract): number | null => c.renewal === "none" || c.renewal === "on-notice" ? 0 : c.notice_days ?? null;
-const daysBefore = (day: string, n: number): string => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().replace(".000Z", "Z"); };
 /** The last moment to choose: the earliest any contract in force asks for. Undefined when one of them does not say. */
 export const dueOf = (f: Facts, r: Renewal): string | undefined => {
   const notices = inForce(f, r).map(noticeOf), known = notices.filter((n) => n !== null);
-  return known.length < notices.length ? undefined : daysBefore(r.on, Math.max(0, ...known));
+  return known.length < notices.length ? undefined : `${addDays(r.on, -Math.max(0, ...known))}T00:00:00Z`;
 };
 
 /** All the worker is shown for one renewal. */
@@ -46,7 +50,7 @@ export const renewalInputs = (f: Facts, r: Renewal): Readonly<Record<string, unk
 
 /** What is wrong with what the reasons say of one contract. */
 const contractUnsaid = (d: DecisionRecord, c: Contract, owner: string | undefined): string | null => {
-  const file = fileOf(Contract, c.id), claims = citing(d, file).map((x) => x.claim).join(" "), days = noticeOf(c), itself = c.renewal !== "none" && c.renewal !== "on-notice";
+  const file = fileOf(Contract, c.id), claims = citing(d.reasons, file).map((x) => x.claim).join(" "), days = noticeOf(c), itself = c.renewal !== "none" && c.renewal !== "on-notice";
   if (!claims) return null;
   return !itself ? (says(claims, ENDS) ? null : `the reason that cites ${file} does not say that it ${ENDS}`)
     : says(claims, ENDS) ? `the reason that cites ${file} says that it ${ENDS}, and it may`
@@ -57,8 +61,8 @@ const contractUnsaid = (d: DecisionRecord, c: Contract, owner: string | undefine
 export const renewalProblem = (d: DecisionRecord, f: Facts, r: Renewal): string | null => {
   const contracts = inForce(f, r), risks = openRisksOn(f, [r.partner]), file = fileOf(Partner, r.partner.id), unsigned = (d.reasons ?? []).some((x) => says(x.claim, NOTHING_SIGNED));
   return firstOf([
-    miscited(d, [...(r.partner.purpose ? [file] : []), ...contracts.map((c) => fileOf(Contract, c.id)), ...risks.map(riskFile)], (claim) => !contracts.length && says(claim, NOTHING_SIGNED)),
-    citing(d, file).length > 0 && !citing(d, file).some((x) => says(x.claim, r.partner.purpose)) && `the reason that cites ${file} does not say what the partnership is for, "${r.partner.purpose}"`,
+    citedWrongly(d, [...(r.partner.purpose ? [file] : []), ...contracts.map((c) => fileOf(Contract, c.id)), ...risks.map(riskFile)], (x) => !contracts.length && says(x.claim, NOTHING_SIGNED)),
+    citing(d.reasons, file).length > 0 && !citing(d.reasons, file).some((x) => says(x.claim, r.partner.purpose)) && `the reason that cites ${file} does not say what the partnership is for, "${r.partner.purpose}"`,
     contracts.length === 0 && !unsigned && "no reason says that no contract in force is on record",
     contracts.length > 0 && unsigned && "a reason says that no contract in force is on record, and one is",
     ...contracts.map((c) => contractUnsaid(d, c, r.partner.owner)),
@@ -75,7 +79,7 @@ export const changedPlans = (f: Facts, r: Renewal): readonly Risk[] => {
   const d = r.now;
   if (d?.status !== "decided" || !isFree(d, newPlanId(f, d))) return [];
   const offered = (d.candidates ?? []).map((c) => `${c.label} ${c.why ?? ""}`).join(" ");
-  return openRisksOn(f, [r.partner]).filter((x) => { const claims = citing(d, riskFile(x)).map((c) => c.claim).join(" "); return claims !== "" && !!x.treatment_plan && !says(claims, x.treatment_plan) && !says(offered, x.treatment_plan); });
+  return openRisksOn(f, [r.partner]).filter((x) => { const claims = citing(d.reasons, riskFile(x)).map((c) => c.claim).join(" "); return claims !== "" && !!x.treatment_plan && !says(claims, x.treatment_plan) && !says(offered, x.treatment_plan); });
 };
 /** The choice in force in its own words, without the plan a candidate added to it. */
 const inForceChoice = (d: DecisionRecord): string => OPTIONS.find((o) => says(chosen(d)?.label ?? d.answer ?? "", o)) ?? chosen(d)?.label ?? d.answer ?? "";

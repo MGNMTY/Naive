@@ -6,7 +6,7 @@ import { keyCustomers, toChooseBetween } from "./3.5.2.1-select-key-customers-ac
 import { reviewed, reviews, toReview } from "./3.5.2.3-manage-sales-key-account-plan/what-a-review-is-for.ts";
 import { contacts, kept, toContact } from "./3.5.2.4-manage-customer-relationships/why-we-get-in-touch.ts";
 import { untellable } from "../an-exchange-a-person-tells.ts";
-import { leaves, needs } from "../what-a-run-reads.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { notShown } from "../words-the-records-hold.ts";
 import { activity, process, task, unchecked, unwritten, type Brief, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
@@ -57,7 +57,7 @@ export const program = process(e3_5_2, {
     "3.5.2.1": activity({
       title: "Select key customers/accounts",
       entry: needs("two customers or more have placed an order", [SalesOrder], (f) => toChooseBetween(f).length > 0),
-      exit: leaves("the question which customers get the closest care is asked, and what it says rests on the orders there are", [SalesOrder, DecisionRecord], (f) => keyCustomers.wrong(f, ["3.5.2.1.N1", "3.5.2.1.N2", "3.5.2.1.N3"])),
+      exit: nothingWrong("the question which customers get the closest care is asked, and what it says rests on the orders there are", [SalesOrder, DecisionRecord], (f) => keyCustomers.wrong(f, ["3.5.2.1.N1", "3.5.2.1.N2", "3.5.2.1.N3"])),
       tasks: {
         "3.5.2.1.N1": task.worker.generate({ title: "Draft the open question again from the orders as they are now", reads: [SalesOrder, DecisionRecord], ...keyCustomers.again, prompt: prompts.chooseAgain }),
         "3.5.2.1.N2": task.worker.generate({ title: "Put what fits now beside an answer a person gave", reads: [SalesOrder, DecisionRecord], ...keyCustomers.propose, prompt: prompts.proposeChoice }),
@@ -73,7 +73,7 @@ export const program = process(e3_5_2, {
     "3.5.2.3": activity({
       title: "Manage sales/key account plan",
       entry: needs("a customer is named on an order", [SalesOrder], (f) => reviewed(f).length > 0),
-      exit: leaves("every customer has a review a person has told about", [SalesOrder, Interaction], (f) => reviewed(f).flatMap((c) => reviews.unfinished(f, c) ?? [])),
+      exit: nothingWrong("every customer has a review a person has told about", [SalesOrder, Interaction], (f) => reviewed(f).flatMap((c) => reviews.unfinished(f, c) ?? [])),
       tasks: {
         "3.5.2.3.N1": task.worker.generate({ title: "Open a note for each review, with what we want from it", reads: [SalesOrder], mayRead: [ServiceEngagement, SupportCase, Opportunity, Interaction], act: reviews.opens, fills: ["objective"], each: toReview, refuse: refuseNote(toReview, ["objective"]), prompt: prompts.reviewFor }),
         "3.5.2.3.N2": task.person({ title: "Say how the review went", reads: [Interaction], act: reviews.tells(["by", "attendees", "observations", "outcome", "follow_up", "happened_at", "kind"]), asks: prompts.reviewHeld, fill: ["by", "outcome"], mayFill: ["attendees", "observations", "follow_up", "happened_at", "kind"], only: reviews.waits, refuses: untellable, shows: ofNote, confirm: {} }),
@@ -82,7 +82,7 @@ export const program = process(e3_5_2, {
     "3.5.2.4": activity({
       title: "Manage customer relationships",
       entry: needs("a customer is named on an order", [SalesOrder], (f) => kept(f).length > 0),
-      exit: leaves("every customer has a contact a person has told about", [SalesOrder, Interaction], (f) => kept(f).flatMap((c) => contacts.unfinished(f, c) ?? [])),
+      exit: nothingWrong("every customer has a contact a person has told about", [SalesOrder, Interaction], (f) => kept(f).flatMap((c) => contacts.unfinished(f, c) ?? [])),
       tasks: {
         "3.5.2.4.N1": task.worker.generate({ title: "Open a note for each contact, with why we get in touch", reads: [SalesOrder], mayRead: [ServiceEngagement, SupportCase, Interaction], act: contacts.opens, fills: ["about", "objective"], each: toContact, refuse: refuseNote(toContact, ["about", "objective"]), prompt: prompts.contactFor }),
         "3.5.2.4.N2": task.person({ title: "Say how the contact went", reads: [Interaction], act: contacts.tells(["by", "outcome", "follow_up", "happened_at", "kind"]), asks: prompts.contactMade, fill: ["by", "outcome"], mayFill: ["follow_up", "happened_at", "kind"], only: contacts.waits, refuses: untellable, shows: ofNote, confirm: {} }),

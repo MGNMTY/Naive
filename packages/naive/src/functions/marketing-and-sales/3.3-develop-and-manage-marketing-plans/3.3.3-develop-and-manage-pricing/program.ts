@@ -13,7 +13,7 @@ import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
-import { nothingWrong, once } from "../what-a-worker-may-say.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { exchanges, noticesToSend, someoneToTell, unsaid, waitsForAWord } from "./3.3.3.9-communicate-and-implement-price-changes/price-notice.ts";
 import { controlled, toRaise, toRewrite, unasked, wrongRequest } from "./3.3.3.10-achieve-regulatory-approval-for-pricing/price-approval.ts";
 
@@ -85,7 +85,7 @@ export const program = process(e3_3_3, {
     }),
     "3.3.3.9": activity({
       title: "Communicate and implement price changes",
-      entry: once("an approved price list that replaces another changes the price of something a named customer bought", [PriceList, SalesOrder], someoneToTell),
+      entry: needs("an approved price list that replaces another changes the price of something a named customer bought", [PriceList, SalesOrder], someoneToTell),
       exit: nothingWrong("each customer who bought something whose price changes was told, as a person says", [PriceList, SalesOrder, Interaction], unsaid),
       tasks: {
         // The person is asked about the list, because the exchange is not there until they say it took place.
@@ -97,7 +97,7 @@ export const program = process(e3_3_3, {
     }),
     "3.3.3.10": activity({
       title: "Achieve regulatory approval for pricing",
-      entry: once("a price list in use or in preparation holds a price an authority sets, for something that is still sold", [PriceList], (f) => controlled(f).length > 0),
+      entry: needs("a price list in use or in preparation holds a price an authority sets, for something that is still sold", [PriceList], (f) => controlled(f).length > 0),
       exit: nothingWrong("each price an authority sets has a request to apply for its approval, as the price is now", [PriceList, Request], unasked("3.3.3.10.N1", "3.3.3.10.N2")),
       // A request that waits is brought up to date before a new one is raised, so none is written twice in one run.
       tasks: {

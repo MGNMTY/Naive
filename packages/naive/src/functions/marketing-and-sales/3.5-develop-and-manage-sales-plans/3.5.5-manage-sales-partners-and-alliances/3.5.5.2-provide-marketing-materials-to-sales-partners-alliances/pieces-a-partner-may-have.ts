@@ -7,7 +7,7 @@ import type { Partner } from "../../../../../records/types/partner.record.ts";
 import { PublicAssets } from "../../../../../records/types/public-assets.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 import { exchanges } from "../../an-exchange-a-person-tells.ts";
-import { all, type Kept } from "../../what-a-run-reads.ts";
+import { all, type Kept } from "../../../what-a-run-reads.ts";
 import { activePartners } from "../active-partners.ts";
 
 type Piece = PublicAssets["assets"][number];

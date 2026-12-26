@@ -7,17 +7,19 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
-import { isTheirs, type Candidate, type Reason } from "../one-open-question.ts";
-import { all, says } from "../what-the-records-say.ts";
+import { liveCandidates } from "../../../../engine/decision-candidates.ts";
+import { ours, type Candidate, type Reason } from "../../reasons-and-choices.ts";
+import { all } from "../../what-a-run-reads.ts";
+import { says } from "../../what-a-text-says.ts";
 
 export const STRATEGY = "pricing-strategy";
 export const names = { ids: [STRATEGY] } as const;
 
 export const strategyOf = (f: Facts): DecisionRecord | undefined => all(f, DecisionRecord).find((d) => d.id === STRATEGY);
-export const setsOf = (d: DecisionRecord | undefined): readonly Candidate[] => (d?.candidates ?? []).filter((c) => c.withdrawn_at === undefined && c.withdrawn_by === undefined);
+export const setsOf = (d: DecisionRecord | undefined): readonly Candidate[] => liveCandidates(d ?? {});
 
 /** When the rules on offer were drawn up. A set a person added says nothing of that. */
-export const drawnAt = (d: DecisionRecord): string | undefined => (d.candidates ?? []).filter((c) => !isTheirs(c)).flatMap((c) => c.created === undefined ? [] : [c.created]).toSorted().at(-1);
+export const drawnAt = (d: DecisionRecord): string | undefined => ours(d).flatMap((c) => c.created === undefined ? [] : [c.created]).toSorted().at(-1);
 const NOTE = "Written for the rules drawn up at ";
 /** What the first reason carries: the rules it was written for. */
 export const writtenFor = (created: string) => ({ ref: STRATEGY, locator: "candidates", note: `${NOTE}${created}` });

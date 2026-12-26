@@ -5,7 +5,8 @@ import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { exchanges, type Note } from "../../an-exchange-a-person-tells.ts";
-import { all, customersOf } from "../../what-a-run-reads.ts";
+import { customersOf } from "../customers-who-ordered.ts";
+import { all } from "../../../what-a-run-reads.ts";
 
 export const contacts = exchanges({ prefix: "contact-", told: (n) => !!n.outcome?.trim() });
 export const kept = (f: Facts): readonly string[] => customersOf(all(f, SalesOrder));

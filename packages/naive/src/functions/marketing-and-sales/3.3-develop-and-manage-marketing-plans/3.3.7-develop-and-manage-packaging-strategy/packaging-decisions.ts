@@ -3,9 +3,7 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
-import { valuesOf } from "../what-a-worker-may-say.ts";
-
-export type Candidate = NonNullable<DecisionRecord["candidates"]>[number];
+import { all } from "../../what-a-run-reads.ts";
 
 /** How the ids of the first questions begin, and of the questions whether to change a package. */
 export const FIRST = "packaging-strategy-", CHANGE = "packaging-change-";
@@ -15,7 +13,7 @@ export const KEEP = "keep", FIND_CAUSE = "find-cause";
 /** The product a decision is about, from the file it decides, or null when it names none. */
 export const productOf = (d: DecisionRecord): string | null => /^products?\/([a-z0-9-]+)\.json$/.exec(d.decides?.path ?? "")?.[1] ?? null;
 export const isPackaging = (d: DecisionRecord): boolean => (d.id.startsWith(FIRST) || d.id.startsWith(CHANGE)) && productOf(d) !== null;
-export const productCalled = (f: Facts, id: string | null): Product | undefined => valuesOf(f, Product).find((p) => p.id === id);
+export const productCalled = (f: Facts, id: string | null): Product | undefined => all(f, Product).find((p) => p.id === id);
 
 /** What a person chose, in the words they said yes to: the label of the option they named, else their own words. */
 export const chosenIn = (d: DecisionRecord): string => (d.candidates?.find((c) => c.id === d.answer)?.label ?? d.answer ?? "").trim();
@@ -23,6 +21,6 @@ export const chosenIn = (d: DecisionRecord): string => (d.candidates?.find((c) =
 export const namesAPackage = (d: DecisionRecord): boolean => isPackaging(d) && d.status === "decided" && chosenIn(d) !== "" && d.answer !== KEEP && d.answer !== FIND_CAUSE;
 /** For each product with a package a person chose, the last decision that chose one. */
 export const packagesInUse = (f: Facts): readonly DecisionRecord[] => {
-  const chosen = valuesOf(f, DecisionRecord).filter(namesAPackage).toSorted((a, b) => ((a.decided_at ?? "") < (b.decided_at ?? "") ? 1 : -1));
+  const chosen = all(f, DecisionRecord).filter(namesAPackage).toSorted((a, b) => ((a.decided_at ?? "") < (b.decided_at ?? "") ? 1 : -1));
   return chosen.filter((d, n) => chosen.findIndex((x) => productOf(x) === productOf(d)) === n);
 };

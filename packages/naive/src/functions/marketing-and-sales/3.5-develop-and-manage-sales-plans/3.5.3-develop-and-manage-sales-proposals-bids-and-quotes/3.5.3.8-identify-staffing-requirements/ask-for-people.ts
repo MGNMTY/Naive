@@ -6,7 +6,9 @@ import { Opportunity } from "../../../../../records/types/opportunity.record.ts"
 import { Request } from "../../../../../records/types/request.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { E3_5_3_8 } from "../../../handles.ts";
-import { fileOf, latestOf, notLost, of, shown, text, verdict, without } from "../what-a-bid-rests-on.ts";
+import { isWaiting, nextId, under } from "../../../records-under-one-name.ts";
+import { all, fileOf, refusedIn, verdict } from "../../../what-a-run-reads.ts";
+import { notLost, shown, text, without } from "../what-a-bid-rests-on.ts";
 
 const ABOUT = `Write about in a few plain sentences: each role in plain words, the sale it is for by its title, what the person does and must be able to do, that nobody fills it, whether to hire or to contract and until when, and the day they are needed, which is the day the sale is expected to close, written as the record writes it. When there is no team plan, say so. Name no person.`;
 export const prompts = {
@@ -26,29 +28,27 @@ const WANTS = `wants-${TeamPlan.id}-`, IDS = { ids: [WANTS] } as const, T = { ag
 const OTHER_ROLES = "other-roles";
 
 type Role = TeamPlan["roles"][number];
-/** One thing to ask for: a role the plan has and nobody fills, or, with no role, all the roles it does not have. `asked` is the latest request for it. */
-type Need = { readonly o: Opportunity; readonly role: Role | null; readonly name: string; readonly asked: Request | undefined };
+/** One thing to ask for: a role the plan has and nobody fills, or, with no role, all the roles it does not have. `asked` is the latest request for it, and `next` the id of the one to raise when none waits. */
+type Need = { readonly o: Opportunity; readonly role: Role | null; readonly asked: Request | undefined; readonly next: string | null };
 
 /** The sales that say what the work has to do and when it would start: how the buyer will judge us, and the day the deal should close. */
-const toStaff = (f: Facts): readonly Opportunity[] => of(f, Opportunity).filter((o) => notLost(o) && text(o.qualification?.decision_criteria) && text(o.expected_close));
+const toStaff = (f: Facts): readonly Opportunity[] => all(f, Opportunity).filter((o) => notLost(o) && text(o.qualification?.decision_criteria) && text(o.expected_close));
 const isFilled = (r: Role): boolean => r.status === "filled";
 /** Every need of every sale: a filled role is one only while a request for it still waits, because the request has to say so. */
 const needs = (f: Facts): readonly Need[] => {
-  const all = of(f, Request), [plan] = of(f, TeamPlan);
-  return toStaff(f).flatMap((o) => [null, ...(plan?.roles ?? [])].map((role): Need => { const name = `${WANTS}${o.id}-${role?.id ?? OTHER_ROLES}`; return { o, role, name, asked: latestOf(all, name) }; }))
-    .filter((n) => n.role === null || !isFilled(n.role) || n.asked?.status === "requested");
+  const requests = all(f, Request), [plan] = all(f, TeamPlan);
+  return toStaff(f).flatMap((o) => [null, ...(plan?.roles ?? [])].map((role): Need => { const name = `${WANTS}${o.id}-${role?.id ?? OTHER_ROLES}`; const raised = under(requests, name), asked = raised.at(-1); return { o, role, asked, next: asked && isWaiting(asked) ? null : nextId(raised, name, f.today) }; }))
+    .filter((n) => n.role === null || !isFilled(n.role) || (n.asked && isWaiting(n.asked)));
 };
 const inputsOf = (f: Facts, o: Opportunity) => {
-  const [plan] = of(f, TeamPlan);
+  const [plan] = all(f, TeamPlan);
   return { sale: shown(fileOf(Opportunity, o.id), o, "title", "qualification", "expected_close"), team_plan: plan ? shown(fileOf(TeamPlan), plan, "roles") : null };
 };
-const basisOf = (f: Facts, o: Opportunity): readonly string[] => [`${Opportunity.id}/${o.id}`, ...of(f, TeamPlan).map((p) => `${TeamPlan.id}/${p.venture}`)];
-/** The request to raise for a need nobody is waiting on, by its id: the first one, or the next beside one that was answered on an earlier day. */
-const nextId = (f: Facts, n: Need): string | null => !n.asked ? n.name : n.asked.status === "requested" || n.asked.id === `${n.name}-${f.today}` ? null : `${n.name}-${f.today}`;
+const basisOf = (f: Facts, o: Opportunity): readonly string[] => [`${Opportunity.id}/${o.id}`, ...all(f, TeamPlan).map((p) => `${TeamPlan.id}/${p.venture}`)];
 
 /** A request that asks for somebody gives the day they are needed. One whose roles are gone says so instead, and needs no day. */
 const poorAsk = (d: Rec, f: Facts): string | null => {
-  const n = needs(f).find((x) => (x.asked?.status === "requested" ? x.asked.id : nextId(f, x)) === d.id), mayBeDone = n?.asked?.id === d.id && (n.role === null || isFilled(n.role));
+  const n = needs(f).find((x) => (x.asked && isWaiting(x.asked) ? x.asked.id : x.next) === d.id), mayBeDone = n?.asked?.id === d.id && (n.role === null || isFilled(n.role));
   if (!n) return `${d.id} is none of the requests that may be written`;
   return mayBeDone || String(d.value["about"]).includes(String(n.o.expected_close)) ? null : `it does not give the day the people are needed, ${n.o.expected_close}`;
 };
@@ -61,19 +61,19 @@ export const askForPeople = activity({
     reads: [Opportunity, Request, TeamPlan].map(placeOf),
     check: (f) => {
       const waiting = needs(f).filter((n) => n.asked).map((n) => n.asked?.id);
-      return verdict(f, [T.again, T.ask], [], waiting.length ? `asked for with ${waiting.join(", ")}` : "the work needs nobody the team plan has not filled", [without(f, TeamPlan, "who fills which role")]);
+      return verdict(refusedIn(f, T.again, T.ask), waiting.length ? `asked for with ${waiting.join(", ")}` : "the work needs nobody the team plan has not filled", [without(f, TeamPlan, "who fills which role")]);
     },
   },
   tasks: {
     // What waits is gone through before a new request is written, so no words are gone through in the run that wrote them.
     [T.again]: task.worker.generate({
       title: "Go through a request nobody has answered", act: modify(Request, ["about", "basis"], IDS), reads: [Request, Opportunity], mayRead: [TeamPlan], fills: ["id", "about"], prompt: prompts.again, refuse: poorAsk,
-      each: (f): readonly Brief[] => needs(f).flatMap((n) => n.asked?.status === "requested" ? [{ about: n.asked.id, inputs: { ...inputsOf(f, n.o), role: n.role, stands: n.asked.about }, fixed: { basis: basisOf(f, n.o) } }] : []),
+      each: (f): readonly Brief[] => needs(f).flatMap((n) => n.asked && isWaiting(n.asked) ? [{ about: n.asked.id, inputs: { ...inputsOf(f, n.o), role: n.role, stands: n.asked.about }, fixed: { basis: basisOf(f, n.o) } }] : []),
     }),
     [T.ask]: task.worker.generate({
       title: "Ask for the roles nobody fills", act: create(Request, "id", IDS), reads: [Opportunity], mayRead: [TeamPlan, Request], fills: ["id", "about"], prompt: prompts.ask, refuse: poorAsk,
       each: (f): readonly Brief[] => toStaff(f).flatMap((o) => {
-        const requests = needs(f).filter((n) => n.o.id === o.id).flatMap((n) => { const id = nextId(f, n); return id === null ? [] : [{ id, role: n.role, answered: n.asked ? { about: n.asked.about, status: n.asked.status } : null }]; });
+        const requests = needs(f).filter((n) => n.o.id === o.id).flatMap((n) => n.next === null ? [] : [{ id: n.next, role: n.role, answered: n.asked ? { about: n.asked.about, status: n.asked.status } : null }]);
         return requests.length ? [{ inputs: { ...inputsOf(f, o), requests }, fixed: { wants: TeamPlan.id, from: E3_5_3_8, basis: basisOf(f, o), raised: f.today, status: "requested" } }] : [];
       }),
     }),

@@ -13,7 +13,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { ValidationFeedback } from "../../../../records/types/validation-feedback.record.ts";
-import { nothingWrong, once } from "../what-a-worker-may-say.ts";
+import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { offers, proposal, raisedUnder, reviewWrong, toMend, toMendAgain, toQuestionAnswer, toReview, toWeighAgain, wrongMend, wrongProposal, wrongReview } from "./3.3.6.5-monitor-effectiveness-of-personalized-offers-and-adjust-offers-accordingly/offer-review.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -70,7 +70,7 @@ export const program = process(e3_3_6, {
     }),
     "3.3.6.5": activity({
       title: "Monitor effectiveness of personalized offers and adjust offers accordingly",
-      entry: once("an approved price list holds an offer rule that is in force", [PriceList], (f) => offers(f).length > 0),
+      entry: needs("an approved price list holds an offer rule that is in force", [PriceList], (f) => offers(f).length > 0),
       exit: nothingWrong("each offer in force has a question about it this month or one that still waits, whose reasons rest on the records there are, and each request to mend one names what it rests on", [PriceList, DecisionRecord, Request], reviewWrong("3.3.6.5.N1", "3.3.6.5.N2", "3.3.6.5.N3", "3.3.6.5.N4", "3.3.6.5.N5")),
       // The question comes before the request, because the request is raised from what the question holds against the offer.
       // In each pair what is there is brought up to date before anything new is drafted, so nothing is drafted twice in one run.
