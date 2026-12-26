@@ -1,0 +1,36 @@
+{
+  "id": "no-held-call",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-554"
+  ],
+  "no_design": "It repairs one rule already designed, H-17 of the harness page (EE-554), and adds no rule, kind or table. Its acceptance test was cut from H-17.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "H-17: nobody opens the link, and the harness makes another call",
+        "test": "packages/naive/src/interfaces/tests/held-call-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "H-17: the harness goes away while a link is open",
+        "test": "packages/naive/src/interfaces/tests/held-call-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/held-call-test.ts"
+    ],
+    "skeleton": "376c3b25a6e2b06a5e80e6c18f0b30c4339e78e2",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/held-call-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

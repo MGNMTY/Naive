@@ -89,6 +89,7 @@
     "outside-tool-design",
     "harness-and-email-design",
     "on-postgres-plan",
+    "no-held-call",
     "runs-on-postgres",
     "done-suite-plan",
     "done-suite",
