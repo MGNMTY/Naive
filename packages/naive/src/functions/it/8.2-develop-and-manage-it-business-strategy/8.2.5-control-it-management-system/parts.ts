@@ -5,6 +5,7 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
@@ -12,15 +13,42 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import type { How, Item } from "../../as-specified.ts";
-import { E8_2_5_5, E8_2_5_6, E8_2_5_9 } from "../../handles.ts";
+import { E8_2_5_1, E8_2_5_5, E8_2_5_6, E8_2_5_9 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { about, answerOf, budgetsNow, decisionIn, has, hasCome, isDay, named, ofIt, quarterOf, standing, wordsAt } from "../picks.ts";
+import { about, all, answerOf, budgetsNow, decisionIn, forServices, has, hasCome, inUse, isDay, linesOf, metricId, named, ofIt, quarterOf, restingOn, standing, wordsAt } from "../picks.ts";
 import { writing } from "./what-it-writes.ts";
+
+const INDEX = "it-service-index";
+/** Each figure a goal is judged by, as the goal with that figure alone, or the goal itself where it names none. */
+const figures = (g: Rec): readonly (readonly [string, Rec])[] => {
+  const ms = g.value["measures"];
+  return Array.isArray(ms) && ms.length ? ms.map((m: unknown, n) => [metricId(g.id, wordsAt({ id: g.id, value: { m } }, "m.id")[0] ?? String(n + 1)), { ...g, value: { ...g.value, measures: [m] } }] as const) : [[`${g.id}-measure`, g]];
+};
+
+export const measures: readonly [Writing, How] = [specOf(writing, E8_2_5_1), {
+  title: "Determine IT performance measures",
+  parts: {
+    [Metric.id]: {
+      prompt: `Define one measure of how well the services do their job, as the people who depend on them would judge it. The record called ${INDEX} is the one index that puts all service measures together, those on help with IT and on online services among them: say what each part is and how much it counts. Every other record is for the one goal in the inputs and one of the services.`,
+      items: (read, f) => {
+        const goals = forServices(standing(read(Goal))), services = inUse(read(Service));
+        // A figure that another measure says it counts needs no second one.
+        const counted = new Set(all(f, Metric).flatMap((m) => wordsAt(m, "goal").filter((g) => g.includes("/") && m.id !== g.replace("/", "-")).map((g) => g.replace("/", "-"))));
+        return [
+          { about: INDEX, settled: { kind: "derived", entity: "it" }, from: [[Goal, goals], [Service, services]] },
+          ...goals.flatMap(figures).filter(([id]) => !counted.has(id)).map(([id, g]): Item => ({ about: id, from: [[Goal, [g]], [Service, services]] })),
+        ];
+      },
+      question: "Is this the right thing to count? Say which question it answers, how it is worked out, which figure you want to reach, at which reading you would do something and what, and who answers for it.",
+    },
+  },
+}];
 
 /** What a decision can settle that costs money for an IT project or a service. */
 const PAID_FOR: readonly string[] = [Project.id, Service.id];
 const PHASE = /^(discovery|validation|beachhead|scale|platform)$/;
+const TOLD: readonly string[] = ["actual", "result", "recorded_by", "recorded_at", "evidence"];
 /** Whether a promise is due: its day has come, or it says in words that are neither a day nor a phase when it should show. */
 const isDue = (by: string, f: Facts): boolean => isDay(by) ? hasCome(by, f) : !PHASE.test(by);
 /** The projects a decision paid for: those it names or that name it, and those that say nothing about it. */
@@ -39,16 +67,20 @@ export const benefits: readonly [Writing, How] = [specOf(writing, E8_2_5_5), {
   parts: {
     [DecisionRecord.id]: {
       prompt: "A decision to spend money on IT promised a result, and its day has come. A person says what came of it. Change nothing else.",
+      none: "no promised result is due yet",
       items: (read, f) => read(DecisionRecord).flatMap((d): readonly Item[] => {
-        const kinds = wordsAt(d, "decides.record"), outcomes = Array.isArray(d.value["outcomes"]) ? d.value["outcomes"].map((o: unknown): Rec => ({ id: d.id, value: { o } })) : [];
-        if (kinds.length && !kinds.some((k) => PAID_FOR.includes(k))) return [];
-        // A promise is open until somebody has written what came of it. A decision with none open is one this work has finished.
-        const open = outcomes.filter((o) => !has(o, "o.actual"));
-        if (open.length && !open.some((o) => wordsAt(o, "o.by").some((by) => isDue(by, f)))) return [];
+        const kinds = wordsAt(d, "decides.record"), due = linesOf(d, "outcomes").filter((o) => has(o, "actual") || wordsAt(o, "by").some((by) => isDue(by, f)));
+        if (!due.length || (kinds.length && !kinds.some((k) => PAID_FOR.includes(k)))) return [];
+        // Only the promises that are due, or that somebody began to answer, are looked at. The others of the same decision keep waiting for their day.
         const projects = paidFor(d, ofIt(read(Project)));
-        return [{ about: d.id, from: [[DecisionRecord, [d]], [Project, projects], [MetricReading, readingsOn(projects, read(MetricReading)).filter((r) => has(r, "as_of"))]] }];
+        return [{ about: d.id, from: [[DecisionRecord, [{ ...d, value: { ...d.value, outcomes: due.map((o) => o.value) } }]], [Project, projects], [MetricReading, readingsOn(projects, read(MetricReading)).filter((r) => has(r, "as_of"))]] }];
       }),
-      question: "What really came of this, beside what it cost? Say whether the promise was met, partly met or missed, and what shows it. If nothing was measured, say whose word it is.",
+      // Each promise that is due needs its own result, and one that has it does not speak for the others.
+      said: (d, item) => {
+        const told = new Set(linesOf(d, "outcomes").filter((o) => TOLD.every((p) => has(o, p))).flatMap((o) => wordsAt(o, "id")));
+        return restingOn(item, DecisionRecord).every((x) => wordsAt(x, "outcomes[].id").every((id) => told.has(id)));
+      },
+      question: "What really came of each result that was due by now, beside what it cost? Say whether the promise was met, partly met or missed, and what shows it. Leave the results whose day has not come. If nothing was measured, say whose word it is.",
     },
   },
 }];
