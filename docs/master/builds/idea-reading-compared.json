@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/engine/idea-race-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "a42ad19474f2da2629d07b9648058d947629dfb7",
     "frozen": [
       "packages/naive/src/engine/idea-race-test.ts"
     ],
