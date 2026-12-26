@@ -8,6 +8,7 @@ import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
+import { readBlobEffect } from "../../core/blobs.ts";
 import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
@@ -16,6 +17,7 @@ import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-d
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
 import { importRecord } from "./import.ts";
+import type { Version } from "./beside.ts";
 import type { KeeperShape, Rested, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
@@ -81,7 +83,7 @@ const settleHeld = Effect.fnUntraced(function* (dir: string, type: string, id: s
 });
 
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, beside }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
   const by = { run, task };
@@ -90,7 +92,7 @@ const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, pe
     provenance: { agent: { id: person ?? actor, session: runSession(by) }, ...(answers.length ? { activity: "accept" } : {}), derived_from: [...answers, ...from] },
   };
   // The run's own write is marked as the run's (EE-531), which nothing else in this process does. A person's is theirs.
-  const a = yield* door(person === undefined ? asProgramRun(said, by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
+  const a = yield* door(person === undefined ? asProgramRun(said, beside ? { ...by, beside } : by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
   if (!a.ok) return { ok: false, error: "gate_rule" in a && a.gate_rule === "draft-out-of-date" ? "the live record changed after this draft was written, so a yes would put the older one over it. Say no, and it is drafted again from the record as it is now" : a.error ?? "the door refused the write" };
   const got = "result" in a ? a.result as { readonly draft?: unknown; readonly written?: unknown; readonly gate_rule?: unknown } | null | undefined : null;
   if (got?.draft !== true) return { ok: true };
@@ -165,6 +167,34 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
   return [...last.values()];
 });
 
+/**
+ * The versions of one record, from the log and the bytes each line names (`KeeperShape.versions`). A draft's lines come
+ * before the version they became, or last while it waits. A version that was put in the file outside the door is nobody's.
+ */
+const versionsAt = Effect.fnUntraced(function* (dir: string, place: string, id: string) {
+  const fs = yield* VentureFs, log = yield* entriesEffect(dir), out: Version[] = [];
+  type Line = (typeof log)[number];
+  const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return { run, task: task ?? null }; };
+  const said = (e: Line) => (e.sha256 ? readBlobEffect(dir, e.sha256).pipe(Effect.map((b) => JSON.parse(b.toString("utf8")) as Rec["value"]), Effect.orElseSucceed(() => null)) : Effect.succeed(null));
+  const keep = Effect.fnUntraced(function* (e: Line, more: Partial<Version> = {}) { const value = yield* said(e); if (value) out.push({ task: by(e).task, value, ...more }); });
+  for (const file of filesOf(place).map((f) => f.replace("*", id))) {
+    const draft = draftFile(file), at = ventureFile(dir, file);
+    let drafted: readonly Line[] = [], last: string | undefined;
+    for (const e of log) {
+      if (e.entity === draft) drafted = e.activity === "draft" ? [...drafted, e] : [];
+      if (e.entity !== file) continue;
+      const taken = e.derived_from?.includes(draft) === true;
+      for (const d of drafted) if (taken || by(d).run === by(e).run) yield* keep(d);
+      yield* keep(e, taken ? { task: null } : {});
+      drafted = [];
+      last = e.sha256;
+    }
+    if ((yield* fs.exists(at)) && (yield* contentHashEffect(at)) !== last) out.push({ task: null, value: (yield* readJson(at)) as Rec["value"] });
+    if (yield* fs.exists(ventureFile(dir, draft))) for (const d of drafted) yield* keep(d, { waits: true });
+  }
+  return out;
+});
+
 /** Fails when the business does not run the function, or the process is blocked. */
 const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: string, process: string) {
   if (!(yield* knownKeys(dir)).includes(key)) return yield* new CannotRun({ message: `this business does not list the function ${fn} in venture.json, so ${process} was not started. To add it, run: naive add ${fn}` });
@@ -185,6 +215,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   text: (source) => VentureFs.pipe(Effect.flatMap((fs) => fs.readText(ventureFile(dir, `raw/sources/${source}/text.md`)))),
   wrote: (places, run) => wroteAt(dir, places, run),
   rests: (places, tasks) => restsAt(dir, places, tasks),
+  versions: (place, id) => versionsAt(dir, place, id),
   meant: (said) => Effect.sync(() => personMeant(dir, said)),
   stranger: (person) => Effect.sync(() => notListedPerson(dir, person)),
   lacks: (person, right, record) => Effect.sync(() => lacksRight(dir, person, right, record)),

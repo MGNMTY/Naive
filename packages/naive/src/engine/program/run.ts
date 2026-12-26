@@ -48,6 +48,7 @@ import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-run
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
 import { handleAt, onlyIdOf, routeOf, typeAt } from "./records.ts";
+import { type Maker, newVersion } from "./beside.ts";
 import { carryOver, Rerun } from "./rerun.ts";
 import { CannotRun, Refused, type NaiveError } from "../../core/effect/errors.ts";
 import { lackIn, Model, NO_MODEL, type ToolLack } from "../../core/effect/model.ts";
@@ -387,7 +388,8 @@ const answerIn = (text: string, answers: readonly string[]): { readonly answer: 
 };
 
 /** The line of one write: the node, its state before (absent, or as it stood) and after, and what the door answered. */
-const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], id: string, w: Wrote, place = stepAt(t, "write")?.node): TraceLine => {
+const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], made: string, w: Wrote, place = stepAt(t, "write")?.node): TraceLine => {
+  const id = w.as?.id ?? made;
   const s = stepAt(t, "write");
   const node = `${place ?? "?"}/${id}`;
   const had = before.find((r) => r.id === id), was = !had ? "absent" : had.held === undefined ? "written" : "held";
@@ -466,6 +468,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   live.set(run, lines);
   const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
+  /** Whether this run is a rerun, whose steps make new versions of what they made before (./beside.ts). */
+  const redoing = payload.rerun !== undefined;
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
@@ -590,7 +594,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   /** One write through the door, under the task's session, and whether it is live or held. */
   const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = []) =>
-    keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }) }, type, rec, from, answers);
+    keeper.write({ run, task, actor, ...(person === undefined ? redoing ? { beside: true } : {} : { person }) }, type, rec, from, answers);
 
   /** Keeps a draft of this run under the name it has now, also where another was built on it or judged, and answers the name it had. A draft written again keeps its file in a folder, and is another draft on Postgres. */
   const renamed = (type: string, id: string, now: string): string | undefined => {
@@ -602,6 +606,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     for (const [file, x] of [...c.drafts]) c.drafts.set(file, { ...x, from: x.from.map(name), on: new Set([...x.on].map(name)) });
     for (const [key, on] of [...c.judgedOn]) if (on.file === was) c.judgedOn.set(key, { ...on, file: now });
     return was;
+  };
+
+  /** A task that makes a record, with the person's task that completes it. */
+  const makerOf = (activity: string, task: string): Maker => {
+    const a = p.activities[activity], t = a?.tasks[task], leaves = t ? leavesOf(t) : null, by = a && leaves ? completerOf(a, task) : null;
+    return { task, ...(leaves && by ? { completes: { task: by.id, leaves } } : {}) };
   };
 
   /** One write of a task: held to its act, kept to the drafts it was built on, and remembered while it waits. */
@@ -650,6 +660,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;
             // A draft the run does not remember was written just before a crash, so the door is asked again how it holds it.
+            // A step that runs again makes a new version of what it made before (./beside.ts), and one it left waiting makes way for it.
+            const stands = redoing && act.act === "create" && person === undefined && own === undefined && was !== undefined ? was.held === undefined ? was : live.find((r) => r.id === was.id) : undefined;
+            // One this run left waiting just before a crash is written again as it was.
+            if (redoing && own !== undefined && was && !c.drafts.has(own)) return { ...(yield* through(task, type, { id: was.id, value: was.value }, from)), as: { id: was.id, value: was.value } };
+            const versions = stands ? yield* keeper.versions(type, stands.id) : [], next = stands ? newVersion(versions, makerOf(activity, task), stands.value, rec.value) : null;
+            if (stands && versions.some((v) => v.waits && v.task === task)) yield* keeper.settle(type, stands.id, actor, { run, task });
+            if (stands && next) { const got = yield* through(task, type, { id: stands.id, value: next }, from); return { ...got, as: { id: stands.id, value: next } }; }
             if (answer.go === "there-already" && (own === undefined || c.drafts.has(own))) return { ok: true, there: true, ...(own === undefined ? {} : { held: true }) };
           }
         }
@@ -678,8 +695,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
     if (person === undefined && w.draft !== undefined) {
-      const old = renamed(type, rec.id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
-      c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,
+      const { id, value } = w.as ?? rec, old = renamed(type, id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
+      c.drafts.set(w.draft, { activity, task, type, id, value, asks: w.waits !== true,
         from: [...new Set([...basedOn, ...had?.from ?? []])].filter((f) => !itself(f)), on: new Set([...had?.on ?? [], ...on].filter((f) => !itself(f))) });
     }
     return w;
@@ -725,7 +742,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
-      if (leaves !== null && !stray) { yield* propose(aid, tid, t, leaves, r, from(r.id), before); continue; }
+      if (leaves !== null && !stray && !(redoing && before.some((b) => b.id === r.id))) { yield* propose(aid, tid, t, leaves, r, from(r.id), before); continue; }
       const w = stray
         ? { ok: false, error: `${r.id} does not name ${c.subject?.type.id} ${c.subject?.id}, which is all this run is for` }
         : yield* write(aid, tid, t.writes, r, from(r.id), t.act, before);
@@ -842,7 +859,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
       for (const checked of drafts) {
         const d = t.finish?.(checked, factsOf(records, c), drafts) ?? checked;
-        if (leaves !== null) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
+        if (leaves !== null && !(redoing && current.some((r) => r.id === d.id))) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
         const w = yield* write(aid, tid, t.writes, d, from(d.id), t.act, current);
         c.lines.push(writeLine(aid, tid, t, current, d.id, w));
       }

@@ -34,7 +34,7 @@ export type RecordsShape = {
   readonly list: (who: Session, type: string) => Effect.Effect<readonly Kept[], Failure>;
   readonly history: (who: Session, type: string, id: string) => Effect.Effect<readonly Omit<Kept, "shaken">[], Failure>;
   /** Saves a change, or keeps it as a draft when a person has to approve it. `reads: "as before"` is for code that tidies a record without reading anything new. */
-  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[] }) => Effect.Effect<Change, Failure>;
+  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Set by a rerun: a record a person wrote or approved stays in force, and this waits. */ readonly beside?: true; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[] }) => Effect.Effect<Change, Failure>;
   readonly waiting: (who: Session) => Effect.Effect<readonly (Draft & { readonly yours: boolean })[], Failure>;
   /** A person's answer to a draft. `words` is the record as they approve it, when they filled something in. `saw` is the draft's `rev` they looked at: the answer is refused when a run wrote in it since, and when several wrote in it and `saw` is not said. */
   readonly decide: (who: Session, draft: string, yes: boolean, why?: string, words?: Value, saw?: number, task?: string) => Effect.Effect<Change | null, Failure>;
@@ -88,7 +88,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const history: RecordsShape["history"] = (who, type, id) => as(who, sql<Omit<Kept, "shaken">>`select ${columns} from version where type = ${type} and id = ${id} order by n`);
 
   const change: RecordsShape["change"] = (who, to) => as(who, valid(who.business, to.type, to.value).pipe(
-    Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}) as did`),
+    Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}, ${to.beside ?? false}) as did`),
     Effect.map((rows) => rows[0]!.did)));
 
   const waiting: RecordsShape["waiting"] = (who) => as(who, sql<Draft & { yours: boolean }>`
