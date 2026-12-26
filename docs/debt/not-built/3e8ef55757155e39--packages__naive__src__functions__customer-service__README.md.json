@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/customer-service/README.md",
+  "anchor": "3e8ef55757155e39",
+  "owner": "F-master",
+  "text": "| [silent-activities/](./silent-activities/) | The specification of the 24 activities and processes that write no record. [`specified.ts`](./silent-activities/specified.ts) says for 23 which record each should write, from what, and what it does when an input is missing, not good enough, changed or taken back, and names the one that waits for a record type. No person has agreed it and no program does it: not built. [`specified-test.ts`](./silent-activities/specified-test.ts) holds the specification together, and [`acceptance-test.ts`](./silent-activities/acceptance-test.ts) plays it against the programs and fails until they are written |"
+}
