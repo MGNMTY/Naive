@@ -2,19 +2,18 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e10_2_2 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { chooseHowItIsContracted } from "./10.2.2.1-develop-construction-strategy/choose-how-it-is-contracted.ts";
+import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Lease } from "../../../../records/types/lease.record.ts";
+import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
+import { Risk } from "../../../../records/types/risk.record.ts";
+import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 export const program = process(e10_2_2, {
   title: "Design and plan asset construction",
   activities: {
-    "10.2.2.1": activity({
-      title: "Develop construction strategy",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "10.2.2.1": chooseHowItIsContracted,
     "10.2.2.2": activity({
       title: "Perform construction performance management",
       entry: unwritten,
@@ -40,7 +39,6 @@ export const program = process(e10_2_2, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  triggers: [{ kind: "request" }, changed(MaintenancePlan, ["capital_lines"]), changed(Supplier, ["status"]), changed(Risk, ["treatment_plan", "status"]), changed(Lease, ["premises", "status"])],
   requires: { meetings: [E10_1_1] },
-  writes: [DecisionRecord],
 });
