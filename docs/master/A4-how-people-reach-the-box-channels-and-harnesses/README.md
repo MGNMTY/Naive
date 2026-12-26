@@ -23,7 +23,7 @@ Naive never touches a person or an event directly. Every contact is a **party**,
 | Stakeholder | Concern |
 |---|---|
 | Business people (founders, operators, customers) | Switch freely across Claude, Codex, Cursor, Slack, email, and SMS without losing conversation context or re-authenticating inside every tool. |
-| Security and compliance owners | No raw email addresses, phone numbers, or provider credentials enter the box; only operated channels carry consent, retention, and legal rules (CAN-SPAM, TCPA, GDPR). |
+| Security and compliance owners | No raw email addresses, phone numbers, or provider credentials enter a record; only operated channels carry consent, retention, and legal rules (CAN-SPAM, TCPA, GDPR). |
 | Harness and plugin builders | One thin MCP server, one plugin bundle format (`.claude-plugin` / Agent Plugins 1.0), and one `naive agent setup` command so integrations stay current across vendors. |
 | Naive platform operators | Safety lives on the server at the door, never in an uncontrolled harness; every supported harness and version would get a probe (What ships per harness). |
 
@@ -196,7 +196,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | A4-1 | The channel of an act is the last hop that delivered it to the door; only operated channels carry policy, consent, and threading rules. | person's act | `B6:decision` (decided rule in section 5.2) |
-| A4-2 | If an inbound message enters through a channel bridge or harness relay, then the door resolves handles to keyed hashes and strips raw addresses before writing to the box. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
+| A4-2 | If an inbound message enters through a channel bridge or harness relay, then the door resolves handles to keyed hashes and strips raw addresses before writing a record. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
 | A4-3 | If `naive agent setup` detects installed harnesses, then it installs the marketplace plugin where one exists and falls back to remote MCP plus skills without losing setup invariants. | model invariant | `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.cfg` |
 | A4-4 | If a tool on the remote MCP server is read-only, then it carries `readOnlyHint` and uses OAuth 2.1 (CIMD/DCR) or CI bearer auth rather than fixed API keys or custom headers. | code predicate | `packages/naive/src/interfaces/mcp/server.ts` |
 
