@@ -7855,10 +7855,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "it/connections/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -7912,12 +7909,8 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
         "strategy/goals",
-        "strategy/goals/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "it/configuration-items",
@@ -7987,10 +7980,7 @@
         }
       ],
       "writes": [
-        "capabilities/metrics",
-        "capabilities/metrics/[id]",
-        "decisions/[id]",
-        "it/connections/[id]"
+        "capabilities/metrics"
       ],
       "needs": [
         "finance/spend",
@@ -8097,11 +8087,8 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
         "decisions",
-        "decisions/[id]",
-        "strategy/initiatives",
-        "strategy/initiatives/[id]"
+        "strategy/initiatives"
       ],
       "needs": [
         "finance/spend",
@@ -8196,14 +8183,9 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "finance/forecasts",
-        "finance/forecasts/[id]",
-        "it/connections/[id]",
         "service-delivery/service-levels",
-        "service-delivery/service-levels/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -8288,14 +8270,9 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "interface/artifact",
-        "interface/artifact/[id]",
-        "it/connections/[id]",
         "operations/requests",
-        "operations/requests/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "capabilities/projects",
@@ -8371,12 +8348,8 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
         "interface/artifact",
-        "interface/artifact/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -8468,10 +8441,7 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "strategy/initiatives",
-        "strategy/initiatives/[id]"
+        "strategy/initiatives"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -8539,9 +8509,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -8589,9 +8557,7 @@
         }
       ],
       "writes": [
-        "decisions",
-        "decisions/[id]",
-        "it/connections/[id]"
+        "decisions"
       ],
       "needs": [
         "capabilities/projects",
@@ -8696,19 +8662,11 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
-        "decisions/[id]",
         "it/changes",
-        "it/changes/[id]",
-        "it/connections/[id]",
         "it/services",
-        "it/services/[id]",
         "operations/requests",
-        "operations/requests/[id]",
         "strategy/goals",
-        "strategy/goals/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "capabilities/processes",
@@ -8826,12 +8784,8 @@
       ],
       "writes": [
         "capabilities/metrics",
-        "capabilities/metrics/[id]",
         "decisions",
-        "decisions/[id]",
-        "it/changes",
-        "it/changes/[id]",
-        "it/connections/[id]"
+        "it/changes"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -8910,12 +8864,8 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
         "decisions",
-        "decisions/[id]",
-        "interface/artifact",
-        "interface/artifact/[id]",
-        "it/connections/[id]"
+        "interface/artifact"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -9013,15 +8963,10 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
         "decisions",
-        "decisions/[id]",
         "operations/requests",
-        "operations/requests/[id]",
         "strategy/pre-registration",
-        "strategy/pre-registration/[id]",
-        "validation/research-syntheses",
-        "validation/research-syntheses/[id]"
+        "validation/research-syntheses"
       ],
       "needs": [
         "capabilities/projects",
@@ -9146,12 +9091,8 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
         "operations/requests",
-        "operations/requests/[id]",
-        "strategy/goals",
-        "strategy/goals/[id]"
+        "strategy/goals"
       ],
       "needs": [
         "industries",
@@ -9231,11 +9172,7 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "finance/budget",
@@ -9363,14 +9300,9 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
         "operations/requests",
-        "operations/requests/[id]",
         "people/training-plans",
-        "people/training-plans/[id]",
-        "views",
-        "views/[id]"
+        "views"
       ],
       "needs": [
         "capabilities/processes",
@@ -9441,10 +9373,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
-        "it/services",
-        "it/services/[id]"
+        "it/services"
       ],
       "needs": [
         "it/configuration-items",
@@ -9528,10 +9457,7 @@
       "writes": [
         "decisions/[id]",
         "it/configuration-items",
-        "it/configuration-items/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "assets/access",
@@ -9613,11 +9539,7 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "legal/audit-findings",
@@ -9710,11 +9632,7 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "it/changes",
@@ -9818,10 +9736,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "it/configuration-items",
@@ -9887,13 +9802,8 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
         "it/service-requests",
-        "it/service-requests/[id]",
-        "operations/handoff/[id]",
-        "strategy/goals",
-        "strategy/goals/[id]"
+        "strategy/goals"
       ],
       "needs": [
         "capabilities/metrics",
@@ -9964,11 +9874,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/changes",
-        "it/changes/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]"
+        "it/changes"
       ],
       "needs": [
         "it/architecture-principles",
@@ -10014,10 +9920,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "it/connections/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -10067,11 +9970,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "it/connections",
@@ -10156,11 +10055,8 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
         "it/connections/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "finance/spend",
@@ -10244,15 +10140,10 @@
       ],
       "writes": [
         "capabilities/projects",
-        "capabilities/projects/[id]",
         "decisions",
-        "decisions/[id]",
         "it/configuration-items",
-        "it/configuration-items/[id]",
         "it/connections/[id]",
-        "it/services",
-        "it/services/[id]",
-        "operations/handoff/[id]"
+        "it/services"
       ],
       "needs": [
         "capabilities/projects",
@@ -10353,14 +10244,9 @@
       ],
       "writes": [
         "capabilities/stakeholders",
-        "capabilities/stakeholders/[id]",
         "decisions",
-        "decisions/[id]",
         "it/configuration-items",
-        "it/configuration-items/[id]",
-        "operations/handoff/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "decisions",
@@ -10420,11 +10306,8 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "it/changes",
-        "it/changes/[id]",
-        "operations/handoff",
-        "operations/handoff/[id]"
+        "operations/handoff"
       ],
       "needs": [
         "it/instruction-files",
@@ -10475,11 +10358,8 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "it/changes",
-        "it/changes/[id]",
-        "operations/handoff",
-        "operations/handoff/[id]"
+        "operations/handoff"
       ],
       "needs": [
         "it/configuration-items",
@@ -10555,10 +10435,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "it/changes",
@@ -10637,10 +10514,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "people/training-plans",
-        "people/training-plans/[id]"
+        "people/training-plans"
       ],
       "needs": [
         "it/changes",
@@ -10710,10 +10584,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -10782,9 +10653,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]"
+        "it/connections/[id]"
       ],
       "asks_model": [
         "intake",
@@ -10850,10 +10719,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "people/training-records",
-        "people/training-records/[id]"
+        "people/training-records"
       ],
       "needs": [
         "it/releases",
@@ -10928,11 +10794,7 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "finance/spend",
@@ -11030,13 +10892,8 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
         "it/services",
-        "it/services/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "capabilities/processes",
@@ -11090,10 +10947,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "it/connections/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -11169,19 +11023,11 @@
       ],
       "writes": [
         "capabilities/metrics",
-        "capabilities/metrics/[id]",
         "decisions",
-        "decisions/[id]",
         "finance/forecasts",
-        "finance/forecasts/[id]",
         "it/changes",
-        "it/changes/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]",
         "operations/requests",
-        "operations/requests/[id]",
-        "strategy/requirements",
-        "strategy/requirements/[id]"
+        "strategy/requirements"
       ],
       "needs": [
         "assets/register",
@@ -11317,20 +11163,11 @@
       ],
       "writes": [
         "capabilities/knowledge-articles",
-        "capabilities/knowledge-articles/[id]",
         "capabilities/metrics",
-        "capabilities/metrics/[id]",
-        "decisions/[id]",
-        "it/connections/[id]",
         "it/services",
-        "it/services/[id]",
-        "operations/handoff/[id]",
         "operations/requests",
-        "operations/requests/[id]",
         "people/schedules",
-        "people/schedules/[id]",
-        "people/training-plans",
-        "people/training-plans/[id]"
+        "people/training-plans"
       ],
       "needs": [
         "capabilities/postmortems",
@@ -11430,11 +11267,7 @@
       ],
       "writes": [
         "decisions",
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]",
-        "operations/requests",
-        "operations/requests/[id]"
+        "operations/requests"
       ],
       "needs": [
         "it/configuration-items",
@@ -11504,10 +11337,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "it/connections/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -11560,11 +11390,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "it/connections/[id]",
-        "operations/handoff/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"

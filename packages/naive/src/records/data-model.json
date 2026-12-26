@@ -7667,10 +7667,11 @@
         {
           "field": "signs[].starts[]",
           "to": "continuity-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour."
+      "note": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour.",
+      "source_role": "of-record"
     },
     {
       "id": "data-source-check",
@@ -7690,10 +7691,11 @@
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found."
+      "note": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found.",
+      "source_role": "of-record"
     },
     {
       "id": "it-calendar-entry",
@@ -7713,30 +7715,31 @@
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "artifact",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "after[]",
           "to": "it-calendar-entry",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back."
+      "note": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back.",
+      "source_role": "of-record"
     },
     {
       "id": "it-customer-need",
@@ -7756,15 +7759,16 @@
         {
           "field": "service",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "requirements[]",
           "to": "requirement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One group of the business's own people or agents needs something of its systems that it does not get today."
+      "note": "One group of the business's own people or agents needs something of its systems that it does not get today.",
+      "source_role": "of-record"
     },
     {
       "id": "job-run",
@@ -7784,10 +7788,11 @@
         {
           "field": "job",
           "to": "it-calendar-entry",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One job that was due at this hour ran and ended this way, or never started."
+      "note": "One job that was due at this hour ran and ended this way, or never started.",
+      "source_role": "of-record"
     },
     {
       "id": "penetration-test",
@@ -7807,20 +7812,21 @@
         {
           "field": "leave[].system",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contract",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "found[].finding",
           "to": "audit-finding",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day."
+      "note": "Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day.",
+      "source_role": "of-record"
     },
     {
       "id": "security-alert",
@@ -7840,15 +7846,16 @@
         {
           "field": "control",
           "to": "control",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "incident",
           "to": "incident",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason."
+      "note": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason.",
+      "source_role": "of-record"
     },
     {
       "id": "system-test",
@@ -7868,30 +7875,31 @@
         {
           "field": "change",
           "to": "change-request",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "release",
           "to": "software-release",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "incident",
           "to": "incident",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer."
+      "note": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer.",
+      "source_role": "of-record"
     },
     {
       "id": "user-account",
@@ -7911,25 +7919,26 @@
         {
           "field": "directory",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "opens[].system",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "opens[].asked_in[]",
           "to": "service-request",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "reviewed.audit",
           "to": "audit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day."
+      "note": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [
