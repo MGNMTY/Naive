@@ -1,0 +1,82 @@
+{
+  "id": "run-again",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-543"
+  ],
+  "design": "packages/naive/src/engine/program/rerun.design.ts",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/rerun",
+        "design_cfg": "rr-design.cfg",
+        "bug_cfgs": [
+          "rr-late.cfg",
+          "rr-trusts.cfg",
+          "rr-order.cfg",
+          "rr-chain.cfg",
+          "rr-noclaim.cfg",
+          "rr-agent.cfg",
+          "rr-reopens.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "rr-order.cfg",
+        "case": "it takes over the steps before the named one, and none that rests on it",
+        "test": "packages/naive/src/engine/program/rerun-test.ts"
+      },
+      {
+        "source": "rr-trusts.cfg",
+        "case": "a step before it whose records no longer pass runs again",
+        "test": "packages/naive/src/engine/program/rerun-test.ts"
+      },
+      {
+        "source": "rr-chain.cfg",
+        "case": "a step worked out from one that runs again runs again too",
+        "test": "packages/naive/src/engine/program/rerun-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a step the old run never met is not taken over",
+        "test": "packages/naive/src/engine/program/rerun-test.ts"
+      },
+      {
+        "source": "rr-noclaim.cfg",
+        "case": "a rerun is refused while a run is open, and whoever carries an open rerun on goes on from the same step",
+        "test": "packages/naive/src/engine/program/rerun-test.ts"
+      },
+      {
+        "source": "rr-late.cfg",
+        "case": "a program killed at any moment leaves an open run that says it is a rerun",
+        "test": "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
+      },
+      {
+        "source": "rr-agent.cfg",
+        "case": "an assistant and a borrowed name are refused, and nothing is opened",
+        "test": "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
+      },
+      {
+        "source": "rr-reopens.cfg",
+        "case": "the run it runs again from stays as it was",
+        "test": "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/rerun-test.ts",
+      "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
