@@ -13,7 +13,7 @@
     "frozen": [
       "packages/naive/src/functions/capabilities/new-types-test.ts",
       "packages/naive/src/functions/capabilities/new-types.ts",
-      "packages/naive/src/functions/capabilities/new-record-types.json"
+      "packages/naive/src/functions/capabilities/new-record-types.ts"
     ],
     "agreed_by": "not agreed yet"
   }

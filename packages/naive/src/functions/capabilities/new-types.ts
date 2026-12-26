@@ -3,7 +3,7 @@
 // a record is a fact the business asserts, never a document, a section of one, or a figure worked out from other records.
 //
 //   FACTS     the types that pass, why each is a fact, and the type on main that comes nearest with a field it lacks.
-//             new-record-types.json holds their fields, their class, who writes them and the contents each one settles
+//             new-record-types.ts holds their fields, their class, who writes them and the contents each one settles
 //   INPUTS    what the activity that writes one does about an input that is not as it should be. What becomes of a record a
 //             person already approved is not settled here
 //   FOLDED    a draft that gets no type, and where its facts go

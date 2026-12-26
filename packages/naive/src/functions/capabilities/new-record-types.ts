@@ -1,5 +1,34 @@
-{
- "note": "A proposal, not agreed yet, and read by no generator. types: the record types Capabilities' documents need, each written the way record-types.json writes one. shapes: the one lifecycle main does not have. writers: the activities that write each type. closes: the contents of document-contents.json each type settles, held by the activity that writes it and named by one that only reads it. adds: optional fields for the types this function has today. reuse: contents a type on main holds as it stands. asks: a field another function's type would need. worked_out: contents code reads from other records, so nothing stores them. elsewhere: contents that wait for a type another draft owns. waits: contents nothing can produce yet. new-types.ts says why each type is a record. When a person agrees them they move to record-types.json and this file goes.",
+// A proposal, not agreed yet, and read by no generator. types: the record types Capabilities' documents need, each
+// written the way record-types.json writes one. shapes: the one lifecycle main does not have. writers: the activities
+// that write each type. closes: the contents of document-contents.json each type settles, held by the activity that
+// writes it and named by one that only reads it. adds: optional fields for the types this function has today. reuse:
+// contents a type on main holds as it stands. asks: a field another function's type would need. worked_out: contents
+// code reads from other records, so nothing stores them. elsewhere: contents that wait for a type another draft owns.
+// waits: contents nothing can produce yet. ./new-types.ts says why each type is a record. When a person agrees them
+// they move to record-types.json and this file goes.
+
+import type { CatalogEntry, Shapes } from "../../records/record-catalog.ts";
+
+export type Place = { readonly activity: string; readonly item: string };
+export type Settles = "held" | "partly" | "named";
+export type Closes = Place & { readonly field: string; readonly as: Settles };
+export type Adds = {
+  readonly type: string; readonly path: string; readonly why: string;
+  readonly refs?: readonly { readonly field: string; readonly to: string }[];
+  readonly schema: Readonly<Record<string, unknown>>; readonly closes: readonly (Place & { readonly as: Settles })[];
+};
+export type Proposal = {
+  readonly shapes: Shapes; readonly types: readonly CatalogEntry[];
+  readonly closes: Readonly<Record<string, readonly Closes[]>>;
+  readonly writers: Readonly<Record<string, readonly string[]>>;
+  readonly adds: readonly Adds[];
+  readonly reuse: readonly (Place & { readonly type: string; readonly field: string })[];
+  readonly asks: readonly (Place & { readonly type: string; readonly owner: string; readonly field: string; readonly why: string })[];
+  readonly worked_out: readonly (Place & { readonly from: string })[]; readonly waits: readonly (Place & { readonly why: string })[];
+  readonly elsewhere: readonly (Place & { readonly type: string; readonly owner: string })[];
+};
+
+export const proposal: Proposal = {
  "shapes": {
   "improvement": {
    "start": "proposed",
@@ -1653,4 +1682,4 @@
    "why": "Nothing in the business keeps what people search for. Usage events hold the name of a capability and no words, and a support case holds only a question that reached a person. It waits for a connected search tool, whose counts would then be metric readings."
   }
  ]
-}
+};

@@ -1,4 +1,4 @@
-// The record types Capabilities' documents need (new-types.ts, new-record-types.json), as acceptance tests.
+// The record types Capabilities' documents need (new-types.ts, new-record-types.ts), as acceptance tests.
 //   node packages/naive/src/functions/capabilities/new-types-test.ts
 //
 // First the proposal is held to the register, the schemas and the catalog's own checks, which passes today. Then the
@@ -15,27 +15,13 @@ import { readDataModel } from "../../records/index.ts";
 import { type Catalog, type CatalogEntry, catalogProblems, schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
+import { type Closes, type Place, proposal } from "./new-record-types.ts";
 import { CHOICES, DROPPED, FACTS, FOLDED, INPUTS } from "./new-types.ts";
 
-type Place = { readonly activity: string; readonly item: string };
-type Settles = "held" | "partly" | "named";
-type Closes = Place & { readonly field: string; readonly as: Settles };
-type Adds = { readonly type: string; readonly path: string; readonly schema: Node; readonly closes: readonly (Place & { readonly as: Settles })[] };
-type Proposal = {
-  readonly shapes: Shapes; readonly types: readonly CatalogEntry[];
-  readonly closes: Readonly<Record<string, readonly Closes[]>>;
-  readonly writers: Readonly<Record<string, readonly string[]>>;
-  readonly adds: readonly Adds[];
-  readonly reuse: readonly (Place & { readonly type: string; readonly field: string })[];
-  readonly asks: readonly (Place & { readonly type: string; readonly field: string })[];
-  readonly worked_out: readonly Place[]; readonly waits: readonly Place[];
-  readonly elsewhere: readonly (Place & { readonly type: string })[];
-};
 type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
 type Node = Readonly<Record<string, unknown>>;
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const proposal = read<Proposal>("./new-record-types.json");
 const register = read<Register>("./document-contents.json");
 const built = read<Catalog>("./record-types.json").types;
 const shapes: Shapes = { ...proposal.shapes, ...read<{ readonly shapes: Shapes }>("../../records/lifecycle-shapes.json").shapes };
