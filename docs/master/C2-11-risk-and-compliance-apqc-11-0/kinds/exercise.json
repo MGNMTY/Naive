@@ -39,7 +39,7 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Run.tla)"
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Run.tla)"
     },
     {
       "name": "a model never moves it",
@@ -49,7 +49,7 @@
     {
       "name": "a state only code reaches was reached by code",
       "tla": "SystemOnly",
-      "predicate": "mayFire's system case in packages/kernel/src/machine/machine.ts (models/record-types/Run.tla)"
+      "predicate": "mayFire's system case in packages/statechart/src/machine.ts (models/record-types/Run.tla)"
     }
   ],
   "operations": [

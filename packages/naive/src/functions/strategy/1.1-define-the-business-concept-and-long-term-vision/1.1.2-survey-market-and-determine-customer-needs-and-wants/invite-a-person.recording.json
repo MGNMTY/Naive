@@ -1,0 +1,116 @@
+{
+  "use": "invite-a-person",
+  "who": "a founder on the first day, who knows one person to interview",
+  "wants": "A founder invites a person to an interview",
+  "commit": "8c59dcfc004551d5ab30a0291a5dfcff8dea72c5",
+  "changed": true,
+  "at": "2026-12-25T22:14:18.917Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start asking customers what they need, and Naive asks me whom to invite",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.2",
+      "exit": 2,
+      "saw": "strategy/1.1.2 is blocked, so it was not run: no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft; strategy/1.1.1 has not been worked through: run it with naive process 1.1.1 and answer its questions, or hold a meeting on it and close it with its goal reached. Run naive blocked to see what unblocks it first.",
+      "missing": [
+        "exit 5, and it was 2",
+        "the words \"invite\"",
+        "no \"is blocked\", and it was there"
+      ]
+    },
+    {
+      "step": "Type",
+      "says": "I look at what waits on me, and the invitation is there for my yes",
+      "at": [
+        "harness",
+        "decisions",
+        "identity"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "No process asks you anything now. Start one with naive process <id>, such as naive process 6.2.2. naive due lists what is due.",
+      "missing": [
+        "the words \"invite\"",
+        "the words \"naive process yes\"",
+        "question, which a later step needs"
+      ]
+    },
+    {
+      "step": "Kill",
+      "says": "I say yes, and my computer dies while the mail is on its way",
+      "at": [
+        "runtime",
+        "outside-tools",
+        "own-mail"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes '{question}' --by Founder   # killed once a row was there for: select 1 from outreach where status = 'sending'",
+      "exit": 2,
+      "saw": "No question {question} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.",
+      "missing": [
+        "a halfway: it ended, or never got there, before it could be killed"
+      ]
+    },
+    {
+      "step": "Type",
+      "says": "I carry on where it stopped, and the mail is not sent twice",
+      "at": [
+        "harness",
+        "runtime"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.2",
+      "exit": 2,
+      "saw": "strategy/1.1.2 is blocked, so it was not run: no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft; strategy/1.1.1 has not been worked through: run it with naive process 1.1.1 and answer its questions, or hold a meeting on it and close it with its goal reached. Run naive blocked to see what unblocks it first.",
+      "missing": [
+        "the words \"invited\"",
+        "no \"is blocked\", and it was there"
+      ]
+    },
+    {
+      "step": "Row",
+      "says": "I check that one invitation is kept, and for whom",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select contact, channel, status from outreach where direction = '\\''out'\\'' and purpose = '\\''invite'\\'''",
+      "exit": 1,
+      "saw": "ERROR:  relation \"outreach\" does not exist\nLINE 1: select contact, channel, status from outreach where directio...\n                                             ^",
+      "missing": [
+        "exit 0, and it was 1",
+        "the words \"sent\""
+      ]
+    },
+    {
+      "step": "Open",
+      "says": "The test person opens the link in the invitation",
+      "at": [
+        "screens"
+      ],
+      "did": "open /invitation",
+      "exit": null,
+      "saw": "",
+      "missing": [
+        "a page: nothing serves one",
+        "the words \"Magnanimity\""
+      ]
+    }
+  ]
+}

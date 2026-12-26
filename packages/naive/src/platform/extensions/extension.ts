@@ -1,20 +1,19 @@
 // The extension SDK (EE-353, A5 section 6, D14): what one extension declares, as Effect Schema, and the one way an
-// extension's kinds and words reach a business's registry. An extension is reviewed code bundled into the Naive platform's build; a person
+// extension names its kinds and words. An extension is reviewed code bundled into the Naive platform's build; a person
 // switches it on per box (packages/naive/src/engine/kinds/extension-install.ts), and the door admits its events only
 // while that install is enabled (packages/naive/src/platform/graph/admit.ts).
 //
 //   Extension.make({ id: "sample", version: "1.0.0", ... })   the definition decoded, or a thrown parse issue
 //   qualify("sample", "ticket")                                "sample:ticket"
 //   extensionOf("sample:ticket")                               "sample"; a core id gives null
-//   productOf(extension)                                       what the registry of a business that enables it takes
 //
 // Everything an extension adds is named `<extension>:<id>`, so it can never collide with the core or another
 // extension. A node id is `<kind>/<key>` and keys hold "/", so the separator is ":", which no core id holds.
 // The rules a definition is held to when the platform is built, E1 to E4, are rules.ts beside this one.
 
 import { Schema } from "effect";
-import type { AnyKind, Product } from "../../../../kernel/src/registry/kind-registry.ts";
-import { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import type { DerivedKind, NodeKind } from "../../../../statechart/src/machine.ts";
+import { Word } from "../../../../statechart/src/word.ts";
 import type {} from "../graph/naive-words.ts";
 
 /** The separator of a namespaced id: `<extension>:<id>`. */
@@ -25,6 +24,9 @@ const QUALIFIED = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
 /** A platform range: a lower bound, and an upper bound when there is one, `>=0.6.0` or `>=0.6.0 <1.0.0`. */
 const RANGE = /^>=\d+\.\d+\.\d+( <\d+\.\d+\.\d+)?$/;
+
+/** Any kind the machine runs, with its types erased. */
+export type AnyKind = NodeKind<string, unknown, Record<string, unknown>> | DerivedKind<string, unknown>;
 
 /** Whether a value has the shape of a kind: an id, a source and a states table. The machine's rules do the rest. */
 const isKind = (u: unknown): u is AnyKind => {
@@ -96,6 +98,3 @@ export const Extension = {
   /** The definition decoded. A definition that does not decode is a bug in bundled code, found when it is imported. */
   make: (input: unknown): Extension => decode(input),
 };
-
-/** The extension as one product of an executable model. `KindRegistry.layer` refuses a kind or a word it cannot hold. */
-export const productOf = (x: Extension): Product => ({ product: x.id, words: x.words ?? [], kinds: x.kinds });

@@ -1,0 +1,51 @@
+{
+  "id": "done-suite",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-25-done-suite",
+  "decisions": [
+    "EE-359",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a fake that says every word its item must say and passes as it is does not count as done, once for each of the eleven items",
+        "test": "packages/daedalus/src/done/done-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a run that is silent, crashes, or fails for another reason proves nothing",
+        "test": "packages/daedalus/src/done/done-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a finished item that breaks fails, a finished item still listed fails, and --fix never adds a line",
+        "test": "packages/daedalus/src/done/done-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a check named only in a comment or a table of descriptions counts as run by nothing, and one a test starts by its name counts as run",
+        "test": "packages/daedalus/src/done/unrun-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/done/done-test.ts",
+      "packages/daedalus/src/done/unrun-test.ts"
+    ],
+    "skeleton": "20cc07b293801cf998b70f5473cb3921731b6f10",
+    "frozen": [
+      "packages/daedalus/src/done/done-test.ts",
+      "packages/daedalus/src/done/unrun-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

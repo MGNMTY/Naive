@@ -4,9 +4,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
-import { describe } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
+import { describe } from "../../../effect-base/src/run.ts";
 
 /** The folder that holds one folder per view. */
 export const MASTER = "docs/master";
