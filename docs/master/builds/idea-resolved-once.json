@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/naive/src/engine/idea-resolve-race-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "9b0cb86fb0dce35a2549905f8a59bceed33eb1a9",
     "frozen": [
       "packages/naive/src/engine/idea-resolve-race-test.ts"
     ],

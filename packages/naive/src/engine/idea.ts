@@ -165,12 +165,15 @@ export const newIdea = Effect.fn("newIdea")(function* (ws: string, o: NewIdea): 
   const said = o.chunk === undefined ? { text: o.words ?? "" } : yield* captured(ws, o.chunk);
   if (!said.text.trim()) return yield* new Refused({ rule: "idea-words", message: "an idea starts from the person's own words (--words, or --chunk for a captured thought)" });
   const path = join("people", o.by, "ideas", `${o.idea}.json`);
-  if (yield* fs.exists(join(ws, path))) return yield* new Refused({ rule: "idea-exists", message: `${path} already holds an idea, and an idea is never rewritten: choose another id` });
-  const idea: FounderIdea = { id: o.idea, text: said.text, captured: localDate(o.now ?? clockNow(), zoneOf(ws)), ...("source" in said && said.source ? { source: said.source } : {}), status: "open" };
-  const checked = validateValue("founder-idea.schema.json", idea);
-  if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
-  const entry = yield* writeRecordEffect(ws, path, idea, { agent: agentFromEnv("person", "cli", { id: o.by }), note: `${o.by} started the idea ${o.idea} in their own words (EE-114)` });
-  return { path, provenance: entry.hash };
+  // Two ideas under one id at once: the second waits for the first and is refused, because it finds the file there.
+  return yield* withRecordLockEffect(ws, path, Effect.gen(function* () {
+    if (yield* fs.exists(join(ws, path))) return yield* new Refused({ rule: "idea-exists", message: `${path} already holds an idea, and an idea is never rewritten: choose another id` });
+    const idea: FounderIdea = { id: o.idea, text: said.text, captured: localDate(o.now ?? clockNow(), zoneOf(ws)), ...("source" in said && said.source ? { source: said.source } : {}), status: "open" };
+    const checked = validateValue("founder-idea.schema.json", idea);
+    if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
+    const entry = yield* writeRecordEffect(ws, path, idea, { agent: agentFromEnv("person", "cli", { id: o.by }), note: `${o.by} started the idea ${o.idea} in their own words (EE-114)` });
+    return { path, provenance: entry.hash };
+  }));
 });
 
 /** Where an idea and its profile are, and whose idea it is. */
