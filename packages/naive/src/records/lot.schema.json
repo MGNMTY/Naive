@@ -91,6 +91,82 @@
     "note": {
       "type": "string"
     },
+    "consumption": {
+      "type": "array",
+      "description": "What was issued to make this lot and how much of it, so the balance of every material lot can be computed (ISA-95 material actual, use consumed). It names the same lots as consumed_lots, with the quantity of each",
+      "items": {
+        "type": "object",
+        "required": [
+          "quantity"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "lot"
+            ]
+          },
+          {
+            "required": [
+              "item"
+            ]
+          }
+        ],
+        "properties": {
+          "lot": {
+            "type": "string",
+            "description": "The lot id the material came from"
+          },
+          "item": {
+            "type": "string",
+            "description": "The inventory item id, only when the material is not kept by lot"
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "How much was used, in the item's unit"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was taken from stock"
+          },
+          "issued_by": {
+            "type": "string",
+            "description": "The person who took it"
+          }
+        }
+      }
+    },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where, how and when this lot may be used, when that is narrower than its item allows",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "description": "What it may go into or be sold as, such as spare parts only"
+        },
+        "place": {
+          "type": "string",
+          "description": "The line, warehouse or market it is reserved for"
+        },
+        "conditions": {
+          "type": "string",
+          "description": "How it must be used, such as which lots it must not be mixed with"
+        },
+        "not_before": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day it may be used, such as after curing or a hold"
+        },
+        "not_after": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it may be used, when that is earlier than expires_on"
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

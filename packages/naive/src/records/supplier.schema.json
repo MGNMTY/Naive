@@ -22,6 +22,56 @@
     "certifications": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Certifications the supplier holds, such as ISO 9001:2015" },
     "lead_time_days": { "type": "integer", "minimum": 0, "description": "Quoted lead time from order to ship, in days" },
     "moq": { "type": "integer", "minimum": 0, "description": "Minimum order quantity in its quoted unit" },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "carriage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a carrier can move, for a supplier of kind logistics; the routes it runs stay on the distribution plan",
+      "properties": {
+        "modes": {
+          "type": "array",
+          "description": "The kinds of transport it offers (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8)",
+          "items": { "enum": ["maritime", "rail", "road", "air", "mail", "multimodal", "inland-waterway"] }
+        },
+        "areas": { "type": "array", "description": "The countries it serves, as ISO 3166-1 alpha-2 codes", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+        "max_load_kg": { "type": "number", "exclusiveMinimum": 0, "description": "The heaviest single load it takes, in kilograms" },
+        "max_volume_m3": { "type": "number", "exclusiveMinimum": 0, "description": "The largest single load it takes, in cubic metres" },
+        "temperature_controlled": { "type": "boolean", "description": "Whether it can keep goods at a set temperature on the way" },
+        "refuses": { "type": "array", "description": "The UN dangerous goods classes or divisions it will not carry, such as 1 or 4.3", "items": { "type": "string", "pattern": "^[1-9](\\.[1-6])?$" } }
+      }
+    },
+    "evaluations": {
+      "type": "array",
+      "description": "Each time the supplier was scored or decided on, oldest first (ISO 9001:2015 clause 8.4.1). What a check of its papers, owners and proof found is not repeated here",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "on"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "stage": { "enum": ["evaluation", "selection", "monitoring", "re-evaluation"], "description": "Which of the four judgments of ISO 9001:2015 clause 8.4.1 it was" },
+          "on": { "type": "string", "description": "When it was made", "format": "date" },
+          "by": { "type": "string", "description": "The person who made it, by people record id or role" },
+          "plan": { "type": "string", "description": "The procurement plan id whose criteria were used, when it was a choice between suppliers", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "results": {
+            "type": "array",
+            "description": "What was judged, one line per criterion or check",
+            "items": {
+              "type": "object",
+              "required": ["criterion"],
+              "additionalProperties": false,
+              "properties": {
+                "criterion": { "type": "string", "description": "The criterion, such as quality, delivery or cost", "minLength": 1 },
+                "score": { "type": "number", "minimum": 0, "maximum": 10, "description": "The score the judge gave, 0 to 10, when it was scored" },
+                "finding": { "type": "string", "description": "What was found, good or bad" },
+                "evidence": { "type": "string", "description": "Where the proof sits, as a record route or an artifact id" }
+              }
+            }
+          },
+          "outcome": { "enum": ["accepted", "conditional", "refused"], "description": "What the judge concluded" },
+          "reason": { "type": "string", "description": "Why, in a sentence, always given for conditional or refused" }
+        }
+      }
+    }
   }
 }

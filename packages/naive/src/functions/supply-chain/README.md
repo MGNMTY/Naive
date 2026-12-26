@@ -23,6 +23,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `inventory-item` (`supply-chain/items/[id]`), `stock-count` (`supply-chain/stock-counts/[id]`), `shipment` (`supply-chain/shipments/[id]`), `bill-of-materials` (`supply-chain/bills-of-materials/[id]`), `requisition` (`supply-chain/requisitions/[id]`), `procurement-plan` (`supply-chain/procurement-plans/[id]`), `production-order` (`supply-chain/production-orders/[id]`), `lot` (`supply-chain/lots/[id]`), `inspection` (`supply-chain/inspections/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [document-contents.json](./document-contents.json) | The document each of the 121 activities produces, what it must contain with the source for it, and which record field holds each item or which record would. `node packages/naive/src/checks/check-document-contents.ts` checks it against the record definitions |
 
 ## Its APQC elements as code
 

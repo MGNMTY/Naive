@@ -81,6 +81,10 @@
     "note": {
       "type": "string"
     },
+    "difference_reason": {
+      "type": "string",
+      "description": "Why quantity and expected differ, once somebody has looked, such as an issue not recorded, units in the wrong place, damage or theft"
+    },
     "updated": {
       "type": "string",
       "format": "date",

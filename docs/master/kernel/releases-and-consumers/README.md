@@ -11,7 +11,7 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 | Platform (MDA, relative) | npm workspace package, `daedalus.manifest.json`, `module.json` |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
 | Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (old lines under a new table); checks: `dependency-rules.ts`, `check-graph-coverage.ts`, `daedalus-naive-boundary.json` (shrink-only) |
-| Evidence | `packages/daedalus/scripts/daedalus-naive-boundary.json` (44 edges, 11 into `platform/graph`); `packages/naive/src/checks/graph-coverage.json` (99 of 183 covered, 84 exceptions) |
+| Evidence | `packages/daedalus/scripts/daedalus-naive-boundary.json` (44 edges, 11 into `platform/graph`); `packages/naive/src/checks/graph-coverage.json` (99 of 190 covered, 91 exceptions) |
 | Encoded as schema | no |
 | Implemented | partial: `packages/kernel` holds the driven ports; the machine, the timeline and the door are still in `packages/naive` |
 | Sources | [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json), [EE-518](../../../decisions/EE-518.json); roadmap item `shared-kernel` |
