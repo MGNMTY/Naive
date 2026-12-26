@@ -1,5 +1,6 @@
-// The shape of one record type this function asks for before the type exists. Each type is a file of this folder, and
-// ./index.ts lists them with the drafts that were turned down, the ones other functions own and the choices a person makes.
+// The shape of one record type this function asks for before the type exists. Each type is a file of this folder. A file
+// name that ends in -test is kept for tests, so two of them end in -testing. ./index.ts lists the types with the drafts that
+// were turned down, the ones other functions own and the choices a person makes.
 //
 // A record is a fact the business asserts. What can be worked out from records already held is named in `computed`, and a
 // paper drawn from records gets no type.

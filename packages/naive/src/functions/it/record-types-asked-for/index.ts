@@ -4,9 +4,9 @@ import { dataSourceCheck } from "./data-source-check.ts";
 import { itCalendarEntry } from "./it-calendar-entry.ts";
 import { itCustomerNeed } from "./it-customer-need.ts";
 import { jobRun } from "./job-run.ts";
-import { penetrationTest } from "./penetration-test.ts";
+import { penetrationTest } from "./penetration-testing.ts";
 import { securityAlert } from "./security-alert.ts";
-import { systemTest } from "./system-test.ts";
+import { systemTest } from "./system-testing.ts";
 import { userAccount } from "./user-account.ts";
 import type { AskedFor } from "./shape.ts";
 
