@@ -235,6 +235,7 @@ export const steps: Step[] = [
   ["reasoning-loop kind: the table of Naive's own agent loop against the four invariants of Reason.tla", "node", ["packages/naive/src/engine/kinds/reasoning-loop-test.ts"]],
   ["the loop's watch journal: read back, kept position, and recovery of a start a stopped tick left behind (EE-183)", "node", ["packages/naive/src/engine/loop-journal-test.ts"]],
   ["the loop loses no start: a program that stops part way is recorded failed and asked about, over the real runner (EE-183)", "node", ["packages/naive/src/engine/loop-outcome-test.ts"]],
+  ["the loop starts no program twice: one killed by a signal is settled by the run log, over the real runner (EE-183)", "node", ["packages/naive/src/engine/loop-killed-test.ts"]],
   ["the site's words before the site: gap report, one decision per element, a person's choice writes the record, the copy gate (EE-216)", "node", ["packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts"]],
   ["the record type catalog's pure rules: the schema, the data-model entry, the merge and each refusal", "node", ["packages/naive/src/records/record-catalog-test.ts"]],
   ["the registry check: a new file a registry must cover fails until the registry names it, by path, by file name or by the registry's own checker (D11, EE-346)", "node", ["packages/daedalus/scripts/check-registries-test.ts"]],

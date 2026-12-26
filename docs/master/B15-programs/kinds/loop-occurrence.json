@@ -308,6 +308,11 @@
       "path": "packages/naive/src/engine/loop-outcome-test.ts",
       "scenario": "LoopTrustsExit.cfg: a run that stopped part way and recorded nothing",
       "end_state": "recorded failed by the tick, asked again under a new key"
+    },
+    {
+      "path": "packages/naive/src/engine/loop-killed-test.ts",
+      "scenario": "LoopRetriesKilled.cfg: a run whose process was killed by a signal",
+      "end_state": "settled by its own line, or recorded failed by the tick, and never started again inside it"
     }
   ],
   "model_steps": [],

@@ -13,7 +13,7 @@
 \* steps, and when it starts again it recovers what its journal holds: an occurrence whose run recorded nothing is
 \* recorded failed, and the entry is dropped either way. Nothing in the journal is ever started again.
 \*
-\* Three constants switch a bug on, each with a configuration of its own, so the path stays checked:
+\* Four constants switch a bug on, each with a configuration of its own, so the path stays checked:
 \*   Journal = FALSE          the loop keeps no journal, so a start the process did not live to settle is lost
 \*                            (LoopNoJournal.cfg violates NoneLost).
 \*   RetryAnyFailure = TRUE   the tick tries again after a run that ran and failed, not only after one that did not
@@ -21,10 +21,12 @@
 \*   SettlesByLog = FALSE     the tick takes a run that returned as recorded, without looking in the run log, so a run
 \*                            that stopped part way is cleared from the journal with no outcome (LoopTrustsExit.cfg
 \*                            violates NoneLost).
-\* Gran = 2 is the fourth (Loop.cfg violates EachAnswerActsOnce), the coarse key the shipped askId replaced.
+\*   RetriesKilled = TRUE     the tick reads a run whose process was killed as one that did not start, and tries it
+\*                            again although it ran (LoopRetriesKilled.cfg violates NoDoubleRun).
+\* Gran = 2 is the fifth (Loop.cfg violates EachAnswerActsOnce), the coarse key the shipped askId replaced.
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Gran, T, Attempts, Journal, RetryAnyFailure, SettlesByLog
+CONSTANTS Gran, T, Attempts, Journal, RetryAnyFailure, SettlesByLog, RetriesKilled
 
 VARIABLES t, lastWrite, lastDone, lastRun, lastFailed, decisions, used,
           inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped
@@ -74,10 +76,13 @@ TheLoopStarts == /\ Idle /\ Due /\ Answer(Key(Occ)) = "start" /\ t < T
                  /\ begun' = begun \cup {Key(Occ)}
                  /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, ran, settled, down, stopped>>
 
+\* What the tick makes of a process that ended: a killed one has no exit code, and RetriesKilled takes it for no start.
+ReadAs == IF RetriesKilled THEN BOOLEAN ELSE {FALSE}
+
 \* The attempt ran the workflow, which recorded itself, done or failed. The journal entry is still there.
 TheRunEnds == /\ ~down /\ pending /\ t < T
               /\ ran' = Incr(ran, inflight) /\ settled' = settled \cup {inflight}
-              /\ pending' = FALSE /\ didNotRun' = FALSE
+              /\ pending' = FALSE /\ didNotRun' \in ReadAs
               /\ t' = t + 1 /\ lastRun' = t + 1
               /\ \E ok \in BOOLEAN : /\ lastFailed' = ~ok
                                      /\ lastDone' = IF ok THEN t + 1 ELSE lastDone
@@ -97,7 +102,7 @@ TheLoopClears == /\ ~down /\ inflight # NoEntry /\ ~pending /\ ~didNotRun
 \* The attempt ran part of the workflow and its process ended before the run recorded itself.
 TheRunStops == /\ ~down /\ pending
                /\ ran' = Incr(ran, inflight)
-               /\ pending' = FALSE /\ didNotRun' = FALSE /\ stopped' = TRUE
+               /\ pending' = FALSE /\ didNotRun' \in ReadAs /\ stopped' = ~didNotRun'
                /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, begun, settled, down>>
 
 \* The start returned and the run log holds no line for it: the tick records it failed and clears its journal entry.

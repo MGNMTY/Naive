@@ -94,7 +94,8 @@
     "done-suite",
     "done-rows-design",
     "done-report",
-    "loop-loses-no-start"
+    "loop-loses-no-start",
+    "loop-never-runs-twice"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
