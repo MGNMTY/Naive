@@ -7,13 +7,13 @@
 //   node packages/naive/src/functions/assets/silent-activities-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isProposed, isVerified } from "../metamodel/element.ts";
+import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
 import { programs } from "./programs.ts";
 import { problemsOf } from "./run-silent-activity-for-tests.ts";
 import { SPECIFIED } from "./silent-activities.ts";
 
-const slot = (x: unknown): readonly { readonly record: { readonly id: string } }[] => (isProposed(x) || isVerified(x) ? x.value as never : []);
+const slot = (x: unknown): readonly { readonly record: { readonly id: string } }[] => (valueOf(x) ?? []) as never;
 
 for (const s of SPECIFIED) test(`${s.activity}: ${s.inOneSentence}`, async () => {
   const wrong: string[] = [], no = (is: boolean, why: string): void => { if (!is) wrong.push(why); };

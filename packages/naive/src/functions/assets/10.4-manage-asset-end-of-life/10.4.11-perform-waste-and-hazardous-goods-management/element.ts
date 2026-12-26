@@ -8,13 +8,17 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { E11_4_5 } from "../../../risk-and-compliance/handles.ts";
 import { AssetsAgent, AuditPackDocument, DispositionDue, DispositionDueComputation, DispositionRouteDecision, HazardousWasteAndTransportRulesControl, RegisterObligationRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
+import { WasteStream } from "../../../../records/types/waste-stream.record.ts";
+import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
 const HazardousMaterialArrived = owed("hazardous-material-arrived", "trigger", "an event with no module yet", "a hazardous material arrives");
 const SafetyDataSheetRevised = owed("safety-data-sheet-revised", "trigger", "an event with no module yet", "a safety data sheet is revised");
@@ -24,7 +28,7 @@ const HazardousMaterialDueToLeave = owed("hazardous-material-due-to-leave", "tri
 // APQC PCF 8.0, element 21583, name: "Perform waste and hazardous goods management"
 // APQC PCF 8.0, element 21583, definition: "Planning and performing waste and hazardous goods management. In compliance with all legal, regulatory, and social/environmental requirements, plan, document, and conduct hazardous material handling, disposal, and reporting."
 // Ours, printed from the slots below, name: "Manage the process for keeping hazardous materials and getting rid of them lawfully"
-// Ours, printed from the slots below, definition: "Manage the process for keeping hazardous materials and getting rid of them lawfully, so that keeping hazardous materials and getting rid of them lawfully comes out the same way each time, whoever does the work. What starts it is stated by the hazardous substance record and disposition due, which activity 10.4.11.5 computes. What it takes in is stated by the hazardous substance record, the supplier record and the fixed asset record. The steps are stated by nothing, because no record writes the steps down. The rules it is held to are stated by the obligation record, the risk record and the decision rights record. What comes out is stated by the hazardous substance record and the waste manifest record. Whether it goes right is seen from the hazardous material audit pack record. Who answers for it is stated by the decision rights record. It starts when a hazardous material arrives, a safety data sheet is revised, a rule for hazardous materials changes or a hazardous material is due to leave. It reads the hazardous substance, obligation, supplier, risk and fixed asset records. It is held to the hazardous waste and transport rules and decision rights records. The assets agent performs it. It writes the hazardous substance and waste manifest records. It records the disposition route decision. It raises a request to register obligation. It computes disposition due. It compiles hazardous material audit pack."
+// Ours, printed from the slots below, definition: "Manage the process for keeping hazardous materials and getting rid of them lawfully, so that keeping hazardous materials and getting rid of them lawfully comes out the same way each time, whoever does the work. What starts it is stated by the hazardous substance record and disposition due, which activity 10.4.11.5 computes. What it takes in is stated by the hazardous substance record, the supplier record and the fixed asset record. The steps are stated by nothing, because no record writes the steps down. The rules it is held to are stated by the obligation record, the risk record and the decision rights record. What comes out is stated by the hazardous substance record and the waste manifest record. Whether it goes right is seen from the hazardous material audit pack record. Who answers for it is stated by the decision rights record. It starts when a hazardous material arrives, a safety data sheet is revised, a rule for hazardous materials changes or a hazardous material is due to leave. It reads the hazardous substance, obligation, supplier, risk and fixed asset records. It is held to the hazardous waste and transport rules and decision rights records. The assets agent performs it. It writes the hazardous substance, waste manifest, waste stream, request, work order and decision record records. It records the disposition route decision. It raises a request to register obligation. It computes disposition due. It compiles hazardous material audit pack."
 export const e10_4_11: Element = {
   id: "10.4.11", level: 3, parent: E10_4,
   pcf_id: 21583,
@@ -45,6 +49,10 @@ export const e10_4_11: Element = {
     { record: AuditPackDocument, type: "compiled", place: "inside" },
     { record: DispositionRouteDecision, type: "stored", place: "inside" },
     { record: RegisterObligationRequest, type: "stored", place: "inside" },
+    { record: WasteStream, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
   inputs: proposed([

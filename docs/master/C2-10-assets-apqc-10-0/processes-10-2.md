@@ -23,7 +23,7 @@ Definition: Keeps one costed plan of the asset purchases and builds the coming y
 | Trigger | a goal or the team plan changes, a replacement request arrives from 10.3 or 10.4, or a period closes |
 | End state | the capital plan accepted, each line tied to a live goal and to the way it is paid for |
 | Primary output | capital-plan |
-| Outputs | capital-plan (Stored); capital-program-variance (Computed); decision: financing (Decision); request: secure financing (Request) |
+| Outputs | capital-plan (Stored); capital-program-variance (Computed); decision: financing (Decision); request: secure financing (Request); decision-record (Stored); maintenance-plan (Stored); request (Stored) |
 | Inputs | goal (boundary); team-plan (boundary); budget (boundary); spend-register (boundary); fixed-asset (function); maintenance-plan (function) |
 | Controls | decision rights (spend-money, legal-or-terms); Finance's capital project approval (9.4.1) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -49,8 +49,8 @@ Definition: Before anything is built or fitted out, writes how it will be done, 
 | Trigger | a capital plan line, or a request from 10.1.2, needs something built, fitted out or modified |
 | End state | the construction plan and its permits are ready and the founder approved the cost |
 | Primary output | construction-plan |
-| Outputs | construction-plan (Stored); permit (Stored); decision: approve build (Decision) |
-| Inputs | capital-plan (own); property-strategy (function); lease (function); fixed-asset (function); supplier (boundary); risk (boundary); product (boundary) |
+| Outputs | construction-plan (Stored); permit (Stored); decision: approve build (Decision); cost-estimate (Stored); decision-record (Stored) |
+| Inputs | capital-plan (own); property-strategy (function); lease (function); fixed-asset (function); supplier (boundary); risk (boundary); product (boundary); maintenance-plan |
 | Controls | building codes and the permits the authority sets; decision rights (spend-money, legal-or-terms) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | permissions listed against permits held; plans approved before work starts |
@@ -75,7 +75,7 @@ Definition: Puts the work on dates that respect real lead times, asks for what i
 | Trigger | the build is approved and its permits are issued |
 | End state | the scheduled work is done or dated, and every work order carries its cost |
 | Primary output | work-order |
-| Outputs | work-order (Stored); construction-plan (Stored); request: obtain resources (Request); request: retire replaced asset (Request) |
+| Outputs | work-order (Stored); construction-plan (Stored); request: obtain resources (Request); request: retire replaced asset (Request); site-diary (Stored) |
 | Inputs | construction-plan (own); permit (own); supplier (boundary); purchase-order (boundary); fixed-asset (function) |
 | Controls | the permits (own); decision rights (spend-money, irreversible-data-change) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -101,7 +101,7 @@ Definition: Checks the work against what was agreed, lists and closes defects, k
 | Trigger | a milestone is reached, an inspection falls due, or a work order finishes |
 | End state | every defect closed, commissioning passed, and each finished asset on the register as in use |
 | Primary output | fixed-asset |
-| Outputs | fixed-asset (Stored); work-order (Stored); permit (Stored); access-grant (Stored); construction-progress (Computed); request: report hazard (Request) |
+| Outputs | fixed-asset (Stored); work-order (Stored); permit (Stored); access-grant (Stored); construction-progress (Computed); request: report hazard (Request); asset-condition (Stored) |
 | Inputs | construction-plan (own); permit (own); work-order (function); risk (boundary) |
 | Controls | the permits (own); decision rights (spend-money, legal-or-terms) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

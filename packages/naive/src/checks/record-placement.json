@@ -37,7 +37,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -206,7 +205,5 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": [
-    "request"
-  ]
+  "unproved": []
 }
