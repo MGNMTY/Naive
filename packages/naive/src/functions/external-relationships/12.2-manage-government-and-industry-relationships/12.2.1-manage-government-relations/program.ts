@@ -21,7 +21,7 @@ export const program = process(e12_2_1, {
       tasks: {},
     }),
     "12.2.1.2": putsToAPerson({
-      activity: "12.2.1.2", title: "Appoint responsible executives", named: "who-leads-",
+      activity: "12.2.1.2", title: "Appoint responsible executives", named: "who-leads-", optionsFromRecords: true,
       opens: "a duty that is still to be met names an authority, and nobody was asked who leads the dealings with it", reads: [Obligation, People], needs: [People],
       calls: (f) => {
         const [first, ...rest] = live(f, People).flatMap(({ value }) => value.people.map((p) => p.id));

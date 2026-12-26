@@ -68,6 +68,8 @@ type Kind<C> = {
   readonly open: (_r: Rec) => boolean;
   /** What it says now that nothing calls for it, or null when it does not say what called for it. */
   readonly lapsed: (_r: Rec) => Value | null;
+  /** What a person added to an open one, put back into its new words. */
+  readonly keeps?: (_r: Rec, _next: Value) => Value;
   /** Whether another activity raised it, no longer calls for it and may hand it on to this one. */
   readonly handedOn?: (_r: Rec) => boolean;
 };
@@ -81,8 +83,9 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const stale = (f: Facts): readonly Rec[] => {
     const now = new Map(called(f).map((c) => [c.id, c.value]));
     return there(f).flatMap((r) => {
-      const next = k.open(r) ? now.get(r.id) ?? k.lapsed(r) : k.handedOn?.(r) ? now.get(r.id) : null;
-      if (!next) return [];
+      const said = k.open(r) ? now.get(r.id) ?? k.lapsed(r) : k.handedOn?.(r) ? now.get(r.id) : null;
+      if (!said) return [];
+      const next = k.keeps?.(r, said) ?? said;
       const owned = k.word.act === "modify" ? k.word.owns : [], value = { ...r.value, ...Object.fromEntries(owned.flatMap((o) => o in next ? [[o, next[o]]] : [])) };
       return JSON.stringify(value) === JSON.stringify(r.value) ? [] : [{ id: r.id, value }];
     });
@@ -126,14 +129,25 @@ export const asksFor = (form: Form<Asked>): Activity => built(form, {
   handedOn: (r) => waiting(r) && processOf(String(r.value["from"])) === processOf(form.activity) && r.value["about"] === doNothing(r),
 });
 
+type Said = { readonly claim: string; readonly citations?: readonly { readonly ref: string }[] };
+const reasonsOf = (value: Value): readonly Said[] => (value["reasons"] as readonly Said[] | undefined) ?? [];
 /** The record a decision's first reason cites. */
-const citedBy = (r: Rec): string | undefined => (r.value["reasons"] as readonly { readonly citations?: readonly { readonly ref: string }[] }[] | undefined)?.[0]?.citations?.[0]?.ref;
-
-/** Opens a decision for each question its records raise. `named` starts the id of every one, and the id of the record that raises it ends it, which is how it knows its own. */
-export const putsToAPerson = (form: Form<Question> & { readonly named: string }): Activity => built(form, {
+const citedBy = (r: Rec): string | undefined => reasonsOf(r.value)[0]?.citations?.[0]?.ref;
+/** An open decision's new words, with the options and the reasons a person added to it after them. The activity's own reasons all cite the record that raised it. */
+const withTheirs = (r: Rec, next: Value): Value => {
+  const ours = citedBy(r), options = next["options"] as readonly string[] | undefined;
+  return {
+    ...next, reasons: [...reasonsOf(next), ...reasonsOf(r.value).filter((x) => x.citations?.[0]?.ref !== ours)],
+    ...(options ? { options: [...options, ...(r.value["options"] as readonly string[]).filter((o) => !options.includes(o))] } : {}),
+  };
+};
+/** Opens a decision for each question its records raise. `named` starts the id of every one, and the id of the record that raises it ends it, which is how it knows its own.
+ *  What a person adds to an open one stays, except where records name the options, such as the people of the business: then one they no longer name goes, whoever added it. */
+export const putsToAPerson = (form: Form<Question> & { readonly named: string; readonly optionsFromRecords?: true }): Activity => built(form, {
   record: DecisionRecord, draw: create(DecisionRecord, "id", { ids: [form.named] }), word: modify(DecisionRecord, ["question", "options", "reasons"], { ids: [form.named] }),
   drawn: ({ cites, reasons, ...q }) => ({ id: q.id, value: { ...q, reasons: reasons.map((r) => ({ ...r, citations: [{ ref: cites }] })), status: "open" } }),
   open: (r) => r.value["status"] === "open" && r.id.startsWith(form.named) && [...form.reads, ...form.mayRead ?? []].some((t) => citedBy(r) === routeOf(placeOf(t), r.id.slice(form.named.length))),
+  keeps: (r, next) => form.optionsFromRecords && next["options"] ? { ...withTheirs(r, next), options: next["options"] } : withTheirs(r, next),
   lapsed: (r) => {
     const ref = citedBy(r);
     return ref === undefined ? null : { reasons: [{ kind: "context", claim: `The ground for this question is gone: ${ref} no longer raises it. Withdraw it`, citations: [{ ref }] }] };

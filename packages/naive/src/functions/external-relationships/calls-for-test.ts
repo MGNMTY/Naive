@@ -179,6 +179,13 @@ for (const status of ["decided", "deferred", "withdrawn"]) {
   ]);
 }
 
+const added = question("m")[decisionAt("resolve-m")]!, more = { claim: "Test reason of a person's own", kind: "against", citations: [{ ref: "strategy/pricing" }] };
+const wider = (claim?: string): Files => { const q = question("m", claim)[decisionAt("resolve-m")]!; return { [decisionAt("resolve-m")]: { ...q, options: [...added["options"] as string[], "sell"], reasons: [...q["reasons"] as object[], more] } }; };
+await holds("an option and a reason a person adds to an open question stay when it is worded again", resolve, [
+  { put: { ...matter("m"), ...wider() }, after: wider() },
+  { put: matter("m", { status: "withdrawn" }), after: wider(`The ground for this question is gone: ${MATTERS}/m no longer raises it. Withdraw it`) },
+]);
+
 // ---- What a record leaves out, and a record that is not there.
 const { status: _open, ...unsaid } = matter("m")[`${MATTERS}/m.json`]!;
 await holds("a dispute that does not say where it stands is open, as its lifecycle starts", resolve, [{ put: { [`${MATTERS}/m.json`]: unsaid }, after: question("m") }]);
