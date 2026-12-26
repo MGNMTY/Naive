@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/dated-master-record](models/dated-master-record/README.md), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
+| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
 | Encoded as schema | partial (route kind encoded) |
 | Implemented | partial (route kind and per-file door built) |
 | Sources | 16 s5; 20 s1, s2, s4; T5 decision 12-14 05:12Z; EE-184; EE-305; EE-390; R1 and R3 gap triage 2026-12-15 |
