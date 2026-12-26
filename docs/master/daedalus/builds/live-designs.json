@@ -1,0 +1,77 @@
+{
+  "id": "live-designs",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-25-live-state",
+  "decisions": [
+    "EE-558",
+    "EE-556",
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "requirement",
+        "model": "docs/master/daedalus/models/requirement-state",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "trust-latest.cfg",
+          "key-by-commit.cfg",
+          "record-anyway.cfg",
+          "empty-passes.cfg",
+          "stand-in-passes.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-558",
+        "case": "LD-1: if a design's plumbing is not defined in the code, or its proof says it is not built, then the requirement reads not built",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-2: if a proof waits for a service, then the requirement reads waiting and says what the service needs and who gives it",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-3: if a proof is about an outside service and does not say what it ran against, then nothing proves it",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-4: if a run says it reached a real service and that service gave nothing back, then it proves nothing, and a typed receipt changes nothing",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-5: if a run that says it is real loaded a stand-in, then it reads stand-in only and no receipt is written",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-6: if a real run passes, then its receipt is written from the run, and a later change to the code still makes the run stale",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LD-7: if a state is typed into a design, then the design is refused",
+        "test": "packages/daedalus/scripts/design-requirements-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/design-requirements-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/design-requirements-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}
