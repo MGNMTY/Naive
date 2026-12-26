@@ -146,17 +146,24 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
   const asWorker = ctx?.actor ? { actor_id: ctx.actor.id } : {};
   // Provenance names the stdio harness only. HTTP passes ctx so one request cannot change, or borrow, that name.
   const harness = ctx === undefined ? client : undefined;
+  // Read here and not at the top, because only a server beside a database needs the Postgres client.
+  const onPostgres = process.env["NAIVE_DATABASE_URL"] ? await import("./on-postgres.ts") : null;
   switch (method) {
     case "initialize":
       if (ctx === undefined) client = params.clientInfo ? [params.clientInfo.name, params.clientInfo.version].filter(Boolean).join(" ") : null;
       if (ctx === undefined) atWindow = windowOver(abilitiesOf(params.capabilities), notify);
       return reply({ protocolVersion: ctx === undefined && params.protocolVersion === WITH_LINKS ? WITH_LINKS : PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
-        instructions: "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
+        instructions: onPostgres?.STARTS ?? "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
     case "notifications/initialized": case "notifications/cancelled": return null;
     case "ping": return reply({});
-    case "tools/list": return reply({ tools: TOOLS });
+    case "tools/list": return reply({ tools: onPostgres === null ? TOOLS : onPostgres.offered(TOOLS, ctx !== undefined) });
     case "tools/call": {
       const a = params.arguments ?? {};
+      if (onPostgres !== null) {
+        const { runPromise } = await import("../../core/effect/run.ts");
+        const answer = await runPromise(onPostgres.answers(params.name ?? "", a, ctx !== undefined));
+        if (answer !== null) return reply({ content: [{ type: "text", text: answer.text }], isError: !answer.ok });
+      }
       const token = params._meta?.progressToken;
       let step = 0;
       const progress: Progress | null = token === undefined ? null : (({ progress: p, total, message }) => notify({ jsonrpc: "2.0", method: "notifications/progress", params: { progressToken: token, progress: Math.max(p ?? 0, ++step), ...(total ? { total } : {}), message } }));
@@ -282,6 +289,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
       return reply({ content: [{ type: "text", text }], isError: !r.ok });
     }
     case "resources/list":
+      if (onPostgres !== null) return reply({ resources: [{ uri: "mentura://routes", name: "Route table", mimeType: "text/markdown" }] });
       return reply({ resources: [
         { uri: "mentura://routes", name: "Route table", mimeType: "text/markdown" },
         ...ventures().map((v: { id: string }) => ({ uri: `mentura://${v.id}`, name: `${v.id}: overview`, mimeType: "text/markdown" })),
@@ -290,6 +298,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
     case "resources/read": {
       const uri = params.uri ?? "";
       if (uri === "mentura://routes") return reply({ contents: [{ uri, mimeType: "text/markdown", text: routesMd() }] });
+      if (onPostgres !== null) return fail(-32602, `${uri} is read with mentura_read here`);
       const o = uri.match(/^mentura:\/\/([^/]+)$/);
       if (o) { const r = await call({ venture: o[1], route: "system/overview", action: "view", ...asWorker }); return r.ok ? reply({ contents: [{ uri, mimeType: "text/markdown", text: r.result }] }) : fail(-32602, r.error); }
       const m = uri.match(/^mentura:\/\/([^/]+)\/(.+)$/);

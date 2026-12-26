@@ -90,6 +90,7 @@
     "harness-and-email-design",
     "on-postgres-plan",
     "no-held-call",
+    "tools-on-postgres",
     "runs-on-postgres",
     "done-suite-plan",
     "done-suite",

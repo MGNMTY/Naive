@@ -34,7 +34,7 @@ const isLost = (e: unknown): boolean => {
 };
 
 /** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
-const namedBy = (route: string): Omit<Read, "n"> => {
+export const namedBy = (route: string): Omit<Read, "n"> => {
   const only = onlyIdOf(route), cut = route.lastIndexOf("/");
   return only === null ? { type: typeAt(route.slice(0, cut)), id: route.slice(cut + 1) } : { type: typeAt(route), id: only };
 };

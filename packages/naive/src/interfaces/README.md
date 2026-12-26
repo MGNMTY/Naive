@@ -149,6 +149,8 @@ With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` w
 
 The call that put a link ends after three seconds at most, and the link stays. So nobody has to open it before the other calls of that window are answered.
 
+On Postgres the MCP server offers only the tools that work there ([`mcp/on-postgres.ts`](./mcp/on-postgres.ts)): `mentura_ventures`, `mentura_read`, `mentura_write`, `mentura_decisions`, `mentura_process`, and those that need no business. A read gives a record's version, such as `strategy/problem@3`, and a write names the versions it was worked out from, so nobody's newer change is lost. What a harness writes is always kept as an assistant's, also when it holds a person's key. Over HTTP it opens no business there.
+
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
 - `naive process <id> [--for <record>]` starts a process, such as 6.2.2, or carries it on, and shows what it asks. One that runs once for each record of a type takes in what is new and then runs for each record that is due, or for the one `--for` names by its name or id.
 - `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
