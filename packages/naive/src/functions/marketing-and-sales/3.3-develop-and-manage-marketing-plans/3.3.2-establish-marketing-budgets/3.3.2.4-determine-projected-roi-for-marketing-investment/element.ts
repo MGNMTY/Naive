@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ForecastTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, MarketingCosts, MarketingCostsComputation, MarketingRoi, MarketingRoiComputation, MoneySummaryComputation } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 
@@ -23,8 +24,11 @@ export const e3_3_2_4: Element = {
     sure: proposed({ none: "no record says how sure the expected return is" }, TEMPLATE_DRAFT),
     error: proposed({ none: "no record compares the return expected with the return that came" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: MarketingRoi, type: "computed", place: "inside", by: MarketingRoiComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: MarketingRoi, type: "computed", place: "inside", by: MarketingRoiComputation },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: MarketingPlan, place: "inside" },
     { record: MarketingCosts, place: "inside" },

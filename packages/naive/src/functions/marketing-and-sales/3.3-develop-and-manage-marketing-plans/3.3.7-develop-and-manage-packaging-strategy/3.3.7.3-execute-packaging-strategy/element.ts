@@ -4,8 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PackagingOnProductRequest, PackagingStrategyDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 10180, name: "Execute packaging strategy"
 // APQC PCF 8.0, element 10180, definition: "Implementing the final packaging. Put into action the packaging strategy in light of the insights accumulated from testing various options."
@@ -24,10 +26,14 @@ export const e3_3_7_3: Element = {
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     done: proposed({ request: PackagingOnProductRequest, raised_by: E3_3_7_3 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PackagingOnProductRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PackagingOnProductRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PackagingStrategyDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
     { record: Product, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

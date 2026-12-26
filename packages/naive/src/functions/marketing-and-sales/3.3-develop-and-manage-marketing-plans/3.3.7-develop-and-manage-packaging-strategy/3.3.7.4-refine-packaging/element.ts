@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, PackagingStrategyDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
@@ -25,10 +26,14 @@ export const e3_3_7_4: Element = {
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     done: proposed({ record: SupportCase }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PackagingStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PackagingStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PackagingStrategyDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
     { record: SupportCase, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_3_7 }], CONTRACT_CHOICE),

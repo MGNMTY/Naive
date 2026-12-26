@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { MarketingAndSalesAgent, RegulatoryApprovalRequest } from "../../../../shared/owed.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 17684, name: "Achieve regulatory approval for pricing"
 // APQC PCF 8.0, element 17684, definition: "Obtaining internal price approvals and governmental approvals that are required for licensed products and for products that can be reimbursed by the government."
@@ -23,7 +24,10 @@ export const e3_3_3_10: Element = {
     due: proposed({ none: "the request has no date by which it must be answered" }, TEMPLATE_DRAFT),
     answer: proposed({ request: RegulatoryApprovalRequest, raised_by: E3_3_3_10 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: RegulatoryApprovalRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: RegulatoryApprovalRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PriceList, place: "inside" },

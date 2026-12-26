@@ -4,8 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerInsight, CustomerInsightComputation, FixOrFeatureRequest, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { ValidationFeedback } from "../../../../../records/types/validation-feedback.record.ts";
@@ -28,6 +30,8 @@ export const e3_3_6_5: Element = {
   outputs: proposed([
     { record: CustomerInsight, type: "computed", place: "inside", by: CustomerInsightComputation },
     { record: FixOrFeatureRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
   inputs: proposed([
