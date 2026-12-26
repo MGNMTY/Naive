@@ -31,7 +31,7 @@ const wrong = (f: Found): readonly { readonly kind: "quantity" | "price"; readon
 ];
 const marked = (over: Partial<Found> = {}): Rec => ({ ...bill, value: { ...bill.value, ...charged(over.billed ?? usual.billed), exceptions: wrong({ ...usual, ...over }).map((w) => ({ kind: w.kind, line: "Outgoing transfer", detail: w.detail, found_on: "2026-03-02" })) } });
 const talk = (over: Partial<Found> = {}): Rec => { const f = { ...usual, ...over }; return rec(Request, {
-  id: "interaction-test-fee-bill-2026-03-02", wants: "interaction", from: "9.7.2.8", raised: "2026-03-02", status: "requested", basis: ["test-main", "test-fee-bill"],
+  id: "wants-interaction-test-fee-bill", wants: "interaction", from: "9.7.2.8", raised: "2026-03-02", status: "requested", basis: ["test-main", "test-fee-bill"],
   about: `Put on record the talk with test-bank about bill ${f.number}, and what it answers on each of these. ${wrong(f).map((w) => `Outgoing transfer: ${w.detail}.`).join(" ")}`,
 }); };
 const choice = (over: Partial<Found> = {}): Rec => {

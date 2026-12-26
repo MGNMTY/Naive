@@ -31,7 +31,7 @@ const newDecision: readonly Fills[] = [
 
 /** The parts of a new request that are filled the same way whatever is asked for. */
 const newRequest: readonly Fills[] = [
-  { field: "id", from: ["a new id made from what is asked and the date"], by: "worked out by code" },
+  { field: "id", from: ["the record type wanted and what the request is about"], by: "worked out by code" },
   { field: "from", from: ["the number of this activity"], by: "worked out by code" },
   { field: "raised", from: ["the day it is raised"], by: "worked out by code" },
   { field: "status", from: ["a new request always starts as requested"], by: "worked out by code" },
@@ -458,7 +458,7 @@ export const treasuryActivities: readonly SilentActivity[] = [
         takenBack: goOn("The earlier relationship has ended, so judge the firm as new and say so in the request."),
       },
       {
-        record: Raise, fields: ["id", "status", "ask.instrument", "ask.amount", "milestone"],
+        record: Raise, fields: ["id", "status", "ask.instrument", "ask.amount", "milestone", "targets[].investor"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder what the firm is wanted for."),
           beingMade: goOn("Judge the firm now, because approving it does not commit the business to raising money."),
