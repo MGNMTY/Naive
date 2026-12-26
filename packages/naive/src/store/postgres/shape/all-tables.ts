@@ -19,7 +19,7 @@ export const shapeOfRecords = (): Shape => {
     // The records module is the one place a schema is read, so this file stays free of the file system.
     try { schema = readSchema(r.schema.replace(/^.*\//, "")); }
     catch (e) { owed.push({ type: r.id, why: `its schema could not be read: ${(e as Error).message}` }); continue; }
-    const t = tableFor(r.id, schema as never);
+    const t = tableFor(r.id, schema as never, (file) => { try { return readSchema(file.replace(/^.*\//, "")) as never; } catch { return undefined; } });
     const already = taken.get(t.name);
     if (already) { owed.push({ type: r.id, why: `its table would be called ${t.name}, which ${already} already takes` }); continue; }
     if (t.columns.length === 0) { owed.push({ type: r.id, why: "nothing in it is a column of its own, so a table would hold no more than the history does" }); continue; }

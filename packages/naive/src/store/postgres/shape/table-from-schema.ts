@@ -26,6 +26,8 @@ export type Table = {
 
 type Field = {
   readonly type?: string | readonly string[];
+  /** Another schema by file name, such as `audience.schema.json`. A field can name its kind that way. */
+  readonly $ref?: string;
   readonly format?: string;
   readonly enum?: readonly unknown[];
   readonly items?: { readonly type?: string };
@@ -67,14 +69,18 @@ const columnType = (f: Field): Column["type"] | undefined => {
  * The table for one record type. `id`, `business` and the two clocks are added by the caller's
  * template, not taken from the schema, so a schema cannot rename them.
  */
-export const tableFor = (type: string, schema: Schema): Table => {
+export const tableFor = (type: string, schema: Schema, named?: (file: string) => Schema | undefined): Table => {
   const props = schema.properties ?? {};
   const required = new Set(schema.required ?? []);
   const columns: Column[] = [];
   const inRest: string[] = [];
   for (const [field, f] of Object.entries(props)) {
     if (field === "$schema" || field === "id") continue;
-    const kind = columnType(f);
+    // A field can name its kind by pointing at another schema (`audience.schema.json`). When that schema is a plain
+    // string or a list of words, the field is as much a column as if it had been written out here, so it is resolved
+    // rather than left whole in `rest`, where no question could reach it.
+    const pointed = f.$ref && named ? named(f.$ref) : undefined;
+    const kind = columnType(f.type === undefined && f.enum === undefined && pointed ? (pointed as Field) : f);
     if (kind === undefined) { inRest.push(field); continue; }
     const name = columnName(field);
     // Two fields can only ask for one column name, such as `for` and `for_`. The first keeps it and the second is kept
