@@ -45,6 +45,7 @@ export const writing: ProcessWriting = {
         {
           record: VersionScope, enough: { fields: ["version", "includes[].id", "status"], says: "The version has a number, a list of what goes in, and a word on whether somebody stands behind it" },
           calls: { "status": "committed" },
+          shows: { "venture": "test-business" },
           missing: { does: "ask", says: "The products side is asked what this version is to carry, because the builders do not settle that" },
           weak: { does: "ask", says: "A list nobody stands behind is sent back to the products side before work is handed out" },
           changed: { does: "open again", says: "Pieces that are no longer in the version are stopped, and new ones are handed out" },
