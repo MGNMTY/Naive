@@ -178,7 +178,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/record-placement-cases.ts": plain("writes the placement function's results as Lean examples; it compares paths, it decides no term"),
   "packages/naive/src/checks/check-data-model.ts": plain("every JSON file maps to a declared record type by path; record types are schema types, not glossary terms"),
   "packages/naive/src/checks/check-data-packages.ts": plain("data package layout, append-only streams and immutable raw sources"),
-  "packages/daedalus/src/checks/check-contact-details.ts": plain("contact details never enter a box (EE-412): walks each record schema for property names and formats that match fixed patterns, and for a top-level party pointer whose additionalProperties is not false, then compares those lines with contact-details.json; it matches names and set membership, so no term is decided"),
+  "packages/daedalus/src/checks/check-contact-details.ts": plain("contact details never enter a record (EE-563): walks each record schema for property names and formats that match fixed patterns, and for a top-level party pointer whose additionalProperties is not false, then compares those lines with contact-details.json; it matches names and set membership, so no term is decided"),
   "packages/daedalus/src/checks/check-contact-details-test.ts": plain("breaks each rule of check-contact-details.ts on in-memory schemas"),
   "packages/daedalus/src/checks/check-decisions.ts": plain("decision ids are unique and in-force decisions name an enforcer: it compares id strings, file paths and owner ids, and decides no term"),
   "packages/daedalus/src/checks/check-decisions-enforcer-test.ts": plain("breaks each enforcer rule of check-decisions.ts on an in-memory repository"),

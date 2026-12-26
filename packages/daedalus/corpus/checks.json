@@ -74,7 +74,7 @@
   {
     "id": "daedalus:contact-details",
     "file": "packages/daedalus/src/checks/check-contact-details.ts",
-    "about": "A record schema has no contact-detail field or email format, and a schema that points at a party closes additionalProperties (EE-412).",
+    "about": "A record schema has no contact-detail field or email format, and a schema that points at a party closes additionalProperties (EE-563).",
     "run": {
       "_tag": "command",
       "argv": [

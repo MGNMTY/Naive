@@ -7741,7 +7741,7 @@
     },
     {
       "path": "packages/daedalus/src/checks/contact-details.json",
-      "reason": "The record schemas that could hold a contact detail when the check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-contact-details.ts (EE-412); repository tooling, not a record"
+      "reason": "The record schemas that could hold a contact detail when the check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-contact-details.ts (EE-563); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/checks/decision-enforcers.json",

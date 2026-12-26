@@ -511,7 +511,7 @@ export const SHARD_SECONDS = {
     "code placement (every file under packages/ sits in the lowest folder that contains everything using it, or below it, beyond the shrink-only list in packages/daedalus/scripts/code-placement.json, EE-523)": 3.8,
     "code placement breaks on copies that violate it (EE-523)": 3.6,
     "configuration manifest validator catches missing manifests, stray top-level folders, and package/plugin metadata drift (EE-471)": 0.7,
-    "contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)": 0.5,
+    "contact details never enter a record: no record schema could hold one beyond the shrink-only list (EE-563)": 0.5,
     "context budget check: each rule breaks on a copy (EE-416)": 0.6,
     "context budgets: AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB, and today's oversized files only shrink (EE-416)": 0.6,
     "copy element kind over every state, event and actor, and the Copy.tla rules and bug paths (EE-216, EE-300)": 1.0,
