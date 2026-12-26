@@ -1,6 +1,5 @@
 // What a document written for someone outside the business gathers, and whether what it gathers is about a party.
 //   node packages/naive/src/checks/check-document-exposure.ts [--json] [--all]
-//   node packages/naive/src/checks/check-document-exposure.ts --fix    drop the baseline's lines that no longer gather, never add one
 //
 // A section reads every record of its type unless it states a `where` (../engine/document-selection.ts). A document
 // written for one customer would show every customer's records, so a section of an outside document that reads a
@@ -31,7 +30,7 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
+import { readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { AUDIENCES, catalog, type Kind } from "../engine/documents.ts";
 import { aboutParty, findingsFor, isBound, isOpen, outsideOf, PARTY_ROOTS, recordModel, type AudienceClearance, type Finding, type TypeRefs } from "../engine/document-selection.ts";
@@ -42,8 +41,8 @@ export { aboutParty, outsideOf, PARTY_ROOTS, type AudienceClearance, type TypeRe
 
 /**
  * Today's sections of outside documents that gather a record type about a party, as `document#section type`. It may
- * only shrink (EE-409): bind the section to the document's subject, or state that everyone may read it, and run this
- * check with --fix. The one left cannot be tied to its reader, because an opportunity has no field that names the
+ * only shrink (EE-409): bind the section to the document's subject, or state that everyone may read it, and remove
+ * its line. The one left cannot be tied to its reader, because an opportunity has no field that names the
  * partner who referred it, so the partner program is refused for a partner until a person decides what it shows.
  */
 export const BASELINE: readonly string[] = [
@@ -100,12 +99,6 @@ export function over(exposures: readonly Exposure[], baseline: readonly string[]
 export const broken = (findings: readonly Finding[]): readonly string[] =>
   findings.filter((f) => f.rule !== "unbound-outside-section").map((f) => `${f.document}#${f.section} breaks ${f.rule}: ${f.why}`);
 
-/** This file's text with the baseline's lines that no longer gather taken out. It adds none. Pure. */
-export const lowered = (source: string, exposures: readonly Exposure[], baseline: readonly string[] = BASELINE): string => {
-  const now = new Set(exposures.filter((e) => e.about !== null).map(keyOf));
-  return baseline.filter((k) => !now.has(k)).reduce((text, k) => text.replace(`  ${JSON.stringify(k)},\n`, ""), source);
-};
-
 /** The whole report, as this check reads the repository. */
 export const checkDocumentExposure = Effect.fn("checkDocumentExposure")(function* () {
   const repo = new URL("../../../..", import.meta.url).pathname;
@@ -128,11 +121,7 @@ export const checkDocumentExposure = Effect.fn("checkDocumentExposure")(function
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
-  runMain(checkDocumentExposure().pipe(Effect.tap((out) => argv.includes("--fix") ? Effect.gen(function* () {
-    const fs = yield* VentureFs, file = new URL(import.meta.url).pathname;
-    yield* fs.writeText(file, lowered(yield* fs.readText(file), out.exposures));
-    console.log("the baseline holds only what still gathers; run the check again");
-  }) : Effect.void), Effect.map((out) => {
+  runMain(checkDocumentExposure().pipe(Effect.map((out) => {
     if (argv.includes("--json")) console.log(JSON.stringify(out, null, 2));
     else {
       console.log(`outside the business: ${out.outside.join(", ")}`);
@@ -141,7 +130,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         console.log(`${e.about === null ? "  " : "ABOUT A PARTY"} ${e.document}#${e.section} [${e.audiences.join(", ")}] gathers every ${e.type} (${e.from})${e.about === null ? "" : `, about a party by ${e.about}`}`);
       console.log(`${out.aboutAParty.length} gather a record type that is about a party, at the baseline of ${BASELINE.length}, which may only shrink`);
     }
-    if (argv.includes("--fix")) return;
     for (const o of out.over) console.log(`FAIL ${o}`);
     if (out.over.length > 0) process.exitCode = 1;
   })));
