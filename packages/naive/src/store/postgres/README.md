@@ -12,9 +12,11 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 |---|---|
 | [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
+| [`begin.ts`](./begin.ts) | `beginBusiness` begins a business in one write or not at all: its row, its founder with their keys, and its own `venture` record, in Discovery, with the functions it starts with. It founds as the tables' owner and writes the record as the app's role, signed in as the founder. Sign-up does not call it yet: not built. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
+| [`begin-test.ts`](./begin-test.ts) | Begins businesses on a real Postgres: one that cannot be written, two at once, another founder's, and a phase moved by the founder and by their assistant. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
 | [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. |
 

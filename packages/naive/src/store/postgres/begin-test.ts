@@ -13,8 +13,9 @@ import { makeTables } from "./tables.ts";
 
 const pg = await startPostgres(), db = await pg.database();
 const on = (role: string, maxConnections: number) => ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url(role, db)), maxConnections }))));
-const owner = on("owner", 4), app = on("naive_app", 4);
-await owner.runPromise(makeTables.pipe(Effect.provide(NodeFs)));
+// The tables are there before anyone connects, as on a real day. The owner's connection has no records of its own to serve.
+await pg.sql(db, makeTables.pipe(Effect.provide(NodeFs)));
+const owner = ManagedRuntime.make(PgClient.layer({ url: Redacted.make(pg.url("owner", db)), maxConnections: 4 })), app = on("naive_app", 4);
 after(async () => { await owner.dispose(); await app.dispose(); pg.stop(); });
 
 const START = ["strategy", "products", "marketing-and-sales"];
