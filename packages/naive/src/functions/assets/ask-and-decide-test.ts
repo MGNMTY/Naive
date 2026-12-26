@@ -30,7 +30,8 @@ test("a request that is not there is asked for once", () => {
   assert.equal(ask().finished(facts([good])), true);
 });
 test("it is worded again when a fact is missing, when a phrase stopped being so, and when it rests on other records", () => {
-  for (const change of [{ about: 'File the "TEST" return.' }, { about: `${String(good["about"])} And nobody has signed for it.` }, { about: `${String(good["about"])} So 1 of 2 loads is open.` }, { basis: ["obligation/test-other"] }]) {
+  const changes: readonly Value[] = [{ about: 'File the "TEST" return.' }, { about: `${String(good["about"])} And nobody has signed for it.` }, { about: `${String(good["about"])} So 1 of 2 loads is open.` }, { basis: ["obligation/test-other"] }];
+  for (const change of changes) {
     assert.deepEqual(briefs(ask(), facts([{ ...good, ...change }])), [[], [want.id]], JSON.stringify(change));
     assert.equal(ask().finished(facts([{ ...good, ...change }])), false);
   }

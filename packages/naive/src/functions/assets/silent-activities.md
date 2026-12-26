@@ -1,11 +1,11 @@
 # What each silent Assets activity should write
 
-A specification. No element or program follows it, and Torian has not agreed it.
+The agreed specification (Torian, December 26, 2026), which these programs follow. [`ask-and-decide.ts`](./ask-and-decide.ts) is the part they share.
 [`silent-activities.ts`](./silent-activities.ts) is the specification itself, and [`silent-activities-runs.ts`](./silent-activities-runs.ts) holds the records each run must leave, word for word.
 
 | Test | What it shows | Today |
 |---|---|---|
-| [`silent-activities-test.ts`](./silent-activities-test.ts) | It runs each real activity alone on a test business. Its tasks write through the door, and every field of every record is compared: with each input good, missing, not good enough, taken back and changed, and after a person has answered. | fails, because no program writes these records |
+| [`silent-activities-test.ts`](./silent-activities-test.ts) | It runs each real activity alone on a test business. Its tasks write through the door, and every field of every record is compared: with each input good, missing, not good enough, taken back and changed, and after a person has answered. | passes |
 | [`silent-activities-run-test.ts`](./silent-activities-run-test.ts) | The test above lets a right build pass and finds each of nine wrong ones, by its own fault. The builds are stand-ins. | passes |
 | [`silent-activities-specification-test.ts`](./silent-activities-specification-test.ts) | The specification names real types, fields and values. | passes |
 
@@ -59,20 +59,20 @@ An activity writes only a record Assets owns, a decision or a request. It asks t
 |---|---|---|---|
 | 10.2.1.2 | it computes, and rightly stores nothing | none | How far each project is from its plan is worked out from project records. Why it is off is Finance's drafted variance-explanation. |
 | 10.4.1.1 | it computes, and rightly stores nothing | none | Age and life left are worked out from the asset register each time they are read. |
-| 10.1.2.1 | the record it should write has no type yet | `workplace-layout` | No record holds the rooms a business needs. |
-| 10.2.2.2 | the record it should write has no type yet | `construction-plan` | No record says what must be true for a stage of a build to count as finished. |
-| 10.2.2.4 | the record it should write has no type yet | `construction-plan` | No record holds what a finished thing must do. |
-| 10.2.2.5 | the record it should write has no type yet | `construction-plan` | No record holds what each piece of work takes. |
-| 10.2.3.1 | the record it should write has no type yet | `construction-plan` | No record holds the pieces of work and their order. |
-| 10.2.3.2 | the record it should write has no type yet | `construction-plan` | It can ask Supply Chain for a requisition today, but what to ask for is in the construction plan. |
-| 10.4.6 | the record it should write has no type yet | `part-disposition` | No record holds one part taken from one asset. |
+| 10.1.2.1 | the type it needs came later | `workplace-layout` | Before that no record held the rooms a business needs. |
+| 10.2.2.2 | the type it needs came later | `construction-plan` | Before that no record said what must be true for a stage of a build to count as finished. |
+| 10.2.2.4 | the type it needs came later | `construction-plan` | Before that no record held what a finished thing must do. |
+| 10.2.2.5 | the type it needs came later | `construction-plan` | Before that no record held what each piece of work takes. |
+| 10.2.3.1 | the type it needs came later | `construction-plan` | Before that no record held the pieces of work and their order. |
+| 10.2.3.2 | the type it needs came later | `construction-plan` | It can ask Supply Chain for a requisition today, but what to ask for is in the construction plan. |
+| 10.4.6 | the type it needs came later | `part-disposition` | Before that no record held one part taken from one asset. |
 
-## What this changes in the elements, once agreed
+## What this changed in the elements
 
 - 10.1.1.1 and 10.1.1.2 stop owing `property-strategy`. A need is a requirement, the market is a market study, and the choice is a decision.
 - 10.2.1.1 writes the maintenance plan's list of planned purchases, which holds them today, in place of the owed `capital-plan`.
 - 10.3.2.7 reads the metric and its reading. The maintenance target names the metric, and its own words cannot be compared by code.
-- 10.4.10.3 reads the permit and the lease. Today it reads only the obligation it is meant to ask for.
+- 10.4.10.3 reads the permit and the lease. Before that it read only the obligation it is meant to ask for.
 
 ## Gap table
 
