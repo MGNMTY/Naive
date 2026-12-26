@@ -39,6 +39,11 @@ expect("a connection is born only by declare, and starts declared", all.filter((
 expect("only a person connects one, and only from declared", all.filter((x) => x.e === "connect" && x.r.moved).every((x) => x.a === "person" && x.s === "declared" && x.r.to === "connected"));
 expect("only a person revokes one, from connected or failing", all.filter((x) => x.e === "revoke" && x.r.moved).every((x) => x.a === "person" && (x.s === "connected" || x.s === "failing") && x.r.to === "revoked"));
 expect("an agent's connect and revoke are refused, naming the person's write", /only a person connects a tool/.test(step("declared", "connect", "agent").why ?? "") && /only a person revokes/.test(step("connected", "revoke", "agent").why ?? "") && !step("declared", "connect", "agent").held);
+// Nango is not built and no system is named for its webhook, so the two systems that act for Naive play it.
+const webhook = (["naive:evidence", "runner"] as const).flatMap((id) => STATES.map((s) => ({ id, s, out: described.stepRaw({ s, data: connection.initial.data, causes: [] }, "connect", { id: "mailer" }, { ...ctxOf("system"), actor: { kind: "system", id } }) })));
+expect("ConnectOnlyByPerson: a system standing in for Nango's webhook connects nothing from any state, and a person connects a declared one",
+  webhook.every(({ s, out }) => !out.moved && !out.held && out.to.s === s) && webhook.filter(({ s }) => s === "declared").every(({ out }) => out.refused?.refuse_rule === "grants-reach")
+  && step("declared", "connect", "person").to === "connected", webhook);
 expect("calls failing and succeeding are the system's, not a person's or an agent's", all.filter((x) => (x.e === "fail" || x.e === "recover") && x.r.moved).every((x) => x.a === "system")
   && step("connected", "fail", "system").to === "failing" && step("failing", "recover", "system").to === "connected"
   && /whatever called it reports/.test(step("connected", "fail", "person").why ?? ""));
