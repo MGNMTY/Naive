@@ -12,8 +12,10 @@
 import { e1_1_4 } from "./element.ts";
 import { E1_1_1, E1_1_4_3 } from "../../handles.ts";
 import { activity, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
+import { create } from "../../../../engine/program/acts.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
 import { Vision } from "../../../../records/types/vision.record.ts";
 
@@ -106,7 +108,7 @@ export const program = process(e1_1_4, {
       entry: both(has(VISION), met("1.1.4.1")),
       exit: bothAsked,
       tasks: {
-        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [VISION, REQUESTS], writes: REQUESTS, compute: askToTell }),
+        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [Vision], mayRead: [Request], act: create(Request), compute: askToTell }),
       },
     }),
   },
