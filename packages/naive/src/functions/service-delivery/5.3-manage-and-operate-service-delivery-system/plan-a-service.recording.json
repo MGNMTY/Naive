@@ -1,0 +1,107 @@
+{
+  "use": "plan-a-service",
+  "who": "a founder with a service to sell and one laptop",
+  "wants": "A founder is told by a real model what a service is delivered on, corrects it once and agrees it",
+  "commit": "c728b758a081e50b1d87bc8265cdfc4efd6243a7",
+  "changed": false,
+  "at": "2026-12-26T18:51:21.332Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write down what I sell",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh service-delivery/offers/test-interviews '{\"id\":\"test-interviews\",\"name\":\"TEST interviews\",\"outcome\":\"TEST The customer knows what ten of their own users find hard\",\"price_model\":\"fixed\",\"status\":\"offered\",\"includes\":[\"TEST ten recorded video calls with the customer'\\''s users\",\"TEST a written report of what they said\",\"TEST one live presentation of the report\"],\"equipment\":[{\"what\":\"TEST laptop with a camera\"}]}' node packages/naive/src/interfaces/cli/naive.ts",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"service-delivery/offers/test-interviews.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"d156a652339147eb7451ecf40cddebc491e471eda3699e8ad5de30762da8473a\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-offer\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-offer\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write down the laptop I have",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh assets/register/test-laptop '{\"id\":\"test-laptop\",\"name\":\"TEST laptop with a camera\",\"category\":\"computer\",\"holds_data\":true,\"custodian\":null,\"acquired\":\"2026-01-10\",\"cost\":100,\"currency\":\"USD\",\"ownership\":\"owned\",\"status\":\"in-use\"}' node packages/naive/src/interfaces/cli/naive.ts",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"assets/register/test-laptop.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"0958632972146cc5c0d258cc0397aa20ede096ff22c25177612e363a1f39414e\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"fixed-asset\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"assets\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"fixed-asset\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask what it takes to deliver it, and a model writes a plan that covers everything I promise and uses my laptop",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.1",
+      "exit": 5,
+      "saw": "Question vbs28. Perform service delivery system planning (5.3.1), for service offer \"TEST interviews\". Asked on 26 December 2026.\n\n  Is this what your service is delivered on? If it is, say yes, and say who answers for it (`owner`) and the most you can serve (`capacity`), such as 10 cleans a week. If something is missing, wrong or not needed, say no and what to change in your own words, and it is written again.\n\n  Service system \"TEST interviews delivery\"\n    What TEST interviews promises:\n    1. TEST ten recorded video calls with the customer's users\n    2. TEST a written report of what they said\n    3. TEST one live presentation of the report\n    4. TEST laptop with a camera\n    What it is delivered on:\n    - test laptop (you have TEST laptop with a camera, computer, on record as test-laptop), for every promise.\n    - A video call account that can record calls and share the screen (you do not have it, so it will be asked for), for promises 1 and 3.\n    - User researcher (a person's work), for promises 1, 2 and 3.\n    - Ten of the customer's users who agree to a recorded video call, and a way to reach them. The offer does not say the customer brings them. (nobody is asked for this, so whoever answers for it sees to it), for promise 1.\n    Nobody answers for the whole yet.\n    How much it can carry is not said yet.\n\n  With a yes you may fill in:\n    owner (needed)\n    capacity (needed)\n    parts, 4 now (test-laptop, video-call-account, user-researcher, user-participants): change a part of one with parts.test-laptop.<part>=<value>, or take one out with parts.test-laptop=\n\n  naive process yes vbs28 --by <you> --set owner=\"...\" --set capacity=\"...\"\n  naive process no vbs28 --by <you> --why \"...\"",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I send it back: somebody else has to read the report first. The model writes it again and I am told why I am asked again",
+      "at": [
+        "decisions",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process no vbs28 --by Founder --why 'Nobody checks the report. Add a second person, in a role of their own, who reads every report before the customer gets it'",
+      "exit": 5,
+      "saw": "Your no is recorded, Founder.\n\nQuestion dg87z. Perform service delivery system planning (5.3.1), for service offer \"TEST interviews\". Asked on 26 December 2026.\n\n  Is this what your service is delivered on? If it is, say yes, and say who answers for it (`owner`) and the most you can serve (`capacity`), such as 10 cleans a week. If something is missing, wrong or not needed, say no and what to change in your own words, and it is written again.\n\n  Service system \"TEST interviews delivery\"\n    Why you are asked again: You said no to the last plan: Nobody checks the report. Add a second person, in a role of their own, who reads every report before the customer gets it.\n    What TEST interviews promises:\n    1. TEST ten recorded video calls with the customer's users\n    2. TEST a written report of what they said\n    3. TEST one live presentation of the report\n    4. TEST laptop with a camera\n    What it is delivered on:\n    - test laptop (you have TEST laptop with a camera, computer, on record as test-laptop), for every promise.\n    - A video call account that can record calls and share the screen (you do not have it, so it will be asked for), for promises 1 and 3.\n    - User researcher (a person's work), for promises 1, 2 and 3.\n    - Report reviewer (a person's work), for promises 2 and 3.\n    - Ten of the customer's users who agree to a recorded video call, and a way to reach them. The offer does not say the customer brings them. (nobody is asked for this, so whoever answers for it sees to it), for promise 1.\n    Nobody answers for the whole yet.\n    How much it can carry is not said yet.\n\n  With a yes you may fill in:\n    owner (needed)\n    capacity (needed)\n    parts, 5 now (test-laptop, video-call-account, user-researcher, report-reviewer, user-participants): change a part of one with parts.test-laptop.<part>=<value>, or take one out with parts.test-laptop=\n\n  naive process yes dg87z --by <you> --set owner=\"...\" --set capacity=\"...\"\n  naive process no dg87z --by <you> --why \"...\"",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I agree it, and say who answers for it and how much it can carry",
+      "at": [
+        "decisions",
+        "state"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes dg87z --by Founder --set owner=Founder --set 'capacity={\"amount\":2,\"unit\":\"TEST customers\",\"per\":\"month\"}'",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Perform service delivery system planning (5.3.1).\n  It leaves this open:\n  - \"Ask for what the plan is missing\": A video call account that can record calls and share the screen was asked for and is not here yet; no record holds Ten of the customer's users who agree to a recorded video call, and a way to reach them. The offer does not say the customer brings them., so Founder has to see to it; the demand is not worked out yet, so nobody has held what the plan can carry against it\n  It wrote:\n  - service system \"TEST interviews delivery\" (service-delivery/service-systems/test-interviews-system)\n  - request wants-connection-test-interviews-video-call-account (operations/requests/wants-connection-test-interviews-video-call-account)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I read the plan, and it is agreed",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-delivery/service-systems/test-interviews-system read",
+      "exit": 0,
+      "saw": "{\n  \"parts\": [\n    {\n      \"id\": \"test-laptop\",\n      \"needed_for\": [\n        \"TEST laptop with a camera\",\n        \"TEST ten recorded video calls with the customer's users\",\n        \"TEST a written report of what they said\",\n        \"TEST one live presentation of the report\"\n      ],\n      \"kind\": \"fixed-asset\",\n      \"fixed_asset\": \"test-laptop\"\n    },\n    {\n      \"id\": \"video-call-account\",\n      \"needed_for\": [\n        \"TEST ten recorded video calls with the customer's users\",\n        \"TEST one live presentation of the report\"\n      ],\n      \"kind\": \"connection\",\n      \"other\": \"A video call account that can record calls and share the screen\"\n    },\n    {\n      \"id\": \"user-researcher\",\n      \"needed_for\": [\n        \"TEST ten recorded video calls with the customer's users\",\n        \"TEST a written report of what they said\",\n        \"TEST one live presentation of the report\"\n      ],\n      \"kind\": \"role\",\n      \"role\": \"User researcher\"\n    },\n    {\n      \"id\": \"report-reviewer\",\n      \"needed_for\": [\n        \"TEST a written report of what they said\",\n        \"TEST one live presentation of the report\"\n      ],\n      \"kind\": \"role\",\n      \"role\": \"Report reviewer\"\n    },\n    {\n      \"id\": \"user-participants\",\n      \"needed_for\": [\n        \"TEST ten recorded video calls with the customer's users\"\n      ],\n      \"kind\": \"other\",\n      \"other\": \"Ten of the customer's users who agree to a recorded video call, and a way to reach them. The offer does not say the customer brings them.\"\n    }\n  ],\n  \"id\": \"test-interviews-system\",\n  \"name\": \"TEST interviews delivery\",\n  \"offer\": \"test-interviews\",\n  \"status\": \"planned\",\n  \"considered\": [\n    \"fixed-asset/test-laptop\"\n  ],\n  \"turned_down\": \"Nobody checks the report. Add a second person, in a role of their own, who reads every report before the customer gets it\",\n  \"changed\": \"You said no to the last plan: Nobody checks the report. Add a second person, in a role of their own, who reads every report before the customer gets it.\",\n  \"owner\": \"Founder\",\n  \"capacity\": {\n    \"amount\": 2,\n    \"unit\": \"TEST customers\",\n    \"per\": \"month\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at what Naive asked for because I do not have it",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts operations/requests read",
+      "exit": 0,
+      "saw": "{\n  \"wants-connection-test-interviews-video-call-account\": {\n    \"id\": \"wants-connection-test-interviews-video-call-account\",\n    \"wants\": \"connection\",\n    \"about\": \"A video call account that can record calls and share the screen. TEST interviews needs it for: TEST ten recorded video calls with the customer's users; TEST one live presentation of the report\",\n    \"from\": \"5.3.1\",\n    \"basis\": [\n      \"service-offer/test-interviews\",\n      \"service-system/test-interviews-system\"\n    ],\n    \"raised\": \"2026-12-26\",\n    \"status\": \"requested\"\n  }\n}",
+      "missing": []
+    }
+  ]
+}

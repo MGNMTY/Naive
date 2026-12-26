@@ -43,12 +43,12 @@ All 19 are built, and each process's `program-test.ts` runs them on the real run
 Process group 5.3 also plans, starts, runs and checks the system each service is delivered on.
 APQC names no activity under its four processes, so theirs are numbered by us, such as 5.3.1.N1.
 
-- 5.3.1 asks for the equipment that is missing, has a model draft the parts, and a person agrees them. It has been run with a scripted model only.
+- 5.3.1 asks for the equipment that is missing, has a model draft the parts, and a person agrees them. [`plan-a-service.recording.md`](./5.3-manage-and-operate-service-delivery-system/plan-a-service.recording.md) shows it with a real model.
 - 5.3.2 starts an agreed system, has a person try it and put it live, and holds it when a part fails.
 - 5.3.3 asks when each run a customer bought starts, and what happened on it.
 - 5.3.4 asks for the remedy and for the customer to be told when something was late or missed, and asks a person for the cause.
 
-[`run-a-service.recording.md`](./5.3-manage-and-operate-service-delivery-system/run-a-service.recording.md) shows a founder doing all of this but the plan.
+[`run-a-service.recording.md`](./5.3-manage-and-operate-service-delivery-system/run-a-service.recording.md) shows a founder doing all the rest.
 
 ```mermaid
 flowchart LR
