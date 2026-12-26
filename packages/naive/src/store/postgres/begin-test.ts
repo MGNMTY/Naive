@@ -7,7 +7,7 @@ import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { beginBusiness, type Beginning } from "./begin.ts";
-import { startPostgres } from "./postgres-for-tests.ts";
+import { startPostgres } from "./test-server.ts";
 import { Records, RecordsLive, type Session, type Value } from "./records.ts";
 import { makeTables } from "./tables.ts";
 

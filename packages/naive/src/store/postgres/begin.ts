@@ -33,3 +33,6 @@ export const beginBusiness = Effect.fn("beginBusiness")(function* (b: Beginning)
     return "saved" in made ? made.saved : yield* new CannotRun({ message: `the record of ${id} itself was not saved, so the business was not begun` });
   }));
 });
+
+/** Makes what only `naive_begin` may do. */
+export const makeBegin = Effect.void;
