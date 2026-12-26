@@ -1,4 +1,4 @@
-// Every field Finance's register says holds part of a document, kept and read back on a real Postgres.
+// Every field Finance's register says holds part of a document, or points to on Finance's own records, kept and read back on a real Postgres.
 //   node packages/naive/src/functions/finance/held-fields-test.ts
 //
 // The register (document-contents.json) is held against the record schemas by check-document-contents.ts, which proves
@@ -23,7 +23,11 @@ import { found, makeRecordTables, makeTables } from "../../store/postgres/tables
 type Row = Record<string, unknown>;
 const KEY = "test-key-founder";
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
-const fields = [...new Set(register.rows.flatMap((r) => r.contents.flatMap((i) => i.fields)))].sort();
+const ours = new Set(readDataModel().records.filter((r) => r.function === "finance").map((r) => r.id));
+/** The fields of Finance's own records that a note points to, for a content another activity writes. */
+const pointedTo = (note: string): string[] =>
+  [...note.matchAll(/`([a-z][a-z0-9-]*)\.([a-zA-Z_][\w.[\]]*)`/g)].filter((m) => ours.has(m[1] ?? "")).map((m) => `${m[1]}.${m[2]}`);
+const fields = [...new Set(register.rows.flatMap((r) => r.contents.flatMap((i) => [...i.fields, ...pointedTo(i.note)])))].sort();
 const registry = registryOf();
 const validator = new Validator(registry);
 const fileOf = new Map(readDataModel().records.flatMap((r) => r.schema ? [[r.id, r.schema.replace(/^.*\//, "")] as const] : []));
