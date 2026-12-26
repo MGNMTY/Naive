@@ -23,7 +23,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/element-slot-test.ts"
     ],
-    "skeleton": "4f2ed7df51c38f6668a351de09824b7266a76605",
+    "skeleton": "9081b2188207b5ca3924829fa4827daa15873bf6",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
   }
