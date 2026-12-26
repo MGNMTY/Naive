@@ -30,4 +30,5 @@ One command that says whether each of the eleven items agreed on 2026-12-25 is r
 
 - Called by: [`test.ts`](../../../../test.ts) and the rule `daedalus:done` in [`registry.ts`](../rules/registry.ts).
 - Calls: [`runner.ts`](../testing/runner.ts) for each throwaway copy and [`dispatch.ts`](../rules/dispatch.ts) for each rule.
+- Items 8 and 9 ask [`roadmap-state.ts --requirements`](../../../../docs/master/D12-roadmap-state/requirements.md), which works out each requirement's state from recorded runs (EE-558). Item 8 is off the open list since that command landed.
 - Limit: a proof is as strong as the changes it lists. A command written to answer only those changes would pass, so a new way to look done is answered with a new change in `items.ts`.
