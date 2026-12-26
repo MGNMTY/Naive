@@ -1,0 +1,20 @@
+{
+  "id": "human-capital-record-types",
+  "realizes": ["C2.7"],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": ["packages/naive/src/functions/human-capital/new-types-test.ts"],
+    "skeleton": "a41ebd02ef3b2693415a2d137428315e7b35c0b5",
+    "frozen": [
+      "packages/naive/src/functions/human-capital/new-types-test.ts",
+      "packages/naive/src/functions/human-capital/new-types.ts",
+      "packages/naive/src/functions/human-capital/new-record-types.json"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
