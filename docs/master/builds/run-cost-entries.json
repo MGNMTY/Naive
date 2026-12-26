@@ -60,17 +60,23 @@
         "source": "2026-12-26-run-cost-entries",
         "case": "the same process on a folder and on Postgres leaves the same entries",
         "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "a run's total holds answers Naive counted itself and requests that got no answer",
+        "test": "packages/naive/src/engine/program/run-total-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/engine/program/run-cost-test.ts",
       "packages/naive/src/store/postgres/rights-test.ts",
-      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts"
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
+      "packages/naive/src/engine/program/run-total-test.ts"
     ],
     "skeleton": "a61053f61db31e24020fbd07632053a4ffa78bb8",
     "frozen": [
       "packages/naive/src/engine/program/run-cost-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PsEpAYCZUd1axUQoYJfyWh"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
   }
 }

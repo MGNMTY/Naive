@@ -27,6 +27,11 @@
       "paths": "packages/naive/src/functions/strategy/**",
       "verdict": "keep",
       "why": "The test that a run leaves the same on a folder and on Postgres compares what it spent too."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "A run that finishes, ends or stops says in one line what it used."
     }
   ]
 }
