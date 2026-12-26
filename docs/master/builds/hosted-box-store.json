@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/records/storage-needs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b85d8e8ca99f7b25730886ef7eaaf43351ad6a30",
     "frozen": [
       "packages/naive/src/records/storage-needs-test.ts"
     ],
