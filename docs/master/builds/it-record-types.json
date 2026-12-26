@@ -5,7 +5,7 @@
   ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
-  "no_design": "It writes down what records IT's activities leave and which record types are missing. Nothing in it runs for a business, and the shape of each activity and type is the code this record freezes.",
+  "no_design": "It writes down what records IT's activities leave and which record types are missing. Nothing in it runs for a business, and the shape of each activity and type is the code this record freezes. Torian agreed the activities and the types on 2026-12-26 by the card named in agreed_by. The locked tests were corrected after that where they clashed with it, each reported on the same day under his yes of 17:40 UTC, and no requirement became easier.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -16,7 +16,7 @@
       "packages/naive/src/functions/it/run-writing-test.ts",
       "packages/naive/src/functions/it/record-types-asked-for-test.ts"
     ],
-    "skeleton": "37e15d891559215293e54104ec4dbe97c8e4ebcd",
+    "skeleton": "e16c1f700e085c2565180fbb5fe18f0eb00de153",
     "frozen": [
       "packages/naive/src/functions/it/built-to-writing-for-tests.ts",
       "packages/naive/src/functions/it/run-writing-for-tests.ts",
