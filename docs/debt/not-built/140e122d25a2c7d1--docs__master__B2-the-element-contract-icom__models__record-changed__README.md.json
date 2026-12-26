@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B2-the-element-contract-icom/models/record-changed/README.md",
+  "anchor": "140e122d25a2c7d1",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): a type that refuses an ask for a run, or a kept answer, with no `write`."
+}

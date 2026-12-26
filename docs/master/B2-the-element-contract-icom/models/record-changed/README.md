@@ -100,13 +100,49 @@ element has not read the version current now. An element that is up to date has 
 run again for, and the person keeps or skips. This is a rule the build must carry, and it
 is in the build record's edge cases.
 
+## Which change an answer is about
+
+A type holds many records, and two of them can stand at the same version. A version named by
+a hash can also come back: a record goes A, B, A. So a record type and a version do not name
+a change. `RecordChangedKey.tla` has two records of one type, two values and four writes, and
+one element that has read both records. Each item is settled once, by a person's answer or by
+a run, and is found again by its key.
+
+The key names the element, the record type, the record's id, the version and the place of the
+write on the timeline. `NoneSettledByAnother` says that a raised item stays open until it is
+settled itself.
+
+| Config | The key | TLC 1.7.4, 2026-12-26 |
+|---|---|---|
+| `RecordChangedKey.cfg` | Names the record and the write. | holds, 4,552 states generated, 1,364 distinct, depth 9 |
+| `RecordChangedKeyTypeOnly.cfg` | Names the type and the version only, as the code first did. | breaks `NoneSettledByAnother`, 4 states on the path, 43 distinct when found |
+| `RecordChangedKeyNoWrite.cfg` | Names the record, not the write. | breaks `NoneSettledByAnother`, 5 states, 104 distinct |
+
+**Type only.** Records p and q hold A. A person writes B to p, then B to q, and an item is
+raised for each. A person answers the item about p. The item about q is no longer open, and
+nobody looked at it.
+
+**No write.** Record p holds A. A person writes B, then A, then B, and an item is raised for
+each. A person answers the first. The third is no longer open, and nobody looked at it.
+
+An element that last read the value a record goes back to is owed nothing, because its result
+rests on what the record holds now. An element that read anything else is owed an answer for
+each write.
+
+The frozen acceptance tests ask about a change with no write, and there the key stops at the
+version. In the code `write` may be left out for a question about a record type, where no
+record was written. Whoever starts runs or keeps a person's answers must give it.
+
+Not built (owner F-master): a type that refuses an ask for a run, or a kept answer, with no `write`.
+
 ## Where the code holds it
 
 - The three answers an input may state: [ON_CHANGE](../../../../../packages/naive/src/functions/metamodel/element.ts#L150).
 - An unstated input takes the default, the model's `unstated`: [DEFAULT_ANSWER](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L22).
-- `Answer`, what an element that read the record is owed: [settledBy and owedTo](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L74-L91).
+- `Answer`, what an element that read the record is owed: [settledBy and owedTo](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L89-L110).
 - `RunAgain` leaves an approved record standing: [ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L28).
-- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L109-L111).
+- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L132-L135).
+- `Key` of `RecordChangedKey.tla`, which change a run is about: [runKey](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L96-L97).
 
 [record-changed-walk-test.ts](../../../../../packages/naive/src/functions/metamodel/record-changed-walk-test.ts)
 walks this model with those functions in place of `Answer` and the guard of `NextPhase`.
@@ -157,11 +193,9 @@ reads. Only a record the stuck step writes lets it go on by itself.
   such a run finishes on the version it read (choice (e)).
 - A run standing at a question to a person. That case is out of this model's scope, and
   out of this build's. Pull request 1809 covers it (above).
-- Which record of a type changed. The model has one record. The key of a run names the
-  element, the record type and the version, as the acceptance tests fix it, so two records of
-  one type that reach the same version give one key.
-- A value that comes back. Named by its hash, a record that goes A, B, A, B holds the same
-  version twice, so the second change to B has the key, and the gate answer, of the first.
+- Which record of a type changed, and a value that comes back. `RecordChanged.tla` has one
+  record whose versions only rise, so it cannot reach either. `RecordChangedKey.tla` checks
+  both ([below](#which-change-an-answer-is-about)).
 - What starting a run again does inside the run. That belongs to the run mechanism, and
   the model asks only that one change is one run and that an approved record is not replaced.
 - The gate's own three answers, which the gate revisit model checks. Here keep and skip
@@ -174,4 +208,4 @@ reads. Only a record the stuck step writes lets it go on by itself.
 node packages/daedalus/scripts/tla.ts docs/master/B2-the-element-contract-icom/models/record-changed RecordChanged.cfg
 ```
 
-`holds` for `RecordChanged.cfg`, `breaks` for the five sabotage configs.
+`holds` for `RecordChanged.cfg` and `RecordChangedKey.cfg`, `breaks` for the seven sabotage configs.

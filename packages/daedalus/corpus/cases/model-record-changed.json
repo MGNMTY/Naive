@@ -15,6 +15,53 @@
     "expect": "pass"
   },
   {
+    "id": "model-record-changed-recordchangedkey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKey.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKey.cfg"
+    ],
+    "about": "record-changed/RecordChangedKey.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-record-changed-recordchangedkeynowrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKeyNoWrite.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKeyNoWrite.cfg"
+    ],
+    "about": "record-changed/RecordChangedKeyNoWrite.cfg is a bug config: TLC must find NoneSettledByAnother broken.",
+    "expect": "fail",
+    "says": "breaks NoneSettledByAnother"
+  },
+  {
+    "id": "model-record-changed-recordchangedkeytypeonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKeyTypeOnly.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKeyTypeOnly.cfg"
+    ],
+    "about": "record-changed/RecordChangedKeyTypeOnly.cfg is a bug config: TLC must find NoneSettledByAnother broken.",
+    "expect": "fail",
+    "says": "breaks NoneSettledByAnother"
+  },
+  {
     "id": "model-record-changed-recordchangedlostatgate",
     "check": "daedalus:tlc",
     "source": {
