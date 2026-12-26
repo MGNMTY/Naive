@@ -33,7 +33,7 @@ import type { DataModel, DecisionRights, DepartmentCatalog, Layer } from "../rec
 type RecordType = DataModel["records"][number] & { files: string[] };
 /** A skill a manifest lists. */
 type Skill = { id?: string, path: string, move_to?: string };
-/** A layer manifest (layer.json) or a venture package's package.json, which has no schema, as this check reads them. */
+/** A layer manifest (layer.json) or a venture package's package.json (venture-packages.schema.json), as this check reads them. */
 type Manifest = {
   path: string, name?: string, kit?: string, layer?: string, records?: string[], checks?: string[], skills?: Skill[], skill?: Skill,
   use_model?: unknown, template_dir?: string, listeners?: { id?: string }[], department?: string, function?: string,

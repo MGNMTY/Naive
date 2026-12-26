@@ -148,7 +148,7 @@ flowchart TB
 ### 5.3 People are outside
 
 People are never inside the box. Inside, a person exists only as:
-- a pointer (`people/people.json`, the party record: names only, no contact details; built),
+- a pointer (`people/people.json`, the party record: names only, with contact details in a table of their own, EE-563; built),
 - a channel to reach them (a connection; built),
 - a role they fill (a role is a class inside the box; a person or a digital worker is an instance; built).
 
