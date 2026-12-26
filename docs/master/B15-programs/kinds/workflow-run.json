@@ -618,6 +618,11 @@
       "end_state": "waiting until the person answers"
     },
     {
+      "path": "packages/naive/src/engine/workflow-answered-test.ts",
+      "scenario": "WorkflowWaitOldReply.cfg: a run picked up by a new process on the sqlite engine",
+      "end_state": "waiting on the same question until it is answered, then finished"
+    },
+    {
       "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
       "scenario": "B15 8.11 runtime view: two processes pick up one run",
       "end_state": "finished"

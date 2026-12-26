@@ -313,6 +313,7 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | [`WorkflowWait.tla`](models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
 | `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
 | `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
+| `WorkflowWaitOldReply` | the process that picks a run up takes the last process's stored reply for the run's present state | `NeverWaitsOnAnAnsweredPerson` breaks |
 | [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
@@ -328,7 +329,7 @@ Trigger: a loop tick and a person both start the same due workflow for one subje
 
 1. Process 1 claims the run: workflow-run, absent to running. Process 2 finds the claim and stops.
 2. The runner settles step 1 and stores its result. A crash here resumes from storage (`ConcurrentClaimedCrash` holds).
-3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`).
+3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`). On a durable engine the reply that the run is suspended outlives the process, so the process that picks the run up wakes it and reads again. Taking the old reply for the present state (`WorkflowWaitOldReply`) leaves an answered run waiting.
 4. The last step settles: waiting to running to finished.
 5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice.
 
