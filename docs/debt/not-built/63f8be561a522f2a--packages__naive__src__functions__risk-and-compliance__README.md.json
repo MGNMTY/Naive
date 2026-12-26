@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/risk-and-compliance/README.md",
+  "anchor": "63f8be561a522f2a",
+  "owner": "F-record-types",
+  "text": "| [record-types-asked-for.ts](./record-types-asked-for.ts) | The five record types this function asks for, so its documents can hold what no record holds today: what each asserts, its fields, who writes it, and which drafts were refused, left to another function or put to a person. [record-types-asked-for-test.ts](./record-types-asked-for-test.ts) holds the types to it. It is a specification that waits for a person to agree it; the types are not built. |"
+}
