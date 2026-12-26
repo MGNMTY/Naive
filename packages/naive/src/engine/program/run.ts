@@ -69,7 +69,7 @@ import type { DecisionRecord as Decision } from "../../records/types/records.d.t
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
   type Behind,
-  DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
+  DEFAULT_TRIES, activityState, allOf, handedTo, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type ComputeTask, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
   type Searched, lackOf,
@@ -716,7 +716,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(records, c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
