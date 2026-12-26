@@ -89,6 +89,7 @@
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
+    "done-rows-design",
     "model-says-why"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
