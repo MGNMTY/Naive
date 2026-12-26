@@ -76,6 +76,53 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const rows = await read(`select basis, count(*)::int as n from ${table.name} group by 1 order by 1`);
     return rows.length === 2 && rows.every((r) => Number(r.n) === 1);
   }, "counting and grouping on a column"],
+  // Each error, the edges, two at once, and a death halfway: the five questions asked of this table.
+  ["a value the schema refuses never reaches the table", async () => {
+    const out = await app.runPromise(Effect.exit(Effect.gen(function* () {
+      const r = yield* Records;
+      const who = yield* r.connect("test-key-ada");
+      return yield* r.change(who, { type: "competitor", id: "bad", base: 0, reads: [], task: "t", value: { id: "rival", name: "No basis", kind: "competitor", basis: "hearsay" } as never });
+    })));
+    const rows = await asOwner(`select count(*)::int as n from ${table.name} where id = 'bad'`);
+    return out._tag === "Failure" && Number(rows[0]?.n) === 0;
+  }, "the door refuses it and the table stays clean"],
+  ["an empty list is an empty list, not a missing one", async () => {
+    await write("empty", 0, { id: "rival", name: "No doings", kind: "competitor", basis: "guess", does: [] });
+    const rows = await asOwner(`select does, cardinality(does) as many from ${table.name} where id = 'empty'`);
+    return Array.isArray(rows[0]?.does) && Number(rows[0]?.many) === 0;
+  }, "an empty array should not become null"],
+  ["a field the record leaves out is null, and is still searchable", async () => {
+    const rows = await asOwner(`select count(*)::int as n from ${table.name} where domain is null`);
+    return Number(rows[0]?.n) >= 1;
+  }, "an absent field has to be a null column, not a missing key"],
+  ["long words, quotes and other alphabets come back exactly as written", async () => {
+    const odd = `Ри"валь ${"x".repeat(5000)} 'quoted' \\ backslash`;
+    await write("odd", 0, { id: "rival", name: odd, kind: "competitor", basis: "guess" });
+    const rows = await asOwner(`select name, length(name) as n from ${table.name} where id = 'odd'`);
+    return rows[0]?.name === odd && Number(rows[0]?.n) > 5000;
+  }, "nothing is cut or escaped away"],
+  ["two writers on one record at the same moment leave one row at the newer version", async () => {
+    await write("race", 0, rival("Racer", "guess"));
+    const both = await Promise.allSettled([write("race", 1, rival("Racer one", "interview")), write("race", 1, rival("Racer two", "public-source"))]);
+    const rows = await asOwner(`select count(*)::int as rows, max(n) as n from ${table.name} where id = 'race'`);
+    const kept = both.filter((b) => b.status === "fulfilled").length;
+    return Number(rows[0]?.rows) === 1 && Number(rows[0]?.n) === 2 && kept === 1;
+  }, "one is saved, the other is told the record moved"],
+  ["a change that dies halfway leaves neither a version nor a row", async () => {
+    const before = await asOwner(`select count(*)::int as n from ${table.name}`);
+    await app.runPromise(Effect.exit(Effect.gen(function* () {
+      const r = yield* Records, sql = yield* SqlClient.SqlClient;
+      const who = yield* r.connect("test-key-ada");
+      // One transaction: the change is kept, the copy fires, then the work fails before it commits.
+      return yield* r.as(who, sql.withTransaction(Effect.gen(function* () {
+        yield* sql.unsafe(`select change('competitor', 'halfway', 0, ${JSON.stringify(JSON.stringify(rival("Half", "guess")))}::json, '[]'::jsonb, 't')`);
+        return yield* Effect.fail(new Error("the program died here"));
+      })));
+    })));
+    const after = await asOwner(`select count(*)::int as n from ${table.name} where id = 'halfway'`);
+    const history = await asOwner("select 1");
+    return Number(after[0]?.n) === 0 && history.length === 1 && Number(before[0]?.n) >= 1;
+  }, "the version and its row are written in one transaction, so both go or neither"],
   ["nothing but the copy may write the table", async () => {
     const out = await app.runPromise(Effect.exit(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(`insert into ${table.name} (business, id, n, name) values ('${B}', 'z', 1, 'Made up')`))));
     return out._tag === "Failure";

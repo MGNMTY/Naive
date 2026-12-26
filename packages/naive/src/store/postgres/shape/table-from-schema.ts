@@ -104,7 +104,9 @@ export const needsExtensions: readonly string[] = ["btree_gist"];
 /** How a field of the record's value is read back out of it, for the copy that fills the table. */
 export const readsField = (c: Column): string => {
   const at = `to_jsonb(new.value) -> ${quote(c.field)}`;
-  if (c.type === "text[]") return `(select array_agg(x) from jsonb_array_elements_text(${at}) x)`;
+  // An empty list is an empty list. `array_agg` over no rows gives null, which would make a record that says "it does
+  // nothing" look like a record that never said. A field the record leaves out is still null.
+  if (c.type === "text[]") return `case when to_jsonb(new.value) ? ${quote(c.field)} then coalesce((select array_agg(x) from jsonb_array_elements_text(${at}) x), '{}'::text[]) end`;
   const out = `to_jsonb(new.value) ->> ${quote(c.field)}`;
   return c.type === "text" ? out : `(${out})::${c.type}`;
 };
