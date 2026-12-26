@@ -69,7 +69,8 @@ export const namesIn = (file: string, text: string): Found[] => {
   const visit = (n: ts.Node): void => {
     if (ts.isObjectLiteralExpression(n) && valueOf(n, "wants") && (valueOf(n, "from") ?? valueOf(n, "about"))) {
       const id = valueOf(n, "id"), held = id && heldBy(id);
-      if (held && !(ours && isMade(held))) add(n, held.getText().replace(/\s+/g, " "));
+      // An object where the id stands is a specification saying how the id is made, and no request.
+      if (held && !ts.isObjectLiteralExpression(held) && !(ours && isMade(held))) add(n, held.getText().replace(/\s+/g, " "));
     }
     if (ts.isCallExpression(n) && /\bworker\.generate$/.test(n.expression.getText())) {
       const [options] = n.arguments;
