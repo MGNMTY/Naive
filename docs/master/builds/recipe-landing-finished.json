@@ -1,0 +1,54 @@
+{
+  "id": "recipe-landing-finished",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: BudgetsHold is on main for the recipe kind (docs/master/B15-programs/models/recipe/Recipe.tla), whose model took a landing as one step where the route takes four",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "recipe",
+        "model": "docs/master/B15-programs/models/recipe",
+        "design_cfg": "Landing.cfg",
+        "bug_cfgs": [
+          "LandingNoJournal.cfg",
+          "LandingAnyLock.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/router/recipe-landing.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Landing.tla EveryLiveRecipeIsLogged",
+        "case": "a process killed after a recipe went live and before its line is logged: the next call logs the line once, and the check is counted",
+        "test": "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
+      },
+      {
+        "source": "Landing.tla OneAtATime",
+        "case": "two processes that meet a dead process's lock: one takes it over, and the other waits",
+        "test": "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
+      },
+      {
+        "source": "Recipe.tla BudgetsHold",
+        "case": "a kill at any write of an accept, an agent's keep or a person's write spends the plan's budget once",
+        "test": "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
+    ],
+    "skeleton": "aca095ee62d89fdab6fc4cbe3dc2321b174dff21",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/recipe-budgets-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
