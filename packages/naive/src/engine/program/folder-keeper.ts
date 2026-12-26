@@ -11,7 +11,7 @@ import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
-import { knownKeys, recordRun } from "../due.ts";
+import { knownKeys, readRuns, recordRun } from "../due.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
@@ -139,7 +139,8 @@ export const folderKeeper = (dir: string): KeeperShape => ({
     within: (work) => work,
     claim: (name) => Effect.asVoid(claimRun(dir, PROGRAMS, name)),
     standing: (name) => Effect.zipWith(runStanding(dir, PROGRAMS, name), openRunVersion(dir, PROGRAMS, name), (at, version) => at && { ...at, version }),
-    open: (name, version) => openRunEffect(dir, PROGRAMS, name, undefined, version).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
+    open: (name, version, _places, rerun) => openRunEffect(dir, PROGRAMS, name, undefined, version, rerun).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
+    ran: (run) => readRuns(dir).pipe(Effect.map((lines) => lines.findLast((l) => l.run === run) ?? null)),
     began: (name) => beganAt(dir, name),
     waits: (name, on) => noteRunWait(dir, PROGRAMS, name, on),
     answered: (name, answer) => noteRunAnswer(dir, PROGRAMS, name, answer),

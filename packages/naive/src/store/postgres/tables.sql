@@ -66,6 +66,7 @@ create table run (
   run uuid primary key default gen_random_uuid(), business text not null references business, name text not null, version text not null, reads text[] not null,
   person text not null references person, opened timestamptz not null default clock_timestamp(), closed timestamptz,
   waits json, answer json, again json,
+  rerun json, -- on a run started again from a step of a finished one: that run, the step, who asked, and the steps it had met
   ended json -- the line a finished run leaves, as the run log shows it
 );
 create unique index one_open_run on run (business, name) where closed is null;
@@ -381,7 +382,7 @@ grant select (business, role, type, can) on role_right to naive_app;
 grant select (business, type) on gated to naive_app;
 grant select (business, type, id, n, value, person, via, approved, alone, draft, task, at) on version to naive_app;
 grant select (business, type, id, n, on_type, on_id, on_n) on rests_on to naive_app;
-grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, ended), insert (business, name, version, reads, person), update (closed, waits, answer, again) on run to naive_app;
+grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, rerun, ended), insert (business, name, version, reads, person, rerun), update (closed, waits, answer, again) on run to naive_app;
 grant select (draft, business, type, id, task, base, value, asks, rev, paths, person, via, at, verdict, decided_by, decided_at, why) on draft to naive_app;
 grant select (business, task, type, id, n, answer, person, via, at), insert (business, task, type, id, n, answer, person, via) on answer to naive_app;
 grant select (business, task, inputs, person, via, at), insert (business, task, inputs, person, via) on task_done to naive_app;

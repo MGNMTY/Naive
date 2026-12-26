@@ -12,6 +12,7 @@ import type { Scope } from "effect/Scope";
 import * as SqlClient from "effect/sql/SqlClient";
 import { CannotRun, isNaiveError, type NaiveError, Refused } from "../../core/effect/errors.ts";
 import { Request } from "../../records/types/request.record.ts";
+import type { WorkflowRun } from "../due.ts";
 import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
 import { type Read, Records, type RecordsShape, type Session, type Value } from "../../store/postgres/records.ts";
@@ -152,14 +153,15 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       scheduled: false,
       engine,
       claim: (name) => Effect.flatMap(lock(`run ${name}`, false), (held) => held ? Effect.void : Effect.fail(new Refused({ rule: "one-run", message: `another process is running ${name}`, hint: "Wait for it to finish, then run it again." }))),
-      standing: (name) => asRun(sql<{ id: string; version: string; waits: never; answer: unknown; again: unknown }>`select run::text as id, version, waits, answer, again from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => rows[0] ?? null)),
-      open: (name, version, places) => asRun(Effect.gen(function* () {
+      standing: (name) => asRun(sql<{ id: string; version: string; waits: never; answer: unknown; again: unknown; rerun: unknown }>`select run::text as id, version, waits, answer, again, rerun from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => rows[0] ?? null)),
+      open: (name, version, places, rerun) => asRun(Effect.gen(function* () {
         const [open] = yield* sql<{ id: string }>`select run::text as id from run where name = ${name} and closed is null`;
         if (open) return open.id;
         const reads = [...new Set([...places.map(typeAt), Request.id])];
-        yield* sql`insert into run ${sql.insert({ business: person.business, name, version, reads: reads as never, person: person.person })}`;
+        yield* sql`insert into run (business, name, version, reads, person, rerun) values (${person.business}, ${name}, ${version}, ${reads as never}, ${person.person}, ${rerun === undefined ? null : json(rerun)})`;
         return (yield* sql<{ id: string }>`select run::text as id from run where name = ${name} and closed is null`)[0]!.id;
       })),
+      ran: (id) => asRun(sql<{ line: WorkflowRun }>`select ended as line from run where run::text = ${id} and closed is not null and ended is not null`).pipe(Effect.map((rows) => rows[0]?.line ?? null)),
       began: (name) => asRun(sql<{ at: Date }>`select opened as at from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => (rows[0]?.at ?? new Date(0)).toISOString())),
       waits: (name, on) => onRun(name, sql`waits = ${json(on)}, answer = null`),
       answered: (name, answer) => onRun(name, sql`waits = null, answer = ${json(answer)}`),

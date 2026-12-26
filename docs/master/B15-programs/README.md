@@ -145,6 +145,7 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
+| 15. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -242,6 +243,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/subject-question: `sq-design.cfg` holds.
 - models/split-intake: `si-design.cfg` and `si-chart.cfg` hold.
 - models/one-task-call: `otc-design.cfg` holds.
+- models/rerun: `rr-design.cfg` holds.
 - models/web-search: `ws-design.cfg` holds.
 - models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.
 

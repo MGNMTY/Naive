@@ -14,7 +14,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Try`: [the run stops, keeps the version of each record its stuck activity writes, and asks a person](../../../../../packages/naive/src/engine/program/run.ts#L1116-L1124).
+- `Try`: [the run stops, keeps the version of each record its stuck activity writes, and asks a person](../../../../../packages/naive/src/engine/program/run.ts#L1121-L1129).
 - `GoesOn`, which `Notices` and `CountsPrograms` decide: [`freedBy` in open-runs.ts finds a record that changed since, and leaves out a program's own write](../../../../../packages/naive/src/engine/program/open-runs.ts#L77-L83).
 
 ## Runtime view: a person writes what the run could not

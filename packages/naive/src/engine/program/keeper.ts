@@ -79,8 +79,10 @@ export type KeeperShape = {
     readonly engine: Layer.Layer<WorkflowEngine> | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
-    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */
-    readonly open: (_name: string, _version: string, _places: readonly string[]) => Does<string>;
+    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. `rerun` is kept in the same write as the opening, so no open rerun is ever taken for an ordinary run. */
+    readonly open: (_name: string, _version: string, _places: readonly string[], _rerun?: unknown) => Does<string>;
+    /** The line one finished run left in the run log, or null when no run of that id finished, or the one asking may not read it. */
+    readonly ran: (_run: string) => Does<WorkflowRun | null>;
     readonly began: (_name: string) => Does<string>;
     readonly waits: (_name: string, _on: RunWait) => Does<void>;
     readonly answered: (_name: string, _answer: unknown) => Does<void>;
