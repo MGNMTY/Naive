@@ -1,0 +1,54 @@
+{
+  "id": "EE-590",
+  "date": "2026-12-26",
+  "decision": "Six function views (Supply chain, Assets, Risk and compliance, Capabilities, Service delivery, Marketing and sales) count as verified from a plain summary. Torian did not read them in full, and each view's Fold pass row says so. This holds for these six views only. The open points of the six are answered, each in its view's gap table or Open work, and none of the answers is built. In short: work left partway goes on hold with what is open listed; a correction is a new entry by a person and the old one stays; an approval stands until a person changes it and nothing is approved by waiting; a second record for the same thing is shown or refused before it is opened; and terms already agreed hold until their end unless a person changes them.",
+  "why": "The summaries were put to Torian on 2026-12-26 at 16:07Z (https://claude.ai/artifact/Jy2ss9XPqgVnLUmptUBGUc). Their first lines say that accepting one is a choice to rely on it and not a claim that the view was read, and beside each open point stood the agent's recommendation. At 16:24Z he answered \"Let's go with your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8GHHoneVNzaok8fWuyKZeYZ). A card then asked \"Let the six summaries you accepted count as your check of those views?\", and at 16:25Z he chose \"Yes, for these six views\", whose text said the view would state it was checked from a summary and not read in full (cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx). The rule it rests on is the Build readiness view's: only a person moves a build toward ready by merging verified views (docs/master/D11-build-readiness/README.md). The preflight asks for a view a person verified, and a summary is less than that, so only he could say it was enough.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-10-assets-apqc-10-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-11-risk-and-compliance-apqc-11-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-5-service-delivery-apqc-5-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view other than these six marked as verified from a summary on the strength of this decision, or one of the six described as read in full.",
+    "owner": "F-master"
+  }
+}

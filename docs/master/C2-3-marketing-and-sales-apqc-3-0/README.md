@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 3.0 Market and Sell Products and Services, Definitions and Key Measures; the record schemas on main; the light-folded view of 2026-12-15 |
-| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one deferred to the Strategy view, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one deferred to the Strategy view, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -122,7 +122,7 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
 - `settle` of a quote or a sales order is code's (the evidence system), as the schemas already say.
 
-The schemas still open the draft events and `pause`, `complete` and `dispute` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: no event of these kinds is open to `anyone`, so an agent's own attempt is held.
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
@@ -229,13 +229,13 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | only a person issues a quote or a sales order; code drafts and settles | holds |
-| Commitment-anyone.cfg | the code today: an agent may fire the draft events | breaks AgentNeverMoves |
+| Commitment-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | only a person activates, resumes or cancels a campaign or a loyalty program | holds |
-| Program-anyone.cfg | the code today: an agent may propose, pause or complete one | breaks AgentNeverMoves |
+| Program-anyone.cfg | an agent may propose, pause or complete one | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for market studies, price lists, marketing plans and customer journeys | holds |
-| Document-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Document-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for segments and channels | holds |
-| Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Register-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The opportunity, the customer account and the other unbound types have no model (Open work).
 
@@ -290,7 +290,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
-| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded |
+| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded; decided: the quote keeps its price until its end date, and the person who sent it is told (EE-590) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ5](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a quote nobody answers is the expiry failure of [section 3](#3-runtime-view-a-quote-becomes-an-order-353-then-354), step 7, which is not built |
@@ -305,6 +305,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
+- Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-590).
 - One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.

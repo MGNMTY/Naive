@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "e0b4b03240920934",
+  "owner": "F-master",
+  "text": "| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes; decided: the order is marked for a second look and its approval stands until a person decides (EE-590) |"
+}

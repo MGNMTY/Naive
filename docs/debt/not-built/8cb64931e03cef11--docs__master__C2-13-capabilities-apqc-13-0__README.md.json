@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "8cb64931e03cef11",
+  "owner": "F-master",
+  "text": "| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions; decided: the second definition is refused until a person renames it or uses the first (EE-590) |"
+}

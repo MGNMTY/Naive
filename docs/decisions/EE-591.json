@@ -1,0 +1,29 @@
+{
+  "id": "EE-591",
+  "date": "2026-12-26",
+  "decision": "An AI agent may write the first draft of something the business sends outside. A person approves the exact bytes before any of it is sent, and only a person logs, delivers or withdraws it.",
+  "why": "The code already lets an agent draft a disclosure, and the Risk and compliance view said it may not. A draft commits the business to nothing. The question was put to Torian on 2026-12-26 at 16:20Z with yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and at 16:24Z he answered \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3).",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-11-risk-and-compliance-apqc-11-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/disclosure.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A disclosure sent, logged or withdrawn by an agent, or text that says an agent may not draft one.",
+    "owner": "F-master"
+  }
+}
