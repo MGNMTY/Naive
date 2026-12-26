@@ -146,7 +146,7 @@ export type CallArgs = {
   [PROGRAM_RUN]?: ProgramRun;
   /**
    * A write's base: the version of the record the caller read (a read's source.version, null for a record it believes
-   * is new). Read by a write of a decision record, which is refused, writing nothing, when the record moved, and by a
+   * is new). The write is refused, writing nothing, when the record moved. It is also read by a
    * person's yes to a draft (activity accept), where it says which live version they saw when they said it.
    */
   base?: string | null;
@@ -918,6 +918,13 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (yes.refused) return { ...yes.refused, ...deprecated };
     claimBase ??= yes.base;
   }
+  // A caller that names the version it read made its write from that version, whatever the record type, so a record that
+  // moved since is refused here, a write the gate would hold as a draft included, and again under its lock.
+  else if (callerBase !== undefined && !remote && r.record !== "decision-record") {
+    const live = yield* liveText(dir, file), current = live === null ? null : blobSha(live);
+    if (callerBase !== current) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: it is version ${current ?? "(none)"} now, not ${callerBase ?? "(none)"}; read it again and retry`, ...deprecated };
+    claimBase ??= callerBase;
+  }
   const base = r.view_of ? yield* fs.readText(ventureFile(dir, file)) : null;
   // The view's fields are laid over these bytes, so they are the write's base: a phase that moved since is not undone.
   if (base !== null) claimBase ??= blobSha(base);
@@ -1062,6 +1069,10 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // revert of an accepted write resolves it as a miss. Without the detector file it is null and nothing changes.
   const ledger = ledgerHook({ dir, venture, workspace, r, route, file, draftFile: draftPath(file), actor, actor_id, via, provenance, draft });
   // Gate group hook (X-2): the held draft, the owner it was sent to and any variants kept side by side.
+  // The draft is made from these bytes, and its line names them, so a record that moved while this was being checked is
+  // told to read again now, and one that moves later is told so when a person says yes (acceptBaseEffect).
+  const under = draft ? yield* liveText(dir, file) : null;
+  if (draft && !remote && claimBase !== undefined && claimBase !== (under === null ? null : blobSha(under))) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry`, ...deprecated };
   const held2 = draft ? heldDraft(dir, { draft: draftPath(file), file, text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!provenance.derived_from?.includes(draftPath(file)) }) : null;
   // A compared write holds the record's lock (withRecordLockEffect, the lock writeRecordEffect in
   // packages/naive/src/store/record-write.ts holds for a door's write) from its compare through its provenance line,
@@ -1082,7 +1093,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
       }
     }
     return { entry: yield* log(held2 ? held2.written : file, draft ? "draft" : provenance.activity ?? "write", { ...(r.view_of ? { statements: statementsIn(r.record, rec) } : {}),
-      ...(held2 ? { derived_from: [...(provenance.derived_from ?? []), draftBase(file, yield* liveText(dir, file))] } : {}) }) };
+      ...(held2 ? { derived_from: [...(provenance.derived_from ?? []), draftBase(file, under)] } : {}) }) };
   });
   // A person's write of a type a program may draft takes the lock too, so its bytes and its line land together.
   const locks = claimBase !== undefined || (!!gate?.drafts && blockDoor(r.record));
