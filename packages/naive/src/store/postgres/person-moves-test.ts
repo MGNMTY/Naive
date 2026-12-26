@@ -13,6 +13,7 @@ import { NodeFs } from "../../core/effect/fs.ts";
 import "../../engine/agents/workers.ts"; // hands every kind's door to `admitWrite`
 import { BLOCKS } from "../../engine/kinds/blocks.ts";
 import { decisionAdmission } from "../../engine/kinds/decision.ts";
+import { KINDS } from "../../engine/kinds/index.ts";
 import { admitWrite } from "../../platform/graph/admit.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
 import { found, makeTables } from "./tables.ts";
@@ -66,10 +67,10 @@ describe("a yes that is a person's stays a person's", () => {
     ["a new decision that says the founder decided it", "decision-record", null, settled],
     ["an open decision marked decided", "decision-record", open, settled],
     ["an open decision that only names who approved it", "decision-record", open, { ...open, provenance: signed }],
+    ["a decided decision opened again", "decision-record", settled, open],
     ["a decision withdrawn in the founder's name", "decision-record", open, { ...open, status: "withdrawn", withdrawn_by: "test-founder" }],
     ["new words in a decision the founder decided", "decision-record", settled, { ...settled, answer: "Test value: ninety a month" }],
     ["another name under a decision the founder decided", "decision-record", settled, { ...settled, provenance: { ...signed, approved_by: "test-other" } }],
-    ["a decided decision opened again", "decision-record", settled, open],
     ["a goal called met", "goal", { statement: "Test value", status: "active" }, { statement: "Test value", status: "met" }],
     ["a goal that says who settled it", "goal", { statement: "Test value", status: "active" }, { statement: "Test value", status: "active", status_by: "test-founder" }],
     ["a version committed", "version-scope", { version: "1.0.0", status: "proposed" }, { version: "1.0.0", status: "committed", committed_by: "test-founder" }],
@@ -104,12 +105,7 @@ describe("a yes that is a person's stays a person's", () => {
     ["other words in a part nobody accepted", target({ ...part, id: "q" }, theirs), target({ ...part, id: "q", value: "Test value, changed" }, theirs)],
   ] as const) test(`${what} is still an assistant's to write`, async () => assert.equal(await tries("target-architecture", was, now), "live"));
 
-  // An agenda item is anybody's to work, but only along its steps: one that is done stays done.
-  test("an agenda item that was done is not opened again by an assistant, and one that is pending is its to work", async () => {
-    assert.equal(await tries("meeting", meeting("done"), meeting("pending")), "waits");
-    assert.equal(await tries("meeting", meeting("done"), { status: "open", agenda: [{ topic: "Test value", status: "done" }] }), "waits", "an item that names no id cannot be judged");
-    assert.equal(await tries("meeting", meeting("pending"), meeting("done")), "live");
-  });
+  test("an agenda item that is pending is an assistant's to work", async () => assert.equal(await tries("meeting", meeting("pending"), meeting("done")), "live"));
 
   // What Naive's own code may put forward, an assistant may not: on files its write is held, and so it is here.
   test("a move that is Naive's code's or a person's waits when an assistant makes it, and is live from a program", async () => {
@@ -120,16 +116,54 @@ describe("a yes that is a person's stays a person's", () => {
     assert.equal(await tries("policy", null, now, "program:13.1.1"), "live", "written by a program that speaks for the founder");
   });
   test("an assistant's key stays an assistant's when it says it is a program", async () => {
-    const did = await change("key-ai", "signing-key", "test-key-1", 0, { id: "test-key-1", status: "active", holder: "test-founder" }, "program:4.2.4");
-    assert.ok(did.waits);
+    const policy = BLOCKS.find((b) => b.record === "policy")!, first = policy.moves.find((m) => [m.from].flat().includes("absent"))!.to;
+    assert.ok((await change("key-ai", "policy", "test-policy-1", 0, { id: "test-policy-1", [policy.at]: first }, "program:13.1.1")).waits);
   });
   for (const via of [undefined, "program:4.2.4"]) test(`a signing key switched on waits for a person${via ? ", from a program too" : ""}`, async () =>
     assert.equal(await tries("signing-key", { status: "proposed", holder: "test-founder" }, { status: "active", holder: "test-founder" }, via), "waits"));
-  test("an active permission given more reach waits for a person", async () =>
-    assert.equal(await tries("permission", { status: "active", writes: ["finance/*"] }, { status: "active", writes: ["*"] }), "waits"));
+  test("an active permission given more reach waits for a person", async () => {
+    const id = "test-reach", was = { id, writes: ["finance/*"] };
+    for (const [n, status] of ["drafted", "active"].entries()) assert.ok((await change("key-founder", "permission", id, n, { ...was, status })).saved);
+    assert.ok((await change("key-ai", "permission", id, 2, { id, status: "active", writes: ["*"] })).waits);
+  });
   test("a record type the tables have no list for is refused, from an assistant and from a program", async () => {
     await refused(change("key-ai", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }), /know no record type test-new-type/);
     await refused(change("key-founder", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }, "program:4.2.4"), /know no record type test-new-type/);
+  });
+  // A move no lifecycle has is nobody's: on files it is refused for a person too.
+  for (const [what, type, was, now] of [
+    ["a decided decision set aside", "decision-record", settled, { ...settled, status: "deferred" }],
+    ["a goal that was met called dropped", "goal", { statement: "Test value", status: "met" }, { statement: "Test value", status: "dropped" }],
+    ["an agenda item that was done opened again", "meeting", meeting("done"), meeting("pending")],
+    ["an agenda item that names no id", "meeting", meeting("done"), { status: "open", agenda: [{ topic: "Test value", status: "done" }] }],
+    ["a status that does not exist", "goal", { statement: "Test value", status: "active" }, { statement: "Test value", status: "test-status" }],
+    ["a new connection that is connected already", "connection", null, { status: "connected" }],
+  ] as const) test(`${what} is refused, for the founder, for an assistant and for a program`, async () => {
+    for (const [key, via] of [["key-founder", null], ["key-ai", null], ["key-founder", "program:4.2.4"]] as const) {
+      const id = `test-row-${++made}`;
+      if (was) assert.ok((await change("key-founder", type, id, 0, { ...was, id })).saved);
+      await refused(change(key, type, id, was ? 1 : 0, { ...now, id }, via), /does not go from|cannot be judged/);
+    }
+  });
+  /** One statement sent as the founder. */
+  const founder = (say: (sql: SqlClient.SqlClient) => Effect.Effect<unknown, unknown>): Promise<unknown> => app.runPromise(Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    return yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${"key-founder"}, ${null})`, say(sql)));
+  }));
+  test("a yes to a draft in other words that make such a move is refused, and the draft still waits", async () => {
+    const id = "test-row-words", was = { id, statement: "Test value", status: "active" };
+    assert.ok((await change("key-founder", "goal", id, 0, was)).saved);
+    const draft = (await change("key-ai", "goal", id, 1, { ...was, status: "met" })).waits!;
+    const answer = (status: string): Promise<unknown> => founder((sql) => sql`select decide(${draft}::uuid, true, null, ${JSON.stringify({ ...was, status })}::text::json)`);
+    await refused(answer("proposed"), /does not go from/);
+    await answer("met");
+    assert.equal((await live("goal", id))?.["status"], "met");
+  });
+  test("a record that was taken back may start again", async () => {
+    const id = "test-row-back", was = { id, statement: "Test value", status: "dropped" };
+    assert.ok((await change("key-founder", "goal", id, 0, was)).saved);
+    await founder((sql) => sql`select take_back('goal', ${id}, 1, 'Test value')`);
+    assert.ok((await change("key-founder", "goal", id, 1, { ...was, status: "proposed" })).saved);
   });
   for (const [what, type, value] of [["a decision the founder decided", "decision-record", settled], ["a target with a part the founder accepted", "target-architecture", target(theirs)]] as const)
     test(`${what} is not an assistant's to take back`, async () => {
@@ -159,7 +193,7 @@ describe("a yes that is a person's stays a person's", () => {
 // The door of the business's files is asked the same, for every record type with a lifecycle, every two of its states and
 // both kinds of writer: an assistant with its own key, and a program that speaks for the founder.
 test("every move the files' door keeps from an assistant or a program waits here too, and every one it lets through is live", async () => {
-  const asks: { readonly type: string; readonly who: "assistant" | "program"; readonly was: Value | null; readonly now: Value; readonly live: boolean }[] = [];
+  const asks: { readonly type: string; readonly who: "assistant" | "program"; readonly was: Value | null; readonly now: Value; readonly live: boolean; readonly row: boolean }[] = [];
   const ask = (type: string, was: Value | null, now: Value): void => {
     for (const who of ["assistant", "program"] as const) {
       const call = { actor: "agent", acting: true, id: null, program: who === "program" };
@@ -168,19 +202,24 @@ test("every move the files' door keeps from an assistant or a program waits here
       assert.ok(said, `${type} has a door`);
       // What only the runner itself may report, that an exercise finished say, waits here: the tables cannot tell the runner from another program.
       const reports = said.then === "pass" && said.events.some((e) => typeof BLOCKS.find((b) => b.record === type)?.events[e.kind]?.by === "object");
-      asks.push({ type, who, was, now, live: said.then === "pass" && !reports });
+      asks.push({ type, who, was, now, live: said.then === "pass" && !reports, row: !(said.then === "refuse" && said.rule === "no-row") });
     }
   };
   for (const b of BLOCKS) {
     const wrap = (s: string): Value => (b.list === null ? { id: "x", [b.at]: s } : { id: "x", status: "open", [b.list]: [{ [b.part_id ?? "id"]: "one", [b.at]: s }] });
     for (const from of [null, ...Object.keys(b.states)]) for (const to of Object.keys(b.states)) ask(b.record, from === null ? (b.list === null ? null : { id: "x", status: "open" }) : wrap(from), wrap(to));
   }
+  for (const id of ["connection", "permission", "role"]) {
+    const states = Object.keys(KINDS.find((k) => k.id === id)!.states).filter((x) => x !== "absent");
+    for (const from of [null, ...states]) for (const to of states) if (from !== to) ask(id, from === null ? null : { id: "x", status: from }, { id: "x", status: to });
+  }
   for (const from of [null, "open", "deferred", "decided", "withdrawn"]) for (const to of ["open", "deferred", "decided", "withdrawn"]) ask("decision-record", from === null ? null : { id: "x", status: from }, { id: "x", status: to });
   const parts: readonly Value[] = [part, theirs, { ...part, value: "Test value, changed" }, { ...theirs, value: "Test value, changed" }];
   for (const was of [null, ...parts]) for (const now of [null, ...parts]) ask("target-architecture", target(...(was ? [was] : [])), target(...(now ? [now] : [])));
-  const got = await pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (sql) => sql<{ n: number; own: boolean }>`
-    select n::int, persons_own(a ->> 'type', nullif(a -> 'was', 'null'), a -> 'now', a ->> 'who' = 'assistant') as own from jsonb_array_elements(${JSON.stringify(asks)}::text::jsonb) with ordinality x(a, n)`)) as readonly { readonly n: number; readonly own: boolean }[];
+  const got = await pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (sql) => sql<{ n: number; own: boolean; row: boolean }>`
+    select n::int, no_step(a ->> 'type', nullif(a -> 'was', 'null'), a -> 'now') is null as row, persons_own(a ->> 'type', nullif(a -> 'was', 'null'), a -> 'now', a ->> 'who' = 'assistant') as own from jsonb_array_elements(${JSON.stringify(asks)}::text::jsonb) with ordinality x(a, n)`)) as readonly { readonly n: number; readonly own: boolean; readonly row: boolean }[];
   assert.equal(got.length, asks.length);
+  assert.deepEqual(got.filter((g) => g.row !== asks[g.n - 1]!.row).map((g) => { const a = asks[g.n - 1]!; return `${a.type}: ${JSON.stringify(a.was)} to ${JSON.stringify(a.now)} ${a.row ? "is" : "is not"} a step on files`; }), []);
   assert.ok(asks.length > 3000, `${asks.length} moves`);
   const wrong = got.filter((g) => g.own === asks[g.n - 1]!.live).map((g) => { const a = asks[g.n - 1]!; return `${a.type}, ${a.who}: ${JSON.stringify(a.was)} to ${JSON.stringify(a.now)} is ${a.live ? "live" : "a person's"} on files`; });
   assert.deepEqual(wrong, []);

@@ -9,7 +9,7 @@
     "EE-546",
     "EE-058"
   ],
-  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a person's own move that no lifecycle has is still not refused.",
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -37,7 +37,7 @@
       },
       {
         "source": "EE-546",
-        "case": "a part of a target accepted, reworded or taken out, and an agenda item that was done opened again: each part of a record's list stands on its own",
+        "case": "a part of a target accepted, reworded or taken out: each part of a record's list stands on its own",
         "test": "packages/naive/src/store/postgres/person-moves-test.ts"
       },
       {
@@ -58,6 +58,21 @@
       {
         "source": "EE-546",
         "case": "a record type the tables have no list for",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a move no lifecycle has, made by a person, an assistant or a program: a state left the wrong way, a state that does not exist, a new record that starts in the middle, and a part of a list that names no id",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a yes in other words that would make such a move, after which the draft still waits",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record that was taken back starts again",
         "test": "packages/naive/src/store/postgres/person-moves-test.ts"
       }
     ],

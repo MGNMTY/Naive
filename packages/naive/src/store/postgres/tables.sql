@@ -200,6 +200,8 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
     perform must_have_read(reads);
     if through() is not null and not exists (select 1 from record_type r where r.type = kind) then
       perform refuse('no-type', format('these tables know no record type %s, so nothing says which of its moves are a person''s', kind)); end if;
+    broke := no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb);
+    if broke is not null then perform refuse('no-step', broke); end if;
     asks := must_ask(kind, kept) or through() is not null and persons_own(kind, kept.value::jsonb, v::jsonb, assistant());
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
@@ -227,7 +229,7 @@ $$;
 -- something in: the draft keeps what was asked, so what they changed stays plain to see. `saw` is the draft's `rev` they
 -- looked at: an answer to a draft that somebody wrote in since is refused.
 create function decide(which uuid, yes boolean, reason text, words json default null, saw int default null, for_task text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-  declare d draft; now_n int; b record; read_too jsonb := '[]';
+  declare d draft; now_n int; b record; read_too jsonb := '[]'; kept version; broke text;
   begin
     if through() is not null then perform refuse('person-only', format('only a person decides, and this connection is %s''s', through())); end if;
     perform hold_still();
@@ -240,6 +242,9 @@ create function decide(which uuid, yes boolean, reason text, words json default 
     select coalesce(max(n), 0) into now_n from version x where x.business = here() and x.type = d.type and x.id = d.id;
     if yes and now_n <> d.base then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id)); end if;
     if yes then
+      select * into kept from version x where x.business = here() and x.type = d.type and x.id = d.id and x.n = now_n;
+      broke := no_step(d.type, case when not is_back(kept) then kept.value::jsonb end, coalesce(words, d.value)::jsonb);
+      if broke is not null then perform refuse('no-step', broke); end if;
       for b in select r.type, r.id from jsonb_to_recordset(d.built_on) r(type text, id text) loop
         if exists (select 1 from draft x where x.business = here() and x.type = b.type and x.id = b.id and x.verdict is null) or not exists (select 1 from version x where x.business = here() and x.type = b.type and x.id = b.id) then
           perform refuse('built-on-draft', format('%s %s was written from a draft that is not live yet', d.type, d.id));
@@ -350,7 +355,7 @@ create table record_type (type text primary key);
 alter table record_type enable row level security;
 create table lifecycle (
   type text not null references record_type, list text not null, part text not null, at text not null, first text not null,
-  signs jsonb not null, kept boolean not null, program jsonb not null, assistant jsonb not null, primary key (type, list)
+  signs jsonb not null, kept boolean not null, rows jsonb, program jsonb not null, assistant jsonb not null, primary key (type, list)
 );
 alter table lifecycle enable row level security;
 -- Whether an assistant holds this key, as against a program that speaks for the person whose key it is.
@@ -384,6 +389,15 @@ create function persons_own(kind text, was jsonb, now jsonb, direct boolean) ret
     exists (select 1 from parts_of(l, now) p left join lateral (select w.v from parts_of(l, was) w where w.id = p.id order by w.nth desc limit 1) b on true
       where p.id is null or persons_step(l, case when direct then l.assistant else l.program end, b.v, p.v))
     or l.kept and exists (select 1 from parts_of(l, was) w where has_yes(l, w.v) and not exists (select 1 from parts_of(l, now) p where p.id = w.id))))
+$$;
+-- Why no lifecycle has the move a change makes, whoever makes it, or null when one has.
+create function no_step(kind text, was jsonb, now jsonb) returns text language sql stable security definer set search_path = public, pg_temp as $$
+  select case when p.id is null then format('a part of %s names no %s, so its %s cannot be judged', l.list, l.part, l.at)
+      else format('%s%s does not go from %s to %s', kind, case when l.list <> '' then format(' %s %s', l.list, p.id) end, x.stood, coalesce(nullif(x.stands, ''), 'nothing')) end
+    from lifecycle l, parts_of(l, now) p
+      left join lateral (select w.v from parts_of(l, was) w where w.id = p.id order by w.nth desc limit 1) b on true,
+      lateral (select case when b.v is null then 'absent' else coalesce(b.v ->> l.at, l.first) end as stood, coalesce(p.v ->> l.at, l.first) as stands) x
+    where l.type = kind and l.rows <> 'null' and (p.id is null or x.stood <> x.stands and not l.rows ? (x.stood || '>' || x.stands)) limit 1
 $$;
 -- Whether a record stands where only a person puts it, or holds a part they said yes to. An assistant does not take that back.
 create function settled(kind text, v jsonb, direct boolean) returns boolean language sql stable security definer set search_path = public, pg_temp as $$

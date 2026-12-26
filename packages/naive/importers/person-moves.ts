@@ -9,6 +9,8 @@
 //   first      where it stands when it says nothing there, empty where it has to say it
 //   signs      the fields that say who said yes, which only a person fills
 //   kept       whether a part with such a yes on it is changed or taken out by a person alone
+//   rows       the moves its lifecycle has for anybody, a new record's from `absent`: any other is refused, for a person
+//              too. Null where the files' door judges the move with more than the two states
 //   program    what a program that speaks for a person may do on its own, and `assistant` what one with its own key may:
 //     free     the moves it may make, as `open>deferred`; a new record comes from `absent`
 //     held     the states only a person puts it in, where what they approved is not reworded without them
@@ -40,7 +42,7 @@ type Rules = { readonly free: readonly string[]; readonly held: readonly string[
 type Signs = readonly (readonly string[])[];
 export type PersonMoves = {
   readonly type: string; readonly list: string; readonly part: string; readonly at: string; readonly first: string;
-  readonly signs: Signs; readonly kept: boolean; readonly program: Rules; readonly assistant: Rules;
+  readonly signs: Signs; readonly kept: boolean; readonly rows: readonly string[] | null; readonly program: Rules; readonly assistant: Rules;
 };
 type Move = { readonly from: string | readonly string[]; readonly on: string; readonly to: string };
 type Table = { readonly states: Readonly<Record<string, { readonly stage: string; readonly still_open?: readonly string[] | undefined }>>; readonly events: Readonly<Record<string, { readonly by?: unknown } | undefined>>; readonly moves: readonly Move[] };
@@ -48,11 +50,13 @@ type Table = { readonly states: Readonly<Record<string, { readonly stage: string
 /**
  * The hand-written kinds whose record has one status, whether their words are held where only a person puts them, and
  * the fields still open to anybody there. The files refuse some changes to a live worker, permission or key and let
- * others through. Here all of them wait. A role's words are anybody's on files too.
+ * others through. Here all of them wait. A role's words are anybody's on files too. A new decision may come settled, as a
+ * new record of a generated kind may, and the others start at their first state. A phase is moved by its gate, so its
+ * moves are not judged here.
  */
-const BY_HAND: Readonly<Record<string, { readonly at: string; readonly words: boolean; readonly open?: readonly string[] }>> = {
-  "connection": { at: "status", words: true, open: OPEN_FIELDS }, "decision": { at: "status", words: true }, "permission": { at: "status", words: true },
-  "phase": { at: "phase", words: false }, "role": { at: "status", words: false }, "signing-key": { at: "status", words: true }, "worker": { at: "status", words: true },
+const BY_HAND: Readonly<Record<string, { readonly at: string; readonly words: boolean; readonly rows?: "far" | "none"; readonly open?: readonly string[] }>> = {
+  "connection": { at: "status", words: true, open: OPEN_FIELDS }, "decision": { at: "status", words: true, rows: "far" }, "permission": { at: "status", words: true },
+  "phase": { at: "phase", words: false, rows: "none" }, "role": { at: "status", words: false }, "signing-key": { at: "status", words: true }, "worker": { at: "status", words: true },
 };
 /** The fields that say who said yes, where they are not the status itself. */
 const SIGNS: Readonly<Record<string, Signs>> = {
@@ -69,13 +73,18 @@ const may = (by: unknown, who: "program" | "assistant"): boolean => {
 };
 const froms = (m: Move): readonly string[] => (typeof m.from === "string" ? [m.from] : m.from);
 
+const stepsOf = (k: Table, fires: (by: unknown) => boolean): readonly (readonly [string, string])[] =>
+  k.moves.filter((m) => m.to !== SAME && fires(k.events[m.on]?.by)).flatMap((m) => froms(m).map((f) => [f, m.to] as const));
+/** The moves these steps give. A record that exists moves one step, and a new one may be written wherever the steps lead from nothing, when `far`. Pure. */
+const reach = (steps: readonly (readonly [string, string])[], far = true): readonly string[] => {
+  const reached = new Set<string>();
+  for (let grew = [ABSENT]; far && grew.length;) { grew = steps.filter(([f, t]) => grew.includes(f) && !reached.has(t)).map(([, t]) => t); for (const t of grew) reached.add(t); }
+  return [...new Set([...[...reached].map((to) => [ABSENT, to] as const), ...steps].filter(([f, t]) => f !== t).map(([f, t]) => `${f}>${t}`))].sort();
+};
+
 /** What one of the two may do on its own, from the kind's table. Pure. */
 const rulesOf = (k: Table, who: "program" | "assistant", words: boolean, always: readonly string[]): Rules => {
-  const steps = k.moves.filter((m) => m.to !== SAME && may(k.events[m.on]?.by, who)).flatMap((m) => froms(m).map((f) => [f, m.to] as const));
-  // A new record may be written where it could have been brought, step by step. One that exists moves one step.
-  const reached = new Set<string>();
-  for (let grew = [ABSENT]; grew.length;) { grew = steps.filter(([f, t]) => grew.includes(f) && !reached.has(t)).map(([, t]) => t); for (const t of grew) reached.add(t); }
-  const free = [...new Set([...[...reached].map((to) => [ABSENT, to] as const), ...steps].filter(([f, t]) => f !== t).map(([f, t]) => `${f}>${t}`))].sort();
+  const free = reach(stepsOf(k, (by) => may(by, who)));
   const stages = Object.fromEntries(Object.entries(k.states).filter(([s]) => s !== ABSENT).map(([s, x]) => [s, x.stage]));
   const held = words ? [...personStates(k.moves.map((m) => ({ from: froms(m), to: m.to, anyone: may(k.events[m.on]?.by, who) })), ABSENT, stages)] : [];
   const open = held.flatMap((s) => { const o = [...always, ...(who === "program" ? k.states[s]?.still_open ?? [] : [])]; return o.length ? [[s, o] as const] : []; });
@@ -83,8 +92,8 @@ const rulesOf = (k: Table, who: "program" | "assistant", words: boolean, always:
 };
 const NONE: Rules = { free: [], held: [], open: {} };
 /** One entry from its kind's table. Pure. */
-const movesOf = (type: string, at: string, first: string, k: Table, words = true, always: readonly string[] = [], list = "", part = ""): PersonMoves =>
-  ({ type, list, part, at, first, signs: list ? [] : SIGNS[type] ?? [], kept: false, program: rulesOf(k, "program", words, always), assistant: rulesOf(k, "assistant", words, always) });
+const movesOf = (type: string, at: string, first: string, k: Table, words = true, always: readonly string[] = [], list = "", part = "", rows: readonly string[] | null = reach(stepsOf(k, () => true))): PersonMoves =>
+  ({ type, list, part, at, first, signs: list ? [] : SIGNS[type] ?? [], kept: false, rows, program: rulesOf(k, "program", words, always), assistant: rulesOf(k, "assistant", words, always) });
 
 /** Every record type, or list inside one, that a person alone moves somewhere, in order of its name. */
 export const personMoves = (): readonly PersonMoves[] => {
@@ -93,11 +102,11 @@ export const personMoves = (): readonly PersonMoves[] => {
     const own = BY_HAND[k.id], stored = "stored" in k ? k.stored as { readonly record: string; readonly read: (_r: unknown) => { readonly s: string } | null } | undefined : undefined;
     if (!own || !stored) return [];
     const table = k as unknown as Table, says = stored.read({ id: "x" })?.s;
-    return [movesOf(stored.record, own.at, says && says !== ABSENT ? says : Object.keys(table.states).find((s) => s !== ABSENT)!, table, own.words, own.open)];
+    return [movesOf(stored.record, own.at, says && says !== ABSENT ? says : Object.keys(table.states).find((s) => s !== ABSENT)!, table, own.words, own.open, "", "", own.rows === "none" ? null : reach(stepsOf(table, () => true), own.rows === "far"))];
   });
   const some = new Set([...blocks, ...hand].map((x) => x.type));
   // A type with a field for the yes and no status the tables can read: its status never moves here.
-  const plain = { list: "", part: "", at: "", first: "", signs: [], kept: false, program: NONE, assistant: NONE };
+  const plain = { list: "", part: "", at: "", first: "", signs: [], kept: false, rows: null, program: NONE, assistant: NONE };
   const signed = Object.entries(SIGNS).filter(([type]) => !some.has(type)).map(([type, signs]): PersonMoves => {
     const starts: Rules = { ...NONE, free: [`${ABSENT}>proposed`] };
     return type === "version-scope" ? { ...plain, type, at: "status", first: "proposed", signs, program: starts, assistant: starts } : { ...plain, type, signs };
