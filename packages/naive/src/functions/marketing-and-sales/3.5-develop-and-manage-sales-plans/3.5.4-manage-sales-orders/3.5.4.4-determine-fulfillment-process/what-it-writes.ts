@@ -22,7 +22,9 @@ const stock: InventoryItem = { id: "test-workbooks", status: "active", name: "Te
 const way: Process = { id: "test-fill-an-order", name: "Fill a test order", purpose: "Get an accepted order to its customer", owner: "test-ana", trigger: "A sales order is accepted", status: "active" };
 
 const filled: SalesOrder = { ...order, fulfilment: { route: "mixed", process: "test-fill-an-order" } };
-const ask = (kind: "work" | "goods", about: string, basis: string): Request => ({ id: `fulfil-test-order-1-${kind}`, wants: kind === "work" ? "service-engagement" : "shipment", about, from: "3.5.4.4", basis: ["sales-order/test-order-1", basis], raised: "2026-05-02", status: "requested" });
+/** Who fills an order is asked for the work or the goods by the record they keep of it. */
+const WANTS = { work: "service-engagement", goods: "shipment" } as const;
+const ask = (kind: "work" | "goods", about: string, basis: string): Request => ({ id: `wants-${WANTS[kind]}-test-order-1`, wants: WANTS[kind], about, from: "3.5.4.4", basis: ["sales-order/test-order-1", basis], raised: "2026-05-02", status: "requested" });
 const work = (day: string): Request => ask("work", `Order test-order-1: carry out 1 Test workshop at Test Bakery by ${day}`, "service-offer/test-workshop-offer");
 const goods = (day: string): Request => ask("goods", `Order test-order-1: send 10 Test workbook to Test Bakery by ${day}, from stock`, "inventory-item/test-workbooks");
 /** The same two requests when a partner fills the order. */
@@ -78,8 +80,8 @@ export const specification: Specification = {
     writes(modify(SalesOrder, ["fulfilment"]), SalesOrder, {
       fulfilment: { by: "code", from: ["sales-order.lines[].product", "sales-order.lines[].quantity", "sales-order.fulfilment.route", "product.offering", "service-offer.product", "inventory-item.on_hand", "inventory-item.committed", "inventory-item.status", "process.id", "process.trigger", "process.status"], says: "The way the order is filled: from stock, made to order, by a service, by a partner, or mixed when its lines go different ways, and the process in use that starts from a sales order when there is one. No record says that a partner fills an order, so code never works that out: whoever accepts the order puts partner there, and code leaves it." },
     }),
-    writes(create(Request, "id", { ids: ["fulfil-"] }), Request, {
-      id: { by: "code", from: [], says: "It starts with fulfil, then the order and whether it is for work or goods, so each is asked for once. One beside a request that was answered has the day it was raised at the end." },
+    writes(create(Request, "id", { ids: ["wants-service-engagement-", "wants-shipment-"] }), Request, {
+      id: { by: "code", from: [], says: "It starts with wants-service-engagement for work or wants-shipment for goods, then the order, so each is asked for once for each order. One beside a request that was answered has the day it was raised at the end." },
       wants: { by: "code", from: ["product.offering", "service-offer.product"], says: "A service engagement for work and a shipment for goods, so it reaches whoever owns that record." },
       about: { by: "code", from: ["sales-order.lines[].description", "sales-order.lines[].quantity", "sales-order.delivery.promised_by", "sales-order.delivery.place", "sales-order.fulfilment.route", "inventory-item.on_hand", "inventory-item.committed"], says: "What is needed, how many, where and by which day, and whether goods come from stock, are made or bought for the order, or come from a partner." },
       from: { by: "code", from: [], says: "This activity, 3.5.4.4." },

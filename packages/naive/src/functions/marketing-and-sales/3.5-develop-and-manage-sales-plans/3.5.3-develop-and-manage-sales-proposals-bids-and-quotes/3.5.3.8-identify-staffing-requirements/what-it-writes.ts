@@ -16,9 +16,9 @@ const withDriver = (status: "open" | "filled"): TeamPlan["roles"] => [...team.ro
 
 const about = (day: string, who: string): string => `A test driver for Daily bread for the test school, if we win it: gets the bread there before 7:30 each school day. ${who} A contractor would do until we know that we have won. Needed by ${day}, the day the sale is expected to close.`;
 const nobody = "The team plan has a test baker and no driver.", noPlan = "There is no team plan yet, so nobody is shown to do this.";
-const ask: Request = { id: "staff-for-test-school-bread-other-roles", wants: "team-plan", about: about("2026-05-01", nobody), from: "3.5.3.8", basis: ["opportunity/test-school-bread", "team-plan/test-business"], raised: "2026-03-02", status: "requested" };
+const ask: Request = { id: "wants-team-plan-test-school-bread-other-roles", wants: "team-plan", about: about("2026-05-01", nobody), from: "3.5.3.8", basis: ["opportunity/test-school-bread", "team-plan/test-business"], raised: "2026-03-02", status: "requested" };
 /** The same need once the plan has the role, so the request carries that role's id. */
-const openRole = rec(Request, { ...ask, id: "staff-for-test-school-bread-test-driver", about: about("2026-05-01", "The team plan has the role of test driver, and it is still open.") });
+const openRole = rec(Request, { ...ask, id: "wants-team-plan-test-school-bread-test-driver", about: about("2026-05-01", "The team plan has the role of test driver, and it is still open.") });
 const noTeam = [rec(Request, { ...ask, about: about("2026-05-01", noPlan), basis: ["opportunity/test-school-bread"] })];
 
 export const specification: Specification = {
@@ -38,8 +38,8 @@ export const specification: Specification = {
       takenBack: { answer: "go-on", says: "It is treated as if there were no plan, and the request says so." },
     }),
   ],
-  writes: [writes(create(Request, "id", { ids: ["staff-for"] }), Request, {
-    id: { by: "code", from: ["opportunity.id", "team-plan.roles[].id"], says: "It starts with staff-for, then the sale. A role the team plan has open adds the id it has there. All the roles the plan does not have go on one request, which ends in other-roles, so the open one is found again by the sale alone and another wording never raises a second." },
+  writes: [writes(create(Request, "id", { ids: ["wants-team-plan-"] }), Request, {
+    id: { by: "code", from: ["opportunity.id", "team-plan.roles[].id"], says: "It starts with wants-team-plan, then the sale. A role the team plan has open adds the id it has there. All the roles the plan does not have go on one request, which ends in other-roles, so the open one is found again by the sale alone and another wording never raises a second." },
     wants: { by: "code", from: [], says: "Always the team plan, which Human capital owns." },
     about: { by: "worker", from: ["opportunity.title", "opportunity.qualification.decision_criteria", "opportunity.expected_close", "team-plan.roles[].name", "team-plan.roles[].status"], says: "The role in plain words, or each role when the plan does not have them: what the person does and must be able to do, that nobody fills it, whether to hire or contract, and the day they are needed, as the sale gives it." },
     from: { by: "code", from: [], says: "This activity." },
@@ -74,7 +74,7 @@ export const specification: Specification = {
     ],
     answered: [{ record: Request, set: { status: "approved" }, then: {
       input: Opportunity, set: { expected_close: "2026-06-01" }, now: "2026-03-09T09:00:00Z",
-      leaves: [rec(Request, { ...ask, id: "staff-for-test-school-bread-other-roles-2026-03-09", about: about("2026-06-01", nobody), raised: "2026-03-09" })],
+      leaves: [rec(Request, { ...ask, id: "wants-team-plan-test-school-bread-other-roles-2026-03-09", about: about("2026-06-01", nobody), raised: "2026-03-09" })],
     } }],
   },
 };

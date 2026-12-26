@@ -75,7 +75,7 @@ export const specification: Specification = {
     fields: ["due", "reasons"], until: "a person has chosen",
     after: { field: "proposed", says: "When the plan against a risk has changed, the same choice with the new plan is added to the candidates, and its id waits here. The choice in force stays until a person approves the new words. Days of notice that change after the choice need no new words." },
   })],
-  stillNeeds: [{ type: "partner-agreement", says: "The stages the partnership is to go through and what opens each, what would set off winding it down, and what then happens to shared customers and stock." }],
+  stillNeeds: [{ type: "contract.selling_together", says: "The stages the partnership is to go through and what opens each, what would set off winding it down, and what then happens to shared customers and stock. External Relationships writes contracts, so this activity will ask for them to be put on the contract with that partner." }],
   closes: ["The choice at renewal: keep as is, widen, narrow or leave, and when it must be made"],
   example: {
     business: [rec(Partner, shop), rec(Partner, paper), rec(Contract, agreement), rec(Risk, rival)],

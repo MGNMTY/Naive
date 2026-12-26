@@ -2,7 +2,8 @@
 // each state an input can be in (EE-543). Nothing here runs the work. An activity's own specification sits in the folder
 // of its element (`what-it-writes.ts`), and silent-activities.ts lists them with the activities that still write nothing.
 //
-// A specification changes no element. A person agrees it first, and the element, its program and its words follow.
+// A specification changes no element. Torian agreed the specifications on 2026-12-26 (message
+// cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). They are now being built: the element, its program and its words follow.
 import type { ElementId } from "../../core/element-id.ts";
 import type { FieldOf, ModifyAct, CreateAct, TypedHandle } from "../../engine/program/acts.ts";
 import type { Owed, RecordHandle } from "../../records/record-type.ts";

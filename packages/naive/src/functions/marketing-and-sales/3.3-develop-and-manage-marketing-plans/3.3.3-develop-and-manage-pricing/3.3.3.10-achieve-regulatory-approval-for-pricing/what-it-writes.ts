@@ -13,7 +13,7 @@ const list: PriceList = { id: "test-prices", name: "Test prices", status: "in-re
 const product: Product = { id: "test-tablet", name: "Test tablet", description: "A test tablet sold on prescription", status: "live" };
 const bare = "Apply to the authority that sets this price in US for approval of 12 USD for a pack of 20 of Test tablet.";
 const ask: Request = {
-  id: "price-approval-test-prices-test-tablet", wants: "filing", from: "3.3.3.10", status: "requested", raised: "2026-03-02", basis: ["price-list/test-prices", "product/test-tablet"],
+  id: "wants-filing-test-prices-test-tablet", wants: "filing", from: "3.3.3.10", status: "requested", raised: "2026-03-02", basis: ["price-list/test-prices", "product/test-tablet"],
   about: "Apply to the authority that sets this price in US for approval of 12 USD for a pack of 20 of Test tablet, a test tablet sold on prescription.",
 };
 const dearer = "Apply to the authority that sets this price in US for approval of 14 USD for a pack of 20 of Test tablet, a test tablet sold on prescription.";
@@ -35,8 +35,8 @@ export const specification: Specification = {
       takenBack: { answer: "stop", says: "A retired product is not sold, so its price needs no approval." },
     }),
   ],
-  writes: [writes(create(Request, "id", { ids: ["price-approval"] }), Request, {
-    id: { by: "code", from: ["price-list.id", "price-list.lines[].id"], says: "One for each controlled price on each list." },
+  writes: [writes(create(Request, "id", { ids: ["wants-filing-"] }), Request, {
+    id: { by: "code", from: ["price-list.id", "price-list.lines[].id"], says: "It starts with wants-filing, then the list and the line, so there is one for each controlled price on each list." },
     wants: { by: "code", from: [], says: "Always a filing, the record Risk and compliance keeps of what is sent to an authority." },
     from: { by: "code", from: [], says: "This activity's own number." },
     status: { by: "code", from: [], says: "It starts as requested. Only a person answers it." },

@@ -17,7 +17,7 @@ const placed: SalesOrder = { id: "test-order-1", status: "settled", customer: "t
 const draft: SalesOrder = { id: "test-order-2", status: "draft", customer: "test-shop", issue_date: "2026-06-10", lines: [{ id: "line-1", description: "Test tables", quantity: 2 }] };
 
 const BUDGET = "budget/test-2026-q2", ORDER = "sales-order/test-order-1";
-const asks = (about: string, basis: string[]): Request => ({ id: "sales-budget-line-2026-q3", wants: "budget", about, from: "3.4.3.6", basis, raised: "2026-06-15", status: "requested" });
+const asks = (about: string, basis: string[]): Request => ({ id: "wants-budget-selling-2026-q3", wants: "budget", about, from: "3.4.3.6", basis, raised: "2026-06-15", status: "requested" });
 const SALES = "It is to serve sales like those in the orders named beside it.", NO_SALES = "No order of the last three months stands, so there are no sales to set it against.";
 const line = (amount: number, sales: string): string => `A sales budget line for July to September 2026: USD ${amount} a month for test-stalls-and-travel, as in the budget test-2026-q2. ${sales}`;
 const asked = asks(line(400, SALES), [BUDGET, ORDER]), dearer = asks(line(500, SALES), [BUDGET, ORDER]), noOrders = asks(line(400, NO_SALES), [BUDGET]);
@@ -45,15 +45,15 @@ export const specification: Specification = {
     { input: SalesForecast, meanwhile: "The sales to expect are taken to be like those of the last three months, and the request names those orders." },
     { input: SalesBudgetProposal, meanwhile: "The amount is taken from the selling lines of the base budget in force, month by month." },
   ],
-  writes: [writes(create(Request, "id", { ids: ["sales-budget-line-"] }), Request, {
-    id: { by: "code", from: [], says: "The quarter after the day it is raised. A second request for that quarter, which only another amount can raise, ends in -2." },
+  writes: [writes(create(Request, "id", { ids: ["wants-budget-selling-"] }), Request, {
+    id: { by: "code", from: [], says: "It starts with wants-budget-selling, then the quarter the money is for, which is the one after the day it is raised, so there is one for each quarter. Another for that quarter, which only another amount can raise once a person has answered the first, has the day it is raised at the end." },
     wants: { by: "code", from: [], says: "Always a budget, which Finance owns." },
     about: { by: "worker", from: ["budget.id", "budget.currency", "budget.lines[].category", "budget.lines[].period", "budget.lines[].amount"], says: "How much a month is asked for, for which quarter and what it pays for, with each amount as the budget has it, which code checks, so that the amount asked for can be read again later. Code tells the model whether any order of the last three months stands, and the words say so. What the orders come to is not written, because it is added up from the orders named beside it whenever it is read." },
     from: { by: "code", from: [], says: "This activity, 3.4.3.6." },
     basis: { by: "code", from: ["budget.id", "sales-order.id", "sales-order.status", "sales-order.issue_date"], says: "The budget the amounts were read from, and each order of the last three months that stands." },
     raised: { by: "code", from: [], says: "The day it is first raised." },
     status: { by: "code", from: [], says: "It starts as requested. Only a person approves, rejects or withdraws it, and their answer is kept here." },
-  }, { fields: ["about", "basis"], until: "a person has answered the request", after: { beside: "Only when the amount a month is another one: the quarter and the next number, so the second request for a quarter ends in -2. Other orders alone raise none, and neither does anything once a budget holds a selling line for the quarter." } })],
+  }, { fields: ["about", "basis"], until: "a person has answered the request", after: { beside: "Only when the amount a month is another one: the same id with the day the new one is raised at the end. Other orders alone raise none, and neither does anything once a budget holds a selling line for the quarter." } })],
   closes: ["The request to Finance and the answer it got"],
   example: {
     now: "2026-06-15T09:00:00Z",
@@ -77,7 +77,7 @@ export const specification: Specification = {
       { input: SalesOrder, set: { status: "void" }, leaves: [rec(Request, noOrders)] },
     ],
     answered: [
-      { record: Request, set: { status: "approved" }, then: { input: Budget, set: { lines: stalls(500) }, leaves: [rec(Request, { ...dearer, id: "sales-budget-line-2026-q3-2" })] } },
+      { record: Request, set: { status: "approved" }, then: { input: Budget, set: { lines: stalls(500) }, leaves: [rec(Request, { ...dearer, id: "wants-budget-selling-2026-q3-2026-06-15" })] } },
       { record: Request, set: { status: "approved" }, then: { input: SalesOrder, set: { issue_date: "2026-01-20" }, leaves: [] } },
       { record: Request, set: { status: "approved" }, then: { input: Budget, set: { end: "2026-09", lines: planned }, leaves: [] } },
     ],
