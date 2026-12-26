@@ -15,13 +15,19 @@
     "customer",
     "data-stream",
     "interaction",
-    "loyalty-program"
+    "loyalty-program",
+    "customer-merge",
+    "loyalty-entry",
+    "customer-account"
   ],
   "schemas": [
     "packages/naive/src/records/data-master.schema.json",
     "packages/naive/src/records/stream.schema.json",
     "packages/naive/src/records/interaction.schema.json",
-    "packages/naive/src/records/loyalty-program.schema.json"
+    "packages/naive/src/records/loyalty-program.schema.json",
+    "packages/naive/src/records/customer-merge.schema.json",
+    "packages/naive/src/records/loyalty-entry.schema.json",
+    "packages/naive/src/records/customer-account.schema.json"
   ],
   "templates": [],
   "checks": [

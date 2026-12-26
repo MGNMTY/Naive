@@ -21,7 +21,7 @@
       "request": 19
     },
     "marketing-and-sales": {
-      "record-type": 28,
+      "record-type": 25,
       "control": 12,
       "computation": 21,
       "document-kind": 8,
@@ -41,7 +41,7 @@
       "request": 20
     },
     "service-delivery": {
-      "record-type": 16,
+      "record-type": 15,
       "control": 1,
       "computation": 11,
       "document-kind": 2,
@@ -81,7 +81,7 @@
       "request": 15
     },
     "finance": {
-      "record-type": 27,
+      "record-type": 26,
       "control": 15,
       "computation": 20,
       "document-kind": 14,
