@@ -1,0 +1,45 @@
+{
+  "id": "done-rows-design",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-25-done-suite",
+  "decisions": [
+    "EE-409",
+    "EE-556"
+  ],
+  "no_design": "It corrects five rows of a command that is already built, so that they read what the design check prints, and adds one small check that they call. It touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-556",
+        "case": "a row that reads the design check accepts what that check really prints for a finished design, and does not accept what it prints for one with a blank",
+        "test": "packages/daedalus/src/done/rows-test.ts"
+      },
+      {
+        "source": "EE-556",
+        "case": "a design of the whole platform that leaves out any one layer of the shape is refused, and names that layer and no other",
+        "test": "packages/daedalus/src/done/rows-test.ts"
+      },
+      {
+        "source": "EE-556",
+        "case": "a layer that no connection reaches is refused by name",
+        "test": "packages/daedalus/src/done/rows-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/done/rows-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/done/rows-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}
