@@ -80,24 +80,30 @@ const readUnrun = Effect.fnUntraced(function* (root: string) {
 const fill = (argv: readonly string[], at: { base: string; head: string }): string[] => argv.map((a) => a.replaceAll("{base}", at.base).replaceAll("{head}", at.head));
 
 /** Whether a rule judges a change and this checkout has none. Such a rule can neither pass nor fail here. Pure. */
-export function hasNothingToJudge(_argv: readonly string[], _at: { readonly base: string; readonly head: string }): boolean {
-  throw new Error("not written yet");
+export function hasNothingToJudge(argv: readonly string[], at: { readonly base: string; readonly head: string }): boolean {
+  return at.base === at.head && argv.some((a) => a.includes("{base}"));
 }
 
 /** The line of a failed run to quote. Pure. */
-export function whyOf(_output: string): string {
-  throw new Error("not written yet");
+export function whyOf(output: string): string {
+  const lines = output.trim().split("\n");
+  return lines.find((l) => l.startsWith("FAIL")) ?? (lines.at(-1) || "it said nothing");
 }
+
+/** How one rule came out on this repository. */
+interface Ruled { readonly id: string; readonly state: "pass" | "FAIL" | "not run" | "no change"; readonly why: string }
 
 /** One line for each rule of the registry that judges this repository, run on it now. */
 const runRules = Effect.fnUntraced(function* (root: string) {
   const base = yield* runProcess({ feature: "done", command: "git", args: ["merge-base", "origin/main", "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot find where this branch left main")));
-  const at = { base: base.status === 0 ? base.stdout.trim() : "HEAD", head: "HEAD" };
+  const head = yield* runProcess({ feature: "done", command: "git", args: ["rev-parse", "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot read the commit")));
+  const at = { base: base.status === 0 ? base.stdout.trim() : "HEAD", head: head.stdout.trim() };
   const live = RULES.filter((r) => r.retired === undefined && r.lands !== "advisory" && r.run._tag === "command" && r.subject !== "business")
-    .map((r) => (r.run._tag === "command" ? { ...r, run: { ...r.run, argv: fill(r.run.argv, at) } } : r));
-  return yield* Effect.forEach(live, (r) => dispatchRule(r.id, { root, rules: live }).pipe(
-    Effect.map((report) => ({ id: r.id, state: report.ok ? "pass" as const : "FAIL" as const, why: report.ok ? "" : report.output.trim().split("\n").at(-1) ?? "" })),
-    Effect.catch((e) => Effect.succeed({ id: r.id, state: "not run" as const, why: e.message.split("\n")[0]!.slice(0, 200) })),
+    .map((r) => (r.run._tag === "command" ? { idle: hasNothingToJudge(r.run.argv, at), rule: { ...r, run: { ...r.run, argv: fill(r.run.argv, at) } } } : { idle: false, rule: r }));
+  const rules = live.map((l) => l.rule);
+  return yield* Effect.forEach(live, ({ idle, rule: r }) => idle ? Effect.succeed<Ruled>({ id: r.id, state: "no change", why: "" }) : dispatchRule(r.id, { root, rules }).pipe(
+    Effect.map((report): Ruled => ({ id: r.id, state: report.ok ? "pass" : "FAIL", why: report.ok ? "" : whyOf(report.output) })),
+    Effect.catch((e) => Effect.succeed<Ruled>({ id: r.id, state: "not run", why: e.message.split("\n")[0]!.slice(0, 200) })),
   ), { concurrency: 4 });
 });
 
@@ -162,12 +168,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const rules = yield* runRules(root);
-    const failing = rules.filter((r) => r.state !== "pass");
+    const failing = rules.filter((r) => r.state !== "pass" && r.state !== "no change"), without = rules.filter((r) => r.state === "no change");
     const done = standings.filter((s) => s.done).length;
     for (const l of summaryOf(standings, failing.map((r) => r.id), idle)) console.log(l);
     console.log(`\nThe evidence, at ${git.stdout.trim()}\n`);
     for (const s of standings) show(s, false);
-    console.log(`\nChecks on this repository: ${rules.length - failing.length} of ${rules.length} pass`);
+    console.log(`\nChecks on this repository: ${rules.length - failing.length - without.length} of ${rules.length} pass`);
+    if (without.length > 0) console.log(`  not run, since they judge a change and there is none here: ${without.map((r) => r.id).join(", ")}`);
     for (const r of failing) console.log(`  ${r.state}  ${r.id}: ${r.why}`);
     console.log(`\nTests and checks nothing runs: ${idle.length}`);
     for (const u of idle) console.log(`  ${u.why}  ${u.file}`);

@@ -13,7 +13,7 @@
       { "source": "D11", "case": "a check that fails is quoted by the line that failed, also when a passing line comes after it", "test": "packages/daedalus/src/done/report-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/done/report-test.ts"],
-    "skeleton": "",
+    "skeleton": "c49aebf101040435eba34642c46ffc86e985e14a",
     "frozen": ["packages/daedalus/src/done/report-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
