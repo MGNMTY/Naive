@@ -28,7 +28,7 @@ Definition: Decides what content the business keeps and how: objectives, governa
 | Trigger | intake, or content intelligence shows a gap |
 | End state | the content strategy decided |
 | Primary output | decision: content strategy |
-| Outputs | decision: content strategy (Decision); content-intelligence (Computed); request: content funding (Request); request: content IT needs (Request); measure (Stored, its own definition) |
+| Outputs | employee-communication (Stored); decision: content strategy (Decision); content-intelligence (Computed); request: content funding (Request); request: content IT needs (Request); measure (Stored, its own definition) |
 | Inputs | knowledge-article (own); publications (own); support-case (boundary) |
 | Controls | publication policy; decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

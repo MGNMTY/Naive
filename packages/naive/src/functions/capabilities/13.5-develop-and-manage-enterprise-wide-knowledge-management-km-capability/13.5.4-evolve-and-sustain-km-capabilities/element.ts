@@ -5,6 +5,7 @@ import { CapabilityTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { CapabilitiesAgent, KmApproachChangeDecision, KmAssessment, KmAssessmentComputation, KmEngagementRequest, KmItNeedsRequest, KmStrategyDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 
@@ -14,7 +15,7 @@ const KmUseOutgrewInfrastructure = owed("km-use-outgrew-infrastructure", "trigge
 // APQC PCF 8.0, element 20969, name: "Evolve and sustain KM capabilities"
 // APQC PCF 8.0, element 20969, definition: "Developing resources for improved knowledge management and knowledge engineering. Suggested KPIs"
 // Ours, printed from the slots below, name: "Sustain the capability for keeping knowledge as the business grows"
-// Ours, printed from the slots below, definition: "Sustain the capability for keeping knowledge as the business grows, so that the business can do what keeping knowledge as the business grows asks of it when it is needed. What it lets the business do is stated by the KM strategy decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the metric record. It rests on the KM approach change decision, a KM engagement request that activity 13.5.4.2 raises and a KM IT needs request that activity 13.5.4.3 raises. What the shortfall costs is stated by nothing, because nobody has put a price on knowledge falling out of use. Who answers for it is stated by the KM strategy decision. It starts when the KM assessment falls below a line or use of the knowledge base outgrows its infrastructure. It reads the km assessment record. It is held to the KM strategy record. The capabilities agent performs it. It records the KM approach change decision. It raises a KM engagement request and a KM IT needs request."
+// Ours, printed from the slots below, definition: "Sustain the capability for keeping knowledge as the business grows, so that the business can do what keeping knowledge as the business grows asks of it when it is needed. What it lets the business do is stated by the KM strategy decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the metric record. It rests on the KM approach change decision, a KM engagement request that activity 13.5.4.2 raises and a KM IT needs request that activity 13.5.4.3 raises. What the shortfall costs is stated by nothing, because nobody has put a price on knowledge falling out of use. Who answers for it is stated by the KM strategy decision. It starts when the KM assessment falls below a line or use of the knowledge base outgrows its infrastructure. It reads the km assessment record. It is held to the KM strategy record. The capabilities agent performs it. It writes the employee communication record. It records the KM approach change decision. It raises a KM engagement request and a KM IT needs request."
 export const e13_5_4: Element = {
   id: "13.5.4", level: 3, parent: E13_5,
   pcf_id: 20969,
@@ -31,6 +32,7 @@ export const e13_5_4: Element = {
     { record: KmApproachChangeDecision, type: "stored", place: "inside" },
     { record: KmEngagementRequest, type: "stored", place: "inside" },
     { record: KmItNeedsRequest, type: "stored", place: "inside" },
+    { record: EmployeeCommunication, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([{ record: KmAssessment, place: "inside" }], VIEW_DRAFT),

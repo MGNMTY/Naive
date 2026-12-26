@@ -158,7 +158,7 @@ Definition: Decides how the business speaks on each channel and when: the calend
 | Trigger | the period's plan is approved, or Strategy asks to communicate (C2.1 RO1, RO3, RO7) |
 | End state | every channel in use has a communication line, the calendar compiles, and the publish terms are current |
 | Primary output | communication strategy |
-| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); publish-terms (Stored); request: internal communication (Request) |
+| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); publish-terms (Stored); consent (Stored); request: internal communication (Request) |
 | Inputs | channel (own); marketing-plan (function); campaign (function); marketing-brand (own); marketing-message (function); mission (boundary); vision (boundary); strategy brief (computed) |
 | Controls | publication policy (venture, person-only); consent gates marketing email and messages (C5) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -184,7 +184,7 @@ Definition: Designs a program that rewards customers for coming back, enrols mem
 | Trigger | repeat customers cross a line the founder set, or the program's review falls due |
 | End state | a program approved with its published terms recorded as an obligation, or the founder declines one |
 | Primary output | loyalty-program |
-| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); loyalty-performance (Computed); request: record obligation (Request) |
+| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); consent (Stored); relationship (Stored); ranking (Stored); loyalty-performance (Computed); request: record obligation (Request) |
 | Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); obligation (boundary); customer-measures (computed); money-summary (computed) |
 | Controls | publication policy (venture, person-only); decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

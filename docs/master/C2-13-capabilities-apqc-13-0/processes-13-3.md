@@ -101,7 +101,7 @@ Definition: Keeps the quality system itself: its strategy, scope, targets and po
 | Trigger | the quality plan is first accepted, or the yearly management review |
 | End state | the policy, scope and targets accepted and the assessment computed |
 | Primary output | quality-plan |
-| Outputs | quality-plan (Stored); eqms-assessment (Computed); request: revise process (Request); request: quality support (Request) |
+| Outputs | quality-plan (Stored); people-program (Stored); eqms-assessment (Computed); request: revise process (Request); request: quality support (Request) |
 | Inputs | quality-plan (own); postmortem (own); measure-reading (function); obligation (boundary); goal (boundary) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

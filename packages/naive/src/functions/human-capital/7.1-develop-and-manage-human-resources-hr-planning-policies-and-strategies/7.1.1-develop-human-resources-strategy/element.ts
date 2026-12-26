@@ -10,6 +10,7 @@ import { owed } from "../../../../records/record-type.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -23,7 +24,7 @@ const TeamPlanRequested = owed("team-plan-requested", "trigger", "a request with
 // APQC PCF 8.0, element 20958, name: "Develop human resources strategy"
 // APQC PCF 8.0, element 20958, definition: "Creating a long-term plan that strategically aligns human resources with the company's goals. The HR function's focus is to ensure the organization has the necessary talent and capabilities to achieve its objectives, sustain its competitive advantage, and reduce employee turnover."
 // Ours, printed from the slots below, name: "Develop the strategy for how the business manages its people"
-// Ours, printed from the slots below, definition: "Develop the strategy for how the business manages its people, so that the separate choices about how the business manages its people pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the constraints record and the money summary record. The approach chosen is stated by the team plan record. What it chooses not to do is stated by nothing, because no record says what the business leaves out of how it manages people. Why it should work is stated by the team plan record. Whether it works is seen from hr objective realization, which activity 7.1.3.1 computes. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished, a goal changes or Strategy asks for a team plan. It reads the goal, constraints, values, people, money summary and marketing brand records. It is held to the decision rights, delegation and venture phase records. The human capital agent performs it. It writes the team plan and org unit records. It raises a HR measures request, an employer brand request and a HR systems request. It computes hr cost."
+// Ours, printed from the slots below, definition: "Develop the strategy for how the business manages its people, so that the separate choices about how the business manages its people pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the constraints record and the money summary record. The approach chosen is stated by the team plan record. What it chooses not to do is stated by nothing, because no record says what the business leaves out of how it manages people. Why it should work is stated by the team plan record. Whether it works is seen from hr objective realization, which activity 7.1.3.1 computes. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished, a goal changes or Strategy asks for a team plan. It reads the goal, constraints, values, people, money summary and marketing brand records. It is held to the decision rights, delegation and venture phase records. The human capital agent performs it. It writes the team plan, org unit and employee communication records. It raises a HR measures request, an employer brand request and a HR systems request. It computes hr cost."
 export const e7_1_1: Element = {
   id: "7.1.1", level: 3, parent: E7_1,
   pcf_id: 20958,
@@ -44,8 +45,9 @@ export const e7_1_1: Element = {
     { record: HrMeasuresRequest, type: "stored", place: "inside" },
     { record: EmployerBrandRequest, type: "stored", place: "inside" },
     { record: HrSystemsRequest, type: "stored", place: "inside" },
+    { record: EmployeeCommunication, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: Constraints, place: "inside" },

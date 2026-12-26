@@ -53,7 +53,7 @@ Definition: Chooses which IT projects the business funds: sets the value criteri
 | Trigger | a business case is decided, a concept is promoted, or the budget changes |
 | End state | IT projects written, ranked and tied to goals; the founder accepted the priorities |
 | Primary output | project |
-| Outputs | project (Stored); decision: IT value criteria (Decision); request: resources (Request) |
+| Outputs | project (Stored); ranking (Stored); decision: IT value criteria (Decision); request: resources (Request) |
 | Inputs | goal (boundary); budget (boundary); spend-register (boundary); strategic-initiative (boundary); project (boundary) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -136,7 +136,7 @@ Definition: Watches IT as a whole: its measures, control points, performance, sp
 | Trigger | a period ends, or spend crosses a line |
 | End state | performance and spend computed; allocation decided |
 | Primary output | it-performance |
-| Outputs | it-performance (Computed); it-spend (Computed); decision: IT measures and allocation (Decision); control (Stored, IT's own); it-performance-report (Compiled) |
+| Outputs | ranking (Stored); it-performance (Computed); it-spend (Computed); decision: IT measures and allocation (Decision); control (Stored, IT's own); it-performance-report (Compiled) |
 | Inputs | spend-register (boundary); budget (boundary); goal (boundary); project (boundary); service (function); it-service-performance (computed); connection (function); control (boundary) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
@@ -161,7 +161,7 @@ Definition: Says what the IT portfolio is worth against its criteria, tells the 
 | Trigger | a period ends, or a project closes |
 | End state | value computed; adjustments decided |
 | Primary output | it-portfolio-value |
-| Outputs | it-portfolio-value (Computed); decision: portfolio adjustment (Decision) |
+| Outputs | ranking (Stored); it-portfolio-value (Computed); decision: portfolio adjustment (Decision) |
 | Inputs | project (boundary); it-spend (computed); budget (boundary); goal (boundary); service (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
@@ -189,7 +189,7 @@ Definition: Explores technology the business might use: chooses what to research
 | Trigger | the strategic intelligence names a concept, or a research review falls due |
 | End state | a decision to promote or drop each concept |
 | Primary output | decision: promote concept |
-| Outputs | decision: promote concept (Decision) |
+| Outputs | ranking (Stored); decision: promote concept (Decision) |
 | Inputs | goal (boundary); bet (boundary); project (boundary); industry-anatomy (boundary) |
 | Controls | spend approval classes |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |

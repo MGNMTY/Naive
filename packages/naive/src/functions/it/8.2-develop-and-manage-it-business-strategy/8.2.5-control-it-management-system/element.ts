@@ -13,6 +13,7 @@ import { Control } from "../../../../records/types/control.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 
@@ -21,7 +22,7 @@ const ItSpendCrossedLine = owed("it-spend-crossed-line", "trigger", "an event wi
 // APQC PCF 8.0, element 20682, name: "Control IT management system"
 // APQC PCF 8.0, element 20682, definition: "Regulating the IT management system through performance measures, governance, analysis, and monitoring through a variety of analytic tools. Evaluate IT finances, resource, services, projects, and value for report out."
 // Ours, printed from the slots below, name: "Run the governance of IT as a whole"
-// Ours, printed from the slots below, definition: "Run the governance of IT as a whole, so that decisions about IT as a whole are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the IT measures and allocation decision. Who holds each decision is stated by the decision rights record. Each decision is held to the control record and the IT measures and allocation decision. Whether the rules are kept is seen from it performance, which activity 8.2.5.3 computes and it spend, which activity 8.2.5.4 computes. A broken rule is answered by the IT measures and allocation decision. The governance itself changes only by the decision rights record. It starts when a period ends or IT spend crosses a line. It reads the spend register, budget, goal, project, service, it service performance, connection and control records. It is held to the decision rights record. The IT agent performs it. It writes the control record. It records the IT measures and allocation decision. It computes it performance and it spend. It compiles IT performance report."
+// Ours, printed from the slots below, definition: "Run the governance of IT as a whole, so that decisions about IT as a whole are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the IT measures and allocation decision. Who holds each decision is stated by the decision rights record. Each decision is held to the control record and the IT measures and allocation decision. Whether the rules are kept is seen from it performance, which activity 8.2.5.3 computes and it spend, which activity 8.2.5.4 computes. A broken rule is answered by the IT measures and allocation decision. The governance itself changes only by the decision rights record. It starts when a period ends or IT spend crosses a line. It reads the spend register, budget, goal, project, service, it service performance, connection and control records. It is held to the decision rights record. The IT agent performs it. It writes the control and ranking records. It records the IT measures and allocation decision. It computes it performance and it spend. It compiles IT performance report."
 export const e8_2_5: Element = {
   id: "8.2.5", level: 3, parent: E8_2,
   pcf_id: 20682,
@@ -40,8 +41,9 @@ export const e8_2_5: Element = {
     { record: ItMeasuresAndAllocationDecision, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
     { record: ItPerformanceReportDocument, type: "compiled", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
+  output_types: proposed(["computed","stored","compiled", "stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: SpendRegister, place: "inside" },
     { record: Budget, place: "inside" },

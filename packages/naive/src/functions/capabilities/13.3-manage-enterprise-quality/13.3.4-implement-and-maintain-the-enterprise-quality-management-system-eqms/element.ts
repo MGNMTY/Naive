@@ -10,6 +10,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { PeopleProgram } from "../../../../records/types/people-program.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
@@ -20,7 +21,7 @@ const QualityManagementReviewDue = owed("quality-management-review-due", "trigge
 // APQC PCF 8.0, element 17498, name: "Implement and maintain the enterprise quality management system (EQMS)"
 // APQC PCF 8.0, element 17498, definition: "Establishing and administering the software that manages content and business processes for quality and compliance across the value chain. Define the quality strategy. Plan and deploy the EQMS scope, targets, and goals. Identify core process controls and metric. Develop EQMS governance. Assess the performance of EQMS. Encourage improvements in EQMS."
 // Ours, printed from the slots below, name: "Keep up the system for managing quality across the business"
-// Ours, printed from the slots below, definition: "Keep up the system for managing quality across the business, so that those who rely on managing quality across the business can count on it to work, and know what happens when it does not. What it does for its users is stated by the quality plan record. What it is made of is stated by the quality plan record, the process record and the postmortem record. What it is connected to is stated by a request to revise process that activity 13.3.4.3 raises and a quality support request that activity 13.3.4.6 raises. Who uses it is stated by the process record. How well it is working is seen from eqms assessment, which activity 13.3.4.5 computes. What happens when it fails is stated by nothing, because no record says what happens when the quality system itself fails. Who answers for it is stated by the quality plan record. It starts when the quality plan is accepted for the first time or the yearly management review of quality falls due. It reads the quality plan, postmortem, metric reading, obligation and goal records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan record. It raises a request to revise process and a quality support request. It computes eqms assessment."
+// Ours, printed from the slots below, definition: "Keep up the system for managing quality across the business, so that those who rely on managing quality across the business can count on it to work, and know what happens when it does not. What it does for its users is stated by the quality plan record. What it is made of is stated by the quality plan record, the process record and the postmortem record. What it is connected to is stated by a request to revise process that activity 13.3.4.3 raises and a quality support request that activity 13.3.4.6 raises. Who uses it is stated by the process record. How well it is working is seen from eqms assessment, which activity 13.3.4.5 computes. What happens when it fails is stated by nothing, because no record says what happens when the quality system itself fails. Who answers for it is stated by the quality plan record. It starts when the quality plan is accepted for the first time or the yearly management review of quality falls due. It reads the quality plan, postmortem, metric reading, obligation and goal records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan and people program records. It raises a request to revise process and a quality support request. It computes eqms assessment."
 export const e13_3_4: Element = {
   id: "13.3.4", level: 3, parent: E13_3,
   pcf_id: 17498,
@@ -39,8 +40,9 @@ export const e13_3_4: Element = {
     { record: EqmsAssessment, type: "computed", place: "inside", by: EqmsAssessmentComputation },
     { record: ReviseProcessRequest, type: "stored", place: "inside" },
     { record: QualitySupportRequest, type: "stored", place: "inside" },
+    { record: PeopleProgram, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: QualityPlan, place: "inside" },
     { record: Postmortem, place: "inside" },

@@ -17,6 +17,7 @@ import { Payment } from "../../../../records/types/payment.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
+import { ReturnedItem } from "../../../../records/types/returned-item.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -27,7 +28,7 @@ const WarrantyClaimArrived = owed("warranty-claim-arrived", "trigger", "a reques
 // APQC PCF 8.0, element 12669, name: "Process warranty claims"
 // APQC PCF 8.0, element 12669, definition: "Identifying, investigating, and processes warranty claims. This process includes: receipt and validation of a warranty claim; definition and diagnosis /root cause analysis of an issue and recommendation for corrective action; the determination of responsibility for settlement of the claim; the transaction being approved or denied; and the originator being notified and payment authorized. In the case of a recurring event, further investigation (definition and diagnosis or root cause analysis) is performed, and a recommendation for corrective action is made and implemented in production/design. It ends when the claim is closed. Suggested KPI"
 // Ours, printed from the slots below, name: "Run the process for settling warranty claims"
-// Ours, printed from the slots below, definition: "Run the process for settling warranty claims, so that settling warranty claims comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the product record, the sales order record, the product registration record and the supplier record. The steps are stated by the support policy record and the process record. The rules it is held to are stated by the support policy record, the warranty policy record and the decision rights record. What comes out is stated by the approve or reject claim decision, the authorize payment decision and the reply record. Whether it goes right is seen from the support case record and warranty performance, which activity 6.5.4.2 computes. Who answers for it is stated by the process record. It starts when a warranty claim arrives on a support channel. It reads the support policy, product, sales order, product registration, supplier, obligation, bug, payment and relationship records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the support case record. It records the approve or reject claim and authorize payment decisions. It raises a request to pay claim, a field service and part request and a corrective action request. It compiles reply."
+// Ours, printed from the slots below, definition: "Run the process for settling warranty claims, so that settling warranty claims comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the product record, the sales order record, the product registration record and the supplier record. The steps are stated by the support policy record and the process record. The rules it is held to are stated by the support policy record, the warranty policy record and the decision rights record. What comes out is stated by the approve or reject claim decision, the authorize payment decision and the reply record. Whether it goes right is seen from the support case record and warranty performance, which activity 6.5.4.2 computes. Who answers for it is stated by the process record. It starts when a warranty claim arrives on a support channel. It reads the support policy, product, sales order, product registration, supplier, obligation, bug, payment and relationship records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the support case and returned item records. It records the approve or reject claim and authorize payment decisions. It raises a request to pay claim, a field service and part request and a corrective action request. It compiles reply."
 export const e6_3_2: Element = {
   id: "6.3.2", level: 3, parent: E6_3,
   pcf_id: 12669,
@@ -49,8 +50,9 @@ export const e6_3_2: Element = {
     { record: PayClaimRequest, type: "stored", place: "inside" },
     { record: FieldServiceAndPartRequest, type: "stored", place: "inside" },
     { record: CorrectiveActionRequest, type: "stored", place: "inside" },
+    { record: ReturnedItem, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","compiled"], VIEW_DRAFT),
+  output_types: proposed(["stored","compiled", "stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: SupportPolicy, place: "inside" },
     { record: Product, place: "inside" },

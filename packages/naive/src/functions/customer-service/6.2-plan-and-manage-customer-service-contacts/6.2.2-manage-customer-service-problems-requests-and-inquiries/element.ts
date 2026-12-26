@@ -22,7 +22,7 @@ import { SupportPolicy } from "../../../../records/types/support-policy.record.t
 // APQC PCF 8.0, element 10388, name: "Manage customer service problems, requests, and inquiries"
 // APQC PCF 8.0, element 10388, definition: "Handling the requests and inquiries from customers that seek information regarding the organization's products/services. Obtain the customer requests online and by phone. Direct these requests to higher-level representatives. Approve requests, and respond to customers."
 // Ours, printed from the slots below, name: "Manage each request for help with a product or service"
-// Ours, printed from the slots below, definition: "Manage each request for help with a product or service, so that whoever asks for help with a product or service gets a fair answer in time. Who asks is stated by the support case record and the relationship record. What is asked is stated by the support case record and the activity record. What entitles them to it is stated by the support policy record. Who may answer it is stated by the support policy record and the support case record. By when it is answered is stated by the support policy record. The answer, and why, is stated by the reply record and the support case record. It starts when a customer request opens on a support channel or a question cluster's help article is approved and its open requests wait. It reads the request, activity, support policy, product, bug, help article, knowledge article, question cluster and relationship records. It is held to the support policy, consent and publication policy records. The customer service agent performs it. It writes the support case and help article records. It raises a request to route to owner, a request to file bug and a request to open opportunity. It compiles reply."
+// Ours, printed from the slots below, definition: "Manage each request for help with a product or service, so that whoever asks for help with a product or service gets a fair answer in time. Who asks is stated by the support case record and the relationship record. What is asked is stated by the support case record and the activity record. What entitles them to it is stated by the support policy record. Who may answer it is stated by the support policy record and the support case record. By when it is answered is stated by the support policy record. The answer, and why, is stated by the reply record and the support case record. It starts when a customer request opens on a support channel or a question cluster's help article is approved and its open requests wait. It reads the request, activity, support policy, product, bug, help article, knowledge article, question cluster and relationship records. It is held to the support policy, consent and publication policy records. The customer service agent performs it. It writes the support case, help article and consent records. It raises a request to route to owner, a request to file bug and a request to open opportunity. It compiles reply."
 export const e6_2_2: Element = {
   id: "6.2.2", level: 3, parent: E6_2,
   pcf_id: 10388,
@@ -42,8 +42,9 @@ export const e6_2_2: Element = {
     { record: RouteToOwnerRequest, type: "stored", place: "inside" },
     { record: FileBugRequest, type: "stored", place: "inside" },
     { record: OpenOpportunityRequest, type: "stored", place: "inside" },
+    { record: Consent, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","compiled"], VIEW_DRAFT),
+  output_types: proposed(["stored","compiled", "stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Request, place: "inside" },
     { record: Activity, place: "inside" },

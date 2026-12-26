@@ -52,7 +52,7 @@ Definition: Decides how IT support is given: the portfolio, the model, sourcing,
 | Trigger | the first service request, or support load crosses a line |
 | End state | a support model decided |
 | Primary output | decision: IT support model |
-| Outputs | decision: IT support model (Decision); request: supplier (Request) |
+| Outputs | ranking (Stored); decision: IT support model (Decision); request: supplier (Request) |
 | Inputs | support-policy (boundary); support-case (boundary); product (boundary); service (function); team-plan (boundary); spend-register (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
@@ -160,7 +160,7 @@ Definition: Runs the business's systems day to day: watches them, keeps workload
 | Trigger | a probe or check fails, or a job misses |
 | End state | each failure is an incident, recovered and recorded |
 | Primary output | incident |
-| Outputs | incident (Stored); operations-health (Computed) |
+| Outputs | incident (Stored); ranking (Stored); operations-health (Computed) |
 | Inputs | connection (function); configuration-item (own); service (function); continuity-plan (boundary); fixed-asset (boundary); postmortem (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |

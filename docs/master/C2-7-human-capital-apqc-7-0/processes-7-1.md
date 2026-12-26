@@ -30,7 +30,7 @@ Definition: Says what people and agents the business needs to reach its goals, w
 | Trigger | intake, a goal changes, or Strategy's request for a team plan (RO5 from 1.2.5) |
 | End state | the team plan's needs, accountability and delivery model accepted by a person |
 | Primary output | team-plan |
-| Outputs | team-plan (Stored); org-unit (Stored); hr-cost (Computed); request: HR measures (Request); request: employer brand (Request); request: HR systems (Request) |
+| Outputs | team-plan (Stored); org-unit (Stored); employee-communication (Stored); hr-cost (Computed); request: HR measures (Request); request: employer brand (Request); request: HR systems (Request) |
 | Inputs | goal (boundary); constraints (boundary); values (boundary); people (function); money-summary (boundary); marketing-brand (boundary) |
 | Controls | decision rights; delegation; venture phase |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -67,7 +67,7 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | Trigger | the team plan is accepted, or Strategy decides an organizational design (RO5) |
 | End state | the workforce plan, units, teams and roles accepted, and each program decided or declined |
 | Primary output | team-plan |
-| Outputs | team-plan (Stored); org-unit (Stored); team (Stored); role (Stored); decision: workforce programs (Decision); policy (Stored); policy-practice gaps (Computed); request: plan cost in budget (Request) |
+| Outputs | team-plan (Stored); org-unit (Stored); team (Stored); role (Stored); decision: workforce programs (Decision); policy (Stored); people-program (Stored); policy-practice gaps (Computed); request: plan cost in budget (Request) |
 | Inputs | goal (boundary); constraints (boundary); people (function); budget (boundary); money-summary (boundary); policy (boundary); job-requisition (function) |
 | Controls | decision rights; delegation; internal terms |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |

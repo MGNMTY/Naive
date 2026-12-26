@@ -10,6 +10,7 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 
@@ -18,7 +19,7 @@ const TechnologyConceptPromoted = owed("technology-concept-promoted", "trigger",
 // APQC PCF 8.0, element 20660, name: "Manage IT portfolio strategy"
 // APQC PCF 8.0, element 20660, definition: "Strategy for systematic management of IT investments, projects, and activities. Analyze and examine the value of the IT portfolio and allocate resources based on business objectives."
 // Ours, printed from the slots below, name: "Manage the portfolio of IT projects"
-// Ours, printed from the slots below, definition: "Manage the portfolio of IT projects, so that money and time go to the IT projects that serve the business best, and stop going to the rest. What is in it is stated by the project record. Each is judged by the IT value criteria decision. How much each one gets is stated by the project record and the budget record. How the whole is balanced is stated by the IT value criteria decision. What leaves it, and why, is stated by the portfolio adjustment decision. Who decides is stated by the decision rights record. It starts when a business case is decided, a technology concept is promoted or the budget changes. It reads the goal, budget, spend register, strategic initiative and project records. It is held to the decision rights record. The IT agent performs it. It writes the project record. It records the IT value criteria decision. It raises a resources request."
+// Ours, printed from the slots below, definition: "Manage the portfolio of IT projects, so that money and time go to the IT projects that serve the business best, and stop going to the rest. What is in it is stated by the project record. Each is judged by the IT value criteria decision. How much each one gets is stated by the project record and the budget record. How the whole is balanced is stated by the IT value criteria decision. What leaves it, and why, is stated by the portfolio adjustment decision. Who decides is stated by the decision rights record. It starts when a business case is decided, a technology concept is promoted or the budget changes. It reads the goal, budget, spend register, strategic initiative and project records. It is held to the decision rights record. The IT agent performs it. It writes the project and ranking records. It records the IT value criteria decision. It raises a resources request."
 export const e8_2_2: Element = {
   id: "8.2.2", level: 3, parent: E8_2,
   pcf_id: 20660,
@@ -35,6 +36,7 @@ export const e8_2_2: Element = {
     { record: Project, type: "stored", place: "inside" },
     { record: ItValueCriteriaDecision, type: "stored", place: "inside" },
     { record: ResourcesRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

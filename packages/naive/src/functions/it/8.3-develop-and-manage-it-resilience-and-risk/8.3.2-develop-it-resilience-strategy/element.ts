@@ -9,6 +9,7 @@ import { ItAgent, ItContinuityGapsComputation, ItResilienceStrategyDecision, ItS
 import { owed } from "../../../../records/record-type.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
@@ -19,7 +20,7 @@ const CriticalServiceAdded = owed("critical-service-added", "trigger", "an event
 // APQC PCF 8.0, element 20716, name: "Develop IT resilience strategy"
 // APQC PCF 8.0, element 20716, definition: "Developing resilience strategies across IT and cybersecurity functions to proactively avoid risks and disruptions. Identify critical risks, prioritize them based on business needs, and establish mitigation approaches to ensure the organization’s ability to adapt and recover from cyber and IT-related threats."
 // Ours, printed from the slots below, name: "Set the strategy for how IT services withstand trouble"
-// Ours, printed from the slots below, definition: "Set the strategy for how IT services withstand trouble, so that the separate choices about how IT services withstand trouble pull the same way. The goal it serves is stated by the it service level record. What stands in the way is stated by the risk record. The approach chosen is stated by the IT resilience strategy decision. What it chooses not to do is stated by the IT resilience strategy decision. Why it should work is stated by the configuration item record and the spend register record. Whether it works is seen from it continuity gaps, which activity 8.3.4.2 computes. It is settled, and changed, only by the decision rights record. It starts when the IT risk tolerance is decided or a critical service is added. It reads the risk, service, it service level, configuration item and spend register records. It is held to the decision rights record. The IT agent performs it. It records the IT resilience strategy decision. It raises a risk entry request."
+// Ours, printed from the slots below, definition: "Set the strategy for how IT services withstand trouble, so that the separate choices about how IT services withstand trouble pull the same way. The goal it serves is stated by the it service level record. What stands in the way is stated by the risk record. The approach chosen is stated by the IT resilience strategy decision. What it chooses not to do is stated by the IT resilience strategy decision. Why it should work is stated by the configuration item record and the spend register record. Whether it works is seen from it continuity gaps, which activity 8.3.4.2 computes. It is settled, and changed, only by the decision rights record. It starts when the IT risk tolerance is decided or a critical service is added. It reads the risk, service, it service level, configuration item and spend register records. It is held to the decision rights record. The IT agent performs it. It writes the ranking record. It records the IT resilience strategy decision. It raises a risk entry request."
 export const e8_3_2: Element = {
   id: "8.3.2", level: 3, parent: E8_3,
   pcf_id: 20716,
@@ -36,6 +37,7 @@ export const e8_3_2: Element = {
   outputs: proposed([
     { record: ItResilienceStrategyDecision, type: "stored", place: "inside" },
     { record: RiskEntryRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

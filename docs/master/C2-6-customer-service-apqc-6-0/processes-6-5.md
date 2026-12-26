@@ -47,7 +47,7 @@ Definition: Measures how satisfied customers are with how their complaints were 
 | Trigger | a complaint closes, or the review window rolls |
 | End state | satisfaction computed and every frequent complaint cluster with a decision |
 | Primary output | complaint-satisfaction |
-| Outputs | survey (Stored); survey-response (Stored); complaint-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision) |
+| Outputs | survey (Stored); survey-response (Stored); consent (Stored); complaint-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision) |
 | Inputs | support-case (function); survey-response (function); support-policy (function); complaint-analysis (computed) |
 | Controls | the frequent line in the support policy; one decision per cluster per round |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |

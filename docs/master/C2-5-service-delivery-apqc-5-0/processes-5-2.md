@@ -55,7 +55,7 @@ Definition: Plans who delivers what and when: sets the computed demand against p
 | Trigger | the service demand or an engagement's assignments change, or weekly |
 | End state | the next eight weeks planned, each gap decided, and a request open for every gap covered from outside |
 | Primary output | resource-plan |
-| Outputs | resource-plan (Computed); decision: cover capacity gap (Decision); request: staffing and shifts (Request); request: subcontract (Request); request: skills taxonomy (Request) |
+| Outputs | ranking (Stored); resource-plan (Computed); decision: cover capacity gap (Decision); request: staffing and shifts (Request); request: subcontract (Request); request: skills taxonomy (Request) |
 | Inputs | service-demand (computed); skill-gap (computed); service-engagement (function); service-system (function); people (boundary); team-plan (boundary); shift-schedule (boundary); activity (venture); supplier (boundary); budget (boundary) |
 | Controls | function switch (5.0 on); spend-money decision class; set-priorities decision class |
 | Mechanisms | code (store, compute, compile); service delivery agent (generate, judge); a person in the delivery role, the founder by default (decide, person store) |
