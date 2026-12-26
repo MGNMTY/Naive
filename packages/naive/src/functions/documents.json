@@ -2210,6 +2210,8 @@
           "id": "funding-request",
           "title": "Funding request",
           "from": "investor-relations/raises/*.json",
+          "everyone": true,
+          "because": "An investor or partner who reads the plan is told what the business is raising, how much and what for, and the table names no investor.",
           "as": "table",
           "columns": [
             {
@@ -8008,6 +8010,8 @@
           "id": "recipients",
           "title": "Who else handles it",
           "from": "supply-chain/suppliers/*.json",
+          "everyone": true,
+          "because": "A privacy policy names who else handles people's data, so everyone who reads it may see each supplier and what it provides.",
           "as": "table",
           "columns": [
             {
