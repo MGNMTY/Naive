@@ -29,6 +29,21 @@
       "why": "Lists the new check among the checkers of Naive's own files."
     },
     {
+      "paths": "packages/daedalus/src/testing/owed-by-build*",
+      "verdict": "add",
+      "why": "The rule that holds an open build's failing acceptance tests in the green list only while each fails by the skeleton's thrown error, and its test."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/README.md",
+      "verdict": "keep",
+      "why": "Names the rule and its test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check-test.ts",
+      "verdict": "keep",
+      "why": "Copies the rule beside test.ts, which now imports it."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Names the new tests."
