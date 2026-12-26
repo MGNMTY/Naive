@@ -40,7 +40,7 @@
       "packages/naive/src/store/postgres/postgres-version-test.ts",
       "packages/daedalus/scripts/check-stack-register-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1a784fbf3bf483a9a3898564601f84abbfe500b5",
     "frozen": [
       "packages/naive/src/store/postgres/postgres-version-test.ts",
       "packages/daedalus/scripts/check-stack-register-test.ts"
