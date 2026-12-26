@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "31501b9b7e580b9040f03a6525de34f03c26b8fa",
     "frozen": [
       "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
     ],
