@@ -61,6 +61,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/store/postgres/shape/dated-test.ts": plain("a master record's periods on a real Postgres: it writes records and reads rows back, and settles nothing symbolic"),
   "packages/naive/src/checks/check-record-obligations.ts": plain("what each record type's class obliges and whether the repository keeps it; it counts and compares, and settles nothing symbolic"),
   "packages/naive/src/checks/check-record-obligations-test.ts": plain("breaks each class's obligations on a made-up record type and checks the counts against the real data model"),
+  "packages/naive/src/checks/check-inputs-on-change.ts": plain("counts the inputs that state nothing about a changed record against a baseline; it counts and compares, and settles nothing symbolic"),
+  "packages/naive/src/checks/check-inputs-on-change-test.ts": plain("breaks each counting rule on made-up elements and reads the real elements' counts"),
   "packages/naive/src/records/obligations.ts": plain("the consequences of a record type's class, as pure data and pure functions over it"),
   "packages/naive/src/checks/check-document-fetching.ts": plain("where every document fetches from and everywhere each record is fetched to; it resolves logical paths to record types and field paths to schemas, and settles nothing symbolic"),
   "packages/naive/src/checks/check-document-fetching-test.ts": plain("breaks each rule of check-document-fetching.ts on a copy of one document, and holds both directions against the real catalog"),

@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-26-run-again-on-change",
+  "date": "2026-12-26",
+  "about": "Specifies, and does not build, what an element does when a record it read gets a new version. Question: does each input need an answer of its own, or would one rule for the whole business do? Each input needs its own, because the cost of acting on a stale fact differs by input, and EE-543 already asks every input to answer for itself. Delete: nothing is deleted; no element states the answer yet, so nothing old stands in the way. Simplify: three answers and one default, on the input itself, read by one pure function; starting a run again stays with the run mechanism and the look by a person stays with the phase gate. Accelerate: the model, the shape and the failing tests land before the owner chooses, so each choice is weighed against a path that breaks. Automate: a check counts the inputs that state nothing, and the count may only shrink.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/metamodel/element.ts",
+      "verdict": "keep",
+      "why": "Gains the three answers and the input shape that carries one. The Element itself is unchanged until code reads the field."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/record-changed*",
+      "verdict": "add",
+      "why": "The types and the two pure signatures, with empty bodies, and the frozen acceptance tests."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-inputs-on-change*",
+      "verdict": "add",
+      "why": "Counts the inputs that state nothing against a baseline that may only shrink."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Names the new check and its test."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers the new check and its test, which settle nothing symbolic."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Lists the new check among the checkers of Naive's own files."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests."
+    },
+    {
+      "paths": "docs/master/B2-the-element-contract-icom/**",
+      "verdict": "keep",
+      "why": "The proposal as a section of the view that owns an element's inputs, and its model."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "Owns the lines that say the proposal is not built."
+    }
+  ]
+}

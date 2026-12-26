@@ -1,0 +1,159 @@
+{
+  "id": "run-again-on-change",
+  "realizes": [
+    "B2",
+    "C1"
+  ],
+  "five_step": "2026-12-26-run-again-on-change",
+  "decisions": [
+    "EE-543"
+  ],
+  "no_design": "A specification with the owner's choices still open: the shape, the model and the failing tests are in the repository, and no design module is written until Torian has picked among the open choices below, because each choice changes what the module's finish line is.",
+  "open_choices": [
+    {
+      "id": "a",
+      "question": "What does an input do when it states nothing?",
+      "options": [
+        "raise the change at the next phase gate",
+        "run the element again at once",
+        "do nothing",
+        "refuse an input that states nothing, so every input must be written"
+      ],
+      "recommended": "raise the change at the next phase gate",
+      "why": "It is the only option that costs nothing wrong on the day it ships: all 6,276 inputs that elements state today say nothing, so a default of running again would start runs across the whole business on every edit, a default of doing nothing is the silence the model breaks (RecordChangedSilence.cfg), and refusing would fail every element at once. The gate already puts records in front of a person (C1 3.1), so the default adds a line to a meeting that exists."
+    },
+    {
+      "id": "b",
+      "question": "Which inputs run again at once?",
+      "options": [
+        "none until a person writes it on the input, one input at a time",
+        "every input whose record a named list holds (prices, commitments to customers, money owed, legal terms)",
+        "every input of an element that sends something outside the business",
+        "every input of a master record"
+      ],
+      "recommended": "none until a person writes it on the input, one input at a time",
+      "why": "Running again spends money and can reach outside the business, and no rule read from the record type alone knows where a stale fact costs real money. A person writing it on the input leaves a reviewed line for each one. The count of inputs that state nothing shows how far that has gone."
+    },
+    {
+      "id": "c",
+      "question": "What may a run started again do to a record a person already approved?",
+      "options": [
+        "write the new result beside the approved one and wait for a person to take it or keep the old one",
+        "replace the approved record",
+        "refuse to run again while an approved record stands"
+      ],
+      "recommended": "write the new result beside the approved one and wait for a person",
+      "why": "EE-543 already says a new version of a result that was approved or sent waits beside it, and the model's Overwrite path shows the other end: the business holds an approval of words that are gone. Refusing to run would leave the stale approved record standing with nothing beside it to compare."
+    },
+    {
+      "id": "d",
+      "question": "Must leaving a change alone be stated, or may it be silent?",
+      "options": [
+        "stated: leave is written on the input, and each change records that the element was left alone and why",
+        "silent: an input that states nothing is left alone and nothing is recorded"
+      ],
+      "recommended": "stated",
+      "why": "Silence cannot be told from neglect, which is the reason the gate records a skip (C1 3.1). With a stated leave the count of inputs that state nothing means nobody has looked yet, and it can only shrink."
+    },
+    {
+      "id": "e",
+      "question": "What happens to a run that is still going when the record it read changes?",
+      "options": [
+        "it finishes on the version it read, and the input's answer applies to it as to a finished run",
+        "it is stopped and started again from the step that read the record",
+        "it is stopped and waits for a person"
+      ],
+      "recommended": "it finishes on the version it read, and the input's answer applies as to a finished run",
+      "why": "A run pinned to what it read is the rule runs already follow for a contract change (B1 version pin). Stopping part way belongs to the run mechanism the other thread is building, and this specification should not ask more of it than one run on the new version."
+    },
+    {
+      "id": "f",
+      "question": "EE-543 lists six answers an input can give (stop, wait, go on without it, use another source, ask its maker, start again). Raising at the next gate is not one of them. Is it a seventh answer, or a form of one of the six?",
+      "options": [
+        "a seventh answer, added to EE-543 by a new decision",
+        "a form of 'go on without it' that also leaves an item for a person",
+        "not allowed: the default must be one of the six"
+      ],
+      "recommended": "a seventh answer, added by a new decision",
+      "why": "It differs from all six in who acts and when: nothing stops or starts, and a person is asked later at a set moment. Folding it into another answer would hide that a person is owed a look."
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "element-slot",
+        "model": "docs/master/B2-the-element-contract-icom/models/record-changed",
+        "design_cfg": "RecordChanged.cfg",
+        "bug_cfgs": [
+          "RecordChangedSilence.cfg",
+          "RecordChangedTwice.cfg",
+          "RecordChangedOverwrite.cfg",
+          "RecordChangedSelfStart.cfg",
+          "RecordChangedLostAtGate.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-543",
+        "case": "an element can state `changed` on an input and the element keeps it: decoding an element keeps raise-at-gate, run-again or leave on the input, and refuses any other word",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChangedSilence.cfg",
+        "case": "a record with readers never changes in silence: every reading gets exactly one answer, in order, naming its element, record type and version, and an input that states nothing is raised at the next gate with declared false",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChanged.cfg",
+        "case": "an input that says run-again asks the run mechanism for one run, keyed by element, record type and version",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChangedTwice.cfg",
+        "case": "the same change asked twice gives the same key both times, and once the element has read that version the answer is left alone (already-read), so one change is one run",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChangedOverwrite.cfg",
+        "case": "when a person approved a record the last run wrote, the run asked for carries wait-beside and never overwrite; with nothing approved it carries null",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChangedSelfStart.cfg",
+        "case": "an element's own write to its own input is left alone (own-write), whatever the input says",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChanged.cfg",
+        "case": "an input that says leave is left alone with the reason declared, and an element that has never run is left alone with the reason never-read: both are answers, never an empty list",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChangedLostAtGate.cfg",
+        "case": "a raised item with no answer is unanswered, so the phase is not left; run-again, keep and skip each answer it, and an answer about an older version does not",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "RecordChanged.cfg",
+        "case": "the first run's finding: an element that is up to date, because it ran again or wrote the version itself, is owed no run, so a gate has no run to offer for it",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "owedOnChange and unanswered are pure: the same arguments give the same answer and nothing passed in is changed",
+        "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/metamodel/record-changed-test.ts"
+    ],
+    "skeleton": "85a566c2df067a6917b3f77fa7645822683367fc",
+    "frozen": [
+      "packages/naive/src/functions/metamodel/record-changed-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}

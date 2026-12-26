@@ -57,6 +57,17 @@ export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", Kit
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
 export type Result = { ok: boolean, output: string, ms: number };
 
+/**
+ * An open build's frozen acceptance tests (D11), run with `node --test`: the step holds while every test that fails
+ * says `not built (<build>)`, which is the skeleton's own message for behaviour that is absent, and when every test
+ * passes. A test that fails for any other reason, or a file that does not run, fails the step.
+ */
+export const owedByBuild = (build: string) => (tap: string): boolean => {
+  if (!/^# fail \d+$/m.test(tap)) return false;
+  const tests = tap.split(/^(?=(?:not )?ok \d+ )/m).filter((t) => /^not ok \d+ /.test(t));
+  return tests.every((t) => t.includes(`not built (${build})`));
+};
+
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
   ["validate.ts agrees with Python's jsonschema: same verdicts and failing paths on every record and its mutants", "node", ["packages/naive/src/records/validate-test.ts"]],
@@ -64,6 +75,7 @@ export const steps: Step[] = [
   ["every element declaration as nodes on the machine: each slot's tag read back through the slot kind's table, a level 1 slot a proof claims reads declared, and all 2,018 elements and their slots get a state (B1, D2)", "node", ["packages/naive/src/functions/metamodel/element-nodes-test.ts"]],
   ["the level limits (B1): the table equals the levels view's two tables, a compute, compile or judge step by an engine the table does not allow fails, and a level's limits print from the table", "node", ["packages/naive/src/functions/metamodel/level-limits-test.ts"]],
   ["the explicit element metamodel: a full element decodes, holes are counted, and each output-type rule (one type per step, grant down, union up) has a passing and a failing case", "node", ["packages/naive/src/functions/metamodel/element-test.ts"]],
+  ["what an element does when a record it read gets a new version: the frozen acceptance tests of the open build run-again-on-change, each failing as not built until the build fills record-changed.ts (EE-543)", "node", ["--test", "packages/naive/src/functions/metamodel/record-changed-test.ts"], owedByBuild("run-again-on-change")],
   ["program facts from handles: a record type a program writes or requires becomes its route from the route table, a required process becomes its program key, and a view of a route never stands for the type (EE-483)", "node", ["packages/naive/src/engine/program/facts-test.ts"]],
   ["a computation: its function is typed against the record types it reads and runs on their values, its sources are listed in order, and one that reads nothing or says nothing has a problem (the output types view)", "node", ["packages/naive/src/records/computation-test.ts"]],
   ["the slots a rule works out (EE-483): each rule on a small tree and over every element, a group's contract computed and never copied, a computation of another function found by code, and one owed name saying one thing everywhere", "node", ["packages/naive/src/functions/metamodel/derivations-test.ts"]],
@@ -542,6 +554,7 @@ export const steps: Step[] = [
   ["a document made from the records in the business's own tables: every section reads the record type its binding names, a copy follows the records and cites the version it was made of, a reader with no right gets it withheld rather than unwritten, a record taken back and a draft waiting for a person are not in it, and two records at one path are refused", "node", ["packages/naive/src/engine/document-records-test.ts"]],
   ["a master record keeps the period each of its versions held, on a real Postgres: a later version closes the old period instead of overwriting it, two writes on one day leave one row, the database refuses an overlap, and every period is made again from the history", "node", ["packages/naive/src/store/postgres/shape/dated-test.ts"]],
   ["what each record type's class obliges and whether the repository keeps it: the obligations of each class, every rule broken on a made-up type, the counts and the real data model", "node", ["packages/naive/src/checks/check-record-obligations-test.ts"]],
+  ["inputs that state nothing about a changed record: what is counted, each answer, an answer outside the three, the baseline held only once an input can state one, and the real elements (EE-543)", "node", ["packages/naive/src/checks/check-inputs-on-change-test.ts"]],
   ["where every document fetches from and everywhere each record is fetched to: the field paths of a list, a table and a caret, a section that reads nothing, a path no record type resolves to, the handwritten sections held to no record, and both directions over the real catalog", "node", ["packages/naive/src/checks/check-document-fetching-test.ts"]],
   ["document component: filled from the records as they stand, approved by a person or by Naive within its limit, computed with no approval, a stored computation whose figures a later write leaves standing, and stale once a record it binds moves", "node", ["packages/naive/src/engine/kinds/component-test.ts"]],
   ["document kind: every state, event, actor and guard reading through one rung, only a person approves, an agent is refused at publish, the ladder holds, a published rung needs a decided decision, and staleness cascades up the ladder (EE-312)", "node", ["packages/naive/src/engine/kinds/document-test.ts"]],

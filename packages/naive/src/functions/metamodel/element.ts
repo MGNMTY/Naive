@@ -142,6 +142,17 @@ export const computedOutputProblems = (e: Element): string[] => {
 export const Control = Schema.Struct({ ref: RecordRef, source: Schema.Union([ElementId, Schema.Literal("APQC definition")]) });
 
 /**
+ * What an element does when a record it read gets a new version. Proposed, and nothing reads it yet (not built: the
+ * build record run-again-on-change holds the open choices, and record-changed.ts the shape).
+ * - raise-at-gate: the change is put in front of a person at the next phase gate, beside the gate's revisit (C1 3.1);
+ * - run-again: the element runs again at once, for an input where acting on a stale fact costs money or breaks a commitment;
+ * - leave: nothing is done, because the read was a snapshot by design, and that is recorded as an answer.
+ */
+export const ON_CHANGE = ["raise-at-gate", "run-again", "leave"] as const;
+export const OnChange = Schema.Literals(ON_CHANGE);
+export type OnChange = typeof OnChange.Type;
+
+/**
  * One input: a record type the work reads, where it is, and for an outside input how its bytes reach the box
  * (original: Naive fetched them; relayed: a harness carried them; stated: a person signed them). It never names a connector.
  */
@@ -151,6 +162,15 @@ export const Input = Schema.Struct({
   origin: Schema.optionalKey(Schema.Literals(["original", "relayed", "stated"])),
 });
 export type Input = typeof Input.Type;
+
+/**
+ * An input that says beside itself what its element does when that record gets a new version (EE-543): the input,
+ * and `changed`, which is optional. Proposed. It is not yet the shape of an element's inputs slot, because a field of
+ * the element that no running code reads is refused (check-unread-fields.ts): the build makes `changed` a field of
+ * Input in the change that first reads it. Until then no element can state it and every element reads as it did.
+ */
+export const InputOnChange = Schema.Struct({ ...Input.fields, changed: Schema.optionalKey(OnChange) });
+export type InputOnChange = typeof InputOnChange.Type;
 
 /** Who or what performs the work, and where: a role in the box, or an outside system reached through a connection. */
 export const Mechanism = Schema.Struct({ role: RecordRef, place: Place });

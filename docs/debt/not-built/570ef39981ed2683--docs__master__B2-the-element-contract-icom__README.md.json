@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B2-the-element-contract-icom/README.md",
+  "anchor": "570ef39981ed2683",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): `changed` on an element's input, and the answers it gives. The shape is [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts) with failing tests beside it; `check-inputs-on-change` counts 6,276 inputs that state nothing."
+}
