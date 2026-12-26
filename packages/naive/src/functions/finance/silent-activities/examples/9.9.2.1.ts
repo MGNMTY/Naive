@@ -24,7 +24,7 @@ const question = ({ chose = ANSWER, amount = 300, rate = 8, tax = 24, due = "202
     { id: "not-taxed", label: "Treat the delivery as a service of its own", why: "It costs nothing now, and the tax with a late fee if the authority disagrees", proposed_by: { kind: "agent", id: "finance-agent" } },
   ],
   reasons: [
-    { claim: "Billed on its own line, and the test buyer could have collected them", kind: "for", citations: [{ ref: "finance/journal-entries/test-delivery.json" }] },
+    { claim: "Billed on its own line, and the test buyer could have collected them", kind: "for", citations: [{ ref: "finance/journal/test-delivery.json" }] },
     { claim: `Asked "${ASKED}", the founder chose: ${chose}`, kind: "against", citations: [{ ref: "decisions/tax-strategy-2026.decision.json" }] },
     ...(due ? [{ claim: `${LAW} taxes what is sold with the goods`, kind: "against" as const, citations: [{ ref: "legal/obligations/test-sales-tax-return.json" }] }] : []),
   ],

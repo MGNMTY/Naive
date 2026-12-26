@@ -31,7 +31,7 @@ const strategy = ({ place = "US-TX", tie = TIE, basis = "Test Tax Code section 1
   ],
 });
 const policy = (place: string | null = "US-TX", owed = true): Rec => rec(Request, {
-  id: "tax-policy-2026", wants: "policy", from: "9.9.1.1", raised: "2026-03-02", status: "requested",
+  id: "wants-policy-tax-strategy-2026", wants: "policy", from: "9.9.1.1", raised: "2026-03-02", status: "requested",
   about: `Write down the tax policy that follows from the answer to tax-strategy-2026 once it is given: what the business will and will not do to lower its tax, how much tax risk it accepts, and who answers for tax.${place ? ` It covers ${place} (sales-and-use).` : ""}${owed ? " Today test-founder answers for the tax duties." : ""}`,
   basis: [...(owed ? ["obligation/test-sales-tax-return"] : []), ...(place ? ["tax-registration/test-sales-tax"] : [])],
 });

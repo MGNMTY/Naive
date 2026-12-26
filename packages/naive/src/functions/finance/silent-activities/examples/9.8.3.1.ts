@@ -18,8 +18,8 @@ const business = [
   rec(CorrectiveAction, { id: "test-bank-fix", status: "active", title: "Check changed bank details", finding: "test-bank-finding", steps: [{ id: "test-step", step: "Call the test supplier back" }], owner: "test-founder", target_date: "2026-04-30" }),
 ];
 const own = "audit/test-own-check", tests = ["control-test/test-of-bank-check", "control-test/test-of-signatures"], weak = "audit-finding/test-bank-finding", fix = "corrective-action/test-bank-fix";
-const request = (says: string, basis: readonly string[], conclusion = found, day = "2026-03-02"): Rec => rec(Request, {
-  id: `disclosure-${day}`, wants: "disclosure", from: "9.8.3.1", basis: [...basis], raised: day, status: "requested",
+const request = (says: string, basis: readonly string[], conclusion = found, beside = ""): Rec => rec(Request, {
+  id: `wants-disclosure-test-own-check-test-audit-firm${beside}`, wants: "disclosure", from: "9.8.3.1", basis: [...basis], raised: beside ? "2026-03-09" : "2026-03-02", status: "requested",
   about: `Send the signed letter on the controls at 2025-12-31 to test-audit-firm. It gives this conclusion: ${conclusion}. ${says}`,
 });
 const still = "It names this weakness, still open: Three of ten changed bank details were not checked.", none = "It says that no weakness is open.";
@@ -55,5 +55,5 @@ export const example: Example = {
     { input: CorrectiveAction, set: { status: "cancelled" }, then: { leaves: [request(still, [own, ...tests, weak])], says: says(results, open) } },
   ],
   // The signed letter stands. The auditor would go on relying on a conclusion that is no longer true, so a new letter is asked for beside it.
-  answered: [{ record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: worse }, now: "2026-03-09T09:00:00Z", leaves: [request(still, all, worse, "2026-03-09")] }],
+  answered: [{ record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: worse }, now: "2026-03-09T09:00:00Z", leaves: [request(still, all, worse, "-new-conclusion")] }],
 };

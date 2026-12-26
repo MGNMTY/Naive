@@ -23,7 +23,7 @@ const business = [
   rec(Control, { id: "test-bill-check", status: "active", name: "Test bill check", objective: "Stop a bill from being paid twice", kind: "preventive", owner: "test-founder", risks: ["test-double-payment"] }),
   rec(Metric, { id: "test-orders-on-time", status: "active", name: "Test orders on time", information_need: "Do orders leave on time", kind: "derived", entity: "test-packing-orders", attribute: "share on time", unit: "percent", target: { value: 95, direction: "up" }, bands: { breach: 90 } }),
 ];
-const request = (wants: string, about: string): Rec => rec(Request, { id: `${wants}-2026-03-02`, wants, about, from: "9.8.1.4", basis: ["process/test-paying-suppliers"], raised: "2026-03-02", status: "requested" });
+const request = (wants: string, about: string): Rec => rec(Request, { id: `wants-${wants}-test-paying-suppliers`, wants, about, from: "9.8.1.4", basis: ["process/test-paying-suppliers"], raised: "2026-03-02", status: "requested" });
 const danger = "Paying test suppliers: somebody could write in a supplier's name and have the payment sent to their own account, because no step checks new bank details.";
 const fraud = request("risk", danger);
 const measure = request("metric", "Paying test suppliers: the share of bills paid in full on the day they are due. Bills take 6 days today and 4 in 100 are done again.");

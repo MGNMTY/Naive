@@ -22,7 +22,7 @@ const ahead = rec(Payment, { id: "test-tax-ahead", status: "fulfilled", directio
 
 interface Facts { readonly tax?: number; readonly due?: string; readonly authority?: boolean; readonly scheme?: string; readonly last?: boolean }
 const file = ({ tax = 96, due = "2026-03-20", authority = true, scheme = "Test sales tax", last = false }: Facts = {}): Rec => rec(Request, {
-  id: "file-test-sales-tax-2026-02", wants: "filing", from: "9.9.2.2", raised: "2026-03-02", status: "requested",
+  id: "wants-filing-test-sales-tax-2026-02", wants: "filing", from: "9.9.2.2", raised: "2026-03-02", status: "requested",
   about: `Sign and file the ${scheme} return for 2026-02${authority ? " with the Test Comptroller" : ""} by ${due}. The tax for the period is ${tax} USD.${last ? " It is the last return, because the registration has ended." : ""}`,
   basis: [...(authority ? ["obligation/test-sales-tax-return"] : []), "tax-registration/test-sales-tax"],
 });
@@ -31,7 +31,7 @@ const first = says({ "test-bill": 80, "test-cash-sale": 16 }, 96, 76);
 const files = (f: Facts): Result => ({ leaves: [file(f)], says: first });
 const more = { lines: [{ description: "Test benches", quantity: 6, unit_price: usd(250), line_amount: usd(1500), tax_percent: 8 }], tax_total: usd(120) };
 const corrected = rec(Request, {
-  id: "file-test-sales-tax-2026-02-136", wants: "filing", from: "9.9.2.2", raised: "2026-03-02", status: "requested", basis: ["obligation/test-sales-tax-return", "tax-registration/test-sales-tax"],
+  id: "wants-filing-test-sales-tax-2026-02-tax-136", wants: "filing", from: "9.9.2.2", raised: "2026-03-02", status: "requested", basis: ["obligation/test-sales-tax-return", "tax-registration/test-sales-tax"],
   about: "Correct the Test sales tax return for 2026-02 with the Test Comptroller. The tax for the period is now 136 USD.",
 });
 

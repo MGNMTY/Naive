@@ -18,11 +18,11 @@ const business = [
   control("test-bank-check", "Test bank check", "2025-11-10"), control("test-two-signatures", "Test two signatures", "2025-06-01"),
 ];
 /** The filing and the copy for the lender, which say the same except for whom they are for and by when. */
-const requests = (o: { readonly due?: string; readonly conclusion?: string; readonly weakness?: string; readonly finding?: boolean; readonly day?: string }): readonly Rec[] => ([
+const requests = (o: { readonly due?: string; readonly conclusion?: string; readonly weakness?: string; readonly finding?: boolean; readonly beside?: string }): readonly Rec[] => ([
   ["filing", "File the yearly test report on the controls", "Test Markets Office", o.due ?? "2026-03-31", "test-yearly-filing"],
   ["disclosure", "Send the lender the test report on the controls", "Test Lender", o.due ?? "2026-04-15", "test-lender-copy"],
 ] as const).map(([wants, title, who, due, id]) => rec(Request, {
-  id: `${wants}-${o.day ?? "2026-03-02"}`, wants, from: "9.8.3.2", raised: o.day ?? "2026-03-02", status: "requested",
+  id: `wants-${wants}-${id}-2025-12${o.beside ?? ""}`, wants, from: "9.8.3.2", raised: o.beside ? "2026-03-09" : "2026-03-02", status: "requested",
   about: `${title}, for ${who} by ${due}. It covers the year to 2025-12-31 and gives this conclusion: ${o.conclusion ?? found}.${o.weakness ?? ""}`,
   basis: [`obligation/${id}`, "audit/test-own-check", ...(o.finding === false ? [] : ["audit-finding/test-bank-finding"])],
 }));
@@ -53,5 +53,5 @@ export const example: Example = {
     { input: Control, set: { status: "retired", updated: "2025-12-20" }, then: { leaves: first, says: says(false, ["test-bank-check", "test-two-signatures"]) } },
   ],
   // A report that was filed stands. Readers would go on relying on a conclusion that is no longer true, so a person is asked about a corrected one.
-  answered: [{ record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: worse }, now: "2026-03-09T09:00:00Z", leaves: requests({ conclusion: worse, day: "2026-03-09" }) }],
+  answered: [{ record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: worse }, now: "2026-03-09T09:00:00Z", leaves: requests({ conclusion: worse, beside: "-new-conclusion" }) }],
 };

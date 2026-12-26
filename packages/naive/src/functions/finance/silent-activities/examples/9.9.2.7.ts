@@ -15,13 +15,13 @@ const entry = rec(JournalEntry, { id: "test-tax-january", status: "issued", entr
 const ASKED = `Answer letter TEST-L17 from the Test Comptroller, "Why the January return shows so little tax"`, KEEP = "Keep on the letter what was sent, by whom and when.";
 interface Facts { readonly by?: string; readonly shown?: number | null; readonly booked?: number | null }
 const answer = ({ by = "2026-03-12", shown = 96, booked = 96 }: Facts = {}): Rec => rec(Request, {
-  id: "answer-test-letter", wants: "authority-notice", from: "9.9.2.7", raised: "2026-03-02", status: "requested",
+  id: "wants-authority-notice-test-letter", wants: "authority-notice", from: "9.9.2.7", raised: "2026-03-02", status: "requested",
   about: `${ASKED}, by ${by}. Proposed answer: ${shown === null ? "Form TEST-114 for January was withdrawn" : `Form TEST-114 shows ${shown} USD`}${booked === null ? ", and the books hold nothing for it." : `, and the books show ${booked} USD of tax. Only one test order was delivered in January.`} ${KEEP}`,
   basis: ["authority-notice/test-letter", "filing/test-filing-january", ...(booked === null ? [] : ["journal-entry/test-tax-january"])],
 });
 const answers = (f: Facts, left = 10): Result => ({ leaves: [answer(f)], says: { [LEFT]: { "test-letter": left } } });
 const further = rec(Request, {
-  id: "answer-test-letter-90", wants: "authority-notice", from: "9.9.2.7", raised: "2026-03-02", status: "requested", basis: ["authority-notice/test-letter", "filing/test-filing-january", "journal-entry/test-tax-january"],
+  id: "wants-authority-notice-test-letter-return-90", wants: "authority-notice", from: "9.9.2.7", raised: "2026-03-02", status: "requested", basis: ["authority-notice/test-letter", "filing/test-filing-january", "journal-entry/test-tax-january"],
   about: `${ASKED}, once more by 2026-03-12. Proposed answer: Form TEST-114 now shows 90 USD, and the books show 96 USD of tax. Only one test order was delivered in January. ${KEEP}`,
 });
 

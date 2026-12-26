@@ -20,7 +20,7 @@ const rate = rec(ExchangeRate, { id: "test-eur-usd-2025", base_currency: "EUR", 
 
 interface Facts { readonly tax?: number; readonly due?: string; readonly authority?: boolean; readonly last?: boolean }
 const file = ({ tax = 150, due = "2026-05-31", authority = true, last = false }: Facts = {}): Rec => rec(Request, {
-  id: "file-test-german-income-tax-2025", wants: "filing", from: "9.9.2.3", raised: "2026-03-02", status: "requested",
+  id: "wants-filing-test-german-income-tax-2025", wants: "filing", from: "9.9.2.3", raised: "2026-03-02", status: "requested",
   about: `Sign and file the Test German income tax return for 2025 in DE${authority ? " with the Test Finanzamt" : ""} by ${due}. The tax for the period is ${tax} EUR.${last ? " It is the last return, because the registration has ended." : ""}`,
   basis: [...(authority ? ["obligation/test-german-return"] : []), "tax-registration/test-german-income-tax"],
 });
@@ -29,7 +29,7 @@ const says = (paid: number, counts: number) => ({ [HELD]: { DE: { held_back: pai
 const files = (f: Facts): Result => ({ leaves: [file(f)], says: says(165, 165) });
 const less = { lines: sale(500) };
 const corrected = rec(Request, {
-  id: "file-test-german-income-tax-2025-75", wants: "filing", from: "9.9.2.3", raised: "2026-03-02", status: "requested", basis: ["obligation/test-german-return", "tax-registration/test-german-income-tax"],
+  id: "wants-filing-test-german-income-tax-2025-tax-75", wants: "filing", from: "9.9.2.3", raised: "2026-03-02", status: "requested", basis: ["obligation/test-german-return", "tax-registration/test-german-income-tax"],
   about: "Correct the Test German income tax return for 2025 in DE with the Test Finanzamt. The tax for the period is now 75 EUR.",
 });
 
