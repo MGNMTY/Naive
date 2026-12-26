@@ -22,7 +22,94 @@
         "channel": { "type": "string", "description": "The channel id it went out on or came in through" },
         "by": { "type": "string", "description": "The person or role who held it, by their id in people/people.json" },
         "outcome": { "type": "string", "description": "What was said or agreed, in the other side's own words where they gave them" },
-        "link": { "type": "string", "format": "uri", "description": "Where a public post or mention can be read" }
+        "link": { "type": "string", "format": "uri", "description": "Where a public post or mention can be read" },
+        "sentiment": {
+          "type": "array",
+          "description": "How the other side felt, for the exchange as a whole or one entry per subject they raised, judged from their own words in outcome. Scores and trends are counted from these and never stored here",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["polarity"],
+            "properties": {
+              "aspect": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The subject they raised, such as price or service; left out for the exchange as a whole"
+              },
+              "polarity": { "type": "string", "enum": ["positive", "neutral", "negative", "mixed"], "description": "Which way the feeling runs on that subject" }
+            }
+          }
+        },
+        "in_reply_to": {
+          "type": "string",
+          "description": "The id of the interaction this one answers, or whose follow_up it carries out. A comment or a promise that no later exchange names is still open"
+        },
+        "materials": {
+          "type": "array",
+          "description": "The pieces handed over or sent in this exchange, each the route or path of a marketing content piece or another document",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "objective": {
+          "type": "string",
+          "description": "What the business wanted from this exchange, set before it took place, so that the outcome can be read against it"
+        },
+        "attendees": {
+          "type": "array",
+          "description": "Everyone who took part beyond the one person named in by and the one named in party",
+          "items": {
+            "type": "object",
+            "description": "One person who took part",
+            "required": ["side"],
+            "additionalProperties": false,
+            "properties": {
+              "side": { "enum": ["ours", "theirs"], "description": "Which side they were on" },
+              "person": { "type": "string", "description": "The id in people/people.json, for our side" },
+              "party": { "type": "string", "description": "The party id, for the other side" },
+              "role": { "type": "string", "description": "What they were there as, such as store manager" }
+            }
+          }
+        },
+        "place": {
+          "type": "string",
+          "description": "Where a visit, meeting or event took place, as a site or town name such as the buyer's warehouse; never a private home address"
+        },
+        "observations": {
+          "type": "array",
+          "description": "Separate points heard or seen during the exchange, each kept apart so it can be counted and followed up",
+          "items": {
+            "type": "object",
+            "description": "One point",
+            "required": ["kind", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": ["product-interest", "objection", "product-use", "problem", "competitor-activity", "other"],
+                "description": "What sort of point it is"
+              },
+              "text": { "type": "string", "description": "What was heard or seen" },
+              "product": { "type": "string", "description": "The product id it concerns" },
+              "competitor": { "type": "string", "description": "The competitor id it concerns" },
+              "answer": { "type": "string", "description": "What we offered or said in reply" },
+              "settled": { "type": "boolean", "description": "For an objection, whether the buyer accepted the answer" }
+            }
+          }
+        },
+        "order": { "type": "string", "description": "The sales order id it is about, when it is about one", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "follow_up": {
+          "type": "array",
+          "description": "What was promised in this exchange, one entry per promise",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": { "type": "string", "description": "What was promised" },
+              "owner": { "type": "string", "description": "The person or role who will do it" },
+              "due": { "type": "string", "description": "When it was promised for", "format": "date" }
+            },
+            "required": ["action", "owner", "due"]
+          }
+        }
       },
       "refs": [
         { "field": "party", "to": "party" },
@@ -79,6 +166,237 @@
             "customers": { "type": "integer", "minimum": 0 },
             "counted_on": { "type": "string", "format": "date" }
           }
+        },
+        "schedule": {
+          "type": "array",
+          "description": "What goes out, takes place or must be ready in this campaign, one line each. The communication calendar is every campaign's lines read in date order. How far a line has got is read from ready_on, done_on and cancelled_on",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "on"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "kind": {
+                "enum": ["activity", "deadline"],
+                "description": "An activity goes out or takes place; a deadline is something that must be ready or told by that day. Activity when absent"
+              },
+              "on": { "type": "string", "format": "date", "description": "The day it goes out or takes place, or the first day it is up" },
+              "until": { "type": "string", "format": "date", "description": "The last day it is up, for something that stays in place" },
+              "channel": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The channel id that carries it" },
+              "what": { "type": "string", "minLength": 1, "description": "What the activity is, such as an email, a stall or a mailing" },
+              "place": { "type": "string", "minLength": 1, "description": "Where it happens, when it is not online" },
+              "message": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The marketing message id holding its words" },
+              "materials": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "description": "What it needs made, such as a leaflet, a page or an image: a path in the asset register once it exists"
+              },
+              "occasion": { "type": "string", "minLength": 1, "description": "The season, holiday, event or busy time the day was chosen for" },
+              "wave": { "enum": ["test", "rollout"], "description": "Whether this is a small trial or the full run" },
+              "owner": { "type": "string", "minLength": 1, "description": "The person or role who prepares it" },
+              "ready_on": { "type": "string", "format": "date", "description": "The day everything it needs was ready" },
+              "done_on": { "type": "string", "format": "date", "description": "The day it went out, took place or was met" },
+              "cancelled_on": { "type": "string", "format": "date", "description": "The day it was called off" }
+            }
+          }
+        },
+        "owner": { "type": "string", "description": "The person or role who answers for the campaign" },
+        "targets": {
+          "type": "array",
+          "description": "The numbers this campaign is held to, each with where it started. What it reached is counted under result or read from a metric, never typed here",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "measure", "target"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "measure": { "type": "string", "minLength": 1, "description": "What is counted, in words, such as replies" },
+              "metric": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "The metric id that reads it, when there is one. The figure before the campaign is then read from its readings"
+              },
+              "baseline": { "type": "number", "description": "The figure before the campaign began, when no metric reads it" },
+              "target": { "type": "number", "description": "The figure to reach" },
+              "unit": { "type": "string", "minLength": 1, "description": "The unit, such as people, percent or a currency code" },
+              "by": { "type": "string", "format": "date", "description": "The day it is judged" }
+            }
+          }
+        },
+        "audience_detail": {
+          "type": "object",
+          "description": "What this campaign needs to know of its audience beyond the segment: what they do now, what it wants of them, what is in the way and who sways them",
+          "additionalProperties": false,
+          "properties": {
+            "does_now": { "type": "string", "minLength": 1, "description": "What these people do today in place of what the campaign asks" },
+            "wanted": { "type": "string", "minLength": 1, "description": "The one act the campaign wants from them" },
+            "barriers": {
+              "type": "array",
+              "description": "What holds them back from that act",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["what"],
+                "properties": {
+                  "what": { "type": "string", "minLength": 1, "description": "The barrier, in their terms" },
+                  "kind": { "enum": ["belief", "cost", "effort", "knowledge", "social"], "description": "What sort of barrier it is" },
+                  "answer": { "type": "string", "minLength": 1, "description": "How the campaign lowers it" }
+                }
+              }
+            },
+            "others": {
+              "type": "array",
+              "description": "Other people who sway the audience or must also be reached",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["who", "role"],
+                "properties": {
+                  "who": { "type": "string", "minLength": 1, "description": "Who they are, or the segment id when there is one" },
+                  "role": { "enum": ["influencer", "user", "gatekeeper", "partner"], "description": "How they bear on the audience's choice" }
+                }
+              }
+            },
+            "left_out": { "type": "string", "minLength": 1, "description": "Who is not addressed, and why" }
+          }
+        },
+        "offer_terms": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The rules on the incentive in offer: who may take it, what they must do, how many times, and until when. A percentage off is a discount on the price list, named here by its id"
+        },
+        "changes": {
+          "type": "array",
+          "description": "Each change made to the campaign once it was planned, a lesson taken up from an earlier campaign included, one entry per change, oldest first. An entry is added and never rewritten, except to say whether it was kept",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "on", "what", "why"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "on": { "type": "string", "format": "date", "description": "The day it takes effect" },
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is altered: the offer, a channel, a message, the audience, the dates or the budget"
+              },
+              "from": { "type": "string", "minLength": 1, "description": "What it was" },
+              "to": { "type": "string", "minLength": 1, "description": "What it became" },
+              "why": { "type": "string", "minLength": 1, "description": "The likely cause it answers" },
+              "evidence": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "description": "The records behind the reason, such as a test, a metric reading or a lesson on another campaign, written campaign/<id>/lessons/<lesson id>"
+              },
+              "expected": { "type": "string", "minLength": 1, "description": "What it should do, written before it is made" },
+              "by": { "type": "string", "minLength": 1, "description": "The person or role who makes it" },
+              "kept": {
+                "enum": ["yes", "adjusted", "no"],
+                "description": "What was decided once the effect was seen: it stays, it stays with a further change, or it is taken back. Absent until then"
+              }
+            }
+          }
+        },
+        "lessons": {
+          "type": "array",
+          "description": "What this campaign taught, one entry per lesson. A later campaign that takes one up says so under its own changes",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "statement", "action"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "statement": { "type": "string", "minLength": 1, "description": "The lesson in one sentence, written so that it could be wrong" },
+              "action": { "enum": ["repeat", "change", "stop"], "description": "What later campaigns should do about it" },
+              "evidence": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "description": "The counts, metric readings or exchanges it rests on"
+              }
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The product ids on promotion; empty or absent when the campaign promotes the business as a whole",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+        },
+        "trade_terms": {
+          "type": "object",
+          "description": "The terms of a trade program: who may join, how the incentive is worked out, what it pays for and how it is claimed. Used when kind is trade-program.",
+          "properties": {
+            "open_to": {
+              "type": "object",
+              "description": "Who may take part, by name or by tier",
+              "properties": {
+                "partners": { "type": "array", "description": "Partner ids", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" } },
+                "customers": { "type": "array", "description": "Customer ids", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" } },
+                "tiers": {
+                  "type": "array",
+                  "description": "Partner tiers, each as the partner policy names it",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              },
+              "additionalProperties": false
+            },
+            "mechanism": {
+              "type": "string",
+              "enum": ["cost-share", "volume-rebate", "fixed-payment", "free-goods", "other"],
+              "description": "How the incentive is paid. Money off each unit is a discount on a price list and not an incentive here"
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "The percent the business pays: of the activity's cost on a cost share, of the purchase value on a rebate"
+            },
+            "amount": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "The sum the business pays, for a fixed payment such as one for shelf space",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            },
+            "cap_per_partner": {
+              "type": "object",
+              "description": "The most one partner can receive",
+              "required": ["value", "currency"],
+              "properties": { "value": { "type": "number" }, "currency": { "type": "string", "description": "ISO 4217 code" } },
+              "additionalProperties": false
+            },
+            "qualifies": { "type": "array", "description": "The activities or purchases that earn the money", "items": { "type": "string" } },
+            "excludes": { "type": "array", "description": "What the money may never pay for", "items": { "type": "string" } },
+            "approval": { "type": "string", "description": "What must be approved before the partner starts, and by whom" },
+            "claim": {
+              "type": "object",
+              "description": "How the partner claims. A price list discount this campaign runs leaves its own proof out when this is filled in",
+              "properties": {
+                "within_days": { "type": "integer", "description": "Days after the activity in which to claim" },
+                "proof": {
+                  "type": "array",
+                  "description": "What the partner must send, such as a paid invoice or a copy of the advertisement",
+                  "items": { "type": "string" }
+                },
+                "paid_within_days": { "type": "integer", "description": "Days from an accepted claim to payment" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "partners": {
+          "type": "array",
+          "description": "The outside parties taking part, such as an agency, a reseller or a venue, and what each does in this campaign",
+          "items": {
+            "type": "object",
+            "required": ["partner", "does"],
+            "additionalProperties": false,
+            "properties": {
+              "partner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The partner id" },
+              "does": { "type": "string", "description": "What it does here, in a sentence", "minLength": 1 }
+            }
+          }
         }
       },
       "refs": [
@@ -104,17 +422,44 @@
         "period": { "type": "string", "minLength": 1, "description": "What it covers, such as a year, a quarter or a named launch" },
         "situation": { "type": "string", "description": "Where the business stands now, citing the records the claims come from" },
         "objectives": {
-          "type": "array", "minItems": 1,
-          "description": "What the period must make true, each tied to a goal and a number",
+          "type": "array",
+          "minItems": 1,
+          "description": "What the period must make true, each tied to a goal and a number, with the product, segment and channel the target is for, the metric that reads it and who answers for it",
           "items": {
-            "type": "object", "required": ["id", "statement"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "statement"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "statement": { "type": "string", "minLength": 1 },
               "goal": { "type": "string", "description": "The goal id it serves" },
               "measure": { "type": "string", "description": "What is counted" },
-              "target": { "type": "number" },
-              "by": { "type": "string", "format": "date" }
+              "target": {
+                "type": "number",
+                "description": "The figure this plan has to reach by its date. When a metric is named, the standing target stays on the metric and this one holds for the plan only"
+              },
+              "by": { "type": "string", "format": "date" },
+              "product": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The product id the target is for. Left out when it covers every product"
+              },
+              "segment": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The segment id the target is for. Left out when it covers every segment of the plan"
+              },
+              "channel": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The channel id the target is for. Left out when it covers every channel"
+              },
+              "metric": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The metric id that reads the measure. The calculation, the source, how often it is read and the starting figure are read from the metric and its readings"
+              },
+              "owner": { "type": "string", "description": "The person or role who answers for this objective. Left out when it is the plan's owner" }
             }
           }
         },
@@ -138,7 +483,27 @@
         },
         "budget": { "type": "string", "description": "The finance budget id the request landed on, once finance wrote it" },
         "controls": { "type": "string", "description": "How progress is checked and how often, and what would make the plan change" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "channels": {
+          "type": "array",
+          "description": "The channels this plan sells and promotes through, and the part each one plays in it",
+          "items": {
+            "type": "object",
+            "required": ["channel", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "channel": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The channel id" },
+              "role": {
+                "enum": ["primary", "secondary", "test"],
+                "description": "primary: most sales are expected here. secondary: it supports the primary one. test: tried on a small scale to learn whether it works"
+              },
+              "job": {
+                "type": "string",
+                "description": "What the channel is there to do in this plan only, in a sentence, such as bring first enquiries or take the order"
+              }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "objectives[].goal", "to": "goal" },
@@ -175,7 +540,293 @@
         "cost_basis": { "enum": ["per-month", "per-year", "per-use", "per-sale"], "description": "What the cost is per" },
         "measures": { "type": "array", "items": { "type": "string" }, "description": "What is counted on it, such as arrivals, replies or opportunities" },
         "verdict": { "enum": ["untested", "testing", "keep", "drop"], "description": "What the tests so far say about it" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "assessment": {
+          "type": "object",
+          "description": "The case for this channel: why it is needed, what else was looked at and how it rates on each criterion. What tests later show is the verdict",
+          "additionalProperties": false,
+          "properties": {
+            "needed_because": { "type": "string", "minLength": 1, "description": "Why the business needs it, in one or two sentences" },
+            "strengths": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "What it could do that the channels in use could not when the case was made, such as replying at once. The part it plays now is its role"
+            },
+            "alternatives": {
+              "type": "array",
+              "description": "The channels considered in its place",
+              "items": {
+                "type": "object",
+                "required": ["channel", "why_not"],
+                "additionalProperties": false,
+                "properties": {
+                  "channel": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The channel id considered" },
+                  "why_not": { "type": "string", "minLength": 1, "description": "Why it was not enough" }
+                }
+              }
+            },
+            "retire_when": { "type": "string", "minLength": 1, "description": "What would make the business close it, and by when it is looked at again" },
+            "assessed_on": { "type": "string", "format": "date", "description": "When the case was written" },
+            "ratings": {
+              "type": "array",
+              "description": "How the channel rates on each criterion, with the reason. A total or a rank across channels is worked out from these and never stored",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["criterion", "rating", "finding"],
+                "properties": {
+                  "criterion": {
+                    "enum": ["volume", "price", "risk", "work-required", "past-results", "cost", "turnaround", "lasting-effect", "fit-with-offering", "control"],
+                    "description": "What is being judged. lasting-effect is how long the channel's effect holds after spending stops; work-required is the time and skill it asks of the business; past-results is how it did when used before"
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "1 is poor for the business and 5 is good, on every criterion, so a low-risk channel rates high on risk"
+                  },
+                  "finding": { "type": "string", "description": "What was found, in one sentence, with the figure where there is one", "minLength": 1 },
+                  "evidence": { "type": "string", "description": "The record or source it rests on" },
+                  "assessed_on": { "type": "string", "format": "date" }
+                }
+              }
+            }
+          }
+        },
+        "pieces": {
+          "type": "array",
+          "description": "What the business makes for this channel: the kinds of post on a platform, or the printed pieces in a shop",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "kind": { "type": "string", "minLength": 1, "description": "The kind of piece, such as short video, poll, poster, shelf card or floor sticker" },
+              "uses": { "type": "string", "minLength": 1, "description": "The feature of the medium it takes advantage of" },
+              "placement": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where it appears, such as a profile, a story, eye level on the shelf, the end of an aisle or the counter"
+              },
+              "specification": { "type": "string", "minLength": 1, "description": "Its size, length, colours or material" },
+              "quantity": { "type": "integer", "minimum": 1, "description": "How many are made, for something physical" },
+              "every": { "type": "string", "minLength": 1, "description": "How often one goes out, such as twice a week, for something published" }
+            }
+          }
+        },
+        "cost_items": {
+          "type": "array",
+          "description": "What it costs to sell through this channel, split by kind, with who keeps each charge, so channels can be compared on the same costs. When this is filled in, it is used in place of the single figure in cost",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": ["labour", "packaging", "delivery", "freight", "handling", "warehousing", "insurance", "marketing", "payment-processing", "listing-fee", "retailer-margin", "distributor-margin", "commission", "other"],
+                "description": "What the cost is for. delivery brings one order to its buyer; freight moves stock in bulk to a warehouse or a partner"
+              },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The cost in money, when it is not a share of the price",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "percent": { "type": "number", "minimum": 0, "maximum": 100, "description": "The cost as a share, such as a retailer's margin or a card fee" },
+              "basis": {
+                "enum": ["per-unit", "per-sale", "per-month", "per-year"],
+                "description": "What the money amount is per; left out for a share of the price"
+              },
+              "source": { "type": "string", "description": "The record or quote the figure comes from" },
+              "taken_by": {
+                "type": "string",
+                "description": "Who keeps this charge: the partner id, or the name when no partner record exists. Left out for our own costs"
+              },
+              "percent_of": { "enum": ["resale-price", "purchase-price", "sale-value"], "description": "What percent is a share of; the resale price when absent" },
+              "product": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "The product id the cost is for; left out when it is the same for every product"
+              }
+            },
+            "anyOf": [{"required": ["amount"]}, {"required": ["percent"]}]
+          }
+        },
+        "intermediaries": {
+          "type": "array",
+          "description": "The outside organizations between the business and the buyer, in order starting from the business. An empty list means the business sells direct",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "partner": { "type": "string", "description": "The partner id of the organization, when the business keeps one" },
+              "name": { "type": "string", "description": "Who or what sort of organization it is, when there is no partner record yet" },
+              "kind": {
+                "enum": ["agent", "broker", "distributor", "wholesaler", "retailer", "marketplace", "carrier", "fulfilment", "other"],
+                "description": "What it is in the chain"
+              },
+              "does": {
+                "type": "array",
+                "items": { "enum": ["sells", "promotes", "ships", "handles", "transports", "stores", "insures", "finances", "installs", "supports"] },
+                "description": "The work it does for the channel"
+              },
+              "takes_title": { "type": "boolean", "description": "True when it buys the goods and sells them on, so it sets the next price" }
+            }
+          }
+        },
+        "role": {
+          "type": "string",
+          "description": "What this channel does that the others in the mix do not, and what it passes to them or takes from them, in one or two sentences",
+          "minLength": 1
+        },
+        "objectives": {
+          "type": "array",
+          "description": "What this channel must achieve whichever plan is running. What it must do for one plan is on that plan. The measure, its target and its date are kept on the metric each one names",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "statement"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "statement": { "type": "string", "description": "What the channel must achieve, in one sentence", "minLength": 1 },
+              "serves": { "type": "string", "description": "The goal id, or marketing plan id and objective id written <plan>/<objective>, it serves" },
+              "metric": { "type": "string", "description": "The metric id that shows it; the target stays on the metric" }
+            }
+          }
+        },
+        "segment_fit": {
+          "type": "array",
+          "description": "How the channel fits each segment and the part it is chosen to play there. One entry per segment; counted figures stay on the study or reading it cites",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["segment", "fit"],
+            "properties": {
+              "segment": { "type": "string", "description": "The segment id" },
+              "use": {
+                "enum": ["daily", "weekly", "monthly", "rarely", "never", "unknown"],
+                "description": "How often buyers in the segment use this channel"
+              },
+              "engages_by": { "type": "string", "description": "What they do there, such as read, ask, compare or buy" },
+              "used_for": { "type": "string", "description": "What they turn to it for, in their terms" },
+              "trusted": { "enum": ["yes", "partly", "no", "unknown"], "description": "Whether they trust it for that" },
+              "reached": { "enum": ["yes", "partly", "no", "unknown"], "description": "Whether the business reaches this segment through it today" },
+              "fit": { "enum": ["strong", "partial", "weak", "unknown"], "description": "The judgment on the pair" },
+              "evidence": { "type": "string", "description": "The market study, metric reading or interview the entry rests on" },
+              "part": {
+                "enum": ["lead", "support", "not-used"],
+                "description": "The part the channel is chosen to play for this segment. The channel audience names the segment whose part is lead. Absent until a choice is made"
+              },
+              "contact_rate": { "type": "string", "description": "How often a buyer in the segment should hear from the business here, such as once a week" }
+            }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unit", "per", "maximum"],
+          "properties": {
+            "unit": { "type": "string", "description": "What is counted, such as orders, units, calls or visitors", "minLength": 1 },
+            "per": { "enum": ["hour", "day", "week", "month"], "description": "The period the figures are over" },
+            "maximum": { "type": "number", "minimum": 0, "description": "The most it can put through in one period as it stands" },
+            "limited_by": { "type": "string", "description": "The one thing that holds it there, such as packing hands, a vehicle or an account limit" },
+            "expandable_to": { "type": "number", "minimum": 0, "description": "The most it could reach if that limit were lifted" },
+            "lead_time_days": { "type": "integer", "minimum": 0, "description": "Days from the decision to having the larger capacity" },
+            "how": { "type": "string", "description": "What would have to be done to get there" },
+            "shared_with": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "What else draws on the same capacity: channel ids, or another customer of the partner in plain words"
+            },
+            "evidence": { "type": "string", "description": "What the maximum rests on: a partner's statement, a test or a past peak" },
+            "as_of": { "type": "string", "format": "date" }
+          },
+          "description": "How much the channel can put through, what holds it there and how far and how soon it can grow. The shortfall against demand is worked out and never stored"
+        },
+        "format": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": ["website", "app", "marketplace-listing", "shop", "flagship-shop", "small-shop", "shop-in-shop", "kiosk", "pop-up", "market-stall", "showroom", "mobile-unit", "phone", "other"],
+              "description": "The form in which the customer meets the business"
+            },
+            "offers": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "What a customer can get or do there, one line each, such as try a product, collect an order or ask for help"
+            },
+            "floor_area": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit"],
+              "properties": { "value": { "type": "number", "minimum": 0 }, "unit": { "enum": ["square-metres", "square-feet"] } },
+              "description": "The size it is planned at, for a physical format"
+            },
+            "needs": { "type": "array", "items": { "type": "string" }, "description": "The equipment and staffing one instance takes to run, one line each" },
+            "site_criteria": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "What a place must have to be chosen for this format, each one a test a site can pass or fail"
+            }
+          },
+          "description": "The form this channel takes where the customer meets it, such as a website, a shop or a pop-up. One channel record per format"
+        },
+        "influences": {
+          "type": "array",
+          "description": "Dated events that could have moved this channel's results, ours or outside, each with how much it is judged to have mattered. One judged to have had no effect stays on the list, so it is not looked into twice",
+          "items": {
+            "type": "object",
+            "required": ["id", "happened_on", "what", "origin"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "Unique within the channel", "pattern": "^[a-z0-9-]+$" },
+              "happened_on": { "type": "string", "description": "The day it happened or began", "format": "date" },
+              "until": { "type": "string", "description": "The day it ended, when it lasted", "format": "date" },
+              "what": { "type": "string", "description": "What happened, in one line", "minLength": 1 },
+              "origin": {
+                "enum": ["ours", "outside"],
+                "description": "Whether the business did it, such as a site change, or it happened outside, such as a holiday or a search ranking change"
+              },
+              "metric": { "type": "string", "description": "The metric id whose readings it bears on", "pattern": "^[a-z0-9-]+$" },
+              "direction": { "enum": ["up", "down", "unclear"], "description": "Which way it pushed the figure" },
+              "weight": {
+                "enum": ["main", "part", "none", "not-judged"],
+                "description": "How much of the change it explains beside the channel's own work: the main cause, part of it, none (looked at and ruled out), or not judged yet"
+              },
+              "evidence": { "type": "string", "description": "What the judgment rests on: a record route or a public page" }
+            }
+          }
+        },
+        "improvements": {
+          "type": "array",
+          "description": "The work agreed to repair, expand or close this channel, one entry per action",
+          "items": {
+            "type": "object",
+            "required": ["id", "aim", "reason", "action", "progress"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "Unique within the channel", "pattern": "^[a-z0-9-]+$" },
+              "aim": { "enum": ["improve", "expand", "close"], "description": "What the action is for" },
+              "reason": { "type": "string", "description": "The shortfall or the opening it answers", "minLength": 1 },
+              "cause": { "type": "string", "description": "Why that shortfall or opening exists, as far as the evidence shows" },
+              "action": { "type": "string", "description": "What will be done", "minLength": 1 },
+              "owner": { "type": "string", "description": "The one person or role who does it" },
+              "due": { "type": "string", "description": "The day it should be finished", "format": "date" },
+              "progress": { "enum": ["planned", "active", "done", "dropped"], "description": "Where the action stands" },
+              "metric": { "type": "string", "description": "The metric id the action should move", "pattern": "^[a-z0-9-]+$" },
+              "target": {
+                "type": "number",
+                "description": "The reading that metric should reach because of this action. The channel's standing target stays on the metric"
+              },
+              "done_when": { "type": "string", "description": "What must be true for the action to count as finished" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "audience", "to": "segment" },
@@ -200,40 +851,217 @@
         "valid_to": { "type": "string", "format": "date" },
         "segment": { "type": "string", "description": "The segment id the list applies to, when the business prices segments differently" },
         "lines": {
-          "type": "array", "minItems": 1,
-          "description": "One line per thing on offer; a package is a line whose includes names what it holds",
+          "type": "array",
+          "minItems": 1,
+          "description": "One line per thing on offer, with the channel it is sold through, how the price was set and how far it may move",
           "items": {
-            "type": "object", "required": ["id", "name", "price"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "name", "price"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "name": { "type": "string", "minLength": 1 },
               "product": { "type": "string", "description": "The product id it prices" },
               "offer": { "type": "string", "description": "The service delivery offer id it prices" },
               "price": {
-                "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
               },
               "unit": { "type": "string", "description": "What the price is per, such as a month, a seat, an hour or one delivery" },
               "minimum_quantity": { "type": "integer", "minimum": 1 },
-              "includes": { "type": "array", "items": { "type": "string" }, "description": "What a package line holds" }
+              "includes": { "type": "array", "items": { "type": "string" }, "description": "What a package line holds" },
+              "channel": { "type": "string", "description": "The channel id the price is for, when the same thing costs a different amount elsewhere" },
+              "price_kind": {
+                "enum": ["charged", "suggested-retail"],
+                "description": "Charged is what the business asks its own buyer to pay; suggested-retail is what it advises a shop to charge the shopper. Charged when absent"
+              },
+              "method": {
+                "enum": ["cost-plus", "value", "competitive", "penetration", "premium", "ability-to-pay", "set-by-authority"],
+                "description": "How the price was set"
+              },
+              "method_note": {
+                "type": "string",
+                "description": "What the method was applied to, such as the markup used or the value the group gets, naming the record each figure comes from"
+              },
+              "change_reason": { "type": "string", "description": "Why this price differs from the one on the list it supersedes, in words a customer could be given" },
+              "lowest": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The lowest this price may go without a new approval",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "highest": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The highest this price may go without a new approval",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              }
             }
           }
         },
         "discounts": {
           "type": "array",
-          "description": "The discounts a quote may use without asking again",
+          "description": "The discounts a quote may use without asking again, each with who may have it, what it covers, when it runs and what must be shown to claim it",
           "items": {
-            "type": "object", "required": ["id", "condition"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "condition"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "condition": { "type": "string", "minLength": 1, "description": "When it applies" },
-              "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+              "for": {
+                "enum": ["end-customer", "reseller", "distributor", "retailer", "vendor"],
+                "description": "Who the discount is offered to. End-customer when absent"
+              },
+              "lines": { "type": "array", "items": { "type": "string" }, "description": "The line ids it covers; every line on the list when absent" },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "A fixed amount off one unit, used in place of percent",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "pass_through_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "The share of it a reseller or distributor must pass on to its own buyer"
+              },
+              "valid_from": { "type": "string", "format": "date", "description": "The first day it applies, when that is not the list's own first day" },
+              "valid_to": { "type": "string", "format": "date", "description": "The last day it applies, when that is not the list's own last day" },
+              "proof": { "type": "string", "description": "What the buyer or reseller must show or send to get it, and by when" },
+              "reference": {
+                "type": "object",
+                "required": ["kind", "price"],
+                "additionalProperties": false,
+                "description": "The higher price the offer is compared with when it is advertised",
+                "properties": {
+                  "kind": {
+                    "enum": ["was", "after-promotion", "introductory", "recommended-retail", "competitor"],
+                    "description": "What the higher price is"
+                  },
+                  "price": {
+                    "type": "object",
+                    "required": ["value", "currency"],
+                    "additionalProperties": false,
+                    "description": "The higher price that is shown",
+                    "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+                  },
+                  "source": { "type": "string", "description": "Where the higher price can be seen, such as the earlier price list or the page it was read on" }
+                }
+              },
+              "campaign": { "type": "string", "description": "The campaign id that runs it, which holds its audience, channels and budget" }
             }
           }
         },
         "terms": { "type": "string", "description": "The payment, renewal and cancellation terms the prices assume" },
         "policy": { "type": "string", "description": "The rule for when a price or a discount may be changed and who may change it" },
-        "supersedes": { "type": "string", "description": "The price list id this one replaces" }
+        "supersedes": { "type": "string", "description": "The price list id this one replaces" },
+        "territory": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$" },
+          "description": "The places the prices apply to, as ISO 3166 country or region codes such as US or US-TX; everywhere the business sells when absent"
+        },
+        "order_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The smallest and largest order, by value, that these prices cover; a larger order is quoted on its own",
+          "properties": {
+            "minimum": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "The smallest order accepted at these prices",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            },
+            "maximum": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "The largest order these prices cover without a separate quote",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "description": "How each package on the list was put together, one entry per package line. What it holds and costs the buyer stays on the line",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line"],
+            "properties": {
+              "line": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the package's line in lines" },
+              "segment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The segment id it is built for" },
+              "parts": {
+                "type": "array",
+                "description": "Each part that was weighed for it, with the ones left out",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["part", "role"],
+                  "properties": {
+                    "part": { "type": "string", "minLength": 1, "description": "The part, as includes names it" },
+                    "role": {
+                      "enum": ["main-draw", "supporting", "sold-apart", "left-out"],
+                      "description": "main-draw: the reason people buy it. supporting: adds value but would not sell it alone. sold-apart: offered beside it at its own price. left-out: weighed and dropped"
+                    },
+                    "why": { "type": "string", "minLength": 1, "description": "Why it has that role" }
+                  }
+                }
+              },
+              "presentation": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How a buyer meets it: a printed box, a page, a proposal, and what it must look like"
+              }
+            }
+          }
+        },
+        "offer_rules": {
+          "type": "array",
+          "description": "The rules that pick an offer for one customer, each naming who it is for, what they get and the evidence it rests on; a customer who meets no rule pays the ordinary price",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "when", "priority"],
+            "anyOf": [{"required": ["discount"]}, {"required": ["lines"]}],
+            "properties": {
+              "id": { "type": "string", "description": "The rule's id within this list", "pattern": "^[a-z0-9-]+$" },
+              "segment": { "type": "string", "description": "The segment id of the customers it is for, when it is for one group", "pattern": "^[a-z0-9-]+$" },
+              "when": {
+                "type": "string",
+                "description": "The purchase or behaviour that sets it off, written so it can be checked against the records with no judgment",
+                "minLength": 1
+              },
+              "discount": { "type": "string", "description": "The id of the discount on this list the customer gets", "pattern": "^[a-z0-9-]+$" },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "description": "The ids of the lines on this list to recommend, a bundle included",
+                "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The order rules are tried in, 1 first; the first rule a customer meets is the one used"
+              },
+              "valid_from": {
+                "type": "string",
+                "description": "The first day the rule runs, when it is shorter than the list. Left out when the rule gives a discount, whose own dates hold",
+                "format": "date"
+              },
+              "valid_to": { "type": "string", "description": "The last day the rule runs, on the same terms", "format": "date" },
+              "uses_per_customer": { "type": "integer", "minimum": 1, "description": "How many times one customer may use it; no limit when absent" },
+              "basis": { "type": "string", "description": "The record the rule rests on, as type/id, such as the market study that found the pattern" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "segment", "to": "segment" },
@@ -283,7 +1111,48 @@
         "ends": { "type": "string", "format": "date" },
         "terms": { "type": "string", "description": "The published terms a member is held to" },
         "obligation": { "type": "string", "description": "The legal obligation id the published terms created, when counsel recorded one" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "credit": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The unit members earn and redeem, what one unit is worth and when unused units lapse",
+          "properties": {
+            "unit": { "type": "string", "description": "What one unit is called, such as a point, a stamp or a dollar of credit" },
+            "value": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "What one unit is worth to the member when redeemed",
+              "properties": {
+                "value": { "type": "number", "minimum": 0 },
+                "currency": { "type": "string", "description": "ISO 4217 code, such as USD", "pattern": "^[A-Z]{3}$" }
+              }
+            },
+            "lapses_after_days": { "type": "integer", "minimum": 1, "description": "How many days unused credit lasts. Absent when it never lapses" },
+            "lapse_counts_from": {
+              "enum": ["earned", "last-activity"],
+              "description": "Whether the days run from when the credit was earned or from the member's last activity"
+            }
+          }
+        },
+        "changes": {
+          "type": "array",
+          "description": "Each change made to the program's rules and what it does to people already in it. The choice and its reasons stay on the decision it names",
+          "items": {
+            "type": "object",
+            "required": ["id", "takes_effect", "credit_held"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "Unique within the program", "pattern": "^[a-z0-9-]+$" },
+              "decision": { "type": "string", "description": "The decision record id that settled the change", "pattern": "^[a-z0-9-]+$" },
+              "takes_effect": { "type": "string", "description": "The day the new rules apply", "format": "date" },
+              "members_told_on": { "type": "string", "description": "The day members are told", "format": "date" },
+              "credit_held": { "type": "string", "description": "What becomes of credit earned under the old rules", "minLength": 1 },
+              "levels_held": { "type": "string", "description": "What becomes of the level a member already reached" },
+              "undo": { "type": "string", "description": "How the change is reversed, until when it can be, and what is honored if it is" }
+            }
+          }
+        }
       },
       "refs": [{ "field": "obligation", "to": "obligation" }],
       "decision_class": "public-commitment",
@@ -334,7 +1203,54 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "price_list": { "type": "string", "description": "The price list id the lines were drawn from" },
-        "terms": { "type": "string", "description": "The payment and delivery terms, and any term that is not the standard one" }
+        "terms": { "type": "string", "description": "The payment and delivery terms, and any term that is not the standard one" },
+        "schedule": {
+          "type": "array",
+          "description": "The stages of delivery the offer promises, in order. A stage is dated either by a calendar day or by a number of days after the customer accepts",
+          "items": {
+            "type": "object",
+            "required": ["id", "stage"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "stage": { "type": "string", "minLength": 1, "description": "What happens or is handed over, in a few words" },
+              "line": { "type": "string", "description": "The quote line id it delivers, when it is for one line" },
+              "starts": { "type": "string", "format": "date", "description": "The day the stage starts, when it is fixed" },
+              "due": { "type": "string", "format": "date", "description": "The day it is delivered, when it is fixed" },
+              "days_after_acceptance": { "type": "integer", "minimum": 0, "description": "Days from the customer's acceptance to delivery, when no calendar day is fixed" }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "What has to be true for the price and the dates to hold, and what the offer leaves out, one plain sentence each",
+          "items": {
+            "type": "object",
+            "required": ["kind", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": ["assumption", "exclusion"],
+                "description": "assumption: something that must hold. exclusion: something the price does not cover"
+              },
+              "text": { "type": "string", "minLength": 1, "description": "The assumption or exclusion, in a sentence the customer can read" }
+            }
+          }
+        },
+        "revision": {
+          "type": "object",
+          "required": ["supersedes", "cause", "reason"],
+          "additionalProperties": false,
+          "description": "Set when this quote replaces an earlier one. What changed is read by comparing the two, so only the link and the reason are kept",
+          "properties": {
+            "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The quote id this one replaces" },
+            "cause": {
+              "enum": ["customer-request", "negotiation", "better-estimate", "scope-change", "error", "expired", "other"],
+              "description": "What set the change off, so causes can be counted"
+            },
+            "reason": { "type": "string", "minLength": 1, "description": "Why the offer changed, in a sentence" }
+          }
+        }
       },
       "refs": [
         { "field": "party", "to": "party" },
@@ -364,9 +1280,12 @@
         "quote": { "type": "string", "description": "The quote id it accepts" },
         "issue_date": { "type": "string", "format": "date", "description": "The day the order was placed" },
         "lines": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["id", "description", "quantity"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "description", "quantity"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "description": { "type": "string", "minLength": 1 },
@@ -374,13 +1293,25 @@
               "quantity": { "type": "number", "minimum": 0 },
               "unit": { "type": "string" },
               "unit_price": {
-                "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
               },
               "amount": {
-                "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-              }
+              },
+              "answer": {
+                "enum": ["accepted", "changed", "refused", "added"],
+                "description": "The seller's answer to this line; added is a line the seller put in, such as a substitute"
+              },
+              "answer_reason": { "type": "string", "description": "Why it was changed or refused" },
+              "replaces": { "type": "string", "description": "The line id this one stands in for, on an added line", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "promised_by": { "type": "string", "description": "The date promised for this line, when it differs from the order's", "format": "date" },
+              "asked": { "type": "string", "description": "What the buyer asked for, when the line as accepted differs from it" }
             }
           }
         },
@@ -390,17 +1321,140 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "delivery": {
-          "type": "object", "additionalProperties": false,
-          "description": "When and where it is wanted; a full address stays in the system of record the source map names",
+          "type": "object",
+          "additionalProperties": false,
+          "description": "When, where and how it is wanted; a full address stays in the system of record the source map names",
           "properties": {
-            "requested_by": { "type": "string", "format": "date" },
-            "promised_by": { "type": "string", "format": "date" },
+            "requested_by": { "type": "string", "format": "date", "description": "The day the customer asked for it" },
+            "promised_by": { "type": "string", "format": "date", "description": "The day the business promised it" },
             "place": { "type": "string", "description": "The site or place name it goes to, such as a venue, a branch or online" },
-            "delivered_on": { "type": "string", "format": "date" }
+            "delivered_on": { "type": "string", "format": "date", "description": "The day it was delivered" },
+            "method": {
+              "type": "string",
+              "description": "How it reaches the customer, as agreed on the order",
+              "enum": ["collection", "post", "courier", "freight", "own-delivery", "electronic", "on-site"]
+            }
           }
         },
         "payment_terms": { "type": "string", "description": "When payment is due and on what basis" },
-        "engagement": { "type": "string", "description": "The service delivery engagement id this order starts, when it starts one" }
+        "engagement": { "type": "string", "description": "The service delivery engagement id this order starts, when it starts one" },
+        "adjustments": {
+          "type": "array",
+          "description": "Each discount taken off the order and each charge added to it, with the rule or campaign a discount came from. The line amounts are before these. Total is before tax, so a tax entry comes on top of it, and the amount payable is worked out and never stored",
+          "items": {
+            "type": "object",
+            "required": ["kind", "reason", "amount"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["discount", "delivery", "tax", "optional-extra", "other"] },
+              "reason": { "type": "string", "description": "What it is for, in words the buyer would recognize", "minLength": 1 },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "How much, always as a positive number; a discount is taken off and every other kind is added",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "line": { "type": "string", "description": "The id of the order line it applies to; left out when it applies to the whole order" },
+              "agreed_by_buyer": { "type": "boolean", "description": "Whether the buyer said yes to it, which an optional extra needs" },
+              "price_list": { "type": "string", "description": "The price list id a discount came from" },
+              "discount": { "type": "string", "description": "The id of the discount on that price list" },
+              "offer_rule": { "type": "string", "description": "The id of the offer rule on that price list that picked it" },
+              "campaign": { "type": "string", "description": "The campaign id that offered it" }
+            }
+          }
+        },
+        "point_of_sale": {
+          "type": "object",
+          "description": "Where and by whom the sale was taken",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "channel": { "type": "string", "description": "The channel id it was sold through, such as one shop, a market stall or the website" },
+            "till": { "type": "string", "description": "The till or terminal it was rung up on, when an outlet has more than one" },
+            "by": { "type": "string", "description": "The person or role who served the customer; left out when the customer bought unaided" }
+          }
+        },
+        "buyer_terms": {
+          "type": "object",
+          "description": "The terms the buyer was given with the order and how they were sent",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "confirmed_at": { "type": "string", "format": "date-time", "description": "When the confirmation and terms were sent" },
+            "medium": { "enum": ["email", "download", "paper", "other"], "description": "The form they were sent in, which the buyer must be able to keep" },
+            "terms": { "type": "string", "description": "The version or path of the terms that applied" },
+            "cancel_until": { "type": "string", "format": "date", "description": "The last day the buyer may cancel without a reason" },
+            "cancel_how": { "type": "string", "description": "How the buyer cancels, and who pays to return the goods" },
+            "cancel_right_waived_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the buyer agreed to lose the right to cancel, such as before an instant download"
+            }
+          }
+        },
+        "buyer_reference": { "type": "string", "description": "The buyer's own number for this order, such as its purchase order number" },
+        "acceptance_checks": {
+          "type": "array",
+          "description": "What was checked before the order was accepted",
+          "items": {
+            "type": "object",
+            "description": "One check",
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "enum": ["matches-quote", "credit", "availability", "extra-cost", "legal", "other"],
+                "description": "What was looked at; extra-cost asks whether the order needs labour or stock the business would not otherwise pay for"
+              },
+              "result": { "enum": ["pass", "fail", "waived"], "description": "waived: it failed or was skipped and a person accepted that" },
+              "note": { "type": "string", "description": "What was found, or why it was waived" },
+              "checked_on": { "type": "string", "description": "When it was checked", "format": "date" },
+              "checked_by": { "type": "string", "description": "The person or role who checked" }
+            },
+            "required": ["check", "result", "checked_on"]
+          }
+        },
+        "fulfilment": {
+          "type": "object",
+          "description": "How this order is to be filled",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "enum": ["from-stock", "make-to-order", "service", "partner", "digital", "mixed"],
+              "description": "The way it is filled; mixed when its lines go different ways"
+            },
+            "process": { "type": "string", "description": "The process id it follows", "pattern": "^[a-z0-9][a-z0-9-]*$" }
+          },
+          "required": ["route"]
+        },
+        "amendments": {
+          "type": "array",
+          "description": "Each change or delay after the order was accepted, oldest first",
+          "items": {
+            "type": "object",
+            "description": "One change",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "The change's id within the order", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "on": { "type": "string", "description": "When it was raised or the customer was told", "format": "date" },
+              "kind": {
+                "enum": ["delay", "quantity", "substitution", "price", "delivery", "cancellation", "other"],
+                "description": "What sort of change it is"
+              },
+              "change": { "type": "string", "description": "What changed" },
+              "reason": { "type": "string", "description": "Why" },
+              "asked_by": { "enum": ["customer", "business"], "description": "Which side wanted it" },
+              "previous_date": { "type": "string", "description": "The date promised before this change", "format": "date" },
+              "revised_date": { "type": "string", "description": "The new date, absent when none can be given", "format": "date" },
+              "answer": { "enum": ["agreed", "cancelled", "no-answer"], "description": "What the customer chose when asked" },
+              "answered_on": { "type": "string", "description": "When the customer answered", "format": "date" },
+              "interaction": { "type": "string", "description": "The interaction id in which it was put to the customer" },
+              "lines": { "type": "array", "items": { "type": "string" }, "description": "The ids of the order lines it touches; the whole order when absent" }
+            },
+            "required": ["id", "on", "kind", "change", "asked_by"]
+          }
+        },
+        "campaign": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The campaign id that brought the order, when one did" }
       },
       "refs": [
         { "field": "customer", "to": "customer" },
@@ -445,7 +1499,67 @@
         },
         "study": { "type": "string", "description": "The market study id the numbers came from" },
         "priority": { "enum": ["primary", "secondary", "out-of-scope"], "description": "Whether the business is pursuing it now" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What buyers in the segment want and how they buy, as the study it cites found. segment.definition says who they are",
+          "properties": {
+            "needs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What they are trying to get done or to avoid" },
+            "buying_behaviour": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Where, when and how often they buy, and what they use today"
+            },
+            "buying_criteria": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What they weigh when choosing, most important first" },
+            "price_sensitivity": { "enum": ["low", "medium", "high", "unknown"], "description": "How much a change in price changes whether they buy" },
+            "outcomes": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "The results they hope for once the need is met, in their terms"
+            }
+          }
+        },
+        "potential_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The inputs to the estimate of what the segment could be worth in a year that size and deal_size do not hold. The potential itself is computed and read as a metric reading",
+          "properties": {
+            "would_buy_share": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The part of size.buyers who would use this kind of product at all, from 0 to 1",
+              "properties": { "low": { "type": "number", "minimum": 0, "maximum": 1 }, "high": { "type": "number", "minimum": 0, "maximum": 1 } }
+            },
+            "purchases_per_year": { "type": "number", "minimum": 0, "description": "How many purchases one buyer makes in a year" },
+            "expected_share": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The part of those buyers the business expects to win, from 0 to 1",
+              "properties": { "low": { "type": "number", "minimum": 0, "maximum": 1 }, "high": { "type": "number", "minimum": 0, "maximum": 1 } }
+            },
+            "assumptions": {
+              "type": "array",
+              "description": "What has to hold for these inputs to hold",
+              "items": {
+                "type": "object",
+                "required": ["statement"],
+                "additionalProperties": false,
+                "properties": {
+                  "statement": { "type": "string", "minLength": 1 },
+                  "basis": { "type": "string", "description": "The source or reasoning behind it" }
+                }
+              }
+            },
+            "price_per_purchase": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "What one purchase is worth, when it differs from deal_size",
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "icp", "to": "icp" },
@@ -482,11 +1596,14 @@
           "type": "array",
           "description": "Where the numbers and statements came from",
           "items": {
-            "type": "object", "required": ["name"], "additionalProperties": false,
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
             "properties": {
               "name": { "type": "string", "minLength": 1 },
               "url": { "type": "string", "format": "uri" },
-              "published": { "type": "string", "format": "date" }
+              "published": { "type": "string", "format": "date" },
+              "read": { "type": "string", "format": "date", "description": "The day it was read" }
             }
           }
         },
@@ -504,29 +1621,60 @@
         },
         "trends": {
           "type": "array",
-          "description": "What is moving and which way, including social and cultural change",
+          "description": "What is moving and which way, including social and cultural change, with how settled each trend is, what drives it and what would turn it",
           "items": {
-            "type": "object", "required": ["id", "statement"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "statement"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "statement": { "type": "string", "minLength": 1 },
               "direction": { "enum": ["rising", "flat", "falling", "unclear"] },
               "horizon": { "type": "string", "description": "Over what period it is said to hold" },
-              "evidence": { "type": "string" }
+              "evidence": { "type": "string" },
+              "settled": { "type": "boolean", "description": "False for an early signal it is too soon to call a trend, true once the evidence bears it out" },
+              "promote_when": { "type": "string", "minLength": 1, "description": "For a signal, the reading that would make it an established trend" },
+              "drivers": {
+                "type": "array",
+                "description": "Why it is happening",
+                "items": {
+                  "type": "object",
+                  "required": ["cause", "basis"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cause": { "type": "string", "minLength": 1 },
+                    "basis": { "enum": ["evidenced", "hypothesis"], "description": "Whether the evidence shows this cause or it is still a guess" },
+                    "evidence": { "type": "string", "description": "The source or record behind it, when evidenced" }
+                  }
+                }
+              },
+              "reversed_by": { "type": "string", "minLength": 1, "description": "What would turn the trend, and the first sign of it" }
             }
           }
         },
         "counts": {
           "type": "array",
-          "description": "The numbers the study produced, demographic counts included, each dated and sourced",
+          "description": "The numbers the study produced, demographic counts included, each dated and sourced. A count of sales can also name the product, the place, the competitor and the start of the period, so a market share can be worked out from it. A price read at a rival can name the channel it was read in and which price it is",
           "items": {
-            "type": "object", "required": ["measure", "value"], "additionalProperties": false,
+            "type": "object",
+            "required": ["measure", "value"],
+            "additionalProperties": false,
             "properties": {
               "measure": { "type": "string", "minLength": 1 },
               "value": { "type": "number" },
               "unit": { "type": "string" },
               "as_of": { "type": "string", "format": "date" },
-              "source": { "type": "string" }
+              "source": { "type": "string" },
+              "period_start": {
+                "type": "string",
+                "format": "date",
+                "description": "The first day of the period counted, when the figure covers a period that ends on as_of"
+              },
+              "product": { "type": "string", "description": "The product id whose market is counted, when the figure is for one product's market" },
+              "place": { "type": "string", "description": "The country, region or town the figure covers" },
+              "competitor": { "type": "string", "description": "The competitor id the figure belongs to; left out when it is for the whole market" },
+              "channel": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The channel id the figure is for, or in which a price was read" },
+              "price_kind": { "enum": ["regular", "promotional", "members"], "description": "For a price, which price it is" }
             }
           }
         },
@@ -544,7 +1692,49 @@
         },
         "limitations": { "type": "string", "description": "What the study cannot say, and why" },
         "market": { "type": "string", "description": "The market id it studied" },
-        "segments": { "type": "array", "items": { "type": "string" }, "description": "The segment ids it bears on" }
+        "segments": { "type": "array", "items": { "type": "string" }, "description": "The segment ids it bears on" },
+        "fieldwork": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Who the study was meant to speak for, how the people asked were chosen from them and what they were asked",
+          "properties": {
+            "population": { "type": "string", "minLength": 1, "description": "Everyone the findings are meant to be true of" },
+            "frame": { "type": "string", "minLength": 1, "description": "The list or place the sample was drawn from" },
+            "selection": {
+              "enum": ["census", "random", "stratified", "quota", "purposive", "snowball", "convenience"],
+              "description": "How people were picked from the frame"
+            },
+            "approached": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many were asked to take part; the response rate is computed from this and method.size"
+            },
+            "instrument": { "type": "string", "minLength": 1, "description": "The record or raw source that holds the questionnaire or discussion guide as used" }
+          }
+        },
+        "conclusions": {
+          "type": "array",
+          "description": "What the study concludes and what it recommends doing, in order of importance",
+          "items": {
+            "type": "object",
+            "required": ["id", "statement"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "statement": { "type": "string", "minLength": 1, "description": "The conclusion in one sentence" },
+              "rests_on": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "The ids of the findings, trends or comparison subjects of this study that it follows from"
+              },
+              "recommendation": {
+                "enum": ["proceed", "invest", "maintain", "study-further", "withdraw", "none"],
+                "description": "The course the study recommends; the decision itself is a decision record"
+              },
+              "action": { "type": "string", "minLength": 1, "description": "What to do, in one sentence" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "market", "to": "market-anatomy" },
@@ -568,9 +1758,12 @@
         "scope": { "type": "string", "description": "Where the journey starts and where it ends, such as first hearing of the business to the first payment" },
         "context": { "type": "string", "description": "The context of use: where the person is, on what device, and what else is going on when they meet the business" },
         "stages": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["id", "name"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "name": { "type": "string", "minLength": 1 },
@@ -581,14 +1774,44 @@
               "counted_by": { "type": "string", "description": "The record or route that would show someone reached this stage" },
               "reached": { "type": "integer", "minimum": 0, "description": "How many got this far, counted from that record" },
               "as_of": { "type": "string", "format": "date" },
-              "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" }
+              "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" },
+              "starts_when": {
+                "type": "string",
+                "description": "The event that starts this stage for a person, such as joining, a first purchase or 60 days with no order"
+              },
+              "timing": { "type": "string", "description": "How soon the contact follows that event, and the most often it may be repeated" }
             }
           }
         },
         "evaluation": { "type": "string", "description": "How the journey was checked: walked as a buyer, watched, or counted from records, and when" },
         "proposed_fix": { "type": "string", "description": "The one change that would lose the fewest buyers, and which stage it is at" },
         "decision": { "type": "string", "description": "The decision id the proposed fix was raised as" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "crossings": {
+          "type": "array",
+          "description": "Where the journey spans two channels: the person moves between them, or the same step is offered in both",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stage", "from_channel", "to_channel", "kind"],
+            "properties": {
+              "stage": { "type": "string", "description": "The stage id it happens at" },
+              "from_channel": { "type": "string", "description": "The channel id the person comes from" },
+              "to_channel": { "type": "string", "description": "The channel id they move to, or that serves the same step" },
+              "kind": {
+                "enum": ["move", "alternative"],
+                "description": "move: the person changes channel and carries on. alternative: the same step is offered in both channels"
+              },
+              "touchpoint": { "type": "string", "description": "What they meet in the second channel" },
+              "carries": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "What must follow the person so they never repeat it, such as the basket, the order or the question already asked"
+              },
+              "breaks": { "type": "string", "description": "What goes wrong there, as observed rather than as feared" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "segment", "to": "segment" },

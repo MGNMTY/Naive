@@ -41,7 +41,7 @@
     "objectives": {
       "type": "array",
       "minItems": 1,
-      "description": "What the period must make true, each tied to a goal and a number",
+      "description": "What the period must make true, each tied to a goal and a number, with the product, segment and channel the target is for, the metric that reads it and who answers for it",
       "items": {
         "type": "object",
         "required": [
@@ -67,11 +67,36 @@
             "description": "What is counted"
           },
           "target": {
-            "type": "number"
+            "type": "number",
+            "description": "The figure this plan has to reach by its date. When a metric is named, the standing target stays on the metric and this one holds for the plan only"
           },
           "by": {
             "type": "string",
             "format": "date"
+          },
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The product id the target is for. Left out when it covers every product"
+          },
+          "segment": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The segment id the target is for. Left out when it covers every segment of the plan"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The channel id the target is for. Left out when it covers every channel"
+          },
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The metric id that reads the measure. The calculation, the source, how often it is read and the starting figure are read from the metric and its readings"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person or role who answers for this objective. Left out when it is the plan's owner"
           }
         }
       }
@@ -143,6 +168,37 @@
     "owner": {
       "type": "string",
       "description": "The person or role who answers for it"
+    },
+    "channels": {
+      "type": "array",
+      "description": "The channels this plan sells and promotes through, and the part each one plays in it",
+      "items": {
+        "type": "object",
+        "required": [
+          "channel",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The channel id"
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "secondary",
+              "test"
+            ],
+            "description": "primary: most sales are expected here. secondary: it supports the primary one. test: tried on a small scale to learn whether it works"
+          },
+          "job": {
+            "type": "string",
+            "description": "What the channel is there to do in this plan only, in a sentence, such as bring first enquiries or take the order"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

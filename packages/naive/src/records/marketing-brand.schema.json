@@ -111,6 +111,26 @@
           "note": { "type": "string" }
         }
       }
+    },
+    "associations": {
+      "type": "array",
+      "description": "What the brand is meant to be known for, against its rivals. How strongly customers hold each today is a metric reading, not kept here.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "kind"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "Unique within the brand, so a metric can name the association it measures" },
+          "statement": { "type": "string", "minLength": 1, "description": "What a customer should think of when they meet the brand, in one short sentence" },
+          "kind": {
+            "type": "string",
+            "enum": ["parity", "difference"],
+            "description": "parity: what it must match in its rivals to be credible. difference: what sets it apart from them"
+          },
+          "against": { "type": "array", "items": { "type": "string" }, "description": "The competitor ids it is judged against on this point" },
+          "proof": { "type": "string", "description": "The record that shows it is true, as a route. A difference with none is a hope" }
+        }
+      }
     }
   }
 }

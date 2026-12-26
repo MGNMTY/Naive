@@ -54,7 +54,7 @@
     "lines": {
       "type": "array",
       "minItems": 1,
-      "description": "One line per thing on offer; a package is a line whose includes names what it holds",
+      "description": "One line per thing on offer, with the channel it is sold through, how the price was set and how far it may move",
       "items": {
         "type": "object",
         "required": [
@@ -112,13 +112,82 @@
               "type": "string"
             },
             "description": "What a package line holds"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel id the price is for, when the same thing costs a different amount elsewhere"
+          },
+          "price_kind": {
+            "enum": [
+              "charged",
+              "suggested-retail"
+            ],
+            "description": "Charged is what the business asks its own buyer to pay; suggested-retail is what it advises a shop to charge the shopper. Charged when absent"
+          },
+          "method": {
+            "enum": [
+              "cost-plus",
+              "value",
+              "competitive",
+              "penetration",
+              "premium",
+              "ability-to-pay",
+              "set-by-authority"
+            ],
+            "description": "How the price was set"
+          },
+          "method_note": {
+            "type": "string",
+            "description": "What the method was applied to, such as the markup used or the value the group gets, naming the record each figure comes from"
+          },
+          "change_reason": {
+            "type": "string",
+            "description": "Why this price differs from the one on the list it supersedes, in words a customer could be given"
+          },
+          "lowest": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The lowest this price may go without a new approval",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "highest": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The highest this price may go without a new approval",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
           }
         }
       }
     },
     "discounts": {
       "type": "array",
-      "description": "The discounts a quote may use without asking again",
+      "description": "The discounts a quote may use without asking again, each with who may have it, what it covers, when it runs and what must be shown to claim it",
       "items": {
         "type": "object",
         "required": [
@@ -140,6 +209,110 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100
+          },
+          "for": {
+            "enum": [
+              "end-customer",
+              "reseller",
+              "distributor",
+              "retailer",
+              "vendor"
+            ],
+            "description": "Who the discount is offered to. End-customer when absent"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The line ids it covers; every line on the list when absent"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "A fixed amount off one unit, used in place of percent",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "pass_through_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The share of it a reseller or distributor must pass on to its own buyer"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it applies, when that is not the list's own first day"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it applies, when that is not the list's own last day"
+          },
+          "proof": {
+            "type": "string",
+            "description": "What the buyer or reseller must show or send to get it, and by when"
+          },
+          "reference": {
+            "type": "object",
+            "required": [
+              "kind",
+              "price"
+            ],
+            "additionalProperties": false,
+            "description": "The higher price the offer is compared with when it is advertised",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "was",
+                  "after-promotion",
+                  "introductory",
+                  "recommended-retail",
+                  "competitor"
+                ],
+                "description": "What the higher price is"
+              },
+              "price": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "description": "The higher price that is shown",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "source": {
+                "type": "string",
+                "description": "Where the higher price can be seen, such as the earlier price list or the page it was read on"
+              }
+            }
+          },
+          "campaign": {
+            "type": "string",
+            "description": "The campaign id that runs it, which holds its audience, channels and budget"
           }
         }
       }
@@ -155,6 +328,200 @@
     "supersedes": {
       "type": "string",
       "description": "The price list id this one replaces"
+    },
+    "territory": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
+      },
+      "description": "The places the prices apply to, as ISO 3166 country or region codes such as US or US-TX; everywhere the business sells when absent"
+    },
+    "order_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The smallest and largest order, by value, that these prices cover; a larger order is quoted on its own",
+      "properties": {
+        "minimum": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "The smallest order accepted at these prices",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "maximum": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "The largest order these prices cover without a separate quote",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "description": "How each package on the list was put together, one entry per package line. What it holds and costs the buyer stays on the line",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line"
+        ],
+        "properties": {
+          "line": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The id of the package's line in lines"
+          },
+          "segment": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The segment id it is built for"
+          },
+          "parts": {
+            "type": "array",
+            "description": "Each part that was weighed for it, with the ones left out",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "part",
+                "role"
+              ],
+              "properties": {
+                "part": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The part, as includes names it"
+                },
+                "role": {
+                  "enum": [
+                    "main-draw",
+                    "supporting",
+                    "sold-apart",
+                    "left-out"
+                  ],
+                  "description": "main-draw: the reason people buy it. supporting: adds value but would not sell it alone. sold-apart: offered beside it at its own price. left-out: weighed and dropped"
+                },
+                "why": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Why it has that role"
+                }
+              }
+            }
+          },
+          "presentation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How a buyer meets it: a printed box, a page, a proposal, and what it must look like"
+          }
+        }
+      }
+    },
+    "offer_rules": {
+      "type": "array",
+      "description": "The rules that pick an offer for one customer, each naming who it is for, what they get and the evidence it rests on; a customer who meets no rule pays the ordinary price",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "when",
+          "priority"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "discount"
+            ]
+          },
+          {
+            "required": [
+              "lines"
+            ]
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The rule's id within this list",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "segment": {
+            "type": "string",
+            "description": "The segment id of the customers it is for, when it is for one group",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "when": {
+            "type": "string",
+            "description": "The purchase or behaviour that sets it off, written so it can be checked against the records with no judgment",
+            "minLength": 1
+          },
+          "discount": {
+            "type": "string",
+            "description": "The id of the discount on this list the customer gets",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The ids of the lines on this list to recommend, a bundle included",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The order rules are tried in, 1 first; the first rule a customer meets is the one used"
+          },
+          "valid_from": {
+            "type": "string",
+            "description": "The first day the rule runs, when it is shorter than the list. Left out when the rule gives a discount, whose own dates hold",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": "string",
+            "description": "The last day the rule runs, on the same terms",
+            "format": "date"
+          },
+          "uses_per_customer": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many times one customer may use it; no limit when absent"
+          },
+          "basis": {
+            "type": "string",
+            "description": "The record the rule rests on, as type/id, such as the market study that found the pattern"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

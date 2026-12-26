@@ -127,6 +127,97 @@
       "type": "string",
       "description": "The person or role who answers for it"
     },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The unit members earn and redeem, what one unit is worth and when unused units lapse",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "description": "What one unit is called, such as a point, a stamp or a dollar of credit"
+        },
+        "value": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "What one unit is worth to the member when redeemed",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "description": "ISO 4217 code, such as USD",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "lapses_after_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many days unused credit lasts. Absent when it never lapses"
+        },
+        "lapse_counts_from": {
+          "enum": [
+            "earned",
+            "last-activity"
+          ],
+          "description": "Whether the days run from when the credit was earned or from the member's last activity"
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "Each change made to the program's rules and what it does to people already in it. The choice and its reasons stay on the decision it names",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "takes_effect",
+          "credit_held"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique within the program",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision record id that settled the change",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "takes_effect": {
+            "type": "string",
+            "description": "The day the new rules apply",
+            "format": "date"
+          },
+          "members_told_on": {
+            "type": "string",
+            "description": "The day members are told",
+            "format": "date"
+          },
+          "credit_held": {
+            "type": "string",
+            "description": "What becomes of credit earned under the old rules",
+            "minLength": 1
+          },
+          "levels_held": {
+            "type": "string",
+            "description": "What becomes of the level a member already reached"
+          },
+          "undo": {
+            "type": "string",
+            "description": "How the change is reversed, until when it can be, and what is honored if it is"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -117,6 +117,708 @@
       "type": "string",
       "description": "The person or role who answers for it"
     },
+    "assessment": {
+      "type": "object",
+      "description": "The case for this channel: why it is needed, what else was looked at and how it rates on each criterion. What tests later show is the verdict",
+      "additionalProperties": false,
+      "properties": {
+        "needed_because": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the business needs it, in one or two sentences"
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What it could do that the channels in use could not when the case was made, such as replying at once. The part it plays now is its role"
+        },
+        "alternatives": {
+          "type": "array",
+          "description": "The channels considered in its place",
+          "items": {
+            "type": "object",
+            "required": [
+              "channel",
+              "why_not"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "The channel id considered"
+              },
+              "why_not": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why it was not enough"
+              }
+            }
+          }
+        },
+        "retire_when": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What would make the business close it, and by when it is looked at again"
+        },
+        "assessed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When the case was written"
+        },
+        "ratings": {
+          "type": "array",
+          "description": "How the channel rates on each criterion, with the reason. A total or a rank across channels is worked out from these and never stored",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion",
+              "rating",
+              "finding"
+            ],
+            "properties": {
+              "criterion": {
+                "enum": [
+                  "volume",
+                  "price",
+                  "risk",
+                  "work-required",
+                  "past-results",
+                  "cost",
+                  "turnaround",
+                  "lasting-effect",
+                  "fit-with-offering",
+                  "control"
+                ],
+                "description": "What is being judged. lasting-effect is how long the channel's effect holds after spending stops; work-required is the time and skill it asks of the business; past-results is how it did when used before"
+              },
+              "rating": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "1 is poor for the business and 5 is good, on every criterion, so a low-risk channel rates high on risk"
+              },
+              "finding": {
+                "type": "string",
+                "description": "What was found, in one sentence, with the figure where there is one",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "string",
+                "description": "The record or source it rests on"
+              },
+              "assessed_on": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "description": "What the business makes for this channel: the kinds of post on a platform, or the printed pieces in a shop",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The kind of piece, such as short video, poll, poster, shelf card or floor sticker"
+          },
+          "uses": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The feature of the medium it takes advantage of"
+          },
+          "placement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it appears, such as a profile, a story, eye level on the shelf, the end of an aisle or the counter"
+          },
+          "specification": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Its size, length, colours or material"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many are made, for something physical"
+          },
+          "every": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How often one goes out, such as twice a week, for something published"
+          }
+        }
+      }
+    },
+    "cost_items": {
+      "type": "array",
+      "description": "What it costs to sell through this channel, split by kind, with who keeps each charge, so channels can be compared on the same costs. When this is filled in, it is used in place of the single figure in cost",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "labour",
+              "packaging",
+              "delivery",
+              "freight",
+              "handling",
+              "warehousing",
+              "insurance",
+              "marketing",
+              "payment-processing",
+              "listing-fee",
+              "retailer-margin",
+              "distributor-margin",
+              "commission",
+              "other"
+            ],
+            "description": "What the cost is for. delivery brings one order to its buyer; freight moves stock in bulk to a warehouse or a partner"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The cost in money, when it is not a share of the price",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The cost as a share, such as a retailer's margin or a card fee"
+          },
+          "basis": {
+            "enum": [
+              "per-unit",
+              "per-sale",
+              "per-month",
+              "per-year"
+            ],
+            "description": "What the money amount is per; left out for a share of the price"
+          },
+          "source": {
+            "type": "string",
+            "description": "The record or quote the figure comes from"
+          },
+          "taken_by": {
+            "type": "string",
+            "description": "Who keeps this charge: the partner id, or the name when no partner record exists. Left out for our own costs"
+          },
+          "percent_of": {
+            "enum": [
+              "resale-price",
+              "purchase-price",
+              "sale-value"
+            ],
+            "description": "What percent is a share of; the resale price when absent"
+          },
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The product id the cost is for; left out when it is the same for every product"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "amount"
+            ]
+          },
+          {
+            "required": [
+              "percent"
+            ]
+          }
+        ]
+      }
+    },
+    "intermediaries": {
+      "type": "array",
+      "description": "The outside organizations between the business and the buyer, in order starting from the business. An empty list means the business sells direct",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "partner": {
+            "type": "string",
+            "description": "The partner id of the organization, when the business keeps one"
+          },
+          "name": {
+            "type": "string",
+            "description": "Who or what sort of organization it is, when there is no partner record yet"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "broker",
+              "distributor",
+              "wholesaler",
+              "retailer",
+              "marketplace",
+              "carrier",
+              "fulfilment",
+              "other"
+            ],
+            "description": "What it is in the chain"
+          },
+          "does": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "sells",
+                "promotes",
+                "ships",
+                "handles",
+                "transports",
+                "stores",
+                "insures",
+                "finances",
+                "installs",
+                "supports"
+              ]
+            },
+            "description": "The work it does for the channel"
+          },
+          "takes_title": {
+            "type": "boolean",
+            "description": "True when it buys the goods and sells them on, so it sets the next price"
+          }
+        }
+      }
+    },
+    "role": {
+      "type": "string",
+      "description": "What this channel does that the others in the mix do not, and what it passes to them or takes from them, in one or two sentences",
+      "minLength": 1
+    },
+    "objectives": {
+      "type": "array",
+      "description": "What this channel must achieve whichever plan is running. What it must do for one plan is on that plan. The measure, its target and its date are kept on the metric each one names",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "statement": {
+            "type": "string",
+            "description": "What the channel must achieve, in one sentence",
+            "minLength": 1
+          },
+          "serves": {
+            "type": "string",
+            "description": "The goal id, or marketing plan id and objective id written <plan>/<objective>, it serves"
+          },
+          "metric": {
+            "type": "string",
+            "description": "The metric id that shows it; the target stays on the metric"
+          }
+        }
+      }
+    },
+    "segment_fit": {
+      "type": "array",
+      "description": "How the channel fits each segment and the part it is chosen to play there. One entry per segment; counted figures stay on the study or reading it cites",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "segment",
+          "fit"
+        ],
+        "properties": {
+          "segment": {
+            "type": "string",
+            "description": "The segment id"
+          },
+          "use": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "rarely",
+              "never",
+              "unknown"
+            ],
+            "description": "How often buyers in the segment use this channel"
+          },
+          "engages_by": {
+            "type": "string",
+            "description": "What they do there, such as read, ask, compare or buy"
+          },
+          "used_for": {
+            "type": "string",
+            "description": "What they turn to it for, in their terms"
+          },
+          "trusted": {
+            "enum": [
+              "yes",
+              "partly",
+              "no",
+              "unknown"
+            ],
+            "description": "Whether they trust it for that"
+          },
+          "reached": {
+            "enum": [
+              "yes",
+              "partly",
+              "no",
+              "unknown"
+            ],
+            "description": "Whether the business reaches this segment through it today"
+          },
+          "fit": {
+            "enum": [
+              "strong",
+              "partial",
+              "weak",
+              "unknown"
+            ],
+            "description": "The judgment on the pair"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The market study, metric reading or interview the entry rests on"
+          },
+          "part": {
+            "enum": [
+              "lead",
+              "support",
+              "not-used"
+            ],
+            "description": "The part the channel is chosen to play for this segment. The channel audience names the segment whose part is lead. Absent until a choice is made"
+          },
+          "contact_rate": {
+            "type": "string",
+            "description": "How often a buyer in the segment should hear from the business here, such as once a week"
+          }
+        }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "per",
+        "maximum"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "description": "What is counted, such as orders, units, calls or visitors",
+          "minLength": 1
+        },
+        "per": {
+          "enum": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "The period the figures are over"
+        },
+        "maximum": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The most it can put through in one period as it stands"
+        },
+        "limited_by": {
+          "type": "string",
+          "description": "The one thing that holds it there, such as packing hands, a vehicle or an account limit"
+        },
+        "expandable_to": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The most it could reach if that limit were lifted"
+        },
+        "lead_time_days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Days from the decision to having the larger capacity"
+        },
+        "how": {
+          "type": "string",
+          "description": "What would have to be done to get there"
+        },
+        "shared_with": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What else draws on the same capacity: channel ids, or another customer of the partner in plain words"
+        },
+        "evidence": {
+          "type": "string",
+          "description": "What the maximum rests on: a partner's statement, a test or a past peak"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "description": "How much the channel can put through, what holds it there and how far and how soon it can grow. The shortfall against demand is worked out and never stored"
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "website",
+            "app",
+            "marketplace-listing",
+            "shop",
+            "flagship-shop",
+            "small-shop",
+            "shop-in-shop",
+            "kiosk",
+            "pop-up",
+            "market-stall",
+            "showroom",
+            "mobile-unit",
+            "phone",
+            "other"
+          ],
+          "description": "The form in which the customer meets the business"
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a customer can get or do there, one line each, such as try a product, collect an order or ask for help"
+        },
+        "floor_area": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "enum": [
+                "square-metres",
+                "square-feet"
+              ]
+            }
+          },
+          "description": "The size it is planned at, for a physical format"
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The equipment and staffing one instance takes to run, one line each"
+        },
+        "site_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a place must have to be chosen for this format, each one a test a site can pass or fail"
+        }
+      },
+      "description": "The form this channel takes where the customer meets it, such as a website, a shop or a pop-up. One channel record per format"
+    },
+    "influences": {
+      "type": "array",
+      "description": "Dated events that could have moved this channel's results, ours or outside, each with how much it is judged to have mattered. One judged to have had no effect stays on the list, so it is not looked into twice",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "happened_on",
+          "what",
+          "origin"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique within the channel",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "happened_on": {
+            "type": "string",
+            "description": "The day it happened or began",
+            "format": "date"
+          },
+          "until": {
+            "type": "string",
+            "description": "The day it ended, when it lasted",
+            "format": "date"
+          },
+          "what": {
+            "type": "string",
+            "description": "What happened, in one line",
+            "minLength": 1
+          },
+          "origin": {
+            "enum": [
+              "ours",
+              "outside"
+            ],
+            "description": "Whether the business did it, such as a site change, or it happened outside, such as a holiday or a search ranking change"
+          },
+          "metric": {
+            "type": "string",
+            "description": "The metric id whose readings it bears on",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "unclear"
+            ],
+            "description": "Which way it pushed the figure"
+          },
+          "weight": {
+            "enum": [
+              "main",
+              "part",
+              "none",
+              "not-judged"
+            ],
+            "description": "How much of the change it explains beside the channel's own work: the main cause, part of it, none (looked at and ruled out), or not judged yet"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "What the judgment rests on: a record route or a public page"
+          }
+        }
+      }
+    },
+    "improvements": {
+      "type": "array",
+      "description": "The work agreed to repair, expand or close this channel, one entry per action",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "aim",
+          "reason",
+          "action",
+          "progress"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique within the channel",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "aim": {
+            "enum": [
+              "improve",
+              "expand",
+              "close"
+            ],
+            "description": "What the action is for"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The shortfall or the opening it answers",
+            "minLength": 1
+          },
+          "cause": {
+            "type": "string",
+            "description": "Why that shortfall or opening exists, as far as the evidence shows"
+          },
+          "action": {
+            "type": "string",
+            "description": "What will be done",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "description": "The one person or role who does it"
+          },
+          "due": {
+            "type": "string",
+            "description": "The day it should be finished",
+            "format": "date"
+          },
+          "progress": {
+            "enum": [
+              "planned",
+              "active",
+              "done",
+              "dropped"
+            ],
+            "description": "Where the action stands"
+          },
+          "metric": {
+            "type": "string",
+            "description": "The metric id the action should move",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "target": {
+            "type": "number",
+            "description": "The reading that metric should reach because of this action. The channel's standing target stays on the metric"
+          },
+          "done_when": {
+            "type": "string",
+            "description": "What must be true for the action to count as finished"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
