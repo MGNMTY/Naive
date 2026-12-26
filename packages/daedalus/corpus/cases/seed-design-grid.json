@@ -1,0 +1,155 @@
+[
+  {
+    "id": "design-grid-whole",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A design whose every cell is answered, with a part and a proof that are there, is whole.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"--test-name-pattern=a design in the shape is read\", \"packages/daedalus/src/standard/shape-test.ts\"] };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"records\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"records\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"records\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"records\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"], because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "create table guest (id text primary key);\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "design-grid-one-cell-blank",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "One question left out of one aspect is refused, and the cell is named.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"--test-name-pattern=a design in the shape is read\", \"packages/daedalus/src/standard/shape-test.ts\"] };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"records\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"records\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"records\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"records\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"].filter((q) => aspect !== \"authority\" || q !== \"two-at-once\"), because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "create table guest (id text primary key);\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "fail",
+    "says": "records / authority / two-at-once"
+  },
+  {
+    "id": "design-grid-part-gone",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A table that only a comment still names is refused as a part that is not in the code.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"--test-name-pattern=a design in the shape is read\", \"packages/daedalus/src/standard/shape-test.ts\"] };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"records\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"records\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"records\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"records\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"], because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "-- create table guest (id text primary key);\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "fail",
+    "says": "guest: canary.sql defines no table guest"
+  },
+  {
+    "id": "design-grid-proof-gone",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A proof that names a test its file does not hold is refused.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"--test-name-pattern=a guest is kept\", \"packages/daedalus/src/standard/shape-test.ts\"] };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"records\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"records\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"records\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"records\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"], because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "create table guest (id text primary key);\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "fail",
+    "says": "no test in packages/daedalus/src/standard/shape-test.ts is named \"a guest is kept\""
+  },
+  {
+    "id": "design-grid-stand-in-as-real",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A requirement on an outside tool whose test runs against a stand-in, and whose proof does not say so, is refused, and the stand-in is named from the code.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"canary-test.ts\"] };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"outside-tools\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"outside-tools\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"outside-tools\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"outside-tools\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"], because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "create table guest (id text primary key);\n"
+      },
+      {
+        "write": "canary-test.ts",
+        "text": "import { mail } from \"./mail-for-tests.ts\";\ntest(\"a guest is written to\", () => { mail(); });\n"
+      },
+      {
+        "write": "mail-for-tests.ts",
+        "text": "export const mail = () => 1;\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "fail",
+    "says": "The code says a stand-in, mail-for-tests.ts"
+  },
+  {
+    "id": "design-grid-only-a-stand-in",
+    "check": "daedalus:design-grid",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A design proven only against a stand-in is not done, and the report says what is missing and who gives it.",
+    "edits": [
+      {
+        "write": "canary.design.ts",
+        "text": "const aspects = [\"purpose\", \"function\", \"authority\", \"behavior\", \"structure\", \"derivation\", \"effects\", \"observation\"];\nconst proof = { run: [\"node\", \"canary-test.ts\"], standsInFor: \"gmail\" };\nexport const design = {\n  id: \"canary\",\n  groundwork: { done: [[\"node\", \"canary.ts\"]], touches: [{ place: \"outside-tools\" }], decidedBefore: [], usedAs: [] },\n  aspectTests: Object.fromEntries(aspects.map((a) => [a, proof])),\n  plumbing: { guest: { layer: \"outside-tools\", kind: \"table\", file: \"canary.sql\", name: \"guest\" } },\n  outside: [{ service: \"gmail\", needs: \"two test accounts\", from: \"a person\" }],\n  requirements: aspects.map((aspect) => ({ id: aspect, place: \"outside-tools\", aspect, question: \"works\", says: `The ${aspect} of a guest holds.`, plumbing: [\"guest\"], proof })),\n  notApplicable: aspects.map((aspect) => ({ place: \"outside-tools\", aspect, questions: [\"each-error\", \"edges\", \"two-at-once\", \"dies-halfway\"], because: `A canary asks nothing more of ${aspect}.` })),\n};\n"
+      },
+      {
+        "write": "canary.sql",
+        "text": "create table guest (id text primary key);\n"
+      },
+      {
+        "write": "canary-test.ts",
+        "text": "import { mail } from \"./mail-for-tests.ts\";\ntest(\"a guest is written to\", () => { mail(); });\n"
+      },
+      {
+        "write": "mail-for-tests.ts",
+        "text": "export const mail = () => 1;\n"
+      }
+    ],
+    "args": [
+      "canary.design.ts"
+    ],
+    "expect": "fail",
+    "says": "gmail needs two test accounts, from a person"
+  }
+]

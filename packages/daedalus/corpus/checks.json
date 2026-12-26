@@ -40,6 +40,24 @@
     }
   },
   {
+    "id": "daedalus:groundwork",
+    "file": "packages/daedalus/src/checks/check-groundwork.ts",
+    "about": "A design has running code, a finish line that failed before it, every layer it reaches, an answer to each earlier decision near it, and a recorded run as the person it is for (EE-557).",
+    "run": { "_tag": "command", "argv": ["node", "packages/daedalus/src/checks/check-groundwork.ts"] }
+    },
+    {
+    "id": "daedalus:design-grid",
+    "file": "packages/daedalus/src/checks/check-design-grid.ts",
+    "about": "A design answers all five questions in all eight aspects of every place it touches, and every part and proof it names is in the code (EE-556).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-grid.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:tlc",
     "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in a view's models folder, read as the rule it broke.",
@@ -228,6 +246,19 @@
         "{base}",
         "--head",
         "{head}"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:done",
+    "file": "packages/daedalus/src/done/cli.ts",
+    "about": "Each agreed item that is done still is, and no new test or check is run by nothing (EE-409).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/done/cli.ts",
+        "--check"
       ]
     }
   }

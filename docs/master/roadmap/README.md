@@ -87,7 +87,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `preflight`: Preflight guards every build (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-4-view-sections`: Build method 4: the 13-section view check (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
@@ -111,7 +111,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)

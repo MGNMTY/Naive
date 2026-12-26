@@ -11,13 +11,14 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "target": "docs/master/kernel/README.md",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
-    "kind": "bug-path",
-    "target": "docs/master/kernel/models/pin-move/stalecheck.cfg"
+    "kind": "needs-judgment",
+    "breaks": "The rule is held by a model or test in the kernel's own repository since EE-539, so nothing in this repository can break it. Code of this repository that moves a release pin or runs a kernel program again breaks this judgment until the check comes back with it.",
+    "owner": "F-master"
   }
 }

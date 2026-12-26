@@ -950,33 +950,6 @@ def recipe : Table := {
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
   ]
 }
-/-- The relation kind's table, as describe in machine.ts gives it. -/
-def relation : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "active", stage := .done, absorbing := false },
-    { name := "retracted", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "observe", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
-    { kind := "assert", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "amend", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retract", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "lose", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "propose", to := some "proposed", guards := [] },
-    { src := "absent", event := "observe", to := some "active", guards := [] },
-    { src := "proposed", event := "assert", to := some "active", guards := [] },
-    { src := "proposed", event := "reject", to := some "retracted", guards := [] },
-    { src := "active", event := "amend", to := none, guards := [] },
-    { src := "active", event := "retract", to := some "retracted", guards := [] },
-    { src := "active", event := "lose", to := some "retracted", guards := ["observed"] }
-  ]
-}
 /-- The request kind's table, as describe in machine.ts gives it. -/
 def request : Table := {
   states := [

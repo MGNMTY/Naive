@@ -54,6 +54,11 @@
       "why": "The layer of each new folder and the entry of each new technology."
     },
     {
+      "paths": "packages/daedalus/scripts/check-stack-register*.ts",
+      "verdict": "keep",
+      "why": "It reads the Postgres version the database tests accept and the one CI starts for the site, so the stack register, the tests and CI cannot name different ones."
+    },
+    {
       "paths": "package.json",
       "verdict": "keep",
       "why": "Effect's Postgres client, at Effect's own pinned version."
@@ -62,6 +67,11 @@
       "paths": "package-lock.json",
       "verdict": "keep",
       "why": "The same."
+    },
+    {
+      "paths": "packages/naive/src/engine/workflow-wait-test.ts",
+      "verdict": "keep",
+      "why": "Two of its cases wait a fixed number of seconds, which the Postgres tests of this build make too short when one runner carries both. This build gives them something to wait for instead."
     },
     {
       "paths": "test.ts",
