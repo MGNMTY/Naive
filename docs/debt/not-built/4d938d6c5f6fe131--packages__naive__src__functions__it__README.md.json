@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/it/README.md",
+  "anchor": "4d938d6c5f6fe131",
+  "owner": "F-anatomy",
+  "text": "| [what-it-writes.ts](./what-it-writes.ts) | What each activity that writes no record today is to write: the records and fields, where each value comes from, and what the activity does about an input that is missing, not good enough, changed or taken back. Each process states its own in the `what-it-writes.ts` of its folder, in the shape of [`writing.ts`](./writing.ts), and names the activities left out with the reason. It waits for a person to agree it, and the activities are not built. [`what-it-writes-test.ts`](./what-it-writes-test.ts) holds the specifications together, and with `--accept` runs the acceptance test of each activity ([`accept-writing.ts`](./accept-writing.ts)) |"
+}
