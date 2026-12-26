@@ -1,0 +1,44 @@
+{
+  "id": "openshell-reason-is-the-persons",
+  "realizes": [
+    "D4"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-031"
+  ],
+  "no_design": "a fix: a person's no to a sandbox's network rule is sent to OpenShell with the person's reason, and the bridge took the first reason against on the decision, an agent's too",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/agents/openshell-bridge.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-031",
+        "case": "an agent's reason against a rule is not sent as the person's when they give none",
+        "test": "packages/naive/src/engine/agents/openshell-reason-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "the person's own reason is sent, not the agent's that stands before it",
+        "test": "packages/naive/src/engine/agents/openshell-reason-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a reason the person says in the agent's own words is theirs",
+        "test": "packages/naive/src/engine/agents/openshell-reason-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/agents/openshell-reason-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/engine/agents/openshell-reason-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
