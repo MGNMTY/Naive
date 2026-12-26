@@ -19,7 +19,7 @@ const open: Opportunity = { id: "test-shop", title: "Tables for the test shop", 
 const unpriced: Opportunity = { id: "test-bakery", title: "Tables for the test bakery", pipeline_stage: "lead", source: "inbound", created: "2026-05-28T09:00:00Z" };
 
 const GOAL = "goal/test-first-year", PRODUCT = "product/test-table", SALES = ["opportunity/test-cafe", "opportunity/test-shop", "opportunity/test-bakery"];
-const asks = (about: string, basis: string[]): Request => ({ id: "sales-goals-2026", wants: "goal", about, from: "3.4.4", basis, raised: "2026-06-01", status: "requested" });
+const asks = (about: string, basis: string[]): Request => ({ id: "wants-goal-sales-2026", wants: "goal", about, from: "3.4.4", basis, raised: "2026-06-01", status: "requested" });
 const needs = (target: string, by = " by selling Test table"): string => `A sales goal: win what the goal test-first-year still needs to reach its target of USD ${target} by 2026-12-31, measured by the value of won opportunities,${by || " whatever is sold"}.`;
 const SHORT = "What is won and what is open on the opportunities named beside it do not reach that together, so new ones have to be found. The opportunity test-bakery has no value recorded and is not counted.";
 const NONE = "No opportunity is won or open on record, so all of it has to be found.";
@@ -71,15 +71,15 @@ export const specification: Specification = {
   ],
   notYet: [{ input: SalesForecast, meanwhile: "Whether the sales in hand would reach the target is worked out from the value of the won and the open opportunities, each open one counted in full." }],
   writes: [
-    writes(create(Request, "id", { ids: ["sales-goals-"] }), Request, {
-      id: { by: "code", from: [], says: "One for each year: the year in which it is raised." },
+    writes(create(Request, "id", { ids: ["wants-goal-sales-"] }), Request, {
+      id: { by: "code", from: [], says: "It starts with wants-goal-sales, then the year in which it is raised, so there is one for each year." },
       wants: { by: "code", from: [], says: "Always a goal, which Strategy owns." },
       about: { by: "worker", from: ["goal.id", "goal.due", "goal.measures[].target", "goal.measures[].unit", "opportunity.id", "opportunity.pipeline_stage", "opportunity.value.amount", "product.name"], says: "The business goal to serve, its target and its date, and whether what is won and open would reach it. Code works that out and the worker words it. The size of the gap is not written, because it moves with every sale and is read from the opportunities named beside it." },
       from: { by: "code", from: [], says: "This process, 3.4.4." },
       basis: { by: "code", from: ["goal.id", "product.id", "opportunity.id", "opportunity.pipeline_stage"], says: "The goal, the products that can be sold and each opportunity that is not lost." },
       raised: { by: "code", from: [], says: "The day it is first raised." },
       status: { by: "code", from: [], says: "It starts as requested. Only a person approves, rejects or withdraws it." },
-    }, { fields: ["about", "basis"], until: "a person has answered the request", after: { beside: "The year and the next number, so the second request of a year ends in -2. Only a new target, a new date or a gap that opens or closes raises one." } }),
+    }, { fields: ["about", "basis"], until: "a person has answered the request", after: { beside: "The same id with the day the new one is raised at the end. Only a new target, a new date or a gap that opens or closes raises one." } }),
     writes(create(DecisionRecord, "id", { ids: ["sales-measures"] }), DecisionRecord, {
       id: { by: "code", from: [], says: "Always sales-measures, so the business has one decision on its sales measures and not several." },
       question: { by: "code", from: [], says: "Always the same question." },
@@ -121,7 +121,7 @@ export const specification: Specification = {
       { input: Product, set: { status: "retired" }, leaves: [rec(Request, noProduct), rec(DecisionRecord, decision)] },
     ],
     answered: [
-      { record: Request, set: { status: "approved" }, then: { input: Goal, set: { measures: orders(14000) }, leaves: [rec(Request, { ...asks(`${needs("14,000")} ${SHORT}`, [GOAL, PRODUCT, ...SALES]), id: "sales-goals-2026-2" })] } },
+      { record: Request, set: { status: "approved" }, then: { input: Goal, set: { measures: orders(14000) }, leaves: [rec(Request, { ...asks(`${needs("14,000")} ${SHORT}`, [GOAL, PRODUCT, ...SALES]), id: "wants-goal-sales-2026-2026-06-01" })] } },
       { record: DecisionRecord, set: { status: "decided", answer: half("test-founder") }, then: { input: Goal, set: { owner: "test-seller" }, leaves: [rec(DecisionRecord, { ...decision, status: "decided", answer: half("test-founder"), proposed: { answer: half("test-seller"), drafted_by: agent } })] } },
     ],
   },

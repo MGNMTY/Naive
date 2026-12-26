@@ -13,8 +13,9 @@ import { e3_2_6_1 } from "./3.2-develop-marketing-strategy/3.2.6-develop-marketi
 import { specification } from "./3.2-develop-marketing-strategy/3.2.6-develop-marketing-communication-strategy/3.2.6.1-develop-customer-communication-calendar/what-it-writes.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Interaction } from "../../records/types/interaction.record.ts";
+import { Request } from "../../records/types/request.record.ts";
 import { E3_2_6_1 } from "./handles.ts";
-import { problemsOf } from "./run-one-activity-for-tests.ts";
+import { faultsOf, problemsOf } from "./run-one-activity-for-tests.ts";
 import { TEST_NOW, input, rec, writes, type Specification } from "./what-an-activity-writes.ts";
 
 const CAMPAIGNS = placeOf(Campaign);
@@ -107,3 +108,10 @@ for (const [says, fault, found] of [
   ["leaves to the model what code settles", { lazy: true }, /with every input in order: (no decision-record fair-test-fair was written|decision-record fair-test-fair: status is undefined)/],
   ["makes up what only a person can say", { invents: true }, /with nobody answering: outcome of interaction talk-test-fair was filled in/],
 ] as const) test(`a run that ${says} is found`, async () => { assert.match((await problemsOf(made, both2, stand(fault))).join("\n"), found); });
+
+test("a request that is not named after what it wants, or does not say what it is about, is a fault of the specification", () => {
+  const named = (id: string): Specification => ({ ...made, example: { ...made.example, leaves: [...made.example.leaves, rec(Request, { id, wants: "budget", about: "Money for a test fair", from: "3.2.6.1", basis: [], raised: "2026-03-02", status: "requested" })] } });
+  const faults = (id: string): readonly string[] => faultsOf(named(id), { activity: E3_2_6_1, contents: [], writes: [] } as unknown as Parameters<typeof faultsOf>[1]).filter((f) => f.includes("is not named"));
+  for (const wrong of ["fair-money-2026", "wants-budget", "wants-budget-", "wants-goal-test-fair"]) assert.deepEqual(faults(wrong), [`3.2.6.1: the test request ${wrong} is not named wants-budget-<what it is about>`]);
+  assert.deepEqual(faults("wants-budget-test-fair"), []);
+});

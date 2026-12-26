@@ -21,7 +21,7 @@ const basis = ["opportunity/test-school-bread", "service-offer/test-weekly-box",
 const without = (type: string): string[] => basis.filter((b) => !b.startsWith(`${type}/`));
 const daily = "An offer of bread delivered every school day, for the test school, whose supplier stops in June.", threeDays = "An offer of bread delivered three days a week, for the test school, whose supplier stops in June.";
 const nearest = "The nearest one we have, Test weekly box, delivers once a week.", built = "It can be built on Test bread and Test delivery before 7:00.";
-const ask: Request = { id: "offer-for-test-school-bread", wants: "service-offer", about: `${daily} ${nearest} ${built}`, from: "3.5.3.7", basis, raised: "2026-03-02", status: "requested" };
+const ask: Request = { id: "wants-service-offer-test-school-bread", wants: "service-offer", about: `${daily} ${nearest} ${built}`, from: "3.5.3.7", basis, raised: "2026-03-02", status: "requested" };
 const says = (about: string, rests = basis) => [rec(Request, { ...ask, about, basis: rests })];
 const noOffer = says(`${daily} We have no offer that can be sold. ${built}`, without("service-offer"));
 const noProduct = says(`${daily} ${nearest} It can be built on Test delivery before 7:00.`, without("product"));
@@ -56,8 +56,8 @@ export const specification: Specification = {
       takenBack: { answer: "go-on", says: "A retired capability is left out, since an offer cannot rest on it." },
     }),
   ],
-  writes: [writes(create(Request, "id", { ids: ["offer-for"] }), Request, {
-    id: { by: "code", from: ["opportunity.id"], says: "It starts with offer-for, then the sale, so one sale has one open request and another wording never raises a second." },
+  writes: [writes(create(Request, "id", { ids: ["wants-service-offer-"] }), Request, {
+    id: { by: "code", from: ["opportunity.id"], says: "It starts with wants-service-offer, then the sale, so one sale has one open request and another wording never raises a second." },
     wants: { by: "code", from: [], says: "Always a service offer. What the product itself lacks is asked for when the buyer's requirements are refined (3.5.3.2), and people are asked for in 3.5.3.8." },
     about: { by: "worker", from: ["opportunity.qualification.pain", "opportunity.qualification.metrics", "service-offer.name", "service-offer.includes", "product.name", "product-capability.name"], says: "What the offer must do for this buyer, which offer comes nearest and where it falls short, and what it can be built on." },
     from: { by: "code", from: [], says: "This activity." },
@@ -96,7 +96,7 @@ export const specification: Specification = {
     ],
     answered: [{ record: Request, set: { status: "approved" }, then: {
       input: Opportunity, set: { qualification: { pain: "Its test supplier stops in June", metrics: "Bread on the table three days a week" } }, now: "2026-03-09T09:00:00Z",
-      leaves: [rec(Request, { ...ask, id: "offer-for-test-school-bread-2026-03-09", about: `${threeDays} ${nearest} ${built}`, raised: "2026-03-09" })],
+      leaves: [rec(Request, { ...ask, id: "wants-service-offer-test-school-bread-2026-03-09", about: `${threeDays} ${nearest} ${built}`, raised: "2026-03-09" })],
     } }],
   },
 };

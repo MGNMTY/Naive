@@ -12,9 +12,10 @@ import { filesOf, placeOf } from "../../engine/program/acts.ts";
 import { process as programOf, type Program } from "../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../engine/program/run.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
+import { Request } from "../../records/types/request.record.ts";
 import { definesPath, type Row } from "../../checks/check-document-contents.ts";
 import { validateValue } from "../../records/validate.ts";
-import { readSchema } from "../../records/index.ts";
+import { readDataModel, readSchema } from "../../records/index.ts";
 import type { Element } from "../metamodel/element.ts";
 import { TEST_NOW, holds, type Example, type InState, type Rec, type Specification } from "./what-an-activity-writes.ts";
 
@@ -122,7 +123,8 @@ const wrongFields = (s: Specification, want: Rec, ran: Ran): readonly string[] =
   return Object.keys(w?.fields ?? {}).filter((f) => !same(got[f], expected[f])).map((f) => `${want.record.id} ${want.id}: ${f} is ${JSON.stringify(got[f])} and not ${JSON.stringify(expected[f])}`);
 };
 /** The files a run left, less the request the runner raises by itself for a record type that has none (`requestIdFor`). */
-const ofItsOwn = (files: readonly string[]): readonly string[] => files.filter((f) => !/(^|\/)wants-[a-z-]+\.json$/.test(f));
+const RAISED_BY_THE_RUNNER: ReadonlySet<string> = new Set(readDataModel().records.map((r) => fileOf({ record: Request, id: `wants-${r.id}` })));
+const ofItsOwn = (files: readonly string[]): readonly string[] => files.filter((f) => !RAISED_BY_THE_RUNNER.has(f));
 /** What of the activity's own fields a run changed, against the business it started from. */
 const changedBy = (s: Specification, before: readonly Rec[], ran: Ran): readonly string[] => s.writes.flatMap((w) => {
   const were = before.filter((r) => r.record.id === w.act.record.id), more = ofItsOwn(ran.all(w.act.record)).length > were.length ? [`a ${w.act.record.id} was written`] : [];
@@ -273,6 +275,9 @@ export const faultsOf = (s: Specification, row: Row | undefined): readonly strin
   }
   const recs = [...e.business, ...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => c.leaves ?? [])];
   for (const r of recs) { const v = validateValue(r.record.schema, asKept(r.value)); if (v.status !== 0) out.push(`${id}: the test ${r.record.id} ${r.id} is not valid: ${(v.stdout || v.stderr).trim().split("\n")[0]}`); }
+  // A request is named after the record it wants and what it is about, so whoever asks for the same thing finds the one that
+  // is there. `wants-<type>` alone is the request the runner raises for a type that has no record.
+  for (const r of recs) if (r.record.id === Request.id) { const start = `wants-${String(r.value["wants"])}-`; if (!r.id.startsWith(start) || r.id === start) out.push(`${id}: the test request ${r.id} is not named ${start}<what it is about>`); }
   for (const w of written) if (!e.leaves.some((r) => r.record.id === w)) out.push(`${id} writes ${w} and its example leaves none`);
   for (const i of s.inputs) if (!e.business.some((r) => r.record.id === i.record.id)) out.push(`${id} reads ${i.record.id} and its test business has none`);
   // Every answer is tried, for each input in each of the four states.
