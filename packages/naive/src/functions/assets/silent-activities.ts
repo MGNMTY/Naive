@@ -4,7 +4,8 @@
 //
 // Three rules hold for every activity here:
 //   1. An activity writes only a record its own function owns, a decision or a request. A record another function owns
-//      is asked for with a request that names the type it wants, because the door refuses the write.
+//      is asked for with a request that names the type it wants. The door refuses the write of a type whose data-model
+//      entry has a writer, and for the others asking is this specification's choice: the owner decides what goes in.
 //   2. An input that was taken back counts as missing. What waited on it waits again.
 //   3. A change to a field named in `restarts` starts the process again. The id comes from what the record is about, so
 //      the same record is written again while it is a draft, open or only asked for. What a rerun does to a record a person has approved is not settled, so nothing
