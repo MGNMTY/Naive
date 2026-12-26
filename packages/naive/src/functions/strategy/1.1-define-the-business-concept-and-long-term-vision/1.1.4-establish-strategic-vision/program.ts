@@ -11,9 +11,10 @@
 
 import { e1_1_4 } from "./element.ts";
 import { E1_1_1, E1_1_4_3 } from "../../handles.ts";
-import { activity, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
+import { activity, asking, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
 import { Vision } from "../../../../records/types/vision.record.ts";
 
@@ -86,6 +87,7 @@ export const program = process(e1_1_4, {
     { type: "strategy/constraints", required: true },
     { type: "strategy/goals", required: false },
   ],
+  asks: [asking(Request, { from: E1_1_4_3 })],
   activities: {
     "1.1.4.1": activity({
       title: "Define the strategic vision",

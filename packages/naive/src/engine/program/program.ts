@@ -562,9 +562,27 @@ export type ProgramDef = {
   readonly writes?: readonly RecordHandle[];
   /** The record types the process reads, each required or optional (run lifecycle, seam 4). */
   readonly inputs?: readonly ProgramInput[];
+  /**
+   * What the process asks of a record type it does not read whole, made with `asking`: only the records whose fields hold
+   * these values are read, so every guard, check and task of it sees those alone. On Postgres the type's own table answers.
+   */
+  readonly asks?: readonly Asking[];
   /** The most model calls one run may make (run lifecycle, seam 7). Unset is no limit yet. */
   readonly budget?: { readonly modelCalls: number };
 };
+
+/** Which records of a type are meant: those that hold each of these values in the field named. Each field must be a column of the type's own table (check-programs.ts), which is what lets a database answer it. */
+export type Question = Readonly<Record<string, string | number | boolean>>;
+/** One question a process asks of a record type. */
+export type Asking = { readonly type: RecordHandle; readonly where: Question };
+/** Asks for the records of a type whose fields hold these values. A field the type does not have is a compile error. */
+export const asking = <T>(type: TypedHandle<T>, where: { readonly [K in FieldOf<T>]?: string | number | boolean }): Asking => ({ type, where: where as Question });
+/** Whether a record is one the question means. No question means every record. Pure. */
+export const answers = (q: Question | undefined, r: Pick<Rec, "value">): boolean => Object.entries(q ?? {}).every(([field, is]) => r.value[field] === is);
+/** What was asked of each place a run read. A place it read whole is not in it. */
+export type Asked = Readonly<Record<string, Question>>;
+/** What a program asks of each place it does not read whole. Pure. */
+export const askedOf = (p: Pick<ProgramDef, "asks">): Asked => Object.fromEntries((p.asks ?? []).map((a) => [placeOf(a.type), a.where]));
 
 /**
  * A typed trigger (B15 section 8.3): a request through the door, a clock slot, or a record reaching a named state. A

@@ -66,7 +66,7 @@ import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
-  DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
+  DEFAULT_TRIES, activityState, allOf, mergeOwned, answers as meant, askedOf, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
   type Searched, lackOf,
@@ -442,7 +442,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
-  const types = typesOf(p);
+  const types = typesOf(p), questions = askedOf(p);
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
@@ -459,12 +459,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const readOnce = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
       name: `read/${reads++}`, success: Facts$, error: Schema.String,
-      execute: Effect.forEach(types, (t) => Effect.zipWith(keeper.read(t), keeper.held(t, run), (rs, held) => [t, [...rs, ...held]] as const)).pipe(
+      execute: Effect.forEach(types, (t) => Effect.zipWith(keeper.read(t, questions[t]), keeper.held(t, run), (rs, held) => [t, [...rs, ...held.filter((r) => meant(questions[t], r))]] as const)).pipe(
         Effect.mapError((e) => e.message)),
     });
     const all = new Map(got as readonly (readonly [string, readonly Rec[]])[]);
     // What it saw is the live records, as whoever looks for news reads them (newsSince). Its own drafts are no news.
-    seen.set(run, seenOf(new Map([...all].map(([place, rs]) => [place, rs.filter((r) => r.held === undefined)] as const)), p.subject && payload.subject ? { type: p.subject.id, id: payload.subject } : undefined));
+    seen.set(run, seenOf(new Map([...all].map(([place, rs]) => [place, rs.filter((r) => r.held === undefined)] as const)), p.subject && payload.subject ? { type: p.subject.id, id: payload.subject } : undefined, questions));
     return all;
   });
 
@@ -1117,7 +1117,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const n = (c.waits.get(at) ?? 0) + 1;
     c.waits.set(at, n);
     const wait = waitName(at, n);
-    const saw = sawOf([...new Set(tasks.flatMap((t) => "writes" in t && t.writes ? [t.writes] : []))], records, c.subject && { type: c.subject.type.id, id: c.subject.id });
+    const saw = sawOf([...new Set(tasks.flatMap((t) => "writes" in t && t.writes ? [t.writes] : []))], records, c.subject && { type: c.subject.type.id, id: c.subject.id }, questions);
     c.lines.push({ activity: aid, state: "unmet", wait, question: { kind: "retry", tries: max, why }, saw, note: `${max} tries did not finish this${why ? `: ${why}` : ""}. Waiting on a person to try again, to write it by hand, or to end the run` });
     const said = yield* DurableDeferred.await(waitPoint(wait));
     yield* readDay();

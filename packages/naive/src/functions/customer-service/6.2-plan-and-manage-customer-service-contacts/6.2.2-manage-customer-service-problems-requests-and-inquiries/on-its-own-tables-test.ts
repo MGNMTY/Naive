@@ -5,7 +5,7 @@
 //   node packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/on-its-own-tables-test.ts
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { onTables } from "../../../../engine/program/on-tables-for-tests.ts";
+import { onTables } from "../../../../interfaces/tests/on-tables-for-tests.ts";
 import { program } from "./program.ts";
 
 const left = await onTables(program, {

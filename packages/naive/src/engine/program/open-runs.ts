@@ -13,7 +13,7 @@ import { versionOf } from "../../store/records.ts";
 import { lastByProgram } from "../gate-program.ts";
 import { unpinRunSchemaVersion } from "./door-migration.ts";
 import type { ProgramFact } from "./facts.ts";
-import type { Rec } from "./program.ts";
+import type { Asked, Rec } from "./program.ts";
 import { readType, subjectAt, typeAt } from "./records.ts";
 import { ownersOf } from "./subject.ts";
 
@@ -27,21 +27,24 @@ export const nameOf = (process: string, subject: string): string => `${process}#
  * What a run that is out of tries saw of the records its stuck activity writes: the version of each, by place and id, of
  * its own subject's only. A person may write by hand what the run could not, and this is how the run finds out.
  */
-export type Saw = { readonly subject?: { readonly type: string; readonly id: string }; readonly places: Readonly<Record<string, Readonly<Record<string, string>>>> };
+export type Saw = { readonly subject?: { readonly type: string; readonly id: string }; readonly places: Readonly<Record<string, Readonly<Record<string, string>>>>; /** What was asked of the places not read whole, so whoever looks again asks the same. */ readonly asked?: Asked };
+
+/** What was asked, as what a run saw carries it: left out when it read every place whole. Pure. */
+const askedAgain = (asked: Asked | undefined): { readonly asked?: Asked } => (asked && Object.keys(asked).length ? { asked } : {});
 
 /** What a run sees of these places, from the records it just read. Pure. */
-export const sawOf = (places: readonly string[], records: ReadonlyMap<string, readonly Rec[]>, subject?: Saw["subject"]): Saw => ({
-  ...(subject ? { subject } : {}),
+export const sawOf = (places: readonly string[], records: ReadonlyMap<string, readonly Rec[]>, subject?: Saw["subject"], asked?: Asked): Saw => ({
+  ...(subject ? { subject } : {}), ...askedAgain(asked),
   places: Object.fromEntries(places.map((place) => [place, Object.fromEntries((records.get(place) ?? [])
     .filter((r) => !subject || ownersOf({ id: subject.type }, typeAt(place), r).has(subject.id)).map((r) => [r.id, versionOf(r.value)]))])),
 });
 
 /** What a run that asks a person had read when it asked: the places, whose run it is, and one digest over every record there that is its subject's or nobody's. */
-export type Seen = { readonly subject?: { readonly type: string; readonly id: string }; readonly places: readonly string[]; readonly digest: string };
+export type Seen = { readonly subject?: { readonly type: string; readonly id: string }; readonly places: readonly string[]; readonly asked?: Asked; readonly digest: string };
 
 /** What a run has read, from the records it just read. Another subject's records are left out, so one subject's news wakes no other. Pure. */
-export const seenOf = (records: ReadonlyMap<string, readonly Rec[]>, subject?: Seen["subject"]): Seen => ({
-  ...(subject ? { subject } : {}), places: [...records.keys()],
+export const seenOf = (records: ReadonlyMap<string, readonly Rec[]>, subject?: Seen["subject"], asked?: Asked): Seen => ({
+  ...(subject ? { subject } : {}), ...askedAgain(asked), places: [...records.keys()],
   digest: versionOf([...records].flatMap(([place, rs]) => rs.filter((r) => {
     const owners = subject ? ownersOf({ id: subject.type }, typeAt(place), r) : new Set<string>();
     return !owners.size || owners.has(subject!.id);
@@ -56,7 +59,7 @@ export const seenOf = (records: ReadonlyMap<string, readonly Rec[]>, subject?: S
 export const newsSince = Effect.fnUntraced(function* (dir: string, waits: RunWait): Effect.fn.Return<boolean, never, "kernel/Files"> {
   const saw = waits.saw as Seen | undefined;
   if (!saw || !waits.wait.startsWith("confirm/")) return false;
-  return yield* Effect.forEach(saw.places, (p) => Effect.map(readType(dir, p), (rs) => [p, rs] as const)).pipe(
+  return yield* Effect.forEach(saw.places, (p) => Effect.map(readType(dir, p, saw.asked?.[p]), (rs) => [p, rs] as const)).pipe(
     Effect.map((all) => seenOf(new Map(all), saw.subject).digest !== saw.digest), Effect.orElseSucceed(() => false));
 });
 
@@ -73,7 +76,7 @@ export const freedBy = Effect.fnUntraced(function* (dir: string, waits: RunWait)
   if (!saw) return null;
   return yield* Effect.gen(function* () {
     const fs = yield* VentureFs, places = Object.keys(saw.places);
-    const records = new Map(yield* Effect.forEach(places, (p) => Effect.map(readType(dir, p), (rs) => [p, rs] as const)));
+    const records = new Map(yield* Effect.forEach(places, (p) => Effect.map(readType(dir, p, saw.asked?.[p]), (rs) => [p, rs] as const)));
     const changed = Object.entries(sawOf(places, records, saw.subject).places).flatMap(([p, now]) => Object.entries(now).filter(([id, v]) => saw.places[p]?.[id] !== v).map(([id]) => [p, id] as const));
     if (!changed.length) return null;
     const lines = yield* entriesEffect(dir);

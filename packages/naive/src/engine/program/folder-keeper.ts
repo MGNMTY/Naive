@@ -114,7 +114,7 @@ const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: stri
 
 /** The keeper of the business in the folder `dir`. */
 export const folderKeeper = (dir: string): KeeperShape => ({
-  read: (type) => readType(dir, type),
+  read: (type, only) => readType(dir, type, only),
   held: (type, run) => heldOf(dir, type, run),
   moved: (type, id) => movedSince(dir, type, id),
   answers: (type, id) => Effect.filter(draftsOf(type, id), (f) => VentureFs.pipe(Effect.flatMap((fs) => fs.exists(ventureFile(dir, f))))),

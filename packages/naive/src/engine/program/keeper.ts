@@ -16,7 +16,7 @@ import type { RecordMissing } from "./import.ts";
 import { folderKeeper } from "./folder-keeper.ts";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import type { WorkflowRun } from "../due.ts";
-import type { Rec } from "./program.ts";
+import type { Question, Rec } from "./program.ts";
 
 /** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. */
 export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String) });
@@ -31,8 +31,8 @@ export type Written = { readonly place: string; readonly id: string; readonly ru
 type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
-  /** Every live record of a type. */
-  readonly read: (_type: string) => Does<readonly Rec[]>;
+  /** Every live record of a type, or only those a question means. */
+  readonly read: (_type: string, _only?: Question) => Does<readonly Rec[]>;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */

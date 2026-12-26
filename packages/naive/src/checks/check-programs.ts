@@ -33,10 +33,11 @@ import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
-import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
+import { askedOf, holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
 import { isRecordRef } from "../records/record-type.ts";
+import type { Table } from "../store/postgres/shape/table-from-schema.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
@@ -119,6 +120,27 @@ export const readProblems = (programs: readonly Program[], routes: readonly (Rou
   const readable = r?.view_of ? r.record !== undefined && isVentureView(r.record) : files.length > 0 && files.every((f) => f.endsWith(".json"));
   return readable ? [] : [`${p.id}: reads ${place}, where the runner finds no record`];
 }));
+
+/** The columns whose value the database compares as a program does. A moment or a day has more than one spelling, so the two could disagree on it. */
+const COMPARED: ReadonlySet<string> = new Set(["text", "numeric", "boolean"]);
+/**
+ * The questions programs ask (`asks`) that no table could answer: of a type with no table of its own, by a field with no
+ * column or one the database spells its own way, twice of one type, about nothing, or of a type the program never reads.
+ * Without this a question passes on a business in a folder and stops the run on Postgres. Pure.
+ */
+export const askProblems = (programs: readonly Program[], tables: readonly Table[]): string[] => programs.flatMap((p) => {
+  const reads = placesOf(p).reads, asks = p.asks ?? [];
+  return [
+    ...(new Set(asks.map((a) => a.type.id)).size < asks.length ? [`${p.id}: asks two questions of one record type, and a run reads each type once`] : []),
+    ...Object.keys(askedOf(p)).filter((place) => !reads.includes(place)).map((place) => `${p.id}: asks a question of ${place}, which it never reads`),
+    ...asks.flatMap(({ type, where }) => {
+      const t = tables.find((x) => x.type === type.id), fields = Object.keys(where);
+      if (!t) return [`${p.id}: asks a question of ${type.id}, which has no table of its own to answer it`];
+      if (!fields.length) return [`${p.id}: asks ${type.id} about no field, which reads it whole`];
+      return fields.filter((f) => !COMPARED.has(t.columns.find((c) => c.field === f)?.type ?? "")).map((f) => `${p.id}: asks ${type.id} by ${f}, which has no column a value can be compared with`);
+    }),
+  ];
+});
 
 /**
  * A program and its element agree both ways (the element contract view's structural proof; EE-338). Read only where
@@ -354,9 +376,10 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const { routes } = yield* load("routes", () => import("../records/routes/routes.ts"));
   const table: readonly RouteRow[] = routes();
   const typeOf = (place: string) => typeOfPlace(table, place);
+  const { shapeOfRecords } = yield* load("the record tables", () => import("../store/postgres/shape/all-tables.ts"));
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...askProblems(allPrograms, shapeOfRecords().tables), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });

@@ -4,7 +4,7 @@
 //   node packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/on-its-own-tables-test.ts
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { onTables } from "../../../../engine/program/on-tables-for-tests.ts";
+import { onTables } from "../../../../interfaces/tests/on-tables-for-tests.ts";
 import { program } from "./program.ts";
 
 const plan = { venture: "magnanimity", assumptions: [{ id: "trust", statement: "TEST ONLY trust is what stops them", item: "problem", test: "TEST ONLY ask ten of them", pass: "TEST ONLY six say so unprompted", by: "2027-01-31", status: "open" }] };

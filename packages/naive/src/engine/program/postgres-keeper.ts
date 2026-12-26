@@ -18,7 +18,7 @@ import { type Read, Records, type RecordsShape, type Session, type Value } from 
 import { RecordMissing, requestFor } from "./import.ts";
 import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
-import type { Rec } from "./program.ts";
+import type { Asked, Question, Rec } from "./program.ts";
 import { onlyIdOf, typeAt } from "./records.ts";
 import { isLive } from "./subject.ts";
 
@@ -43,7 +43,8 @@ const namedBy = (route: string): Omit<Read, "n"> => {
 export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"]): KeeperShape => {
   const speaking = (actor: string): Session => ({ ...person, via: person.via ?? actor });
   const run = speaking("a run"), lockOf = (what: string) => `${person.business} ${what}`;
-  const read = (place: string) => records.list(run, typeAt(place)).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
+  /** Records are read whole from their newest version. Which ones a question means is answered by the type's own table. */
+  const read = (place: string, only?: Question) => (only ? records.only(run, typeAt(place), only) : records.list(run, typeAt(place))).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
   const waiting = (place: string) => records.waiting(run).pipe(Effect.map((ds) => ds.filter((d) => d.type === typeAt(place))), Effect.mapError(told));
   const asRun = <A, E>(work: Effect.Effect<A, E>) => records.as(run, work).pipe(Effect.mapError(told));
 
@@ -92,7 +93,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   /** Changes the open run of one name. */
   const onRun = (name: string, set: ReturnType<typeof sql<object>>) => Effect.asVoid(asRun(sql`update run set ${set} where name = ${name} and closed is null`));
   const json = (v: unknown) => sql`${JSON.stringify(v ?? null)}::text::json`;
-  const seenNow = (places: readonly string[]) => Effect.map(Effect.forEach(places, (p) => Effect.map(read(p), (rs) => [p, rs] as const)), (all) => new Map(all));
+  const seenNow = (places: readonly string[], asked: Asked = {}) => Effect.map(Effect.forEach(places, (p) => Effect.map(read(p, asked[p]), (rs) => [p, rs] as const)), (all) => new Map(all));
 
   return {
     read,
@@ -168,13 +169,13 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       freed: (on) => Effect.gen(function* () {
         const saw = (on.lines as readonly { readonly wait?: string; readonly saw?: Saw }[]).findLast((l) => l.wait === on.wait)?.saw;
         if (!saw) return null;
-        const places = Object.keys(saw.places), now = sawOf(places, yield* seenNow(places), saw.subject).places;
+        const places = Object.keys(saw.places), now = sawOf(places, yield* seenNow(places, saw.asked), saw.subject).places;
         for (const place of places) for (const k of yield* records.list(run, typeAt(place))) if (k.via === null && now[place]?.[k.id] !== undefined && saw.places[place]?.[k.id] !== now[place][k.id]) return `${place}/${k.id}`;
         return null;
       }).pipe(Effect.orElseSucceed(() => null)),
       news: (on) => Effect.gen(function* () {
         const saw = on.saw as Seen | undefined;
-        return saw !== undefined && on.wait.startsWith("confirm/") && seenOf(yield* seenNow(saw.places), saw.subject).digest !== saw.digest;
+        return saw !== undefined && on.wait.startsWith("confirm/") && seenOf(yield* seenNow(saw.places, saw.asked), saw.subject).digest !== saw.digest;
       }).pipe(Effect.orElseSucceed(() => false)),
       list: () => asRun(sql<{ id: string; name: string; opened: Date; waits: never }>`select run::text as id, name, opened, waits from run where closed is null order by opened`).pipe(
         Effect.map((rows) => rows.map((r) => ({ id: r.id, name: r.name, opened: r.opened.toISOString(), ...(r.waits ? { waits: r.waits } : {}) }))), Effect.orElseSucceed(() => [])),

@@ -4,7 +4,7 @@
 //   node packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.3-assess-the-internal-environment/on-its-own-tables-test.ts
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { onTables } from "../../../../engine/program/on-tables-for-tests.ts";
+import { onTables } from "../../../../interfaces/tests/on-tables-for-tests.ts";
 import { program } from "./program.ts";
 
 const limit = (id: string) => ({ id, statement: `TEST ONLY never ${id}`, why: "TEST ONLY one person does it all", source: "people/team-plan" });

@@ -18,8 +18,9 @@
 
 import { e1_1_5 } from "./element.ts";
 import { E1_1_1, E1_1_4 } from "../../handles.ts";
-import { activity, every, has, met, process, task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
+import { activity, asking, every, has, met, process, task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -139,6 +140,7 @@ export const program = process(e1_1_5, {
     { type: "purpose/money/summary", required: false },
     { type: "purpose/competitor", required: false },
   ],
+  asks: [asking(Request, { from: "1.1.5.3", wants: "ownership" })],
   activities: {
     "1.1.5.1": activity({
       title: "Identify restructuring opportunities",

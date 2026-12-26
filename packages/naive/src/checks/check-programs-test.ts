@@ -5,8 +5,8 @@ import { Effect } from "effect";
 import { open, type Element } from "../functions/metamodel/element.ts";
 import { create, modify, placeOf } from "../engine/program/acts.ts";
 import type { CodeStep } from "../engine/program/code.ts";
-import { activity, has, met, process, task, unchecked, unwritten, type Activity, type Check, type Program, type ProgramTrigger } from "../engine/program/program.ts";
-import { actProblems, bareTasks, holeCounts, programProblems, subjectProblems, type Baseline } from "./check-programs.ts";
+import { activity, asking, has, met, process, task, unchecked, unwritten, type Activity, type Check, type Program, type ProgramTrigger } from "../engine/program/program.ts";
+import { actProblems, askProblems, bareTasks, holeCounts, programProblems, subjectProblems, type Baseline } from "./check-programs.ts";
 import { Bug } from "../records/types/bug.record.ts";
 import { elementId } from "../core/element-id.ts";
 import type { RecordHandle } from "../records/record-type.ts";
@@ -105,4 +105,16 @@ test("a written task that writes with no act fails unless it is listed, and a li
   });
   assert.deepEqual(actProblems(acted, []), []);
   assert.match(actProblems(acted, ["1.1.1.1.N2"]).join("\n"), /1\.1\.1\.1\.N2: names its act now, or is gone/);
+});
+
+test("a question no table could answer fails, and one a column holds passes", () => {
+  const column = (field: string, type: "text" | "timestamptz") => ({ field, name: field, type, required: false });
+  const tables = [{ type: Goal.id, name: "goal", columns: [column("kind", "text"), column("due", "timestamptz")], inRest: ["measures"] }];
+  const asks = (...all: NonNullable<Program["asks"]>) => askProblems([{ ...prog("1.1.1", { "1.1.1.1": activity({ title: "a", entry: has(placeOf(Goal)), exit: unchecked, tasks: {} }) }), asks: all }], tables).join("\n");
+  assert.equal(asks(asking(Goal, { kind: "venture" })), "");
+  assert.match(asks({ type: Goal, where: { measures: "x" } }), /by measures, which has no column/);
+  assert.match(asks({ type: Goal, where: { due: "2026-12-26" } }), /by due, which has no column a value can be compared with/);
+  assert.match(asks({ type: Goal, where: {} }), /about no field/);
+  assert.match(asks(asking(Goal, { kind: "venture" }), asking(Goal, { kind: "team" })), /two questions of one record type/);
+  assert.match(asks({ type: Bug, where: { status: "open" } }), /which it never reads[\s\S]*no table of its own/);
 });

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { now } from "../../platform/clock.ts";
 import { Keeper, type Written } from "./keeper.ts";
-import { type Facts, type Program, type Rec, typesOf } from "./program.ts";
+import { askedOf, type Facts, type Program, type Rec, typesOf } from "./program.ts";
 import { typeAt } from "./records.ts";
 import { personTask } from "./run.ts";
 import { ownersOf } from "./subject.ts";
@@ -28,8 +28,8 @@ export const answersGiven = Effect.fnUntraced(function* (dir: string, programs: 
   }
   const out: GivenAnswer[] = [], today = now().toISOString().slice(0, 10);
   for (const { p, e: { task, id, by, at, hash } } of last.values()) {
-    const t = personTask(p, task)!.task, places = typesOf(p);
-    const records = new Map(yield* Effect.forEach(places, (x) => Effect.map(keeper.read(x), (rs): readonly [string, readonly Rec[]] => [x, rs])));
+    const t = personTask(p, task)!.task, places = typesOf(p), asked = askedOf(p);
+    const records = new Map(yield* Effect.forEach(places, (x) => Effect.map(keeper.read(x, asked[x]), (rs): readonly [string, readonly Rec[]] => [x, rs])));
     const record = records.get(t.writes)?.find((r) => r.id === id);
     if (!record) continue;
     const facts: Facts = { today, records, met: new Set(), verdicts: new Map() };

@@ -14,7 +14,7 @@ import { folderRecords } from "../../store/records-folder.ts";
 import { type KeptType, type RecordAt, type RecordsError, versionOf } from "../../store/records.ts";
 import { isVentureView, type VentureFields, viewOf } from "../venture-views.ts";
 import type { Handle } from "./import.ts";
-import type { Rec } from "./program.ts";
+import { answers, type Question, type Rec } from "./program.ts";
 import { isLive } from "./subject.ts";
 
 /** A record's id, as its file is named. */
@@ -86,8 +86,8 @@ export const recordsOf = Effect.fnUntraced(function* (dir: string, type: KeptTyp
   return (yield* (yield* folderRecords(dir)).list(type).pipe(Effect.mapError(told(type)))).flatMap(live);
 });
 
-/** Every record kept at a place, sorted by id. */
-export const readType = (dir: string, place: string) => recordsOf(dir, keptAt(place));
+/** Every record kept at a place, or only those a question means, sorted by id. */
+export const readType = (dir: string, place: string, only?: Question) => Effect.map(recordsOf(dir, keptAt(place)), (rs) => rs.filter((r) => answers(only, r)));
 
 /** Whether the record a run is for still gets runs, or null when no record has the id. It reads that record alone. */
 export const subjectAt = Effect.fnUntraced(function* (type: Pick<RecordHandle, "id">, place: string, dir: string, id: string): Effect.fn.Return<{ readonly live: boolean } | null, NaiveError, "kernel/Files"> {

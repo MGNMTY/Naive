@@ -4,12 +4,15 @@
 //   node packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.5-conduct-organization-restructuring-opportunities/on-its-own-tables-test.ts
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { onTables } from "../../../../engine/program/on-tables-for-tests.ts";
+import { onTables } from "../../../../interfaces/tests/on-tables-for-tests.ts";
 import { program } from "./program.ts";
 
 const deal = { id: "sell-studio", name: "TEST ONLY sell the studio", status: "proposed", kind: "divestiture", side: "seller", structure: "asset-purchase", target: "TEST ONLY the studio and its two tables" };
 const looked = { ...deal, diligence: [{ area: "financial", question: "TEST ONLY does it serve a goal?", finding: "TEST ONLY it lost money for three years", cleared: true }], conditions: ["TEST ONLY the landlord agrees"] };
+/** Another element's request for the ownership record, which names the same deal and carries nothing out. */
+const another = { id: "who-owns-what", wants: "ownership", about: "TEST ONLY who owns the studio", from: "9.9.2.1", basis: ["strategy/corporate-transactions/sell-studio"], raised: "2026-12-25", status: "requested" };
 const left = await onTables(program, {
+  there: { request: [another] },
   says: {
     "strategy/goals": { fill: { statement: "TEST ONLY ten paying customers", kind: "venture" } },
     "strategy/constraints": { fill: { must_not: [{ id: "borrow", statement: "TEST ONLY never borrow", why: "TEST ONLY one bad winter would close us" }] } },
@@ -39,4 +42,8 @@ test("every activity is met, and the person was asked about the deal", () => {
 test("SQL finds the deal in force, and joins it to the request that carries it out", async () => {
   assert.deepEqual(await left.ask("select d.name, d.conditions, r.wants from corporate_transaction d join request r on r.basis @> array['strategy/corporate-transactions/' || d.id] where d.status = 'active' and r.from_ = '1.1.5.3'"),
     [{ name: deal.name, conditions: looked.conditions, wants: "ownership" }]);
+});
+
+test("another element's request for the same deal does not stand for its own", async () => {
+  assert.deepEqual((await left.reads("operations/requests")).map((r) => [r.id, r.value["from"]]), [["carry-out-sell-studio", "1.1.5.3"]]);
 });
