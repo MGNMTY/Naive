@@ -75,7 +75,7 @@
       "packages/naive/src/engine/program/rerun-test.ts",
       "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
     ],
-    "skeleton": "2b4fbaa77a87507c22b922f9fd582ad1982984f9",
+    "skeleton": "d67ddb859eaeed774edb47db4d21fedef961edb7",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
