@@ -37,6 +37,27 @@ A person has not chosen this yet. Every process meets the same question when it 
 
 A is what EE-543 decided for a new version of an approved result. The phase gate is where master records are proposed to be looked at again. The same choice is recommended for a record that a repeated step made and nobody has approved, except that the new version takes its place at once, because no yes is set aside.
 
+## Open: an input changes while a run stands at a question
+
+A person has not chosen this yet. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
+
+| The run asks | A record it only reads changes | What happens today |
+|---|---|---|
+| to retry or end, because a step ran out of tries | the input of that step | Nothing. Only a record the stuck step writes lets it go on by itself (`freedBy` in [`open-runs.ts`](../../../packages/naive/src/engine/program/open-runs.ts)), so a person has to say retry. Then it finishes. |
+| for a yes, on what earlier steps made | the input of one of those steps | It looks again and asks again (`newsSince` there), and the finished steps stay as they were. The person was asked to pay for an order that still named the supplier from before. |
+
+A person can put the second case right today by ending the run and running it again from the step that read the record.
+
+| Choice | What the run does | What it costs |
+|---|---|---|
+| A. Put the work right first (recommended) | The steps that rest on the changed record are done again inside the same run, by the rule of RA-4, and then the person is asked. A run out of tries goes on when a person changed what its stuck step reads. | The person may have read a question that is then replaced. The new one has to say what changed. |
+| B. Say it and ask | The question stays and names the record that changed. The person answers, or has it run again. | It rests on the person to see that the work is old. |
+| C. Leave it | As today. | A yes can be given to work made from a record that has changed. |
+
+With A, a write by a program's run never lets a run out of tries go on, as today, so two runs cannot keep waking each other. The change has to come from a person.
+
+This page covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is proposed in the pull request that specifies a changed record ([#1848](https://github.com/MGNMTY/Naive/pull/1848)).
+
 ## Statechart and model
 
 Drawn from the model, for the rerun.
