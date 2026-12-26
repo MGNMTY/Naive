@@ -79,6 +79,16 @@
         },
         "success": {
           "type": "boolean"
+        },
+        "test_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which version of the test was given, in the words of whoever made it"
+        },
+        "watched_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it"
         }
       }
     },
