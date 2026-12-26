@@ -24,8 +24,11 @@ export const e3_2_6_1: Element = {
     clash: proposed({ none: "no record says which message gives way when two fall together" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CommunicationCalendarDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Campaign, type: "stored", place: "inside" },
+    { record: CommunicationCalendarDocument, type: "compiled", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Campaign, place: "inside" },
     { record: MarketingPlan, place: "inside" },
