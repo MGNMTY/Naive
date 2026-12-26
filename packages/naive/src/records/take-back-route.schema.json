@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "take-back-route.schema.json",
+  "title": "Take-back route",
+  "description": "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. An item that went by the route is on its own record, which names the route. At <business>/assets/take-back-routes/<id>.json (Directive 2012/19/EU Article 5 separate collection and take-back; R2v3 responsible reuse and recycling; 40 CFR 273.13 universal waste management).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "run_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the business calls the route"
+    },
+    "run_by": {
+      "type": "object",
+      "required": [
+        "who"
+      ],
+      "additionalProperties": false,
+      "description": "Who runs it",
+      "properties": {
+        "who": {
+          "enum": [
+            "maker",
+            "shop",
+            "recycler",
+            "authority",
+            "charity",
+            "us"
+          ],
+          "description": "What they are"
+        },
+        "party": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Their party id, when it is not the business"
+        }
+      }
+    },
+    "contract": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The contract id the route is used under, where the business signed one"
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where things are handed over",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The short name of the place, never its contact details"
+        },
+        "lease": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The lease id of the place, when the business runs the route from premises it rents"
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The towns, regions or countries the route serves"
+        }
+      }
+    },
+    "open": {
+      "type": "array",
+      "description": "The hours when things can be handed over, one line per day",
+      "items": {
+        "type": "object",
+        "required": [
+          "day",
+          "from",
+          "until"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ],
+            "description": "The day of the week"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The time it opens, on the 24 hour clock"
+          },
+          "until": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The time it closes, on the 24 hour clock"
+          }
+        }
+      }
+    },
+    "ways_in": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "drop-off",
+          "collection",
+          "post",
+          "handed-over-at-delivery"
+        ]
+      },
+      "description": "How a thing can reach the route"
+    },
+    "accepts": {
+      "type": "array",
+      "description": "What the route takes, one line per kind of thing",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the line, unique in the route"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The kind of thing, in plain words"
+          },
+          "category": {
+            "enum": [
+              "computer",
+              "phone",
+              "peripheral",
+              "furniture",
+              "production-equipment",
+              "lab-equipment",
+              "vehicle",
+              "other"
+            ],
+            "description": "The asset register category it falls under, when it is a kind of thing the business holds as an asset"
+          },
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The product id, when it is one of the business's own products"
+          },
+          "waste_stream": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The waste stream id, when it is a kind of waste the business makes"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The state it must be in to be taken, such as whole, working or empty"
+          },
+          "most": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The most that is taken at one time",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "pays": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency",
+              "per"
+            ],
+            "additionalProperties": false,
+            "description": "What the route pays for it",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "per": {
+                "enum": [
+                  "item",
+                  "kg"
+                ],
+                "description": "What the price is for"
+              }
+            }
+          },
+          "charges": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency",
+              "per"
+            ],
+            "additionalProperties": false,
+            "description": "What the route charges to take it",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "per": {
+                "enum": [
+                  "item",
+                  "kg",
+                  "visit"
+                ],
+                "description": "What the charge is for"
+              }
+            }
+          }
+        }
+      }
+    },
+    "asks_for": {
+      "type": "array",
+      "description": "What must be done or shown before a thing is taken",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the demand, unique in the route"
+          },
+          "kind": {
+            "enum": [
+              "data-destroyed",
+              "hazard-removed",
+              "packing",
+              "booking",
+              "proof-of-purchase",
+              "serial-number",
+              "paper",
+              "other"
+            ],
+            "description": "What sort of demand it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is asked for, in plain words"
+          }
+        }
+      }
+    },
+    "read_from": {
+      "type": "object",
+      "required": [
+        "source",
+        "read_on"
+      ],
+      "additionalProperties": false,
+      "description": "Where these terms were read",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The page, leaflet or letter the terms were read in"
+        },
+        "document": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The artifact id of the copy that was kept"
+        },
+        "read_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were last read"
+        }
+      }
+    },
+    "judging": {
+      "type": "array",
+      "description": "How each thing is judged when it comes in, one line per check in the order they are made",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "check",
+          "passes_to",
+          "fails_to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the check, unique in the route"
+          },
+          "check": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is looked at or tried, and what counts as good"
+          },
+          "passes_to": {
+            "enum": [
+              "next-check",
+              "reuse",
+              "resale",
+              "repair",
+              "dismantling",
+              "recycling",
+              "disposal"
+            ],
+            "description": "What happens to a thing that passes"
+          },
+          "fails_to": {
+            "enum": [
+              "next-check",
+              "reuse",
+              "resale",
+              "repair",
+              "dismantling",
+              "recycling",
+              "disposal"
+            ],
+            "description": "What happens to a thing that does not pass"
+          }
+        }
+      }
+    },
+    "longest_stay_days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most days a thing may stay in the center before it goes on"
+    },
+    "passes_on_to": {
+      "type": "array",
+      "description": "Who takes things on from the route, one line per taker",
+      "items": {
+        "type": "object",
+        "required": [
+          "supplier",
+          "for"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The supplier id of the taker"
+          },
+          "for": {
+            "enum": [
+              "reuse",
+              "resale",
+              "repair",
+              "dismantling",
+              "recycling",
+              "disposal"
+            ],
+            "description": "What the taker does with them"
+          },
+          "proof": {
+            "enum": [
+              "certificate-of-recycling",
+              "certificate-of-destruction",
+              "weight-receipt",
+              "sales-paper",
+              "none"
+            ],
+            "description": "The proof the taker gives back"
+          }
+        }
+      }
+    },
+    "gives_proof": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "certificate-of-recycling",
+          "certificate-of-destruction",
+          "weight-receipt",
+          "receipt",
+          "credit-note"
+        ]
+      },
+      "description": "The proof the route gives to whoever hands a thing in"
+    },
+    "running_cost": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency",
+        "cadence"
+      ],
+      "additionalProperties": false,
+      "description": "What a center the business runs is expected to cost for each period",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "cadence": {
+          "enum": [
+            "monthly",
+            "quarterly",
+            "annual"
+          ],
+          "description": "How long the period is"
+        }
+      }
+    },
+    "spend": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The spend register ids of what the center has cost"
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The obligation ids of the rules that make the business offer or use the route"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The people record id of whoever looks after the route for the business"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Take-back route follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

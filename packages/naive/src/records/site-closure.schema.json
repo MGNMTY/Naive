@@ -1,0 +1,899 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site-closure.schema.json",
+  "title": "Site closure",
+  "description": "One place or piece of equipment the business leaves for good, from the reason for leaving to the day both sides signed for it. It holds what was found there, what was shut off, who was told, what was left and how clean it had to be. The rent and notice stay on the lease, each job and its cost on its work order, and the duty to watch the place afterwards on its obligation. At <business>/assets/site-closures/<id>.json (29 CFR 1926.850 demolition survey and service lines; 40 CFR 61.145 asbestos inspection and notice; ISO 14001:2026).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is being left, in a few words"
+    },
+    "kind": {
+      "enum": [
+        "premises",
+        "building",
+        "land",
+        "equipment"
+      ],
+      "description": "What sort of thing is being left"
+    },
+    "lease": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lease id of the place, when it is rented"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The asset register ids of the equipment that is left or taken down"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the business leaves it"
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision record id of the choice to leave"
+    },
+    "leave_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the business means to be gone"
+    },
+    "comes_down": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What is taken down or taken out"
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What stays standing there or beside it"
+    },
+    "examination": {
+      "type": "object",
+      "required": [
+        "examined_on"
+      ],
+      "additionalProperties": false,
+      "description": "The look round by someone fit to judge, made before any work starts",
+      "properties": {
+        "examined_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was made"
+        },
+        "person": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people record id of the examiner, when they work here"
+        },
+        "supplier": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The supplier id of the examiner, when they come from outside"
+        },
+        "report": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The artifact id of the written report"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "What was found that is dangerous, one line each",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the finding, unique in the closure"
+          },
+          "kind": {
+            "enum": [
+              "could-fall",
+              "harmful-material",
+              "live-line",
+              "stored-pressure-or-charge",
+              "fire-or-explosion",
+              "open-hole",
+              "ground-or-water",
+              "other"
+            ],
+            "description": "What sort of danger it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where in the place it is"
+          },
+          "substance": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The hazardous substance id, when it is a material the business has a record of"
+          },
+          "made_safe_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was taken out or made safe"
+          },
+          "made_safe_how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it was taken out or made safe"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "The steps of leaving, in the order they are done",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "lead"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the step, unique in the closure"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done"
+          },
+          "kind": {
+            "enum": [
+              "examine",
+              "shut-off",
+              "clear",
+              "take-down",
+              "secure",
+              "clean-up",
+              "restore",
+              "test",
+              "hand-over"
+            ],
+            "description": "What sort of step it is"
+          },
+          "lead": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id of whoever leads it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it should be done"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was done"
+          },
+          "work_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The work order id the step is done under, which holds who did it and its cost"
+          },
+          "permit": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The permit id the step needs"
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "description": "Each supply line to the place",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "power",
+              "gas",
+              "water",
+              "sewer",
+              "heat",
+              "telecoms",
+              "fuel",
+              "other"
+            ],
+            "description": "What the line carries"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it was cut or closed"
+          },
+          "supplier_told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the company that supplies it was told"
+          },
+          "shut_off_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was shut off"
+          },
+          "proven_dead_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id of whoever tested that it is off"
+          },
+          "kept_for": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is kept on for, when it has to stay on for a time"
+          }
+        }
+      }
+    },
+    "told": {
+      "type": "array",
+      "description": "Who is told that the business leaves",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "about"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "enum": [
+              "authority",
+              "neighbor",
+              "landowner",
+              "staff",
+              "utility",
+              "emergency-service",
+              "other"
+            ],
+            "description": "What they are to the place"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The party id, when they are one party outside"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they are told"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day on which they may be told"
+          },
+          "told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were told"
+          },
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The obligation id that asks for it"
+          },
+          "filing": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The filing id, when it was told on an official form"
+          },
+          "document": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of the letter or notice"
+          }
+        }
+      }
+    },
+    "debris": {
+      "type": "array",
+      "description": "The parts and debris that came of it, one line per heap or load",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the heap or load, unique in the closure"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "size": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much of it there is",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "lies_at": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it lies, or lay until it was taken away"
+          },
+          "held_how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it is kept from falling, blowing about or washing away"
+          },
+          "gone_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was taken away"
+          },
+          "manifest": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The waste manifest id it left under, when it is hazardous"
+          }
+        }
+      }
+    },
+    "kept_out": {
+      "type": "array",
+      "description": "Each thing that keeps people out or warns them",
+      "items": {
+        "type": "object",
+        "required": [
+          "means",
+          "where"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "means": {
+            "enum": [
+              "fence",
+              "lock",
+              "boards",
+              "cover",
+              "sign",
+              "light",
+              "camera",
+              "guard"
+            ],
+            "description": "What it is"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it stands"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was put there"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it may be taken away"
+          },
+          "then_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The party id of whoever keeps people out after that day"
+          }
+        }
+      }
+    },
+    "left_behind": {
+      "type": "array",
+      "description": "What the business leaves in the ground, the water or the walls",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "where"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for it, unique in the closure"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is"
+          },
+          "substance": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The hazardous substance id, when it is a material the business has a record of"
+          },
+          "size": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much of it there is",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "danger": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What harm it could do, or that it does none"
+          }
+        }
+      }
+    },
+    "bring_back_to": {
+      "type": "array",
+      "description": "The state the place must be brought back to, one line per demand",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "set_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the demand, unique in the closure"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The state that is asked for"
+          },
+          "set_by": {
+            "enum": [
+              "lease",
+              "authority",
+              "landowner",
+              "business"
+            ],
+            "description": "Who or what set it"
+          },
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The obligation id it comes from, when there is one"
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "description": "Each test of whether the place is in that state",
+      "items": {
+        "type": "object",
+        "required": [
+          "demand",
+          "measured",
+          "tested_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "demand": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The short name of the demand it tests"
+          },
+          "measured": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was measured"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the sample or reading was taken"
+          },
+          "at_most": {
+            "type": "number",
+            "description": "The highest figure that is allowed"
+          },
+          "at_least": {
+            "type": "number",
+            "description": "The lowest figure that is allowed"
+          },
+          "found": {
+            "type": "number",
+            "description": "The figure that was found"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit of the figures"
+          },
+          "tested_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day of the test"
+          },
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The supplier id of the laboratory or tester"
+          },
+          "report": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of the test report"
+          }
+        }
+      }
+    },
+    "payers": {
+      "type": "array",
+      "description": "Who pays for what",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "covers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "enum": [
+              "business",
+              "landowner",
+              "former-user",
+              "insurer",
+              "authority",
+              "new-user"
+            ],
+            "description": "What the payer is to the place"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The party id, when it is not the business"
+          },
+          "covers": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which part of the cost they carry"
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The share of that part they carry, in percent"
+          }
+        }
+      }
+    },
+    "accepted": {
+      "type": "array",
+      "description": "Who accepted the state of the place",
+      "items": {
+        "type": "object",
+        "required": [
+          "by",
+          "accepted_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "authority",
+              "landowner",
+              "new-user"
+            ],
+            "description": "What they are to the place"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Their party id"
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they accepted it"
+          },
+          "notice": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The authority notice id, when an authority wrote it"
+          },
+          "document": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of the written acceptance"
+          },
+          "conditions": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they still ask for"
+          }
+        }
+      }
+    },
+    "handover": {
+      "type": "object",
+      "required": [
+        "seen_on"
+      ],
+      "additionalProperties": false,
+      "description": "The day both sides went round it together",
+      "properties": {
+        "seen_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they went round it"
+        },
+        "still_wrong": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What both sides saw was still wrong with it"
+        },
+        "signatures": {
+          "type": "array",
+          "description": "Who signed for each side",
+          "items": {
+            "type": "object",
+            "required": [
+              "side",
+              "signed_on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "side": {
+                "enum": [
+                  "us",
+                  "them"
+                ],
+                "description": "The side they sign for"
+              },
+              "person": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The people record id, for our side"
+              },
+              "party": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The party id, for the other side"
+              },
+              "signed_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day they signed"
+              }
+            }
+          }
+        },
+        "document": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The artifact id of the signed paper"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Site closure follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}
