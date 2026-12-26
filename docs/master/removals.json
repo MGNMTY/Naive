@@ -612,32 +612,6 @@
       "note": "A rename through the term pipeline, not a deletion. The record and its fields stay. Whether market anatomy is renamed with it is not decided."
     },
     {
-      "id": "kernel-code-left-in-naive",
-      "group": "safe",
-      "what": "Code designed for the shared kernel that stayed when the kernel left: sealing old lines of the timeline, messages between two models, and the kernel's own goal. With it, its tests and three models.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/platform/graph/archive.ts",
-        "packages/naive/src/platform/graph/durable-design-test.ts",
-        "packages/naive/src/platform/graph/messages.ts",
-        "packages/naive/src/platform/graph/messages-test.ts",
-        "packages/naive/src/platform/graph/kernel-goal.ts",
-        "packages/naive/src/platform/graph/kernel-goal-test.ts",
-        "docs/master/kernel/models/archive/",
-        "docs/master/kernel/models/causal-order/",
-        "docs/master/kernel/models/closing-receiver/"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [],
-      "pulls": [
-        1680
-      ],
-      "note": "Nothing but its own tests uses it. The kernel's own repository holds a copy of every file."
-    },
-    {
       "id": "old-version-upgrades",
       "group": "used",
       "what": "The steps that move a business folder from an old version of Naive to a newer one, from 0.2 on.",

@@ -57,13 +57,11 @@ flowchart TD
 
 ## The kernel's design, as code
 
-These files are parts of the shared kernel's design written as the code it is. Nothing imports them yet. The kernel itself is in its own repository ([EE-539](../../../../../docs/decisions/EE-539.json)).
+This file is a part of the shared kernel's design written as the code it is. Nothing imports it yet. The kernel itself is in its own repository ([EE-539](../../../../../docs/decisions/EE-539.json)).
 
 | Path | Holds |
 |---|---|
 | [`kind-aspects.ts`](./kind-aspects.ts) | The kernel kind contract: side effects and visibility written, or `none` with a reason; guards that name the edges they read; function, purpose and the other aspects computed. [`kind-aspects-probe-test.ts`](./kind-aspects-probe-test.ts) compiles five broken kinds and requires tsc to refuse each |
-| [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves; [`kernel-goal-test.ts`](./kernel-goal-test.ts) holds each guard |
-| [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | The receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
 
 ## The three strata of a read
 

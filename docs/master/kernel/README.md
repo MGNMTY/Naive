@@ -20,4 +20,4 @@ flowchart TD
 | [Edges and propagation](edges-and-propagation/README.md) | Derived edges from producers, Effect Graph, three strata | edges; A1 graph-propagation |
 | [Proofs and conformance](proofs-and-conformance/README.md) | The Lean model, the generated cases, the bug paths as tests | all of the above |
 
-The TLA models sit in [models/](models/), the partition's own models folder, as Daedalus keeps its models in `daedalus/models/`. Five of them model code of Naive that no view here describes: archive (`archive.ts`), causal-order and closing-receiver (`messages.ts`), two-doors (`timeline.ts`) and connector-key (`identity.ts`).
+The TLA models sit in [models/](models/), the partition's own models folder, as Daedalus keeps its models in `daedalus/models/`. Two of them model code of Naive that no view here describes: two-doors (`timeline.ts`) and connector-key (`identity.ts`).
