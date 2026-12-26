@@ -1,9 +1,9 @@
 /** What each of Naive's hand-written kinds depends on, read off its own nodes' state (EE-501, the Edges and propagation view). */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { edgesOf, effective } from "../../../../kernel/src/graph/model-graph.ts";
-import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
-import { nodeId, type Instant, type KindId, type NodeId, type NodeState, type Sha } from "../../../../kernel/src/machine/machine.ts";
+import { edgesOf, effective } from "../../platform/graph/model-graph.ts";
+import { edgeRules, type OwnView } from "../../../../statechart/src/propagate.ts";
+import { nodeId, type Instant, type KindId, type NodeId, type NodeState, type Sha } from "../../../../statechart/src/machine.ts";
 import { rungNode } from "./document.ts";
 import { BLOCK_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
 

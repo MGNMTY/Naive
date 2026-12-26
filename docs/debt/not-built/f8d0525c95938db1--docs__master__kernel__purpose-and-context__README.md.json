@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "f8d0525c95938db1",
-  "owner": "F-master",
-  "text": "- Replay the two TLC bug paths against the real code as tests (not built)."
-}

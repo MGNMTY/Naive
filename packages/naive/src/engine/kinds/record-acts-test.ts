@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Actor, SystemId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, SystemId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "./blocks.ts";
 import { ABSENT, recordAdmission, SAME, type ResolvedBlock } from "./record-kind.ts";
 import { REGISTERED } from "./index.ts";

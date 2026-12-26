@@ -1,6 +1,6 @@
 {
   "name": "daedalus",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Daedalus, the architecture framework every design here follows: which instruction each step needs, and the checks a draft must pass before anyone sees it. Works beside pstack.",
   "author": {
     "name": "Torian Johnson",

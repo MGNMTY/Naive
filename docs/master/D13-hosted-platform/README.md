@@ -70,7 +70,7 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 | Authority | Section 10.1, the events and who sends each. Binding: `D13:box` and the model [Box.tla](models/box-lifecycle/Box.tla). |
 | Behavior | Section 10.1, the statechart. Binding: `D13:box`. |
 | Structure | Sections 1 and 2. Partition: the front function, the box's rows, the runs' journal, Object Storage, the key store. Records and kinds: the `box` node per business id. Binding: `repos/effect/packages/sql/pg/src/PgClient.ts`. |
-| Derivation | Section 10.1, where the box node's state lives. Binding: `packages/kernel/src/machine/machine.ts`. |
+| Derivation | Section 10.1, where the box node's state lives. Binding: `packages/statechart/src/machine.ts`. |
 | Effects | Section 1, runs; section 4, the encrypting Schema at the activity boundary (not built). Binding: `repos/effect/packages/effect/src/cluster/ClusterWorkflowEngine.ts`. |
 | Observation | Section 11, the timeline's standards; section 2, telemetry. Binding: `repos/effect/packages/effect/src/observability/OtlpTracer.ts` and the model [box-history](models/box-history/README.md). |
 
