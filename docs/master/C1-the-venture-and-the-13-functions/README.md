@@ -232,7 +232,9 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 ## Models
 
-Three TLA+ models sit under this view and have been verified with TLC (all 15 configurations checked):
+Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
+
+A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day. Its rows come first in the table.
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
