@@ -262,12 +262,24 @@ const worksFrom = (p: Program): readonly string[] => {
   return placesOf({ ...p, activities }).reads;
 };
 
+/** The programs that write each record type, by a task or carried. Pure. */
+const makers = (programs: readonly Program[], typeOf: TypeOf): ReadonlyMap<string, readonly string[]> => {
+  const by = new Map<string, string[]>();
+  for (const p of programs) {
+    const { writes, carried } = placesOf(p);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) by.set(type, [...(by.get(type) ?? []), p.id]);
+  }
+  return by;
+};
+
 /**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
+ * programs it requires, by name or because they write a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => {
+  const makes = makers(programs, typeOf);
+  return new Map(programs.map((p) => {
   const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
@@ -282,13 +294,14 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
-    after: new Set<string>(p.requires?.meetings ?? []),
+    after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => (makes.get(r.id) ?? []).filter((id) => id !== p.id))]),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
     changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, c] as const] : []; })),
   }];
-}));
+  }));
+};
 
 /**
  * The trigger cycles among programs (B15 8.3, model TriggerCycle.tla): an edge runs from a program that writes a record
