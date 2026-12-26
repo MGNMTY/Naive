@@ -7,7 +7,9 @@ so that a question an element asks can be filtered, joined, counted and indexed 
 - `table-from-schema.ts` works a table out from a record type's JSON Schema, so no column list is kept
   in step by hand. A scalar field becomes a column; an object or a list of objects waits in `rest`, a
   `jsonb` column, so nothing is dropped. A field named after one of Postgres's own words, such as `for`,
-  gets a trailing underscore.
+  gets a trailing underscore. A required field is `not null`, unless its schema also allows null, as a
+  business's `parent` does: such a field is kept empty, and a record that leaves it out is refused
+  ([empty-fields-test.ts](./empty-fields-test.ts)).
 - Every row carries the business, the version it came from, and `known`, when we learned the fact, kept
   by the database. A record type whose fact a person can date also carries `during`, when the fact itself
   holds, and is keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses
