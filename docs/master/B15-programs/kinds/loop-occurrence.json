@@ -303,6 +303,11 @@
       "path": "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
       "scenario": "LoopRetryAnyFailure.cfg: a failed run retried",
       "end_state": "failed, asked again under a new key"
+    },
+    {
+      "path": "packages/naive/src/engine/loop-outcome-test.ts",
+      "scenario": "LoopTrustsExit.cfg: a run that stopped part way and recorded nothing",
+      "end_state": "recorded failed by the tick, asked again under a new key"
     }
   ],
   "model_steps": [],

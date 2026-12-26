@@ -29,7 +29,7 @@ import { Duration, Effect } from "effect";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import { readRuns, recordRun } from "./due.ts";
+import { readRuns, recordRun, type WorkflowRun } from "./due.ts";
 import { openProgramRuns } from "./program/open-runs.ts";
 
 /** Where the watch keeps its position and the starts it has not settled. */
@@ -128,6 +128,20 @@ export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, ev
   return yield* writeJournal(dir, { ...j, every_ms: ms, last_tick: at, next_tick: new Date(Date.parse(at) + ms).toISOString() });
 });
 
+/** Whether a run line is of the occurrence a start was for: the same program, and the same record or, like it, none. Pure. */
+const isOf = (e: Pick<StartedEntry, "workflow" | "subject">) => (r: Pick<WorkflowRun, "workflow" | "for">): boolean => r.workflow === e.workflow && (r.for ?? null) === (e.subject ?? null);
+
+/** How many lines the run log holds for what a start is for. A tick counts them before a start and reads them again after it. */
+export const linesFor = Effect.fnUntraced(function* (dir: string, e: Pick<StartedEntry, "workflow" | "subject">): Effect.fn.Return<number, NaiveError, "kernel/Files"> {
+  return (yield* readRuns(dir)).filter(isOf(e)).length;
+});
+
+/** The person a start's run waits on, as its open run says, or null when no run of it is open on a person. */
+export const waitFor = Effect.fnUntraced(function* (dir: string, e: Pick<StartedEntry, "workflow" | "subject">): Effect.fn.Return<string | null, NaiveError, "kernel/Files"> {
+  const open = yield* openProgramRuns(dir);
+  return open.find((r) => r.wait && r.process === e.workflow.split("/")[1] && r.subject === (e.subject ?? null))?.wait?.wait ?? null;
+});
+
 /**
  * Settles every start the journal still holds, before a tick plans anything. A start whose workflow has a run line at
  * or after it, for the same subject, settled itself, and one whose run waits on a person is under way; one with neither is recorded as a failed run at `now`. The list is emptied either way,
@@ -137,13 +151,13 @@ export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, ev
 export const recoverStarts = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<Recovered[], NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   if (!j.started.length) return [];
-  const runs = yield* readRuns(dir), open = yield* openProgramRuns(dir);
+  const runs = yield* readRuns(dir);
   const out: Recovered[] = [];
   for (const e of j.started) {
-    const settled = runs.some((r) => r.workflow === e.workflow && (e.subject === undefined || r.for === e.subject) && Date.parse(r.at) >= Date.parse(e.at));
+    const settled = runs.filter(isOf(e)).some((r) => Date.parse(r.at) >= Date.parse(e.at));
     if (settled) { out.push({ ...e, recorded: false, why: `Its run was recorded, so ${e.occurrence} is settled and the entry is dropped.` }); continue; }
-    const waits = open.find((r) => r.wait && r.process === e.workflow.split("/")[1] && r.subject === (e.subject ?? null))?.wait;
-    if (waits) { out.push({ ...e, recorded: false, why: `Its run waits on a person at ${waits.wait}, so it is under way and the entry is dropped.` }); continue; }
+    const waits = yield* waitFor(dir, e);
+    if (waits) { out.push({ ...e, recorded: false, why: `Its run waits on a person at ${waits}, so it is under way and the entry is dropped.` }); continue; }
     const line = yield* recordRun(dir, { workflow: e.workflow, ...(e.subject === undefined ? {} : { for: e.subject }), at: now, outcome: "failed", by: RECOVERED_BY }).pipe(
       Effect.catchTag("Refused", () => Effect.succeed(null)),
     );

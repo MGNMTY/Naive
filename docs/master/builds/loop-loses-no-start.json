@@ -1,0 +1,64 @@
+{
+  "id": "loop-loses-no-start",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-183"
+  ],
+  "no_design": "It makes the loop keep a rule its agreed model already states (NoneLost, EE-183), and touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "loop-occurrence",
+        "model": "docs/master/B15-programs/models/loop",
+        "design_cfg": "LoopExact.cfg",
+        "bug_cfgs": [
+          "LoopNoJournal.cfg",
+          "LoopRetryAnyFailure.cfg",
+          "LoopTrustsExit.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program that stops part way is recorded failed once, and the next tick asks a person and starts nothing",
+        "test": "packages/naive/src/engine/loop-outcome-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run that recorded itself, done or failed, is not recorded a second time, also when the tick was given a time ahead of the clock",
+        "test": "packages/naive/src/engine/loop-outcome-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a line from an earlier run, or from the run for another record, does not stand for this start",
+        "test": "packages/naive/src/engine/loop-outcome-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a start that says done and left no line is recorded failed",
+        "test": "packages/naive/src/engine/loop-outcome-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run that waits on a person or runs in another process is under way, so nothing is recorded",
+        "test": "packages/naive/src/engine/loop-outcome-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/loop-outcome-test.ts"
+    ],
+    "skeleton": "342f31a33f5c492ac94edd4453447bea1a72a454",
+    "frozen": [
+      "packages/naive/src/engine/loop-outcome-test.ts"
+    ],
+    "agreed_by": "EE-183"
+  }
+}
