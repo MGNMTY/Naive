@@ -42,7 +42,7 @@
   "acceptance": [
    "packages/daedalus/scripts/roadmap-state-used-test.ts"
   ],
-  "skeleton": "0000000000000000000000000000000000000000",
+  "skeleton": "7fd15526bf062be89bac94eea16be9dd5017bd4d",
   "frozen": [
    "packages/daedalus/scripts/roadmap-state-used-test.ts"
   ],
