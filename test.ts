@@ -195,6 +195,7 @@ export const steps: Step[] = [
   ["the preflight: doc-claims.lock.json beside a new model is the one file a check writes, so it needs no build spec, and a page under docs/reference is docs like the rest of docs/ (D11, EE-361)", "node", ["packages/daedalus/scripts/preflight-lock-test.ts"]],
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-shrink-test.ts"]],
   ["shrink-only baselines: one registry with each check and fix target, none unregistered or grown, and shrink work needs no build record (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-test.ts"]],
+  ["a baseline held entry by entry: an entry leaves or moves to a later list, and none joins in the place of one that left or moves back", "node", ["packages/daedalus/scripts/baseline-moves-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
   ["the work list: only checkable builds, ordered by how many views depend on what they realize (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-rank-test.ts"]],
   ["claim gates: a build is claimable only with a complete spec, and a builder's pull request never changes design files (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-spec-test.ts"]],
@@ -845,6 +846,7 @@ export const cheap: Step[] = [
   ["the placement proof is in Naive's Lean library: T8's file is imported by the library's root, states every theorem the theorems view cites and admits none", "node", ["packages/daedalus/src/checks/placement-lean-test.ts"]],
   ["record placement: every record type's declared owner against the lowest common ancestor of its declared writers, raised to the process group; a contradicted owner fails, and the no-writer and unproved lists only shrink (check-record-placement.ts, T8)", "node", ["packages/naive/src/checks/check-record-placement.ts"]],
   ["check-record-placement: each rule fails on a broken copy (a contradicted owner, an unlisted type with no writer, an unlisted declaration above its writers, a stale list entry), owners only move up as writers are added, and the Lean cases hold the TypeScript's answers", "node", ["packages/naive/src/checks/check-record-placement-test.ts"]],
+  ["record placement: a type's first writer moves its entry from no writer known to some writers known, a second function's proves it, and no type is ever added to the lists", "node", ["packages/naive/src/checks/record-placement-moves-test.ts"]],
   ["packages/naive/lean/Naive/Generated/RecordPlacementCases.lean matches packages/naive/src/records/record-placement.ts and the declared writers (regenerate with node packages/naive/src/checks/record-placement-cases.ts; lake build checks the proof's definitions against it)", "node", ["packages/naive/src/checks/record-placement-cases.ts", "--check"]],
 ];
 
