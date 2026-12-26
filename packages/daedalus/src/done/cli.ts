@@ -79,6 +79,16 @@ const readUnrun = Effect.fnUntraced(function* (root: string) {
 
 const fill = (argv: readonly string[], at: { base: string; head: string }): string[] => argv.map((a) => a.replaceAll("{base}", at.base).replaceAll("{head}", at.head));
 
+/** Whether a rule judges a change and this checkout has none. Such a rule can neither pass nor fail here. Pure. */
+export function hasNothingToJudge(_argv: readonly string[], _at: { readonly base: string; readonly head: string }): boolean {
+  throw new Error("not written yet");
+}
+
+/** The line of a failed run to quote. Pure. */
+export function whyOf(_output: string): string {
+  throw new Error("not written yet");
+}
+
 /** One line for each rule of the registry that judges this repository, run on it now. */
 const runRules = Effect.fnUntraced(function* (root: string) {
   const base = yield* runProcess({ feature: "done", command: "git", args: ["merge-base", "origin/main", "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot find where this branch left main")));
