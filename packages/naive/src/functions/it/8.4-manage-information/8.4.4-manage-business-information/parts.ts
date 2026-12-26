@@ -6,16 +6,13 @@ import { Audit } from "../../../../records/types/audit.record.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
-import { Policy } from "../../../../records/types/policy.record.ts";
-import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
-import type { How, Read } from "../../as-specified.ts";
-import { E8_4_4_3, E8_4_4_4 } from "../../handles.ts";
+import type { How } from "../../as-specified.ts";
+import { E8_4_4_3 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
 import { writing } from "./what-it-writes.ts";
 
 const isOneOf = (r: Rec, ...states: readonly string[]): boolean => valuesAt(r.value, "status").some((s) => states.some((x) => x === s));
-const models = (read: Read): readonly Rec[] => read(VentureDataModel).filter((r) => !isOneOf(r, "superseded", "retired"));
 
 /** The last three calendar months that are over, such as 2026-q1 for January to March. */
 const quarterOver = (today: string): string => { const year = Number(today.slice(0, 4)), n = Math.ceil(Number(today.slice(5, 7)) / 3) - 1; return n ? `${year}-q${n}` : `${year - 1}-q4`; };
@@ -36,17 +33,3 @@ export const usageRounds: readonly [Writing, How] = [specOf(writing, E8_4_4_3), 
   },
 }];
 
-/** Whether it holds a kind of record about people. One that does not say is taken as if it were. */
-const aboutPeople = (model: Rec): boolean => valuesAt(model.value, "entities[]").some((e) => valuesAt(e, "personal_data")[0] !== false);
-
-export const allowedUses: readonly [Writing, How] = [specOf(writing, E8_4_4_4), {
-  title: "Implement and administer business information access",
-  parts: {
-    [VentureDataModel.id]: {
-      prompt: "For each kind of record about people, list what they were told their details would be used for and what allows it. Do not add a use they were never told of.",
-      items: (read, f) => models(read).filter(aboutPeople).map((m) => ({ about: m.id, from: [[VentureDataModel, [m]], [Connection, read(Connection).filter((c) => !isOneOf(c, "revoked"))],
-        [Policy, read(Policy).filter((p) => !isOneOf(p, "draft", "in-review", "superseded", "retired") && valuesAt(p.value, "effective_from").every((d) => String(d).slice(0, 10) <= f.today.slice(0, 10)))]] })),
-      question: "For each kind of record about people, what were they told their details would be used for? For each use, what allows it: their consent, a contract with them, a law, or something else? Leave out any use they were never told of.",
-    },
-  },
-}];

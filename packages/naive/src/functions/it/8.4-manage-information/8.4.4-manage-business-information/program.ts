@@ -5,15 +5,15 @@ import { e8_4_4 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { allowedUses, usageRounds } from "./parts.ts";
+import { usageRounds } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 
 export const program = process(e8_4_4, {
   title: "Manage business information",
+  behind: true,
   activities: {
     "8.4.4.1": activity({
       title: "Monitor and control business information",
@@ -28,9 +28,14 @@ export const program = process(e8_4_4, {
       tasks: {},
     }),
     "8.4.4.3": asSpecified(...usageRounds),
-    "8.4.4.4": asSpecified(...allowedUses),
+    "8.4.4.4": activity({
+      title: "Implement and administer business information access",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, Request, VentureDataModel],
+  writes: [DecisionRecord, Connection, Handoff, Request],
 });
