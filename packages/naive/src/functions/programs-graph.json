@@ -9475,7 +9475,7 @@
       "function": "finance",
       "title": "Manage treasury policies and procedures",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9522,10 +9522,22 @@
           "activity": "9.7.1.7"
         },
         {
-          "id": "9.7.1.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.7.1.8"
+          "id": "9.7.1.8.N1",
+          "do": "Ask IT for a safe link to each account",
+          "engine": "generate",
+          "activity": "9.7.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.7.1.8.N2",
+          "do": "Bring a request nobody answered up to date",
+          "engine": "generate",
+          "activity": "9.7.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -9534,7 +9546,7 @@
       "function": "finance",
       "title": "Manage cash",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9563,10 +9575,22 @@
           "activity": "9.7.2.4"
         },
         {
-          "id": "9.7.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.7.2.5"
+          "id": "9.7.2.5.N1",
+          "do": "Ask what should move",
+          "engine": "generate",
+          "activity": "9.7.2.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.5.N2",
+          "do": "Bring an open question up to date",
+          "engine": "generate",
+          "activity": "9.7.2.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "9.7.2.6.N0",
@@ -9581,10 +9605,58 @@
           "activity": "9.7.2.7"
         },
         {
-          "id": "9.7.2.8.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.7.2.8.N1",
+          "do": "Ask for the talk with the bank to be put on record",
           "engine": "code",
-          "activity": "9.7.2.8"
+          "activity": "9.7.2.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.8.N2",
+          "do": "Bring that request up to date",
+          "engine": "code",
+          "activity": "9.7.2.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.8.N3",
+          "do": "Ask the founder about the fees",
+          "engine": "generate",
+          "activity": "9.7.2.8",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.8.N4",
+          "do": "Bring that question up to date",
+          "engine": "generate",
+          "activity": "9.7.2.8",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.8.N5",
+          "do": "Write what is wrong on the bill",
+          "engine": "code",
+          "activity": "9.7.2.8",
+          "writes": [
+            "finance/invoices/[id]"
+          ]
+        },
+        {
+          "id": "9.7.2.8.N6",
+          "do": "Agree to what is wrong on the bill",
+          "engine": "person",
+          "activity": "9.7.2.8",
+          "writes": [
+            "finance/invoices/[id]"
+          ]
         }
       ]
     },
@@ -9593,7 +9665,7 @@
       "function": "finance",
       "title": "Manage in-house bank accounts",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9657,10 +9729,40 @@
           "activity": "9.7.4.1"
         },
         {
-          "id": "9.7.4.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.7.4.2.N1",
+          "do": "Ask the founder about each firm",
+          "engine": "generate",
+          "activity": "9.7.4.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.7.4.2.N2",
+          "do": "Bring an open question up to date",
+          "engine": "generate",
+          "activity": "9.7.4.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.7.4.2.N3",
+          "do": "Ask for the firm to be put on record as proposed",
           "engine": "code",
-          "activity": "9.7.4.2"
+          "activity": "9.7.4.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.7.4.2.N4",
+          "do": "Bring that request up to date",
+          "engine": "code",
+          "activity": "9.7.4.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.7.4.3.N0",
@@ -9705,7 +9807,7 @@
       "function": "finance",
       "title": "Monitor and execute risk and hedging transactions",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [

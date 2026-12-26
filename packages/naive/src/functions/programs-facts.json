@@ -11525,7 +11525,8 @@
       "title": "Manage treasury policies and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -11572,11 +11573,26 @@
         {
           "id": "9.7.1.8",
           "title": "Define treasury security requirements",
-          "tasks": []
+          "tasks": [
+            "9.7.1.8.N1",
+            "9.7.1.8.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "money",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11590,7 +11606,8 @@
       "title": "Manage cash",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {
@@ -11622,7 +11639,11 @@
         {
           "id": "9.7.2.5",
           "title": "Manage cash flows",
-          "tasks": []
+          "tasks": [
+            "9.7.2.5.N1",
+            "9.7.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.7.2.6",
@@ -11637,15 +11658,42 @@
         {
           "id": "9.7.2.8",
           "title": "Analyze, negotiate, resolve, and confirm bank fees",
-          "tasks": []
+          "tasks": [
+            "9.7.2.8.N1",
+            "9.7.2.8.N2",
+            "9.7.2.8.N3",
+            "9.7.2.8.N4",
+            "9.7.2.8.N5",
+            "9.7.2.8.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "finance/budget/[id]",
+        "finance/invoices",
         "finance/spend/[id]",
         "money/[id]",
+        "operations/requests",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/payments",
+        "legal/obligations",
+        "money",
+        "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11659,7 +11707,8 @@
       "title": "Manage in-house bank accounts",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "monthly"
         }
       ],
       "requires": {
@@ -11701,11 +11750,18 @@
         {
           "id": "9.7.3.7",
           "title": "Provide account statements for in-house bank accounts",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
         "decisions/[id]"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/journal",
+        "finance/payments",
+        "money"
       ],
       "asks_model": [
         "intake",
@@ -11721,9 +11777,6 @@
         {
           "kind": "schedule",
           "every": "weekly"
-        },
-        {
-          "kind": "request"
         }
       ],
       "requires": {
@@ -11740,17 +11793,25 @@
         {
           "id": "9.7.4.2",
           "title": "Manage financial intermediary relationships",
-          "tasks": []
+          "tasks": [
+            "9.7.4.2.N1",
+            "9.7.4.2.N2",
+            "9.7.4.2.N3",
+            "9.7.4.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.7.4.3",
           "title": "Manage liquidity",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.4",
           "title": "Manage issuer exposure",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.5",
@@ -11774,9 +11835,24 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "money/[id]",
+        "operations/requests",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/instruments",
+        "investor-relations/raises",
+        "parties",
+        "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11790,7 +11866,8 @@
       "title": "Monitor and execute risk and hedging transactions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -11812,7 +11889,8 @@
             "9.7.5.2.2",
             "9.7.5.2.3",
             "9.7.5.2.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.3",
@@ -11823,7 +11901,8 @@
             "9.7.5.3.3",
             "9.7.5.3.4",
             "9.7.5.3.5"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.4",
@@ -11833,7 +11912,8 @@
             "9.7.5.4.2",
             "9.7.5.4.3",
             "9.7.5.4.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.5",
@@ -11854,6 +11934,16 @@
       ],
       "writes": [
         "decisions/[id]"
+      ],
+      "needs": [
+        "decisions",
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments",
+        "relationships/contracts"
       ],
       "asks_model": [
         "intake",
