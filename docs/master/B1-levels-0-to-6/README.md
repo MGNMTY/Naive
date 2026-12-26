@@ -21,7 +21,7 @@ Up: [the master design](../README.md)
 | Stakeholder | Primary concern |
 |---|---|
 | Founder (Torian) | Every enterprise decomposes into one clean seven-level hierarchy (0 to 6) with sealed boundaries, person-authored level 1 contracts, append-only timeline history and zero silent drift when schemas or versions move. |
-| Function and process owners | Clear accountability at levels 1 and 2 (record ownership, master documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
+| Function and process owners | Clear accountability at levels 1 and 2 (record ownership, sets of documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
 | Performers (people, models, code) | Unambiguous level 6 operation-to-engine rules: code computes and compiles, the judge judges, a person decides, and every step is idempotent on retry. |
 | Binding architects | A metamodel independent of the Effect platform whose kinds (`element`, `element-slot`) and versioning rules (R5, EE-391) bind cleanly to [D1](../D1-the-levels-in-effect/README.md) without leaking runtime mechanics into the metamodel. |
 
@@ -57,6 +57,8 @@ B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDE
 | 4 Activity | One key milestone / state a process run passes through (parallel activities are parallel regions); entry guard and exit check, performs nothing itself | APQC, or Naive after membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | None (writes only) | Refines parent's |
 | 5 Task | Smallest piece handed to one performer with code-checkable done condition; open to per-business customization (13.1.2); implicit single task if activity has none | APQC, or Naive after membership test | None | Refines parent's |
 | 6 Step | One act on one node by one engine; decomposition stops here; idempotent on retry (evidence first) | Naive | None | Refines task's |
+
+EE-566 replaces row 2's one master document with a [set of documents](../B9-documents-and-snapshots/README.md).
 
 APQC names and definitions stay verbatim as reference notes separate from authored definitions.
 
@@ -271,7 +273,6 @@ Settled decisions encoded in this view:
 - **Torian 2026-12-15 02:44Z:** Model-generated task/step plans are checked as data against the parent contract before execution; person-only acts stay person-only.
 - **Torian 2026-12-15 04:18Z:** Venture holds records and timeline only; router and decision queue belong to the Naive platform.
 - **EE-391 (Torian 2026-12-17 09:17Z):** Versioned timeline events and pure `v -> v + 1` upcasters; never rewrite timeline lines; record migrations append new lines.
-- **Torian 2026-12-20:** `venture` is reclassified from party to box in the Naive ontology: the company is the party and the venture is the box, with the migration note in [The levels at a glance](#the-levels-at-a-glance).
 - **Torian 2026-12-20:** Strategy (APQC 1.0) is the first level 1 function contract to author and person-confirm, because it sits at the root of the Phase 2 roadmap dependency graph.
 - **Torian 2026-12-20 (EE-391 snapshots):** Signed snapshots that retire old timeline upcasters are cut on explicit release pin moves first; periodic snapshots every N events are added later only if replay latency warrants it.
 

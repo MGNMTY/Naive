@@ -12,7 +12,7 @@
     },
     {
       "member": "B7:route",
-      "why": "Master documents read process-group master records and write through routes."
+      "why": "The documents of a process group's set read its master record and write through routes."
     },
     {
       "member": "B8:request",

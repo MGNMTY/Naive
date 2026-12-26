@@ -8,19 +8,22 @@ This file holds the full prose for two kinds of document, working copies, docume
 
 Every document is a rendered view, with a layout, a template and loading states. It holds no state of its own. It renders records; an export to PDF, Word or slides is a snapshot of it. In the web app a document is a React view built with Next.js and shadcn, decided for stage 1. That realization belongs to a binding view.
 
-| | Master document | Key document |
+| | Document of a process group's set | Key document |
 |---|---|---|
-| Where | one per process group (level 2) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
-| Title | the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
-| Sections | one per level 3 process; a level 4 activity is a subsection only when it produces a record; tasks and steps never show | its own outline |
+| Where | in the set of its process group (level 2), produced by an activity (level 4); steps and tasks produce its parts ([EE-566](../../decisions/EE-566.json)) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
+| Title | its own; the cover of the set takes the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
+| Sections | its own parts; an activity that makes only a part of a document owns that named part | its own outline |
 | Reads | its process group's own records, including its master record ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
-| Purpose | the state of that process group | an instrument activities use (a mechanism in ICOM), for one or more audiences |
+| Owner | its own, with its own approver, retention and lifecycle | the function or view that declares it |
+| Purpose | what its activity has to show | an instrument activities use (a mechanism in ICOM), for one or more audiences |
+
+Each process group keeps a cover of one page. It lists the documents of the set and the state of each, and holds none of their contents. The set replaces the one master document per process group, which nobody approved, versioned or handed over as a whole.
 
 A view that owns a node kind may declare a document kind bound to it, as the Decisions view declares the disputed-question article and the FAQ entry for a decision (EE-380); that view's owning element owns its artifact. A key document is a compiled output ([B4](../B4-output-types-and-derivation/README.md)). It cites records and adds no facts. It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1. A business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog; a key document may have several, such as the co-founders, the team and investors. One key document may serve activities in several functions.
 
-A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
+A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. The documents of a set, their cover and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
 
-Each of the 57 document kinds in today's catalog maps to a master or key document. Nobody has written that mapping yet.
+Each of the 57 document kinds in today's catalog maps to a document of a set or to a key document. Nobody has written that mapping yet.
 
 ## Working copies
 
@@ -193,7 +196,7 @@ The black-box view, under Daedalus's standard for a complete architecture ([Inte
 | Aspect | Provided | Required |
 |---|---|---|
 | Purpose | the AI share of every publication, shown on every publish card ([AI publication controls](#ai-publication-controls), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
-| Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
+| Function | a set of documents per process group, and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
 | Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
