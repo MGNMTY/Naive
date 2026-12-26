@@ -1,7 +1,7 @@
 {
   "id": "EE-556",
   "date": "2026-12-25",
-  "decision": "Every design answers one grid of questions, and Daedalus refuses a design that leaves a cell blank. The grid is every place the change touches, times the eight aspects, times five questions: does it work when all is well, what happens on each error, what happens at the edges, what if two happen at once, and what if it dies halfway. A place is a layer of the stack or the connection between two layers. A cell holds a requirement, with the exact plumbing it lives in and the command that proves it, or a reason it does not apply. The same reason written twice is refused. The state of a requirement is never written in a design, because it is worked out from real runs. A design is a TypeScript module beside the code it designs, not a page. The layers are data, and only a decision adds one: the work catalogue, order, decisions, rules, state, runtime, records, identity, screens, harness, outside tools, model, web search, own mail and traces. The grid feeds the twelve gap questions of EE-341 and does not replace them: where a design exists the answer is written in the design, and the page's gap row links to it. This is the coverage check EE-394 asked for. Not built.",
+  "decision": "Every design answers one grid of questions, and Daedalus refuses a design that leaves a cell blank. The grid is every place the change touches, times the eight aspects, times five questions: does it work when all is well, what happens on each error, what happens at the edges, what if two happen at once, and what if it dies halfway. A place is a layer of the stack or the connection between two layers. A cell holds a requirement, with the exact plumbing it lives in and the command that proves it, or a reason it does not apply. The same reason written twice is refused. The state of a requirement is never written in a design, because it is worked out from real runs. A design is a TypeScript module beside the code it designs, not a page. The layers are data, and only a decision adds one: the work catalogue, order, decisions, rules, state, runtime, records, identity, screens, harness, outside tools, model, web search, own mail and traces. The grid feeds the twelve gap questions of EE-341 and does not replace them: where a design exists the answer is written in the design, and the page's gap row links to it. This is the coverage check EE-394 asked for.",
   "why": "Torian asked on 2026-12-25 at 21:14Z that every layer and every aspect be accounted for in all builds and tests, down to the plumbing and the way the parts interact (cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy). At 21:38Z he said yes to the plan that has Daedalus refuse a design with a missing layer, aspect, connection or test (cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG), and at 21:39Z that the five questions are asked at every aspect and every layer (cmsg_01TRojivaFzywKqAKrsycdv8Ujqk1za2tVaBi7wDkJXi8a). He did not list the five questions himself: they are the ones the plan named, and he was told so and asked to correct them. The rest is the agent's: the shape, refusing a repeated reason, the list of layers, which reads EE-550 to EE-555 and gives the model and the web search a layer each because EE-553 gives each a port of its own, and keeping the twelve gap questions, because several of them, such as a definition that changes while a run is live, are asked by no cell by name.",
   "status": "in-force",
   "related": [
@@ -20,8 +20,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A design with a blank cell that is called complete, a layer added with no decision, or a requirement whose state is typed by hand.",
-    "owner": "F-master"
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-design-grid.ts"
   }
 }

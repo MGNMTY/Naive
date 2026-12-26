@@ -6,7 +6,7 @@ import type { Reception as Record } from "./records.d.ts";
 export const Reception = recordType<Record>()({
   id: "reception",
   function: null,
-  data: "derived",
+  data: "transactional",
   route: null,
   paths: ["instance/**/**/*.reception.json"],
   schema: "reception.schema.json",

@@ -3,11 +3,11 @@
 //   node packages/daedalus/src/uses-test.ts
 
 import assert from "node:assert/strict";
-import { nodeId } from "../../kernel/src/machine/machine.ts";
-import type { Cause, Effective, Instant, KindId, NodeId, Sha } from "../../kernel/src/machine/machine.ts";
+import { nodeId } from "../../statechart/src/machine.ts";
+import type { Cause, Effective, Instant, KindId, NodeId, Sha } from "../../statechart/src/machine.ts";
 import { DAEDALUS_WORDS, type DaedalusEdge } from "./words.ts";
-import { edgeRules, propagate } from "../../kernel/src/machine/propagate.ts";
-import type { Edge, OwnView } from "../../kernel/src/machine/propagate.ts";
+import { edgeRules, propagate } from "../../statechart/src/propagate.ts";
+import type { Edge, OwnView } from "../../statechart/src/propagate.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void): void => { fn(); passed++; console.log(`ok ${name}`); };
