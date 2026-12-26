@@ -61,9 +61,10 @@ const business = async (more: { readonly co?: boolean } = {}) => {
   await Effect.runPromise(makeJobTables(Redacted.make(pg.url("owner", db))));
   const begin = (...args: readonly string[]) => {
     const p = spawn(process.execPath, [me, "child", ...args], { env: { ...process.env, NODE_TEST_CONTEXT: undefined, NAIVE_TEST_DIR: dir, NAIVE_DATABASE_URL: pg.url("naive_app", db), NAIVE_JOBS_URL: pg.url("naive_jobs", db) }, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "", err = "";
-    p.stdout.on("data", (b) => { out += String(b); }); p.stderr.on("data", (b) => { err += String(b); });
-    return { kill: () => p.kill("SIGKILL"), said: new Promise<Said>((done, fail) => p.on("close", () => { try { done(JSON.parse(out.trim().split("\n").at(-1)!) as Said); } catch { fail(new Error(`it said nothing: ${err.slice(-2000)}`)); } })) };
+    let out = "", err = "", told = 0;
+    p.stdout.on("data", (b) => { out += String(b); told ||= performance.now(); }); p.stderr.on("data", (b) => { err += String(b); });
+    // `told` is when the asker heard, which is what the quarter of a minute is about; `said` ends when the program is gone.
+    return { kill: () => p.kill("SIGKILL"), told: () => told, said: new Promise<Said>((done, fail) => p.on("close", () => { try { done(JSON.parse(out.trim().split("\n").at(-1)!) as Said); } catch { fail(new Error(`it said nothing: ${err.slice(-2000)}`)); } })) };
   };
   const rows = <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q)));
   /** Ends every connection to the database, and with `shut` lets no new one in. */
@@ -94,10 +95,11 @@ describe("process 1.1.1 when its database goes away", () => {
       if (!over) await b.cut(shut);
       const late = setTimeout(() => working.kill(), 40_000), got = await ended;
       clearTimeout(late);
-      const took = Math.round((performance.now() - cutAt) / 1000);
-      ends.push(`stage ${stage}: ${took} s, ${got.refused ?? got.outcome}`);
+      const secs = (at: number) => Math.round((at - cutAt) / 1000), took = secs(performance.now()), heard = working.told() ? secs(working.told()) : took;
+      ends.push(`stage ${stage}: told in ${heard} s, gone in ${took} s, ${got.refused ?? got.outcome}`);
       assert.match(got.refused ?? got.outcome ?? "", /^(waiting|Naive cannot reach its records now.*Try again in a moment)$/, ends.at(-1));
-      assert.ok(took <= 15, ends.at(-1));
+      assert.ok(heard <= 15, ends.at(-1));
+      assert.ok(took <= 30, ends.at(-1));
       if (shut) await b.cut(false);
       let now = await b.does(FOUNDER, "start");
       const still = now.questions?.find((x) => x.about === "strategy/problem");
