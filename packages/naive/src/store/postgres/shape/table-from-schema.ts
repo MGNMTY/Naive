@@ -134,6 +134,10 @@ export const readsField = (c: Column, from = "new.value"): string => {
 
 const quote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
 
+/** What a table's copy asks before it writes: a column cannot tell a field that is empty from one that was left out. */
+const leftOut = (t: Table): readonly string[] => t.columns.filter((c) => c.required && c.mayBeEmpty).map((c) =>
+  `  if not to_jsonb(new.value) ? ${quote(c.field)} then raise exception 'a ${t.type} has to say its ${c.field}, also when it is empty' using errcode = 'not_null_violation'; end if;`);
+
 /**
  * The copy that fills the table: after a version of this type is kept, its newest value becomes the row. The table is
  * never written by anything else, so what is true now can never disagree with the history. It fires on an update of a
@@ -143,15 +147,12 @@ export const copyStatements = (t: Table): readonly string[] => {
   const names = t.columns.map((c) => c.name);
   const values = t.columns.map((c) => readsField(c));
   const rest = restOf(t, "new.value");
-  // The column cannot tell a field that is empty from one that was left out, so the copy does.
-  const there = t.columns.filter((c) => c.required && c.mayBeEmpty).map((c) =>
-    `  if not to_jsonb(new.value) ? ${quote(c.field)} then raise exception 'a ${t.type} has to say its ${c.field}, also when it is empty' using errcode = 'not_null_violation'; end if;`);
   return [
     [
     `create or replace function copy_${t.name}() returns trigger language plpgsql security definer set search_path = public, pg_temp as $copy$`,
     "begin",
     "  perform set_config('naive.engine', 'yes', true);",
-    ...there,
+    ...leftOut(t),
     `  insert into ${t.name} (business, id, n, known, ${names.join(", ")}, rest)`,
     `  values (new.business, new.id, new.n, now(), ${values.join(", ")}, ${rest})`,
     `  on conflict (business, id) do update set n = excluded.n, known = excluded.known, rest = excluded.rest${names.map((n) => `, ${n} = excluded.${n}`).join("")}`,
