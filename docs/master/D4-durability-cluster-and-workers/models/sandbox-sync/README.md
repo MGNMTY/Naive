@@ -20,7 +20,7 @@ Outside the model: a sync killed while the host is still making the sandbox, bef
 
 ## The code it is held to
 
-- [One sync holds the lock, and a dead sync's lock is taken over](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L498-L501): the action `Read`, and the lock's release in `Leave`.
+- [One sync holds the lock, and a dead sync's lock is taken over](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L503-L506): the action `Read`, and the lock's release in `Leave`.
 - [Whatever the log names for the worker is deleted, and each delete is logged](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L549-L556): the actions `Clear` and `Deleted`.
 - [The host makes the sandbox, its id is logged, and only then is its policy applied](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L558-L569): the actions `Make` and `LogId`.
 - [The move is logged as applied](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L683-L684): the action `Applied`.
