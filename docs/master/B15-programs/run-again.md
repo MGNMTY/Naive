@@ -207,7 +207,7 @@ sequenceDiagram
   else no
     F->>T: the draft is withdrawn
     Note over T: project/boxes: active, with the purpose they approved
-  else bs-twice: the process dies right after it wrote the draft
+  else bs-twice.cfg: the process dies right after it wrote the draft
     Note over R: whoever picks it up finds the draft of this run and writes no second one
   end
 ```
@@ -217,13 +217,13 @@ sequenceDiagram
 - **Authority:** the runner writes as the function's agent. Only the person's own yes puts the version in force.
 - **Keys and money:** none are touched.
 - **Person decides:** whether the new version takes the place of the old.
-- **Failure path:** the TLC path of `bs-twice`. [`beside-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/beside-on-postgres-test.ts) kills the program at eight moments, and one version waits each time.
+- **Failure path:** the TLC path of `bs-twice.cfg`. [`beside-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/beside-on-postgres-test.ts) kills the program at eight moments, and one version waits each time.
 - **Other paths the design refuses:** each is the TLC path of one config.
-  With `bs-overwrites` a program sets a person's yes aside, and RA-11 holds the version back.
-  With `bs-forgets` the manager they named is lost, and RA-10 keeps the field.
-  With `bs-anybodys` a record written by hand is taken over, and RA-13 leaves it.
-  With `bs-nags` the founder is asked about nothing, and RA-14 writes nothing.
-  With `bs-stuck` one unanswered question holds a whole process, and RA-15 lets it end.
+  With `bs-overwrites.cfg` a program sets a person's yes aside, and RA-11 holds the version back.
+  With `bs-forgets.cfg` the manager they named is lost, and RA-10 keeps the field.
+  With `bs-anybodys.cfg` a record written by hand is taken over, and RA-13 leaves it.
+  With `bs-nags.cfg` the founder is asked about nothing, and RA-14 writes nothing.
+  With `bs-stuck.cfg` one unanswered question holds a whole process, and RA-15 lets it end.
 - **End state:** the run is closed. One version is in force, and none waits.
 
 ## The eight aspects

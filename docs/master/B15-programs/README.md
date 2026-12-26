@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+All 17 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -147,6 +147,7 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
 | 15. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` |
 | 16. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
+| 17. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a person says yes to the new version; bug paths `bs-overwrites.cfg`, `bs-forgets.cfg`, `bs-anybodys.cfg`, `bs-twice.cfg`, `bs-nags.cfg` and `bs-stuck.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
