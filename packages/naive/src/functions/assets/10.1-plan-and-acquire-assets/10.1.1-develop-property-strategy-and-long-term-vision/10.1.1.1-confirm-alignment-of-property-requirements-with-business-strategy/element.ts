@@ -7,6 +7,7 @@ import { AssetsAgent, PropertyStrategy } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PropertyOption } from "../../../../../records/types/property-option.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { StrategicInitiative } from "../../../../../records/types/strategic-initiative.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 
@@ -26,7 +27,10 @@ export const e10_1_1_1: Element = {
     check: proposed({ record: PropertyOption }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PropertyStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PropertyStrategy, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Goal, place: "inside" },

@@ -4,8 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { BusinessEnvironment } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AssetsAgent, BuildBuyOrLeaseDecision, PropertyStrategy } from "../../../../shared/owed.ts";
+import { Lease } from "../../../../../records/types/lease.record.ts";
 import { PropertyOption } from "../../../../../records/types/property-option.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Requirement } from "../../../../../records/types/requirement.record.ts";
 
 // APQC PCF 8.0, element 10956, name: "Appraise the external environment"
 // APQC PCF 8.0, element 10956, definition: "Evaluating the impact of the external environment. Evaluate the circumstances, objects, events, and aspects surrounding an organization that affects its actions and selections and that recognizes its opportunities and risks."
@@ -23,9 +26,16 @@ export const e10_1_1_2: Element = {
     answer: proposed({ decision: BuildBuyOrLeaseDecision }, TEMPLATE_DRAFT),
     review: proposed({ none: "no record sets a date to read the rents again" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PropertyStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PropertyStrategy, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
-  inputs: proposed([{ record: PropertyStrategy, place: "inside" }], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PropertyStrategy, place: "inside" },
+    { record: Requirement, place: "inside" },
+    { record: Lease, place: "inside" },
+  ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E10_1_1 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
