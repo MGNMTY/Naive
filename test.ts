@@ -746,6 +746,7 @@ export const steps: Step[] = [
   ["computing a metric's reading (B17)", "node", ["packages/naive/src/engine/metric-reading-test.ts"]],
   ["is it done: each item that was finished still is, proved by its runs, and no new test or check is run by nothing (EE-409)", "node", ["packages/daedalus/src/done/cli.ts", "--check"]],
   ["is it done, attacked: each of the eleven items is accepted finished and refused faked, and a wrong, silent or crashed run proves nothing", "node", ["packages/daedalus/src/done/done-test.ts"]],
+  ["is it done, against the real design check: each row that reads it accepts what it prints for a finished design and nothing else, and a platform design that leaves out a layer or joins one to nothing is refused (EE-556)", "node", ["packages/daedalus/src/done/rows-test.ts"]],
   ["what nothing runs: a test or a check no step, workflow, import or corpus case starts is named, and one only spoken of is no exception", "node", ["packages/daedalus/src/done/unrun-test.ts"]],
   ["Daedalus consumer readiness: deterministic memberHash, rung ladder, counts four-fact proof, unused shrink-only list, check-view-interfaces uses inversion, and CLI pass (EE-437 to EE-444)", "node", ["packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts"]],
   ["Daedalus Build #5 method program: 6-stage Effect workflow, inquiry router, stage budgets/retries/timeouts, EE-448 stale-base invalidation, and versioned prompt registry pass (D14, EE-369, EE-393, EE-413, EE-445, EE-447, EE-448)", "node", ["packages/daedalus/src/method/method-test.ts"]],
