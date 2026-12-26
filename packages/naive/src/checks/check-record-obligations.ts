@@ -88,8 +88,9 @@ export const over = (counts: Readonly<Record<string, number>>): readonly string[
 
 /** The whole report, as this check reads the repository. */
 export const checkRecordObligations = Effect.fn("checkRecordObligations")(function* () {
-  const model = readDataModel();
-  const shape = shapeOfRecords();
+  // Both read files of the repository as they stand, so each read is an effect of this step and not a constant.
+  const model = yield* Effect.sync(() => readDataModel());
+  const shape = yield* Effect.sync(() => shapeOfRecords());
   const stored = new Set(shape.tables.map((t) => t.type));
   // A master record type's table keeps a period for each version, so what it said before stays readable at the date it
   // said it (../store/postgres/shape/all-tables.ts, isDated).

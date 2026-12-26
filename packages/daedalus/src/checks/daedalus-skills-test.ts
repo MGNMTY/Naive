@@ -4,8 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, normalize } from "node:path";
 import { Effect, Schema } from "effect";
-import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { readJson, Files } from "../../../effect-base/src/fs.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
+import { askedOf } from "../standard/aspects.ts";
 import { root } from "./check-design-docs-baseline.ts";
 
 const KIT = "packages/daedalus";
@@ -39,6 +40,16 @@ test("the way in names every other skill Daedalus holds, and no second copy of o
   const text = await read(`${KIT}/skills/daedalus/SKILL.md`);
   for (const name of await list(`${KIT}/skills`)) if (name !== "daedalus") assert.ok(text.includes(`](../${name}/SKILL.md)`), name);
   assert.equal(await has(`${KIT}/work-instructions`), false);
+});
+test("check-design holds the eight aspect questions, principles and tests as the data has them", async () => {
+  assert.ok((await read(`${KIT}/skills/check-design/SKILL.md`)).includes(askedOf()), "print askedOf() from src/standard/aspects.ts into the skill");
+});
+test("the way in starts from the person's use and the code, and the page comes last", async () => {
+  const text = await read(`${KIT}/skills/daedalus/SKILL.md`);
+  const at = ["run-use.ts", "architect", ".design.ts", "--before", "Write the page last"].map((w) => text.indexOf(w));
+  assert.deepEqual(at, at.toSorted((a, b) => a - b));
+  assert.ok(!at.includes(-1));
+  assert.doesNotMatch(text, /1\. Find the view that owns/);
 });
 test("the startup instructions name Daedalus beside pstack", async () => {
   for (const file of ["AGENTS.md", "CLAUDE.md"]) assert.match(await read(file), /packages\/daedalus\/skills\/daedalus\/SKILL\.md/, file);

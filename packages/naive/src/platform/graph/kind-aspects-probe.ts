@@ -1,6 +1,6 @@
-import { program } from "../../../../kernel/src/runs/program.ts";
+import { program } from "../../../../statechart/src/program.ts";
 import { guard, none, type KernelKind } from "./kind-aspects.ts";
-import type { KindId } from "../../../../kernel/src/machine/machine.ts";
+import type { KindId } from "../../../../statechart/src/machine.ts";
 import type {} from "./naive-words.ts";
 export const Transfer = program("BankTransfer");
 export type M = { pay: { amount: number } };
