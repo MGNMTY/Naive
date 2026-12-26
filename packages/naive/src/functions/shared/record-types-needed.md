@@ -27,6 +27,17 @@ No open pull request specifies any of the other five.
 Each one that names a type names it as waited for: 1835 and 1836 for `service-order`, 1835 for `returned-item`, 1835 for `customer-account`, 1840 and 1847 for `people-program`, and every function's register for `consent` and `relationship`.
 `legal-opinion` is not here, because Risk and Compliance specified it in pull request 1834.
 
+Two more shared drafts of December 23 were measured afterwards, because function threads wait on them and none specified them.
+The counts are contents whose note names the drafted type, on the same heads, with IT 1789 and Assets 1838 added.
+
+| Drafted type | Contents that wait on it | In |
+|---|---|---|
+| `ranking` | 49 | IT 33 in 22 activities, Marketing and Sales 11, Assets 4, Service Delivery 1 |
+| `employee-communication` | 27 | Human Capital 10 (7.1.1.7, 7.8.1), Capabilities 11 in 6 activities, IT 5, Marketing and Sales 1 |
+
+Capabilities' register names `employee-communication` for 3 of its 11. The other 8 name its own drafted `change-plan`, which its thread's proposal in pull request 1847 folds into this type.
+`interest-declaration` is not here, because External Relationships specified it in pull request 1831.
+
 ## The rule the drafts are held to
 
 A record is a fact the business asserts.
@@ -47,11 +58,14 @@ The data model writes a type the venture owns as a type with no function.
 | `customer-account` | master | Yes. Who looks after a customer, whom to speak to there and the plan for them are lasting claims. | The segment, the day and reason a customer left, the strategy behind a goal, a score for each criterion, and how often a customer is seen: 18 of Marketing and Sales' 36 contents say it "still lacks" a field or holds only part. | `memberships[].unspent`, a balance counted from what a member earned and redeemed. `held_facts[]` and `problems[]`, an inventory and its findings, which no content asks for. | `customer`, a master record of Marketing and Sales with four fields, and `account`, a master record owned by no function. | The venture, once 6.3.1 of Customer Service writes it beside the activities of Marketing and Sales. | No. Marketing and Sales specifies it in pull request 1854, and a fact has one specification. |
 | `people-program` | master | Yes. That the business runs a program, for whom and with what it gives, is a lasting claim. | What each thing given is worth, how often or when it is given, and what the program costs. | Nothing. | Capabilities' drafted `reward-plan`, which its thread folds into this type, and `loyalty-program`, which rewards customers and never staff. | The venture. Its writers are 7.1.2.4 and 7.1.2.9, and 13.3.4.6 and 13.4.2.6. | Yes, with 17 fields, the three among them. |
 | `relationship` | master | Yes. One party in one role to the business is the lasting claim the relationships view decides. | The level of government a body works at, and the fields pull request 1770 added to `partner`. | `standing`, a dated judgement, which External Relationships specifies as `relationship-assessment`. The view says `alignment` is worked out and stored nowhere. | `partner`, which the External Relationships view folds into it, and `account`. | The venture, as the views already say. 184 element files in eleven functions name it as owed. | Yes, with 34 fields. |
+| `ranking` | transactional | In part. That named judges gave each thing a score on each criterion on one day is a claim about one event. But the draft also keeps the criteria and their weights, which are settled before anything is scored and read by every later round, and it lets a person revise the event. | Why each item is on the list, and the day each would start to help. | `criteria[]` and `criteria_set_on`, which are a list other records are read against. `items[].answer`, which is a decision. The total, the order and the line where the means run out, which the draft itself says are computed. | `prioritization-model`, which Strategy specifies in pull request 1845, and `decision-record.candidates[]`. See "ranking, the scoring model and a decision's candidates". | The venture. Its writers are 17 activities of IT, 7 of Marketing and Sales, 10.2.1.1 of Assets and 5.2.2.3 of Service Delivery. | Yes, with 28 fields. |
+| `employee-communication` | transactional | Yes, with one change. That the business means to tell these groups these things, by these ways, on these days and in these names is a lasting claim. A plan is revised, and an event never is, so its class is master. | Who writes each message. | Nothing. The finished words of a message are no part of it. | The drafted `internal-message`, and on main `marketing-message`, `campaign`, `stakeholder-update` and `press-release`, none of which can address staff. See "employee-communication and internal-message". | The venture. Its writers are 7.1.1.7 and 7.8.1, 8.1.1.1, 8.1.3.5 and 8.6.2.6, and six activities of 13.4, 13.5 and 13.6. | Yes, with 30 fields. |
 
-Of the six: five pass the rule.
+Of the first six: five pass the rule.
 Four are specified here, one of them owned by a single function.
 `customer-account` is specified in pull request 1854 and not here.
 `service-order` is not a type.
+Both of the two measured afterwards are specified here, each with one change to its draft.
 
 ## customer-account and pull request 1854
 
@@ -92,6 +106,59 @@ Pull request 1854 names thirteen activities of Marketing and Sales in process gr
 Customer Service's 6.3.1 writes where a product's holder is reached, and its register names this type for it.
 A type that two functions write belongs to the venture, which the data model writes as a type with no function.
 So the specification is 1854's, and its owner is an open choice below. Nothing in pull request 1854 is changed from here.
+
+## ranking, the scoring model and a decision's candidates
+
+`ranking` and `prioritization-model` are two halves of one thing: the model, and one scoring made with it.
+
+| | `prioritization-model` (pull request 1845) | `ranking` as specified here | `ranking` as drafted |
+|---|---|---|---|
+| What it is | The criteria, what each means, its weight, its scale and anchors, and who set them | One round: each item's score on each criterion, the reason, the evidence, who judged and on what day | Both in one record |
+| Class | reference | transactional | transactional, and revised |
+| When it is written | Before anything is scored | Each time something is scored | Criteria first, scores later, into the same record |
+| Read by | Every later round | The decision made from it | Nothing else |
+
+The registers show the split.
+Fifteen of the 49 contents are criteria and weights alone, one more rests on both a criterion and a score, and 8.2.2.1 sets value criteria that 8.2.2.3 and 8.2.6.1 each score with later.
+Under the draft those criteria are copied into each ranking and two rankings that should be comparable can differ, which is the reason Strategy's page gives for its own choice.
+So the criteria leave `ranking`, each ranking names its `model`, and each score names one of that model's criteria.
+
+Strategy's model was specified for one activity, 1.3.3.1.
+IT, Marketing and Sales and Assets set such criteria too, so by the rule the venture owns it, and it lacks three fields for them: `ranks`, what kind of thing it is for; `set_on`, the day the criteria were settled; and `criteria[].goal`, the goal a criterion comes from.
+The frozen test asks for those fields and leaves its owner and class to pull request 1845.
+Strategy's page puts an initiative's scores and rank on `strategic-initiative`. A round of scoring initiatives is a ranking like any other, and that is an open choice below.
+
+`decision-record.candidates[]` is not the same thing.
+A candidate is a proposed body or patch of the one record a decision decides (EE-211), with a reason in its favour and evidence, and it has no mark against a criterion.
+A ranking weighs things that may be no proposal at all, such as the services in the order they are worked when not all fits (8.7.6.3), and it can stand with no decision.
+When a person chooses from a ranking, the ranking names that `decision`, and what is done about each item is the decision's answer and not a field of the ranking.
+
+| Where it goes | Contents | What is missing there |
+|---|---|---|
+| `ranking` | 31: IT 19, Marketing and Sales 10, Assets 1, Service Delivery 1 | Nothing. |
+| `prioritization-model` | 16: IT 13, Marketing and Sales 2, Assets 1. One content of 3.1.2.3 rests on both. | `ranks`, `set_on` and `criteria[].goal`. |
+| Nothing yet | 3 | 8.2.2.1, what trying the criteria on finished projects showed, has no field. 10.3.1.1 is scored from `risk.likelihood` and `risk.impact`, so it is worked out. 10.3.1.5, which items to replace, is a decision. |
+
+Marketing and Sales' 3.5.2.1 says Capabilities owns `ranking` and that it would ask for one. No draft of Capabilities' names the type, and here 3.5.2.1 writes its own.
+
+## employee-communication and internal-message
+
+They are two things: the plan, and each message written and sent under it.
+The plan says who is to be told what, by which way, on which day and in whose name, and it is revised as dates move.
+An internal message is the finished words for one group, and once it has gone out it is an event.
+The draft of `internal-message` already says a message "points to" its plan line and does not repeat what the line holds.
+So the plan stores no words and no day sent: `messages[].text` and `messages[].sent_on` are not in its schema.
+
+No type on main can hold either.
+`marketing-message` is the words of a public page, `campaign` and `channel` aim at a segment of buyers, `stakeholder-update` is for investors and `press-release` for the press.
+Main has no message or announcement type for staff.
+
+`internal-message` is not specified here or anywhere.
+The registers name it for 15 contents: IT 9, Human Capital 3, and one each in Marketing and Sales, Service Delivery and Risk and Compliance.
+Its writers are in several functions, so the venture would own it. `message-receipt`, what became of one message for one person, waits the same way.
+
+Capabilities' thread says of its own `change-plan` that "a plan is a document" and that what people are told is a message.
+That reading gives no plan type at all, only messages. It is an open choice below.
 
 ## Whether service-run covers service-order
 
@@ -142,9 +209,12 @@ Which gives way is an open choice below.
 | `consent` | transactional: one answer on one day | the venture | 3.2.6.3, 3.2.7.2, 6.2.2.6, 6.5.2.1, 7.2.2.3 | 6: Marketing and Sales 2, Customer Service 2, Human Capital 2 | `withdrawn` and `in_force`. Whether a yes still stands is read from the newest answer. |
 | `people-program` | master: one program the business runs for its people | the venture | 7.1.2.4, 7.1.2.9, 13.3.4.6, 13.4.2.6 | 13: Human Capital 7, Capabilities 6 | Nothing. |
 | `relationship` | master: one party in one role | the venture | 3.2.7.3, 3.4.2.1, nine activities of 7.2, 12.2.1.1, 12.2.1.2, 12.2.2.1, 12.2.2.3, 12.2.3.1 | 29: Marketing and Sales 2, Human Capital 20, External Relationships 7 | `alignment`. |
+| `ranking` | transactional: one round of scoring against one model | the venture | 17 activities of IT from 8.1.4.4 to 8.7.6.3, 3.1.1.4, 3.1.1.5, 3.1.2.2, 3.1.2.3, 3.2.7.4, 3.3.3.11, 3.5.2.1, 10.2.1.1, 5.2.2.3 | 31: IT 19, Marketing and Sales 10, Assets 1, Service Delivery 1 | `items[].total`, `items[].place`, `criteria` and `items[].answer`. |
+| `employee-communication` | master: the plan of what the business tells its own people | the venture | 7.1.1.7, 7.8.1, 8.1.1.1, 8.1.3.5, 8.6.2.6, 13.4.2.4, 13.5.1.7, 13.5.1.8, 13.5.3.3, 13.5.4.2, 13.6.1.6 | 24: Human Capital 10, IT 5, Capabilities 9 | `messages[].text` and `messages[].sent_on`. |
+| `prioritization-model`, fields only | Strategy's to say | Strategy's to say | 11 activities of IT, 3.1.2.3, 10.2.2.1 | 16: IT 13, Marketing and Sales 2, Assets 1 | `sensitivity`. |
 | `service-run`, fields only | Service Delivery's to say | Service Delivery's to say | 4.4.5.3, 6.3.4.2, 6.3.4.3 | 7: Supply Chain 1, Customer Service 6 | `attempts`. |
 
-That is 52 contents in the four types and 7 more on `service-run`.
+That is 107 contents in the six types, 16 more on `prioritization-model` and 7 more on `service-run`.
 
 ```mermaid
 flowchart LR
@@ -158,13 +228,20 @@ flowchart LR
     B1["3.2.6.3 and 3.2.7.2"]
     B2["thirteen activities of 3.2 to 3.5"]
     B3["3.2.7.3 and 3.4.2.1"]
+    B4["3.1.1, 3.1.2, 3.2.7.4, 3.3.3.11, 3.5.2.1"]
   end
   subgraph HC["Human Capital"]
     C1["7.2.2.3"]
     C2["7.1.2.4 and 7.1.2.9"]
     C3["7.2 hiring"]
+    C4["7.1.1.7 and 7.8.1"]
   end
   CAP["Capabilities 13.3.4.6 and 13.4.2.6"]
+  CAP2["Capabilities 13.4.2.4, 13.5, 13.6.1.6"]
+  ITR["IT, 17 activities"]
+  ITC["IT 8.1.1.1, 8.1.3.5, 8.6.2.6"]
+  AS["Assets 10.2.1.1"]
+  SD["Service Delivery 5.2.2.3"]
   ER["External Relationships 12.2"]
   SC["Supply Chain 4.4.5.3"]
   A1 -->|writes| T1["returned-item (transactional, Customer Service)"]
@@ -183,6 +260,16 @@ flowchart LR
   SC -->|writes| T6
   T6 -->|names| S["shipment.handed_over"]
   T6 -->|names| K["the service case"]
+  ITR -->|writes| T7["ranking (transactional, the venture)"]
+  B4 -->|writes| T7
+  AS -->|writes| T7
+  SD -->|writes| T7
+  T7 -->|names| PM["prioritization-model (Strategy specifies it in 1845)"]
+  T7 -->|names| DR["decision-record"]
+  C4 -->|writes| T8["employee-communication (master, the venture)"]
+  ITC -->|writes| T8
+  CAP2 -->|writes| T8
+  IM["internal-message (nobody has specified it)"] -.->|names a line of| T8
 ```
 
 ### What each type leaves for a later build
@@ -193,6 +280,9 @@ flowchart LR
 - `people-program`: two contents of Capabilities it holds only in part: who takes over when a champion leaves (13.4.1.3) and what follows when a person does not do their part (13.4.1.12), which is a rule and no reward. A right to leave is not a program and stays in the pay plan, as Human Capital and Capabilities both say.
 - `relationship`: three new fields Human Capital asks for and this page does not specify: a reward owed for a referral, the application paper, and the hiring step a candidate stands at, which comes near the relationship's own states. Fourteen more contents of Marketing and Sales that name the draft, and five of External Relationships that wait on `relationship-assessment`.
 
+- `ranking`: the three contents in "ranking, the scoring model and a decision's candidates". A criterion whose score code reads from a record, the draft's `criteria[].read_from`, is asked of nobody yet. The draft's `items[].after`, `items[].bears_on` and `items[].importance` are left out, because no content read here rests on them.
+- `employee-communication`: three contents. 13.4.2.4, how each message is checked to have been understood, is a `message-receipt`. 13.5.4.2, who prepares each piece and how far along it is, is the message being written, an `internal-message`. 3.2.6.4 of Marketing and Sales needs both types, and its thread has it ask Human Capital by request. The draft's `groups[].worries`, `groups[].no_desk`, `messages[].asks` and `stops[]` are left out, because no content read here rests on them.
+
 ### Fields that move from partner
 
 Pull request 1770 added seven things to `partner` for External Relationships' documents.
@@ -200,7 +290,7 @@ Pull request 1770 added seven things to `partner` for External Relationships' do
 
 ## Shared changes other threads handed over
 
-The build record lists them in one table, `shared_changes`: thirty-one changes to things no single thread owns, each with who asked and where it is written down.
+The build record lists them in one table, `shared_changes`: thirty-five changes to things no single thread owns, each with who asked and where it is written down.
 None is built or specified further here.
 Six types that Assets waits on and does not own were checked for an owner's draft.
 
@@ -227,3 +317,9 @@ Each has a recommendation, and none is taken. The specification is written to th
 6. **Where the cost of a people program is stated.** (a) On the program, as Human Capital asks. (b) On a `budget` line, which is Capabilities' register's answer and cannot name a program today. Recommended: (a), with the budget line naming the program later.
 7. **Where the level of government lives.** (a) On `relationship`, as External Relationships asks, beside the other facts that hold for one role only. (b) On `party`, because it is true of the body in every role. Recommended: (a) for now. `party` names a body and nothing more, and no register shows one body in two roles.
 8. **Where "how the relationship stands now" lives.** (a) On External Relationships' `relationship-assessment`, one dated judgement, with `relationship` keeping only how strong it needs to be. (b) On `relationship.standing`, as the draft had it and as two contents of Marketing and Sales read it. Recommended: (a). A judgement is an event, and writing it onto a master record loses the earlier ones.
+9. **`ranking` and `prioritization-model`.** (a) Two halves of one thing: the model a reference record with the criteria, and a ranking one round of scoring that names its model. (b) `ranking` as drafted, criteria inside, and no `prioritization-model`, which is the second option of Strategy's own first choice. (c) Two separate things: the model for Strategy's initiatives only, and a ranking with its own criteria for everyone else. Recommended: (a). Criteria are set before anything is scored and read by every later round, and 8.2.2.1 sets criteria that two other activities score with. Under (b) or (c) the `criteria` fields come back into `ranking` and the cases asked of `prioritization-model` leave the frozen test.
+10. **Who owns `prioritization-model`.** (a) The venture, because 11 activities of IT, 3.1.2.3 and 10.2.2.1 set criteria beside Strategy's 1.3.3.1. (b) Strategy, as pull request 1845 specifies it, with every other function keeping its criteria somewhere else. Recommended: (a). It changes the owner in Strategy's frozen test, so that thread is told first. This test leaves the owner to it.
+11. **Where an initiative's scores live.** (a) On a `ranking` of initiatives, as for every other function. (b) On `strategic-initiative.scores[]` and `rank`, as Strategy's page has it. Recommended: (a). A score is one judge's claim on one day, writing it onto a master record loses the earlier rounds, and a rank is worked out. It changes nothing in either frozen test, because Strategy's page leaves those two fields outside its specification.
+12. **`ranking` beside `decision-record.candidates[]`.** (a) Its own type, which names the decision made from it. (b) A score, a cost and a day on each candidate. Recommended: (a). A candidate is a proposed body or patch of the record a decision decides, and a ranking also orders things nobody proposes to change and can stand with no decision. IT's ask for `candidates[].serves` stays a separate change.
+13. **Who owns `employee-communication`.** (a) The venture, because IT's 8.1.3.5 and 8.6.2.6 and six activities of Capabilities each draw up a plan beside Human Capital's 7.8.1. (b) Human Capital, whose process group 7.8 is employee communication, with the others asking by request, as Marketing and Sales' 3.2.6.4 already does. Recommended: (a). Those activities write the plan for their own change themselves. Under (b) the owner in the frozen test becomes human-capital and fourteen contents of IT and Capabilities are held through a request.
+14. **A plan, or only messages.** (a) `employee-communication` is the plan, a master record with its planned lines, and each message written and sent is an `internal-message`. (b) No plan type: one record for each message from planned to sent, and the plan is a document made from them, which is how Capabilities' thread reads its own `change-plan`. Recommended: (a). The aim, the groups and the ways belong to no single message, Human Capital's register names `employee-communication.aim` and `messages[]` field by field, and a record that is planned, rewritten and then sent is no event. Under (b) the type here goes and `internal-message` is specified in its place.

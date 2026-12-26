@@ -8,7 +8,7 @@
   "decisions": [
     "EE-184"
   ],
-  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the registers of the function threads and the rule for what a record is; packages/naive/src/functions/shared/record-types-needed.md holds the vetting of the six December 23 drafts, the owner of each by the ownership rule and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the registers of the function threads and the rule for what a record is; packages/naive/src/functions/shared/record-types-needed.md holds the vetting of eight December 23 drafts, the owner of each by the ownership rule and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
   "open_choices": [
     {
       "choice": "Where the order for a service visit lives",
@@ -82,6 +82,61 @@
       ],
       "recommended": "the first: a judgement is an event, and writing it onto a master record loses the earlier ones",
       "changes": "a standing field added to relationship in the frozen test"
+    },
+    {
+      "choice": "ranking and prioritization-model, which pull request 1845 specifies for Strategy",
+      "options": [
+        "two halves of one thing: the model a reference record with the criteria, and a ranking one round of scoring that names its model",
+        "ranking as drafted, with the criteria inside, and no prioritization-model",
+        "two separate things: the model for Strategy's initiatives only, and a ranking with its own criteria for everyone else"
+      ],
+      "recommended": "the first: criteria are set before anything is scored and read by every later round, and IT's 8.2.2.1 sets criteria that two other activities score with",
+      "changes": "under the second or third the criteria fields come back into ranking and the cases asked of prioritization-model leave the frozen test"
+    },
+    {
+      "choice": "Who owns prioritization-model",
+      "options": [
+        "the venture, because eleven activities of IT, 3.1.2.3 of Marketing and Sales and 10.2.2.1 of Assets set criteria beside Strategy's 1.3.3.1",
+        "Strategy, as pull request 1845 specifies it, with every other function keeping its criteria somewhere else"
+      ],
+      "recommended": "the first, by the ownership rule",
+      "changes": "the owner in Strategy's frozen test in pull request 1845; nothing in this test, which leaves the owner to that thread"
+    },
+    {
+      "choice": "Where the scores of a strategic initiative live",
+      "options": [
+        "on a ranking of initiatives, as for every other function",
+        "on strategic-initiative.scores[] and rank, as Strategy's page has it"
+      ],
+      "recommended": "the first: a score is one judge's claim on one day, writing it onto a master record loses the earlier rounds, and a rank is worked out",
+      "changes": "nothing in either frozen test, because Strategy's page leaves those two fields outside its specification"
+    },
+    {
+      "choice": "ranking beside decision-record.candidates[]",
+      "options": [
+        "its own type, which names the decision made from it",
+        "a score, a cost and a day on each candidate of a decision"
+      ],
+      "recommended": "the first: a candidate is a proposed body or patch of the record a decision decides (EE-211), and a ranking also orders things nobody proposes to change and can stand with no decision",
+      "changes": "under the second the ranking cases leave the frozen test and decision-record, which the venture owns, gains the fields"
+    },
+    {
+      "choice": "Who owns employee-communication",
+      "options": [
+        "the venture, because IT's 8.1.3.5 and 8.6.2.6 and six activities of Capabilities each draw up a plan beside Human Capital's 7.8.1",
+        "Human Capital, whose process group 7.8 is employee communication, with the others asking by request, as Marketing and Sales' 3.2.6.4 already does"
+      ],
+      "recommended": "the first: those activities write the plan for their own change themselves",
+      "changes": "under the second the owner in the frozen test becomes human-capital and fourteen contents of IT and Capabilities are held through a request"
+    },
+    {
+      "choice": "employee-communication as a plan, or only messages",
+      "options": [
+        "the plan is a master record with its planned lines, and each message written and sent is an internal-message",
+        "no plan type: one record for each message from planned to sent, and the plan is a document made from them, as Capabilities' thread reads its own change-plan"
+      ],
+      "recommended": "the first: the aim, the groups and the ways belong to no single message, Human Capital's register names the plan's fields one by one, and a record that is planned, rewritten and then sent is no event",
+      "changes": "under the second the employee-communication cases leave the frozen test and internal-message is specified in its place"
     }
   ],
   "shared_changes": [
@@ -149,7 +204,7 @@
       "on": "lifecycle-shapes.json",
       "asked_by": "this specification",
       "source": "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md",
-      "note": "The relationship's states are the statechart of the relationships view. returned-item uses case, customer-account register and people-program program, which exist"
+      "note": "The relationship's states are the statechart of the relationships view. returned-item uses case and people-program program, which exist. The drafts of ranking and employee-communication name document, which exists; a ranking that is never changed needs no revise event, and that is the builder's to settle with the shape"
     },
     {
       "change": "One request record in place of every owed request kind",
@@ -263,6 +318,34 @@
       "note": "One content of Customer Service's register waits on it: 6.3.1, how to reach the holder: name, address, email and phone. 1854 names thirteen writers, all of Marketing and Sales, and files the type in that function's catalog. The content of 3.5.4.2 on what the customer agreed to receive needs this type and consent"
     },
     {
+      "change": "ranks, set_on and criteria[].goal, and the venture as its owner",
+      "on": "prioritization-model, which Strategy specifies",
+      "asked_by": "this specification, for IT, Marketing and Sales and Assets",
+      "source": "pull request 1845",
+      "note": "The frozen test here asks for the three fields. Sixteen contents of three registers are criteria and weights that a ranking no longer keeps. Strategy's frozen test names Strategy as owner and 1.3.3.1 as the one writer"
+    },
+    {
+      "change": "3.5.2.1 writes its own ranking and does not ask Capabilities for one",
+      "on": "what-it-writes.ts of 3.5.2.1 Select key customers, in Marketing and Sales",
+      "asked_by": "this specification",
+      "source": "pull request 1853",
+      "note": "That file says Capabilities owns ranking. No draft of Capabilities' names the type, and by the ownership rule it is the venture's"
+    },
+    {
+      "change": "change-plan's messages[] fold into employee-communication",
+      "on": "employee-communication, which this specification specifies",
+      "asked_by": "Capabilities",
+      "source": "pull request 1847, new-types.ts and new-record-types.ts",
+      "note": "Eight of Capabilities' eleven contents name change-plan in the register and employee-communication in the thread's proposal. Nine are held here; who checks that a message was understood is a message-receipt, and how far along a message is belongs to the internal-message"
+    },
+    {
+      "change": "internal-message and message-receipt have no specification",
+      "on": "the drafts on the branch claude/functions-base",
+      "asked_by": "IT, Human Capital, Marketing and Sales, Service Delivery and Risk and Compliance",
+      "source": "pull requests 1789, 1840, 1776, 1775 and 1834",
+      "note": "The registers name internal-message for fifteen contents, nine of them IT's. An employee-communication plan stores no finished words and no day sent, so three contents that name the plan wait on these two types"
+    },
+    {
       "change": "survey and survey-response speak of customers only and are also used for staff",
       "on": "survey and survey-response, which Customer Service owns",
       "asked_by": "Capabilities",
@@ -294,7 +377,7 @@
       "on": "the drafts on the branch claude/functions-base",
       "asked_by": "Assets, Human Capital and External Relationships",
       "source": "pull requests 1838, 1840 and 1831",
-      "note": "ranking, design-specification, supplier-contract, data-erasure, technical-document, employee-case, employee-communication, employee-survey-response, internal-message, message-receipt, regulatory-record, reward-given, skill-check, training-program, rights-of-others, meeting-obligation"
+      "note": "design-specification, supplier-contract, data-erasure, technical-document, employee-case, employee-survey-response, internal-message, message-receipt, regulatory-record, reward-given, skill-check, training-program, rights-of-others, meeting-obligation. ranking and employee-communication were on this list and are specified here now. interest-declaration is specified by External Relationships in pull request 1831"
     }
   ],
   "owner_drafts": [
@@ -402,6 +485,46 @@
       {
         "source": "C2.6",
         "case": "service-run: activities 6.3.4.2 and 6.3.4.3 of Customer Service and 4.4.5.3 of Supply Chain write it, six contents of Customer Service's register and one of Supply Chain's become held by its fields, and a run that delivers a shipment names it and does not repeat when it was handed over or who signed",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "ranking: the data model has it, owned by the venture, with the class transactional: one round of scoring, in which named judges gave each thing on one list a score on each criterion of one model on one day, never changed; a new round is a new ranking that names the one it replaces",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "ranking: its schema defines its 28 fields, among them model, items[].scores[].criterion, items[].scores[].score, items[].why, items[].ready_by and items[].moved.place, and does not define criteria, which are the model's, items[].answer, which is a decision, or items[].total and items[].place, which are worked out from the scores and the model's weights on every read",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "ranking: seventeen activities of IT, seven of Marketing and Sales, 10.2.1.1 of Assets and 5.2.2.3 of Service Delivery write it, and thirty-one contents of those four registers become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "ranking and prioritization-model are two halves of one thing: a ranking names its model and keeps no criteria of its own, so prioritization-model's schema defines ranks, set_on and criteria[].goal beside the fields Strategy specified, and eleven activities of IT, 3.1.2.3 of Marketing and Sales and 10.2.2.1 of Assets write a model, with sixteen contents of those three registers held by its fields; its owner and class are left to pull request 1845",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "employee-communication: the data model has it, owned by the venture, with the class master: the plan of what the business tells its own people over one period or about one change, a lasting fact kept in dated versions, because a plan is revised and an event never is",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "employee-communication: its schema defines its 30 fields, among them aim, serves.services, channels[].read_by, messages[].groups, messages[].speaker, messages[].send_on and messages[].writer, which the draft lacked, and does not define messages[].text or messages[].sent_on: the finished words and the day they went out are an internal message, which is another record",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "employee-communication: 7.1.1.7 and 7.8.1 of Human Capital, 8.1.1.1, 8.1.3.5 and 8.6.2.6 of IT and six activities of Capabilities write it, and twenty-four contents of those three registers become held by its fields",
+        "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "prioritization-model, internal-message, interest-declaration and service-order are not specified here: each is another thread's, nobody's yet, or no type, and this test names one only to ask fields of it",
         "test": "packages/naive/src/checks/needed-record-types-shared-test.ts"
       },
       {
