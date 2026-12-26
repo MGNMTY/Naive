@@ -7,14 +7,14 @@
 // Both write what is called for and not there yet. When the records change, an open one is worded again; when nothing
 // calls for it any more, it says so. One a person has answered is left as it stands, because the answer is theirs. So is
 // one that somebody else raised, a person or another process, under a name that begins as its own do.
-// An activity whose records call for nothing is met with nothing written. The runner asks a person for every record a
+// An activity whose records call for nothing stays closed and writes nothing. The runner asks a person for every record a
 // closed activity's guard reads, so the guard reads only what the activity `needs`, and nobody is asked for the rest.
 
 import { BLOCKS } from "../../engine/kinds/blocks.ts";
 import { statusIn } from "../../engine/kinds/record-kind.ts";
 import { create, modify, modifyRaised, placeOf, type Act, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
-import { activity, has, task, taskId, type Activity, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
+import { activity, task, taskId, type Activity, type Facts, type Rec } from "../../engine/program/program.ts";
 import { addDays } from "../../platform/clock.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -74,8 +74,6 @@ type Kind<C> = {
 
 const processOf = (element: string): string => element.split(".").slice(0, 3).join(".");
 
-const ALWAYS: Guard = { says: "nothing has to be there first", reads: [], holds: () => true };
-
 const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const place = placeOf(k.record), there = (f: Facts): readonly Rec[] => f.records.get(place) ?? [];
   const called = (f: Facts): readonly Rec[] => form.calls(f).map((c) => k.drawn(c, f.today));
@@ -94,7 +92,9 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const reads = form.reads, mayRead = [...form.mayRead ?? [], k.record], places = [...reads, ...mayRead].map(placeOf);
   return activity({
     title: form.title,
-    entry: form.needs?.length ? has(...form.needs.map(placeOf)) : ALWAYS,
+    // The entry reads what this activity writes as well, because a run that waits on no record at all counts as failed. It
+    // opens again when a sibling lets go of a request this one still wants, so what is left to do is looked at each time.
+    entry: { says: form.opens, reads: [...(form.needs ?? []).map(placeOf), place], holds: (f) => missing(f).length + stale(f).length > 0 },
     exit: { says: `wherever ${form.opens}, it is written, and nothing open says more than the records do`, reads: places, check: (f) => {
       const left = [...missing(f), ...stale(f)].map((r) => r.id);
       if (left.length) return { ok: false, why: `not as the records stand: ${left.join(", ")}` };
