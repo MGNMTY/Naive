@@ -20,7 +20,7 @@ export const VERDICTS: readonly Verdict[] = [
   { draft: "plant-event", becomes: "type", why: "Something that happened to a machine, with a start and an end. A changed setting is left out, because no document asks for one" },
   { draft: "plant-alarm", becomes: "type", why: "What an alarm means and what the operator does is set once and changes by version" },
   { draft: "request-for-quotation", becomes: "a person chooses", why: "One asking of several suppliers, with its last day and how answers are judged. It could also be fields on requisition. Written here as a type" },
-  { draft: "supplier-capacity", becomes: "type", why: "A dated statement by or about a supplier. Service Delivery's activity 5.2.2.5 writes it too" },
+  { draft: "supplier-capacity", becomes: "type", why: "A dated statement by or about a supplier. Service Delivery's activity 5.2.2.5 reads it and never writes it" },
   { draft: "supplier-check", becomes: "fields", why: "supplier.evaluations already keeps each judgment with its date, finding and evidence. Only the papers a supplier holds have no field" },
   { draft: "freight-document", becomes: "fields", why: "It is a document, not a fact. That a paper came with a load, and who took the goods, are facts of the shipment" },
   { draft: "quality-sample", becomes: "fields", why: "inspection already holds the size and the verdict of the same sample" },
