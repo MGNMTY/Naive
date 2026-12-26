@@ -522,6 +522,13 @@ export type ArchitecturePrinciple = {
   conformance?: string;
   /** The decision id in which a person adopted it */
   decision?: string;
+  /** The goal ids the rule protects */
+  goals?: string[];
+  /**
+   * When the rule is next read against the systems as they are
+   * @format date
+   */
+  review_date?: string;
   /**
    * When it last changed
    * @format date
@@ -1306,6 +1313,8 @@ export type ChangeRequest = {
     starts?: string;
     /** What would stop the rollout here */
     hold_if?: string;
+    /** How it went for this group, and whether it moved on, paused or was backed out */
+    result?: string;
   }[];
   /** How it is undone, and the point after which it cannot be */
   rollback?: string;
@@ -1313,6 +1322,12 @@ export type ChangeRequest = {
   release?: string;
   /** How it went, reviewed after it was applied */
   outcome?: "successful" | "partly" | "failed" | "rolled-back";
+  /** The person or agent role that applies the change */
+  carried_out_by?: string;
+  /** How long the service is expected to be down or slow; zero when nobody will notice */
+  downtime_minutes?: number;
+  /** What was checked after the change was applied, and what the check said */
+  verification?: string;
   /**
    * When it last changed
    * @format date
@@ -1508,6 +1523,54 @@ export type ConfigurationItem = {
   services?: string[];
   /** How much is lost while it is down, which decides how closely it is controlled */
   criticality?: "low" | "medium" | "high";
+  /** The most sensitive data it holds, which decides how it is protected */
+  data_class?: "public" | "internal" | "confidential" | "restricted";
+  /** How what it holds is protected, at rest and on the way, or that it is not */
+  encryption?: string;
+  /** The least authenticator assurance level a user must meet to get in (NIST SP 800-63B) */
+  sign_in_level?: "aal1" | "aal2" | "aal3";
+  /** The cloud region or the site it runs in */
+  region?: string;
+  /** The most it can carry, such as seats, calls in an hour or storage */
+  capacity_limit?: {
+    value: number;
+    /** What the figure counts, and over how long */
+    unit: string;
+  };
+  /**
+   * The day the supplier stops fixing the version in use
+   * @format date
+   */
+  support_ends?: string;
+  /** When it is to be switched off, set before that day comes */
+  planned_retirement?: {
+    /**
+     * The day it is switched off
+     * @format date
+     */
+    on: string;
+    /** The configuration item id that takes over, when one does */
+    replaced_by?: string;
+  };
+  /** The repository path or the place that holds its settings, so it can be built again */
+  defined_in?: string;
+  /** The version and settings that were agreed, which the item in use is compared with */
+  baseline?: {
+    /** The version agreed */
+    version?: string;
+    /** The settings agreed, or the path of the file that holds them */
+    settings?: string;
+    /**
+     * The day they were agreed
+     * @format date
+     */
+    agreed_on: string;
+  };
+  /**
+   * The day this record was last compared with the real thing
+   * @format date
+   */
+  verified_on?: string;
   /**
    * When it last changed
    * @format date
@@ -1617,6 +1680,15 @@ export type Connection = {
     /** https or http for REST, or mcp for Streamable HTTP. */
     protocol: "https" | "http" | "mcp";
   }[];
+  /** The facts about people that cross to the outside system, and why each one has to. */
+  personal_data?: {
+    what: string;
+    why: string;
+  }[];
+  /** How our side signs in, and how what the connection carries is kept secret and whole on the way. It names no secret. */
+  protection?: string;
+  /** The format or interface each side follows, with its version, so a change by the other side is noticed. */
+  interface_standards?: string[];
   note?: string;
 };
 
@@ -5379,6 +5451,39 @@ export type Incident = {
   cause?: string;
   /** The postmortem id, when the business wrote one */
   postmortem?: string;
+  /**
+   * When it began, which can be long before anybody noticed
+   * @format date-time
+   */
+  started_at?: string;
+  /** The person, agent or alert that raised it */
+  reported_by?: string;
+  /** The person or agent role working on it */
+  assigned_to?: string;
+  /** Who or what has to act next, when that is not the one it is assigned to */
+  waiting_on?: string;
+  /** How people go on working until it is over, or that they cannot */
+  workaround?: string;
+  /**
+   * The best guess of when normal service returns, corrected as more is known
+   * @format date-time
+   */
+  expected_back_at?: string;
+  /** The supplier's own reference for the case, when the fault is theirs to fix */
+  supplier_ticket?: string;
+  /** The incident id already open for the same trouble */
+  duplicate_of?: string;
+  /** The continuity plan id that was started because of it */
+  plan_activated?: string;
+  /** What data was exposed, when any was */
+  data_reached?: {
+    /** The record types exposed */
+    records?: string[];
+    /** About how many people the data concerns */
+    people?: number;
+  };
+  /** How many hours of work could not be recovered */
+  data_lost_hours?: number;
   /**
    * When it last changed
    * @format date
@@ -11689,6 +11794,21 @@ export type ServiceRequest = {
    * @format date-time
    */
   fulfilled_at?: string;
+  /** The person, worker or party id it is for, when that is not the one who asked */
+  beneficiary?: string;
+  /** How it reached the business */
+  channel?: "chat" | "email" | "phone" | "portal" | "in-person" | "agent";
+  /** What is asked for, when its kind is access */
+  access_action?: "grant" | "change" | "remove";
+  /**
+   * The last day the access is good for, when it is not for good
+   * @format date
+   */
+  access_ends?: string;
+  /** The person or role that has picked it up */
+  assigned_to?: string;
+  /** Who or what holds it up, when something does */
+  waiting_on?: string;
   /**
    * When it last changed
    * @format date
@@ -11730,6 +11850,38 @@ export type Service = {
   };
   /** How a person gets help with it and where a request for it goes */
   support?: string;
+  /** Who depends on it, one id each: a person, a role, an org unit or a customer segment, where users says it in words */
+  user_groups?: string[];
+  /** What it does not cover, one plain sentence each, so nobody counts on something it never promised */
+  excludes?: string[];
+  /** Who may ask for it and on what condition, which can be wider or narrower than who uses it today */
+  eligibility?: string;
+  /** How long an ordinary request for it takes to fulfil, as people are told, such as within one working day */
+  request_time?: string;
+  /** What the business loses as an outage goes on, earliest first */
+  outage_impact?: {
+    /** How many hours into the outage this loss begins */
+    after_hours: number;
+    /** What is lost from then on, and for whom */
+    loss: string;
+  }[];
+  /** How the business finds out that it is down before anybody reports it */
+  health_check?: {
+    /** The address or action that is tried */
+    tries: string;
+    every_minutes?: number;
+    /** The answer that counts as up */
+    expects?: string;
+  };
+  /** Who is alerted when it goes down, in the order they are tried */
+  alert_route?: {
+    /** The person, role or agent alerted */
+    who: string;
+    /** The channel used, such as a phone call or a message */
+    how?: string;
+    /** How long the alert goes unanswered before it reaches them */
+    after_minutes?: number;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -14182,12 +14334,29 @@ export type VentureDataModel = {
     identifier?: string;
     /** Whether it holds data about an identified person, which decides what may be kept and for how long */
     personal_data?: boolean;
+    /** How secret the data is, graded as a configuration item's data_class is */
+    confidentiality?: "public" | "internal" | "confidential" | "restricted";
+    /** What the data may be used for, when it is about people, as they were told */
+    allowed_uses?: {
+      /** The use, in plain words */
+      use: string;
+      /** What allows it (GDPR article 6) */
+      ground: "consent" | "contract" | "legal-obligation" | "vital-interests" | "public-task" | "legitimate-interests";
+    }[];
     attributes?: {
       name: string;
       definition: string;
       datatype?: "text" | "number" | "boolean" | "date" | "date-time" | "money" | "reference" | "list";
       /** The values it may take: a list, a range, a format or the entity it points at */
       value_domain?: string;
+      /** Whether somebody types it, another system sends it or code works it out */
+      origin?: "entered" | "imported" | "derived";
+      /** What the connected systems call it, where they use another name */
+      known_as?: {
+        /** The connection id */
+        connection: string;
+        name: string;
+      }[];
       required?: boolean;
     }[];
     relates_to?: {

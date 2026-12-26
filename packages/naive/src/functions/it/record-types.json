@@ -30,7 +30,14 @@
             "note": { "type": "string", "description": "What happens outside those hours" }
           }
         },
-        "support": { "type": "string", "description": "How a person gets help with it and where a request for it goes" }
+        "support": { "type": "string", "description": "How a person gets help with it and where a request for it goes" },
+        "user_groups": { "type": "array", "items": { "type": "string" }, "description": "Who depends on it, one id each: a person, a role, an org unit or a customer segment, where users says it in words" },
+        "excludes": { "type": "array", "items": { "type": "string" }, "description": "What it does not cover, one plain sentence each, so nobody counts on something it never promised" },
+        "eligibility": { "type": "string", "description": "Who may ask for it and on what condition, which can be wider or narrower than who uses it today" },
+        "request_time": { "type": "string", "description": "How long an ordinary request for it takes to fulfil, as people are told, such as within one working day" },
+        "outage_impact": { "type": "array", "description": "What the business loses as an outage goes on, earliest first", "items": { "type": "object", "required": ["after_hours", "loss"], "additionalProperties": false, "properties": { "after_hours": { "type": "number", "minimum": 0, "description": "How many hours into the outage this loss begins" }, "loss": { "type": "string", "minLength": 1, "description": "What is lost from then on, and for whom" } } } },
+        "health_check": { "type": "object", "required": ["tries"], "additionalProperties": false, "description": "How the business finds out that it is down before anybody reports it", "properties": { "tries": { "type": "string", "minLength": 1, "description": "The address or action that is tried" }, "every_minutes": { "type": "integer", "minimum": 1 }, "expects": { "type": "string", "description": "The answer that counts as up" } } },
+        "alert_route": { "type": "array", "description": "Who is alerted when it goes down, in the order they are tried", "items": { "type": "object", "required": ["who"], "additionalProperties": false, "properties": { "who": { "type": "string", "minLength": 1, "description": "The person, role or agent alerted" }, "how": { "type": "string", "description": "The channel used, such as a phone call or a message" }, "after_minutes": { "type": "number", "minimum": 0, "description": "How long the alert goes unanswered before it reaches them" } } } }
       },
       "refs": [
         { "field": "supplier", "to": "supplier" },
@@ -62,7 +69,17 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" },
         "depends_on": { "type": "array", "items": { "type": "string" }, "description": "The configuration item ids it needs to work" },
         "services": { "type": "array", "items": { "type": "string" }, "description": "The service ids it holds up" },
-        "criticality": { "enum": ["low", "medium", "high"], "description": "How much is lost while it is down, which decides how closely it is controlled" }
+        "criticality": { "enum": ["low", "medium", "high"], "description": "How much is lost while it is down, which decides how closely it is controlled" },
+        "data_class": { "enum": ["public", "internal", "confidential", "restricted"], "description": "The most sensitive data it holds, which decides how it is protected" },
+        "encryption": { "type": "string", "description": "How what it holds is protected, at rest and on the way, or that it is not" },
+        "sign_in_level": { "enum": ["aal1", "aal2", "aal3"], "description": "The least authenticator assurance level a user must meet to get in (NIST SP 800-63B)" },
+        "region": { "type": "string", "description": "The cloud region or the site it runs in" },
+        "capacity_limit": { "type": "object", "required": ["value", "unit"], "additionalProperties": false, "description": "The most it can carry, such as seats, calls in an hour or storage", "properties": { "value": { "type": "number", "minimum": 0 }, "unit": { "type": "string", "minLength": 1, "description": "What the figure counts, and over how long" } } },
+        "support_ends": { "type": "string", "format": "date", "description": "The day the supplier stops fixing the version in use" },
+        "planned_retirement": { "type": "object", "required": ["on"], "additionalProperties": false, "description": "When it is to be switched off, set before that day comes", "properties": { "on": { "type": "string", "format": "date", "description": "The day it is switched off" }, "replaced_by": { "type": "string", "description": "The configuration item id that takes over, when one does" } } },
+        "defined_in": { "type": "string", "description": "The repository path or the place that holds its settings, so it can be built again" },
+        "baseline": { "type": "object", "required": ["agreed_on"], "additionalProperties": false, "description": "The version and settings that were agreed, which the item in use is compared with", "properties": { "version": { "type": "string", "description": "The version agreed" }, "settings": { "type": "string", "description": "The settings agreed, or the path of the file that holds them" }, "agreed_on": { "type": "string", "format": "date", "description": "The day they were agreed" } } },
+        "verified_on": { "type": "string", "format": "date", "description": "The day this record was last compared with the real thing" }
       },
       "refs": [
         { "field": "supplier", "to": "supplier" },
@@ -96,7 +113,18 @@
         "resolved_at": { "type": "string", "format": "date-time", "description": "When normal service came back" },
         "resolution": { "type": "string", "description": "What was done to bring it back" },
         "cause": { "type": "string", "description": "What made it happen, once that is known, so the same one can be prevented" },
-        "postmortem": { "type": "string", "description": "The postmortem id, when the business wrote one" }
+        "postmortem": { "type": "string", "description": "The postmortem id, when the business wrote one" },
+        "started_at": { "type": "string", "format": "date-time", "description": "When it began, which can be long before anybody noticed" },
+        "reported_by": { "type": "string", "description": "The person, agent or alert that raised it" },
+        "assigned_to": { "type": "string", "description": "The person or agent role working on it" },
+        "waiting_on": { "type": "string", "description": "Who or what has to act next, when that is not the one it is assigned to" },
+        "workaround": { "type": "string", "description": "How people go on working until it is over, or that they cannot" },
+        "expected_back_at": { "type": "string", "format": "date-time", "description": "The best guess of when normal service returns, corrected as more is known" },
+        "supplier_ticket": { "type": "string", "description": "The supplier's own reference for the case, when the fault is theirs to fix" },
+        "duplicate_of": { "type": "string", "description": "The incident id already open for the same trouble" },
+        "plan_activated": { "type": "string", "description": "The continuity plan id that was started because of it" },
+        "data_reached": { "type": "object", "additionalProperties": false, "description": "What data was exposed, when any was", "properties": { "records": { "type": "array", "items": { "type": "string" }, "description": "The record types exposed" }, "people": { "type": "integer", "minimum": 0, "description": "About how many people the data concerns" } } },
+        "data_lost_hours": { "type": "number", "minimum": 0, "description": "How many hours of work could not be recovered" }
       },
       "refs": [
         { "field": "services[]", "to": "service" },
@@ -134,7 +162,13 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "fulfilment": { "type": "string", "description": "What was actually done" },
-        "fulfilled_at": { "type": "string", "format": "date-time" }
+        "fulfilled_at": { "type": "string", "format": "date-time" },
+        "beneficiary": { "type": "string", "description": "The person, worker or party id it is for, when that is not the one who asked" },
+        "channel": { "enum": ["chat", "email", "phone", "portal", "in-person", "agent"], "description": "How it reached the business" },
+        "access_action": { "enum": ["grant", "change", "remove"], "description": "What is asked for, when its kind is access" },
+        "access_ends": { "type": "string", "format": "date", "description": "The last day the access is good for, when it is not for good" },
+        "assigned_to": { "type": "string", "description": "The person or role that has picked it up" },
+        "waiting_on": { "type": "string", "description": "Who or what holds it up, when something does" }
       },
       "refs": [
         { "field": "service", "to": "service" },
@@ -174,13 +208,17 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "who": { "type": "string", "description": "Who is in the group, such as the founder alone, ten named customers, everyone" },
               "starts": { "type": "string", "format": "date-time" },
-              "hold_if": { "type": "string", "description": "What would stop the rollout here" }
+              "hold_if": { "type": "string", "description": "What would stop the rollout here" },
+              "result": { "type": "string", "description": "How it went for this group, and whether it moved on, paused or was backed out" }
             }
           }
         },
         "rollback": { "type": "string", "description": "How it is undone, and the point after which it cannot be" },
         "release": { "type": "string", "description": "The software release id it goes out in" },
-        "outcome": { "enum": ["successful", "partly", "failed", "rolled-back"], "description": "How it went, reviewed after it was applied" }
+        "outcome": { "enum": ["successful", "partly", "failed", "rolled-back"], "description": "How it went, reviewed after it was applied" },
+        "carried_out_by": { "type": "string", "description": "The person or agent role that applies the change" },
+        "downtime_minutes": { "type": "integer", "minimum": 0, "description": "How long the service is expected to be down or slow; zero when nobody will notice" },
+        "verification": { "type": "string", "description": "What was checked after the change was applied, and what the check said" }
       },
       "refs": [
         { "field": "services[]", "to": "service" },
@@ -243,7 +281,9 @@
         "domain": { "enum": ["business", "data", "application", "technology"], "description": "The architecture domain it governs" },
         "precedence": { "type": "integer", "minimum": 1, "description": "Its order against the others, lowest first, for the times two principles pull apart" },
         "conformance": { "type": "string", "description": "How a design or a change is judged against it" },
-        "decision": { "type": "string", "description": "The decision id in which a person adopted it" }
+        "decision": { "type": "string", "description": "The decision id in which a person adopted it" },
+        "goals": { "type": "array", "items": { "type": "string" }, "description": "The goal ids the rule protects" },
+        "review_date": { "type": "string", "format": "date", "description": "When the rule is next read against the systems as they are" }
       },
       "refs": [{ "field": "decision", "to": "decision-record" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
@@ -274,6 +314,18 @@
               "definition": { "type": "string", "minLength": 1, "description": "What one of them is, said so that two people would sort the same case the same way" },
               "identifier": { "type": "string", "description": "The attribute that tells one of them from another" },
               "personal_data": { "type": "boolean", "description": "Whether it holds data about an identified person, which decides what may be kept and for how long" },
+              "confidentiality": { "enum": ["public", "internal", "confidential", "restricted"], "description": "How secret the data is, graded as a configuration item's data_class is" },
+              "allowed_uses": {
+                "type": "array",
+                "description": "What the data may be used for, when it is about people, as they were told",
+                "items": {
+                  "type": "object", "required": ["use", "ground"], "additionalProperties": false,
+                  "properties": {
+                    "use": { "type": "string", "minLength": 1, "description": "The use, in plain words" },
+                    "ground": { "enum": ["consent", "contract", "legal-obligation", "vital-interests", "public-task", "legitimate-interests"], "description": "What allows it (GDPR article 6)" }
+                  }
+                }
+              },
               "attributes": {
                 "type": "array",
                 "items": {
@@ -283,6 +335,15 @@
                     "definition": { "type": "string", "minLength": 1 },
                     "datatype": { "enum": ["text", "number", "boolean", "date", "date-time", "money", "reference", "list"] },
                     "value_domain": { "type": "string", "description": "The values it may take: a list, a range, a format or the entity it points at" },
+                    "origin": { "enum": ["entered", "imported", "derived"], "description": "Whether somebody types it, another system sends it or code works it out" },
+                    "known_as": {
+                      "type": "array",
+                      "description": "What the connected systems call it, where they use another name",
+                      "items": {
+                        "type": "object", "required": ["connection", "name"], "additionalProperties": false,
+                        "properties": { "connection": { "type": "string", "description": "The connection id" }, "name": { "type": "string", "minLength": 1 } }
+                      }
+                    },
                     "required": { "type": "boolean" }
                   }
                 }
