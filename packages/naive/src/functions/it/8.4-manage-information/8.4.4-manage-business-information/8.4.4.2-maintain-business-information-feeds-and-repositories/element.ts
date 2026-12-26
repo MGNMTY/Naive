@@ -6,11 +6,13 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from ".
 import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { VentureDataModel } from "../../../../../records/types/venture-data-model.record.ts";
+import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 
 // APQC PCF 8.0, element 20781, name: "Maintain business information feeds and repositories"
 // APQC PCF 8.0, element 20781, definition: "Maintain information feedstock along with IT hardware and software needed for storage, access, and retrieval of business information."
 // Ours, printed from the slots below, name: "Maintain the system for bringing outside data in and storing it"
-// Ours, printed from the slots below, definition: "Maintain the system for bringing outside data in and storing it, so that those who rely on bringing outside data in and storing it can count on it to work, and know what happens when it does not. What it does for its users is stated by the connection record. What it is made of is stated by the connection record and the system of record. What it is connected to is stated by the connection record. Who uses it is stated by the permission record. How well it is working is seen from information health, which activity 8.4.4.2 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the system of record. It starts when a sync cadence passes or a connection fails. It reads the connection and system of record records. The IT agent performs it. It computes information health."
+// Ours, printed from the slots below, definition: "Maintain the system for bringing outside data in and storing it, so that those who rely on bringing outside data in and storing it can count on it to work, and know what happens when it does not. What it does for its users is stated by the connection record. What it is made of is stated by the connection record and the system of record. What it is connected to is stated by the connection record. Who uses it is stated by the permission record. How well it is working is seen from information health, which activity 8.4.4.2 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the system of record. It starts when a sync cadence passes or a connection fails. It reads the connection, system of record, venture data model and configuration item records. The IT agent performs it. It writes the connection record. It computes information health."
 export const e8_4_4_2: Element = {
   id: "8.4.4.2", level: 4, parent: E8_4_4,
   pcf_id: 20781,
@@ -24,11 +26,16 @@ export const e8_4_4_2: Element = {
     failure: proposed({ record: Connection }, TEMPLATE_DRAFT),
     owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation },
+    { record: Connection, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: SystemOfRecord, place: "inside" },
+    { record: VentureDataModel, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

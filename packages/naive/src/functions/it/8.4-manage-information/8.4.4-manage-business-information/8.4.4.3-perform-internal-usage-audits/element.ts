@@ -7,11 +7,13 @@ import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecor
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { TraceSpan } from "../../../../../records/types/trace-span.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Connection } from "../../../../../records/types/connection.record.ts";
 
 // APQC PCF 8.0, element 20782, name: "Perform internal usage audits"
 // APQC PCF 8.0, element 20782, definition: "Verification of information access and usage through regular reports on organizational performance."
 // Ours, printed from the slots below, name: "Carry out the assessment of the use that people and agents make of business information"
-// Ours, printed from the slots below, definition: "Carry out the assessment of the use that people and agents make of business information, so that whether the use that people and agents make of business information is good enough is known from evidence, and something is done about it. What is looked at is stated by the system of record. It is held against the permission record. The evidence is stated by the trace span record. What was found is stated by information health, which activity 8.4.4.3 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the permission record. It starts when a sync cadence passes or a connection fails. It reads the permission and system of record records. The IT agent performs it. It computes information health."
+// Ours, printed from the slots below, definition: "Carry out the assessment of the use that people and agents make of business information, so that whether the use that people and agents make of business information is good enough is known from evidence, and something is done about it. What is looked at is stated by the system of record. It is held against the permission record. The evidence is stated by the trace span record. What was found is stated by information health, which activity 8.4.4.3 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the permission record. It starts when the connection record is written. It reads the permission, system of record and connection records. The IT agent performs it. It writes the request record. It computes information health."
 export const e8_4_4_3: Element = {
   id: "8.4.4.3", level: 4, parent: E8_4_4,
   pcf_id: 20782,
@@ -24,11 +26,15 @@ export const e8_4_4_3: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ record: Permission }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Permission, place: "inside" },
     { record: SystemOfRecord, place: "inside" },
+    { record: Connection, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

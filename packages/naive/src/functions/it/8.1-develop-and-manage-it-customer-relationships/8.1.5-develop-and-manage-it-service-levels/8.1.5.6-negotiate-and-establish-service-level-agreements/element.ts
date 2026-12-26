@@ -6,11 +6,13 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { BreachActionDecision, Founder, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
+import { Requirement } from "../../../../../records/types/requirement.record.ts";
 
 // APQC PCF 8.0, element 20638, name: "Negotiate and establish service level agreements"
 // APQC PCF 8.0, element 20638, definition: "Establish a service level agreement, which is a negotiated agreement designed to create a common understanding about services, priorities, and responsibilities."
 // Ours, printed from the slots below, name: "Settle the agreement on one IT service with the people who use it"
-// Ours, printed from the slots below, definition: "Settle the agreement on one IT service with the people who use it, so that each side knows what it promised about one IT service with the people who use it, and can hold the other to it. Who is bound is stated by the service record. What each side must do is stated by the it service level record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the it service level record. Whether it is kept is seen from it service performance, which activity 8.1.7.1 computes. What follows when it is not kept is stated by the breach action decision. It starts when the service record is written. It reads the service and it service level records. It is held to the decision rights record. The founder performs it. It writes the it service level record."
+// Ours, printed from the slots below, definition: "Settle the agreement on one IT service with the people who use it, so that each side knows what it promised about one IT service with the people who use it, and can hold the other to it. Who is bound is stated by the service record. What each side must do is stated by the it service level record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the it service level record. Whether it is kept is seen from it service performance, which activity 8.1.7.1 computes. What follows when it is not kept is stated by the breach action decision. It starts when the service record is written or the requirement record is written. It reads the service, it service level, service level and requirement records. It is held to the decision rights record. The founder performs it. It writes the it service level and service level records."
 export const e8_1_5_6: Element = {
   id: "8.1.5.6", level: 4, parent: E8_1_5,
   pcf_id: 20638,
@@ -23,11 +25,16 @@ export const e8_1_5_6: Element = {
     kept: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     broken: proposed({ decision: BreachActionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: ItServiceLevel, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
+    { record: Requirement, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E8_1_5 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

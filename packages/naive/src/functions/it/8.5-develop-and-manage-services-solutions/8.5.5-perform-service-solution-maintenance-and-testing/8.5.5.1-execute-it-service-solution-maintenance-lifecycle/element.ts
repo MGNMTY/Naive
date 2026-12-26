@@ -11,11 +11,13 @@ import { ConfigurationItem } from "../../../../../records/types/configuration-it
 import { InstructionFile } from "../../../../../records/types/instruction-file.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
+import { Handoff } from "../../../../../records/types/handoff.record.ts";
+import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
 
 // APQC PCF 8.0, element 20818, name: "Execute IT service/solution maintenance lifecycle"
 // APQC PCF 8.0, element 20818, definition: "Executing IT service/solution maintenance lifecycle in order to reduce maintenance costs and increase reliability of IT infrastructure concerning service/solution related problems."
 // Ours, printed from the slots below, name: "Run the process for repairing software from first report to finished fix"
-// Ours, printed from the slots below, definition: "Run the process for repairing software from first report to finished fix, so that repairing software from first report to finished fix comes out the same way each time, whoever does the work. What starts it is stated by the bug record and the support case record. What it takes in is stated by the bug record, the support case record and the configuration item record. The steps are stated by the instruction file record. The rules it is held to are stated by the architecture principle record. What comes out is stated by a change request that activity 8.5.5.1 raises. Whether it goes right is seen from the bug record. Who answers for it is stated by the activity assignments record. It starts when a bug is assigned to a solution or a support case is assigned to a solution. It reads the bug, support case, product and configuration item records. The IT agent performs it. It raises a change request."
+// Ours, printed from the slots below, definition: "Run the process for repairing software from first report to finished fix, so that repairing software from first report to finished fix comes out the same way each time, whoever does the work. What starts it is stated by the bug record and the support case record. What it takes in is stated by the bug record, the support case record and the configuration item record. The steps are stated by the instruction file record. The rules it is held to are stated by the architecture principle record. What comes out is stated by a change request that activity 8.5.5.1 raises. Whether it goes right is seen from the bug record. Who answers for it is stated by the activity assignments record. It starts when a bug is assigned to a solution or a support case is assigned to a solution. It reads the bug, support case, product and configuration item records. The IT agent performs it. It writes the handoff and change request records. It raises a change request."
 export const e8_5_5_1: Element = {
   id: "8.5.5.1", level: 4, parent: E8_5_5,
   pcf_id: 20818,
@@ -29,7 +31,11 @@ export const e8_5_5_1: Element = {
     watched: proposed({ record: Bug }, TEMPLATE_DRAFT),
     owner: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangeAsked, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ChangeAsked, type: "stored", place: "inside" },
+    { record: Handoff, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Bug, place: "inside" },

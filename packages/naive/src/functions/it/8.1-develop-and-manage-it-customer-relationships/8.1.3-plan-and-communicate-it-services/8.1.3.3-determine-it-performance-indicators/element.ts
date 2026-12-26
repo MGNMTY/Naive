@@ -7,11 +7,12 @@ import { ItAgent, ItServiceLevel, ItServicePerformanceComputation } from "../../
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
+import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 
 // APQC PCF 8.0, element 20620, name: "Determine IT performance indicators"
 // APQC PCF 8.0, element 20620, definition: "Determining IT KPIs crucial to the organization's success. Measure indicators such as IT costs as percentage of revenue, IT maintenance ratio, and system downtime in an effort to evaluate the performance of IT across the organization."
 // Ours, printed from the slots below, name: "Choose each metric of an IT service"
-// Ours, printed from the slots below, definition: "Choose each metric of an IT service, so that how an IT service is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the it service level record. It is worked out by the metric record. The latest reading is it service performance, which activity 8.1.7.1 computes. Later readings are compared with nothing, because no reading is marked as the one later readings are compared with. The target, and the bands around it, are stated by the it service level record. Who answers for it is stated by the it service level record. It starts when the service record is written. It reads the service and goal records. It is held to the publication policy record. The IT agent performs it. It writes the it service level record."
+// Ours, printed from the slots below, definition: "Choose each metric of an IT service, so that how an IT service is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the it service level record. It is worked out by the metric record. The latest reading is it service performance, which activity 8.1.7.1 computes. Later readings are compared with nothing, because no reading is marked as the one later readings are compared with. The target, and the bands around it, are stated by the it service level record. Who answers for it is stated by the it service level record. It starts when the service record is written. It reads the service, goal and spend register records. It is held to the publication policy record. The IT agent performs it. It writes the it service level and metric records."
 export const e8_1_3_3: Element = {
   id: "8.1.3.3", level: 4, parent: E8_1_3,
   pcf_id: 20620,
@@ -25,11 +26,15 @@ export const e8_1_3_3: Element = {
     target: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
     owner: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: Goal, place: "inside" },
+    { record: SpendRegister, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

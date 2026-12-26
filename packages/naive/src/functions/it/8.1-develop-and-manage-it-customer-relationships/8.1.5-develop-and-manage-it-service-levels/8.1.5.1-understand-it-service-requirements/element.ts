@@ -10,11 +10,13 @@ import { ServiceRequest } from "../../../../../records/types/service-request.rec
 import { Service } from "../../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { ItCustomerNeed } from "../../../../../records/types/it-customer-need.record.ts";
+import { Requirement } from "../../../../../records/types/requirement.record.ts";
+import { Goal } from "../../../../../records/types/goal.record.ts";
 
 // APQC PCF 8.0, element 20633, name: "Understand IT service requirements"
 // APQC PCF 8.0, element 20633, definition: "Understand requirements related to information technology services considering enterprise-level effects and understand potential achievements in the business environment."
 // Ours, printed from the slots below, name: "Understand each requirement of an IT service"
-// Ours, printed from the slots below, definition: "Understand each requirement of an IT service, so that whoever makes an IT service, and whoever checks it, mean the same thing by done. What must hold is stated by the it service level record. Where it comes from is stated by the service request record, the obligation record and the team plan record. What must meet it is stated by the service record. By when it must hold is stated by the obligation record and the service request record. That it holds is shown by it service performance, which activity 8.1.7.1 computes. It is changed or dropped only by the decision rights record. It starts when a service becomes active or an IT service level review falls due. It reads the service, service request, obligation and team plan records. It is held to the decision rights record. The IT agent performs it. It writes the it service level and it customer need records."
+// Ours, printed from the slots below, definition: "Understand each requirement of an IT service, so that whoever makes an IT service, and whoever checks it, mean the same thing by done. What must hold is stated by the it service level record. Where it comes from is stated by the service request record, the obligation record and the team plan record. What must meet it is stated by the service record. By when it must hold is stated by the obligation record and the service request record. That it holds is shown by it service performance, which activity 8.1.7.1 computes. It is changed or dropped only by the decision rights record. It starts when a service becomes active or an IT service level review falls due. It reads the service, service request, obligation, team plan and goal records. It is held to the decision rights record. The IT agent performs it. It writes the it service level, it customer need and requirement records."
 export const e8_1_5_1: Element = {
   id: "8.1.5.1", level: 4, parent: E8_1_5,
   pcf_id: 20633,
@@ -27,13 +29,18 @@ export const e8_1_5_1: Element = {
     check: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }, { record: ItCustomerNeed, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: ServiceRequest, place: "inside" },
     { record: Obligation, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Goal, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

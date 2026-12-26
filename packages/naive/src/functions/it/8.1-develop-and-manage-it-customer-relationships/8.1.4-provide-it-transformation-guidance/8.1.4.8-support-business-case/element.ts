@@ -9,11 +9,16 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { SystemTest } from "../../../../../records/types/system-test.record.ts";
+import { ResearchSynthesis } from "../../../../../records/types/research-synthesis.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { Project } from "../../../../../records/types/project.record.ts";
+import { Quote } from "../../../../../records/types/quote.record.ts";
+import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 
 // APQC PCF 8.0, element 20630, name: "Support business case"
 // APQC PCF 8.0, element 20630, definition: "Supporting business case with supporting research, business analysis, and background information on IT transformation."
 // Ours, printed from the slots below, name: "Gather the information about a change to IT that waits for a decision"
-// Ours, printed from the slots below, definition: "Gather the information about a change to IT that waits for a decision, so that anyone who may see it can rely on what is on record about a change to IT that waits for a decision. What it says is stated by the IT business case decision. Where it comes from is stated by the requirement record, it landscape, which activity 8.1.2.2 computes, the budget record and the spend register record. What it is used for is stated by the IT business case decision. That it is right is shown by nothing, because no record says who checked the facts behind a business case. Who may see and change it is stated by the decision rights record. How long it is kept is stated by nothing, because no record says how long the facts behind a decided case are kept. It starts when a requirement is raised or an opportunity is raised. It reads the IT business case, requirement, it landscape, budget and spend register records. It is held to the decision rights record. The IT agent performs it. It writes the system test record. It records the IT business case decision."
+// Ours, printed from the slots below, definition: "Gather the information about a change to IT that waits for a decision, so that anyone who may see it can rely on what is on record about a change to IT that waits for a decision. What it says is stated by the IT business case decision. Where it comes from is stated by the requirement record, it landscape, which activity 8.1.2.2 computes, the budget record and the spend register record. What it is used for is stated by the IT business case decision. That it is right is shown by nothing, because no record says who checked the facts behind a business case. Who may see and change it is stated by the decision rights record. How long it is kept is stated by nothing, because no record says how long the facts behind a decided case are kept. It starts when the decision record record is written or the project record is written. It reads the IT business case, requirement, it landscape, budget, spend register, decision record, project, quote and configuration item records. It is held to the decision rights record. The IT agent performs it. It writes the system test and research synthesis records. It records the IT business case decision."
 export const e8_1_4_8: Element = {
   id: "8.1.4.8", level: 4, parent: E8_1_4,
   pcf_id: 20630,
@@ -26,7 +31,11 @@ export const e8_1_4_8: Element = {
     access: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long the facts behind a decided case are kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItBusinessCaseDecision, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItBusinessCaseDecision, type: "stored", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
+    { record: ResearchSynthesis, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ItBusinessCaseDecision, place: "inside" },
@@ -34,6 +43,10 @@ export const e8_1_4_8: Element = {
     { record: ItLandscape, place: "inside" },
     { record: Budget, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
+    { record: Project, place: "inside" },
+    { record: Quote, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

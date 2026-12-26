@@ -9,11 +9,12 @@ import { Skill } from "../../../../../records/types/skill.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { TrainingPlan } from "../../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../../records/types/training-record.record.ts";
+import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
 
 // APQC PCF 8.0, element 20943, name: "Maintain service support learning"
 // APQC PCF 8.0, element 20943, definition: "Maintaining and transfer of knowledge towards service support with the change/upgrade in technology over a stipulated period. Ensure IT staff is well trained and tested on the new learning of service support."
 // Ours, printed from the slots below, name: "Keep up the training in giving IT support as the technology changes"
-// Ours, printed from the slots below, definition: "Keep up the training in giving IT support as the technology changes, so that people can do what giving IT support as the technology changes asks of them, and not only recall it. What people cannot do yet is stated by the postmortem record and the skill record. Who is trained is stated by the team plan record. What they learn is stated by the training plan record. When it happens, and who gives it, is stated by the training plan record. That they can do it now is shown by the training record. It starts when a period ends or a support case could have run long since the last run. It reads the postmortem and team plan records. The IT agent performs it."
+// Ours, printed from the slots below, definition: "Keep up the training in giving IT support as the technology changes, so that people can do what giving IT support as the technology changes asks of them, and not only recall it. What people cannot do yet is stated by the postmortem record and the skill record. Who is trained is stated by the team plan record. What they learn is stated by the training plan record. When it happens, and who gives it, is stated by the training plan record. That they can do it now is shown by the training record. It starts when a period ends or a support case could have run long since the last run. It reads the postmortem, team plan, skill and change request records. The IT agent performs it. It writes the training plan record."
 export const e8_7_5_4: Element = {
   id: "8.7.5.4", level: 4, parent: E8_7_5,
   pcf_id: 20943,
@@ -25,11 +26,15 @@ export const e8_7_5_4: Element = {
     when: proposed({ record: TrainingPlan }, TEMPLATE_DRAFT),
     worked: proposed({ record: TrainingRecord }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: hole("the design says requests to Human capital for support learning, and the process lists only the knowledge article request"),
+  outputs: proposed([
+    { record: TrainingPlan, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: proposed([
     { record: Postmortem, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Skill, place: "inside" },
+    { record: ChangeRequest, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
