@@ -19,6 +19,8 @@ export type Needed = {
   readonly lifecycle: string | null;
   /** What the draft lacks and the type must have. */
   readonly adds?: { readonly fields: readonly string[]; readonly why: string };
+  /** A value a field must take that the draft does not list. */
+  readonly takes?: Readonly<Record<string, string>>;
   /** The register contents it closes. A content is held where its activity writes the type, and read from it elsewhere. */
   readonly closes: readonly Closes[];
   /** What another function's documents need from it. */
@@ -98,7 +100,9 @@ export const NEEDED: readonly Needed[] = [
   {
     type: "asset-condition", class: "transactional", fact: "what one look at one asset found on one day",
     leavesOut: "a pass or fail against a standard (inspection) and the work that follows (work-order)",
-    writers: ["10.2.4.3", "10.3.3.1", "10.3.3.3"], required: ["looked_on", "reason", "soundness"], lifecycle: null,
+    writers: ["10.2.4.3", "10.3.3.1", "10.3.3.3"], required: ["looked_on", "reason", "found"], lifecycle: null,
+    adds: { fields: ["found", "where", "with"], why: "a physical count has to say that a thing was not there, or where it was and who had it. Soundness is no longer demanded, because nobody can judge a thing that was not found" },
+    takes: { "reason": "count" },
     closes: [
       { activity: "10.2.4.3", item: "Whether it is new or used and its condition", fields: ["looked_on", "works", "soundness"] },
       { activity: "10.3.1.2", item: "The condition of each asset when it was last looked at", fields: ["looked_on", "works", "signs"] },
@@ -108,6 +112,11 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.3.3.3", item: "The item, the date and the reading on its counter", fields: ["use.run_total", "work_order"] },
       { activity: "10.4.1.1", item: "What shape it is in now", fields: ["looked_on", "works", "soundness"] },
     ],
+    serves: [
+      { activity: "9.3.3.8", item: "For each one, whether it was seen, where, when and by whom", fields: ["found", "where", "with", "looked_on", "looked_by"] },
+      { activity: "9.3.3.8", item: "The state each one was in", fields: ["works", "soundness"] },
+    ],
+    openTo: ["9.3.3.8"],
   },
   {
     type: "part-disposition", class: "transactional", fact: "one part taken out of one asset, what was settled for it and who has it",
@@ -226,21 +235,56 @@ export const NEEDED: readonly Needed[] = [
 ];
 
 /** Drafted types that get no type, and where their contents go. */
-export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a document" | "types on main hold it"; readonly instead: string }[] = [
+export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a document" | "types on main hold it" | "it becomes fields of a type on main"; readonly instead: string }[] = [
   { type: "property-strategy", why: "it is a document", instead: "Each need is a requirement, the choice between an own place, a shared one or none is a decision-record, the market is a market-study, and how well today's place serves is a property-option for staying. One fact has no field: the day the position is looked at again, which belongs on the decision." },
   { type: "site-safety-plan", why: "it is a document", instead: "Who may enter is an access-grant, each safeguard and who answers for it is a control, each danger is a risk and each rule is a policy. Risk and Compliance owns the last three, so Assets asks for them." },
   { type: "site-watch", why: "types on main hold it", instead: "The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation." },
   { type: "waste-outcome", why: "types on main hold it", instead: "What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type." },
+  { type: "asset-book-record", why: "it becomes fields of a type on main", instead: "Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out." },
 ];
 
-/** Real choices, for Torian. Nothing here is chosen. */
-export const TO_CHOOSE: readonly { readonly type: string; readonly choice: string; readonly either: string; readonly or: string }[] = [
-  { type: "capital-plan", choice: "Where the large things the business plans to buy are kept", either: "in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line", or: "in a capital plan of their own, and the maintenance plan loses its list" },
-  { type: "cost-estimate", choice: "Where the cost of a build or a place is worked out line by line", either: "in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from", or: "in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on" },
+/** What fixed-asset gains, so that Finance's drafted asset-book-record is not needed. Assets stays the only writer, and Finance asks with a request. */
+export const FIXED_ASSET_GAINS: { readonly fields: Readonly<Record<string, string>>; readonly closes: readonly Closes[] } = {
+  fields: {
+    in_use_on: "The day it was put to use, which can be months after it was bought",
+    "moves[].on": "The day it was moved",
+    "moves[].from": "The place it left",
+    "moves[].to": "The place it went to. location says where it is now, and a new holder is a line of handovers and not of this",
+    "moves[].why": "Why it was moved",
+    "worth[].amount": "What it would fetch, or a new valuation",
+    "worth[].as_of": "The day of that figure",
+    "worth[].basis": "How it is known, such as an offer, an appraisal or a price list",
+    "worth[].by": "Who gave it",
+    "spread[].for": "Whether this line is for the books or for tax, one line for each",
+    "spread[].method": "How the cost is spread",
+    "spread[].life_months": "The life tax sets. The life in the books stays in useful_life_months and is not repeated",
+    "spread[].end_worth": "What it should still fetch at the end",
+    "spread[].tax_class": "The class tax puts it in",
+    "spread[].business_share": "The share of its use that is business",
+    "spread[].first_year": "The part of the cost deducted in the first year",
+    "changes[].kind": "An improvement, a new valuation or a correction",
+    "changes[].on": "The day its cost changed",
+    "changes[].amount": "By how much",
+    "changes[].why": "Why",
+  },
+  closes: [
+    { activity: "10.1.4.2", item: "Where it was, where it goes and the day it moved", fields: ["moves[].from", "moves[].to", "moves[].on"] },
+    { activity: "10.1.4.2", item: "Why it is being moved", fields: ["moves[].why"] },
+    { activity: "10.1.4.2", item: "Who held it before and who holds it now", fields: ["handovers[].released_by", "handovers[].accepted_by"] },
+    { activity: "10.2.4.3", item: "The date it went into use and how long it should last", fields: ["in_use_on", "useful_life_months"] },
+    { activity: "10.3.2.4", item: "When it was bought and when it was put to use", fields: ["acquired", "in_use_on"] },
+    { activity: "10.4.1.2", item: "What the old item would fetch today", fields: ["worth[].amount", "worth[].as_of"] },
+  ],
+};
+
+/** Real choices, for Torian. Each has a recommendation, and nothing here is chosen. */
+export const TO_CHOOSE: readonly { readonly type: string; readonly choice: string; readonly either: string; readonly or: string; readonly recommended: "either" | "or"; readonly because: string }[] = [
+  { type: "capital-plan", choice: "Where the large things the business plans to buy are kept", either: "in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line", or: "in a capital plan of their own, and the maintenance plan loses its list", recommended: "either", because: "the list is already there and works, so one plan is read and approved instead of two. A plan of its own is worth it once somebody else approves the large purchases" },
+  { type: "cost-estimate", choice: "Where the cost of a build or a place is worked out line by line", either: "in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from", or: "in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on", recommended: "or", because: "an estimate prices one piece of work, line by line, with how far it could run over, and a forecast adds up a whole period. Two functions need such an estimate, and the forecast has no place for it" },
 ];
 
 /** Types another function's draft owns, or that are shared. Assets needs them and does not specify them. */
 export const OWNED_ELSEWHERE: Readonly<Record<string, string>> = {
   ranking: "shared", "obligation-assessment": "shared", "design-specification": "shared", "supplier-contract": "shared", "data-erasure": "shared", "technical-document": "shared",
-  "asset-book-record": "finance", "variance-explanation": "finance", "supplier-check": "supply-chain", "freight-document": "supply-chain", "ehs-event": "capabilities",
+  "variance-explanation": "finance", "supplier-check": "supply-chain", "freight-document": "supply-chain", "ehs-event": "capabilities",
 };

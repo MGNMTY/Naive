@@ -11,7 +11,7 @@ import { isOwed } from "../../records/record-type.ts";
 import { type Json, validateValue } from "../../records/validate.ts";
 import { isProposed, isVerified } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
-import { NEEDED, NO_TYPE, OWNED_ELSEWHERE, TO_CHOOSE } from "./needed-types.ts";
+import { FIXED_ASSET_GAINS, NEEDED, NO_TYPE, OWNED_ELSEWHERE, TO_CHOOSE } from "./needed-types.ts";
 import { TEST_RECORDS } from "./test-records.ts";
 import register from "./document-contents.json" with { type: "json" };
 import own from "./record-types.json" with { type: "json" };
@@ -37,6 +37,19 @@ test("specification: each writer is an activity of Assets, or a process with non
   assert.deepEqual(NEEDED.flatMap((t) => t.writers.filter((w) => !rows.some((r) => r.activity === w)).map((w) => `${t.type} ${w}`)), []);
 });
 
+test("specification: what fixed-asset gains closes exactly the contents that wait for the drafted asset-book-record", () => {
+  assert.deepEqual(FIXED_ASSET_GAINS.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === "asset-book-record").map((c) => `${c.activity} ${c.item}`).sort());
+});
+test("fixed-asset: holds when it was put to use, where it moved, what it is worth and how its cost is spread", () => {
+  const schema = readSchema("fixed-asset") as never;
+  const missing = [...new Set([...Object.keys(FIXED_ASSET_GAINS.fields), ...FIXED_ASSET_GAINS.closes.flatMap((c) => c.fields)])].filter((f) => !schemaHasPath(schema, parseFieldPath(f) ?? []));
+  const open = FIXED_ASSET_GAINS.closes.filter((c) => {
+    const at = contentOf(c.activity, c.item);
+    return at?.holder !== "fixed-asset" && !(at?.state === "held" && c.fields.every((f) => at.fields.includes(`fixed-asset.${f}`)));
+  }).map((c) => `${c.activity} ${c.item}`);
+  assert.deepEqual({ missing, open }, { missing: [], open: [] });
+});
+
 for (const t of NEEDED) test(`${t.type}: ${t.fact}`, () => {
   const wrong: string[] = [], no = (is: boolean, why: string): void => { if (!is) wrong.push(why); };
   const defined = (own.types as readonly Own[]).find((o) => o.id === t.type);
@@ -54,6 +67,7 @@ for (const t of NEEDED) test(`${t.type}: ${t.fact}`, () => {
     for (const f of new Set([...t.closes.flatMap((c) => c.fields), ...(t.serves ?? []).flatMap((c) => c.fields), ...(t.adds?.fields ?? [])])) no(schemaHasPath(schema, parseFieldPath(f) ?? []), `it has no field ${f}`);
     const filled = TEST_RECORDS[t.type] as { readonly [k: string]: Json } | undefined;
     no(filled !== undefined && validateValue(`${t.type}.schema.json`, filled).status === 0, "test-records.ts holds no filled record of it that the validator takes, so the Postgres test does not write one");
+    if (filled && t.takes) no(validateValue(`${t.type}.schema.json`, { ...filled, ...t.takes }).status === 0, `it does not take ${JSON.stringify(t.takes)}`);
     for (const r of t.required) if (filled) no(validateValue(`${t.type}.schema.json`, Object.fromEntries(Object.entries(filled).filter(([k]) => k !== r))).status !== 0, `a record with no ${r} is taken`);
   }
   for (const w of t.writers) {

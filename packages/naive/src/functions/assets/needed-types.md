@@ -2,8 +2,8 @@
 
 A specification. None of these types is on main, and Torian has not agreed it.
 [`needed-types.ts`](./needed-types.ts) is the specification itself, and [`needed-types-test.ts`](./needed-types-test.ts) holds each type to it.
-Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Each of the nineteen was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
-13 hold up and would close 92 contents of [the register](./document-contents.json). 4 get no type. 2 are for Torian to choose.
+Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Finance's asset-book-record is weighed here too, because it describes an asset. Each of the twenty was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
+13 hold up and would close 92 contents of [the register](./document-contents.json). 5 get no type. 2 are for Torian to choose.
 
 ## How they hang together
 
@@ -46,10 +46,16 @@ erDiagram
 
 - `construction-plan` needs `resources[].maker`: the maker of a component has no field in the draft.
 - `waste-stream` needs `judged.class`: universal waste, used oil and medical waste are one value in the draft, so a form that asks which cannot be filled.
+- `asset-condition` needs `found` and `where` and `with`: a physical count has to say that a thing was not there, or where it was and who had it. Soundness is no longer demanded, because nobody can judge a thing that was not found. Its `reason` must also take `count`.
 - `site-diary` needs `on_site[].machines` and `instructions`: the draft has no field for the machines on site and their hours, nor for an instruction given to the contractor.
 - `workplace-layout` needs `keep[].areas` and `keep[].relation` and `supplies[].kind` and `supplies[].amount` and `allowances[].for` and `allowances[].share`: the draft cannot say that two areas must be close together or kept apart, how much power, water, drainage or data the building gives, or how much floor is left for aisles and growth.
 
 ## What other functions need from them
+
+Finance writes `asset-condition` too, in 9.3.3.8, so its definition names no writer. Its documents need these from it:
+
+- 9.3.3.8: For each one, whether it was seen, where, when and by whom (`found`, `where`, `with`, `looked_on`, `looked_by`)
+- 9.3.3.8: The state each one was in (`works`, `soundness`)
 
 Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names no writer. Its documents need these from it:
 
@@ -59,7 +65,7 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 - 4.1.5.3: Allowance for receiving, staging, aisles and expected growth (`allowances[].for`, `allowances[].share`)
 - 4.3.1.1: Where each station stands and the path material takes between them (`fitted[].what`, `fitted[].area`, `flows[].through`)
 
-## The 4 that get no type
+## The 5 that get no type
 
 | Drafted type | Why | Where its contents go |
 |---|---|---|
@@ -67,15 +73,45 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 | `site-safety-plan` | it is a document | Who may enter is an access-grant, each safeguard and who answers for it is a control, each danger is a risk and each rule is a policy. Risk and Compliance owns the last three, so Assets asks for them. |
 | `site-watch` | types on main hold it | The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation. |
 | `waste-outcome` | types on main hold it | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. |
+| `asset-book-record` | it becomes fields of a type on main | Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out. |
+
+## What fixed-asset gains instead of an asset-book-record
+
+Assets stays the only writer. Finance asks for a change with a request. Neither function's specification is agreed by Torian.
+
+| Field | What it holds |
+|---|---|
+| `in_use_on` | The day it was put to use, which can be months after it was bought |
+| `moves[].on` | The day it was moved |
+| `moves[].from` | The place it left |
+| `moves[].to` | The place it went to. location says where it is now, and a new holder is a line of handovers and not of this |
+| `moves[].why` | Why it was moved |
+| `worth[].amount` | What it would fetch, or a new valuation |
+| `worth[].as_of` | The day of that figure |
+| `worth[].basis` | How it is known, such as an offer, an appraisal or a price list |
+| `worth[].by` | Who gave it |
+| `spread[].for` | Whether this line is for the books or for tax, one line for each |
+| `spread[].method` | How the cost is spread |
+| `spread[].life_months` | The life tax sets. The life in the books stays in useful_life_months and is not repeated |
+| `spread[].end_worth` | What it should still fetch at the end |
+| `spread[].tax_class` | The class tax puts it in |
+| `spread[].business_share` | The share of its use that is business |
+| `spread[].first_year` | The part of the cost deducted in the first year |
+| `changes[].kind` | An improvement, a new valuation or a correction |
+| `changes[].on` | The day its cost changed |
+| `changes[].amount` | By how much |
+| `changes[].why` | Why |
+
+It closes 6 contents of the register: 10.1.4.2 Where it was, where it goes and the day it moved; 10.1.4.2 Why it is being moved; 10.1.4.2 Who held it before and who holds it now; 10.2.4.3 The date it went into use and how long it should last; 10.3.2.4 When it was bought and when it was put to use; 10.4.1.2 What the old item would fetch today.
 
 ## For Torian to choose
 
-- Where the large things the business plans to buy are kept: in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line, or in a capital plan of their own, and the maintenance plan loses its list.
-- Where the cost of a build or a place is worked out line by line: in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from, or in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on.
+- Where the large things the business plans to buy are kept: in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line, or in a capital plan of their own, and the maintenance plan loses its list. Recommended: the first, because the list is already there and works, so one plan is read and approved instead of two. A plan of its own is worth it once somebody else approves the large purchases.
+- Where the cost of a build or a place is worked out line by line: in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from, or in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on. Recommended: the second, because an estimate prices one piece of work, line by line, with how far it could run over, and a forecast adds up a whole period. Two functions need such an estimate, and the forecast has no place for it.
 
 ## Not Assets' to specify
 
-`ranking` (shared), `obligation-assessment` (shared), `design-specification` (shared), `supplier-contract` (shared), `data-erasure` (shared), `technical-document` (shared), `asset-book-record` (finance), `variance-explanation` (finance), `supplier-check` (supply-chain), `freight-document` (supply-chain), `ehs-event` (capabilities).
+`ranking` (shared), `obligation-assessment` (shared), `design-specification` (shared), `supplier-contract` (shared), `data-erasure` (shared), `technical-document` (shared), `variance-explanation` (finance), `supplier-check` (supply-chain), `freight-document` (supply-chain), `ehs-event` (capabilities).
 
 ## Gap table
 
