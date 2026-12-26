@@ -812,6 +812,34 @@ def meeting_agenda_item : Table := {
 }
 /-- The metric kind's table, as describe in machine.ts gives it. -/
 def metric : Table := access_grant
+/-- The obligation kind's table, as describe in machine.ts gives it. -/
+def obligation : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "upcoming", stage := .proposed, absorbing := false },
+    { name := "met", stage := .done, absorbing := false },
+    { name := "missed", stage := .«open», absorbing := false },
+    { name := "not-applicable", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "record", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "miss", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "rule-out", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "apply-again", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "come-round", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "record", to := some "upcoming", guards := [] },
+    { src := "upcoming", event := "meet", to := some "met", guards := [] },
+    { src := "missed", event := "meet", to := some "met", guards := [] },
+    { src := "upcoming", event := "miss", to := some "missed", guards := [] },
+    { src := "upcoming", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "missed", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "not-applicable", event := "apply-again", to := some "upcoming", guards := [] },
+    { src := "met", event := "come-round", to := some "upcoming", guards := [] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/

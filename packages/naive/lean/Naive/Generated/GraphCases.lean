@@ -3923,6 +3923,133 @@ example : step meeting_agenda_item "absent" "no-such-event" { principal := .syst
 
 /-! ## metric: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## obligation: 124 cases over 5 states and 6 events -/
+
+example : step obligation "absent" "record" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .moved } := by decide
+example : step obligation "absent" "record" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step obligation "absent" "record" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step obligation "absent" "record" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .moved } := by decide
+example : step obligation "absent" "meet" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "meet" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "meet" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "meet" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "miss" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "miss" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "miss" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "miss" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "rule-out" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "rule-out" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "rule-out" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "rule-out" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "apply-again" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "apply-again" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "apply-again" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "apply-again" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "come-round" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "come-round" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "come-round" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "come-round" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "record" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "record" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "record" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "record" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "meet" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .moved } := by decide
+example : step obligation "upcoming" "meet" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "meet" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "meet" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "miss" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .moved } := by decide
+example : step obligation "upcoming" "miss" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "miss" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "miss" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .moved } := by decide
+example : step obligation "upcoming" "rule-out" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .moved } := by decide
+example : step obligation "upcoming" "rule-out" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "rule-out" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "rule-out" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .held } := by decide
+example : step obligation "upcoming" "apply-again" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "apply-again" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "apply-again" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "apply-again" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "come-round" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "come-round" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "come-round" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "upcoming" "come-round" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .refused .noRow } := by decide
+example : step obligation "met" "record" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "record" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "record" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "record" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "meet" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "meet" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "meet" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "meet" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "miss" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "miss" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "miss" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "miss" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "rule-out" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "rule-out" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "rule-out" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "rule-out" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "apply-again" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "apply-again" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "apply-again" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "apply-again" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .refused .noRow } := by decide
+example : step obligation "met" "come-round" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .moved } := by decide
+example : step obligation "met" "come-round" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .held } := by decide
+example : step obligation "met" "come-round" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "met", verdict := .held } := by decide
+example : step obligation "met" "come-round" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .moved } := by decide
+example : step obligation "missed" "record" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "record" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "record" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "record" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "meet" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "met", verdict := .moved } := by decide
+example : step obligation "missed" "meet" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "meet" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "meet" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "miss" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "miss" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "miss" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "miss" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "rule-out" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .moved } := by decide
+example : step obligation "missed" "rule-out" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "rule-out" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "rule-out" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .held } := by decide
+example : step obligation "missed" "apply-again" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "apply-again" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "apply-again" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "apply-again" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "come-round" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "come-round" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "come-round" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "missed" "come-round" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "missed", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "record" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "record" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "record" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "record" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "meet" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "meet" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "meet" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "meet" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "miss" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "miss" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "miss" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "miss" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "rule-out" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "rule-out" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "rule-out" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "rule-out" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "apply-again" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "upcoming", verdict := .moved } := by decide
+example : step obligation "not-applicable" "apply-again" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .held } := by decide
+example : step obligation "not-applicable" "apply-again" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .held } := by decide
+example : step obligation "not-applicable" "apply-again" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .held } := by decide
+example : step obligation "not-applicable" "come-round" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "come-round" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "come-round" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "not-applicable" "come-round" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "not-applicable", verdict := .refused .noRow } := by decide
+example : step obligation "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step obligation "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step obligation "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step obligation "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## org-unit: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## partner: the rows of access-grant, whose 68 cases are its own -/

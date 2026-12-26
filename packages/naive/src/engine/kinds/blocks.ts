@@ -5011,6 +5011,109 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "obligation",
+    "record": "obligation",
+    "schema": "obligation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one duty with a date stands. Naive's code raises it and says when the date was missed; only a person says it was met or does not apply.",
+    "fallback": "upcoming",
+    "states": {
+      "upcoming": {
+        "stage": "proposed"
+      },
+      "met": {
+        "stage": "done"
+      },
+      "missed": {
+        "stage": "open"
+      },
+      "not-applicable": {
+        "stage": "gone"
+      }
+    },
+    "events": {
+      "record": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the compliance calendar."
+      },
+      "meet": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} was met, because a person files, signs and pays, and the proof is theirs."
+      },
+      "miss": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person records that the date of {id} passed with nothing filed."
+      },
+      "rule-out": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} does not apply to the business."
+      },
+      "apply-again": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} applies after all."
+      },
+      "come-round": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person sets the next date of {id}, which comes round again."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "record",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "meet",
+        "to": "met"
+      },
+      {
+        "from": "upcoming",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "rule-out",
+        "to": "not-applicable"
+      },
+      {
+        "from": "not-applicable",
+        "on": "apply-again",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "met"
+        ],
+        "on": "come-round",
+        "to": "upcoming"
+      }
+    ]
+  },
+  {
     "kind": "org-unit",
     "record": "org-unit",
     "schema": "org-unit.schema.json",
