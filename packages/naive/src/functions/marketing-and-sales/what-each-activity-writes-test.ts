@@ -18,7 +18,7 @@ void test("each specification can be trusted: its fields, inputs, contents and t
 });
 
 void test("every activity that writes no record is specified or left with a reason, and never both", () => {
-  const settled = [...SPECIFIED.map((s) => s.activity), ...LEFT.map((l) => l.activity)];
+  const settled: readonly string[] = [...SPECIFIED.map((s) => s.activity), ...LEFT.map((l) => l.activity)];
   assert.equal(new Set(settled).size, settled.length, "one activity is listed twice");
   const silent = register.rows.filter((r) => !r.writes.length).map((r) => r.activity);
   assert.deepEqual(silent.filter((a) => !settled.includes(a)), [], "nobody says what these are to write");

@@ -13,7 +13,8 @@ import { e3_2_6_1 } from "./3.2-develop-marketing-strategy/3.2.6-develop-marketi
 import { specification } from "./3.2-develop-marketing-strategy/3.2.6-develop-marketing-communication-strategy/3.2.6.1-develop-customer-communication-calendar/what-it-writes.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Interaction } from "../../records/types/interaction.record.ts";
-import { faultsOf, problemsOf } from "./run-one-activity-for-tests.ts";
+import { E3_2_6_1 } from "./handles.ts";
+import { problemsOf } from "./run-one-activity-for-tests.ts";
 import { TEST_NOW, input, rec, writes, type Specification } from "./what-an-activity-writes.ts";
 
 const CAMPAIGNS = placeOf(Campaign);
@@ -55,7 +56,7 @@ const party = { id: "test-fair", name: "Test fair", kind: "event", status: "acti
 const asks = (name: string) => ({ id: "fair-test-fair", question: "Do we go to the fair again?", status: "open" as const, reasons: [{ claim: `${name} ends soon`, kind: "for" as const }] });
 const talk = { id: "talk-test-fair", kind: "meeting" as const, happened_at: TEST_NOW, about: "The fair", by: "test-founder", outcome: "They want us back" };
 const made: Specification = {
-  activity: e3_2_6_1.id, says: "A stand-in.", closes: [],
+  activity: E3_2_6_1, says: "A stand-in.", closes: [],
   inputs: [input(Campaign, ["name", "starts", "status", "owner"], {
     missing: { answer: "stop", says: "Nothing to ask about." }, notGoodEnough: { answer: "ask-its-maker", days: 5, when: "it has no first day", says: "Its owner is asked." },
     changed: { answer: "start-again", says: "The open question is drawn up again." }, takenBack: { answer: "stop", says: "Nothing to ask about." },
