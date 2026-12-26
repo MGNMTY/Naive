@@ -34,7 +34,7 @@ export const program = process(e7_3_2, {
     "7.3.2.4": asksTheFounder(E7_3_2_4, {
       title: "Monitor and update performance program", id: "people-reviews", question: "What should change in the way work is reviewed here?",
       from: [needs(People), needs(Meeting, { says: "a talk that was held", good: (m) => m.status === "closed" }), helps(OrgUnit, { says: "a unit in force", good: (u) => u.status === "active" })],
-      told: "Draft the choices for how work is reviewed here. Start from what came out of the talks that were held, as their outcomes say it, and use only the talks about people and their work. Each option changes one thing about the reviews, such as how often they are held, who takes part or what is talked about, and says which outcome it answers and which roles or units it would touch. One option is to change nothing. Judge no person, and name roles and units instead of people. Leave out anything private that somebody said about themselves.",
+      told: "Draft the choices for how work is reviewed here. Start from what came out of the talks that were held, as their outcomes say it, and use only the talks about people and their work. Each option changes one thing about the reviews, such as how often they are held, who takes part or what is talked about, and says which outcome it answers and which roles or units it would touch. One option is to change nothing. Judge no person. Say what came out of the talks and never who said it, not by name and not by role, because one person may be the only one in a role. Leave out anything private that somebody said about themselves.",
     }),
   },
   triggers: [{ kind: "request" }, changed(People, ["people"]), changed(Meeting, ["outcome", "status"]), changed(OrgUnit, ["name", "status"])],
