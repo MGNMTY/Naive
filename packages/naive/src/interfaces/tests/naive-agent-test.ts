@@ -46,6 +46,21 @@ t("naive agent run with no harness prints the prompt and says how to run it", ()
   assert.match(r.stderr, /NAIVE_AGENT_CMD/);
 });
 
+t("a function agent's prompt names the command that starts a process, and that command knows the process", () => {
+  const prompt = naive(dir, ["agent", "run", "strategy-agent", "Assess the market"]).stdout;
+  assert.match(prompt, /`naive process <id>`/);
+  assert.doesNotMatch(prompt, /naive workflow run/);
+  const listed = /^- strategy\/(\S+): /m.exec(prompt)?.[1];
+  assert.ok(listed, "the prompt lists the strategy processes by key");
+  const r = naive(dir, ["process", listed, "--json"], { MENTURA_ACTOR_ID: "strategy-agent" });
+  assert.equal(r.status, 5, r.stderr);
+  assert.ok(JSON.parse(r.stdout), r.stdout);
+});
+
+t("a function agent's prompt never offers a record by hand as proof of a process", () => {
+  assert.doesNotMatch(naive(dir, ["agent", "run", "strategy-agent", "Assess the market"]).stdout, /--results/);
+});
+
 t("naive agent run hands the prompt to NAIVE_AGENT_CMD as the role, in the venture", () => {
   const r = naive(join(dir, "src"), ["agent", "run", "finance-agent", "Draft", "the", "pricing", "page"], { NAIVE_AGENT_CMD: `node ${harness}` });
   assert.equal(r.status, 0, r.stderr);
