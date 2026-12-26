@@ -1,0 +1,32 @@
+{
+  "id": "EE-571",
+  "date": "2026-12-26",
+  "decision": "The class of a record carries obligations, and a check holds each record type to them. The class is the data field that EE-184 already gives every record type. Master data owes dated versions, a review at each phase gate and a retention period. A transactional record is never updated: a later event corrects it, and it owes a retention period of its own. Reference data owes an owner and a version of the list. The same idea holds for the other things an element declares. A decision that a rule settles goes to a decision table, and one that needs judgment goes to a person, with the inputs and the limit recorded. A document component owes a binding to fields and an approval. Work owes an Effect program and a receipt. So nobody writes a list of features for an element: what it declares has a class, and the class says what must be there. This narrows EE-184: master data is no longer one current record that is edited, because a new version replaces the old one and the old one stays readable. The rest of EE-184 stands. Not decided: the retention periods, and what a receipt holds. On main 245 of the 311 record types in packages/naive/src/records/data-model.json name their class in the field data. The obligations and their check are not built.",
+  "why": "Torian asked how the metamodel would know what an element needs. On 2026-12-26 at 05:52Z the agent proposed that each declared thing carries a class and the class its obligations, and asked whether that is \"the right spine\" (cmsg_01TRojivaFzywKqAKrsycdv8NwRiTLSVz9tf2Z6eEw3Xsf). He answered at 05:58Z: \"Yes, your ideas look good.\" (cmsg_01TRojivaFzywKqAKrsycdv8Aih9jH4y1mt31JXMC7s6pG). At 05:30Z he had said that golden records update in versions and do not change (cmsg_01TRojivaFzywKqAKrsycdv8WtZ52id2cH1Vr5VQa2eogZ). That EE-184 is narrowed is the agent's reading of the two messages. A decision that needs judgment goes to a person only where EE-542 (5) stops for one.",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-318",
+    "EE-542",
+    "EE-569"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B2-the-element-contract-icom/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A master record type whose earlier versions cannot be read, an event that is updated in place, a reference list with no owner, or a declared thing with no class.",
+    "owner": "F-master"
+  }
+}

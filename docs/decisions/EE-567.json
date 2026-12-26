@@ -1,0 +1,31 @@
+{
+  "id": "EE-567",
+  "date": "2026-12-26",
+  "decision": "Each of the 13 functions has one document control register. Its rows are the function's activities, grouped under their process, and each row holds: the activity and its PCF number, the document, whether it is a key document or an alternative, its core contents, who is responsible, accountable, consulted and informed (RACI), where it is kept, and how long for. The template of a document says what it is, when it is used, what goes in it and the common mistakes, and carries what ISO 9001 clause 7.5 asks for: an identifier, a version, an owner, an approver and a retention period. Each row is researched and says whether it comes from a source or is our own proposal. PCF numbers and definitions come only from our own copy of the framework. The register is generated from the definitions of the elements and records, and never typed. The owner, the place a document is kept and its retention are added to those definitions for that. Strategy's register comes first. Not decided here: the retention periods, which stay a proposal in every row. Nothing of this is on main yet: not built.",
+  "why": "Torian asked for the register, the core contents, key and alternative documents, the template details and RACI on 2026-12-26 at 01:57Z (cmsg_01TRojivaFzywKqAKrsycdv82jvv1GFUZyBnJ6zdfvVhQW), and left open whether it should be per function or per process. At 01:58Z the agent recommended one per function with the rows grouped by process, the columns, the ISO 9001 fields, a source or a proposal in every row, and a register that is generated (cmsg_01TRojivaFzywKqAKrsycdv8KMvCzAB5etrhqiAE1h4YnP). He answered \"Agreed.\" at 02:00Z (cmsg_01TRojivaFzywKqAKrsycdv8B6sePDmH5YVomoEFSoqFkT). A register for each process would make over a thousand small files that nobody opens, and one without the processes would lose where a document comes from. A typed register is wrong from the day somebody adds a field.",
+  "status": "in-force",
+  "related": [
+    "EE-566",
+    "EE-335",
+    "EE-232"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A register typed by hand, a row that does not say whether it is sourced or proposed, or a PCF number or definition taken from anywhere but our own copy.",
+    "owner": "F-master"
+  }
+}
