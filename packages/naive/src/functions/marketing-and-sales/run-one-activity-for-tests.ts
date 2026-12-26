@@ -160,8 +160,8 @@ const reworded = (v: Rec["value"]): Rec["value"] => ({ ...v, ...(Array.isArray(v
 /** Every record the example says is left, in any state. */
 const allOf = (e: Example): readonly Rec[] => [...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => c.leaves ?? [])];
 const writeOf = (s: Specification, r: Pick<Rec, "record">) => s.writes.find((w) => w.act.record.id === r.record.id);
-/** A record with only the fields one of the three may give. The id stays, because a record is known by it. */
-const only = (s: Specification, by: "worker" | "person") => (r: Rec): Rec => ({ ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => k === "id" || writeOf(s, r)?.fields[k]?.by === by)) });
+/** A record with only the fields a person may give. The id stays, because a record is known by it. */
+const personsOwn = (s: Specification) => (r: Rec): Rec => ({ ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => k === "id" || writeOf(s, r)?.fields[k]?.by === "person")) });
 /** What a model might say in a field that is not its to give. It has the field's own shape, so only who gave it is wrong. */
 const madeUp = (v: unknown): unknown => {
   if (typeof v === "string") return /^\d{4}-\d\d/.test(v) ? v.replace(/^\d{4}/, "1999") : `${v}-made-up`;
@@ -194,8 +194,10 @@ const neverShown = (s: Specification, business: readonly Rec[], shown: string, w
 }).map((from) => `the model was never shown ${from}, which its words come from`);
 
 /**
- * Everything that is not as the specification says, in words. Empty once the activity is built to it. The stand-in model
- * gives only the fields a worker settles and the stand-in person only a person's, so code has to supply its own.
+ * Everything that is not as the specification says, in words. Empty once the activity is built to it. After every run the
+ * whole business is compared, so a record nobody asked for is found as surely as one that is missing. The stand-in model
+ * gives a worker's words and made-up values for the rest, and the stand-in person only a person's own, so code has to
+ * supply its own: a task that asks the model names in `fills` the fields it takes from the answer.
  * One thing is not asked here: that a wait ends after its days, because the runner has no time limit on a wait yet.
  */
 export const problemsOf = async (s: Specification, element: Element, program: Program): Promise<readonly string[]> => {
@@ -203,7 +205,7 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   const slot: unknown = element.outputs, value: unknown = Array.isArray(slot) ? slot : isJson(slot) ? slot["value"] : [];
   const named = new Set((Array.isArray(value) ? value : []).flatMap((o: unknown) => isJson(o) && isJson(o["record"]) && typeof o["record"]["schema"] === "string" ? [o["record"]["id"]] : []));
   for (const w of s.writes) if (!named.has(w.act.record.id)) out.push(`the element does not name ${w.act.record.id} among its outputs`);
-  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, offers: leaves.map(offered(s)), told: leaves.map(only(s, "person")), now: now ?? first });
+  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, offers: leaves.map(offered(s)), told: leaves.map(personsOwn(s)), now: now ?? first });
   const known = [...e.business, ...allOf(e)], said = inWords(known), changed = asChange(known), start = run(e.business, e.leaves, e.now);
   /** Runs, and compares the whole business with what should stand. `want` are the records the last run leaves, `there` what it found. */
   const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<void> => {
@@ -214,13 +216,13 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   };
   await leaves("with every input in order", [start], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
-    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business), after = filed(e.business, e.leaves);
-    const persons = (file: string, f: string): boolean => e.leaves.some((r) => fileOf(r) === file && writeOf(s, r)?.fields[f]?.by === "person");
-    // Until a person answers, what is there may be as it was or as far as the example takes it, and nothing else.
+    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business);
+    const fields = (file: string) => { const r = e.leaves.find((x) => fileOf(x) === file); return r ? writeOf(s, r)?.fields : undefined; };
+    // Until a person answers, a field the activity fills may stand anywhere on its way, such as a meeting that is still
+    // planned. A person's own field stays as it was, and so does everything the activity does not fill.
     out.push(...unlike(before, ran.files).flatMap((o): readonly string[] => {
-      if (o.field === undefined && o.got) return after.has(o.file) ? Object.entries(ran.files.get(o.file) ?? {}).flatMap(([f, v]) => persons(o.file, f) ? [`${f} of ${nameOf(known, o.file)} was filled in, and only a person can say it`] : same(v, after.get(o.file)?.[f]) ? [] : [said({ file: o.file, field: f, got: v, want: after.get(o.file)?.[f] })]) : [said(o)];
-      if (o.field === undefined) return [changed(o)];
-      return persons(o.file, o.field) ? [`${o.field} of ${nameOf(known, o.file)} was filled in, and only a person can say it`] : same(o.got, after.get(o.file)?.[o.field]) ? [] : [changed(o)];
+      const mine = fields(o.file), touched: readonly Off[] = o.field === undefined && o.got && mine ? Object.keys(o.got).map((field) => ({ file: o.file, field })) : [o];
+      return touched.flatMap((t) => { const by = t.field === undefined ? undefined : mine?.[t.field]?.by; return by === "person" ? [`${t.field} of ${nameOf(known, t.file)} was filled in, and only a person can say it`] : by ? [] : [changed(t)]; });
     }).map((p) => `with nobody answering: ${p}`));
     if (!asking(ran.trace)) out.push("with nobody answering: the run does not ask a person");
   }
