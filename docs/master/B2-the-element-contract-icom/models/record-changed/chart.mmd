@@ -1,0 +1,24 @@
+stateDiagram-v2
+    [*] --> never_read
+    never_read --> up_to_date : the element runs and reads the version current now
+    up_to_date --> up_to_date : the element writes the record itself, which is no change to it
+    up_to_date --> raised : the record gets a new version and the input says gate, or says nothing
+    up_to_date --> asked : the record gets a new version and the input says run again
+    up_to_date --> left_alone : the record gets a new version and the input says leave
+    raised --> asked : at the gate a person asks for a run
+    raised --> left_alone : at the gate a person keeps what is there, or skips
+    asked --> up_to_date : one run reads the new version and nothing of its own was approved
+    asked --> waiting_beside : one run reads the new version and a person had approved the old result
+    waiting_beside --> up_to_date : a person takes the new result or keeps the old one
+    left_alone --> raised : a later version, and the input says gate or nothing
+    left_alone --> asked : a later version, and the input says run again
+
+    note right of raised
+        the business cannot leave the phase
+        while an item is raised and unanswered
+    end note
+    note right of asked
+        the ask may arrive more than once;
+        the run starts only while the element
+        has not read that version
+    end note
