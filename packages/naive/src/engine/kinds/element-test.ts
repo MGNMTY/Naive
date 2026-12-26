@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // The element kind (B1, D2): derived from its slot nodes, the weakest slot wins, and it refuses every event.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -31,4 +30,24 @@ test("an element with no slot nodes is a hole, and nodes of other kinds are not 
   assert.equal(of().s, "hole");
   assert.equal(of(slot("1/a", "verified"), slot("x", "absent", "route")).s, "verified");
   assert.equal(element.states.verified.stage, "done");
+});
+
+const STATES = ["absent", "proposed", "declared", "verified"] as const;
+/** Every list of slot states up to three long, the empty list first. */
+const LISTS: readonly (readonly string[])[] = [0, 1, 2].reduce<string[][]>((lists) => [[], ...lists.flatMap((l) => STATES.map((s) => [...l, s]))], [[]]);
+const derived = (states: readonly string[]): string =>
+  element.derive((e) => (e === "contains" ? states.map((s, i) => slot(`9.1.1/s${i}`, s)) : []), "" as never).s;
+
+test("ElementVerifiedOnlyWhenAll: an element is verified when it has slots and every one is verified, and never else", () => {
+  assert.equal(LISTS.length, 1 + 4 + 16 + 64);
+  for (const l of LISTS) assert.equal(derived(l) === "verified", l.length > 0 && l.every((s) => s === "verified"), l.join(", ") || "no slot");
+});
+
+test("ElementHoleWhenAnyAbsent: an element is a hole when a slot is absent or it has none, and never else", () => {
+  for (const l of LISTS) assert.equal(derived(l) === "hole", l.length === 0 || l.includes("absent"), l.join(", ") || "no slot");
+});
+
+test("ElementHoleWhenAnyAbsent: the element names each absent slot", () => {
+  const { data } = element.derive((e) => (e === "contains" ? [slot("9.1.1/inputs", "absent"), slot("9.1.1/outputs", "verified"), slot("9.1.1/purpose", "absent")] : []), "" as never);
+  assert.deepEqual(data.holes, ["element-slot/9.1.1/inputs", "element-slot/9.1.1/purpose"]);
 });

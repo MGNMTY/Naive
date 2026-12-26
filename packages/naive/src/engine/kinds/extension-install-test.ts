@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Acceptance tests of the extension-install kind and the door's enabled gate (EE-353, A5 sections 6 and 7): the
 // lifecycle available, enabled, upgrading, disabled, retired; that only a person enables, upgrades, disables or retires
 // an extension; and the nogate bug path of docs/master/daedalus/models/extension (1 step) replayed against the door: an event
@@ -6,10 +5,15 @@ throw new Error("not written yet: the rules build rule-tests-structure names for
 //
 //   node packages/naive/src/engine/kinds/extension-install-test.ts
 
+import { Effect } from "effect";
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState } from "../../../../statechart/src/machine.ts";
 import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { admit, actorOf } from "../../platform/graph/admit.ts";
+import { Extension } from "../../platform/extensions/extension.ts";
+import { bundle } from "../../platform/extensions/bundled.ts";
+import { NodeFs } from "../../core/effect/fs.ts";
+import { checkExtensions } from "./extension-install-check.ts";
 import type { InstallData, InstallEvent, InstallState } from "./extension-install.ts";
 import { EVENTS, REGISTERED, STATES, enabledIn, extensionInstall, installAdmission, installNode } from "./extension-install.ts";
 
@@ -81,6 +85,40 @@ expect("design: re-enabled, the node resumes where it stopped", ask("a", "work",
 expect("an extension the box never installed counts as off", !enabledIn(new Map())("sample") && enabledIn(new Map([["sample", "enabled"]]))("sample"));
 const core = admit({ intents: [{ node: installNode("sample"), kind: "enable", payload: PAYLOAD }], states: new Map([[installNode("sample"), state("available")]]), actor: person, at, override: null, unverified_counts: true }, registry);
 expect("the gate reads only extension kinds: a core kind's event needs no install", core.then === "pass", core);
+
+// The rule Safe, its NoMoveWhileOff half: a node of an extension's kind moves only while the install is enabled.
+const installIs = (s: InstallState) => enabledIn(new Map([["sample", s]]));
+expect("Safe: in each of the five install states a node moves exactly when the extension is enabled",
+  JSON.stringify(STATES.map((s) => [s, ask("none", "open", installIs(s)).then, ask("a", "work", installIs(s)).then]))
+  === JSON.stringify([["available", "refuse", "refuse"], ["enabled", "pass", "pass"], ["upgrading", "refuse", "refuse"], ["disabled", "refuse", "refuse"], ["retired", "refuse", "refuse"]]));
+let install = state("available");
+const life = ([["enable", "person"], ["upgrade", "person"], ["migrated", "release"], ["disable", "person"], ["enable", "person"], ["disable", "person"], ["retire", "person"]] as const).map(([act, who]) => {
+  const admitted = installAdmission(install, act, { ...PAYLOAD, extension: "sample" }, ACTORS[who]).then;
+  install = state(step(install.s, act, who).to);
+  return `${act} ${admitted}, node ${ask("a", "work", installIs(install.s)).then}`;
+});
+expect("Safe: through one business's install, from enable to retire, the node moves after an enable or a migration and at no other point",
+  JSON.stringify(life) === JSON.stringify(["enable pass, node pass", "upgrade pass, node refuse", "migrated pass, node pass", "disable pass, node refuse", "enable pass, node pass", "disable pass, node refuse", "retire pass, node refuse"]), life);
+const twoMoves = (enabled: ReturnType<typeof enabledIn>) => admit({
+  intents: [{ node: installNode("sample"), kind: "enable", payload: { ...PAYLOAD, extension: "sample" } }, { node: t1, kind: "open", payload: {} }],
+  states: new Map<NodeId, NodeState<string, unknown>>([[installNode("sample"), state("available")], [t1, { s: "none", data: null, causes: [] }]]),
+  actor: person, at, override: null, unverified_counts: true, enabled,
+}, registry);
+const oneWrite = twoMoves(installIs("available"));
+expect("Safe: one write that enables the extension and moves its node is refused whole, because the extension was off when it was asked", oneWrite.then === "refuse" && oneWrite.rule === "extension-off", oneWrite);
+expect("Safe: another extension being enabled does not move this one's nodes", ask("a", "work", enabledIn(new Map([["sample", "disabled"], ["other", "enabled"]]))).then === "refuse"
+  && ask("a", "work", enabledIn(new Map([["sample", "enabled"], ["other", "disabled"]]))).then === "pass");
+
+// The rule Safe over a bundle, as the build-time check reads it against what the core really holds.
+const RENAMED = { none: { stage: "absent" }, a: { stage: "proposed" }, done: { stage: "done" } } as const;
+const versionOf = (version: string, states: typeof ticket.states | typeof RENAMED, last: "b" | "done", migrations: readonly unknown[] = []) => Extension.make({
+  id: "sample", version, platform: ">=0.6.0 <1.0.0", realizes: [], recordTypes: [], checks: [], programs: [], connectors: [], variationPoints: [], migrations,
+  kinds: [{ ...ticket, states, moves: [{ from: "none", on: "open", to: "a" }, { from: "a", on: "work", to: last }] }],
+});
+const checked = (...migrations: readonly unknown[]) => Effect.runSync(checkExtensions().pipe(
+  Effect.provide(bundle([versionOf("2.0.0", RENAMED, "done", migrations)], [versionOf("1.0.0", ticket.states, "b")])), Effect.provide(NodeFs)));
+expect("Safe: the check over the bundle refuses a release that drops a node's state with no migration", checked().map((p) => p.rule).join() === "E4", checked());
+expect("Safe: the check over the bundle passes the same release once it migrates the state", checked({ kind: "sample:ticket", from: "1.0.0", states: { b: "done" } }).length === 0);
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nall pass");

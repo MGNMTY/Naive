@@ -76,7 +76,7 @@
       "packages/naive/src/engine/kinds/signing-key-test.ts",
       "packages/naive/src/platform/extensions/extension-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d6b362efdba0007c0c3ee3818f879dd73f0de2d1",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
   }

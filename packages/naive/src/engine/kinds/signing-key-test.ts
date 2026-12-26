@@ -1,15 +1,18 @@
-throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Tests the signing-key kind (signing-key.ts) over every state, event and actor, and its door: the rules of
-// docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla (BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens), each guard as
+// docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla (BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens, and ActsSignedByHolder
+// at the door and in the log), each guard as
 // the TLC bug path that leaving it out produced, and the fields a key is never changing.
 //
 //   node packages/naive/src/engine/kinds/signing-key-test.ts
 
+import { Effect } from "effect";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import type { Instant, StepCtx } from "../../../../statechart/src/machine.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import { actOf, keyIdOf, newKeyPair, signAct, type SignedAct } from "../../core/signing.ts";
-import type { IdentityFacts } from "../../core/identity.ts";
+import { judgeSigned, type IdentityFacts } from "../../core/identity.ts";
+import { MemoryFs } from "../../core/effect/fs.ts";
+import { checkSignatures } from "../../platform/check-signatures.ts";
 import type { SigningKey } from "../../records/types/records.d.ts";
 import { EVENTS, REGISTERED, STATUSES, eventBetween, signingKey, signingKeyAdmission, statusOf } from "./signing-key.ts";
 import type { SigningKeyEvent, SigningKeyState } from "./signing-key.ts";
@@ -103,6 +106,38 @@ const expDoor = signingKeyAdmission(dueStored, dueNext, p1, { identity: facts([b
 expect("the door expires a key whose time has passed while another person key is active", expDoor.then === "pass", expDoor);
 const soleDoor = signingKeyAdmission(dueStored, dueNext, p1, { identity: facts([dueStored]), signed: null });
 expect("the door does not expire the last active person key", soleDoor.then === "refuse" && /last active person key/.test(soleDoor.why), soleDoor);
+
+// The rule ActsSignedByHolder. Four holders, one of them a worker whose id is a person's, each with an active key of
+// their own. Each signs an act for each, and the act stands only under its own holder's key.
+const HOLDERS = [["person", "p1"], ["person", "p2"], ["worker", "w1"], ["worker", "p1"]] as const;
+const held = HOLDERS.map(([kind, id]) => ({ holder: { kind, id }, k: pair(id) }));
+const active = held.map(({ holder, k }) => rec(k, "active", { holder, activated: { by: "bootstrap", person: "p1", at } }));
+const ROUTE = "it/connections/mailer", INPUT = { id: "mailer" }, LATER = "2026-12-09T00:00:00Z";
+type Held = (typeof held)[number];
+const actFor = (who: Held, signer: Held, claims: Held = signer): SignedAct => ({
+  ...signAct(actOf({ business: "v", route: ROUTE, action: "write", input: INPUT, holder: who.holder, at: LATER }), signer.k.privateKeyPem, signer.k.publicKey), key: claims.k.id,
+});
+const atDoor = (who: Held, act: SignedAct): string => { const j = judgeSigned(facts(active), act, { route: ROUTE, action: "write", input: INPUT, holder: who.holder }, Date.parse(LATER)); return j.ok === false ? j.rule : "stands"; };
+/** The log check over a business whose log keeps this act on a line of its holder's. */
+const inLog = (who: Held, act: SignedAct): readonly string[] => Effect.runSync(checkSignatures("/v").pipe(Effect.provide(MemoryFs({
+  "/v/venture.json": JSON.stringify({ id: "v" }),
+  ...Object.fromEntries(active.map((k) => [`/v/governance/keys/${k.id}.json`, JSON.stringify(k)])),
+  "/v/provenance.jsonl": `${JSON.stringify({ entity: "it/connections/mailer.json", activity: "write", route: ROUTE, at: LATER, agent: { kind: who.holder.kind === "worker" ? "agent" : "person", id: who.holder.id }, signature: act })}\n`,
+})))).errors;
+const pairs = held.flatMap((who) => held.map((signer) => ({ who, signer, own: who === signer })));
+const saidOf = ({ who, signer }: { who: Held; signer: Held }) => `${signer.holder.kind} ${signer.holder.id} for ${who.holder.kind} ${who.holder.id}`;
+expect("ActsSignedByHolder: at the door an act stands under its holder's own key, for a person and for a worker",
+  pairs.filter((x) => x.own).every((x) => atDoor(x.who, actFor(x.who, x.signer)) === "stands"));
+const wrongAtDoor = pairs.filter((x) => !x.own).map((x) => [saidOf(x), atDoor(x.who, actFor(x.who, x.signer))]);
+expect("ActsSignedByHolder: at the door an act signed with anyone else's active key is refused, a worker's of the same id too",
+  wrongAtDoor.length === 12 && wrongAtDoor.every(([, rule]) => rule === "identity-wrong-holder"), wrongAtDoor);
+expect("ActsSignedByHolder: in the log a line keeps an act its holder signed", pairs.filter((x) => x.own).every((x) => inLog(x.who, actFor(x.who, x.signer)).length === 0), pairs.filter((x) => x.own).map((x) => inLog(x.who, actFor(x.who, x.signer))));
+const wrongInLog = pairs.filter((x) => !x.own).map((x) => [saidOf(x), inLog(x.who, actFor(x.who, x.signer))] as const);
+expect("ActsSignedByHolder: in the log an act signed with anyone else's active key is an error that names who holds the key",
+  wrongInLog.length === 12 && pairs.filter((x) => !x.own).every((x, i) => wrongInLog[i]![1].some((e) => e.includes(`is held by ${x.signer.holder.kind} ${x.signer.holder.id}`))), wrongInLog);
+const borrowedName = pairs.filter((x) => !x.own).map((x) => { const act = actFor(x.who, x.signer, x.who); return [saidOf(x), atDoor(x.who, act), inLog(x.who, act).length > 0] as const; });
+expect("ActsSignedByHolder: naming the holder's key over someone else's signature is refused at the door and in the log",
+  borrowedName.every(([, rule, found]) => rule === "identity-bad-signature" && found), borrowedName);
 
 console.log(failed ? `\n${failed} failing` : "\nall passing");
 process.exit(failed ? 1 : 0);

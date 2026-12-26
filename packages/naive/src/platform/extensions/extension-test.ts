@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Acceptance tests of the extension SDK (EE-353, A5 section 6): Extension.make decodes a definition and refuses a bad
 // one, each of rules E1 to E4 breaks on a broken copy, and the nomigrate bug path of
 // docs/master/daedalus/models/extension (5 steps) is replayed against the code: an upgrade that drops a state with no
@@ -113,6 +112,26 @@ expect("E4 fails a later version that drops a whole kind", e4(v1, Extension.make
 // The whole check
 expect("problems is empty over a clean extension and its migrated release", problems([v2], core, [v1]).length === 0, problems([v2], core, [v1]));
 expect("problems carries E4 from the released version", problems([v2NoMigration], core, [v1]).some((p) => p.rule === "E4"));
+
+// The rule Safe, its KnownState half: after an upgrade every node is in a state its installed version knows, or the
+// release is refused before a business can take it. A third release drops b for e, and a business may skip the second.
+const KNOWN: Readonly<Record<string, readonly string[]>> = { "1.0.0": ["none", "a", "b", "c"], "2.0.0": ["none", "a", "b", "d"], "3.0.0": ["none", "a", "d", "e"] };
+const lands = (from: Ext, to: Ext) => KNOWN[from.version]!.map((s) => migrateState(from, to, "sample:ticket", s));
+const ticketV3 = {
+  id: ticketV1.id, source: "events" as const, events: ticketV1.events,
+  states: { none: { stage: "absent" as const }, a: { stage: "proposed" as const }, d: { stage: "done" as const }, e: { stage: "open" as const } },
+  initial: { s: "none" as const, data: null },
+  moves: [{ from: "none", on: "open", to: "a" }, { from: "a", on: "work", to: "e" }, { from: "e", on: "close", to: "d" }],
+};
+const fromV2 = { kind: "sample:ticket", from: "2.0.0", states: { b: "e" } };
+const v3 = Extension.make({ ...base, version: "3.0.0", kinds: [ticketV3], migrations: [fromV2, { kind: "sample:ticket", from: "1.0.0", states: { b: "e", c: "d" } }] });
+const v3FromV2Only = Extension.make({ ...base, version: "3.0.0", kinds: [ticketV3], migrations: [fromV2] });
+expect("Safe: a node in any state of the old version lands in a state the new version knows, whether or not a release is skipped",
+  ([[v1, v2], [v2, v3], [v1, v3]] as const).every(([from, to]) => lands(from, to).every((s) => s !== null && KNOWN[to.version]!.includes(s))), [lands(v1, v2), lands(v2, v3), lands(v1, v3)]);
+expect("Safe: a release whose nodes all have a place breaks no rule", problems([v3], core, [v1, v2]).length === 0, problems([v3], core, [v1, v2]));
+expect("Safe: a release that strands a node of an older version still in use is refused, naming the state and that version",
+  JSON.stringify(problems([v3FromV2Only], core, [v1, v2]).map((p) => [p.rule, /state (\w+) .* from (\S+)/.exec(p.detail)?.slice(1)])) === JSON.stringify([["E4", ["b", "1.0.0"]], ["E4", ["c", "1.0.0"]]]),
+  problems([v3FromV2Only], core, [v1, v2]));
 
 // Its words
 const word = { group: "system", word: "sample:clerk", means: "who files the tickets", life: { s: "active" } } as const;
