@@ -267,7 +267,7 @@
     },
     {
       "kind": "provisioned",
-      "payload": "{}: the box's Durable Object and its wrapped data key exist (D13 sections 1 and 4)",
+      "payload": "{}: the box's own database and its wrapped data key exist (D13 sections 1 and 4)",
       "sender": "code"
     },
     {
@@ -359,12 +359,12 @@
           "recovery": "fail"
         },
         {
-          "failure": "Cloudflare cannot make the Durable Object or the key store cannot keep the wrapped key",
+          "failure": "Neon cannot make the box's database or the key store cannot keep the wrapped key",
           "error": "CannotRun",
           "recovery": "retry"
         }
       ],
-      "idempotency_key": "the business id: the box's Durable Object is named by it (D13 gap row 6), so a retried found reaches the same node and is refused by the table, and a retried provisioning makes nothing twice",
+      "idempotency_key": "the business id: the box's database is named by it (D13 gap row 6), so a retried found reaches the same node and is refused by the table, and a retried provisioning makes nothing twice",
       "span": "box.found",
       "attributes": [
         "business",
@@ -429,7 +429,7 @@
           "recovery": "park"
         },
         {
-          "failure": "deleteAll, the R2 prefix delete or the key delete cannot reach Cloudflare",
+          "failure": "deleting the box's database, its files or its wrapped key cannot reach the service that keeps it",
           "error": "CannotRun",
           "recovery": "retry"
         }
@@ -560,11 +560,11 @@
       "packages/kernel/src/machine/machine.ts"
     ],
     "non_goals": [
-      "the box's Durable Object and the cleanup singleton's Cron Trigger (D13 sections 1 and 4)",
+      "the box's own database and the schedule that wakes the cleanup (D13 sections 1 and 4)",
       "the import route and the replay of a business folder (B18 section 5, D13 section 10.2)",
       "the founding act route and its passkey check",
-      "deleting the wrapped data key and the R2 prefix (BoxLifecycleDO.tla)",
-      "where on Cloudflare the Naive platform keeps the box nodes' timeline"
+      "deleting the wrapped data key and the box's files (BoxLifecycleDO.tla)",
+      "where on Neon the Naive platform keeps the box nodes' timeline"
     ],
     "prerequisites": []
   },
