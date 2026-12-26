@@ -28,5 +28,10 @@ const untried = [
 ok(untried.length === 0, `each of the ${TRIALS.length / 4} records read is tried missing, not good enough, changed and taken back`, untried.join(", "));
 const still = TRIALS.filter((c) => c.then === undefined && JSON.stringify(c.given) === JSON.stringify(good(c.activity).given) && JSON.stringify(c.leaves) !== JSON.stringify(good(c.activity).leaves)).map((c) => `${c.activity} ${c.says}`);
 ok(still.length === 0, "no trial expects something else from the records of the good case", still.join(", "));
+const misnamed = SILENT.filter((s) => s.wants && !s.id.split(", or ").every((id) => s.wants?.some((w) => id.startsWith(`wants-${w.id}-`)))).map((s) => `${s.activity} ${s.id}`);
+ok(misnamed.length === 0, "every request is named after the record wanted and what it is about, never after who asks", misnamed.join("; "));
+const shapes = SILENT.flatMap((s) => s.id.split(", or ").map((id) => ({ activity: s.activity, shape: id.replace(/<[^>]+>/g, "<>") })));
+const shared = shapes.filter((x) => shapes.some((y) => y.activity !== x.activity && y.shape === x.shape)).map((x) => `${x.activity} ${x.shape}`);
+ok(shared.length === 0, "no two activities can give one name to different wants", shared.join("; "));
 console.log(`${pass} pass, ${fail} fail`);
 if (fail > 0) process.exitCode = 1;
