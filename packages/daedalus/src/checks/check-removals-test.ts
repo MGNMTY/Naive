@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
 import { byBaseOf, checkRemovals, findings, meaningOf, REMOVALS, usersOf, type Ground, type Thing, type Users } from "./check-removals.ts";
 
 const thing = (over: Partial<Thing>): Thing =>

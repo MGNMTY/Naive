@@ -1,32 +1,6 @@
 {
-  "says": "The old designs and the old code still on main, read by packages/daedalus/src/checks/check-removals.ts, which works out who uses each one on every run. A thing is `safe` when a decision on main replaced it and nothing uses it, `used` when it was replaced and something still uses it or the decision is not on main yet, and `open` when no decision on record replaced it, so a person decides. Nothing is removed by this file: the pull request that removes a thing takes its entry out. The kernel itself is left out, because pull request 1748 takes it out of main. Code that nothing calls yet but a decision in force still asks for is not old, and is not listed.",
+  "says": "The old designs and the old code still on main, read by packages/daedalus/src/checks/check-removals.ts, which works out who uses each one on every run. A thing is `safe` when a decision on main replaced it and nothing uses it, `used` when it was replaced and something still uses it or the decision is not on main yet, and `open` when no decision on record replaced it, so a person decides. Nothing is removed by this file: the pull request that removes a thing takes its entry out. Code that nothing calls yet but a decision in force still asks for is not old, and is not listed.",
   "things": [
-    {
-      "id": "timeline-seals-and-messages",
-      "group": "safe",
-      "what": "The rule for sealing old lines of the kernel's timeline, and the rules for messages between two of the kernel's models, with their tests and the three models they are held to.",
-      "replaced_by": [
-        "EE-539",
-        "EE-546"
-      ],
-      "paths": [
-        "packages/naive/src/platform/graph/archive.ts",
-        "packages/naive/src/platform/graph/durable-design-test.ts",
-        "packages/naive/src/platform/graph/messages.ts",
-        "packages/naive/src/platform/graph/messages-test.ts",
-        "docs/master/kernel/models/archive/",
-        "docs/master/kernel/models/causal-order/",
-        "docs/master/kernel/models/closing-receiver/"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [],
-      "pulls": [
-        1680,
-        1748
-      ],
-      "note": "The timeline and hosts views that ask for these leave main in pull request 1748, which leaves these files behind. Remove them after it lands, once the kernel's own repository holds a copy. Pull request 1680, from the kernel's old stack, edits messages.ts."
-    },
     {
       "id": "hosting-on-cloudflare-words",
       "group": "safe",
@@ -60,7 +34,7 @@
       "names": [],
       "used_by": [],
       "pulls": [
-        1748
+        1757
       ],
       "note": "A rewrite, not a deletion. kinds/box.json names the Durable Object in five more lines, and engine/kinds/box.ts in one more. The box contract, its kind and its test change together."
     },
@@ -81,7 +55,9 @@
       ],
       "names": [],
       "used_by": [],
-      "pulls": [],
+      "pulls": [
+        1758
+      ],
       "note": "A rewrite: the same steps run on the hosted Naive platform."
     },
     {
@@ -131,8 +107,7 @@
         "packages/naive/src/checks/check-runs.ts"
       ],
       "pulls": [
-        1709,
-        1748
+        1709
       ],
       "note": "Unhook the command line, the MCP server and the HTTP API first, then what reads its run lines. workflow-facts.ts stays: the functions still use it. kinds/workflow-run.ts stays: a run is a node in the Programs view."
     },
@@ -347,7 +322,9 @@
         "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
       ],
       "pulls": [
-        1577
+        1577,
+        1753,
+        1758
       ],
       "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
     },
@@ -398,7 +375,10 @@
         "packages/naive/src/engine/decisions.ts",
         "packages/naive/src/engine/kinds/decision-test.ts"
       ],
-      "pulls": [],
+      "pulls": [
+        1753,
+        1758
+      ],
       "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
     },
     {
@@ -457,7 +437,9 @@
       "pulls": [
         1650,
         1745,
-        1747
+        1747,
+        1753,
+        1758
       ],
       "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together."
     },
@@ -482,7 +464,9 @@
       "used_by": [],
       "pulls": [
         1650,
-        1725
+        1725,
+        1753,
+        1756
       ],
       "note": "Pull request 1725 rewrites these. The check that reads EE-412 stays, because the rule still holds everywhere but that one table."
     },
@@ -508,8 +492,7 @@
       "pulls": [
         1650,
         1709,
-        1719,
-        1748
+        1719
       ],
       "note": "Pull request 1719 carries the decision."
     },
@@ -592,7 +575,9 @@
         "packages/naive/src/functions/shared/owed.ts",
         "packages/naive/src/functions/strategy/programs.ts"
       ],
-      "pulls": [],
+      "pulls": [
+        1753
+      ],
       "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
     },
     {
@@ -631,6 +616,30 @@
       ],
       "pulls": [],
       "note": "`naive` serves the page and test.ts runs the scripted agent. Nothing runs live-agent.ts. EE-552 says a scripted run proves nothing, but no decision takes the demo out."
+    },
+    {
+      "id": "kernel-code-left-in-naive",
+      "group": "open",
+      "what": "Code designed for the shared kernel that stayed when the kernel left: sealing old lines of the timeline, messages between two models, and the kernel's own goal. With it, its tests and three models.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/platform/graph/archive.ts",
+        "packages/naive/src/platform/graph/durable-design-test.ts",
+        "packages/naive/src/platform/graph/messages.ts",
+        "packages/naive/src/platform/graph/messages-test.ts",
+        "packages/naive/src/platform/graph/kernel-goal.ts",
+        "packages/naive/src/platform/graph/kernel-goal-test.ts",
+        "docs/master/kernel/models/archive/",
+        "docs/master/kernel/models/causal-order/",
+        "docs/master/kernel/models/closing-receiver/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1680
+      ],
+      "note": "Nothing but its own tests uses it. EE-539 takes the kernel off main, but the page it left behind calls the sealing and message code Naive's own, with no view that describes it. No decision says whether Naive still wants it."
     },
     {
       "id": "use-model-label",
