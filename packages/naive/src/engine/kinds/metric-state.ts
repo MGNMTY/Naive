@@ -106,8 +106,11 @@ export function metricState(input: MetricInput): { readonly s: MetricState; read
   if (mine.length === 0) return { s: "nodata", data: { rule: 2, latest: null, moved: [] } };
   const minCount = input.definition.min_count ?? 1;
   if (mine.length < minCount) return { s: "insufficient", data: { rule: 3, latest: null, moved: [] } };
-  const latest = mine.reduce((a, b) => (b.as_of >= a.as_of ? b : a));
-  const moved = latest.inputs.filter((i) => input.sources.get(i.route) !== i.version).map((i) => i.route);
+  // A day may hold several readings, and a reading names its day only. Of the last day's readings the latest is the one
+  // computed from the sources as they are now, whatever order the readings come in.
+  const movedIn = (r: MetricReadingIn): string[] => r.inputs.filter((i) => input.sources.get(i.route) !== i.version).map((i) => i.route);
+  const latest = mine.reduce((a, b) => (b.as_of > a.as_of || (b.as_of === a.as_of && (movedIn(b).length === 0 || movedIn(a).length > 0)) ? b : a));
+  const moved = movedIn(latest);
   if (moved.length > 0) return { s: "stale", data: { rule: 4, latest, moved } };
   return { s: bandOf(latest.value, input.definition), data: { rule: 5, latest, moved: [] } };
 }

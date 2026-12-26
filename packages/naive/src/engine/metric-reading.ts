@@ -69,9 +69,9 @@ type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
 
 /**
  * Reads `capabilities/metrics/<metric>.json` and each of its `sources` in `dir`, computes the figure, and writes one
- * `capabilities/metric-readings/<metric>-<as_of>` record through the door (actor agent, as the program of Capabilities 13.0, which owns readings) with `as_of` from
+ * `capabilities/metric-readings/<metric>-<as_of>-<hash of the definition and the inputs>` record through the door (actor agent, as the program of Capabilities 13.0, which owns readings) with `as_of` from
  * the clock, `definition_version` set to the metric's defined_on and `inputs` set to each source's route and version.
- * Answers the id of the reading written.
+ * Answers the id of the reading, which is written once: the same inputs on the same day answer the one already there.
  */
 export const computeReading = Effect.fn("metric/computeReading")(function* (
   dir: string, metric: string, figure: Figure,
@@ -106,7 +106,10 @@ export const computeReading = Effect.fn("metric/computeReading")(function* (
   }
   const figureOut = figure(files.map(({ route, record, version }) => ({ route, record, version })));
   const asOf = localDate(now(), zoneOf(dir));
-  const id = `${metric}-${asOf}`;
+  // The id names what the reading was computed from, so a later reading of the same day stands beside the first and
+  // the same sources give the same reading again, which is already kept and is never written over.
+  const id = `${metric}-${asOf}-${versionOf(Buffer.from(JSON.stringify([definedOn, inputs]))).slice(0, 12)}`;
+  if (yield* fs.exists(ventureFile(dir, `capabilities/metric-readings/${id}.json`))) return id;
   const reading = { id, metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, inputs };
   const door = theRouter() as DoorCall | null;
   if (!door) return yield* new CannotRun({ message: NO_ROUTER });
