@@ -30,8 +30,8 @@ const me = fileURLToPath(import.meta.url), FOUNDER = "test-key-founder", REQUEST
 /** One process that asks a model for one request, and is done once that request is there. */
 const asks = (id: string): Program => programFor({ id, level: 3 }, { maxTries: 1, activities: { [`${id}.1`]: activity({
   title: "Ask for a shelf", entry: { says: "always", reads: [], holds: () => true },
-  exit: { says: "the request is there", reads: [REQUESTS], check: (f) => { const ok = (f.records.get(REQUESTS) ?? []).some((r) => r.id === `shelf-${id}`); return { ok, why: ok ? "it is there" : "it is not there" }; } },
-  tasks: { [`${id}.1.N1`]: task.worker.generate({ title: "Write it", act: create(Request), reads: [], prompt: { id: `shelf-${id}`, text: `Ask for the shelf of ${id}` } }) },
+  exit: { says: "the request is there", reads: [REQUESTS], check: (f) => { const ok = (f.records.get(REQUESTS) ?? []).some((r) => r.id === `shelf-${id.replaceAll(".", "-")}`); return { ok, why: ok ? "it is there" : "it is not there" }; } },
+  tasks: { [`${id}.1.N1`]: task.worker.generate({ title: "Write it", act: create(Request), reads: [], fills: ["id", "wants", "about", "from", "status"], prompt: { id: `shelf-${id.replaceAll(".", "-")}`, text: `Ask for the shelf of ${id}` } }) },
 }) } });
 
 type Said = { readonly refused?: string; readonly outcome?: string; readonly notes?: readonly string[] };
@@ -61,7 +61,7 @@ const model = async () => {
     let body = "";
     req.on("data", (x) => { body += String(x); });
     req.on("end", () => {
-      const id = /Ask for the shelf of ([0-9.]+[0-9])/.exec(body)![1]!, value = { id: `shelf-${id}`, wants: "shelf", about: "TEST ONLY", from: id, status: "requested" };
+      const id = /Ask for the shelf of ([0-9.]+[0-9])/.exec(body)![1]!, value = { id: `shelf-${id.replaceAll(".", "-")}`, wants: "shelf", about: "TEST ONLY", from: id, status: "requested" };
       asked.push(id);
       const answer = (): void => { if (held.has(id) && !res.destroyed) { setTimeout(answer, 20); return; } res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ model: "stand-in", choices: [{ message: { content: JSON.stringify([value]) } }] })); };
       answer();
@@ -129,7 +129,7 @@ describe("two processes at once, on Postgres", { concurrency: 2 }, () => {
 
   test("the same process started twice at once is one run: the second is told it is under way", async () => {
     const b = await business(), first = await b.stuck("13.2.2"), second = await b.start("13.2.2").said;
-    assert.match(String(second.refused), /under way|already|being driven/, JSON.stringify(second));
+    assert.match(String(second.refused), /another process is running 13\.2\.2/, JSON.stringify(second));
     b.ai.held.clear();
     assert.equal((await first.said).outcome, "done");
     assert.deepEqual(b.ai.asked, ["13.2.2"]);
