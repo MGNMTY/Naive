@@ -53,7 +53,7 @@ describe("a business is begun", () => {
   });
 
   test("the founder moves the phase, and their assistant can only propose it", async () => {
-    await begin(of("six")); const [r] = await itself("key-six"), moved = { ...r!.value, phase: "validation" };
+    await begin(of("six")); const [r] = await itself("key-six"), moved = { ...r!.value, phase: "validation", core: { promise: "Test promise" } };
     const change = (key: string) => as(key, (x, who) => x.change(who, { type: "venture", id: "six", base: 1, value: moved, reads: [] }));
     assert.ok("waits" in await change("ai-key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "discovery");
     assert.ok("saved" in await change("key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "validation");
