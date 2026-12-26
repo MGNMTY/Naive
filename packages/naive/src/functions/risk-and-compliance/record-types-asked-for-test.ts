@@ -88,11 +88,11 @@ test("each type states a fact, its class and why, and names only fields and type
 });
 
 for (const t of ASKED_FOR) {
-  test(`${t.type} has to be in the data model as ${t.class}, owned by this function, with each pointer declared`, () => {
+  test(`${t.type} has to be in the data model as ${t.class}, owned by ${t.for_others === undefined ? "this function" : "the business"}, with each pointer declared`, () => {
     const type = typeOf(t.type);
     assert.ok(type, `${t.type} is a record type`);
     assert.equal(type.data, t.class);
-    assert.equal(type.function, "risk-and-compliance");
+    assert.equal(type.function, t.for_others === undefined ? "risk-and-compliance" : null);
     const declared = (type.refs ?? []).map((r) => `${r.field.replace(/\[\]$/, "")} ${r.to}`).toSorted();
     assert.deepEqual(declared, Object.entries(t.fields).flatMap(([f, [k]]) => { const to = pointsAt(k); return to === null ? [] : [`${f} ${to}`]; }).toSorted());
   });

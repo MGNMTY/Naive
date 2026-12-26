@@ -31,7 +31,7 @@ export type AskedFor = {
   readonly holds: readonly (Content & { readonly fields: readonly string[] })[];
   /** Contents of another activity's document, which reads this record and does not write it. */
   readonly lends: readonly Content[];
-  /** What another function's register needs of it, so its fields serve both. */
+  /** What another function that writes it too needs of it. A type two functions write belongs to the business, not to either (it goes in the shared catalog). */
   readonly for_others?: string;
   /** What the draft of 2026-12-23 stored and this does not, because it is worked out or already held elsewhere. */
   readonly computed: Readonly<Record<string, string>>;
