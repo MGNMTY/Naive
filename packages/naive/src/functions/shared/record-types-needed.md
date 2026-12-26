@@ -3,7 +3,8 @@
 Up: [functions](../README.md)
 
 Torian agreed this page on 2026-12-26, with the recommended option on each of its open choices.
-All six types are built: [Customer Service's catalog](../customer-service/record-types.json) holds `returned-item` and [the venture's catalog](./record-types.json) the other five.
+Five of the six types are built, in [the venture's catalog](./record-types.json).
+The sixth, `returned-item`, is specified here and built by Customer Service in pull request 1835, because all its writers are that function's. Its tests in this build stay red until 1835 lands.
 `prioritization-model` has the three fields asked of it, and Strategy's catalog still owns it.
 `service-run` waits on Service Delivery's pull request 1775.
 `relationship.candidate.requisition` takes an id and names no record type in the data model until Human Capital's `job-requisition` is there (pull request 1840).

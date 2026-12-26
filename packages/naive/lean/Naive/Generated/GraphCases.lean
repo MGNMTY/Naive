@@ -5317,8 +5317,6 @@ example : step request "absent" "no-such-event" { principal := .system, system :
 
 /-! ## return-authorisation: the rows of change-request, whose 200 cases are its own -/
 
-/-! ## returned-item: the rows of audit-finding, whose 148 cases are its own -/
-
 /-! ## risk: 68 cases over 4 states and 4 events -/
 
 example : step risk "absent" "file" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "open", verdict := .moved } := by decide

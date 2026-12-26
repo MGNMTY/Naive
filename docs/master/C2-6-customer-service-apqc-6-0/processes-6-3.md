@@ -48,7 +48,7 @@ Definition: Settles warranty claims: receives and validates each claim against t
 | Trigger | a warranty claim arrives on a support channel |
 | End state | the claim closed, approved and paid or rejected, and reconciled |
 | Primary output | support-case |
-| Outputs | support-case (Stored); returned-item (Stored); decision: approve or reject claim (Decision); decision: authorize payment (Decision); reply (Compiled); request: pay claim (Request); request: field service and part (Request); request: corrective action (Request) |
+| Outputs | support-case (Stored); decision: approve or reject claim (Decision); decision: authorize payment (Decision); reply (Compiled); request: pay claim (Request); request: field service and part (Request); request: corrective action (Request) |
 | Inputs | support-policy (function); product (boundary); sales-order (boundary); product-registration (own); supplier (boundary); obligation (boundary); bug (boundary); payment (boundary); relationship (boundary) |
 | Controls | support-policy (warranty terms, claim codes, limits); decision rights (spend-money) |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |

@@ -7727,45 +7727,6 @@
       "source_role": "of-record"
     },
     {
-      "id": "returned-item",
-      "layer": "operations",
-      "function": "customer-service",
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/returned-item.schema.json",
-      "generator": "packages/naive/src/engine/generators/returned-item.ts",
-      "route": "support/returned-items",
-      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
-      "paths": [
-        "instance/**/support/returned-items/*.json",
-        "packages/naive/src/records/examples/**/support/returned-items/*.json"
-      ],
-      "refs": [
-        {
-          "field": "item",
-          "to": "inventory-item",
-          "checked_by": "packages/naive/src/checks/check-ventures.ts"
-        },
-        {
-          "field": "return",
-          "to": "return-authorisation",
-          "checked_by": "packages/naive/src/checks/check-ventures.ts"
-        },
-        {
-          "field": "lot",
-          "to": "lot",
-          "checked_by": "packages/naive/src/checks/check-ventures.ts"
-        },
-        {
-          "field": "checks[].by",
-          "to": "people",
-          "checked_by": "packages/naive/src/checks/check-ventures.ts"
-        }
-      ],
-      "note": "One unit of a product that came back, followed as a case from the day it arrived to where it ended up: which product and which serial or lot, what each look at it found, and where it went. A record is one unit, so how many arrived is counted.",
-      "source_role": "of-record"
-    },
-    {
       "id": "consent",
       "layer": "operations",
       "function": null,

@@ -1054,8 +1054,6 @@ def requisition : Table := change_request
 def research_synthesis : Table := advocacy_position
 /-- The return-authorisation kind's table, as describe in machine.ts gives it. -/
 def return_authorisation : Table := change_request
-/-- The returned-item kind's table, as describe in machine.ts gives it. -/
-def returned_item : Table := audit_finding
 /-- The risk kind's table, as describe in machine.ts gives it. -/
 def risk : Table := {
   states := [

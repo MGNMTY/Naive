@@ -11683,57 +11683,6 @@ export type ReturnAuthorisation = {
   updated?: string;
 };
 
-/** One unit of a product that came back, followed as a case from the day it arrived to where it ended up: which product and which serial or lot, what each look at it found, and where it went. A record is one unit, so how many arrived is counted. At <business>/support/returned-items/<id>.json (ISO 9001:2015 clause 8.7; schema.org OfferItemCondition; APQC PCF 8.0 6.2.4.1, 6.2.4.2 and 6.3.2.3). */
-export type ReturnedItem = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
-  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
-  /** The inventory item id it is one of */
-  item: string;
-  /** The return authorisation id it came back under, which names the customer, the order and why it came back */
-  return?: string;
-  /** The serial number marked on it, when it has one */
-  serial?: string;
-  /** The lot id it came from, when it is traced by lot */
-  lot?: string;
-  /**
-   * The day it came in
-   * @format date
-   */
-  received_on?: string;
-  /** Each time it was looked at; a second person's look and the look after a repair are lines of their own */
-  checks?: {
-    /**
-     * The day it was looked at
-     * @format date
-     */
-    on: string;
-    /** Who looked, by people record id */
-    by?: string;
-    /** What was checked and how */
-    how?: string;
-    /** The state it was found in */
-    condition: "as-new" | "used" | "repairable" | "beyond-repair";
-  }[];
-  /** Where it ended up */
-  ended?: {
-    /** Where it went in the end */
-    where: "stock" | "customer" | "supplier" | "used-for-parts" | "recycled" | "scrapped";
-    /**
-     * The day it left the returns shelf
-     * @format date
-     */
-    on: string;
-  };
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
 /** One entry of the venture's risk register (ISO 31000:2018 clauses 6.4 to 6.6: risk assessment, risk treatment, monitoring and review), at legal/risks/<id>.json (route legal/risks/[id]): what could happen, why, what it would cost, who owns it and what the venture does about it. Likelihood and impact are 90% ranges, not ordinal scores (Hubbard, The Failure of Risk Management; Cox 2008), so expected loss can be computed and compared. The impact cites a source or is marked an estimate, and expected loss carries the same label (EE-212). Every live risk has a person owner and a review date. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Risk = {
   /** The risk's id, the file name without .json */

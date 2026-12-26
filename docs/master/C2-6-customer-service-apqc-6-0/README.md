@@ -115,7 +115,6 @@ Each kind below is generated from its record schema's transitions block, so its 
 |---|---|---|---|---|
 | `recall` | Case | 6.4 | 6.4 | [recall.json](kinds/recall.json) |
 | `return-authorisation` | Request | 6.2.4 | 6.2 | [return-authorisation.json](kinds/return-authorisation.json) |
-| `returned-item` | Case | 6.2.4.1, 6.2.4.2, 6.3.2.3 | 6.0 | [returned-item.json](kinds/returned-item.json) |
 | `support-case` | SupportCase | 6.0 | 6.0 | [support-case.json](kinds/support-case.json) |
 | `survey` | Program | 6.0 | 6.0 | [survey.json](kinds/survey.json) |
 
@@ -309,25 +308,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | two rounds of one cluster never hold two open decisions ([QuestionCluster.cfg](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.cfg), OneOpenDecision) |
 | 11 | open | not built (owner F-master): a recall ended part way, or a case closed while its refund or claim request is open, and what state each is left in |
 | 12 | answered | a person decides and approves; drafts are an agent's and are held ([Black box](#black-box), Authority) |
-
-### Gap table for the `returned-item` kind
-
-The 12 questions for `returned-item/<id>`, a kind generated from its record schema, with the TLC model of its lifecycle.
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | a schema carries a version, and a breaking change ships a checked migration ([Record-type versions and migrations](../D2-element-and-record-type-modules-in-effect/README.md#record-type-versions-and-migrations-r4-r5)) |
-| 2 | answered | it names the item, the return, the lot and the people by id and copies nothing from them, so what they say is read again on every read; [check-ventures.ts](../../../packages/naive/src/checks/check-ventures.ts) finds an id that names nothing |
-| 3 | answered | Naive's code or a person writes it as `open` when a unit comes back; it never starts itself ([returned-item.schema.json](../../../packages/naive/src/records/returned-item.schema.json)) |
-| 4 | answered | a record with no `item` is refused by its schema; a unit not looked at yet has no `checks` ([returned-item.schema.json](../../../packages/naive/src/records/returned-item.schema.json)) |
-| 5 | open | a deadline on a `returned-item` that waits for a person is not built; the escalation it would use is [B15](../B15-programs/README.md) 8.4 rule 5 |
-| 6 | answered | an event with no row from the state the record stands in is refused, so a repeated act moves nothing ([record-acts-test.ts](../../../packages/naive/src/engine/kinds/record-acts-test.ts)) |
-| 7 | answered | each look is a line of its own in `checks`, so a wrong one is followed by a better one, and a person reopens a resolution that did not hold ([returned-item.schema.json](../../../packages/naive/src/records/returned-item.schema.json)) |
-| 8 | answered | a move calls nothing; a model's draft is paid from its run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
-| 9 | not applicable | the record is a fact kept in the box; what is sent to anyone is a delivery with its own record |
-| 10 | answered | a write names the version it read, and the second of two writers is refused and reads again ([write-effects.ts](../../../packages/naive/src/router/write-effects.ts)) |
-| 11 | answered | a person withdraws it from `open` or `in-progress`; `closed` and `withdrawn` stay ([Case.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla)) |
-| 12 | answered | only a person takes it on, resolves, reopens, closes or withdraws it; an agent's act is held or refused ([record-acts-test.ts](../../../packages/naive/src/engine/kinds/record-acts-test.ts)) |
 
 ## Open work
 

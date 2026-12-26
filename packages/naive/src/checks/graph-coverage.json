@@ -83,7 +83,6 @@
     "schema:requisition.schema.json#status": "requisition",
     "schema:research-synthesis.schema.json#status": "research-synthesis",
     "schema:return-authorisation.schema.json#status": "return-authorisation",
-    "schema:returned-item.schema.json#status": "returned-item",
     "schema:risk.schema.json#status": "risk",
     "schema:role.schema.json#status": "role",
     "schema:sales-order.schema.json#status": "sales-order",

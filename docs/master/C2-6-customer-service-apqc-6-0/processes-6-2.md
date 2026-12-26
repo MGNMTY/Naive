@@ -100,7 +100,7 @@ Definition: Takes goods back: authorizes or refuses each return, records it on r
 | Trigger | a customer asks to return goods (a case of kind request) |
 | End state | the return received and refunded, replaced or refused, with its reason |
 | Primary output | return-authorisation |
-| Outputs | return-authorisation (Stored); returned-item (Stored); decision: refund (Decision); request: refund payment (Request); request: receive stock (Request) |
+| Outputs | return-authorisation (Stored); decision: refund (Decision); request: refund payment (Request); request: receive stock (Request) |
 | Inputs | support-case (function); support-policy (function); sales-order (boundary); product (boundary); relationship (boundary) |
 | Controls | support-policy (returns window, refund rule); decision rights (spend-money) |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |

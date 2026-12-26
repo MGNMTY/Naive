@@ -2665,16 +2665,6 @@
       },
       "why": "A gap says that an initiative is behind and never why, and the why is lost unless the person who knows it writes it down at the time"
     },
-    "returned-item": {
-      "base": {
-        "discovery": 0,
-        "validation": 0,
-        "beachhead": 0.3,
-        "scale": 0.5,
-        "platform": 0.6
-      },
-      "why": "Once goods are sold some come back, and each one has to be kept from good stock, judged and sent somewhere before it is lost, sold as new by mistake or hurts someone"
-    },
     "consent": {
       "base": {
         "discovery": 0.2,
