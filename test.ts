@@ -113,6 +113,7 @@ export const steps: Step[] = [
   ["program call: one task runs on its own for the record it creates, and nothing else of its process runs", "node", ["packages/naive/src/engine/program/call-test.ts"]],
   ["a program run out of tries goes on once a person writes the record by hand, tries once for each thing a person does, and is never woken by another run's write", "node", ["packages/naive/src/engine/program/out-of-tries-test.ts"]],
   ["the subject of a run: what belongs to it, when it has ended and which activities a run owes", "node", ["packages/naive/src/engine/program/subject-test.ts"]],
+  ["program run cost: each answer of a model leaves one entry with the tokens the provider counted, before the answer is used and whatever happens to the run after it", "node", ["packages/naive/src/engine/program/run-cost-test.ts"]],
   ["program run crash: a run whose workflow fails drops its record schema pin and closes, and the next request starts a new run", "node", ["packages/naive/src/engine/program/run-crash-test.ts"]],
   ["schema migrations (B1 R5, vp-nomigration.cfg): a breaking schema change without a version bump or an unbroken v -> v + 1 migration chain is refused by checkSchemaCatalog, and an additive optional field passes", "node", ["packages/naive/src/records/schema-migrations-test.ts"]],
   ["record schema catalog (B1 R5): checkSchemaCatalog over the real record schemas against main's copies, findings outside the shrink-only baseline fail", "node", ["packages/naive/src/records/schema-catalog-check.ts", "packages/naive/src/records"]],
