@@ -19,7 +19,9 @@ export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
   yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
-  yield* sql`insert into lifecycle select type, at, first, free, held, open, signs from jsonb_to_recordset(${yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname)}::text::jsonb) m(type text, at text, first text, free jsonb, held jsonb, open jsonb, signs jsonb)`;
+  const known = yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname);
+  yield* sql`insert into record_type select jsonb_array_elements_text(${known}::text::jsonb -> 'types')`;
+  yield* sql`insert into lifecycle select m.* from jsonb_populate_recordset(null::lifecycle, ${known}::text::jsonb -> 'moves') m`;
 });
 
 export const found = Effect.fn("found")(function* (f: Founding) {

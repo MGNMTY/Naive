@@ -9,7 +9,7 @@
     "EE-546",
     "EE-058"
   ],
-  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes.",
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a person's own move that no lifecycle has is still not refused.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -34,15 +34,40 @@
         "source": "EE-546",
         "case": "what is an assistant's to write is still live at once, and so is the person's own write",
         "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a part of a target accepted, reworded or taken out, and an agenda item that was done opened again: each part of a record's list stands on its own",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a move that Naive's code or a person may make, made by an assistant with its own key",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant takes back a record a person settled",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant switches on a signing key, or gives a live permission more reach",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record type the tables have no list for",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],
-    "skeleton": "230115b509fb1e809f4cb105f8d4d1824474fed1",
+    "skeleton": "b7aff3b7cd799d251f7e6a8e308b70e92790864c",
     "frozen": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],
-    "agreed_by": "not agreed yet: Torian has not seen this specification"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy"
   }
 }
