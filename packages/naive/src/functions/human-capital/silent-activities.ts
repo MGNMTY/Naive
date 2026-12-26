@@ -94,9 +94,16 @@ const theOne = (g: Given, type: RecordHandle) => g.inputs.find((i) => i.type ===
 const pathOf = (i: Given["inputs"][number]): string => i.id === null ? i.place : `${i.place}/${i.id}`;
 const aYearAfter = (now: string): string => `${Number(now.slice(0, 4)) + 1}${now.slice(4, 10)}`;
 
+/**
+ * The id of a request. WAITING ON TORIAN: named after who asks, as here, two activities that want one record raise two
+ * requests for it, and a third stands beside them when the runner raises its own `wants-<type>`. The other answer names it
+ * after the record wanted: `wants-<type>`, or `wants-<type>-<subject>` for a particular one. This is the only place that says
+ * it. With the other answer two activities may join one request, and the test that says they never write one record changes.
+ */
+const requestIdOf = (wants: RecordHandle, activity: string): string => `${wants.id}-for-${dashed(activity)}`;
 /** Asks the function that owns a record type for one. An activity has one request open for a type at a time. What it asks is a worker's wording; `about` here says to a person what that has to cover. */
 const asks = (wants: RecordHandle, about: string): Writes => ({ record: Request, wants, about, fields: (activity) => ({
-  id: fixed(`${wants.id}-for-${dashed(activity)}`), wants: fixed(wants.id), about: worker(), from: fixed(activity), status: fixed("requested"),
+  id: fixed(requestIdOf(wants, activity)), wants: fixed(wants.id), about: worker(), from: fixed(activity), status: fixed("requested"),
   basis: code((g) => g.inputs.map(pathOf).toSorted()), raised: code((g) => g.first.slice(0, 10)),
 }) });
 /** An open question for the founder, who decides it. Naive drafts the options and never the answer. */
