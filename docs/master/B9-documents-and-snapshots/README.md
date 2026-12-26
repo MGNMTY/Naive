@@ -108,6 +108,8 @@ Declared in [interface.json](interface.json):
 
 Full Mermaid sequence diagrams for all four scenarios are in [runtime-and-controls.md](runtime-and-controls.md). Summary and TLC failure paths:
 
+The component's scenario is on that page too, [a competitors passage is filled, approved and computed](runtime-and-controls.md#runtime-view-a-competitors-passage-is-filled-approved-and-computed): `Component.cfg`, `ComponentDerived.cfg` and `ComponentPinned.cfg` hold; `ComponentLoose.cfg`, `ComponentNoStale.cfg`, `ComponentFromNothing.cfg` and `ComponentPinnedGoesStale.cfg` break.
+
 ### 7.1 A team member restyles the pitch deck (working copy)
 
 A team member takes a working copy of the pitch deck, restyles freely (design permission), rewords the mission (wording permission), and proposes the edit to the founder, who accepts. Failure paths: [NoBase.cfg](models/snapshot/NoBase.cfg) breaks NoLostUpdate in 3 steps (refused by base-hash check, refiling with both versions); [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks NoLockedReword in 1 step (refused before reword); [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks NoUnauthorizedWrite in 2 steps (files proposal instead of writing); [NoMark.cfg](models/snapshot/NoMark.cfg) breaks EditedIsMarked in 1 step (every reword is marked edited).
@@ -217,13 +219,4 @@ All tracked unbuilt items belong to owner F-master:
 - [document-kinds.md](document-kinds.md): renderings, the 19 parts of a document kind, issuance, exports and the conditions table, folded in on 2026-12-21 from the 2026-12-15 outputs draft (sections 4, 5 and 7).
 - [runtime-and-controls.md](runtime-and-controls.md): the four Mermaid sequence diagrams and walkthroughs, AI publication controls, AI-share model check, and EU labelling rules.
 
-- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
-- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
-- Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
-- pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
-- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
-- Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
-- Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
-- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
-- Phase A (per-audience rendering and the send log, the fifth step of section 18) is built and its disclosure lifecycle is designed in [C2.11](../C2-11-risk-and-compliance-apqc-11-0/README.md); this view's stage line still says the send log is implemented, evidence to link.
-- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those tools, so it may belong in a binding view rather than the metamodel.
+The 10 fold notes moved word for word to [working-copies-and-design.md](working-copies-and-design.md#fold-notes-moved-out-of-the-readme).
