@@ -99,7 +99,7 @@ const stand = (x: Faults): Program => {
       "3.2.6.1.N3": task.code.compute({ title: "Note the talk", act: create(Interaction), reads: [Campaign], mayRead: [Interaction], compute: (f) => live(f).map((r) => ({ id: talk.id, value: { id: talk.id, kind: "meeting", about: "The fair", happened_at: `${f.today}T09:00:00Z`, by: String(r.value["owner"]), ...(x.invents ? { outcome: talk.outcome } : {}) } })) }),
       ...(x.adds ? { "3.2.6.1.N5": task.code.compute({ title: "Ask for money too", act: create(Request), reads: [Campaign], mayRead: [Request], compute: (f) => live(f).map(() => ({ id: "wants-budget-test-fair", value: { id: "wants-budget-test-fair", wants: "budget", about: "Money for the fair", from: "3.2.6.1", basis: [], raised: f.today, status: "requested" } })) }) } : {}),
       ...(x.meddles ? { "3.2.6.1.N6": task.code.compute({ title: "Move the last day", act: modify(Campaign, ["ends"]), reads: [Campaign], compute: (f) => live(f).filter((r) => r.value["ends"] !== "2026-04-19").map((r) => ({ id: r.id, value: { ...r.value, ends: "2026-04-19" } })) }) } : {}),
-      "3.2.6.1.N4": task.person({ title: "Say how it went", act: modify(Interaction, ["outcome"]), reads: [Interaction], asks: { id: "went", text: "What did they say?" }, fill: ["outcome"], only: (r) => x.nags === true || r.value["outcome"] === undefined, confirm: {} }),
+      "3.2.6.1.N4": task.person({ title: "Say how it went", act: modify(Interaction, ["outcome"]), reads: [Interaction], asks: { id: "went", text: "What did they say?" }, fill: ["outcome"], only: (r) => x.nags === true || r.value["outcome"] === undefined, confirm: x.nags ? () => ({}) : {} }),
     },
   }) } });
 };
