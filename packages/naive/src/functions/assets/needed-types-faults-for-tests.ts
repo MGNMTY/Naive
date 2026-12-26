@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 import { dataModelEntryOf, schemaOf, type CatalogEntry, type Shapes } from "../../records/record-catalog.ts";
 import { registryOf, Validator, type Json } from "../../records/validate.ts";
-import { FIXED_ASSET_GAINS, type Closes, type Needed } from "./needed-types.ts";
-import { ENTRIES, FIXED_ASSET_FIELDS, WAITING } from "./needed-types-catalog.ts";
+import { FIXED_ASSET_GAINS, MAINTENANCE_PLAN_GAINS, type Closes, type Needed } from "./needed-types.ts";
+import { CAPITAL_LINE_FIELDS, ENTRIES, FIXED_ASSET_FIELDS, WAITING } from "./needed-types-catalog.ts";
 
 export type Fragment = Readonly<Record<string, unknown>>;
 export type Content = { readonly item: string; readonly state: string; readonly note?: string; readonly holder?: string | null; readonly fields: readonly string[] };
@@ -98,6 +98,16 @@ export const missingOfFixedAsset = (w: World): readonly string[] => {
   const filled = w.filled("fixed-asset");
   if (schema && filled !== undefined) { out.push(...refusals("fixed-asset", schema, filled)); for (const f of Object.keys(FIXED_ASSET_GAINS.fields)) if (!gives(filled, f)) out.push(`the filled fixed-asset gives no ${f}`); }
   return [...out, ...closed("fixed-asset", null, FIXED_ASSET_GAINS.closes, w)];
+};
+
+/** What a planned purchase in the maintenance plan still lacks of the fields it gains, or has otherwise. */
+export const missingOfMaintenancePlan = (w: World): readonly string[] => {
+  const has = new Map(fieldsOf(w.schema("maintenance-plan") ?? {})), refs = w.model.find((r) => r.id === "maintenance-plan")?.refs ?? [], filled = w.filled("maintenance-plan");
+  return [
+    ...Object.entries(CAPITAL_LINE_FIELDS).flatMap(([k, v]) => { const path = `capital_lines[].${k}`, got = has.get(path); return [...got ? differences(v, got, path) : [`maintenance-plan has no ${path}`], ...gives(filled, path) ? [] : [`the filled maintenance-plan gives no ${path}`]]; }),
+    ...MAINTENANCE_PLAN_GAINS.refs.filter((r) => !refs.some((x) => x.field === r.field && x.to === r.to)).map((r) => `${r.field} is no reference to ${r.to}`),
+    ...closed("maintenance-plan", null, MAINTENANCE_PLAN_GAINS.closes, w),
+  ];
 };
 
 /** A record with every field of a schema filled in, TEST ONLY. */

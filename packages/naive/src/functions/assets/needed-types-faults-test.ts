@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { readDataModel, readSchema } from "../../records/index.ts";
 import { dataModelEntryOf, schemaOf } from "../../records/record-catalog.ts";
 import type { Json } from "../../records/validate.ts";
-import { FIXED_ASSET_GAINS, NEEDED, type Needed } from "./needed-types.ts";
-import { SHAPES, entryOf, fieldsOf, missingOf, missingOfFixedAsset, sampleOf, type Entry, type Fragment, type Row, type World } from "./needed-types-faults-for-tests.ts";
-import { ENTRIES, FIXED_ASSET_FIELDS } from "./needed-types-catalog.ts";
+import { FIXED_ASSET_GAINS, MAINTENANCE_PLAN_GAINS, NEEDED, type Needed } from "./needed-types.ts";
+import { SHAPES, entryOf, fieldsOf, missingOf, missingOfFixedAsset, missingOfMaintenancePlan, sampleOf, type Entry, type Fragment, type Row, type World } from "./needed-types-faults-for-tests.ts";
+import { CAPITAL_LINE_FIELDS, ENTRIES, FIXED_ASSET_FIELDS } from "./needed-types-catalog.ts";
 import register from "./document-contents.json" with { type: "json" };
 
 type Open = { [k: string]: unknown };
@@ -17,16 +17,18 @@ const map = (v: unknown): Open => v as Open;
 const model: readonly Entry[] = [...readDataModel().records as never as Entry[], ...ENTRIES.map((e) => dataModelEntryOf(e, "assets", "operations") as Entry)];
 const schemas: ReadonlyMap<string, Fragment> = new Map(ENTRIES.map((e) => [e.id, schemaOf(e, SHAPES)] as const));
 const asset: Fragment = (() => { const s = map(copy(readSchema("fixed-asset"))); s["properties"] = { ...map(s["properties"]), ...FIXED_ASSET_FIELDS }; return s; })();
-const all = [...NEEDED.flatMap((t) => t.closes.map((c) => ({ ...c, type: t.type, writes: t.writers.includes(c.activity) }))), ...FIXED_ASSET_GAINS.closes.map((c) => ({ ...c, type: "fixed-asset", writes: false }))];
+const plan: Fragment = (() => { const s = map(copy(readSchema("maintenance-plan"))), line = map(map(map(s["properties"])["capital_lines"])["items"]); line["properties"] = { ...map(line["properties"]), ...CAPITAL_LINE_FIELDS }; return s; })();
+const all = [...NEEDED.flatMap((t) => t.closes.map((c) => ({ ...c, type: t.type, writes: t.writers.includes(c.activity) }))), ...FIXED_ASSET_GAINS.closes.map((c) => ({ ...c, type: "fixed-asset", writes: false })), ...MAINTENANCE_PLAN_GAINS.closes.map((c) => ({ ...c, type: "maintenance-plan", writes: false }))];
 const rows: readonly Row[] = (register.rows as unknown as readonly Row[]).map((r) => ({ ...r, contents: r.contents.map((x) => {
   const c = all.find((y) => y.activity === r.activity && y.item === x.item);
   return !c ? x : c.writes ? { ...x, state: "held", fields: c.fields.map((f) => `${c.type}.${f}`) } : { ...x, holder: c.type };
 }) }));
 /** A build that follows the specification. */
 const right: World = {
-  model, rows, schema: (type) => type === "fixed-asset" ? asset : schemas.get(type) ?? null,
+  model: model.map((r) => r.id === "maintenance-plan" ? { ...r, refs: [...r.refs ?? [], ...MAINTENANCE_PLAN_GAINS.refs] } : r), rows,
+  schema: (type) => type === "fixed-asset" ? asset : type === "maintenance-plan" ? plan : schemas.get(type) ?? null,
   outputs: (activity) => NEEDED.filter((t) => t.writers.includes(activity)).map((t) => t.type),
-  filled: (type) => type === "fixed-asset" ? sampleOf(asset) : sampleOf(schemas.get(type) ?? {}),
+  filled: (type) => type === "fixed-asset" ? sampleOf(asset) : type === "maintenance-plan" ? sampleOf(plan) : sampleOf(schemas.get(type) ?? {}),
 };
 /** The same build with one schema changed. The filled record is made again from the changed schema, as a builder's would be. */
 const withSchema = (type: string, change: (_s: Open) => void): World => {
@@ -57,8 +59,8 @@ const FAULTS: Readonly<Record<string, { readonly build: (_t: Needed) => World; r
   "has a test record with only the demanded fields": { says: /its filled test record gives no/, build: (t) => ({ ...right, filled: (x) => Object.fromEntries(Object.entries(map(right.filled(x))).filter(([k]) => k === "id" || entryOf(t.type).required?.includes(k))) as Json }), when: (t) => t.closes.some((c) => c.fields.some((f) => !t.required.includes(f.split(/[.[]/)[0] ?? ""))) },
 };
 
-test("a build that follows the specification passes, for every type and for fixed-asset", () => {
-  assert.deepEqual([...NEEDED.flatMap((t) => missingOf(t, right).map((m) => `${t.type}: ${m}`)), ...missingOfFixedAsset(right)], []);
+test("a build that follows the specification passes, for every type, for fixed-asset and for the maintenance plan", () => {
+  assert.deepEqual([...NEEDED.flatMap((t) => missingOf(t, right).map((m) => `${t.type}: ${m}`)), ...missingOfFixedAsset(right), ...missingOfMaintenancePlan(right)], []);
 });
 for (const [says, f] of Object.entries(FAULTS)) test(`a type that ${says} is found`, () => {
   const can = NEEDED.filter((t) => f.when?.(t) ?? true);
@@ -69,6 +71,12 @@ test("a type that waits for another to exist has to refer to it once it does", (
   const t = NEEDED.find((x) => x.type === "workplace-layout");
   assert.ok(t);
   assert.deepEqual(missingOf(t, { ...right, model: [...model, { id: "design-specification" }] }), ["specification is no reference to design-specification"]);
+});
+test("a maintenance plan whose lines lack a new field, or a reference, is found", () => {
+  const found = (w: World, says: RegExp): boolean => missingOfMaintenancePlan(w).some((m) => says.test(m));
+  assert.ok(found({ ...right, schema: (t) => readSchema(t) as never }, /has no capital_lines/));
+  assert.ok(found({ ...right, model }, /is no reference to people/));
+  assert.ok(found({ ...right, filled: () => ({}) }, /gives no capital_lines/));
 });
 test("fixed-asset with a field it gains missing, taking anything, or never filled is found", () => {
   const found = (w: World, says: RegExp): boolean => missingOfFixedAsset(w).some((m) => says.test(m));

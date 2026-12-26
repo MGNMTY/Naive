@@ -1,5 +1,5 @@
-// Every record type Assets needs, written out in full, in the form record-types.json takes. A SPECIFICATION: none of them
-// is on main, and Torian has not agreed it. ./needed-types.ts says what each is for and ./needed-types-test.ts compares
+// Every record type Assets needs, written out in full, in the form record-types.json takes. THE AGREED
+// SPECIFICATION (Torian, 2026-12-26). ./needed-types.ts says what each is for and ./needed-types-test.ts compares
 // what is built with it. Most of it is the drafts of December 23, less what another record holds already.
 import type { CatalogEntry, SchemaFragment } from "../../records/record-catalog.ts";
 
@@ -646,6 +646,55 @@ export const ENTRIES: readonly CatalogEntry[] = [
     need_now: {"discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.3, "platform": 0.3},
     why: "A business that signs or drills before anyone looked can end up paying for old pollution, a use the city forbids or asbestos in its own air",
   },
+  {
+    id: "cost-estimate",
+    title: "Cost estimate",
+    description: "One estimate of what a building, a fit-out or another large piece of work will cost, from the design to the day it opens and over the years after. Each cost is one line with where its figure comes from, and the estimate says what it takes for granted, how far it could run over, where the money comes from and whether the work can be done for it. The purchases the business plans to make are lines of the maintenance plan, and the price of taking one place is on its property option.",
+    folder: "assets/cost-estimates",
+    data: "transactional",
+    lifecycle: "document",
+    standard: "GAO-20-195G Cost Estimating and Assessment Guide; International Cost Management Standard, 3rd edition (2021), life cycle cost categories",
+    required: ["work", "lines"],
+    properties: {
+      work: {"type": "string", "minLength": 1, "description": "What the estimate is for, in plain words"},
+      project: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The project the work belongs to, by id, once there is one"},
+      property_option: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The property option the work is for, by id, where it is for one place"},
+      layout: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The version of the workplace layout it was priced from, by workplace layout id"},
+      priced_from: {"enum": ["idea", "sketch", "drawn", "ready-to-build"], "description": "How far the design was when it was priced"},
+      budget: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The budget it is held against, by id"},
+      budget_category: {"type": "string", "minLength": 1, "description": "The category of the lines in that budget that pay for this work"},
+      priced_on: {"type": "string", "format": "date", "description": "The day whose prices the figures are in"},
+      years_after: {"type": "integer", "minimum": 0, "description": "How many years after the opening the running costs are counted for"},
+      made_by: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made the estimate, by people record id, or by party id where they are from outside"},
+      lines: {"type": "array", "description": "Every cost, one per line", "items": {"type": "object", "required": ["id", "part_of_life", "what", "amount", "basis"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the cost, unique in this estimate"}, "part_of_life": {"enum": ["acquisition", "design", "permits", "construction", "fit-out", "move", "opening", "operation", "maintenance", "renewal", "repair", "end-of-life"], "description": "The part of the work's life it falls in"}, "what": {"type": "string", "minLength": 1, "description": "What the money buys"}, "amount": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What it costs each time it is paid", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "paid": {"enum": ["once", "monthly", "yearly"], "description": "How often it is paid"}, "due": {"type": "string", "format": "date", "description": "The day it is first paid"}, "until": {"type": "string", "format": "date", "description": "The day it is last paid, where it is paid more than once"}, "basis": {"enum": ["quote", "price-list", "like-work", "own-records", "judgment"], "description": "What the figure rests on"}, "quote": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The quote it comes from, by id"}, "source": {"type": "string", "minLength": 1, "description": "Where the figure was read or who gave it, where it is not a quote"}, "lasts_months": {"type": "integer", "minimum": 1, "description": "How long the thing is expected to last, in months, where the line buys one"}}}, "minItems": 1},
+      left_out: {"type": "array", "description": "Costs left out on purpose", "items": {"type": "object", "required": ["what", "why"], "additionalProperties": false, "properties": {"what": {"type": "string", "minLength": 1, "description": "The cost that is not counted"}, "why": {"type": "string", "minLength": 1, "description": "Why it is not counted"}}}},
+      assumptions: {"type": "array", "description": "What the estimate takes for granted", "items": {"type": "object", "required": ["id", "assumes"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the assumption, unique in this estimate"}, "assumes": {"type": "string", "minLength": 1, "description": "What is taken to be true"}, "bears_on": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "description": "The lines that rest on it, by their short names"}, "if_wrong": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "How much more the work would cost if it is not true", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}}}},
+      second_estimate: {"type": "object", "required": ["by", "total"], "additionalProperties": false, "description": "An estimate of the same work made by someone else", "properties": {"by": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made it, by people record id, or by party id where they are from outside"}, "stake": {"type": "string", "minLength": 1, "description": "What they stand to gain from the work, or that they stand to gain nothing"}, "on": {"type": "string", "format": "date", "description": "The day they made it"}, "total": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What they say the work costs, over the same stages", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "differs": {"type": "string", "minLength": 1, "description": "Where the two differ, and why"}, "document": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "Their estimate, by artifact id"}}},
+      like_work: {"type": "array", "description": "Work of the same kind that is finished, set beside this one", "items": {"type": "object", "required": ["id", "what", "cost"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for it, unique in this estimate"}, "what": {"type": "string", "minLength": 1, "description": "What was done, and for whom"}, "year": {"type": "integer", "description": "The year it was finished"}, "size": {"type": "object", "required": ["amount", "unit"], "additionalProperties": false, "description": "How big it was", "properties": {"amount": {"type": "number", "minimum": 0}, "unit": {"type": "string", "minLength": 1}}}, "planned": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What it was meant to cost", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "cost": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What it cost in the end", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "source": {"type": "string", "minLength": 1, "description": "Where the figures come from"}, "project": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The project it was, by id, where the business did it"}}}},
+      overruns: {"type": "array", "description": "What could make the work cost more", "items": {"type": "object", "required": ["id", "cause"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the cause, unique in this estimate"}, "cause": {"type": "string", "minLength": 1, "description": "What would happen"}, "adds": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "How much it would add", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "risk": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk it is, by id, where the register holds one"}}}},
+      range: {"type": "object", "required": ["low", "high"], "additionalProperties": false, "description": "How far the cost could go either way", "properties": {"low": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "The least the whole is likely to cost", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "high": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "The most the whole is likely to cost", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "confidence": {"type": "number", "minimum": 0, "maximum": 1, "description": "The share of cases in which the cost is expected to stay between the two"}, "method": {"type": "string", "minLength": 1, "description": "How the two figures were worked out"}}},
+      reserve: {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "The money set aside for overruns, over and above the lines", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}},
+      funding: {"type": "array", "description": "Where the money comes from and when it is there", "items": {"type": "object", "required": ["id", "source", "amount"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for it, unique in this estimate"}, "source": {"enum": ["cash", "loan", "grant", "landlord", "investor", "sale-of-assets", "other"], "description": "What kind of money it is"}, "amount": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "How much of it there is", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "available_on": {"type": "string", "format": "date", "description": "The day it can be used"}, "note": {"type": "string", "minLength": 1, "description": "What it depends on"}}}},
+      finding: {"type": "object", "required": ["holds", "why", "by", "on"], "additionalProperties": false, "description": "Whether the work can be done for the money", "properties": {"holds": {"enum": ["yes", "with-changes", "no"], "description": "What was found"}, "why": {"type": "string", "minLength": 1, "description": "Why it was judged so"}, "changes": {"type": "array", "description": "What must change for it to hold", "items": {"type": "object", "required": ["change"], "additionalProperties": false, "properties": {"change": {"type": "string", "minLength": 1, "description": "What is done differently"}, "saves": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What that saves", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}}}}, "by": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who judged it, by people record id"}, "on": {"type": "string", "format": "date", "description": "The day they judged it"}}},
+      risk: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk whose repair or remedy it prices, by id"},
+    },
+    refs: [
+      {"field": "project", "to": "project"},
+      {"field": "property_option", "to": "property-option"},
+      {"field": "budget", "to": "budget"},
+      {"field": "lines[].quote", "to": "quote"},
+      {"field": "second_estimate.document", "to": "artifact"},
+      {"field": "like_work[].project", "to": "project"},
+      {"field": "overruns[].risk", "to": "risk"},
+      {"field": "finding.by", "to": "people"},
+      {"field": "layout", "to": "workplace-layout"},
+      {"field": "risk", "to": "risk"},
+    ],
+    writer: "function",
+    source_role: "of-record",
+    need_now: {"discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.4, "platform": 0.4},
+    why: "Building work that starts on one unchecked figure runs out of money half way, when stopping costs almost as much as going on",
+  },
 ];
 
 /** Fields that name a record of a type nobody has written yet. Each becomes a reference the day the type is there. */
@@ -655,6 +704,12 @@ export const WAITING: readonly { readonly type: string; readonly field: string; 
   {"type": "maintenance-procedure", "field": "maker_document", "to": "technical-document"},
   {"type": "construction-plan", "field": "builders[].supplier_contract", "to": "supplier-contract"},
 ];
+
+/** What a planned purchase in the maintenance plan gains, since the plan keeps the large purchases: beside the fields a line has. */
+export const CAPITAL_LINE_FIELDS: Readonly<Record<string, SchemaFragment>> = {
+  guaranteed_by: {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does"},
+  purchase_orders: {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "description": "The purchase orders placed for it, by id. What they promise and is not paid yet is worked out from them"},
+};
 
 /** The fields fixed-asset gains. All but moves are word for word as Finance's draft asks for them (pull request 1842). */
 export const FIXED_ASSET_FIELDS: Readonly<Record<string, SchemaFragment>> = {

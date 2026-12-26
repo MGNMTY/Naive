@@ -1,6 +1,6 @@
 # The record types Assets needs
 
-A specification. None of these types is on main, and Torian has not agreed it.
+A specification. Torian agreed it on December 26, 2026.
 [`needed-types.ts`](./needed-types.ts) is the specification itself, and [`needed-types-catalog.ts`](./needed-types-catalog.ts) writes every type out in full: each field, what it takes, what a record must have, the references and the lifecycle.
 
 | Test | What it shows | Today |
@@ -13,7 +13,7 @@ Four fields name a record of a type nobody has written yet: `workplace-layout.sp
 A field that may name a person or an outside party cannot be one reference today, so it is kept as a name and nothing checks that the record is there.
 
 Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Finance's asset-book-record is weighed here too, because it describes an asset. Each of the twenty was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
-13 hold up and would close 92 contents of [the register](./document-contents.json). 5 get no type. 2 are for Torian to choose.
+14 hold up and would close 102 contents of [the register](./document-contents.json). 6 get no type.
 
 ## How they hang together
 
@@ -34,7 +34,7 @@ erDiagram
   PROPERTY_OPTION ||--o{ SITE_SURVEY : "is studied in"
 ```
 
-## The 13 that hold up
+## The 14 that hold up
 
 | Type | Class | One record says | It leaves out | Written by | Closes |
 |---|---|---|---|---|---|
@@ -51,6 +51,7 @@ erDiagram
 | `asset-booking` | transactional | one stretch of time in which one machine or place is set aside for one use | the hours of people (shift-schedule) | 10.3.2.1 | 2 |
 | `workplace-layout` | master | how one place of work is laid out: which area is for what, what stands in it and how people and things move through it | the rent and the address (lease), the design chosen and why (decision-record), and what a build costs | 10.1.2.1 | 6 |
 | `site-survey` | transactional | what one study of one place found before the business committed to it | the rent and the score of the place (property-option) | 10.1.2.3 | 1 |
+| `cost-estimate` | transactional | what one piece of work is expected to cost, line by line, on one day's prices, and how far it could run over | the purchase itself (maintenance-plan.capital_lines), the price of taking one place (property-option) and what was really spent (project.cost_to_date) | 10.1.2.2, 10.2.2.2 | 10 |
 
 ## What the drafts lack
 
@@ -59,6 +60,7 @@ erDiagram
 - `asset-condition` needs `found` and `where` and `with`: a physical count has to say that a thing was not there, or where it was and who had it. Soundness is no longer demanded, because nobody can judge a thing that was not found. Its `reason` must also take `count`.
 - `site-diary` needs `on_site[].machines` and `instructions`: the draft has no field for the machines on site and their hours, nor for an instruction given to the contractor.
 - `workplace-layout` needs `keep[].areas` and `keep[].relation` and `supplies[].kind` and `supplies[].amount` and `allowances[].for` and `allowances[].share`: the draft cannot say that two areas must be close together or kept apart, how much power, water, drainage or data the building gives, or how much floor is left for aisles and growth.
+- `cost-estimate` needs `lines[].lasts_months` and `risk`: the draft cannot say how long a thing will last, nor that the work it prices is the remedy for a risk, which Risk and Compliance needs for the cost of a repair.
 
 ## What other functions need from them
 
@@ -75,7 +77,7 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 - 4.1.5.3: Allowance for receiving, staging, aisles and expected growth (`allowances[].for`, `allowances[].share`)
 - 4.3.1.1: Where each station stands and the path material takes between them (`fitted[].what`, `fitted[].area`, `flows[].through`)
 
-## The 5 that get no type
+## The 6 that get no type
 
 | Drafted type | Why | Where its contents go |
 |---|---|---|
@@ -84,10 +86,11 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 | `site-watch` | types on main hold it | The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation. |
 | `waste-outcome` | types on main hold it | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. |
 | `asset-book-record` | it becomes fields of a type on main | Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out. |
+| `capital-plan` | types on main hold it | The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both. |
 
 ## What fixed-asset gains instead of an asset-book-record
 
-Assets stays the only writer. Finance asks for a change with a request. Neither function's specification is agreed by Torian.
+Assets stays the only writer. Finance asks for a change with a request. Torian agreed both functions' specifications on December 26, 2026.
 
 | Field | What it holds |
 |---|---|
@@ -114,10 +117,9 @@ Assets stays the only writer. Finance asks for a change with a request. Neither 
 
 It closes 6 contents of the register: 10.1.4.2 Where it was, where it goes and the day it moved; 10.1.4.2 Why it is being moved; 10.1.4.2 Who held it before and who holds it now; 10.2.4.3 The date it went into use and how long it should last; 10.3.2.4 When it was bought and when it was put to use; 10.4.1.2 What the old item would fetch today.
 
-## For Torian to choose
+## What the maintenance plan gains instead of a capital plan
 
-- Where the large things the business plans to buy are kept: in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line, or in a capital plan of their own, and the maintenance plan loses its list. Recommended: the first, because the list is already there and works, so one plan is read and approved instead of two. A plan of its own is worth it once somebody else approves the large purchases.
-- Where the cost of a build or a place is worked out line by line: in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from, or in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on. Recommended: the second, because an estimate prices one piece of work, line by line, with how far it could run over, and a forecast adds up a whole period. Two functions need such an estimate, and the forecast has no place for it.
+The large things the business plans to buy stay in the maintenance plan. Each line gains two fields: `guaranteed_by`, who guarantees the loan or lease with their own money, by people record id, where someone does; `purchase_orders`, the purchase orders placed for it, by id. What they promise and is not paid yet is worked out from them.
 
 ## Not Assets' to specify
 
@@ -138,4 +140,4 @@ It closes 6 contents of the register: 10.1.4.2 Where it was, where it goes and t
 | 9 | not applicable | a record leaves the business only through an activity of another function |
 | 10 | answered | of two writers at the same moment one is kept and the other is told ([the tables test](./on-its-own-tables-test.ts)) |
 | 11 | open | not built: a build, a closure or a dismantling that stops part way. Each has a lifecycle that can be cancelled, and what happens to its open jobs is not settled |
-| 12 | open | not built: which of these need a person's yes. The drafts say so for a construction plan (money) and a site closure (law), and Torian has not agreed it |
+| 12 | open | not built: which of these need a person's yes. The drafts say so for a construction plan (money) and a site closure (law). Each is agreed as written, with that decision class |

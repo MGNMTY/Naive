@@ -1,6 +1,6 @@
 // The record types drafted for Assets on December 23, and one shared draft that Supply Chain left to Assets, each held to today's rule: a record is a fact the business asserts.
 // A document, a section of one or a figure worked out from other records is not, and gets no type.
-// THIS IS A SPECIFICATION. None of these types is on main, and Torian has not agreed it. needed-types-test.ts holds
+// THIS IS A SPECIFICATION. Torian agreed it on 2026-12-26. needed-types-test.ts holds
 // each one to it, and fails until the types are written. needed-types-catalog.ts writes every type out in full, in
 // the form record-types.json takes: each field, what it takes, what is demanded, the references and the lifecycle.
 
@@ -233,6 +233,24 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.2.4.4", item: "What the contractor must know about the place: shut-off points, asbestos and access limits", fields: ["hidden[].what", "hidden[].place", "hidden[].before_work"] },
     ],
   },
+  {
+    type: "cost-estimate", class: "transactional", fact: "what one piece of work is expected to cost, line by line, on one day's prices, and how far it could run over",
+    leavesOut: "the purchase itself (maintenance-plan.capital_lines), the price of taking one place (property-option) and what was really spent (project.cost_to_date)",
+    writers: ["10.1.2.2", "10.2.2.2"], required: ["work", "lines"], lifecycle: "document",
+    adds: { fields: ["lines[].lasts_months", "risk"], why: "the draft cannot say how long a thing will last, nor that the work it prices is the remedy for a risk, which Risk and Compliance needs for the cost of a repair" },
+    closes: [
+      { activity: "10.1.1.3", item: "What it costs to buy or build, line by line", fields: ["lines[].part_of_life", "lines[].what", "lines[].amount", "property_option"] },
+      { activity: "10.1.2.2", item: "What each cost figure rests on", fields: ["lines[].basis", "lines[].source"] },
+      { activity: "10.1.2.2", item: "How each place would be paid for", fields: ["funding[].source", "funding[].amount"] },
+      { activity: "10.1.3.2", item: "What it is expected to cost and which budget pays", fields: ["lines[].amount", "budget"] },
+      { activity: "10.2.1.1", item: "Where the cost estimate comes from", fields: ["lines[].basis", "lines[].quote"] },
+      { activity: "10.2.1.1", item: "What it will add to or take off the running costs each year", fields: ["lines[].part_of_life", "lines[].paid", "lines[].amount"] },
+      { activity: "10.2.1.1", item: "How long it is expected to last", fields: ["lines[].lasts_months"] },
+      { activity: "10.2.1.3", item: "What the money will be spent on: land, building work, equipment, fees and contingency", fields: ["lines[].part_of_life", "lines[].amount", "reserve"] },
+      { activity: "10.2.1.3", item: "How much comes from each source: the lender, the business's own money and anyone else", fields: ["funding[].source", "funding[].amount"] },
+      { activity: "10.2.2.2", item: "What the build is now expected to cost when finished", fields: ["priced_on", "lines[].amount", "range.high"] },
+    ],
+  },
 ];
 
 /** Drafted types that get no type, and where their contents go. */
@@ -242,6 +260,7 @@ export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a d
   { type: "site-watch", why: "types on main hold it", instead: "The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation." },
   { type: "waste-outcome", why: "types on main hold it", instead: "What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type." },
   { type: "asset-book-record", why: "it becomes fields of a type on main", instead: "Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out." },
+  { type: "capital-plan", why: "types on main hold it", instead: "The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both." },
 ];
 
 /** What fixed-asset gains, so that Finance's drafted asset-book-record is not needed. Assets stays the only writer, and Finance asks with a request. */
@@ -278,11 +297,14 @@ export const FIXED_ASSET_GAINS: { readonly fields: Readonly<Record<string, strin
   ],
 };
 
-/** Real choices, for Torian. Each has a recommendation, and nothing here is chosen. */
-export const TO_CHOOSE: readonly { readonly type: string; readonly choice: string; readonly either: string; readonly or: string; readonly recommended: "either" | "or"; readonly because: string }[] = [
-  { type: "capital-plan", choice: "Where the large things the business plans to buy are kept", either: "in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line", or: "in a capital plan of their own, and the maintenance plan loses its list", recommended: "either", because: "the list is already there and works, so one plan is read and approved instead of two. A plan of its own is worth it once somebody else approves the large purchases" },
-  { type: "cost-estimate", choice: "Where the cost of a build or a place is worked out line by line", either: "in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from", or: "in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on", recommended: "or", because: "an estimate prices one piece of work, line by line, with how far it could run over, and a forecast adds up a whole period. Two functions need such an estimate, and the forecast has no place for it" },
-];
+/** What the maintenance plan gains, because it keeps the large things the business plans to buy: the drafted capital-plan is no type of its own (Torian, 2026-12-26). */
+export const MAINTENANCE_PLAN_GAINS: { readonly refs: readonly { readonly field: string; readonly to: string }[]; readonly closes: readonly Closes[] } = {
+  refs: [{ field: "capital_lines[].guaranteed_by", to: "people" }, { field: "capital_lines[].purchase_orders", to: "purchase-order" }],
+  closes: [
+    { activity: "10.2.1.2", item: "Money already promised to suppliers but not yet paid", fields: ["capital_lines[].purchase_orders"] },
+    { activity: "10.2.1.3", item: "Whether a founder guarantees the loan personally", fields: ["capital_lines[].guaranteed_by"] },
+  ],
+};
 
 /** Types another function's draft owns, or that are shared. Assets needs them and does not specify them. */
 export const OWNED_ELSEWHERE: Readonly<Record<string, string>> = {

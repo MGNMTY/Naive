@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readDataModel } from "../../records/index.ts";
 import { catalogProblems, schemaOf } from "../../records/record-catalog.ts";
 import type { Json } from "../../records/validate.ts";
-import { FIXED_ASSET_GAINS, NEEDED, NO_TYPE, OWNED_ELSEWHERE, TO_CHOOSE } from "./needed-types.ts";
+import { FIXED_ASSET_GAINS, NEEDED, MAINTENANCE_PLAN_GAINS, NO_TYPE, OWNED_ELSEWHERE } from "./needed-types.ts";
 import { SHAPES, entryOf, fieldsOf, refusals, sampleOf, type Content, type Row } from "./needed-types-faults-for-tests.ts";
 import { ENTRIES, FIXED_ASSET_FIELDS, WAITING } from "./needed-types-catalog.ts";
 import register from "./document-contents.json" with { type: "json" };
@@ -19,8 +19,8 @@ const waitsFor = (c: Content): string | null => /candidate: ([a-z-]+)/.exec(c.no
 const main = readDataModel().records.map((r) => r.id);
 const pathsOf = (type: string): ReadonlyMap<string, Readonly<Record<string, unknown>>> => new Map(fieldsOf(schemaOf(entryOf(type), SHAPES)));
 
-test("every drafted type the register waits for is needed, refused, put to Torian or another function's, once", () => {
-  const said = [...NEEDED, ...NO_TYPE, ...TO_CHOOSE].map((t) => t.type).concat(Object.keys(OWNED_ELSEWHERE));
+test("every drafted type the register waits for is needed, refused or another function's, once", () => {
+  const said = [...NEEDED, ...NO_TYPE].map((t) => t.type).concat(Object.keys(OWNED_ELSEWHERE));
   assert.deepEqual([...said].sort(), [...new Set(contents.map(waitsFor).filter((t): t is string => t !== null))].sort());
 });
 test("a needed type closes exactly the contents the register says wait for it", () => {
@@ -32,6 +32,9 @@ test("each writer is an activity of Assets, or a process with none under it", ()
 
 test("what fixed-asset gains closes exactly the contents that wait for the drafted asset-book-record", () => {
   assert.deepEqual(FIXED_ASSET_GAINS.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === "asset-book-record").map((c) => `${c.activity} ${c.item}`).sort());
+});
+test("what the maintenance plan gains closes exactly the contents that wait for the drafted capital-plan", () => {
+  assert.deepEqual(MAINTENANCE_PLAN_GAINS.closes.map((c) => `${c.activity} ${c.item}`).sort(), contents.filter((c) => waitsFor(c) === "capital-plan").map((c) => `${c.activity} ${c.item}`).sort());
 });
 test("every needed type is written out in full, once, with the class, the lifecycle and the demanded fields the table gives", () => {
   const drafts = new Set([...main]);
