@@ -38,7 +38,8 @@ const isDay = (text: string): boolean => {
   return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text;
 };
 
-/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. `due` is the day it falls due, given only for what falls due again. Pure. */
+/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. `due` is the day it falls due, given only for what falls due again. Pure.
+ * Asking for one is a fault in the program and not a failure of a run, so it throws the tagged error, as `placeOf` in acts.ts and `process` in program.ts do. The same goes for a due day that is no day. */
 export const requestIdFor = (type: Named, about?: About, due?: string | null): string => {
   if (about?.type.id === People.id) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} is about a person, and a person's id may be their name: name the record that is about them` });
   if (due && !about) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} has the due day ${due} and names no record that falls due: name it` });
