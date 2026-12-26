@@ -1,8 +1,8 @@
-// What Supply Chain's silent activities should write: a specification, not built. 49 of the 121 activities write no
-// record of a type that exists. 18 of them could today, and this file says what each writes and from what. 12 wait for a
-// record type nobody has written, and 19 are worked out each time they are read, so they rightly store nothing.
+// What Supply Chain's silent activities should write: the specification Torian agreed on 2026-12-26, not built. 40 of the 121 activities write no
+// record. 18 of them could today, and this file says what each writes and from what. Four wait for a type or a field
+// another function owns, and 18 are worked out each time they are read, so they rightly store nothing.
 // `silent-activities-test.ts` runs the 18 on a real Postgres, by the cases in `silent-activities-cases.ts`, and fails
-// until they are built. No element is changed here: what an activity writes is for a person to agree first.
+// until they are built. No element is changed here.
 import type { RecordHandle } from "../../records/record-type.ts";
 import { BillOfMaterials } from "../../records/types/bill-of-materials.record.ts";
 import { ContinuityPlan } from "../../records/types/continuity-plan.record.ts";
@@ -44,7 +44,8 @@ export type Writes = {
   readonly writes: typeof Request | typeof DecisionRecord;
   /** For a request, the types it may ask for. */
   readonly wants?: readonly [RecordHandle, ...RecordHandle[]];
-  /** What one record is for, and how its id is made, so that a second run finds it and writes nothing. */
+  /** What one record is for, and how its id is made, so that a second run finds it and writes nothing. A request is named after the
+   *  record wanted and what it is about, `wants-<type>-<subject>`, and never after the activity that asks. */
   readonly one: string;
   readonly id: string;
   /** What each field holds beside `id`, and `from` and `status`, which are the activity and `requested`, or for a decision `open`. */
@@ -67,14 +68,14 @@ const plan = (fields: Reads["fields"], notGoodEnough = "a plan that is not an ap
 export const SILENT: readonly Writes[] = [
   {
     activity: "4.1.1.8", writes: Request, wants: [Process],
-    one: "product with an approved bill of materials", id: "process-for-<product>",
+    one: "product with an approved bill of materials", id: "wants-process-<product>",
     holds: { about: "that a written procedure is needed for making the product, and which bill of materials it follows", basis: "the bill of materials" },
     reads: [{ record: BillOfMaterials, fields: ["product", "status"], missing: "nothing is made here, so nothing is written", notGoodEnough: "a bill that is not approved is not read", changed: STANDS, takenBack: STANDS }],
     leavesOut: "one request for each step of making it, which needs production-strategy",
   },
   {
     activity: "4.1.2.1", writes: Request, wants: [Forecast],
-    one: "product and month, for the next whole month", id: "forecast-<product>-<month>-baseline",
+    one: "product and month, for the next whole month", id: "wants-forecast-<product>-<month>-baseline",
     holds: { about: "the figure, which is the mean of the units ordered in each of the last three closed months, and which months those are", basis: "every sales order counted" },
     reads: [{
       record: SalesOrder, fields: ["status", "issue_date", "lines[].product", "lines[].quantity"], missing: "nothing is written, because there are no past sales to work from",
@@ -84,7 +85,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.1.2.2", writes: Request, wants: [Forecast],
-    one: "thing a customer said about an open opportunity", id: "forecast-<interaction>-customer",
+    one: "thing a customer said about an open opportunity", id: "wants-forecast-<interaction>-customer",
     holds: { about: "what the customer said, in their own words", basis: "the interaction and the opportunity" },
     reads: [
       { record: Interaction, fields: ["direction", "opportunity", "outcome"], missing: NOTHING, notGoodEnough: "one that came from us, or that kept no words, is not read", changed: STANDS, takenBack: STANDS },
@@ -99,7 +100,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.1.2.5", writes: Request, wants: [Forecast],
-    one: "forecast, product and closed month outside the line a person set", id: "forecast-<forecast>-<product>-<month>-revise",
+    one: "forecast, product and closed month outside the line a person set", id: "wants-forecast-<forecast>-<product>-<month>-revise",
     holds: { about: "what was forecast, what was ordered, and how far apart they are as a share of what was ordered, when anything was", basis: "the forecast and every sales order counted" },
     reads: [
       { record: Forecast, fields: ["kind", "status", "lines[].period", "lines[].product", "lines[].quantity"], missing: NOTHING, notGoodEnough: "one that is not an approved demand forecast, and a month that has not closed, are not read", changed: STANDS, takenBack: STANDS },
@@ -119,7 +120,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.1.5.3", writes: Request, wants: [Lease],
-    one: "place an approved distribution plan holds stock at", id: "storage-<plan>-<place>",
+    one: "place an approved distribution plan holds stock at", id: "wants-lease-<plan>-<place>",
     holds: { about: "how many cases, and how many cubic metres they fill", basis: "the plan, and every item on it the business has a record of" },
     reads: [
       { ...plan(["demand[].place", "demand[].item", "demand[].quantity"], "a plan that is not an approved distribution plan, and a line with no place or item, are not read"), changed: AGAIN },
@@ -139,7 +140,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.1.7.2", writes: Request, wants: [Supplier],
-    one: "lane a person decided to change the carrier of", id: "supplier-for-<plan>-<lane>",
+    one: "lane a person decided to change the carrier of", id: "wants-supplier-<plan>-lane-<lane>",
     holds: { about: "that a new carrier is needed, from where to where, and on what day it was decided", basis: "the decision and the plan" },
     reads: [
       { record: DecisionRecord, fields: ["status", "answer"], missing: NOTHING, notGoodEnough: "one that is still open, or answered another way, is not read", changed: STANDS, takenBack: STANDS },
@@ -148,7 +149,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.2.1.3", writes: Request, wants: [ContinuityPlan],
-    one: "supplier in use that is the only source or that is classed bottleneck or strategic", id: "continuity-plan-for-<supplier>",
+    one: "supplier in use that is the only source or that is classed bottleneck or strategic", id: "wants-continuity-plan-<supplier>",
     holds: { about: "why the supplier matters, and which items come from it", basis: "the supplier and those items" },
     reads: [
       { record: Supplier, fields: ["status", "single_source", "risk_class"], missing: NOTHING, notGoodEnough: "a candidate, suspended or retired supplier is not read", changed: STANDS, takenBack: STANDS },
@@ -157,7 +158,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.3.1.5", writes: Request, wants: [MaintenancePlan, WorkOrder],
-    one: "for a plan, the class of production equipment with no approved plan; for a work order, the machine and the day its next service is due", id: "maintenance-plan-for-production-equipment, or work-order-for-<asset>-<day>",
+    one: "for a plan, the class of production equipment with no approved plan; for a work order, the machine and the day its next service is due", id: "wants-maintenance-plan-production-equipment, or wants-work-order-<asset>-<day>",
     holds: { about: "which machines have no plan, or which machine is due and when", basis: "the machines, or the machine and the last work order" },
     reads: [
       { record: FixedAsset, fields: ["category", "status"], missing: NOTHING, notGoodEnough: "one that is disposed of or in storage is not read", changed: STANDS, takenBack: STANDS },
@@ -168,7 +169,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.3.1.6", writes: Request, wants: [WorkOrder],
-    one: "machine that is in repair with nobody asked to repair it", id: "work-order-for-<asset>-repair-<day the run saw it>",
+    one: "machine that is in repair with nobody asked to repair it", id: "wants-work-order-<asset>-repair-<day the run saw it>",
     holds: { about: "which machine is out of use", basis: "the machine" },
     reads: [
       { record: FixedAsset, fields: ["category", "status"], missing: NOTHING, notGoodEnough: "one that is not production equipment is not read", changed: STANDS, takenBack: STANDS },
@@ -179,7 +180,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.3.3.6", writes: Request, wants: [CorrectiveAction],
-    one: "inspection that rejected something or sent it to be made again", id: "corrective-action-for-<inspection>",
+    one: "inspection that rejected something or sent it to be made again", id: "wants-corrective-action-<inspection>",
     holds: { about: "what was inspected, the verdict, and each characteristic that failed with how many units", basis: "the inspection and the lot" },
     reads: [{ record: Inspection, fields: ["verdict", "item", "lot", "readings[].characteristic", "readings[].units_failed"], missing: NOTHING, notGoodEnough: "one that accepted, with a concession or without, is not read; one with no readings is asked about with its verdict alone", changed: STANDS, takenBack: STANDS }],
     leavesOut: "the cause itself, which a person accepts and corrective-action.root_cause holds",
@@ -192,13 +193,13 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.4.1.3", writes: Request, wants: [Supplier],
-    one: "logistics requirement that nobody has been given", id: "supplier-for-<plan>-<requirement>",
+    one: "logistics requirement that nobody has been given", id: "wants-supplier-<plan>-requirement-<requirement>",
     holds: { about: "the requirement, and the promise it serves", basis: "the plan" },
     reads: [plan(["requirements[].id", "requirements[].requirement", "requirements[].promise", "requirements[].met_by"])],
   },
   {
     activity: "4.4.1.6", writes: Request, wants: [Metric],
-    one: "of delivered on time, delivered in full and transport cost per unit, each one with no measure", id: "metric-<delivered-on-time, delivered-in-full or transport-cost-per-unit>",
+    one: "of delivered on time, delivered in full and transport cost per unit, each one with no measure", id: "wants-metric-<delivered-on-time, delivered-in-full or transport-cost-per-unit>",
     holds: { about: "the measure, and how it is worked out: the share of deliveries that arrived by the day promised, the share of deliveries that arrived with nothing short, damaged or refused, or the cost of carriage over the units delivered", basis: "the plan" },
     reads: [
       plan(["name"]),
@@ -207,7 +208,7 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.4.4.3", writes: Request, wants: [FixedAsset],
-    one: "planned run with nothing to drive it", id: "vehicle-for-<plan>-<run>",
+    one: "planned run with nothing to drive it", id: "wants-fixed-asset-<plan>-<run>",
     holds: { about: "which run, from where, and why its vehicle cannot go", basis: "the plan, and the vehicle when the business has a record of it" },
     reads: [
       plan(["dispatches[].id", "dispatches[].vehicle", "dispatches[].carrier", "dispatches[].from_place"], "a plan that is not an approved distribution plan, and a run a carrier makes, are not read"),
@@ -217,23 +218,22 @@ export const SILENT: readonly Writes[] = [
   },
   {
     activity: "4.4.4.4", writes: Request, wants: [Invoice],
-    one: "received invoice that bills again what an earlier one billed", id: "invoice-<invoice>-billed-twice",
+    one: "received invoice that bills again what an earlier one billed", id: "wants-invoice-<invoice>-billed-twice",
     holds: { about: "the supplier's number and both invoices", basis: "both invoices" },
     reads: [{ record: Invoice, fields: ["direction", "status", "supplier", "invoice_number", "issue_date"], missing: NOTHING, notGoodEnough: "a void or issued one, and one with no number or supplier, is not read", changed: STANDS, takenBack: STANDS }],
     leavesOut: "the rate and the weight against the shipment, because no invoice names its shipment",
   },
 ];
 
-/** The silent activities that wait for a record type nobody has written, by the type. */
+/** The silent activities that wait: for a type Assets owns, for what sending a standard to a maker writes, and for the lines and the review day External Relationships gives contract. */
 export const WAITING: Readonly<Record<string, readonly string[]>> = {
-  "production-strategy": ["4.1.1.1", "4.1.1.5", "4.1.1.6", "4.1.1.7", "4.1.1.9", "4.1.3.6"],
-  "quality-standard": ["4.1.8.1", "4.1.8.2", "4.1.8.3"],
-  "supplier-contract": ["4.2.3.3", "4.2.3.4"],
-  "plant-event": ["4.3.2.3"],
+  "workplace-layout": ["4.1.1.9"],
+  "quality-standard": ["4.1.8.3"],
+  "contract": ["4.2.3.3", "4.2.3.4"],
 };
 
 /** The silent activities whose output is worked out each time it is read, so storing it would keep a second copy. */
 export const WORKED_OUT: readonly string[] = [
   "4.1.2.4", "4.1.2.7", "4.1.4.1", "4.1.5.8", "4.1.5.11", "4.1.5.12", "4.2.1.4", "4.2.1.5", "4.2.5.4", "4.3.1.1",
-  "4.3.2.5", "4.3.2.6", "4.3.3.5", "4.4.1.5", "4.4.2.3", "4.4.3.1", "4.4.3.3", "4.4.4.2", "4.4.5.4",
+  "4.3.2.6", "4.3.3.5", "4.4.1.5", "4.4.2.3", "4.4.3.1", "4.4.3.3", "4.4.4.2", "4.4.5.4",
 ];

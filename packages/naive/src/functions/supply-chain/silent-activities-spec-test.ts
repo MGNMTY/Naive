@@ -14,9 +14,9 @@ const ok = (holds: boolean, says: string, saw = ""): void => {
 
 // The specification itself: it covers every silent activity once, and names only fields that exist.
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
-const silent = register.rows.filter((r) => r.writes.length === 0).map((r) => r.activity).toSorted();
+const silent = register.rows.filter((r) => r.writes.every((w) => SILENT.some((x) => x.activity === r.activity && x.writes.id === w))).map((r) => r.activity).toSorted();
 const said = [...SILENT.map((s) => s.activity), ...Object.values(WAITING).flat(), ...WORKED_OUT].toSorted();
-ok(JSON.stringify(said) === JSON.stringify(silent), `the ${silent.length} activities the register says write no record are each here once`, `not the same: ${[...said.filter((a) => !silent.includes(a)), ...silent.filter((a) => !said.includes(a))].join(", ") || "one is here twice"}`);
+ok(JSON.stringify(said) === JSON.stringify(silent), `the ${silent.length} activities the register says write nothing but what is said here are each here once`, `not the same: ${[...said.filter((a) => !silent.includes(a)), ...silent.filter((a) => !said.includes(a))].join(", ") || "one is here twice"}`);
 const unknown = SILENT.flatMap((s) => [...s.reads.flatMap((r) => r.fields.map((f) => [r.record.id, f] as const)), ...Object.keys(s.holds).map((f) => [s.writes.id, f] as const)].filter(([t, f]) => !definesPath(t, f)).map(([t, f]) => `${s.activity} ${t}.${f}`));
 ok(unknown.length === 0, "every field it reads or writes is one its record type defines", unknown.join(", "));
 const bare = SILENT.filter((s) => { const mine = CASES.filter((c) => c.activity === s.activity); return !mine.some((c) => c.leaves.length > 0) || !mine.some((c) => c.leaves.length === 0); });
@@ -28,5 +28,10 @@ const untried = [
 ok(untried.length === 0, `each of the ${TRIALS.length / 4} records read is tried missing, not good enough, changed and taken back`, untried.join(", "));
 const still = TRIALS.filter((c) => c.then === undefined && JSON.stringify(c.given) === JSON.stringify(good(c.activity).given) && JSON.stringify(c.leaves) !== JSON.stringify(good(c.activity).leaves)).map((c) => `${c.activity} ${c.says}`);
 ok(still.length === 0, "no trial expects something else from the records of the good case", still.join(", "));
+const misnamed = SILENT.filter((s) => s.wants && !s.id.split(", or ").every((id) => s.wants?.some((w) => id.startsWith(`wants-${w.id}-`)))).map((s) => `${s.activity} ${s.id}`);
+ok(misnamed.length === 0, "every request is named after the record wanted and what it is about, never after who asks", misnamed.join("; "));
+const shapes = SILENT.flatMap((s) => s.id.split(", or ").map((id) => ({ activity: s.activity, shape: id.replace(/<[^>]+>/g, "<>") })));
+const shared = shapes.filter((x) => shapes.some((y) => y.activity !== x.activity && y.shape === x.shape)).map((x) => `${x.activity} ${x.shape}`);
+ok(shared.length === 0, "no two activities can give one name to different wants", shared.join("; "));
 console.log(`${pass} pass, ${fail} fail`);
 if (fail > 0) process.exitCode = 1;
