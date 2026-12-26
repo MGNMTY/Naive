@@ -1,0 +1,45 @@
+{
+  "id": "finance-silent-activities",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542",
+    "EE-543"
+  ],
+  "no_design": "A specification and its failing tests for a person to read. No element, program or record type changes, so there is nothing built to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-543",
+        "case": "Every record a silent activity reads says what the activity does when it is missing (for each of the five reasons), not good enough, changed or taken back",
+        "test": "packages/naive/src/checks/silent-activities-test.ts"
+      },
+      {
+        "source": "EE-543",
+        "case": "A wait or an ask with no time limit is refused",
+        "test": "packages/naive/src/checks/silent-activities-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "A record that neither the element nor the design page names says why the activity should write it",
+        "test": "packages/naive/src/checks/silent-activities-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "Each of the 83 activities stores what its specification says and nothing that no record type holds",
+        "test": "packages/naive/src/checks/silent-activities-acceptance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/silent-activities-acceptance-test.ts"
+    ],
+    "skeleton": null,
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}
