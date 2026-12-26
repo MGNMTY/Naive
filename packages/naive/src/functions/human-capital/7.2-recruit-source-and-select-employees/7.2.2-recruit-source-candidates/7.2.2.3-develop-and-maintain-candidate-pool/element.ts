@@ -4,15 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { HumanCapitalAgent, NoContactDetailsInAnyRecordControl, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 21699, name: "Develop and maintain candidate pool"
 // APQC PCF 8.0, element 21699, definition: "Cultivating relationships with potential job candidates even when there are no immediate openings. Building the talent pipeline for potential future hiring needs."
 // Ours, printed from the slots below, name: "Build the relationship with people the business may want to hire later"
-// Ours, printed from the slots below, definition: "Build the relationship with people the business may want to hire later, so that people the business may want to hire later and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the stakeholder profile record. What the business owes them is stated by nothing, because no record says what the business owes a person it may hire later. Who speaks to them, and how often, is stated by the relationship record. What has passed between them is stated by the relationship record. How it stands now is seen from the relationship record. It starts when a job requisition is approved or the founder seeks a cofounder. It reads the relationship, party and stakeholder profile records. It is held to the rule that no record holds contact details. The human capital agent performs it. It writes the relationship record."
+// Ours, printed from the slots below, definition: "Build the relationship with people the business may want to hire later, so that people the business may want to hire later and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the stakeholder profile record. What the business owes them is stated by nothing, because no record says what the business owes a person it may hire later. Who speaks to them, and how often, is stated by the relationship record. What has passed between them is stated by the relationship record. How it stands now is seen from the relationship record. It starts when a job requisition is approved or the founder seeks a cofounder. It reads the relationship, party and stakeholder profile records. It is held to the rule that no record holds contact details. The human capital agent performs it. It writes the relationship and consent records."
 export const e7_2_2_3: Element = {
   id: "7.2.2.3", level: 4, parent: E7_2_2,
   pcf_id: 21699,
@@ -25,7 +24,10 @@ export const e7_2_2_3: Element = {
     history: proposed({ record: Relationship }, TEMPLATE_DRAFT),
     health: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: Consent, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },

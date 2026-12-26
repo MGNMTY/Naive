@@ -13,8 +13,8 @@ import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.reco
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const TradeGroupProposed = owed("trade-group-proposed", "trigger", "an event with no module yet", "a trade group is proposed");
 const MembershipRenewalDue = owed("membership-renewal-due", "trigger", "a schedule with no module yet", "a membership's renewal falls due");
 const MembershipReviewFailed = owed("membership-review-failed", "trigger", "an event with no module yet", "a membership's review shows it no longer serves its purpose");

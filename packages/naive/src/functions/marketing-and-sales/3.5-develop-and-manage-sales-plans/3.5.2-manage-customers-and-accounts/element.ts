@@ -8,11 +8,11 @@ import { CommitAndEndAreAPersonsActsControl, CustomerAccount, CustomerContract, 
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const OpportunityWon = owed("opportunity-won", "trigger", "an event with no module yet", "an opportunity is won");
 const KeyAccountPlanReviewDue = owed("key-account-plan-review-due", "trigger", "a schedule with no module yet", "a key account plan's review falls due");
 

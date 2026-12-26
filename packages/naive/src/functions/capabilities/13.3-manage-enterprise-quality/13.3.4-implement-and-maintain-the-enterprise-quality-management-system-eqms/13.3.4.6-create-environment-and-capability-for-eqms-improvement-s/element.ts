@@ -6,12 +6,13 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { CapabilitiesAgent, EqmsAssessment, EqmsAssessmentComputation, QualityPlan, QualitySupportRequest } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
+import { PeopleProgram } from "../../../../../records/types/people-program.record.ts";
 import { Postmortem } from "../../../../../records/types/postmortem.record.ts";
 
 // APQC PCF 8.0, element 17504, name: "Create environment and capability for EQMS improvement(s)"
 // APQC PCF 8.0, element 17504, definition: "Rewarding excellence in quality. Create and maintain quality partnerships. Maintain talent capabilities and competencies. Incorporate EQMS messaging into communication channels. Transfer proven EQMS methods. Consider factors such as EQMS reviews and gap assessments and the alignment and compatibility of business processes and quality. Adopt Lean principles."
 // Ours, printed from the slots below, name: "Build the capability for improving the quality system"
-// Ours, printed from the slots below, definition: "Build the capability for improving the quality system, so that the business can do what improving the quality system asks of it when it is needed. What it lets the business do is stated by the quality plan record. How well it can do it today is stated by eqms assessment, which activity 13.3.4.5 computes. How well it needs to is stated by the quality plan record. It rests on a quality support request that activity 13.3.4.6 raises. What the shortfall costs is stated by nothing, because no record says what it costs when the quality system does not improve. Who answers for it is stated by the decision rights record. It starts when the quality plan record is written or the eqms assessment record is written. It reads the quality plan, postmortem, metric reading and eqms assessment records. It is held to the decision rights record. The capabilities agent performs it. It raises a quality support request."
+// Ours, printed from the slots below, definition: "Build the capability for improving the quality system, so that the business can do what improving the quality system asks of it when it is needed. What it lets the business do is stated by the quality plan record. How well it can do it today is stated by eqms assessment, which activity 13.3.4.5 computes. How well it needs to is stated by the quality plan record. It rests on a quality support request that activity 13.3.4.6 raises. What the shortfall costs is stated by nothing, because no record says what it costs when the quality system does not improve. Who answers for it is stated by the decision rights record. It starts when the quality plan record is written or the eqms assessment record is written. It reads the quality plan, postmortem, metric reading and eqms assessment records. It is held to the decision rights record. The capabilities agent performs it. It writes the people program record. It raises a quality support request."
 export const e13_3_4_6: Element = {
   id: "13.3.4.6", level: 4, parent: E13_3_4,
   pcf_id: 17504,
@@ -24,7 +25,10 @@ export const e13_3_4_6: Element = {
     shortfall: proposed({ none: "no record says what it costs when the quality system does not improve" }, TEMPLATE_DRAFT),
     owner: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: QualitySupportRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: QualitySupportRequest, type: "stored", place: "inside" },
+    { record: PeopleProgram, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: QualityPlan, place: "inside" },

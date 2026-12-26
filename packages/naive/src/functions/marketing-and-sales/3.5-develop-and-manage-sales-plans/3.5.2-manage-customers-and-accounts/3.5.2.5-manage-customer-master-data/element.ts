@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, CustomerAccount, CustomerMeasuresComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 14208, name: "Manage customer master data"
 // APQC PCF 8.0, element 14208, definition: "Managing the corpus of data relating all customers acquired over time. Manage the storage, maintenance, access, revision, and usage of all data on customers. Ensure its security, and determine legitimate use cases that are beneficial to the organization."

@@ -4,10 +4,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { CompetenceTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 20020, name: "Manage certifications and skills"
 // APQC PCF 8.0, element 20020, definition: "Reviewing, processing and issuing certifications and accrediting skills and competencies."

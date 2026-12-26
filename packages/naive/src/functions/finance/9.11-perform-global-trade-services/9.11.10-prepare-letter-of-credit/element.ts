@@ -11,10 +11,10 @@ import { FinancialInstrument } from "../../../../records/types/financial-instrum
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LetterOfCreditCalledFor = owed("letter-of-credit-called-for", "trigger", "an event with no module yet", "a trade contract calls for a letter of credit");
 
 // APQC PCF 8.0, element 14098, name: "Prepare letter of credit"

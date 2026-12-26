@@ -7,18 +7,17 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { RequestTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_4_2 } from "../../../service-delivery/handles.ts";
-import { ClusterArticleApproved, ConsentControl, CustomerRequestOpened, CustomerServiceAgent, FileBugRequest, HelpArticle, OpenOpportunityRequest, QuestionCluster, ReplyDocument, RouteToOwnerRequest } from "../../../shared/owed.ts";
-import { owed } from "../../../../records/record-type.ts";
+import { ClusterArticleApproved, CustomerRequestOpened, CustomerServiceAgent, FileBugRequest, HelpArticle, OpenOpportunityRequest, QuestionCluster, ReplyDocument, RouteToOwnerRequest } from "../../../shared/owed.ts";
 import { Activity } from "../../../../records/types/activity.record.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10388, name: "Manage customer service problems, requests, and inquiries"
 // APQC PCF 8.0, element 10388, definition: "Handling the requests and inquiries from customers that seek information regarding the organization's products/services. Obtain the customer requests online and by phone. Direct these requests to higher-level representatives. Approve requests, and respond to customers."
@@ -58,7 +57,7 @@ export const e6_2_2: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: SupportPolicy, source: E6 },
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
     { ref: PublicationPolicy, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),

@@ -12,10 +12,10 @@ import { MarketingMessage } from "../../../../records/types/marketing-message.re
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { StrategyBrief } from "../../../../records/types/strategy-brief.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CommunityProfileApproved = owed("community-profile-approved", "trigger", "an event with no module yet", "the community profile is approved");
 const CommunityProgramRoundDue = owed("community-program-round-due", "trigger", "a schedule with no module yet", "a community program's round falls due");
 

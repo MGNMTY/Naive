@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, MarketingAndSalesAgent, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 14209, name: "Manage sales partner/alliance master data"
 // APQC PCF 8.0, element 14209, definition: "Managing the repository of data relating to the organization's partners/alliances over time. Store, maintain, access, revise, and use all data on partners/alliances. Manage data. Ensure its security. Determine legitimate use cases that are beneficial to the organization."

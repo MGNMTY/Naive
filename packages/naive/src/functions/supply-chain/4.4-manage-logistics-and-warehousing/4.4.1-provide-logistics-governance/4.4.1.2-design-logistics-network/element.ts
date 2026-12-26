@@ -4,12 +4,10 @@ import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CarrierPerformanceComputation, InboundPerformanceComputation, ProductionStrategy, SupplyChainAgent, TransportCostComputation } from "../../../../shared/owed.ts";
 import { E4_4_1, E4_4_1_5, E4_4_2_3, E4_4_4_2 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10344, name: "Design logistics network"
 // APQC PCF 8.0, element 10344, definition: "Developing a network for logistical activities. Create a network of entities through which materials and information flow, encompassing all related activities associated with the flow of transformation of products."

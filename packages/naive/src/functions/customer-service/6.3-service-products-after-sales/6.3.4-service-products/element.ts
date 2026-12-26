@@ -11,6 +11,7 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -19,7 +20,6 @@ import { SurveyResponse } from "../../../../records/types/survey-response.record
 import { Survey } from "../../../../records/types/survey.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ProductServiceRequested = owed("product-service-requested", "trigger", "a request with no module yet", "a customer asks for service on a product");
 
 // APQC PCF 8.0, element 10218, name: "Service products"

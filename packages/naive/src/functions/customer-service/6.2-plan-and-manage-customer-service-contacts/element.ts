@@ -4,18 +4,16 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { ProcessTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { ComplaintSatisfactionComputation, HandlingSatisfactionComputation, HelpArticle, IncidentReportDocument, ReplyDocument } from "../../shared/owed.ts";
-import { owed } from "../../../records/record-type.ts";
 import { Activity } from "../../../records/types/activity.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Process } from "../../../records/types/process.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
+import { Relationship } from "../../../records/types/relationship.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
 import { ReturnAuthorisation } from "../../../records/types/return-authorisation.record.ts";
 import { SupportCase } from "../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10379, name: "Plan and manage customer service contacts"
 // APQC PCF 8.0, element 10379, definition: "Planning and administering workforce operations for customer service provision by taking care of customer services requests/inquiries, as well as the complaints. Suggested KPIs"

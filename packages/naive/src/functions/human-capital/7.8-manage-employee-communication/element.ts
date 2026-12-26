@@ -3,7 +3,8 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../metamodel/head-nouns.ts";
 import { TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { EmployeeCommunication, SurveyScoreComputation } from "../../shared/owed.ts";
+import { SurveyScoreComputation } from "../../shared/owed.ts";
+import { EmployeeCommunication } from "../../../records/types/employee-communication.record.ts";
 import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
 
 // APQC PCF 8.0, element 21451, name: "Manage employee communication"

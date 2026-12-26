@@ -4,14 +4,12 @@ import { type Element, derived, hole, objectOf, proposed } from "../../../../met
 import { CostTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT, VERB_CLASS } from "../../../../metamodel/sources.ts";
 import { Founder } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../../../records/types/money-account.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10900, name: "Analyze, negotiate, resolve, and confirm bank fees"
 // APQC PCF 8.0, element 10900, definition: "Studying and finalizing bank fees for services provided by banks. Negotiate and finalize nominal fees that bank charges for various services, such as requesting a deposit slip or counter check or certifying papers."

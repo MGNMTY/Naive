@@ -16,8 +16,8 @@ import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AuditorAskedForControlsReport = owed("auditor-asked-for-controls-report", "trigger", "a request with no module yet", "an auditor asks for a report on the controls");
 const RegulatorAskedForControlsReport = owed("regulator-asked-for-controls-report", "trigger", "a request with no module yet", "a regulator asks for a report on the controls");
 

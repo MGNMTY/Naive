@@ -8,14 +8,15 @@ import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_2, E2_1_3, E2_1_4 } from "../../../products/handles.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { AccessAndRetentionDecision, ConsentControl, CustomerServiceAgent, ProductRegistration } from "../../../shared/owed.ts";
+import { AccessAndRetentionDecision, CustomerServiceAgent, ProductRegistration } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RegistrableUnitSold = owed("registrable-unit-sold", "trigger", "an event with no module yet", "a registrable unit is sold");
 const CustomerRegisteredUnit = owed("customer-registered-unit", "trigger", "an event with no module yet", "a customer registers a unit");
 
@@ -42,7 +43,7 @@ export const e6_3_1: Element = {
     { record: SalesOrder, place: "inside" },
     { record: Relationship, place: "inside" },
   ], VIEW_DRAFT),
-  controls: proposed([{ ref: ConsentControl, source: BUSINESS }], VIEW_DRAFT),
+  controls: proposed([{ ref: Consent, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([
     { kind: "event", ref: RegistrableUnitSold },

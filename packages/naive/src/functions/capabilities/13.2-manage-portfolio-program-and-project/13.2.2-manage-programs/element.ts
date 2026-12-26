@@ -12,8 +12,8 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ProjectsShareGoal = owed("projects-share-goal", "trigger", "an event with no module yet", "two or more projects share a goal");
 const ProgramReviewDue = owed("program-review-due", "trigger", "a schedule with no module yet", "the program review falls due");
 

@@ -4,15 +4,13 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, SustainabilityStatementDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 21601, name: "Perform sustainability reporting"
 // APQC PCF 8.0, element 21601, definition: "Conducting and supporting sustainability reporting. Collect, analyze, and report sustainability performance to requirements. Align reporting across functional units and support teams."

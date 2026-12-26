@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ConsentLimitsControl, HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10468, name: "Archive and retain records of non-hires"
 // APQC PCF 8.0, element 10468, definition: "Retaining and storing the records of the candidates who were rejected and not hired to ensure future availability in case the need arises. Create a centralized repository of profiles. Label these records in order to readily identify them. Add remarks for any future consideration."
@@ -26,7 +24,7 @@ export const e7_2_5_4: Element = {
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: Relationship, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },

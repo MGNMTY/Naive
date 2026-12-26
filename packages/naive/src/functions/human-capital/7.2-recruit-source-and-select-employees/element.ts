@@ -4,9 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { WorkerTemplate } from "../../metamodel/head-nouns.ts";
 import { TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { EmploymentContract, JobRequisition } from "../../shared/owed.ts";
-import { owed } from "../../../records/record-type.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10410, name: "Recruit, source, and select employees"
 // APQC PCF 8.0, element 10410, definition: "Determining and handling employee requirements. Recruit or source the candidates as per the requirements. Screen and select the most appropriate candidates. Take care of the newly hired and re-hired employees. Maintain records of information for all applicants. Suggested KPIs"

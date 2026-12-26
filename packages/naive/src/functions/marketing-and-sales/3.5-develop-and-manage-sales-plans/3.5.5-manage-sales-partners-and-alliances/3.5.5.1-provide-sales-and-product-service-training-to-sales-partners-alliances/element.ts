@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { TrainingTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, MarketingContent, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10211, name: "Provide sales and product/service training to sales partners/alliances"
 // APQC PCF 8.0, element 10211, definition: "Imparting guidance and instruction to sales partners/alliances concerning products/services. Distribute literature about the organization's products/services. Conduct workshops. Disseminate useful media content to engage and enlighten partners. Create communities through group engagements."

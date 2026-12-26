@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { ClassificationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { HumanCapitalAgent, JobRequisition } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { Skill } from "../../../../../../records/types/skill.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20124, name: "Complete position classification and level of experience"
 // APQC PCF 8.0, element 20124, definition: "Identifying the requirements for the position to be filled. Determine the experience and skills necessary to perform the tasks outlined."

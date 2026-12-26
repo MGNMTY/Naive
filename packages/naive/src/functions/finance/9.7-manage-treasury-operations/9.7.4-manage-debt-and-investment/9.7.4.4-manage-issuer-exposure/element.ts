@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { FinancialPosition } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { FinanceAgent, InvestmentPolicyControl, IssuerExposure, IssuerExposureComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10910, name: "Manage issuer exposure"
 // APQC PCF 8.0, element 10910, definition: "Managing the exposure incurred by the issuer for providing credit to the borrower."

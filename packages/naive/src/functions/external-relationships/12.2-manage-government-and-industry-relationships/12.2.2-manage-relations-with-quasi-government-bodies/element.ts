@@ -15,8 +15,8 @@ import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AgencyNamed = owed("agency-named", "trigger", "an event with no module yet", "an agency the business must deal with is named");
 const AuditInquiryRouted = owed("audit-inquiry-routed", "trigger", "a request with no module yet", "an audit inquiry is routed to External relationships");
 const AgencyMeetingDue = owed("agency-meeting-due", "trigger", "a schedule with no module yet", "a meeting with an agency falls due");

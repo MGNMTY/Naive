@@ -18,9 +18,9 @@ import { Metric } from "../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SustainabilityStrategyAccepted = owed("sustainability-strategy-accepted", "trigger", "an event with no module yet", "Strategy's sustainability strategy is accepted");
 const DisclosureDutyArisen = owed("disclosure-duty-arisen", "trigger", "an event with no module yet", "a disclosure duty arises");
 

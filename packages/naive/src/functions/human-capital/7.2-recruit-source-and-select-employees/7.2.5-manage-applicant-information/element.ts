@@ -10,8 +10,8 @@ import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CandidateEnteredPool = owed("candidate-entered-pool", "trigger", "an event with no module yet", "a candidate enters the pool");
 
 // APQC PCF 8.0, element 10444, name: "Manage applicant information"

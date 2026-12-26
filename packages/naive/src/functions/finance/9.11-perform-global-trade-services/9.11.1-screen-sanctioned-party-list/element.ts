@@ -11,12 +11,12 @@ import { CustomerAccount, FinanceAgent, ShipmentBooked, SupplierAdded } from "..
 import { owed } from "../../../../records/record-type.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { TradeScreening } from "../../../../records/types/trade-screening.record.ts";
 
 const ScreeningMatchDecision = owed("screening-match", "decision", "a decision kind with no module yet", "how a sanctions screening match is settled");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CustomerAdded = owed("customer-added", "trigger", "an event with no module yet", "a new customer is added");
 const InvestorAdded = owed("investor-added", "trigger", "an event with no module yet", "a new investor is added");
 const RestrictedPartyListUpdated = owed("restricted-party-list-updated", "trigger", "an event with no module yet", "a restricted party list is updated");

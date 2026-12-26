@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, DeliverReportRequest, FinanceAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Artifact } from "../../../../../records/types/artifact.record.ts";
 import { ControlTest } from "../../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../../records/types/control.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10924, name: "Report to regulators, share-/debt-holders, securities exchanges, etc."
 // APQC PCF 8.0, element 10924, definition: "Reporting to regulators, shareholders, debt holders, securities exchanges, etc. about IT regulations and pertinent data."

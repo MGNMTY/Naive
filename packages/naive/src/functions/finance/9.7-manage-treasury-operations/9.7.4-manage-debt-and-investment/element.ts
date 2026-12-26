@@ -21,9 +21,9 @@ import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RaiseOpened = owed("raise-opened", "trigger", "an event with no module yet", "a raise opens");
 const FinancialInstrumentSigned = owed("financial-instrument-signed", "trigger", "an event with no module yet", "a financial instrument is signed");
 const RestructuringDecided = owed("restructuring-decided", "trigger", "an event with no module yet", "a restructuring decision is made in Strategy");

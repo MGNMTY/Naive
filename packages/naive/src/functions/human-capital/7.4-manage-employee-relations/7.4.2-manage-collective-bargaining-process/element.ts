@@ -11,8 +11,8 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { FounderAgreement } from "../../../../records/types/founder-agreement.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LaborAgreementDecision = owed("labor-agreement", "decision", "a decision kind with no module yet", "labor agreement");
 const BargainingRequested = owed("bargaining-requested", "trigger", "a request with no module yet", "an employee representative asks to bargain");
 const LaborAgreementNearEnd = owed("labor-agreement-near-end", "trigger", "a schedule with no module yet", "a labor agreement nears its end");

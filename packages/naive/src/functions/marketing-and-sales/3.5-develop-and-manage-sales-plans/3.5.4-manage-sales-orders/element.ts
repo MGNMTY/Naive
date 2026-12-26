@@ -16,12 +16,12 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const QuoteAccepted = owed("quote-accepted", "trigger", "an event with no module yet", "a customer accepts a quote");
 const OrderPlacedDirectly = owed("order-placed-directly", "trigger", "an event with no module yet", "a customer places an order directly");
 

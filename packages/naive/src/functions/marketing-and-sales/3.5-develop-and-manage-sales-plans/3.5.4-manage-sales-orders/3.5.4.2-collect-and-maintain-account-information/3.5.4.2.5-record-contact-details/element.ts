@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { CustomerAccount, Founder } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Connection } from "../../../../../../records/types/connection.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10205, name: "Record contact details"
 // APQC PCF 8.0, element 10205, definition: "Documenting contact information."

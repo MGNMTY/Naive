@@ -3,12 +3,10 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { owed } from "../../../records/record-type.ts";
 import { BoardMeeting } from "../../../records/types/board-meeting.record.ts";
 import { Board } from "../../../records/types/board.record.ts";
 import { Disclosure } from "../../../records/types/disclosure.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 11012, name: "Manage relations with board of directors"
 // APQC PCF 8.0, element 11012, definition: "Maintaining relations with representatives of the stockholders. Establish corporate management-related policies and to make decisions on major company issues. Implement practices designed to engender communication, trust, and cooperation."

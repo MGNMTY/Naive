@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { WorkerTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { EmploymentContract, Founder, FounderAgreementRequest, JobRequisition, ProvisionAccessRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { FounderAgreement } from "../../../../../records/types/founder-agreement.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Role } from "../../../../../records/types/role.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10465, name: "Hire candidate"
 // APQC PCF 8.0, element 10465, definition: "Wrapping up the process for hiring candidates. Agree to all hiring terms and conditions. Have the candidate accept and sign the job offer."

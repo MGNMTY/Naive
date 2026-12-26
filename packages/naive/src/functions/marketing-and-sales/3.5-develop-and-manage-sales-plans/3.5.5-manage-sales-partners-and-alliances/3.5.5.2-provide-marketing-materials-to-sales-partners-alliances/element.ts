@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, MarketingContent, PartnerAgreement } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 18641, name: "Provide marketing materials to sales partners/alliances"
 // APQC PCF 8.0, element 18641, definition: "Distributing marketing materials and sales brochures to entities that the company partners with."

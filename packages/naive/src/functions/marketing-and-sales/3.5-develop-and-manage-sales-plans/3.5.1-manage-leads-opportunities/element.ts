@@ -15,9 +15,9 @@ import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LeadArrived = owed("lead-arrived", "trigger", "an event with no module yet", "a lead arrives, inbound, from a campaign or by referral");
 const PipelineReviewDue = owed("pipeline-review-due", "trigger", "a schedule with no module yet", "the daily or weekly pipeline review falls due");
 

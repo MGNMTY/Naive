@@ -4,10 +4,11 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ChannelPerformanceComputation, CommunicationCalendarDocument, CommunicationStrategyDocument, ConsentControl, InternalCommunicationRequest, MarketingAndSalesAgent, MissionCommunicationRequested, StrategyBriefCommunicationRequested, VisionCommunicationRequested } from "../../../shared/owed.ts";
+import { ChannelPerformanceComputation, CommunicationCalendarDocument, CommunicationStrategyDocument, InternalCommunicationRequest, MarketingAndSalesAgent, MissionCommunicationRequested, StrategyBriefCommunicationRequested, VisionCommunicationRequested } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
@@ -57,7 +58,7 @@ export const e3_2_6: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([

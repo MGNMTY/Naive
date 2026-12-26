@@ -16,8 +16,8 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LenderPacketDocument = owed("lender-packet", "document-kind", "a document kind with no module yet", "lender packet");
 const RecordTheDebtRaiseAndFacilityRequest = owed("record-the-debt-raise-and-facility", "request", "a request kind with no module yet", "record the debt raise and facility");
 const ApprovedLenderProfileControl = owed("approved-lender-profile", "control", "a rule the function views name, with no module yet", "approved lender profile");

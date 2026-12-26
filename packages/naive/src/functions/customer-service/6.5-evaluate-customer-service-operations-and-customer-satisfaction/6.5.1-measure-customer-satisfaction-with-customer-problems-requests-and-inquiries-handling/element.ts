@@ -15,12 +15,12 @@ import { MetricReading } from "../../../../records/types/metric-reading.record.t
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { SurveyResponse } from "../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../records/types/survey.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SupportCaseClosed = owed("support-case-closed", "trigger", "an event with no module yet", "a support case closes");
 const WeeklyContactReviewDue = owed("weekly-contact-review-due", "trigger", "a schedule with no module yet", "the review window rolls over and the weekly contact review is due");
 const QuestionClusterCrossedLine = owed("question-cluster-crossed-line", "trigger", "an event with no module yet", "a question cluster crosses the line for a frequent question");

@@ -12,8 +12,8 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const JobRequisitionApproved = owed("job-requisition-approved", "trigger", "an event with no module yet", "a job requisition is approved");
 const CofounderSought = owed("cofounder-sought", "trigger", "an event with no module yet", "the founder seeks a cofounder");
 

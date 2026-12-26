@@ -4,12 +4,10 @@ import { RequirementTemplate, StrategyTemplate } from "../../../../metamodel/hea
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_1 } from "../../../handles.ts";
 import { CustomerContract, ProceedWithChangeDecision, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20061, name: "Understand customer requirements and define refine approach"
 // APQC PCF 8.0, element 20061, definition: "Taking the customer requirements for a solution and applying those requirements to a refined approach for service."

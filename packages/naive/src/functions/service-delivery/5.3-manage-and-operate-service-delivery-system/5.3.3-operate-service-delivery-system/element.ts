@@ -9,11 +9,11 @@ import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW
 import { E5, E5_3, E5_3_4 } from "../../handles.ts";
 import { FunctionSwitchControl, ServiceDeliveryAgent, ServicePerformanceComputation, ServiceRun, ServiceSystem } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ServiceRunDue = owed("service-run-due", "trigger", "a schedule with no module yet", "a scheduled run falls due under a live system and a sold service");
 
 // APQC PCF 8.0, element 21637, name: "Operate service delivery system"

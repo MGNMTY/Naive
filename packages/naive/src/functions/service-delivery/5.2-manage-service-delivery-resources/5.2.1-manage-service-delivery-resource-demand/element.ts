@@ -13,11 +13,11 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const OpportunityStageChanged = owed("opportunity-stage-changed", "trigger", "an event with no module yet", "an opportunity changes stage");
 const ServiceEngagementSigned = owed("service-engagement-signed", "trigger", "an event with no module yet", "a service engagement is signed");
 const ServiceEngagementClosed = owed("service-engagement-closed", "trigger", "an event with no module yet", "a service engagement is closed");

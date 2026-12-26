@@ -13,10 +13,10 @@ import { LoyaltyProgram } from "../../../../records/types/loyalty-program.record
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RepeatCustomersCrossedLine = owed("repeat-customers-crossed-line", "trigger", "an event with no module yet", "repeat customers cross a line the founder set");
 const LoyaltyProgramReviewDue = owed("loyalty-program-review-due", "trigger", "a schedule with no module yet", "the loyalty program's review falls due");
 
