@@ -10,9 +10,9 @@
 //   left.tables    { vision: 1, ... }    how many rows each record type's own table holds
 //   left.differ    []                    each record whose row says something else than its newest version
 //
-// The process itself still reads `version` (./postgres-keeper.ts, `read`), so this proves what is kept in the tables, and
-// `ask` proves that a question in SQL finds it there under the person's own rights. It does not prove that a process asks
-// the tables: not one does yet.
+// A process still reads whole records out of `version` (./postgres-keeper.ts, `read`). The store can now answer a question
+// from a table's own columns (`only` and `tally` in ../../store/postgres/records.ts), and no process asks one yet. So this
+// proves what is kept in the tables, and `ask` proves that a question in SQL finds it there under the person's own rights.
 //
 // It prints each table it filled, with the first rows, so a person can read the columns themselves.
 //
