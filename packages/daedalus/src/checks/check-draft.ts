@@ -9,7 +9,11 @@
 //                output says so.
 //   --page       the draft is one page beside a view's README, not a whole view, so it owes the page's rules only.
 //
-// Rules, by the check each comes from: sections (check-view-sections.ts), header (check-view-header.ts), gap table
+// A draft is a design, so it links the running code it describes: a *.design.ts module whose groundwork is there
+// (check-groundwork.ts). A file main already holds, word for word, is not a new design and is excused, and the
+// output says so; change one word of it and it is one. The eight aspect tests a design does not have yet are named, not failed.
+//
+// Rules, by the check each comes from: running code (check-groundwork.ts), sections (check-view-sections.ts), header (check-view-header.ts), gap table
 // (check-gap-table.ts), runtime view (check-design-docs-models.ts), platform word and binding terms
 // (check-design-docs-text.ts). An open row in a gap table needs an owner in the not-built ledger once it lands; a
 // draft's open rows are counted, not failed.
@@ -18,12 +22,16 @@
 //
 // What it does not prove: that an answer is right or whole. It finds a section with no text, never a wrong one.
 
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
+import { Process } from "../../../kernel/src/ports/process.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { checkDesign, designsIn, loadDesign } from "./check-groundwork.ts";
 import { PARTITIONS } from "../manifest.ts";
+import { ASKS } from "../standard/aspects.ts";
+import { ASPECTS } from "../standard/shape.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { runtimeViewFindings } from "./check-design-docs-models.ts";
 import { bindingFindings, effectModules, isBOrC, platformFindings } from "./check-design-docs-text.ts";
@@ -33,7 +41,7 @@ import { driversIn, headerOf, linkTargets, resolveFrom, viewFindings } from "./c
 import { bindingPath, bindingRefs, readAllPartitionViews, sectionMisses } from "./check-view-sections.ts";
 import { pageOf, tablesIn, type Table } from "./gap-tables.ts";
 
-export const RULES = ["sections", "header", "gap table", "runtime view", "platform word", "binding terms"] as const;
+export const RULES = ["running code", "sections", "header", "gap table", "runtime view", "platform word", "binding terms"] as const;
 export type Rule = (typeof RULES)[number];
 
 /** A draft's text, the view it lands in (null when nobody said), and whether it is one page of that view. */
@@ -46,10 +54,14 @@ export interface Ground {
   readonly folders: ReadonlyMap<string, string>;
   readonly viewsWithTable: ReadonlySet<string>;
   readonly present: ReadonlySet<string>;
+  /** What each design module the draft links lacks, by its path. */
+  readonly designs: ReadonlyMap<string, { readonly lacks: readonly string[]; readonly untested: readonly string[] }>;
+  /** Whether main already holds this file, word for word. */
+  readonly older: boolean;
 }
 
 export interface DraftFinding { readonly rule: Rule; readonly message: string }
-export interface DraftReport { readonly checked: readonly Rule[]; readonly findings: readonly DraftFinding[]; readonly openRows: number; readonly linksChecked: boolean }
+export interface DraftReport { readonly checked: readonly Rule[]; readonly findings: readonly DraftFinding[]; readonly openRows: number; readonly linksChecked: boolean; readonly untested: readonly string[]; readonly older: boolean }
 
 const isPartition = (folder: string): boolean => PARTITIONS.some((p) => folder.startsWith(`${p}/`));
 
@@ -87,6 +99,10 @@ export function draftReport(draft: Draft, ground: Ground): DraftReport {
   const open = tables.flatMap((t) => t.rows.filter((r) => r.state === "open").map((r) => entryId({ file: t.file, anchor: anchorOf(r.line) })));
   const owned = new Set(open);
   const found: Array<readonly [Rule, readonly string[]]> = [];
+  const designs = [...ground.designs], older = ground.older && designs.length === 0;
+  found.push(["running code", designs.length === 0 && !older
+    ? ["it links no *.design.ts module that exists, so nothing that runs shows what it says: write the shape in code first (packages/daedalus/skills/daedalus/SKILL.md)"]
+    : designs.flatMap(([file, d]) => d.lacks.map((x) => `${file}: ${x}`))]);
 
   if (!draft.page) {
     found.push(["sections", sectionMisses(landed, (ref, kind) => {
@@ -109,6 +125,8 @@ export function draftReport(draft: Draft, ground: Ground): DraftReport {
     findings: found.flatMap(([rule, messages]) => messages.map((message) => ({ rule, message: inDraft(message, [draft.file, landed.file]) }))),
     openRows: open.length,
     linksChecked,
+    untested: designs.flatMap(([, d]) => d.untested),
+    older,
   };
 }
 
@@ -130,6 +148,8 @@ export function printed(draft: Draft, report: DraftReport): string[] {
     out.push(`  ${rule}: ${of.length === 0 ? "none" : of.length}`, ...of.map((f) => `    ${f.message}`));
   }
   if (report.openRows > 0) out.push(`  ${report.openRows} open gap table row${report.openRows === 1 ? "" : "s"}: each needs an owner in docs/debt/not-built/ when the draft lands`);
+  if (report.older) out.push("  no running code shows what it says: excused only because main already holds this file, word for word");
+  if (report.untested.length > 0) out.push(`  ${report.untested.length} of the eight aspect tests ${report.untested.length === 1 ? "is" : "are"} not there yet:`, ...report.untested.map((u) => `    ${u}`));
   if (!report.linksChecked) out.push("  links and binding terms were not checked: name the view it lands in with --as <view>");
   out.push("  not proved: that any answer is right or whole; this finds missing text, never a wrong answer");
   return out;
@@ -158,12 +178,25 @@ export const checkDraft = Effect.fn("checkDraft")(function* (file: string, optio
   const draft: Draft = { file, text, lands, page: options.page === true };
   const present = new Set<string>();
   for (const path of pathsAsked(draft, folders)) if (yield* fs.exists(join(root, path))) present.add(path);
+  const designs = new Map<string, { readonly lacks: readonly string[]; readonly untested: readonly string[] }>();
+  // A draft kept anywhere names its design from the repository's root; one that knows its home links it from there.
+  for (const path of [...designsIn(".", text), ...designsIn(`${MASTER}/${lands?.folder ?? "draft"}`, text)]) {
+    if (designs.has(path) || !(yield* fs.exists(join(root, path)))) continue;
+    const module = join(root, path), { aspectTests } = yield* loadDesign(module);
+    designs.set(path, {
+      lacks: (yield* checkDesign(module)).map((f) => `${f.rule}: ${f.message}`),
+      untested: ASPECTS.flatMap((a) => { const proof = aspectTests[a]; return "missing" in proof ? [`${a}: ${ASKS[a].test} Why not yet: ${proof.missing}`] : []; }),
+    });
+  }
+  const p = yield* Process;
+  const onMain = yield* p.run({ feature: "draft", command: "git", args: ["-C", root, "show", `origin/main:${relative(root, resolve(file))}`] }).pipe(Effect.orElseSucceed(() => ({ status: 1, stdout: "" })));
   const ground: Ground = {
     drivers: driversIn(views.find((v) => v.id === "A0")?.text ?? ""),
     modules: yield* effectModules(),
     folders,
     viewsWithTable: new Set(all.filter((v) => tablesIn(v.file, v.id, v.text).some((t) => t.subject.startsWith("view:"))).map((v) => v.id)),
-    present,
+    present, designs,
+    older: onMain.status === 0 && onMain.stdout === text,
   };
   return { draft, report: draftReport(draft, ground) };
 });
