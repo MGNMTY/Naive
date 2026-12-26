@@ -30,7 +30,8 @@
 // written as a record, because no verdict record type exists.
 
 import type { CodeBody, CodeStep, Test } from "./code.ts";
-import { Refused } from "../../core/effect/errors.ts";
+import type { Effect } from "effect";
+import { Refused, type NaiveError } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
@@ -283,13 +284,13 @@ export type LabelTask = Acting & {
   readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
   readonly owns: readonly [string, ...string[]];
 };
-/** A task code settles by a pure rule over the facts, writing what the rule worked out. */
+/** A task code settles by a rule over the facts, writing what the rule worked out. The rule is an Effect; one that fails writes nothing, and its reason is the try's (EE-542). A plain function is still taken from the tasks written before. */
 export type ComputeTask = Acting & {
   readonly kind: "compute";
   readonly title: string;
   readonly reads: readonly string[];
   readonly writes: string;
-  readonly compute: (_f: Facts) => readonly Rec[];
+  readonly compute: (_f: Facts) => readonly Rec[] | Effect.Effect<readonly Rec[], NaiveError>;
 };
 /** A task a hand-written rule settles (./code.ts): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };
