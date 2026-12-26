@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-records names for this file");
 // The acts of every kind generated from a record schema, ruled on by the door's own function (recordAdmission): a
 // person's act by an agent is held or refused and leaves the record where it was, a person's own act moves it, a
 // system's event moves it only for that system, and nothing leaves an absorbing state. The 15-item kind contracts
