@@ -4,15 +4,16 @@ import { test } from "node:test";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
 import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
-import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import type { How, Item, Read } from "../../as-specified.ts";
 import type { Writing } from "../../writing.ts";
-import { aims, owners, resilience, risks, seats } from "./parts.ts";
+import { aims, duties, owners, resilience, risks } from "./parts.ts";
 
 const none: Facts = { today: "2026-03-02", records: new Map(), met: new Set(), verdicts: new Map() };
 const readOf = (all: Readonly<Record<string, readonly Rec[]>>): Read => (r) => all[r.id] ?? [];
@@ -29,13 +30,6 @@ test("a person is asked who answers for each open risk to the systems, each besi
     [ConfigurationItem.id]: [rec("one"), rec("two"), rec("gone", { status: "retired" })],
   });
   assert.deepEqual(items.map((i) => [i.about, shown(i, ConfigurationItem.id)]), [["owner-of-names-a-system", ["two"]], ["owner-of-names-none", ["one", "two"]]]);
-});
-
-test("the seats go to the unit that looks after systems, and to the business itself where there is none", () => {
-  const company = rec("company", { name: "test value", classification: "company" }), it = rec("systems", { name: "test value", function: "it", unit_of: "company" }), part = rec("part", { name: "test value", function: "it", unit_of: "systems" });
-  const unit = (units: readonly Rec[]): readonly string[] => itemsOf(seats, OrgUnit.id, { [OrgUnit.id]: units }).map((i) => i.about);
-  assert.deepEqual(unit([company, part, it]), ["systems"]);
-  assert.deepEqual(unit([rec("sales", { function: "marketing-and-sales", unit_of: "company" }), company, rec("old", { function: "it", status: "retired" })]), ["company"]);
 });
 
 test("duties of one kind share an aim due on the first of their days, and a duty that never falls on a system has none", () => {
@@ -68,4 +62,16 @@ test("a gap is reported for a way in nobody can go round, for one nobody checked
   assert.deepEqual(itemsOf(resilience, AuditFinding.id, all).map((i) => i.about), ["no-plan-to-come-back", "what-silent-needs"]);
   const outOfForce = (updated: string): readonly string[] => itemsOf(resilience, AuditFinding.id, { ...all, [ContinuityPlan.id]: [rec("plan", { status: "retired", updated })] }).map((i) => i.about);
   assert.deepEqual([outOfForce("2026-02-01"), outOfForce("2025-02-01")], [["what-silent-needs"], ["no-plan-to-come-back", "what-silent-needs"]]);
+});
+
+test("duties are asked for by each kind of data, each outside system that gets facts about people, and each agreement that binds us", () => {
+  const term = (id: string, more: object = {}): object => ({ id, kind: "obligation", text: "test value", ...more });
+  const items = itemsOf(duties, Obligation.id, {
+    [ConfigurationItem.id]: [rec("a", { data_class: "restricted" }), rec("b", { data_class: "restricted" }), rec("c"), rec("gone", { data_class: "public", status: "retired" })],
+    [Connection.id]: [rec("gets-names", { personal_data: [{ what: "test value" }] }), rec("gets-none", { personal_data: [] }), rec("undescribed"), rec("cut-off", { status: "revoked" })],
+    [Contract.id]: [rec("binds-us", { terms: [term("ours"), term("theirs", { on: "them" }), term("may", { kind: "permission" })] }), rec("binds-them", { terms: [term("theirs", { on: "them" })] }), rec("unread", { terms: [] }), rec("draft", { status: "draft", terms: [term("ours")] })],
+  });
+  assert.deepEqual(items.map((i) => i.about), ["law-on-restricted-data", "law-on-unknown-data", "law-on-data-sent-to-gets-names", "law-on-data-sent-to-undescribed", "promises-in-binds-us", "promises-in-unread"]);
+  assert.deepEqual(shown(items[0]!, ConfigurationItem.id), ["a", "b"]);
+  assert.deepEqual(items[4]!.from[0]![1][0]!.value["terms"], [term("ours")]);
 });

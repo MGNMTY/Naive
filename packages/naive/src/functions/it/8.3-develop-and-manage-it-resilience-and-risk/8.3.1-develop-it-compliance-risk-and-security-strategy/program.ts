@@ -5,23 +5,17 @@ import { e8_3_1 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { aims, owners, resilience, risks, seats, tolerance } from "./parts.ts";
+import { aims, duties, owners, resilience, risks, tolerance } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
-import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_1, {
   title: "Develop IT compliance, risk, and security strategy",
+  behind: true,
   activities: {
-    "8.3.1.1": activity({
-      title: "Determine and evaluate IT regulatory and audit requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.1.1": asSpecified(...duties),
     "8.3.1.2": activity({
       title: "Understand business unit risk tolerance",
       entry: unwritten,
@@ -30,7 +24,12 @@ export const program = process(e8_3_1, {
     }),
     "8.3.1.3": asSpecified(...tolerance),
     "8.3.1.4": asSpecified(...owners),
-    "8.3.1.5": asSpecified(...seats),
+    "8.3.1.5": activity({
+      title: "Establish and maintain risk management roles",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
     "8.3.1.6": asSpecified(...aims),
     "8.3.1.7": activity({
       title: "Identify systems to support compliance",
@@ -52,5 +51,5 @@ export const program = process(e8_3_1, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, DecisionRights, Goal, OrgUnit, Request],
+  writes: [DecisionRecord, Connection, Goal, Request],
 });

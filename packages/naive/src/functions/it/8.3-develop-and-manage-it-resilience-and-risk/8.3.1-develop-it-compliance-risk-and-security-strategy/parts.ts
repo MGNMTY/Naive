@@ -1,34 +1,32 @@
 // What 8.3.1's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
 import { valuesAt } from "../../../../core/field-path.ts";
-import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Rec } from "../../../../engine/program/program.ts";
-import { onlyIdOf } from "../../../../engine/program/records.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { Audit } from "../../../../records/types/audit.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
+import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
-import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { filled } from "../../accept-writing.ts";
 import type { How, Item, Read } from "../../as-specified.ts";
-import { E8_3_1_3, E8_3_1_4, E8_3_1_5, E8_3_1_6, E8_3_1_8, E8_3_1_9 } from "../../handles.ts";
+import { E8_3_1_1, E8_3_1_3, E8_3_1_4, E8_3_1_6, E8_3_1_8, E8_3_1_9 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
 import { writing } from "./what-it-writes.ts";
 import { allows, aYearOn, concerned, live, ON_SYSTEMS, risksToSystems, words } from "./which-records.ts";
 
 type From = Item["from"][number];
-const RIGHTS = onlyIdOf(placeOf(DecisionRights)) ?? "decision-rights";
 const systems = (read: Read): readonly Rec[] => read(ConfigurationItem).filter(live);
 const people = (read: Read): From => [People, read(People)];
 const constraints = (read: Read): From => [Constraints, read(Constraints)];
@@ -36,6 +34,33 @@ const constraints = (read: Read): From => [Constraints, read(Constraints)];
 const withOnly = (r: Rec, list: string, lines: readonly unknown[]): Rec => ({ ...r, value: { ...r.value, [list]: lines } });
 /** The same record without some fields, so the model does not take one matter for another. */
 const lessOf = (r: Rec, fields: readonly string[]): Rec => ({ ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => !fields.includes(k))) });
+
+/** The lines of an agreement that bind the business. A permission binds nobody. */
+const promises = (contract: Rec): readonly unknown[] => valuesAt(contract.value, "terms[]").filter((t) => filled(t, "text") && !valuesAt(t, "on").includes("them") && !valuesAt(t, "kind").includes("permission"));
+
+export const duties: readonly [Writing, How] = [specOf(writing, E8_3_1_1), {
+  title: "Determine and evaluate IT regulatory and audit requirements",
+  parts: {
+    [Obligation.id]: {
+      prompt: "Say which duties the law, an audit standard or an agreement puts on the business because of what is in the inputs, one after another, each with the rule it comes from. Where the inputs hold an agreement, look only at what it promises about systems, security and personal data. Where nothing in the inputs brings a duty, say that. Never guess an article or a clause: say that it still has to be looked up.",
+      // No record lists the laws, so there is one request for each place a duty can come from: each kind of data the systems
+      // hold, each outside system that gets facts about people, and each agreement that binds the business.
+      items: (read) => {
+        const all = systems(read), trade: From = [IndustryAnatomy, read(IndustryAnatomy)];
+        const kinds = [...new Set(all.map((s) => words(s, "data_class")[0] ?? "unknown"))];
+        return [
+          ...(all.length ? kinds.map((k): Item => ({ about: `law-on-${k}-data`, from: [trade, [ConfigurationItem, all.filter((s) => (words(s, "data_class")[0] ?? "unknown") === k)]] })) : [{ about: "law-on-data-to-be-held", from: [trade] }]),
+          ...read(Connection).filter((c) => live(c) && (c.value["personal_data"] === undefined || filled(c.value, "personal_data"))).map((c): Item => ({ about: `law-on-data-sent-to-${c.id}`, from: [trade, [Connection, [c]]] })),
+          // An agreement whose clauses nobody has written out is asked about too, so that somebody reads it.
+          ...read(Contract).filter((c) => live(c) && c.value["status"] !== "draft").flatMap((c): readonly Item[] => {
+            const ours = promises(c);
+            return ours.length || !filled(c.value, "terms[].text") ? [{ about: `promises-in-${c.id}`, from: [[Contract, [withOnly(c, "terms", ours)]]] }] : [];
+          }),
+        ];
+      },
+    },
+  },
+}];
 
 export const tolerance: readonly [Writing, How] = [specOf(writing, E8_3_1_3), {
   title: "Establish IT risk tolerance",
@@ -55,28 +80,6 @@ export const owners: readonly [Writing, How] = [specOf(writing, E8_3_1_4), {
       // Every risk has a name in it from the day it is written, often one an agent put there. Only an answer to this
       // request shows that a person gave it, so each risk is asked about once.
       items: (read) => risksToSystems(read(Risk)).map((r) => ({ about: `owner-of-${r.id}`, from: [[Risk, [r]], people(read), [ConfigurationItem, concerned(r, ConfigurationItem, systems(read))]] })),
-    },
-  },
-}];
-
-/** The unit that looks after systems, or the business itself where no unit does. */
-const unitForSystems = (units: readonly Rec[]): Rec | undefined => {
-  const all = units.filter(live), it = all.filter((u) => u.value["function"] === "it");
-  return it.find((u) => !it.some((x) => words(u, "unit_of").includes(x.id))) ?? all.find((u) => u.value["classification"] === "company") ?? all.find((u) => !filled(u.value, "unit_of"));
-};
-
-export const seats: readonly [Writing, How] = [specOf(writing, E8_3_1_5), {
-  title: "Establish and maintain risk management roles",
-  parts: {
-    [OrgUnit.id]: {
-      prompt: "Add one seat for each kind of risk to the systems that needs watching, taken from the risks in the inputs. With no risks there, add seats for security, privacy and suppliers. Give each new seat a name of its own and leave the seats that stand as they are. Do not say who sits in a seat.",
-      items: (read) => { const unit = unitForSystems(read(OrgUnit)); return unit ? [{ about: unit.id, from: [[OrgUnit, [unit]], people(read), [Risk, risksToSystems(read(Risk))]] }] : []; },
-      question: "Who keeps an eye on each of these kinds of trouble? One person may take several.",
-    },
-    [DecisionRights.id]: {
-      prompt: "The business keeps one list of who may decide what. Add one line for each kind of trouble with systems that has to be passed up once it is large or late, taken from the risks in the inputs. Leave out security risks and loosened safeguards, which are settled elsewhere. Do not say when a line applies or who decides.",
-      items: (read) => [{ about: RIGHTS, from: [[DecisionRights, read(DecisionRights)], people(read), [Risk, risksToSystems(read(Risk))]] }],
-      question: "For each kind of trouble with your systems: how bad or how late does it have to be before somebody else must hear of it, may the person watching it decide alone, and who has the last word?",
     },
   },
 }];
