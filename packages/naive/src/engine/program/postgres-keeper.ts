@@ -202,8 +202,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   };
 };
 
-/** The engine that remembers what a run has finished, in the same database under a role of its own. */
-const onJobs = jobsEngine().pipe(Layer.provide(JobsDatabase), Layer.orDie);
+/** The engine that remembers what one run has finished, in the same database under a role of its own. */
+const onJobs = (run: string) => jobsEngine(run).pipe(Layer.provide(JobsDatabase), Layer.orDie);
 
 /** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
 export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {
