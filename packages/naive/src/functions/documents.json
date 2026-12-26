@@ -7756,6 +7756,14 @@
             {
               "title": "Review by",
               "field": "review_date"
+            },
+            {
+              "title": "Functions it touches",
+              "field": "functions"
+            },
+            {
+              "title": "Not yet understood",
+              "field": "emerging"
             }
           ]
         },
@@ -7776,6 +7784,14 @@
             {
               "title": "Consequence",
               "field": "consequence"
+            },
+            {
+              "title": "How fast it strikes",
+              "field": "onset"
+            },
+            {
+              "title": "How it could hurt someone",
+              "field": "safety"
             }
           ]
         },
@@ -7792,13 +7808,101 @@
             {
               "title": "Plan",
               "field": "treatment_plan"
+            },
+            {
+              "title": "Done by",
+              "field": "treatment_due"
+            },
+            {
+              "title": "Cost",
+              "field": "treatment_cost.value"
+            },
+            {
+              "title": "Currency",
+              "field": "treatment_cost.currency"
+            },
+            {
+              "title": "Likelihood low, once done",
+              "field": "after_treatment.likelihood.low"
+            },
+            {
+              "title": "Likelihood high, once done",
+              "field": "after_treatment.likelihood.high"
+            },
+            {
+              "title": "Impact low, once done",
+              "field": "after_treatment.impact.low"
+            },
+            {
+              "title": "Impact high, once done",
+              "field": "after_treatment.impact.high"
+            }
+          ]
+        },
+        {
+          "id": "grounds",
+          "title": "What each figure rests on",
+          "from": "legal/risks/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Risk",
+              "field": "title"
+            },
+            {
+              "title": "What the likelihood rests on",
+              "field": "likelihood.basis"
+            },
+            {
+              "title": "Who judged it",
+              "field": "likelihood.by"
+            },
+            {
+              "title": "Where the impact comes from",
+              "field": "impact.source"
+            },
+            {
+              "title": "What an estimated impact rests on",
+              "field": "impact.estimate.basis"
+            },
+            {
+              "title": "Who estimated it",
+              "field": "impact.estimate.by"
             }
           ]
         },
         {
           "id": "appetite",
-          "title": "Risk appetite",
-          "write": "A sentence or two on how much risk the founder is willing to carry, and where the line is."
+          "title": "Risk appetite: the limits the business has set",
+          "from": "legal/policies/*.json",
+          "as": "table",
+          "items": "limits",
+          "columns": [
+            {
+              "title": "Limit",
+              "field": "name"
+            },
+            {
+              "title": "Most the business will carry",
+              "field": "amount.value"
+            },
+            {
+              "title": "Currency",
+              "field": "amount.currency"
+            },
+            {
+              "title": "In words",
+              "field": "text"
+            },
+            {
+              "title": "Policy",
+              "field": "^title"
+            },
+            {
+              "title": "Status",
+              "field": "^status"
+            }
+          ]
         }
       ]
     },
@@ -7887,6 +7991,10 @@
             {
               "title": "Last met",
               "field": "last_met"
+            },
+            {
+              "title": "Where it applies",
+              "field": "jurisdiction"
             }
           ]
         },
@@ -7911,6 +8019,44 @@
             {
               "title": "Evidence",
               "field": "evidence"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to the rules",
+          "from": "legal/obligations/*.json",
+          "as": "table",
+          "items": "changes",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Obligation",
+              "field": "^title"
+            },
+            {
+              "title": "What changes",
+              "field": "what"
+            },
+            {
+              "title": "Proposed",
+              "field": "proposed_on"
+            },
+            {
+              "title": "Final",
+              "field": "final_on"
+            },
+            {
+              "title": "Takes effect",
+              "field": "effective_on"
+            },
+            {
+              "title": "Withdrawn",
+              "field": "withdrawn_on"
+            },
+            {
+              "title": "Read in",
+              "field": "source"
             }
           ]
         },
