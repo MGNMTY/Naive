@@ -176,6 +176,11 @@ for (const [folder, scripts] of dataChecks) {
 const designDocs = "packages/daedalus/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
+// The groundwork check (EE-557) reads every view, every decision and every file under packages/, since a design names its
+// plumbing and its neighbours, and it names none of them. It takes under a second, so any change there runs it.
+const groundwork = "packages/daedalus/src/checks/check-groundwork.ts";
+if (changed.some((f) => under(f, "docs/master", "docs/decisions", "packages"))) for (const step of steps) if (step[2][0] === groundwork) add(step);
+
 // The build-record check reads both build folders and names neither: a record added, moved or removed selects it.
 const buildRecords = "packages/daedalus/src/builds.ts";
 if (changed.some((f) => under(f, "docs/master/builds", "docs/master/daedalus/builds"))) {
