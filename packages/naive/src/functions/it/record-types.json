@@ -415,6 +415,266 @@
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
+    },
+    {
+      "id": "crisis-arrangement",
+      "title": "Crisis arrangement",
+      "description": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour.",
+      "folder": "it/crisis-arrangements",
+      "data": "master",
+      "lifecycle": "document",
+      "standard": "ISO 22301:2019, clause 8.4.2 (response structure) and clause 8.4.3 (warning and communication)",
+      "required": [ "leads", "stands_in", "signs", "may_start", "tells", "copies" ],
+      "properties": {
+        "leads": { "type": "string", "minLength": 1, "description": "The person id or role that leads in a crisis" },
+        "stands_in": { "type": "array", "items": { "type": "string" }, "description": "The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can" },
+        "signs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "shows" ], "properties": { "shows": { "type": "string", "minLength": 1, "description": "One thing that can be seen or counted and shows that a crisis has begun" }, "starts": { "type": "array", "items": { "type": "string" }, "description": "The continuity plans this sign starts. Left out when it only calls the leader" } } } },
+        "may_start": { "type": "array", "items": { "type": "string" }, "description": "The person ids or roles that may declare a crisis and start the plans without asking anybody" },
+        "hands_over": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "team", "who" ], "properties": { "team": { "enum": [ "first-response", "system-recovery", "carrying-on" ], "description": "The part of the work, in the order in which one follows the other" }, "who": { "type": "string", "minLength": 1, "description": "The person id or role that heads it" }, "until": { "type": "string", "minLength": 1, "description": "What must be true before it hands on to the next" } } } },
+        "tells": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "who", "within_hours", "told_by" ], "properties": { "who": { "type": "string", "minLength": 1, "description": "Who is told: a person id, a party id, a role, or a group such as all customers" }, "within_hours": { "type": "number", "minimum": 0, "description": "The most hours after a crisis is declared by which they have been told. The smallest number is told first" }, "told_by": { "type": "string", "minLength": 1, "description": "The person id or role that tells them" }, "how": { "type": "string", "minLength": 1, "description": "The usual way they are told" }, "when_down": { "type": "string", "minLength": 1, "description": "The way used when mail and chat are the thing that is down" } } } },
+        "copies": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "place", "held_by" ], "properties": { "place": { "type": "string", "minLength": 1, "description": "A place outside the business's own systems where this arrangement, the continuity plans and the contact list can be read" }, "held_by": { "type": "string", "minLength": 1, "description": "The person id or role that holds that copy" } } } }
+      },
+      "refs": [
+        { "field": "signs[].starts[]", "to": "continuity-plan" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.8 },
+      "why": "Once customers rely on the business, a crisis goes worse for every hour spent on asking who leads and who is told"
+    },
+    {
+      "id": "data-source-check",
+      "title": "Data source check",
+      "description": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found.",
+      "folder": "it/data-source-checks",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO/IEC 25012:2008 data quality model (accuracy, credibility, currentness)",
+      "required": [ "source", "checked_on", "gathers" ],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "description": "The source, by the name it goes by, since a source the business has not joined has no record of its own" },
+        "connection": { "type": "string", "description": "The connection it comes in through, when the business has joined it already" },
+        "checked_on": { "type": "string", "format": "date", "description": "The day it was looked at" },
+        "gathers": { "type": "string", "minLength": 1, "description": "How the source gathers its facts, such as from public filings or from what its users type in" },
+        "holds": { "type": "string", "minLength": 1, "description": "What it has, how far back its facts go and how often they are renewed" },
+        "compared_with": { "type": "string", "minLength": 1, "description": "The other source its facts were compared with" },
+        "sampled": { "type": "number", "minimum": 0, "description": "How many of its facts were compared" },
+        "wrong": { "type": "number", "minimum": 0, "description": "How many of those were wrong" },
+        "proves_itself": { "type": "string", "minLength": 1, "description": "What shows that the source is who it claims to be" },
+        "unchanged": { "type": "string", "minLength": 1, "description": "What shows that nothing was altered on the way" },
+        "personal_data": { "type": "boolean", "description": "Whether details about people come in with it. It is empty when nobody could tell" }
+      },
+      "refs": [
+        { "field": "connection", "to": "connection" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
+      "why": "Before a decision rests on an outside source, somebody has to have seen how often it is wrong"
+    },
+    {
+      "id": "it-calendar-entry",
+      "title": "IT calendar entry",
+      "description": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back.",
+      "folder": "it/calendar",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "RFC 5545 iCalendar (DTSTART, DURATION and RRULE, read in a named time zone); ISO/IEC 20000-1:2018 clause 8.1, operational planning and control",
+      "required": [ "name", "kind", "starts" ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "What the entry is called on the calendar" },
+        "kind": { "enum": [ "job", "backup", "upkeep", "open-window", "closed-window" ], "description": "A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins" },
+        "purpose": { "type": "string", "minLength": 1, "description": "What it is for, or why nothing may change in a closed window, such as a launch week" },
+        "services": { "type": "array", "items": { "type": "string" }, "description": "The services it keeps up, or the ones the window is for. Left out when it holds for all of them" },
+        "configuration_items": { "type": "array", "items": { "type": "string" }, "description": "The systems, devices and data stores it uses, copies or cares for" },
+        "data": { "type": "string", "minLength": 1, "description": "Which data it reads or copies, and which data it changes" },
+        "connection": { "type": "string", "description": "The connection it brings data in or sends it out through, when it is a feed" },
+        "artifact": { "type": "string", "description": "The report or other copy it makes afresh, when it makes one" },
+        "starts": { "type": "string", "format": "date-time", "description": "The day and hour it first starts" },
+        "repeats": { "type": "string", "minLength": 1, "description": "How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once" },
+        "timezone": { "type": "string", "minLength": 1, "description": "The IANA time zone its hours are read in, such as America/Chicago. Left out when it is the business's own" },
+        "takes_minutes": { "type": "number", "minimum": 0, "description": "How long it usually takes, or how long the window lasts" },
+        "after": { "type": "array", "items": { "type": "string" }, "description": "The entries that must finish before it starts" },
+        "copies": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "place" ], "properties": { "place": { "type": "string", "minLength": 1, "description": "Where a backup puts a copy. It names the place and never what opens it" }, "apart": { "type": "boolean", "description": "Whether that place stands apart from the systems it copies" }, "kept_days": { "type": "number", "minimum": 0, "description": "How many days a copy is kept there" } } } }
+      },
+      "refs": [
+        { "field": "services[]", "to": "service" },
+        { "field": "configuration_items[]", "to": "configuration-item" },
+        { "field": "connection", "to": "connection" },
+        { "field": "artifact", "to": "artifact" },
+        { "field": "after[]", "to": "it-calendar-entry" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.7 },
+      "why": "Once jobs run by themselves and systems are changed while customers use them, the hours have to be known in one place"
+    },
+    {
+      "id": "it-customer-need",
+      "title": "IT customer need",
+      "description": "One group of the business's own people or agents needs something of its systems that it does not get today.",
+      "folder": "it/needs",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO/IEC/IEEE 29148:2018 stakeholder needs; ISO/IEC 20000-1:2018 8.3.2 business relationship management",
+      "required": [ "title", "groups", "wants" ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "The need or problem in one line, in the words of whoever raised it" },
+        "raised_by": { "type": "string", "minLength": 1, "description": "The person or role that raised it, by id. It is empty when nobody asked and the need was seen" },
+        "groups": { "type": "array", "items": { "type": "string" }, "description": "Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted" },
+        "wants": { "type": "string", "minLength": 1, "description": "What they want to be able to do, said as the result and not as a tool to buy" },
+        "gets": { "type": "string", "minLength": 1, "description": "What they get today, with the figure where there is one. It says so when they get nothing" },
+        "level": { "type": "string", "minLength": 1, "description": "The level that has to be reached for the need to count as met, such as an answer within one working day" },
+        "service": { "type": "string", "description": "The service the business already runs that should cover the need. It is empty when none does" },
+        "costs": { "type": "string", "minLength": 1, "description": "What it costs the business, and those who have the need, while it goes unmet" },
+        "costs_from": { "type": "string", "format": "date", "description": "The first day it costs them that, which can still be ahead" },
+        "cause": { "type": "string", "minLength": 1, "description": "Why what they get falls short of what they want" },
+        "requirements": { "type": "array", "items": { "type": "string" }, "description": "The requirements written because of this need, so that each one can be followed back to whoever asked" }
+      },
+      "refs": [
+        { "field": "service", "to": "service" },
+        { "field": "requirements[]", "to": "requirement" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.4, "platform": 0.5 },
+      "why": "Once several groups use the systems, what each one lacks has to be on record before anybody picks what is built next"
+    },
+    {
+      "id": "job-run",
+      "title": "Job run",
+      "description": "One job that was due at this hour ran and ended this way, or never started.",
+      "folder": "it/job-runs",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO/IEC 20000-1:2018 clause 8.1, operational planning and control",
+      "required": [ "job", "due", "outcome" ],
+      "properties": {
+        "job": { "type": "string", "description": "The job or backup on the calendar that ran, or that should have" },
+        "due": { "type": "string", "format": "date-time", "description": "When it should have started" },
+        "began": { "type": "string", "format": "date-time", "description": "When it began. Left out when it never started" },
+        "ended": { "type": "string", "format": "date-time", "description": "When it ended. Left out when it never started" },
+        "outcome": { "enum": [ "completed", "failed", "stopped", "never-started" ], "description": "How it ended" },
+        "whole": { "enum": [ "yes", "no", "not-checked" ], "description": "Whether what it made was opened after the run and is complete and readable. Left out when it made nothing" }
+      },
+      "refs": [
+        { "field": "job", "to": "it-calendar-entry" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.5, "platform": 0.7 },
+      "why": "A job that did not run leaves no trace of its own, so a missed backup is found only on the day it is needed"
+    },
+    {
+      "id": "penetration-test",
+      "title": "Penetration test",
+      "description": "Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day.",
+      "folder": "it/penetration-tests",
+      "data": "transactional",
+      "lifecycle": "program",
+      "standard": "NIST SP 800-115, technical guide to information security testing and assessment",
+      "required": [ "name", "leave", "off_limits", "starts", "ends", "tester" ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "What the test is called" },
+        "leave": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "system", "given_by", "on", "written_in" ], "properties": { "system": { "type": "string", "description": "One system that may be attacked" }, "given_by": { "type": "string", "minLength": 1, "description": "The person id or party id of whoever owns that system and gave leave, a host or a supplier included" }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "written_in": { "type": "string", "minLength": 1, "description": "Where the leave is written: a contract, an artifact or the owner's published terms, as a record route or a web address" } } } },
+        "off_limits": { "type": "array", "items": { "type": "string" }, "description": "The systems, data and kinds of attack that are not allowed, one each. An empty list says that nothing was ruled out" },
+        "starts": { "type": "string", "format": "date", "description": "The first day of the attack" },
+        "ends": { "type": "string", "format": "date", "description": "The last day of the attack" },
+        "tester": { "type": "string", "minLength": 1, "description": "The person id or party id of whoever carries it out" },
+        "contract": { "type": "string", "description": "The agreement an outside tester works under" },
+        "methods": { "type": "array", "items": { "type": "string" }, "description": "The kinds of attack that were tried, one each, in general terms and never as a working exploit" },
+        "found": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "finding", "severity" ], "properties": { "finding": { "type": "string", "description": "One weakness found, which the finding describes" }, "severity": { "enum": [ "low", "medium", "high", "critical" ], "description": "How much harm the tester judges it can do, so the worst is mended first" } } } },
+        "cleaned_on": { "type": "string", "format": "date", "description": "The day the testers' accounts, tools and copies were all gone" }
+      },
+      "refs": [
+        { "field": "leave[].system", "to": "configuration-item" },
+        { "field": "contract", "to": "contract" },
+        { "field": "found[].finding", "to": "audit-finding" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },
+      "why": "Large customers ask for one, and nobody may attack a system without its owner's leave on record"
+    },
+    {
+      "id": "security-alert",
+      "title": "Security alert",
+      "description": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason.",
+      "folder": "it/security-alerts",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO/IEC 27035-1:2023, information security incident management; NIST SP 800-61r3",
+      "required": [ "title", "source", "came_at" ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "What the guard saw and in which system, in one line" },
+        "source": { "enum": [ "sign-in", "network", "application", "device", "door", "other" ], "description": "What sort of guard raised it" },
+        "control": { "type": "string", "description": "The guard itself, when the business lists it among its controls" },
+        "came_at": { "type": "string", "format": "date-time", "description": "When it came in" },
+        "read_by": { "type": "string", "minLength": 1, "description": "The person id or worker id of whoever read it and judged it" },
+        "real": { "enum": [ "yes", "no", "not-known" ], "description": "Whether it was a real threat. Left out until somebody has judged it" },
+        "real_why": { "type": "string", "minLength": 1, "description": "What showed that it was real or was not" },
+        "incident": { "type": "string", "description": "The incident it opened or belongs to, when it was real. Several warnings can lead to one" }
+      },
+      "refs": [
+        { "field": "control", "to": "control" },
+        { "field": "incident", "to": "incident" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.8 },
+      "why": "Once tools warn of attacks, each warning needs an answer, or the real one is lost among the false ones"
+    },
+    {
+      "id": "system-test",
+      "title": "System test",
+      "description": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer.",
+      "folder": "it/system-tests",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "ISO/IEC/IEEE 29119-3:2021, test documentation",
+      "required": [ "title", "kind", "checks" ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "What is tried, in one line" },
+        "kind": { "enum": [ "before-use", "in-place", "way-back", "after-recovery" ], "description": "Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again" },
+        "change": { "type": "string", "description": "The change that is tried, or whose way back is tried" },
+        "release": { "type": "string", "description": "The release that is tried, as one bundle or once it is in" },
+        "services": { "type": "array", "items": { "type": "string" }, "description": "The services that are tried" },
+        "configuration_items": { "type": "array", "items": { "type": "string" }, "description": "The systems and devices that are tried or that it has to work with, and the environment it is tried in" },
+        "incident": { "type": "string", "description": "The incident after which it is checked that everything is back" },
+        "testers": { "type": "array", "items": { "type": "string" }, "description": "Who tries it, by person id or role and never by name" },
+        "starts": { "type": "string", "format": "date", "description": "The first day it is tried" },
+        "ends": { "type": "string", "format": "date", "description": "The last day it is tried, early enough to mend what fails and try again" },
+        "data": { "type": "string", "minLength": 1, "description": "Which data is used, and how real people's details are kept out of it" },
+        "checks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "task", "expected" ], "properties": { "task": { "type": "string", "minLength": 1, "description": "One real task that is tried, or one thing that is looked at" }, "expected": { "type": "string", "minLength": 1, "description": "What must be seen for it to pass, written before it is tried" }, "seen": { "type": "string", "minLength": 1, "description": "What was seen" }, "outcome": { "enum": [ "passed", "failed", "not-run" ], "description": "How it went. It is left out until the test is over, and not run means that it was planned and left undone" } } } },
+        "result": { "enum": [ "passed", "failed" ], "description": "The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen" },
+        "confirmed_by": { "type": "string", "minLength": 1, "description": "The person id of whoever stands behind the answer" },
+        "confirmed_on": { "type": "string", "format": "date", "description": "The day they gave it" }
+      },
+      "refs": [
+        { "field": "change", "to": "change-request" },
+        { "field": "release", "to": "software-release" },
+        { "field": "services[]", "to": "service" },
+        { "field": "configuration_items[]", "to": "configuration-item" },
+        { "field": "incident", "to": "incident" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
+      "why": "A change that customers rely on needs a pass mark that was set before it was tried"
+    },
+    {
+      "id": "user-account",
+      "title": "User account",
+      "description": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day.",
+      "folder": "it/user-accounts",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "ISO/IEC 24760-1, identity management; ISO/IEC 27001:2022 Annex A 5.18, access rights; NIST SP 800-63B-4, authentication",
+      "required": [ "holder", "directory", "opens" ],
+      "properties": {
+        "holder": { "type": "object", "additionalProperties": false, "required": [ "kind", "id" ], "properties": { "kind": { "enum": [ "person", "agent", "program", "outside-helper" ], "description": "What sort of holder it has, which says where the id leads: a person to the people record, an agent to its worker record, a program to its configuration item and an outside helper to its party record" }, "id": { "type": "string", "minLength": 1, "description": "The id of the one holder, who answers for the account. Never a name" } } },
+        "shared_with": { "type": "array", "items": { "type": "string" }, "description": "The ids of others who sign in with the same account. Left out when nobody does" },
+        "directory": { "type": "string", "description": "The system whose list of users it is kept in: the shared user directory, or the system itself when that keeps its own list" },
+        "opens": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "system", "reach" ], "properties": { "system": { "type": "string", "description": "One system the holder can sign in to with it" }, "reach": { "enum": [ "read", "change", "administer" ], "description": "How far it goes there: only look, also change things, or also change the settings and other people's access" }, "asked_in": { "type": "array", "items": { "type": "string" }, "description": "The requests that gave, changed or took away this way in" }, "closed_on": { "type": "string", "format": "date", "description": "The day this one way in was taken away while the account lived on. The entry stays" } } } },
+        "proofs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "kind" ], "properties": { "kind": { "enum": [ "password", "passkey", "security-key", "smart-card", "app-code", "text-code", "service-key" ], "description": "How the holder proves who they are, one entry for each way, by kind and never by value" } } } },
+        "last_used": { "type": "string", "format": "date", "description": "The last day anybody signed in with it, as the directory showed when its list was last read" },
+        "locked": { "type": "object", "additionalProperties": false, "required": [ "on", "why" ], "properties": { "on": { "type": "string", "format": "date", "description": "The day it was locked. The whole entry is taken out when it is opened again" }, "why": { "type": "string", "minLength": 1, "description": "Why it was locked" } } },
+        "reviewed": { "type": "object", "additionalProperties": false, "required": [ "answer", "by", "on" ], "properties": { "answer": { "enum": [ "keep", "change", "remove" ], "description": "The last answer to whether the account is still needed as it is" }, "by": { "type": "string", "minLength": 1, "description": "The person id of whoever gave that answer" }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "audit": { "type": "string", "description": "The round in which it was asked" } } },
+        "ends": { "type": "string", "format": "date", "description": "The day it must close, set in advance for an outside helper or somebody who is leaving. It stops working by itself that day" },
+        "closed_on": { "type": "string", "format": "date", "description": "The day it did close, with every way in it still had" }
+      },
+      "refs": [
+        { "field": "directory", "to": "configuration-item" },
+        { "field": "opens[].system", "to": "configuration-item" },
+        { "field": "opens[].asked_in[]", "to": "service-request" },
+        { "field": "reviewed.audit", "to": "audit" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.3, "scale": 0.6, "platform": 0.8 },
+      "why": "Once more than one person or agent signs in to a system, an account that should have been closed is an open door"
     }
   ]
 }
