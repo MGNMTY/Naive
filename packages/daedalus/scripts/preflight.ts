@@ -28,12 +28,12 @@ import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
-import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { NodeFs, Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
-import type { EdgeKind, Effective, NodeId } from "../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
@@ -610,7 +610,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const pr = yield* pullNumber("--lost-sentences", lostSentences);
-      const { readPull, repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { readPull } = yield* Effect.promise(() => import("./open-pulls.ts"));
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const { body } = yield* readPull(root, yield* repoAt(root, arg("--repo")), pr);
       const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);

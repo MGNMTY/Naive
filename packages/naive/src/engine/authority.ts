@@ -19,7 +19,7 @@ import { BLOCKS } from "./kinds/blocks.ts";
 import { describeBlock } from "./kinds/record-kind.ts";
 import { authorityTable } from "../platform/graph/admit.ts";
 import type { Authority, AuthorityRow } from "../platform/graph/admit.ts";
-import type { KindId, RegisteredKind } from "../../../kernel/src/machine/machine.ts";
+import type { KindId, RegisteredKind } from "../../../statechart/src/machine.ts";
 
 export const PAGE = "docs/reference/AUTHORITY.md";
 

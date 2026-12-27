@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Document, Register and Request lifecycle shapes |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
@@ -35,7 +35,7 @@ Not built; owner F-master: the re-derived contract of Assets. The code today hol
 |---|---|
 | The founder | Signing each lease, each build and each sale, knowing what the business holds and what is due, and never having an agent commit the business to a place or dispose of a thing. |
 | People who hold equipment or enter a site | Custody and access are recorded once, with a start and an end. |
-| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, with no contact detail kept inside the box. |
+| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, which holds no contact detail (EE-563). |
 | Regulators | Permits, hazardous substances and waste manifests are on record with their evidence, and a return is compiled from them. |
 | The Assets agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Assets owns and what it asks of them. |
@@ -79,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows what it holds, keeps it working, and lets go of it lawfully. | Goals and weights from Strategy, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. | Decisions and their states: `B6:decision`. |
+| Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 14 record types owned at 10.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Systems an item is connected to: `C5:connection`. |
 | Derivation | Computed: capital program variance, construction progress, the maintenance forecast and performance, the end-of-life watchlist, dispositions due. Compiled: the asset return, the handover pack, the audit pack. | Budget and spend, both Finance's. |

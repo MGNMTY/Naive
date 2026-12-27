@@ -11,8 +11,8 @@
 // same write (rule E4 refuses a version whose dropped states have no migration). Disabling keeps the extension's
 // nodes and records readable, and the door admits none of its events while it is off. Retiring needs a final export.
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { admit } from "../../platform/graph/admit.ts";
 

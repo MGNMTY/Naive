@@ -7,8 +7,8 @@
 //
 // A topic is a set of views, computed and never typed: every view a build record the work adds or changes realizes,
 // and every view whose folder under docs/master/ it changes. Sharing only files is not an overlap (CU-2).
-// The rules (topicOf, overlaps, linesOf) are pure. The program reads the open pull requests, their changed files and
-// their build records at their heads through `gh api` (REST), and the uses edges from this checkout's interface.json
+// The rules (topicOf, overlaps, linesOf) are pure. The program lists the open pull requests with one `gh api` read, reads
+// their changed files and build records at the listed heads through git (./open-pulls.ts), and the uses edges from this checkout's interface.json
 // files. A GitHub read that fails stops the run with exit code 2, never a pass. A build record that cannot be decoded
 // lists its pull request anyway, with the reason.
 //
@@ -23,10 +23,11 @@ import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 import { edgesOf, readFaces, type Edge } from "../src/checks/check-view-interfaces.ts";
 import { partitionViewOf } from "../src/manifest.ts";
 import { repoOf } from "./claims.ts";
-import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { Process } from "../../kernel/src/ports/process.ts";
-import { Files } from "../../kernel/src/ports/fs.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { changesOf, fileAt, readPull, readPulls, type Pull } from "./open-pulls.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { Process } from "../../effect-base/src/process.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
 export type WorkRef = { readonly pr: number } | { readonly branch: string };
@@ -195,10 +196,6 @@ export function verdictLines(v: Verdict): string[] {
     "  Read each one, then answer it in the body under a heading Caught up, one line each: #<number> independent, after or replaces, then the reason in a sentence."];
 }
 
-/** A pull request as the list reads it from GitHub's REST API. */
-const Pull = Schema.Struct({ number: Schema.Number, sha: Schema.String, author: Schema.String, opened: Schema.String, body: Schema.String });
-type Pull = typeof Pull.Type;
-const PULL_JQ = "{number, sha: .head.sha, author: .user.login, opened: .created_at, body: (.body // \"\")}";
 const Excused = Schema.Struct({ says: Schema.String, open: Schema.Array(Schema.Number) });
 
 /** Runs one command at the root; a failed run is CannotRun, so the caller exits 2 (CU-6). */
@@ -215,37 +212,23 @@ export const repoAt = Effect.fn("catchUp.repoAt")(function* (root: string, given
   return repo;
 });
 
-const decodePull = (line: string) => Schema.decodeUnknownEffect(Schema.fromJsonString(Pull))(line).pipe(
-  Effect.mapError((e) => new CannotRun({ message: `gh api pulls did not answer a pull request: ${e.message}` })));
-
-/** The open pull requests, read through `gh api` (REST, read only). */
-export const readPulls = Effect.fn("catchUp.readPulls")(function* (root: string, repo: string) {
-  const pulls: Pull[] = [];
-  for (const line of (yield* ok(root, "gh", ["api", "--paginate", `repos/${repo}/pulls?state=open&per_page=100`, "--jq", `.[] | ${PULL_JQ}`])).split("\n").filter(Boolean)) pulls.push(yield* decodePull(line));
-  return pulls;
-});
-
-/** One pull request, open or not. */
-export const readPull = Effect.fn("catchUp.readPull")(function* (root: string, repo: string, pr: number) {
-  return yield* decodePull(yield* ok(root, "gh", ["api", `repos/${repo}/pulls/${pr}`, "--jq", PULL_JQ]));
-});
-
-/** One pull request's changed files and topic, read at its head. */
-export const readWork = Effect.fn("catchUp.readWork")(function* (root: string, repo: string, p: Pull) {
-  const rows = (yield* ok(root, "gh", ["api", "--paginate", `repos/${repo}/pulls/${p.number}/files?per_page=100`, "--jq", ".[] | [.status, .filename, (.previous_filename // \"\")] | @tsv"]))
-    .split("\n").filter(Boolean).map((l) => l.split("\t"));
-  const files = [...new Set(rows.flatMap(([, name = "", was = ""]) => [name, was].filter(Boolean)))];
-  const records: RecordRealizes[] = [];
-  const unread: string[] = [];
-  for (const [status = "", path = ""] of rows) {
-    if (status === "removed" || buildIdOf(path) === undefined) continue;
-    const raw = yield* ok(root, "gh", ["api", `repos/${repo}/contents/${path}?ref=${p.sha}`, "--jq", ".content"]);
-    const decoded = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Realizes))(Buffer.from(raw.trim(), "base64").toString("utf8")).pipe(Effect.option);
-    if (decoded._tag === "Some") records.push({ path, realizes: decoded.value.realizes ?? [] });
-    else unread.push(`its build record ${path} is not a build record`);
-  }
-  const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, ...(unread.length ? { unread: unread.join("; ") } : {}) };
-  return work;
+/** Each pull request's changed files and topic, read at the head it was listed with, in the order given. */
+export const readWorks = Effect.fn("catchUp.readWorks")(function* (root: string, pulls: readonly Pull[]) {
+  const changes = yield* changesOf(root, pulls);
+  return yield* Effect.forEach(pulls, Effect.fnUntraced(function* (p: Pull) {
+    const rows = changes.get(p.number) ?? [];
+    const files = rows.map((r) => r.path);
+    const records: RecordRealizes[] = [];
+    const unread: string[] = [];
+    for (const { status, path } of rows) {
+      if (status === "removed" || buildIdOf(path) === undefined) continue;
+      const decoded = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Realizes))(yield* fileAt(root, p.sha, path)).pipe(Effect.option);
+      if (decoded._tag === "Some") records.push({ path, realizes: decoded.value.realizes ?? [] });
+      else unread.push(`its build record ${path} is not a build record`);
+    }
+    const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, ...(unread.length ? { unread: unread.join("; ") } : {}) };
+    return work;
+  }));
 });
 
 /** One run of the gate for pull request `pr`: reads GitHub and the excused list, and derives the overlap list and the
@@ -257,9 +240,8 @@ export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, rep
   const excused = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Excused))(text).pipe(
     Effect.mapError((e) => new CannotRun({ message: `${EXCUSED} is not a list of pull request numbers: ${e.message}` })));
   const faces = yield* readFaces();
-  const mine = yield* readWork(root, repo, own);
-  const others: OpenWork[] = [];
-  for (const p of pulls) if (p.number !== pr) others.push(yield* readWork(root, repo, p));
+  const [mine, ...others] = yield* readWorks(root, [own, ...pulls.filter((p) => p.number !== pr)]);
+  if (mine === undefined) return yield* new CannotRun({ message: `#${pr} was not read` });
   const list = overlaps(mine.topic, others, edgesOf(faces));
   const verdict = gateOf(mine.ref, list, answersOf(own.body), new Set(pulls.map((p) => `#${p.number}`)), new Set(excused.open));
   return { list, verdict };
@@ -286,10 +268,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (unknown.length) return yield* usage(`no view ${unknown.join(", ")} in docs/master (a view id is B15, C2.1 or daedalus/<name>)`);
     } else {
       const own = pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr!));
-      mine = (yield* readWork(root, repo, own)).topic;
+      mine = (yield* readWorks(root, [own]))[0]?.topic ?? new Set();
     }
-    const others: OpenWork[] = [];
-    for (const p of pulls) if (p.number !== pr) others.push(yield* readWork(root, repo, p));
+    const others = yield* readWorks(root, pulls.filter((p) => p.number !== pr));
     for (const line of linesOf(overlaps(mine, others, edgesOf(faces)))) console.log(line);
   }));
 }
