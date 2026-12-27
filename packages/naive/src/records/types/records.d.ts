@@ -6730,7 +6730,7 @@ export type LegalHold = {
   updated?: string;
 };
 
-/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
+/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
 export type LegalMatter = {
   /** The business this record belongs to */
   venture?: string;
@@ -6774,6 +6774,91 @@ export type LegalMatter = {
   privileged?: boolean;
   /** How it ended, and whether that matched what counsel predicted */
   outcome?: string;
+  /** The number the court or agency gave it, which is not counsel's own billing number */
+  case_number?: string;
+  /** What the matter is about, in a sentence or two */
+  summary?: string;
+  /** The contract id of the engagement letter counsel acts under */
+  contract?: string;
+  /**
+   * When the work is expected to end
+   * @format date
+   */
+  expected_close?: string;
+  /** What each side has demanded or offered to end it */
+  offers?: {
+    /** Who made it */
+    by: "us" | "them";
+    /** The sum asked or offered */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What else it asks for */
+    terms?: string;
+    /**
+     * The day it was made
+     * @format date
+     */
+    made_on: string;
+    /**
+     * The day it lapses
+     * @format date
+     */
+    lapses_on?: string;
+    /** What came of it */
+    answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
+  /** What happened, as the business knows it, one fact per line */
+  facts?: {
+    /** The fact */
+    fact: string;
+    /** The routes of the records that show it */
+    evidence?: string[];
+  }[];
+  /** The legal question the business needs answered */
+  question?: string;
+  /** The laws, duties and contracts it turns on, by route where the business holds a record */
+  turns_on?: string[];
+  /** What the business could lose. The sum, where there is one, is in exposure */
+  could_lose?: string;
+  /** What the business could win */
+  could_win?: string;
+  /** The dates that must not be missed */
+  dates?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What is due */
+    what: string;
+    /** The route of the notice or contract that sets it */
+    from?: string;
+  }[];
+  /** The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record */
+  tasks?: {
+    /** A short name for the task, unique in the matter */
+    id: string;
+    /** What must be done */
+    what: string;
+    /** Who does it */
+    done_by: "business" | "outside-counsel";
+    /** The person id, for a task the business does itself */
+    person?: string;
+    /** What a lawyer has to know, for a task given to one */
+    knowledge?: string;
+    /**
+     * The day it has to be done by
+     * @format date
+     */
+    due?: string;
+    /** What it may cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+  }[];
   /**
    * When it last changed
    * @format date
