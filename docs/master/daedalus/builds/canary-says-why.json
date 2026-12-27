@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/canary-says-why-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "48b93ccac8843ebccf7942ffd5a63eb09f72bf08",
     "frozen": [
       "packages/daedalus/src/testing/canary-says-why-test.ts"
     ],
