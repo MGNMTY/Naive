@@ -14,6 +14,18 @@ type Prop = { readonly type?: string | readonly string[]; readonly enum?: readon
 export type Fields = Readonly<Record<string, Prop>>;
 /** One field the waiting work checks, and the values that let the work go on where the schema lists them. */
 export type Checked = { readonly field: string; readonly has?: readonly string[] };
+/** What the waiting work wants of a record besides that it is there: the fields it checks, and what it waits for in its own words. */
+export type Checks = { readonly checks?: readonly Checked[] | undefined; readonly until?: readonly string[] | undefined };
+/** What two processes want of one record, as one, or null when no value of a field they both check suits both. Pure. */
+export const bothCheck = (a: Checks, b: Checks): Checks | null => {
+  const checks = new Map((a.checks ?? []).map((x) => [x.field, x])), until = [...new Set([...(a.until ?? []), ...(b.until ?? [])])];
+  for (const x of b.checks ?? []) {
+    const was = checks.get(x.field)?.has, has = was && x.has ? was.filter((v) => x.has!.includes(v)) : was ?? x.has;
+    if (has?.length === 0) return null;
+    checks.set(x.field, { field: x.field, ...(has ? { has } : {}) });
+  }
+  return { ...(checks.size ? { checks: [...checks.values()] } : {}), ...(until.length ? { until } : {}) };
+};
 /** Why a guard would still say no: in its own words, and the field of the record it stopped at. */
 export type Holds = { readonly until: string; readonly at: { readonly place: string; readonly field: string } | null };
 

@@ -1402,7 +1402,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         if (tool) { c.tools.delete(tool.lack.tool); c.seenTo.set(id, tool.seen + 1); }
         continue;
       }
-      const fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || ask.checks?.some((x) => x.field === k) || k in ask.value)));
+      // One question may ask what another process checks too, so any field the record has is taken.
+      const may = fieldsOf(ask.schema), fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || Object.hasOwn(may, k) || k in ask.value)));
       c.given.set(key, { was: ask.value, fill, from: Object.fromEntries(Object.keys(fill).map((k) => [k, said.by])) });
       const rec = recordFrom(ask, fill, onlyIdOf(ask.place)), less = ask.fill.filter((k) => fill[k] === undefined);
       const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
