@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/store/postgres/README.md",
-  "anchor": "dc805bd46d7ecf11",
-  "owner": "F-master",
-  "text": "- Not built: four rules a folder keeps for one kind of record. A test's results wait until it is registered, and what was registered stays (EE-220). So does a bet's claim (EE-221). Only who claimed a hand-off carries it on. An agent never rewords a goal a person adopted; here that change waits for a person."
-}
