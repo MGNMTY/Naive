@@ -1,0 +1,28 @@
+{
+  "id": "EE-629",
+  "date": "2026-12-27",
+  "decision": "When two open pull requests touch the same part of the design, one line from either of them, saying how the two relate, is enough for both, and until one of them has written it neither can merge. The line keeps its form: independent, after or replaces, with a reason. An after or replaces line holds only the pull request that wrote it. This changes one rule of EE-485, which asked each of the two for a line of its own; the rest of EE-485 stands.",
+  "why": "Torian agreed on 2026-12-27 at 01:31Z (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb) to question 14 (cmsg_01TRojivaFzywKqAKrsycdv87tNHgFnSS3SRo4DbFeq4eW). With a line owed by each side, every pull request that opened made the older ones on its views fail again. Asking only the newer one was proposed and is unsafe: in the model CatchUp the older one pushes a change into a view after the newer one passed, and both merge with neither having read the other. An overlap can also be seen from one side only, when one changes a kind contract the other's view uses, and then the newer one may never be asked. One line from either side holds in the same model, also when a line is taken back.",
+  "status": "in-force",
+  "related": [
+    "EE-485"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/gates-before-work.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/catch-up.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/catch-up-either-test.ts"
+  }
+}
