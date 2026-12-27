@@ -11,14 +11,14 @@
 // runs from an earlier record to a later one and no cycle can form. The map states no relation of its own; one it stated
 // would be the term engine's to check (typed-link, packages/naive/src/terms/relations.ts).
 //
-//   node packages/naive/src/engine/idea-graph-test.ts
+//   node packages/naive/src/functions/strategy/1.2-develop-business-strategy/idea-graph-test.ts
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { type IoError, type NotFound, ParseError } from "../core/effect/errors.ts";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
-import { ventureFile } from "../core/venture-paths.ts";
-import type { IdeaGraph, Venture } from "../records/types/records.d.ts";
-import { basePriors } from "./need-now.ts";
+import { type IoError, type NotFound, ParseError } from "../../../core/effect/errors.ts";
+import { readJson, VentureFs } from "../../../core/effect/fs.ts";
+import { ventureFile } from "../../../core/venture-paths.ts";
+import type { IdeaGraph, Venture } from "../../../records/types/records.d.ts";
+import { basePriors } from "../../../engine/need-now.ts";
 
 /** An idea as the map holds it: the founder's words, unchanged, and the tags beside them. */
 export type MapIdea = { readonly id: string; readonly text: string; readonly section?: string; readonly pillar?: string | null; readonly departments?: readonly string[]; readonly records?: readonly string[]; readonly exists?: boolean };

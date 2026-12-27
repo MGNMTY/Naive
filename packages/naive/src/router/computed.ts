@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import { IoError, Refused, type NaiveError } from "../core/effect/errors.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { summaryOf, DAY_FILE } from "../engine/activity.ts";
-import { MAPS, businessIn, graphFrom } from "../engine/idea-graph.ts";
+import { MAPS, businessIn, graphFrom } from "../functions/strategy/1.2-develop-business-strategy/idea-graph.ts";
 import { impactOf, mergedDecisions } from "../engine/impact.ts";
 import { localDate, zoneOf } from "../platform/clock.ts";
 import type { ComputedOnRead } from "../records/computed-on-read.ts";

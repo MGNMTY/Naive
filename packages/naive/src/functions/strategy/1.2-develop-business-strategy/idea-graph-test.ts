@@ -2,15 +2,15 @@
 // to store beside it, an idea's words come back unchanged, a change upstream changes the hash of what builds on it and
 // of nothing else, and a map with many layers is worked out as fast as a small one.
 //
-//   node packages/naive/src/engine/idea-graph-test.ts
+//   node packages/naive/src/functions/strategy/1.2-develop-business-strategy/idea-graph-test.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { validateValue } from "../records/validate.ts";
+import { validateValue } from "../../../records/validate.ts";
 import { graphOf, ideasIn } from "./idea-graph.ts";
 
 const about = { venture: "steadfast", phase: "discovery", source: "ideas/map.mdx" } as const;
-const coaching = readFileSync(new URL("../records/examples/coaching/ventures/steadfast/ideas/map.mdx", import.meta.url), "utf8");
+const coaching = readFileSync(new URL("../../../records/examples/coaching/ventures/steadfast/ideas/map.mdx", import.meta.url), "utf8");
 const idea = (id: string, records: string[], text: string, departments = ["strategy"]): string => `<Idea id="${id}" departments={${JSON.stringify(departments)}} records={${JSON.stringify(records)}} exists={false}>\n${text}\n</Idea>\n`;
 
 test("the coaching example's graph is the one that was stored beside its map", () => {
