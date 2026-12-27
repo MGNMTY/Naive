@@ -1,5 +1,21 @@
 [
   {
+    "id": "model-product-status-productstatus-all-held",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "product-status",
+      "cfg": "ProductStatus-all-held.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/product-status",
+      "ProductStatus-all-held.cfg"
+    ],
+    "about": "product-status/ProductStatus-all-held.cfg is a bug config: TLC must find DraftsNeverWait broken.",
+    "expect": "fail",
+    "says": "breaks DraftsNeverWait"
+  },
+  {
     "id": "model-product-status-productstatus-capability",
     "check": "daedalus:tlc",
     "source": {

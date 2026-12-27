@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-2-products-apqc-2-0/README.md",
+  "anchor": "37b59c1bddce3164",
+  "owner": "F-master",
+  "text": "The bug's schema still opens its events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348). The two events of a product and a capability stay open, because a person agreed that (EE-660)."
+}
