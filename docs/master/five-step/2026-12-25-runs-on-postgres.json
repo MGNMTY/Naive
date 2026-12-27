@@ -69,6 +69,11 @@
       "why": "The same."
     },
     {
+      "paths": "packages/daedalus/scripts/quick-check*.ts",
+      "verdict": "keep",
+      "why": "This build's harness test gives a whole exchange 40 seconds and must run alone, which test.ts arranges and the quick check does not. This build makes the quick check run alone, after the others, every step test.ts names in exclusive, and tests it."
+    },
+    {
       "paths": "packages/naive/src/engine/workflow-wait-test.ts",
       "verdict": "keep",
       "why": "Two of its cases wait a fixed number of seconds, which the Postgres tests of this build make too short when one runner carries both. This build gives them something to wait for instead."
