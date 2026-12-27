@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { Effect } from "effect";
 import type { NaiveError } from "../core/effect/errors.ts";
-import { VentureFs } from "../core/effect/fs.ts";
+import { VentureFs, writeJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../records/obligations.ts";
 import { COMPUTED_ON_READ, isComputedOnRead } from "../records/computed-on-read.ts";
@@ -151,8 +151,7 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
 /** The report once the baseline file is lowered to it, so what is left to say is what no lowering settles. */
 const fixed = Effect.fnUntraced(function* () {
   const found = yield* checkRecordObligations();
-  const fs = yield* VentureFs;
-  yield* fs.writeText(join(ROOT, BASELINE_FILE), `${JSON.stringify({ ...recorded, counts: lowered(found.counts) }, null, 2)}\n`);
+  yield* writeJson(join(ROOT, BASELINE_FILE), { ...recorded, counts: lowered(found.counts) });
   return { ...found, under: [] };
 });
 
