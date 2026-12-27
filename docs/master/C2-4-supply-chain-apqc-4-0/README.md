@@ -299,7 +299,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of risks, obligations, corrective actions and the continuity plan (`C2.11:corrective-action`, `C2.11:continuity-plan`); the policy and control kinds sit there, and their owner is the venture (`C2.11:policy`, `C2.11:control`). |
 | The External relationships view | Sends purchase orders and specifications, and compiles supplier contracts with the other contracts (`C2.12:contract`). |
 | The venture view | Rules R1 to R10; R7 keeps one forecast. |
-| The ownership view | Master records and folders for each record type. |
+| The ownership view | Where the records live for each record type. |
 | The Service delivery view | Uses the same product form for its own switch, and the same rule: code proposes, a person switches on. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 

@@ -124,7 +124,7 @@ Strategy is the pilot. After it, the other 12 run in parallel; the dependency or
 
 ### 3. Level 3 processes in code
 
-A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
+A process group owns its records ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
 
 ```ts
 // functions/strategy/programs/1.2.1.ts (shape only, not built; declaration e1_2_1 in the element.ts beside it)
@@ -189,7 +189,7 @@ The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versione
 - `importRecord` returns the value with its record version; `store` takes the versions the step read; `basedOn` is written by code ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)).
 - A run decodes with the schema of the program version it is pinned to. The door migrates its writes to the current version before the gate ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)).
 - A derived record's cache key holds the hash of its module's code and its sources' versions; a code change recomputes it.
-- When T8 moves a record type's owner, the generator moves the type's line in the owner's master record module; the same pull request carries the placement migration.
+- When T8 moves a record type's owner, the generator moves the type's line to the new owner's module; the same pull request carries the placement migration.
 
 ```ts
 // sketch, not built
@@ -279,7 +279,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | Theorems | Checks sealing a function. |
 | Programs | Program module and workflow run. |
 | Levels in Effect | Cycle check and budget service. |
-| Ownership | Process group master record and write route. |
+| Ownership | Process group records and write route. |
 
 ## 8. Models
 
@@ -336,7 +336,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 | 7 | answered | the check for each of T1 to T8 is named ([part 2](#2-method-top-down)); a declaration is held by `check-pcf-elements` ([part 1](#1-the-element-declaration)) |
 | 8 | answered | the spending step builders call the budget service first ([part 3](#3-level-3-processes-in-code), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 9 | answered | there is no send builder; a send is an `Activity` leaving only as a `Send` on the `Business` entity and holds for a person ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
-| 10 | answered | a process group provides the only write handle to its master record ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
+| 10 | answered | a process group provides the only write handle to its records ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
 | 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
 
