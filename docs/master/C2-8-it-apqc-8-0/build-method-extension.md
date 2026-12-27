@@ -4,7 +4,7 @@ Up: [the IT view](README.md)
 
 Daedalus's own part of the master design is [docs/master/daedalus](../daedalus/README.md) (EE-392). This section becomes a pointer to it in roadmap item `daedalus-part`.
 
-Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); recorded on main 2026-12-17. It is the model (M1) of how a business develops and maintains software: APQC 8.5.2 to 8.5.4 (lifecycle, architecture, creation). The Naive platform offers it as a first-party extension ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) with the GitHub connector, so only a business that builds software switches it on. Its Effect binding, models and runtime views are in [D14](../D14-the-build-method-in-effect/README.md). Not built.
+Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); recorded on main 2026-12-17. It changed on 2026-12-22, after Torian's yes of 2026-12-17: git is an outside system ([EE-520](../../decisions/EE-520.json)). It is the model (M1) of how a business develops and maintains software: APQC 8.5.2 to 8.5.4 (lifecycle, architecture, creation). The Naive platform offers it as a first-party extension ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) with the GitHub connector, so only a business that builds software switches it on. Its Effect binding, models and runtime views are in [D14](../D14-the-build-method-in-effect/README.md). Not built.
 
 ## The architecture as a stateful graph
 
