@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-26-run-cost-entries",
+  "date": "2026-12-26",
+  "about": "Plans one build: what each answer of a model used in a process run is written down, as the Outcomes and cost metering view asks. Question: does it need a record type of its own? No: an entry never changes state and nobody edits it, so it is a line on the timeline in a folder and a row on Postgres. Delete: a price on the entry, because a price is a record with a date it holds from, and no such record exists yet. The work came before this plan: the code and its tests were written on pull request 1894 on 2026-12-26, before these lines were on main.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "The one place a run asks a model, and the port behind which its folder and Postgres sit."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "The timeline gains one journal, and the model port reads the provider's own name for an answer."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "The timeline's head stays what it was for a business with no entry, and the chain check reads the new journal."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/**",
+      "verdict": "keep",
+      "why": "One table with its rules, and the test that attacks them."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/**",
+      "verdict": "keep",
+      "why": "The test that a run leaves the same on a folder and on Postgres compares what it spent too."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "A run that finishes, ends or stops says in one line what it used."
+    }
+  ]
+}
