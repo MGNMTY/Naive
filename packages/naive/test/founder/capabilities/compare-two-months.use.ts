@@ -1,5 +1,5 @@
 // A founder compares this month's bills with last month's: the metric names the date that puts a bill in a month, and a
-// bill without that date is left out and counted (EE-600). Every record says TEST, and the day is set to 2026-12-16.
+// bill without that date is left out and counted (EE-601). Every record says TEST, and the day is set to 2026-12-16.
 //   node packages/daedalus/src/groundwork/run-use.ts packages/naive/test/founder/capabilities/compare-two-months.use.ts
 import { Effect } from "effect";
 

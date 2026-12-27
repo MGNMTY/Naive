@@ -1,5 +1,5 @@
 {
-  "id": "EE-600",
+  "id": "EE-601",
   "date": "2026-12-26",
   "decision": "A metric that covers a period names the date that puts a record in it. A record without that date is left out, and the figure says how many were left out.",
   "why": "A figure over every record cannot show a trend, and many records hold more than one date, so Naive must not guess which one counts. Torian was asked on 2026-12-26, with yes recommended, and answered \"Go with recommendations\" at 18:43Z (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). He was not asked about four things the build chose: the period is the calendar day, week (from Monday), month, quarter or year of the metric's frequency; it is read in the business's own time zone; there is no figure when no record holds the date; and a period that was over before the definition took force is not worked out under it, as the Capabilities view already says.",

@@ -4,7 +4,7 @@ A founder sees this month's number beside last month's, and is told which record
 
 ## Sub-features
 
-- `this-month`: the metric names the date that counts, and the figure is from this month's records (EE-600).
+- `this-month`: the metric names the date that counts, and the figure is from this month's records (EE-601).
 - `past-month`: `--on <day>` works out the month that holds that day.
 - `left-out`: a record without the date is left out, and the answer says how many were.
 
