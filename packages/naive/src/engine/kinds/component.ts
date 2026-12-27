@@ -89,6 +89,13 @@ const act = <P,>(spec: Omit<EventSpec<P>, "class" | "parse">): EventSpec<P> => (
 const bound = (from: readonly BuiltFrom[]): readonly Produced<typeof BINDS>[] =>
   from.map((b) => ({ kind: BINDS, on: recordNode(b.record), pin: b.sha256 as Sha, at: "built_from" as FieldPath }));
 
+/** The records a payload names, or none unless each has a path and a hash. The payload is untrusted. */
+const recordsIn = (payload: unknown, field: "built_from" | "saw"): readonly BuiltFrom[] => {
+  const from = (payload as Partial<Record<typeof field, unknown>> | null)?.[field];
+  const whole = Array.isArray(from) && from.every((b: Partial<BuiltFrom> | null) => typeof b?.record === "string" && !!b.sha256);
+  return whole ? (from as readonly BuiltFrom[]) : [];
+};
+
 /** Whether two versions of a passage are one: the same records at the same hashes, in any order. */
 const sameVersion = (a: readonly BuiltFrom[], b: readonly BuiltFrom[]): boolean => {
   const key = (v: readonly BuiltFrom[]) => v.map((x) => `${x.record}@${x.sha256}`).sort().join("\n");
@@ -133,14 +140,11 @@ export const component: NodeKind<ComponentState, ComponentData, ComponentEvents>
   guards: {
     // A passage filled from nothing would read as a fact of the business while resting on no record anybody wrote,
     // and a record with no hash cannot be told from the one that replaced it.
-    "has-a-record": ({ payload }) => {
-      const from = (payload as Partial<ComponentEvents["fill"]> | null)?.built_from ?? [];
-      return from.length && from.every((b) => b.sha256) ? null : "no record it binds has a value yet, so there is nothing to fill it from";
-    },
+    "has-a-record": ({ payload }) => (recordsIn(payload, "built_from").length ? null : "no record it binds has a value yet, so there is nothing to fill it from"),
     "is-filled": ({ state }) => (state.data.made === "filled" ? null : "a computed passage is worked out by code, so nobody fills it and there is no yes to take back"),
     "is-computed": ({ state }) => (state.data.made === "filled" ? "a filled passage waits for a yes, so it is not computed" : null),
     "the-version-read": ({ state, payload }) =>
-      (sameVersion((payload as Partial<ComponentEvents["approve"]> | null)?.saw ?? [], state.data.built_from) ? null : "it was made again since you read it: read it as it stands now"),
+      (sameVersion(recordsIn(payload, "saw"), state.data.built_from) ? null : "it was made again since you read it: read it as it stands now"),
     // The limit is read from the graph and never from the message.
     "within-its-limit": ({ depends }) =>
       (depends("naive:cites").some((d) => parseNodeId(d.id)?.kind === "limit" && d.stage === "done") ? null : APPROVAL_IS_THE_BUSINESS_S),
