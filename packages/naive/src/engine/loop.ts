@@ -139,6 +139,13 @@ export const ASKER = "loop";
 export const DEFAULTS = "packages/naive/src/engine/loop.json";
 /** The exit code of a start the harness refused: nothing ran, so the tick asks again. */
 export const DID_NOT_START = 3;
+/**
+ * What a start answers when a signal ended the program's process, which leaves no exit code. It is none of the runner's
+ * own codes. How far the program got is unknown, so it is never asked again, and the run log says what became of it.
+ */
+export const STOPPED = 6;
+/** What a killed program would have exited with, from the line it left in the run log. */
+const EXIT_OF: Readonly<Record<string, number>> = { done: 0, incomplete: 4, skipped: 0 };
 export const isMode = (m: unknown): m is LoopMode => typeof m === "string" && (MODES as readonly string[]).includes(m);
 
 /** The mode for one workflow: workflow, then the open time box that covers it, then function, then venture, then manual. A time box's mode counts only with the person who set it. */
@@ -327,13 +334,14 @@ export const planFor = Effect.fnUntraced(function* (dir: string, now: string, gi
  * records the run itself when its workflow finishes. Exit 0 when the run is done, 1 when a person ended it
  * (recorded failed), 4 when records it needs are missing (recorded incomplete), 3 when it did not start, and 5 when it is already under way: it waits on a person, or another
  * process holds its claim. Nothing is recorded for that one: the run stays open and records itself when it finishes.
+ * A process a signal ended has no exit code, so it answers STOPPED.
  * Still sync: spawnSync blocks the fiber for as long as the run lasts. Naive has no Effect path for starting a
  * process, and the Starter type is a plain callable the tests hand in.
  */
 export const startAgent: Starter = Object.assign((dir: string, step: LoopStep) => {
   const process_ = step.workflow.split("/")[1] ?? "";
   const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../importers/run-program.ts", import.meta.url)), dir, process_, ...(step.subject === null ? [] : ["--subject", step.subject])], { stdio: ["ignore", "inherit", "inherit"] });
-  return p.error ? DID_NOT_START : p.status ?? DID_NOT_START;
+  return p.error ? DID_NOT_START : p.status ?? STOPPED;
 }, { records: true });
 
 /**
@@ -416,14 +424,15 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
             Effect.flatMap((code) => (code === DID_NOT_START ? Effect.fail(DID_NOT_START) : Effect.succeed(code))),
           );
         });
-        const code = yield* attempt.pipe(Effect.retry(schedule), Effect.orElseSucceed(() => DID_NOT_START));
+        const answered = yield* attempt.pipe(Effect.retry(schedule), Effect.orElseSucceed(() => DID_NOT_START));
         // The run is recorded when it ends, so the agent's own writes do not make a record-state trigger due again. The
         // program runner records its own run, and its exit does not prove that it did: a run that stopped part way
         // wrote no line. So the loop looks in the run log, and a start with no line there is recorded here as failed
         // (docs/master/B15-programs/models/loop/LoopTrustsExit.cfg). A run already under way (exit 5, or an open run
         // that waits on a person) has nothing to record yet and its occurrence stays started. A caller's own starter
         // may answer 4 for a run that waits, which is read the same way.
-        const ownLine = start.records === true && code !== DID_NOT_START && (yield* linesFor(dir, entry)) > lines;
+        const ownLine = start.records === true && answered !== DID_NOT_START ? (yield* linesFor(dir, entry)).slice(lines.length).at(-1) : undefined;
+        const code = answered === STOPPED && ownLine ? EXIT_OF[ownLine.outcome] ?? 1 : answered;
         const elsewhere = code === ELSEWHERE || (start.records === true && !ownLine && (yield* waitFor(dir, entry)) !== null);
         const lost = start.records === true && !ownLine && !elsewhere;
         if (lost || code === DID_NOT_START || (!start.records && code !== 4 && !elsewhere)) yield* recordRun(dir, { workflow: s.workflow, ...of, at: clock(), outcome: code === 0 && !lost ? "done" : "failed", by: s.role });

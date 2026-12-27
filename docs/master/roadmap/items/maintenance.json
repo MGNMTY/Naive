@@ -120,6 +120,7 @@
     "done-suite-plan",
     "done-suite",
     "loop-loses-no-start",
+    "loop-never-runs-twice",
     "done-rows-design",
     "processes-start-on-their-records",
     "done-report",
