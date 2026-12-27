@@ -1,0 +1,28 @@
+[
+  {
+    "id": "record-obligations-hold",
+    "check": "daedalus:record-obligations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No count of what a record type's class leaves unkept is above the check's baseline, and no event's table is dated.",
+    "expect": "pass"
+  },
+  {
+    "id": "record-obligations-class-lost",
+    "check": "daedalus:record-obligations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A master record type loses its class in the data model, so nothing obliges it any more and one more type than the baseline allows names no class.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/records/data-model.json",
+        "from": "\"id\": \"competitor\",\n      \"layer\": \"purpose\",\n      \"function\": \"strategy\",\n      \"level\": \"venture\",\n      \"data\": \"master\",",
+        "to": "\"id\": \"competitor\",\n      \"layer\": \"purpose\",\n      \"function\": \"strategy\",\n      \"level\": \"venture\","
+      }
+    ],
+    "expect": "fail",
+    "says": "record types leave unclassed unkept, over the baseline of"
+  }
+]
