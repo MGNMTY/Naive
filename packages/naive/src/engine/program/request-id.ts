@@ -1,0 +1,46 @@
+// How a request is named (docs/master/B8-inputs-import-fail-request/README.md, section 4.3): after the record type
+// wanted and, when the want is about a record, after that record. Never after the activity that asks, so two activities
+// with one want name one request, and one activity with two wants names two.
+//
+//   requestIdFor(PolicyException)                                      wants-policy-exception
+//   requestIdFor(PolicyException, { type: Policy, id: "expenses" })    wants-policy-exception--policy--expenses
+
+import { Refused } from "../../core/effect/errors.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import { People } from "../../records/types/people.record.ts";
+import type { Rec } from "./program.ts";
+import { ownersOf } from "./subject.ts";
+
+/** A record type, by the one part of its handle that is read here. */
+type Named = Pick<RecordHandle, "id">;
+/** The record a want is about, as a program names its own subject: its type and its id. */
+export type About = { readonly type: Named; readonly id: string };
+/** What a request's name says: the record type wanted, and the record it is about, or null when any record of the type will do. */
+export type Want = { readonly wants: string; readonly about: { readonly type: string; readonly id: string } | null };
+
+/**
+ * The parts of a name are held apart by two hyphens. A record type's id never has two together, and one alone would not do:
+ * with it, a `policy` about a record called `exception` and any `policy-exception` are one name.
+ */
+const BETWEEN = "--";
+const TYPE = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
+const NAME = new RegExp(`^wants-(${TYPE})(?:${BETWEEN}(${TYPE})${BETWEEN}(.+))?$`);
+
+/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. Pure.
+ * Asking for one is a fault in the program and not a failure of a run, so it throws the tagged error, as `placeOf` in acts.ts and `process` in program.ts do. */
+export const requestIdFor = (type: Named, about?: About): string => {
+  if (about?.type.id === People.id) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} is about a person, and a person's id may be their name: name the record that is about them` });
+  return [`wants-${type.id}`, ...(about ? [about.type.id, about.id] : [])].join(BETWEEN);
+};
+
+/** What a request's name says it wants, or null for a name `requestIdFor` did not make. Pure. */
+export const wantIn = (id: string): Want | null => {
+  const [, wants, type, about] = NAME.exec(id) ?? [];
+  return wants === undefined ? null : { wants, about: type === undefined || about === undefined ? null : { type, id: about } };
+};
+
+/** Whether a new record of a type answers the request with this name: it asks for any record of the type, or for one about a record that this one names. Pure. */
+export const isAnsweredBy = (request: string, type: Named, record: Rec): boolean => {
+  const want = wantIn(request);
+  return want?.wants === type.id && (want.about === null || ownersOf({ id: want.about.type }, type.id, record).has(want.about.id));
+};
