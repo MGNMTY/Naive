@@ -14,20 +14,20 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 6.0 Manage Customer Service, Key Definitions and Measures; the record schemas on main; the light-folded view of 2026-12-15 |
-| Fold pass | re-derived 2026-12-15; four points settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; four points settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
-Customer service is function 6.0 of the 13. It looks after customers once they have bought: it sets how support works, answers every question, problem, request and complaint that arrives on its channels, services products after the sale, runs recalls, and measures how satisfied customers are. It is the only writer of answers customers read. (drafted, person confirms)
+Customer service is function 6.0 of the 13. It looks after customers once they have bought: it sets how support works, answers every question, problem, request and complaint that arrives on its channels, services products after the sale, runs recalls, and measures how satisfied customers are. It is the only writer of answers customers read. (drafted, person confirms) Each such answer is a knowledge article, the record type Capabilities owns, marked for customers or the public. This view calls it a help article ([EE-611](../../decisions/EE-611.json)).
 
 This view is the function's contract. The detail sits on two pages:
 
 - [The element tree, definitions and processes](processes.md): 5 process groups, 26 processes and 49 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 7 record types is owned and kept, the 20 inputs, the 21 inbound and 20 outbound requests, the 3 needs, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of its record types is owned and kept (6 that exist and 6 agreed on 2026-12-26), the 20 inputs, the 21 inbound and 20 outbound requests, the 3 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. The frequent-questions loop runs on elements APQC already has: 6.2.2 receives, matches and answers, 6.5.1.2 finds a frequent cluster and files the decision, and 6.5.1.3 routes the choice. Money is never written here: a refund, a redress or a warranty payment is a request to Finance. A report owed to a regulator is compiled here and filed by Risk and compliance.
 
-Not built; owner F-master: the re-derived contract of Customer service. The code today holds the four kinds listed under Build contracts, and three workflows (intake, case-triage and the weekly contact review) that map onto APQC elements.
+Not built; owner F-master: the re-derived contract of Customer service. The code today holds the four kinds listed under Build contracts, and the work of three former workflows (intake, case-triage and the weekly contact review) sits inside the function's 26 processes.
 
 ## Stakeholders and concerns
 
@@ -49,7 +49,7 @@ The entity of interest is function 6.0 and every element below it. It sits insid
 | Customers | Outside the box | Questions, complaints, returns and warranty claims arrive on a support channel as activities; replies and recall notices leave through the channel. |
 | The founder, or a person the delegation names | Outside the box | Signed acts: accept the policy, set the frequent line, decide a refund, a redress, a claim, a recall, and each frequent-cluster decision. |
 | Regulators | Outside the box | Reports filed by Risk and compliance from what is compiled here. |
-| Strategy (1.0) | Inside the box | In: the customer experience strategy and the customer stakeholder profile. |
+| Strategy (1.0) | Inside the box | In: the customer experience strategy, which is a document, and the customer stakeholder profile. |
 | Products (2.0) | Inside the box | In: product and bug. Out: requests to file a bug, take corrective action, and answer a cluster with a capability. |
 | Marketing and sales (3.0) | Inside the box | In: segment, brand and sales order. Out: requests to open an opportunity, answer a cluster with a blog post, and act on product feedback. |
 | Supply chain (4.0) | Inside the box | In: supplier and purchase order. Out: requests to receive returned stock, stop distribution and recover cost. |
@@ -59,7 +59,7 @@ The entity of interest is function 6.0 and every element below it. It sits insid
 | Finance (9.0) | Inside the box | In: payment. Out: requests to refund, pay redress, pay a claim and bill a service. |
 | Risk and compliance (11.0) | Inside the box | In: obligation and risk. Out: requests to file a report and record a risk. |
 | External relationships (12.0) | Inside the box | Out: requests for a press release and to notify stakeholders. |
-| Capabilities (13.0) | Inside the box | In: the internal knowledge article. |
+| Capabilities (13.0) | Inside the box | In: the knowledge article, which it owns. Customer service writes the ones customers read (EE-611). |
 | The venture (0) | Inside the box | Decision rights, delegation, the publication policy, consent, the business-wide channel policy and the phase. The door opens each customer request node. |
 
 ```mermaid
@@ -83,11 +83,11 @@ What the function provides and requires, one row per aspect. Required graph memb
 
 | Aspect | Provided | Required |
 |---|---|---|
-| Purpose | Customers get answers, remedies and safe products after the sale, and the business learns what they keep asking. | The customer experience strategy from Strategy, read as a record. |
+| Purpose | Customers get answers, remedies and safe products after the sale, and the business learns what they keep asking. | The customer experience strategy from Strategy, read as a document. |
 | Function | 26 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person accepts the policy, sets the frequent line, decides each refund, redress, claim, recall and frequent-cluster choice, and approves each public article. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
+| Authority | A person accepts the policy, sets the frequent line, decides each refund, redress, claim, recall and frequent-cluster choice, and approves each help article before a customer sees it (EE-611). Until the business's limits are built, a person also approves each reply, recall notice and refund request before it goes out (EE-615). Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the four kinds under Build contracts, and the question cluster's states. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 7 record types owned at 6.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Channels a policy lists: `C5:connection`. Inputs read as records: `C2.2:bug`, `C2.3:sales-order`, `C2.9:payment`. |
+| Structure | 6 record types owned at 6.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Channels a policy lists: `C5:connection`. Inputs read as records: `C2.2:bug`, `C2.3:sales-order`, `C2.9:payment`. |
 | Derivation | Computed: the question cluster, the contact forecast, utilization, satisfaction, complaint analysis, recall effectiveness, warranty and recall performance. Compiled: the public support policy, the help center, incident and recall reports, recall notices, the warranty report. | Product and bug from Products. |
 | Effects | Replies and recall notices leave through the channel's connection. A filing leaves through Risk and compliance, a press release through External relationships. | `C2.11:filing`, `C2.12:press-release`, raised by request. |
 | Observation | Every write and decision lands on the timeline through the door; each delivery is logged. | None. |
@@ -137,7 +137,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation changes one row above: the survey is written by 6.3.4.4.3 and by six activities of 6.5, two process groups, so its owner is 6.0. Record types the re-derivation binds and no contract holds yet: `support-policy`, `survey-response` and the new `help-article` (Open work).
+The re-derivation changes one row above: the survey is written by 6.3.4.4.3 and by six activities of 6.5, two process groups, so its owner is 6.0. Record types the re-derivation binds and no contract holds yet: `support-policy`, `survey-response` and the 6 agreed on 2026-12-26 (Open work). The contract of a help article is the `knowledge-article` contract of the Capabilities view.
 
 ## Runtime view
 
@@ -163,7 +163,7 @@ sequenceDiagram
 
 ### Scenario 2: a frequent question gets a help article (6.2.2, 6.5.1)
 
-Trigger: a third customer this window asks how to export their data, and the share and floor cross the line the support policy sets. Where: the hosted working copy. Nodes: `request:R3`, `support-case:C3`, the cluster `Q` (computed on read), `decision:D`, `help-article:H`. The cluster's states are the ones [QuestionCluster.tla](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.tla) checks. Not one step of this scenario is in code. (drafted, person confirms)
+Trigger: a third customer this window asks how to export their data, and the share and floor cross the line the support policy sets. Where: the hosted working copy. Nodes: `request:R3`, `support-case:C3`, the cluster `Q` (computed on read), `decision:D`, `knowledge-article:H`. The cluster's states are the ones [QuestionCluster.tla](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.tla) checks. Not one step of this scenario is in code. (drafted, person confirms)
 
 ```mermaid
 sequenceDiagram
@@ -187,9 +187,9 @@ sequenceDiagram
   P->>D: decide: help article (a signed act)
   Note over D: decision D: open to decided
   A->>D: draft this round's article
-  Note over D: help-article H: draft, held
+  Note over D: knowledge-article H: draft, then in-review
   P->>D: approve under the publication policy
-  Note over D: help-article H: approved; cluster Q: raised to answered
+  Note over D: knowledge-article H: approved; cluster Q: raised to answered
   A->>D: reply to each open request, citing H
   Note over D: request R3: open to answered
   alt an agent decides D itself
@@ -202,8 +202,8 @@ sequenceDiagram
 2. 6.2.2.1 opens a case linked to the request, and 6.2.2.2 asks the judge whether it matches one of the nearest clusters, which code short-lists. The answer is stored as one field on the case. Node `support-case:C3`: absent to new, cluster field Q.
 3. 6.5.1.2 computes Q's share in the window and its count against the floor (code). Cluster Q: below to frequent.
 4. Code files one decision for this round, with the candidates help article, bug or capability, and blog post. Node `decision:D`: absent to open. Cluster Q: frequent to raised.
-5. A person decides on a help article. Node `decision:D`: open to decided. No request is raised, because the help article is this function's own record.
-6. 6.2.2.4 drafts this round's article from the cases. Node `help-article:H`: absent to draft, held for a person. A person approves it under the publication policy. Node `help-article:H`: draft to approved. Cluster Q: raised to answered, because its decision is closed and this round's article is approved.
+5. A person decides on a help article. Node `decision:D`: open to decided. No request is raised, because this function writes the help article itself.
+6. 6.2.2.4 drafts this round's article from the cases. Node `knowledge-article:H`: absent to draft, then draft to in-review, for a person. A person approves it under the publication policy. Node `knowledge-article:H`: in-review to approved. Cluster Q: raised to answered, because its decision is closed and this round's article is approved.
 7. 6.2.2.4 replies to each open request of the cluster, citing H; the door logs each delivery. Node `request:R3`: open to answered. Each citation counts as a reuse.
 8. Failure: an agent fires the decision itself. The door holds it, and `decision:D` stays open. QuestionClusterBugAgentDecides.cfg is the bug path, and QuestionCluster.cfg holds PersonDecides.
 9. Failure: the article does not stop the question, and Q crosses the line again. Cluster Q: answered to frequent, then raised with a new decision whose candidates include revising H. The old approved H cannot mark the new round answered: QuestionClusterBugStaleAnswer.cfg is that bug, and QuestionCluster.cfg holds OneOpenDecision and AnsweredWithApprovedArticle.
@@ -226,7 +226,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of obligation, risk and filing; reports compiled here are filed there (`C2.11:filing`). |
 | The External relationships view | Owner of the press release a recall asks for (`C2.12:press-release`). |
 | The venture view | Rules R1 to R10; edge cases E2 (service level by service), E3 (survey by audience) and E5 (product registration). |
-| The ownership view | Master records and folders for the 7 record types. |
+| The ownership view | Master records and folders for the function's record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -241,7 +241,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [QuestionCluster](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.tla), QuestionCluster.cfg | one open decision per round, only a person decides, answered only with this round's approved article (26 states) | holds |
 | QuestionClusterBugRaiseAgain.cfg, QuestionClusterBugAgentDecides.cfg, QuestionClusterBugAnswerBeforePublish.cfg, QuestionClusterBugStaleAnswer.cfg | each breaks one of those rules | each breaks its rule |
 
-The support policy, the survey response and the help article have no model (Open work).
+The support policy, the survey response and the 6 records agreed on 2026-12-26 have no model (Open work).
 
 ## Quality
 
@@ -278,16 +278,18 @@ Four points the December draft left as choices are settled by rules already deci
 |---|---|---|
 | Where Customer service's channel policy lives | The rule gives: the channel policy is a section of the function's own record, not a new record type. Here it is the channels section of the support policy, written by 6.1.3 and owned by 6.1. | each function declares its channel policy, decided 2026-12-14 |
 | The docs page candidate of the frequent-questions decision | The rule gives: the docs page folds into the help article; it stores no fact of its own. The decision's candidates are a help article, a bug or capability, and a blog post. | documents are compiled from records |
-| Product registration (6.3.1, edge case E5) | The rule gives: no record type now; it is listed as a dormant need (N2). 6.3.1 runs only once a business sells registrable units; warranty and recall read the sales order until then. | delete by default, no type until a business needs it |
+| Product registration (6.3.1, edge case E5) | Changed on 2026-12-26: it gets a record of its own (N2). 6.3.1 still runs only once a business sells registrable units; warranty and recall read the sales order until then. | EE-615, which replaces the December result of delete by default |
 | Where a case's question cluster is stored | The rule gives: one field on the case, with the cluster computed on read. 6.2.2.2 writes the field; no cluster-membership record exists. | no fact is stored twice, and a cluster is derived |
 
 Owners follow the placement rule and are never a person's choice: the owner is the lowest common ancestor of the writers, raised to the process group (level 2). The support case, the survey and the survey response have writers in more than one process group, so their owner is 6.0.
 
 | Id | Decision | Agreed |
 |---|---|---|
-| | Needs N1 (help article) and N3 (widened fields) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | Needs N1 (help article) and N3 (widened fields) are accepted as design. EE-611 replaces N1, and EE-615 replaces N3's warranty kind and quality score. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
-| | Customer service is the only writer of customer-facing answers; the internal knowledge article stays with Capabilities. | decided 2026-12-14 12:49Z (placement T8) |
+| | Customer service is the only writer of customer-facing answers; the internal knowledge article stays with Capabilities. Since EE-611 both are one record type. | decided 2026-12-14 12:49Z (placement T8) |
+| EE-611 | There is no help article record. An answer for customers and an answer for people inside are both a knowledge article, which Capabilities owns, marked with who may read it. Customer service writes the customer ones, and a person approves each before a customer sees it. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
+| EE-615 | This view counts as verified from a plain summary. The lines the summary listed as out of date are corrected, and gap rows 7, 9 and 11 are answered as recommended. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
 ## Gap table
@@ -299,25 +301,25 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
 | 2 | answered | inputs from other functions are read at the start of a step; the cluster and every measure are computed on read ([the boundary](contract.md#5-the-level-1-boundary)) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); a cluster's decision is filed by code once per round ([Scenario 2](#scenario-2-a-frequent-question-gets-a-help-article-622-651), step 4) |
-| 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 4 | answered | Naive starts the maker of a missing record, and asks a person only for what no work can make ([EE-544](../../decisions/EE-544.json)), not built (owner F-master); work another function owns is asked of it by a request ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an undecided cluster stays raised and its requests stay open where the weekly review shows them ([Scenario 2](#scenario-2-a-frequent-question-gets-a-help-article-622-651), step 10) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-person-writes-a-support-case), step 4) |
-| 7 | open | not built (owner F-master): a wrong reply or a wrong help article, and how a reply that cited it is found and corrected |
+| 7 | open | not built (owner F-master): a wrong reply or a wrong help article, and how a reply that cited it is found and corrected; decided: a person records a correction with the reason, the old text stays visible, and everyone who was sent it gets the new answer (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
-| 9 | open | not built (owner F-master): a reply, a recall notice or a refund request leaves the box and cannot be taken back; what is checked before it is sent, beyond the publication policy |
+| 9 | open | not built (owner F-master): a reply, a recall notice or a refund request leaves the box and cannot be taken back; what is checked before it is sent, beyond the publication policy; decided: a person approves each one until the business's limits are built (EE-615) |
 | 10 | answered | two rounds of one cluster never hold two open decisions ([QuestionCluster.cfg](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.cfg), OneOpenDecision) |
-| 11 | open | not built (owner F-master): a recall ended part way, or a case closed while its refund or claim request is open, and what state each is left in |
+| 11 | open | not built (owner F-master): a recall ended part way, or a case closed while its refund or claim request is open, and what state each is left in; decided: the recall stays open with what is unfinished listed until a person closes each item, and the case does not close until its refund is settled (EE-615) |
 | 12 | answered | a person decides and approves; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the help article and the widened fields of need N3, and build contracts with lifecycle models for the support policy, the survey response and the help article.
+- Not built; owner F-master: record schemas for the product registration, warranty claim, quality score, supplier recovery claim, holder of recalled units and returned item (EE-615) and for the widened fields of need N3, help articles written as knowledge articles by 6.2.2.4 and 6.2.3.4 (EE-611), and build contracts with lifecycle models for the support policy, the survey response and the 6 new records.
 - The survey's contract brought to owner 6.0.
-- The writers of all 7 record types declared as element outputs in code, so the record placement check proves each owner.
+- The writers of all its record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions CS-4 to CS-8.
 - Gap rows 7, 9 and 11.
-- The findings for other views on the contract page: Strategy's table lists bug under Customer service; the channels view's channel policy wording; the help article's lifecycle.
+- The findings for other views on the contract page: Strategy's table lists bug under Customer service; the channels view's channel policy wording and its two kinds of article.
 
 ## Folded out of this view
 
