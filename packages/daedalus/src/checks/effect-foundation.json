@@ -214,7 +214,7 @@
     "packages/naive/src/engine/venture-anatomy.ts": { "run-effect": 4, "console": 1 },
     "packages/naive/src/engine/venture-program.ts": { "fs-sync": 2, "throw-error": 3, "run-effect": 1, "async-fn": 2 },
     "packages/naive/src/engine/venture-type.ts": { "fs-sync": 1, "throw-error": 1, "async-fn": 1 },
-    "packages/naive/src/engine/visibility.ts": { "fs-sync": 11 },
+    "packages/naive/src/engine/visibility.ts": { "fs-sync": 10 },
     "packages/naive/src/engine/weekly-judges.ts": { "fs-sync": 9, "run-effect": 2 },
     "packages/naive/src/engine/workflow-run.ts": { "fs-sync": 1, "throw-error": 1, "run-effect": 5, "async-fn": 5, "spawn-sync": 1 },
     "packages/naive/src/engine/workspace-init.ts": { "fs-sync": 4, "async-fn": 1, "spawn-sync": 2, "console": 5 },
