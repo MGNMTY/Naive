@@ -1,0 +1,24 @@
+{
+  "id": "EE-639",
+  "date": "2026-12-27",
+  "decision": "Five record types are worked out when they are needed and are no longer stored: the idea graph (idea-graph), the impact of a decision (decision-impact), where a fact is used (where-used), the activity summary (activity-summary) and the competitive landscape (competitive-landscape). Their class is already derived, and the Ownership view already says that a derived record is not stored. Today the data model gives each of them a file. Before one stops being stored, whatever reads its file reads the computation instead. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 8 of a list: \"Computed records: work out five of them when needed, such as the activity summary, and stop storing them? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The question named one of the five. The full list was in the file attached in the agent's thread at 00:49Z (cmsg_01TRojivaFzywKqAKrsycdv8RQPsPPr2BTjn2EAp2a4VSe), which names all five. They are what is left of eight types found both computed and stored: the other three were settled on 2026-12-26 at 15:52Z (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA).",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-571"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A file or a table that keeps one of the five, or a reader that takes one of them from a file.",
+    "owner": "F-master"
+  }
+}
