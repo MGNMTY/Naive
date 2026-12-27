@@ -96,7 +96,7 @@ APQC note (verbatim): "Overseeing key back-office processes for organizations. T
 
 ### 9.1 Perform planning and management accounting (APQC 10728)
 
-Definition: Plans the money and explains it: sets the financial strategy, the budget and the forecasts, keeps the spend register of paid services, and computes cost, profit and variance. Owns the management accounting master record and the spend register. (drafted, person confirms)
+Definition: Plans the money and explains it: sets the financial strategy, the budget and the forecasts, keeps the spend register of paid services, and computes cost, profit and variance. Owns the management accounting records and the spend register. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -148,7 +148,7 @@ APQC note (verbatim): "Managing accounts for large funds-invested projects. Mana
 
 ### 9.5 Process payroll (APQC 10732)
 
-Definition: Pays the people: records time, runs payroll and pays payroll taxes, through the payroll rail. Owns the payroll master record: time entries and pay runs. (drafted, person confirms)
+Definition: Pays the people: records time, runs payroll and pays payroll taxes, through the payroll rail. Owns the payroll records: time entries and pay runs. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -172,7 +172,7 @@ APQC note (verbatim): "Handling bills and reimbursements to be made. Make paymen
 
 ### 9.7 Manage treasury operations (APQC 10734)
 
-Definition: Keeps the money safe and available: cash and bank accounts, the cap table, raises, debt and investment, hedges and fraud cases. Owns the treasury master record (cap table, fund thesis and terms) and the raises and fraud cases. (drafted, person confirms)
+Definition: Keeps the money safe and available: cash and bank accounts, the cap table, raises, debt and investment, hedges and fraud cases. Owns the treasury records (cap table, fund thesis and terms) and the raises and fraud cases. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -199,7 +199,7 @@ APQC note (verbatim): "Administering internal controls. This process requires th
 
 ### 9.9 Manage taxes (APQC 10736)
 
-Definition: Plans and processes taxes: the tax strategy, the registrations and the returns compiled for a person to file. Owns the taxes master record (tax registrations). (drafted, person confirms)
+Definition: Plans and processes taxes: the tax strategy, the registrations and the returns compiled for a person to file. Owns the taxes records (tax registrations). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
