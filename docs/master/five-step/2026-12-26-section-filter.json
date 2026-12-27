@@ -144,6 +144,11 @@
       "why": "The relationships register refused for one test partner, and the partner program sent to each of two partners with their own sale alone, end to end."
     },
     {
+      "paths": "packages/naive/src/interfaces/tests/disclose-gathered-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test open choice j names, taken unedited from pull request 1856."
+    },
+    {
       "paths": "packages/naive/src/interfaces/tests/README.md",
       "verdict": "keep",
       "why": "Names the new test."
