@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 11.0 Manage Enterprise Risk, Compliance, Remediation, and Resiliency, Definitions and Key Measures; the Risk and compliance record schemas on main |
-| Fold pass | re-derived 2026-12-15; one choice decided by Torian and two settled by rules already decided, 2026-12-21; the whole view awaits his read |
+| Fold pass | re-derived 2026-12-15; one choice decided by Torian and two settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -123,9 +123,11 @@ Every contract declares a person as the sender of each act and code as the sende
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 
+An agent may write the first draft of a disclosure. A person approves the exact bytes before any of it is sent ([EE-594](../../decisions/EE-594.json)).
+
 What the contracts declare and the code does not do yet:
 
-- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers three of its four bug configs, and the NoFilter case is not built (owner F-master).
+- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers all four of its bug configs.
 - Policy, risk and corrective-action each have more than one writer process in this function. The contracts name them together. Their split into one writer each is not built (owner F-master).
 
 The re-derivation changes three rows above, none of it in code yet. `policy` and `control` are owned at the venture, because every function writes its own (Decisions); Risk and compliance writes only its own, from 11.1.1, 11.2.1, 11.2.2 and 11.3.6 for policy and 11.1.3, 11.2.1 and 11.2.2 for control. `disclosure` is split by audience role: Risk and compliance's part, the copies 11.2 sends, is owned at 11.2. `legal-matter` has a contract here, written for the External relationships view, and its writer is 11.3.4. Record types the re-derivation binds and no contract holds yet: `obligation`, `control-test`, and the control set, which is compiled (Open work).
@@ -216,7 +218,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Finance view | Pays filing fees (`C2.9:payment`); writes its own policies, controls and control tests (FND-1). |
 | The External relationships view | Owns the copies of the out log sent to its own roles, the regulator relationship and counsel. |
 | The venture view | Rules R1 to R10; owner of policy, control, decision rights and the publication policy. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | The needs view | The placing procedure that widens 11.3.4 before adding an element. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The lifecycle shapes the kinds use. |
 
@@ -304,11 +306,11 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a function that never answers leaves the request open and the duty unmet in the compliance position ([Scenario 3](#scenario-3-a-new-duty-is-reflected-in-another-functions-policy-1122), step 7) |
 | 6 | answered | a disclosure is delivered once, and the log names the bytes ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122), step 4) |
-| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it |
+| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | what leaves is a disclosure, logged before it is delivered, with the bytes a person approved ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122)) |
-| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source |
-| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in |
+| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source; decided: one open remediation per finding; several holds may stand on one source, which stays protected until the last is lifted (EE-593) |
+| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in; decided: its holds stay in force and its actions stay open until a person closes each one (EE-593) |
 | 12 | answered | a person sets limits, approves, files, answers and releases; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
