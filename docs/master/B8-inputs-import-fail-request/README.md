@@ -81,7 +81,8 @@ flowchart LR
 - Two hyphens hold the parts apart, because a record type's id has single ones. With one hyphen, a `policy` about a record called `exception` would share its name with any `policy-exception`.
 - The subject's type is part of the name, because a supplier and a customer may have the same id.
 - A person is never the subject, because a person's id may be their name. The request names the record that is about them.
-- A record a person states answers the open requests for any record of its type and those about a record it names (`isAnsweredBy`). Every other request stays as it is.
+- What falls due again, such as a renewal, carries its due day: `wants-ip-asset--2027-03-31--ip-asset--test-mark` (EE-600). An answered request is never opened again, so the day makes the next time a request of its own, and a day that moves is one too. The day stands before the subject, where no record's id can be read as one.
+- A record a person states answers the open requests for any record of its type and those about a record it names (`isAnsweredBy`). It does not answer one with a due day, because it does not say that the thing was done. Every other request stays as it is.
 
 [`check-request-names.ts`](../../../packages/naive/src/checks/check-request-names.ts) finds a request named another way and holds the ones already there to a list that only shrinks.
 
@@ -210,6 +211,7 @@ stateDiagram-v2
 - **Platform-independent separation:** Effect import calls and tagged error classes live in [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the domain rules and error fields.
 - **A run that lacks a record or a tool asks the founder where they work (EE-544, 2026-12-25):** [what a run lacks](what-a-run-lacks.md). A circle between elements starts with what the founder states, and is no longer refused.
 - **A request is named after the record wanted and what it is about (EE-599, 2026-12-26):** [section 4.3](#43-how-a-request-is-named-ee-599). It replaces names made from the asker, a date, a count or a model.
+- **What falls due again carries its due day (EE-600, 2026-12-26):** [section 4.3](#43-how-a-request-is-named-ee-599).
 - **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
 
 ## 12. Gap table
