@@ -27,8 +27,9 @@ export const askForParts = task.code.compute({
   title: "Ask for each part the business does not have",
   // A request is named for the record it asks for, so these are all the names this task may write.
   act: create(Request, "id", { ids: ["wants-connection-", "wants-fixed-asset-", "wants-lease-", "wants-supplier-"] }),
-  reads: [ServiceOffer, ServiceSystem],
-  mayRead: [Request, Connection, FixedAsset, Lease, Supplier],
+  reads: [ServiceOffer],
+  // An offer that is not on sale has no plan, and then nothing is asked for.
+  mayRead: [ServiceSystem, Request, Connection, FixedAsset, Lease, Supplier],
   compute: (f) => {
     const at = agreedPlan(f), taken = new Set<string>();
     return at ? missingIn(f, at.plan.parts).filter((p) => !inEquipment(f, at.offer, at.plan.parts, p) && !requestFor(f, at.offer, at.plan, at.plan.parts, p)).map((p): Rec => {

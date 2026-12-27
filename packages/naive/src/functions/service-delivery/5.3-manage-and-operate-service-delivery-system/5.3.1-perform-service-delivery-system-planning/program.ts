@@ -4,7 +4,7 @@
 // It runs once for each service offer. APQC names no activity under this process, so its activities are numbered N1 to N3.
 
 import { e5_3_1 } from "./element.ts";
-import { activity, changed, has, met, process, task } from "../../../../engine/program/program.ts";
+import { activity, both, changed, has, met, process, task } from "../../../../engine/program/program.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
@@ -34,7 +34,7 @@ export const program = process(e5_3_1, {
     }),
     "5.3.1.N3": activity({
       title: "Ask for what the plan is missing",
-      entry: met("5.3.1.N2"),
+      entry: both(has(placeOf(ServiceOffer)), met("5.3.1.N2")),
       exit: askedFor,
       tasks: {
         "5.3.1.N3.N1": askForParts,

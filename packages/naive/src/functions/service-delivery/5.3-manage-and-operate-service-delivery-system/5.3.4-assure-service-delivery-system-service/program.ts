@@ -10,7 +10,7 @@
 import { e5_3_4 } from "./element.ts";
 import { tellTheClientRule } from "./behind-on-a-promise.ts";
 import { modify, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, allOf, process, reaches, task, type Activity, type Guard, type Rec } from "../../../../engine/program/program.ts";
+import { activity, allOf, process, reaches, task, type Activity, type Guard, type Rec, type Task } from "../../../../engine/program/program.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceRun } from "../../../../records/types/service-run.record.ts";
@@ -31,6 +31,8 @@ const remedies = raises("5.3.4.N1", "Ask for each remedy a customer is owed", {
 }, (f) => [...notJudged(f), ...causeless(f)]);
 
 const fellShort = (r: Rec): boolean => ["missed", "interrupted"].includes(runOf(r).status ?? "due") && !runOf(r).shortfall;
+/** The same task where a run is enough, so it begins without an engagement. */
+const onARun = (t: Task): Task => t.kind === "compute" ? { ...t, needs: [] } : t;
 const AT = "5.3.4.N3";
 const causes = activity({
   title: "Say why each run fell short",
@@ -47,7 +49,7 @@ const causes = activity({
       only: fellShort, confirm: {}, fill: ["shortfall"], refuses: shortfallProblem,
       shows: (r) => { const run = runOf(r); return `${run.offer} for ${run.customer}, due at ${run.due}, was ${run.status === "missed" ? "missed" : `stopped part way: ${run.interruptions?.map((x) => x.what).join("; ") || "nobody said by what"}`}.`; },
     }),
-    [`${AT}.N2`]: remedies.tasks["5.3.4.N1.N1"]!,
+    [`${AT}.N2`]: onARun(remedies.tasks["5.3.4.N1.N1"]!),
   },
 });
 
