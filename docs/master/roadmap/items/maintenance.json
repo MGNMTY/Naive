@@ -62,6 +62,7 @@
     "one-line-serves-a-pair",
     "branch-sweep",
     "eval-files",
+    "stacked-pull-own-change",
     "tool-lock-model-cases",
     "b1-timeline-upcasters",
     "view-sections-retired",

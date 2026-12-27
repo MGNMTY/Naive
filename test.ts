@@ -213,6 +213,7 @@ export const steps: Step[] = [
   ["the catch-up gate: every overlapping open pull request answered under Caught up with a reason, after and replaces wait, today's open work excused, a failed read exits 2 (EE-485, CU-3 to CU-6, CU-8)", "node", ["packages/daedalus/scripts/catch-up-gate-test.ts"]],
   ["one line serves two overlapping pull requests: in either body it counts for both, and until one has it neither passes (EE-629, CU-3)", "node", ["packages/daedalus/scripts/catch-up-either-test.ts"]],
   ["the open pull requests are read at the commits one listing named, through git, so a push in the middle of a run changes nothing and GitHub is asked once (EE-485, CU-6)", "node", ["packages/daedalus/scripts/open-pulls-test.ts"]],
+  ["a pull request that stands on another branch holds only its own change, and nothing main changed (EE-485)", "node", ["packages/daedalus/scripts/open-pulls-stacked-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the lost sentences gate: a sentence a pull request takes out of a view is named under Lost sentences with a reason that holds, a page split word for word owes nothing, a failed read exits 2 (D11, LS-1 to LS-8)", "node", ["packages/daedalus/src/checks/check-lost-sentences-test.ts"]],
   ["the lost sentences gate reads every partition's views, the kernel's included (EE-497)", "node", ["packages/daedalus/src/checks/lost-sentences-partitions-test.ts"]],
