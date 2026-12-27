@@ -153,10 +153,11 @@ Each kind below is generated from its record schema's transitions block; its mac
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`complete`, `pause`, `propose`) is a person's.
+- Naive's own code proposes a goal (`propose` on `goal`), and a person adopts it (EE-701). The sender is code.
+- Every other act (`complete`, `pause`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542). A goal's `propose` is code's as well as a person's (EE-701).
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 

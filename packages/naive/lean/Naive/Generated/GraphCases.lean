@@ -3016,7 +3016,7 @@ example : step gap "unread" "no-such-event" { principal := .system, system := "c
 example : step goal "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
 example : step goal "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
 example : step goal "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
-example : step goal "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step goal "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
 example : step goal "absent" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step goal "absent" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step goal "absent" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide

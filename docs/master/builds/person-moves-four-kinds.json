@@ -6,7 +6,8 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-348",
-    "EE-628"
+    "EE-628",
+    "EE-701"
   ],
   "no_design": "The contracts and models of the four kinds already state who fires each event. This makes the record schemas say the same.",
   "spec": {

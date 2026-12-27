@@ -595,7 +595,7 @@ def goal : Table := {
     { name := "superseded", stage := .gone, absorbing := false }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
     { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "miss", cls := .act, fire := .person, agent := .hold, overridable := false },

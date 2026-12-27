@@ -10,7 +10,7 @@
 EXTENDS Naturals, Sequences
 CONSTANT Narrowed
 Rows == <<
-    [e |-> "propose", from |-> "absent", to |-> "proposed", who |-> "act"],
+    [e |-> "propose", from |-> "absent", to |-> "proposed", who |-> "draft"],
     [e |-> "activate", from |-> "proposed", to |-> "active", who |-> "person"],
     [e |-> "meet", from |-> "active", to |-> "met", who |-> "person"],
     [e |-> "miss", from |-> "active", to |-> "missed", who |-> "person"],

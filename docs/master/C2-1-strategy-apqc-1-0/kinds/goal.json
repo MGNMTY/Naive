@@ -7,7 +7,7 @@
     {
       "kind": "propose",
       "payload": "goal",
-      "sender": "person"
+      "sender": "code"
     },
     {
       "kind": "activate",
