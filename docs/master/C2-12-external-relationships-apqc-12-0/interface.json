@@ -32,6 +32,10 @@
     {
       "member": "C2.11:disclosure",
       "why": "Each copy sent outside is a disclosure, approved, logged and delivered once (behavior)."
+    },
+    {
+      "member": "C3:relationship",
+      "why": "The relationship record this function keeps is the kind whose build contract the relationships view holds."
     }
   ],
   "off_graph": [
