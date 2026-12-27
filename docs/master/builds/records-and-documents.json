@@ -1,0 +1,74 @@
+{
+  "id": "records-and-documents",
+  "realizes": [
+    "B7",
+    "C1"
+  ],
+  "five_step": "2026-12-26-records-and-documents",
+  "decisions": [
+    "EE-184",
+    "EE-546",
+    "EE-616",
+    "EE-664"
+  ],
+  "no_design": "Its design is in the two views it realizes and their two models, and it was built before a design module was asked for. This record and its tests' commit were written after the code, which EE-616 allows for this build only.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "a record type whose class owes something it does not keep is reported by name",
+        "test": "packages/naive/src/checks/check-record-obligations-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a type only the projector writes is not placed, and is refused by name when a step or an element writes it too",
+        "test": "packages/naive/src/checks/record-placement-projection-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a second write to a dated master record closes the first period on the day the next opens",
+        "test": "packages/naive/src/store/postgres/shape/table-from-schema-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "an activity's document that takes a field its record does not define is refused",
+        "test": "packages/naive/src/checks/check-document-contents-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "a passage that reads nothing, or a path no record type resolves to, is refused",
+        "test": "packages/naive/src/checks/check-document-fetching-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "the model checker's words for a broken action property are read as that property, broken",
+        "test": "packages/daedalus/src/testing/action-property-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-document-contents-test.ts",
+      "packages/naive/src/checks/check-document-fetching-test.ts",
+      "packages/naive/src/checks/check-record-obligations-test.ts",
+      "packages/naive/src/checks/record-placement-projection-test.ts",
+      "packages/naive/src/store/postgres/shape/table-from-schema-test.ts",
+      "packages/daedalus/src/testing/action-property-test.ts",
+      "packages/daedalus/src/checks/models-placed-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/check-document-contents-test.ts",
+      "packages/naive/src/checks/check-document-fetching-test.ts",
+      "packages/naive/src/checks/check-record-obligations-test.ts",
+      "packages/naive/src/checks/record-placement-projection-test.ts",
+      "packages/naive/src/store/postgres/shape/table-from-schema-test.ts",
+      "packages/daedalus/src/testing/action-property-test.ts",
+      "packages/daedalus/src/checks/models-placed-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+  }
+}
