@@ -3031,6 +3031,8 @@ export type CostEstimate = {
   };
   /** The risk whose repair or remedy it prices, by id */
   risk?: string;
+  /** The estimate this one takes the place of, by id */
+  replaces?: string;
   /**
    * When it last changed
    * @format date

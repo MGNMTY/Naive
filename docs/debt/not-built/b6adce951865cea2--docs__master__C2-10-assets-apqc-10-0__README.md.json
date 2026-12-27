@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-10-assets-apqc-10-0/README.md",
-  "anchor": "b6adce951865cea2",
-  "owner": "F-master",
-  "text": "| 10 | open | not built (owner F-master): what happens when two bookings set aside one machine or one place for hours that overlap. The field `clashes` can hold who gave way, and nothing fills it |"
-}

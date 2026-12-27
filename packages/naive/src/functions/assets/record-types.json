@@ -3138,7 +3138,8 @@
             "on": { "type": "string", "format": "date", "description": "The day they judged it" }
           }
         },
-        "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk whose repair or remedy it prices, by id" }
+        "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk whose repair or remedy it prices, by id" },
+        "replaces": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The estimate this one takes the place of, by id" }
       },
       "refs": [
         { "field": "project", "to": "project" },
@@ -3150,7 +3151,8 @@
         { "field": "overruns[].risk", "to": "risk" },
         { "field": "finding.by", "to": "people" },
         { "field": "layout", "to": "workplace-layout" },
-        { "field": "risk", "to": "risk" }
+        { "field": "risk", "to": "risk" },
+        { "field": "replaces", "to": "cost-estimate" }
       ],
       "writer": "function",
       "source_role": "of-record",
