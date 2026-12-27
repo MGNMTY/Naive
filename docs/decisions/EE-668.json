@@ -1,0 +1,24 @@
+{
+  "id": "EE-668",
+  "date": "2026-12-27",
+  "decision": "When Naive drafts a record and a person answers a question about it, that one answer also approves the record, where the question says that it does. The person is not asked a second time to approve what they just answered. The agents added the limits. The question shows what the record will say, and says that a yes approves it. What the person changes in the answer goes into the record, which is then approved in that person's name. The answer covers only what the person gave or was shown: when Naive adds something else to the record afterwards, or the draft or what it rests on changed since the question, it asks again. An answer to a question that does not say it approves the record approves nothing, such as one that only says how a draft should read. A no approves nothing. It does not stand in for a second person where a law or the business asks for one, or for a right the person who answers does not hold. Not built: demand forecasts, which still ask for the figure first and the approval after.",
+  "why": "Torian was asked on 2026-12-27 as number 4 of a list: \"when Naive drafts a record from your answer, may that answer also approve the record?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Supply Chain raised it: a person said how many units to plan for, and then had to approve the forecast that held the same figure. Supply Chain and Capabilities agreed the limits between them, because a yes is only worth what the person saw when they gave it.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-658"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/program.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A process that asks a person to approve a record they just answered for, or one that takes an answer as approval of something the person was not shown.",
+    "owner": "F-master"
+  }
+}

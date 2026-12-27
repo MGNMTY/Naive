@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. The two points the draft left as c
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository, for Capabilities' own types. Project and measure have writers outside Capabilities, so they are placed by hand under the same rule and listed last.
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -170,7 +170,7 @@ Items 1 to 4 are the light fold's To re-derive list; items 5 to 7 are placements
 |---|---|
 | 1. ICOM is not authored | Each of the 46 level 3 processes now has trigger, end state, typed outputs with a primary output, inputs, controls, mechanisms, measures and done conditions ([the processes page](processes.md#3-level-3-the-processes)). Levels 1 and 2 are computed from them (sections 2 and 5). |
 | 2. Boundary rows were handoffs | Each is now a B8 request naming the record type and its owner: requirement to Products (2.2.3, RO10), corrective-action to Risk and Compliance (RO5), connection and venture-data-model to IT (RO3, RQ5 to RQ7), bet to Strategy 1.2 (RO8), risk, obligation and audit to Risk and Compliance (RO6, RO7), hazardous-substance to Assets (RQ8). |
-| 3. The process record | Kept and restated: a business's process record holds its choices over one shipped element (a Naive platform module, D2): the element it adopts, its owner, its template, SIPOC as this business runs it, control points, the measures it names, its status and its last review. It never holds the element's code or ICOM. Owner 13.1, master record business-processes.json. |
+| 3. The process record | Kept and restated: a business's process record holds its choices over one shipped element (a Naive platform module, D2): the element it adopts, its owner, its template, SIPOC as this business runs it, control points, the measures it names, its status and its last review. It never holds the element's code or ICOM. Owner 13.1, a record of its own (EE-641). |
 | 4. 13.1.2 and 13.1.5 write no needs | Confirmed. 13.1.2 writes element-retirement and the process's functions field, and its amendment decisions are Decision nodes (owned at the venture, B6). 13.1.5 writes process only and asks 13.2.3 for an improvement project. Needs are venture nodes raised by requests (B5, 01:21Z); 13.1.2 reads them. |
 | 5. 13.2.3 writes project; status report; work item | 13.2.3 is the writer of project in Capabilities (13.2.1.3 and 13.2.2 also write it, inside 13.2); the status report is Compiled at 13.2.3.4.2; work-item is need N1. By the placement rule with IT 8.2.2, project's owner is the venture. |
 | 6. knowledge-article | Owned by 13.6 (writers in 13.6.5 to 13.6.7); the articles customers read are knowledge articles too, written by Customer service, with a person's approval before a customer sees one (EE-611). 13.5 owns no record: its results are decisions and requests to 13.6. |
