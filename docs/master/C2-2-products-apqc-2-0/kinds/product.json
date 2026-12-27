@@ -7,12 +7,14 @@
     {
       "kind": "propose",
       "payload": "product",
-      "sender": "model"
+      "sender": "model",
+      "decision": "EE-660"
     },
     {
       "kind": "build",
       "payload": "product",
-      "sender": "model"
+      "sender": "model",
+      "decision": "EE-660"
     },
     {
       "kind": "launch",

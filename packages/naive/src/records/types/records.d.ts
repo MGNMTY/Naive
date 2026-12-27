@@ -2758,7 +2758,7 @@ export type Decision = {
     /** What the decision changes, so a check can tell whether the repository agrees. An in-force decision with affects is a requirement on the codebase until every entry holds. */
     affects?: {
       kind: "path" | "term" | "record" | "decision";
-      /** path: a relative glob (no leading / and no .. segment); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id */
+      /** path: a relative glob (no leading / and no .. segment), or one event of a node kind's contract as <contract file>#<event> (EE-348); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id */
       target: string;
       /** For a path: repo-relative (this repository), workspace-relative (the folder holding workspace.json) or venture-relative (every venture) */
       root?: "repo" | "workspace" | "venture";
