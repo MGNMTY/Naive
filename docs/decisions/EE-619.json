@@ -1,0 +1,24 @@
+{
+  "id": "EE-619",
+  "date": "2026-12-26",
+  "decision": "In every function, code writes the text of a request where that text is only fixed phrases put together with what the records say, and no model is asked. A model stays where its words add something. Where no person holds a role in the team plan, the text says so.",
+  "why": "The first real model run of an Assets process, on test records, showed the model only joined the phrases it was given, and once wrote that a room was for the founder alone beside a goal for ten people. Code writes the same words every time, asks no model and can be compared word for word in a test. Torian agreed to it on 2026-12-26, as question 17: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "status": "in-force",
+  "related": [
+    "EE-340",
+    "EE-542"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A model task writes a request whose text is only fixed phrases put together with what the records say. A check cannot tell when a model's words add something, so a reviewer reads each one.",
+    "owner": "F-master"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/run-lifecycle.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

@@ -277,6 +277,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
 | EE-413 | Work instructions: the control on a step, a configuration item a person puts in force, pinned per run. | bug paths WorkInstruction-nopin.cfg, WorkInstruction-agentapproves.cfg |
 | EE-414 | Agent packs compiled per harness from the graph. | not built |
+| EE-619 | Code writes a request's text where it is only fixed phrases put together, in every function. | a reviewer: a check cannot tell when a model's words add something |
 
 ## Gap table
 
