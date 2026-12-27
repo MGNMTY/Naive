@@ -145,9 +145,10 @@ Each scenario is walked end to end, with its Mermaid sequence diagram, on a comp
 | 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
-| 15. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` |
-| 16. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
-| 17. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a person says yes to the new version; bug paths `bs-overwrites.cfg`, `bs-forgets.cfg`, `bs-anybodys.cfg`, `bs-twice.cfg`, `bs-nags.cfg` and `bs-stuck.cfg` |
+| 15. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | what still passes is taken over; bug paths `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` |
+| 16. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written before; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
+| 17. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a yes to the new one; bug paths `bs-overwrites.cfg`, `bs-forgets.cfg`, `bs-anybodys.cfg`, `bs-twice.cfg`, `bs-nags.cfg` and `bs-stuck.cfg` |
+| 18. A record changes while a person is asked | [run-again.md](run-again.md#runtime-view-a-supplier-changes-while-the-founder-is-asked-about-a-project) | the work is done again first; bug paths `rd-stands.cfg`, `rd-takes.cfg`, `rd-half.cfg`, `rd-late.cfg`, `rd-all.cfg`, `rd-forgets.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -244,6 +245,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/split-intake: `si-design.cfg` and `si-chart.cfg` hold.
 - models/one-task-call: `otc-design.cfg` holds.
 - models/beside: `bs-design.cfg` holds; `bs-overwrites.cfg`, `bs-forgets.cfg`, `bs-anybodys.cfg`, `bs-twice.cfg`, `bs-nags.cfg` and `bs-stuck.cfg` break.
+- models/redo: `rd-design.cfg` holds.
 - models/rerun: `rr-design.cfg` holds.
 - models/web-search: `ws-design.cfg` holds.
 - models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.

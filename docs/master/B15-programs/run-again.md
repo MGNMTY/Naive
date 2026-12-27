@@ -40,24 +40,21 @@ Not built: a yes given with `naive accept` does not put the new person's name in
 
 ## An input changes while a run stands at a question
 
-Torian chose A on 2026-12-26 ([EE-583](../../decisions/EE-583.json)). Not built: until it is, a run does what C says. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
+Torian chose on 2026-12-26 that the run puts its work right first, and then asks again ([EE-583](../../decisions/EE-583.json)). It holds for every question a run asks: for a yes, for a record it lacks, and whether to try again.
 
-| The run asks | A record it only reads changes | What happens today |
+| Id | Rule | Held by |
 |---|---|---|
-| to retry or end, because a step ran out of tries | the input of that step | Nothing. Only a record the stuck step writes lets it go on by itself (`freedBy` in [`open-runs.ts`](../../../packages/naive/src/engine/program/open-runs.ts)), so a person has to say retry. Then it finishes. |
-| for a yes, on what earlier steps made | the input of one of those steps | It looks again and asks again (`newsSince` there), and the finished steps stay as they were. The person was asked to pay for an order that still named the supplier from before. |
+| RA-16 | When a run at a question is looked at or answered, and a record it read has changed since, it does again each task it did that reads such a record, in the order it did them, and each task that reads what those then wrote. Nothing else is done again. | `redo` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts), with `movedIn` in [`redo.ts`](../../../packages/naive/src/engine/program/redo.ts) |
+| RA-17 | What a task then writes is a new version by RA-10 to RA-14. A version a person approved earlier in the run stays in force, and the new one is put to them before the question that stood. | `renews` in `run.ts` |
+| RA-18 | A yes to work that came out differently is not taken. The question is put again with the new work, and says which record changed. A yes to work that came out as before is taken. | `person` in `run.ts` |
+| RA-19 | A record that changes again while tasks are done again gives them another pass. The run's own writes are no news. | `redo` |
+| RA-20 | A run out of tries goes on by itself when a person changed what its stuck activity reads or writes. A write by a program's run never does that, so two runs cannot keep waking each other. | `freedBy` in [`open-runs.ts`](../../../packages/naive/src/engine/program/open-runs.ts), and `freed` on Postgres |
+| RA-21 | An activity whose new work no longer passes its exit check is open again, once the question that stands is answered. | `redo` |
+| RA-22 | A run that was answered before this rule replays as it ran. The answer itself says that the runner which took it follows the rule. | `handOver` in `run.ts` |
 
-A person can put the second case right today by ending the run and running it again from the step that read the record.
+A task that asks a model asks it again, so its words may differ though nothing that matters to them changed. The person then sees a new version.
 
-| Choice | What the run does | What it costs |
-|---|---|---|
-| A. Put the work right first (chosen) | The steps that rest on the changed record are done again inside the same run, by the rule of RA-4, and then the person is asked. A run out of tries goes on when a person changed what its stuck step reads. | The person may have read a question that is then replaced. The new one has to say what changed. |
-| B. Say it and ask | The question stays and names the record that changed. The person answers, or has it run again. | It rests on the person to see that the work is old. |
-| C. Leave it | As today. | A yes can be given to work made from a record that has changed. |
-
-With A, a write by a program's run never lets a run out of tries go on, as today, so two runs cannot keep waking each other. The change has to come from a person.
-
-This page covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is proposed in the pull request that specifies a changed record ([#1848](https://github.com/MGNMTY/Naive/pull/1848)).
+This part covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is proposed in the pull request that specifies a changed record ([#1848](https://github.com/MGNMTY/Naive/pull/1848)).
 
 ## Statechart and model
 
@@ -129,6 +126,40 @@ stateDiagram-v2
 | `bs-stuck.cfg` | the run ends only once somebody answered | `Ends` breaks |
 
 The model has one record, so what is built on a waiting version is left to [`HeldChain.tla`](models/held-chain/HeldChain.tla).
+
+### Work put right before a question is asked again
+
+Drawn from the model, for a run that asks.
+
+```mermaid
+stateDiagram-v2
+  d0: It asks a person
+  d1: The first step is done again
+  d2: The step that rests on it is done again
+  d3: Finished
+  [*] --> d0
+  d0 --> d1: it is looked at or answered, and a record it read has changed
+  d1 --> d2: the first step read the record as it is now
+  d2 --> d1: the record changed again meanwhile
+  d2 --> d0: nothing else changed
+  d1 --> d1: its process died, and another picks it up
+  d2 --> d2: its process died, and another picks it up
+  d0 --> d3: a yes, and nothing it read has changed
+```
+
+[`Redo.tla`](models/redo/Redo.tla), TLC, 2026-12-27. One record that may change twice at any moment, a step made from it, a step made from that one, a step that rests on neither, and one death of the process.
+
+| Config | What it changes | Result |
+|---|---|---|
+| `rd-design.cfg` | nothing | holds, 36 states |
+| `rd-stands.cfg` | the work is left as it was | `NothingOldIsAsked` breaks |
+| `rd-takes.cfg` | a yes is taken without looking at the record | `NoYesToOldWork` breaks |
+| `rd-half.cfg` | what follows a step that was done again is left | `InOrder` breaks |
+| `rd-late.cfg` | a second change meanwhile is not looked for | `NothingOldIsAsked` breaks |
+| `rd-all.cfg` | every step is done again | `OnlyWhatRests` breaks |
+| `rd-forgets.cfg` | whoever picks the run up takes the records of now for what it had seen | `NothingOldIsAsked` breaks |
+
+The model leaves out what a person approved before, which `Beside.tla` holds.
 
 ## Runtime view: a founder runs a process again after a record changed
 
@@ -225,6 +256,51 @@ sequenceDiagram
   With `bs-nags.cfg` the founder is asked about nothing, and RA-14 writes nothing.
   With `bs-stuck.cfg` one unanswered question holds a whole process, and RA-15 lets it end.
 - **End state:** the run is closed. One version is in force, and none waits.
+
+## Runtime view: a supplier changes while the founder is asked about a project
+
+Trigger: a run asks the founder for a yes to a project. Before they answer, somebody changes the supplier the project was worked out from. The founder then says yes. The process is made up for the tests ([`beside-for-tests.ts`](../../../packages/naive/src/engine/program/beside-for-tests.ts)).
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder (person)
+  end
+  box Hosted
+    participant R as The runner (code)
+    participant T as Tables run, version and draft
+  end
+  Note over T: workflow-run: waiting on the project
+  F->>T: the supplier has another name
+  F->>R: yes to the project
+  R->>T: read the records
+  Note over R: the supplier is not as the run last saw it
+  R->>T: "Say what it is for" is done again, and writes the project
+  Note over T: project/boxes: proposed, with the new purpose
+  R->>T: read the records once more
+  R->>F: go ahead with this project? The supplier changed, so this is new
+  Note over T: workflow-run: waiting on the project again
+  F->>R: yes
+  R->>T: the project is active, and the request is written from it
+  Note over T: workflow-run: waiting to finished
+  alt rd-forgets.cfg: the process dies after it wrote the project
+    Note over R: whoever picks it up replays what the run had seen, and does the rest again
+  end
+```
+
+- **Reads:** every record the program names, once the answer came and after each task.
+- **Writes:** a new version of what the tasks made, or a draft where a person approved the one before.
+- **Authority:** the runner writes as the function's agent. Only the person's yes approves.
+- **Keys and money:** none are touched, except that a task which asks a model asks it again.
+- **Person decides:** the same question, on work that rests on the records as they are.
+- **Failure path:** the TLC path of `rd-forgets.cfg`. [`redo-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/redo-on-postgres-test.ts) kills the program at eight moments, and each time the next start asks about the new work.
+- **Other paths the design refuses:** each is the TLC path of one config.
+  With `rd-stands.cfg` the founder is asked about work that is old, and RA-16 does it again.
+  With `rd-takes.cfg` their yes approves work they would not have, and RA-18 asks again.
+  With `rd-half.cfg` the request is for the old project, and RA-16 does what follows.
+  With `rd-late.cfg` the second name of the supplier is missed, and RA-19 looks again.
+  With `rd-all.cfg` work that rests on nothing new is paid for twice, and RA-16 leaves it.
+- **End state:** the run is closed. The project and the request both rest on the supplier as it is.
 
 ## The eight aspects
 

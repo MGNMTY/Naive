@@ -106,7 +106,7 @@
       "packages/naive/src/engine/program/redo-test.ts",
       "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d60d2bcae6cb8fd921f5b6119c86b41e1d1315fd",
     "frozen": [
       "packages/naive/src/engine/program/redo-test.ts",
       "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
