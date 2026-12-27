@@ -68,7 +68,7 @@
     "acceptance": [
       "packages/naive/src/engine/passage-limit-test.ts"
     ],
-    "skeleton": "x",
+    "skeleton": "f58d73f615ff1fb3d3669cf3caa560c3261c79c9",
     "frozen": [
       "packages/naive/src/engine/passage-limit-test.ts"
     ],

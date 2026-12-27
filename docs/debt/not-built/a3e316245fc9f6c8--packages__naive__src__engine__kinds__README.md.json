@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "a3e316245fc9f6c8",
+  "owner": "F-master",
+  "text": "- The door admits no component write through the component kind, so nothing stores an approval and Naive approves no component in a business yet (not built). Whether it may is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings."
+}

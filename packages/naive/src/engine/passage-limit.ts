@@ -65,7 +65,22 @@ const printed = (v: unknown): string | null => (typeof v === "string" && v.trim(
 
 /** Why a passage does more than repeat approved records, or null when it only repeats them. */
 export function repeatsOnly(passage: Passage, records: ReadonlyMap<string, Standing>, approved: ReadonlySet<string>): string | null {
-  return "nothing decides yet whether it only repeats approved records";
+  const from = passage.data.built_from;
+  if (!from.length) return "it was made from no record";
+  for (const { record, sha256 } of from) {
+    if (records.get(record)?.sha256 !== sha256) return `${record} is not as it was when the passage was made`;
+    if (!approved.has(version(record, sha256))) return `nobody who signs for the business approved ${record} as it stands`;
+  }
+  if (!passage.pieces.some((p) => "record" in p)) return "it shows no record";
+  let text = "";
+  for (const piece of passage.pieces) {
+    if ("words" in piece) { text += piece.words; continue; }
+    if (!from.some((b) => b.record === piece.record)) return `it shows ${piece.record}, which it was not made from`;
+    const values = valuesAt(records.get(piece.record)?.body, piece.field).map(printed);
+    if (!values.length || values.includes(null)) return `${piece.field} of ${piece.record} holds nothing that can be printed as it is`;
+    text += values.join(", ");
+  }
+  return text === passage.text ? null : "it says something the records do not";
 }
 
 const kind = describe(component);

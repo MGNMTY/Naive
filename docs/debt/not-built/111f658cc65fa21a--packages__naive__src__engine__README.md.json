@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "111f658cc65fa21a",
+  "owner": "F-master",
+  "text": "| System | Limits: what Naive may decide by itself (EE-542, EE-643) | `limits` in `naive.config.json`: each limit `in-force` or `off` ([`kinds/limit.ts`](./kinds/limit.ts)), in force when the business says nothing. The one there is, `passages-that-only-repeat`, lets Naive approve a passage of a document that shows nothing but values of records somebody who signs for the business wrote or accepted, at that version ([`passage-limit.ts`](./passage-limit.ts), tested by `packages/naive/src/engine/passage-limit-test.ts`). Settings that cannot be read count as off. Nothing calls it in a business yet (not built) | defined |"
+}

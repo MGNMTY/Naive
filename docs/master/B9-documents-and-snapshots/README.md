@@ -112,6 +112,8 @@ The component's scenario is on that page too, [a competitors passage is filled, 
 
 Who may do each step of it is the second model, [who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage): `ComponentWho.cfg`, `ComponentWhoLaw.cfg`, `ComponentWhoComputed.cfg` and `ComponentWhoPinned.cfg` hold; `ComponentWhoOpenFill.cfg`, `ComponentWhoOpenCompute.cfg`, `ComponentWhoNameInMessage.cfg`, `ComponentWhoLimitInMessage.cfg`, `ComponentWhoComputeAnything.cfg`, `ComponentWhoAnyVersion.cfg`, `ComponentWhoLimitOverLaw.cfg`, `ComponentWhoApprovesAgain.cfg` and `ComponentWhoToldNotCompared.cfg` break.
 
+When Naive approves by itself is the third model, [Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records): `PassageLimit.cfg` and `PassageLimitOwnWords.cfg` hold; `PassageLimitSaysMore.cfg`, `PassageLimitAnybodysYes.cfg`, `PassageLimitAnOlderYes.cfg`, `PassageLimitOneRecordIsEnough.cfg`, `PassageLimitAMovedRecord.cfg`, `PassageLimitCannotBeTurnedOff.cfg` and `PassageLimitLimitReadBefore.cfg` break.
+
 ### 7.1 A team member restyles the pitch deck (working copy)
 
 A team member takes a working copy of the pitch deck, restyles freely (design permission), rewords the mission (wording permission), and proposes the edit to the founder, who accepts. Failure paths: [NoBase.cfg](models/snapshot/NoBase.cfg) breaks NoLostUpdate in 3 steps (refused by base-hash check, refiling with both versions); [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks NoLockedReword in 1 step (refused before reword); [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks NoUnauthorizedWrite in 2 steps (files proposal instead of writing); [NoMark.cfg](models/snapshot/NoMark.cfg) breaks EditedIsMarked in 1 step (every reword is marked edited).
@@ -203,6 +205,25 @@ The component node kind ([the component](models/component/README.md), [its table
 | 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([its table](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
 | 11 | answered | A component dropped from a document is retired with its passage ([section 4.4](#44-waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)). |
 | 12 | answered | One party for each event: the projector fills and computes, a person approves and takes back, and Naive's door approves within a limit the business set, never over what the law leaves to a person. An agent's yes is held as a draft. The passage keeps who approved, a person or Naive, and the version the yes was for, and the timeline's line keeps the name ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`, `TheNameIsTrue`, `ApprovedWhatWasRead`, `TheLawKeepsAPerson`). |
+
+## 12.2 Gap table for the `limit` kind
+
+The limit node kind ([its table](../../../packages/naive/src/engine/kinds/limit.ts), [its contract](kinds/limit.json)) is one thing Naive may decide by itself, in force or off. The one there is lets Naive approve a passage that only repeats approved records ([Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records), EE-643).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | not applicable | A limit holds no fact that can move under it: it is one setting, in force or off. |
+| 2 | answered | A change of the setting changes the next answer and no earlier one: what Naive approved stays approved, and a person may take each yes back ([the component](models/component/README.md), `TurningOffKeepsAYes`). |
+| 3 | answered | A person turns it, and Naive's door reads it when a passage waits ([Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records)). Nothing starts itself. |
+| 4 | answered | A business that says nothing about it has it in force, as Naive ships it. Settings that cannot be read count as off ([its table](../../../packages/naive/src/engine/kinds/limit.ts), `limitAt`). |
+| 5 | not applicable | A limit waits on nothing. |
+| 6 | answered | Turning off what is off, or on what is on, has no row and changes nothing ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
+| 7 | answered | A limit turned the wrong way is turned back by a person. A yes given meanwhile is taken back passage by passage ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage)). |
+| 8 | not applicable | Reading it is code, with no model call. |
+| 9 | not applicable | A limit never leaves the business. |
+| 10 | answered | One node per limit and business. A limit turned off between Naive's read and its approval is the bug path `PassageLimitLimitReadBefore.cfg`: whoever stores the approval reads the limit under the same lock ([the component](models/component/README.md)). |
+| 11 | not applicable | A limit is never deleted: one Naive stops shipping leaves the settings' schema. |
+| 12 | answered | Only a person turns it. An agent's write of the settings is a draft, and a function's agent is refused ([the test](../../../packages/naive/src/engine/passage-limit-test.ts)). |
 
 ## 13. Open work
 

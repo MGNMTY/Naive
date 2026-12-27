@@ -1,0 +1,36 @@
+{
+  "id": "EE-643",
+  "date": "2026-12-26",
+  "decision": "Naive approves a passage of a document by itself when the passage only repeats records that somebody who signs for the business has already approved, and a business can turn that off. Code decides whether a passage only repeats, never a model: it puts the passage together again from its definition's fixed words and the records' fields and compares it with what the reader sees. Approved means written or accepted by a person who signs for the business, at the version the passage shows; a yes to one statement of a record, a draft and a copied file are not. The limit is a setting of the business, passages-that-only-repeat under limits in naive.config.json, which only a person changes. It is in force until a person turns it off, turning it off takes back no yes already given, and settings that cannot be read count as off. What the law leaves to a person stays with a person, a yes a person took back is not given again for that version, and publishing still asks a person. Not built: storing the approval, and a document that says which records and words its passages are made of.",
+  "why": "EE-542 lets Naive decide within limits the business sets, and EE-622 left the limit for a passage to be built. The question was put to Torian on 2026-12-26 in these words, with the recommendation yes: \"May Naive approve a document passage by itself when it only repeats records you've already approved? A business could turn this off.\" At 19:54Z he answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). Who counts as having approved, that the limit is in force until somebody speaks of it, that turning it off keeps earlier approvals and that unreadable settings count as off are the agents' reading of that sentence, and he was not asked about each one.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-575",
+    "EE-622"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/passage-limit.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/kinds/limit.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/models/component/PassageLimit.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/engine/passage-limit-test.ts"
+  }
+}
