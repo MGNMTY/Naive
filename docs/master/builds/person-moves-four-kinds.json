@@ -42,7 +42,7 @@
       "packages/naive/src/engine/kinds/support-case-test.ts",
       "packages/naive/src/interfaces/tests/record-door-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "52f5eee2619a1f218c30cbce2fd16550745d088f",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
