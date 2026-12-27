@@ -1,0 +1,23 @@
+{
+  "id": "EE-655",
+  "date": "2026-12-27",
+  "decision": "A process may say which records it waits for, and then only those start it. The limit on what one change may start stays at 20. The agents added how it is said: by how the ids of the records begin, or by the values their fields hold. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 as number 36 of a list: \"one answered decision wakes 19 processes, and most don't need it. May each process say which records it waits for? The limit stays at 20.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z Torian answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Counted with every function's own activities in, one answered decision starts 21 processes and one changed metric 29. On the numbers, naming their own decisions brings the first under 18. The coordinator told Torian afterwards that the metric and the support case need narrower waits in five functions as well.",
+  "status": "in-force",
+  "related": [
+    "EE-484"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A process that a change to a record it does not need starts, though its trigger could name the ones it waits for.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,24 @@
+{
+ "id": "EE-648",
+ "date": "2026-12-27",
+ "decision": "Six additions to the seven rules of EE-633, which stand. To rule 1: one event behind several warnings counts once. To rule 2: a new version names the one it replaces, and several drafts may stand side by side. To rule 3: insurance reviews, credit reviews and account reconciliations count as opinions, so each is kept and the latest approved one is used. To rule 6: when a last day passes, Naive tells the record's owner. To rule 7: a person can mark a fact wrong, and whatever used it is looked at again. Not built: no code carries out these rules yet, and some record types that end as replaced still have no field for the record they replace. What check-gap-table.ts holds today is only that a kind outside its shrinking list has a gap table with its rows answered in the set form.",
+ "why": "Torian, 2026-12-27 02:09Z (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD): \"Yes to all.\", answering question 21 of a list of nine numbered 15 to 23 (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj), which gave the six and recommended yes. They were left out of EE-633 because the question it rests on did not name them. Added by the agents, and not in the question: which of the seven rules each addition belongs to. The question says account checks, and the record type is account-reconciliation.",
+ "status": "in-force",
+ "related": [
+  "EE-341",
+  "EE-603",
+  "EE-633"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/README.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "check",
+  "target": "packages/daedalus/src/checks/check-gap-table.ts"
+ }
+}
