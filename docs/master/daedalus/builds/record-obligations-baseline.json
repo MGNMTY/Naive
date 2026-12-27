@@ -7,7 +7,7 @@
   "decisions": [
     "EE-409"
   ],
-  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. The test did fail before the code, at commit 409905050f, where this record was not yet written. No message of Torian's asked for this change. agreed_by names EE-409, which covers the registered file that may only shrink. EE-409 does not say that a count below its baseline fails. That rule is the agents' choice, asked for by the project's coordinator, and it waits for Torian to see it.",
+  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. The test did fail before the code, at commit 409905050f, where this record was not yet written. What Torian agreed on 2026-12-27 is the rule: that \"a shared check holds the exact total and only lets it go down\". Those words are from question 9 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, and his answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu, which agreed_by names); the recommendation was yes. So a count above its baseline fails, and a count below it fails until the baseline is lowered to it. The question spoke of the total of record types with no class. That the same rule holds the three other counts in the file is the agents' choice. The question did not say that this record came after the code, so he has not agreed to that. EE-409 covers the registered file that may only shrink.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -41,6 +41,6 @@
     ],
     "skeleton": "eb3b51fd37061c4e731d526027d80a72b0a117a7",
     "frozen": [],
-    "agreed_by": "EE-409"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu"
   }
 }
