@@ -28,6 +28,9 @@
 // serves under its gate and the prerequisite lock (the problem waits on a pre-registration, EE-220), which this module
 // may not call, so seeding them is not built and the result names each one.
 //
+// Resolving holds the idea's record lock from its read through its provenance line, and seeding holds venture.json's,
+// so of two resolutions at once the second is judged from what the first wrote.
+//
 // Reading and writing are an Effect through VentureFs (EE-125).
 
 import { isAbsolute, join, relative, resolve } from "node:path";
@@ -37,7 +40,7 @@ import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { agentFromEnv } from "../core/provenance.ts";
 import { validateValue } from "../records/validate.ts";
-import { writeRecordEffect } from "../store/record-write.ts";
+import { withRecordLockEffect, writeRecordEffect } from "../store/record-write.ts";
 import { refusedPerson } from "./decisions.ts";
 import type { FounderIdea, IdeaProfile, Venture } from "../records/types/records.d.ts";
 import { slotStatus } from "./kinds/idea-slot.ts";
@@ -128,23 +131,28 @@ export const resolveIdeaEffect = Effect.fn("resolveIdeaEffect")(function* (root:
   if (o.override && !o.why?.trim()) return yield* new Refused({ rule: "idea-resolved", message: "an override needs the person's reason (--why)" });
 
   const path = yield* findIdea(ws, o.idea);
+  return yield* withRecordLockEffect(ws, path, resolveInto(ws, path, dir, venture, o.by, o));
+});
+
+/** Judges the idea and resolves it, run holding the idea's record lock, so an idea resolved meanwhile is seen and never written over. */
+const resolveInto = Effect.fnUntraced(function* (ws: string, path: string, dir: string, venture: string, by: string, o: ResolveInput): Effect.fn.Return<Resolved, NaiveError, "kernel/Files"> {
   const idea = (yield* readJson(join(ws, path))) as FounderIdea;
   const before = idea.resolved;
   if (before && !o.override) {
     return yield* new Refused({ rule: "idea-resolved", message: `${path} was resolved into ${before.venture} by ${before.by} at ${before.at}. To resolve it again, pass --override with your reason (--why), which is recorded` });
   }
-  const resolved: Resolution = { venture, at: (o.now ?? clockNow()).toISOString(), by: o.by, ...(before ? { replaces: { venture: before.venture, at: before.at, by: before.by } } : {}) };
+  const resolved: Resolution = { venture, at: (o.now ?? clockNow()).toISOString(), by, ...(before ? { replaces: { venture: before.venture, at: before.at, by: before.by } } : {}) };
   const next: FounderIdea = { ...idea, status: "in-venture", resolved };
   const checked = validateValue("founder-idea.schema.json", next);
   if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
 
   // Seed the business first: a seed already written is kept on a rerun, while a resolution already written refuses
   // a rerun, so a run cut off between the two writes can always be finished by running it again.
-  const seeded = yield* seedVenture(ws, dir, path, o.by);
+  const seeded = yield* seedVenture(ws, dir, path, by);
   const entry = yield* writeRecordEffect(ws, path, next, {
-    agent: agentFromEnv("person", "cli", { id: o.by }),
+    agent: agentFromEnv("person", "cli", { id: by }),
     note: `resolved idea ${idea.id} into the business ${venture} (EE-271)`,
-    ...(before && o.why ? { override: { rule: "idea-resolved", by: o.by, why: o.why.trim(), missing: [`${path} was resolved into ${before.venture} by ${before.by} at ${before.at}`] } } : {}),
+    ...(before && o.why ? { override: { rule: "idea-resolved", by, why: o.why.trim(), missing: [`${path} was resolved into ${before.venture} by ${before.by} at ${before.at}`] } } : {}),
   });
   return { idea: idea.id, path, resolved, provenance: entry.hash, seeded };
 });
@@ -155,14 +163,17 @@ const seedVenture = Effect.fn("seedVenture")(function* (ws: string, dir: string,
   const profilePath = join(ws, path.replace(/\.json$/, ".profile.json"));
   if (!(yield* fs.exists(profilePath))) return [];
   const profile = (yield* readJson(profilePath)) as IdeaProfile;
-  const venture = (yield* readJson(ventureFile(dir, "venture.json"))) as Venture;
-  const { patch, seeded } = seedPlan(profile, venture);
-  if (!Object.keys(patch).length) return seeded;
-  const next = { ...venture, ...patch };
-  const checked = validateValue("venture.schema.json", next);
-  if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "venture.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
-  yield* writeRecordEffect(dir, "venture.json", next, { agent: agentFromEnv("person", "cli", { id: by }), note: `seeded ${Object.keys(patch).join(" and ")} from the confirmed slots of ${path} (EE-279)` });
-  return seeded;
+  // Read and written under venture.json's own record lock, so a change that lands meanwhile is kept.
+  return yield* withRecordLockEffect(dir, "venture.json", Effect.gen(function* () {
+    const venture = (yield* readJson(ventureFile(dir, "venture.json"))) as Venture;
+    const { patch, seeded } = seedPlan(profile, venture);
+    if (!Object.keys(patch).length) return seeded;
+    const next = { ...venture, ...patch };
+    const checked = validateValue("venture.schema.json", next);
+    if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "venture.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
+    yield* writeRecordEffect(dir, "venture.json", next, { agent: agentFromEnv("person", "cli", { id: by }), note: `seeded ${Object.keys(patch).join(" and ")} from the confirmed slots of ${path} (EE-279)` });
+    return seeded;
+  }));
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
