@@ -276,6 +276,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     planned,
     reads: new Set(typed(reads)),
     listens: new Set(waits.map((t) => t.type.id)),
+    waits: new Map(waits.map((t) => [t.type.id, waits.filter((u) => u.type.id === t.type.id)])),
     wakes: new Map(waits.filter((t) => waits.every((u) => u.type.id !== t.type.id || u.fields)).map((t) => [t.type.id, waits.flatMap((u) => u.type.id === t.type.id ? u.fields ?? [] : [])])),
     sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [], asked: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
