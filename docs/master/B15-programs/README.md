@@ -8,12 +8,12 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 22 folders (115 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 30 folders (165 TLC configs): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
 | Evidence | [the models](run-lifecycle.md#814-the-models-of-this-view) and the kinds encoded below |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
 | Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3, the loop check over the three causes, the fan-out cap and the unordered writers check ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
-| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338; EE-406, EE-413, EE-414 |
-| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (EE-413) and agent packs (EE-414); context-budget split and 43-config TLC verification 2026-12-19 |
+| Sources | Torian 2026-12-15 13:53Z (how each element's program is written), 14:00Z (every process has activities, tasks and steps), 14:03Z (activity = definition and checker), 14:11Z (an activity defines, steps execute), 14:14Z (verified), 14:30Z and 14:38Z (run lifecycle); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
+| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406, EE-413, EE-414) |
 | Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
 
 ## What it is
@@ -40,7 +40,7 @@ This view says how an element's work is written and run: the program of a level 
 | Founder and the people of a business | Work done in the business's name follows instructions a person put in force; nothing waits on them forever, and nothing a model writes decides what happens next. |
 | Role holders who answer person steps | Which tasks their role performs, and that a person step sits only where a value, a decision or a commitment is written. |
 | Actors who perform tasks (digital workers, Claude threads, Hermes, any harness) | One work instruction per step they take, compiled into their harness as an agent pack, and the tools their role's reach allows, no more. |
-| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions. |
+| Builders of Naive | The program constructors, the step grammar, the checks and the builder work instructions. |
 | Authors of every other view | One run kind, one trigger rule, one person-wait rule and one retire act to cite. |
 | Auditors | Every run pinned to a program version, every output naming the input versions it read, and every work instruction in force by a person's act. |
 
@@ -152,6 +152,7 @@ Each scenario is walked end to end, with its Mermaid sequence diagram, on a comp
 | 19. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a yes to the new one; bug paths `bs-overwrites.cfg`, `bs-forgets.cfg`, `bs-anybodys.cfg`, `bs-twice.cfg`, `bs-nags.cfg` and `bs-stuck.cfg` |
 | 20. A record changes under a question | [run-again.md](run-again.md#runtime-view-a-supplier-changes-while-the-founder-is-asked-about-a-project) | done again first; bug paths `rd-stands.cfg`, `rd-takes.cfg`, `rd-half.cfg`, `rd-late.cfg`, `rd-all.cfg`, `rd-forgets.cfg` |
 | 21. Two questions open, and work goes on | [one-question.md](one-question.md#runtime-view-two-wait-one-goes-on) | any order; bug paths `oq-stops.cfg`, `oq-early.cfg`, `oq-alarm.cfg`, `oq-stale.cfg`, `oq-order.cfg`, `oq-loses.cfg` |
+| 22. A no, and the runs after it | [no-is-kept.md](no-is-kept.md#runtime-view-a-no-a-quiet-run-and-a-changed-supplier) | asked only with news; bug paths `kn-forgets.cfg`, `kn-drops.cfg`, `kn-deaf.cfg`, `kn-words.cfg`, `kn-day.cfg`, `kn-sleeps.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -235,7 +236,7 @@ What each model checks is in [the models of this view](run-lifecycle.md#814-the-
 - fan-out: `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg`, `fo-creates.cfg` and `fo-listens.cfg` hold.
 - request-owner: `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold.
 - person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
-- One holds in each of out-of-tries `oot-design.cfg`, last-look `ll-design.cfg`, two-askers `ta-design.cfg`, answer-again `aa-design.cfg`, missing-records `mr-design.cfg`, subject-question `sq-design.cfg`, one-task-call `otc-design.cfg`, web-search `ws-design.cfg`, ask-first `af-design.cfg`, rerun `rr-design.cfg`, beside `bs-design.cfg`, redo `rd-design.cfg`, one-question `oq-design.cfg`.
+- One holds in each of out-of-tries `oot-design.cfg`, last-look `ll-design.cfg`, two-askers `ta-design.cfg`, answer-again `aa-design.cfg`, missing-records `mr-design.cfg`, subject-question `sq-design.cfg`, one-task-call `otc-design.cfg`, web-search `ws-design.cfg`, ask-first `af-design.cfg`, rerun `rr-design.cfg`, beside `bs-design.cfg`, redo `rd-design.cfg`, one-question `oq-design.cfg`, kept-no `kn-design.cfg`.
 - retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
 - loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.

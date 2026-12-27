@@ -3,7 +3,7 @@
 //   naive process                          every question that waits on a person
 //   naive process <id> [--for <record>]    start the process, or carry it on, and see what it asks
 //   naive process yes <question> --by <you> [--set <field>=<value>]...
-//   naive process no <question> --by <you> [--why "<your words>"]
+//   naive process no <question> --by <you> [--why "<your words>"] [--until <day>]
 //   naive process retry|end <question> --by <you>
 //   naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps
 //
@@ -52,7 +52,7 @@ import "../../router/router.ts";
 const USAGE = `usage: naive process                              every question that waits on you
        naive process <id> [--for <record>]        start a process, such as 6.2.2, or see where it stands
        naive process yes <question> --by <you> [--set <field>=<value>]...
-       naive process no <question> --by <you> [--why "<your words>"]
+       naive process no <question> --by <you> [--why "<your words>"] [--until <day>]
        naive process retry|end <question> --by <you>
        naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps, or see its steps
        naive process now                          only what cannot wait, such as a system that is down
@@ -136,10 +136,11 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
   return [head, "", indent(a.text), "", indent(`${named(a.type, a.record.id, a.record.value).replace(/^./, (c) => c.toUpperCase())}`),
     ...(a.record.shows ? [indent(a.record.shows, "    ")] : []),
     ...(a.along?.length ? ["", indent(`With a yes these go live too, and a no takes them back: ${a.along.join(", ")}`)] : []),
+    ...(a.record.before ? ["", indent(sentence(a.record.before))] : []),
     ...(a.record.back ? ["", indent(`The last answer was not taken: ${a.record.back}`)] : []),
     ...(a.record.given ? ["", indent(`${a.record.given}.${how && a.record.gave?.length ? ` To take it back, answer with --set ${a.record.gave[0]}= and nothing after the =.` : ""}`)] : []),
     ...(a.fill.length ? ["", "  With a yes you may fill in:", ...a.fill.map((f) => `    ${fieldLine(a, f)}`)] : []),
-    ...(how ? ["", `${line("yes <question>")}${(missing(a).length ? missing(a) : a.fill.filter((f) => !a.mayFill?.includes(f)).slice(0, 1)).map((f) => inside(f, a.record.value[f])[0]?.at ?? partOf(a.record.value[f], f)).map((f) => ` --set ${f}="..."`).join("")}`, `${line("no <question>")}${a.why ? ' --why "..."' : ""}`] : [])].join("\n");
+    ...(how ? ["", `${line("yes <question>")}${(missing(a).length ? missing(a) : a.fill.filter((f) => !a.mayFill?.includes(f)).slice(0, 1)).map((f) => inside(f, a.record.value[f])[0]?.at ?? partOf(a.record.value[f], f)).map((f) => ` --set ${f}="..."`).join("")}`, `${line("no <question>")}${a.why ? ' --why "..."' : '   with --why "..." to keep your reason, and --until 2026-12-31 to be asked again that day'}`] : [])].join("\n");
 };
 
 const schemaOf = (at: string): string | null => resolveRoute(onlyIdOf(at) === null ? `${at}/x` : at).r?.schema?.split("/").at(-1) ?? null;
@@ -152,6 +153,8 @@ const holds = (at: string): readonly string[] => {
   return (s.required ?? []).filter((f) => f !== "venture").map((f) => `    ${f}: ${s.properties?.[f]?.description ?? (s.properties?.[f]?.type === "array" ? "a list, which may be empty" : "text")}`);
 };
 
+/** What people said no to that holds a step back, each with when they are asked again. Pure. */
+const noesText = (p: Program, t: RunTrace): readonly string[] => (t.saidNo ?? []).map((no) => `  ${sentence(inWords(p, no))}`);
 /**
  * A run that stopped before its last activity: what is done, each reason it cannot go on, once, with every activity it
  * holds back and how to write a record it lacks, and how many parts are not written. An activity that waits only for
@@ -159,7 +162,8 @@ const holds = (at: string): readonly string[] => {
  */
 const stoppedText = (p: Program, t: RunTrace, what: string): string => {
   const done = Object.keys(p.activities).flatMap((id) => { const l = t.lines.findLast((x) => x.activity === id && x.state === "met"); return l ? [`  Done: "${p.activities[id]!.title}": ${l.note.replace(/^exit check passes: /, "")}.`] : []; });
-  const all = t.why.split("; "), why = all.filter((w) => !w.endsWith(` waits on ${unwritten.says}`)), none = all.length - why.length;
+  // What they said no to is told in their own words, which may hold a semicolon, so it is taken out before the rest is split.
+  const noes = t.saidNo ?? [], all = noes.reduce((text, no) => text.replace(no, ""), t.why).split("; ").filter((w) => w !== ""), why = all.filter((w) => !w.endsWith(` waits on ${unwritten.says}`)), none = all.length - why.length;
   // Each part that waits, with what it still lacks, and which of the records it reads that names. A part that only waits for another one names none.
   const waits = Object.entries(p.activities).flatMap(([id, a]) => {
     const says = why.find((w) => w.startsWith(`${id} waits on `))?.slice(`${id} waits on `.length);
@@ -168,6 +172,8 @@ const stoppedText = (p: Program, t: RunTrace, what: string): string => {
   const first = waits.filter((w) => w.lacks.length || w.alone);
   return [
     done.length ? `${what} did what it can do for now.` : `Stopped: ${what} cannot go further yet.`, ...done,
+    ...noesText(p, t),
+    ...(noes.length && t.run ? [`  To be asked now: naive process rerun ${t.run} --from <step> --by <you>. Without --from it lists the steps.`] : []),
     ...(first.length ? [...new Set(first.map((w) => w.says))].flatMap((says) => {
       const held = first.filter((w) => w.says === says);
       return [
@@ -186,7 +192,7 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
   if (s.kind === "under-way") return `${what} is being run by another process just now, so nothing was started.`;
   const t = s.trace;
   if (t.waitsOn && t.version !== versionOf(p)) return `Naive has changed ${what} since it asked this, so your answer was not taken and the run cannot go on. End it, then start the process again.`;
-  if (t.waitsOn) return null;
+  if (t.waitsOn) return t.saidNo?.length ? noesText(p, t).join("\n").trimStart() : null;
   if (t.subjectEnded) return `Closed: ${what}. The record it was for has ended, so nobody is asked any more.`;
   if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}${t.run ? `, or from one of its steps with naive process rerun ${t.run}` : ""}.`;
   if (!Object.keys(p.activities).length) return `${what} did nothing, because its steps are not written yet.`;
@@ -258,9 +264,10 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   return ran;
 });
 
-/** What a person typed after yes or no, as an answer to the question, or why it cannot be. Pure. */
-const saidOf = (q: OpenQuestion, answer: Answer, changes: readonly Change[], why: string | undefined): { readonly said: Said | "retry" | "end" } | { readonly why: string } => {
+/** What a person typed after yes or no, as an answer to the question, or why it cannot be. `until` is the day they want to be asked again. Pure. */
+const saidOf = (q: OpenQuestion, answer: Answer, changes: readonly Change[], why: string | undefined, until?: string): { readonly said: Said | "retry" | "end" } | { readonly why: string } => {
   const a = q.asks;
+  if (until !== undefined && answer !== "no") return { why: "--until goes with a no: it is the day to ask you again" };
   if (answer === "end") return changes.length || why !== undefined ? { why: "end takes no --set and no --why" } : { said: "end" };
   if (a.kind === "retry") return answer === "retry" ? { said: "retry" } : { why: `this one is answered retry or end, not ${answer}` };
   if (answer === "retry") return { why: "this one is answered yes or no, not retry" };
@@ -268,7 +275,7 @@ const saidOf = (q: OpenQuestion, answer: Answer, changes: readonly Change[], why
     if (changes.length) return { why: "a no fills nothing in, so leave out --set, or say yes" };
     if (a.whyNeeded && !why?.trim()) return { why: 'say why, because it is written again from what you say: --why "<your words>"' };
     if (a.why && why === undefined) return { why: 'say why, because what happens next is worked out from it: --why "<your words>". If you mean no and have no reason, pass --why ""' };
-    return { said: { answer: "reject", ...(why ? { why } : {}) } };
+    return { said: { answer: "reject", ...(why ? { why } : {}), ...(until === undefined ? {} : { until }) } };
   }
   if (why !== undefined) return { why: "a yes takes no --why. To change something, use --set, or say no and why" };
   const got = fillOf(a, changes);
@@ -477,12 +484,12 @@ const rerun = Effect.fnUntraced(function* (c: Call, run: string, step: string | 
 });
 
 /** Gives one answer from the flags. */
-const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
+const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined, until: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
   const found = (yield* openQuestions(c.dir)).filter((q) => q.code === code.toLowerCase()), [q] = found;
   if (!q || found.length > 1) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
   const who = yield* personOf(c.dir, c.by);
   if ("why" in who) return yield* new CannotRun({ message: `not answered: ${who.why}` });
-  const got = saidOf(q, word, changes, why);
+  const got = saidOf(q, word, changes, why, until);
   if ("why" in got) return yield* new CannotRun({ message: `not answered: ${got.why}` });
   const only = { process: q.program.process, subject: q.subject ?? undefined }, before = new Set((yield* openQuestions(c.dir, only)).map((x) => x.code));
   const ran = yield* give(c, q, got.said, who.by), next = yield* openQuestions(c.dir, only);
@@ -503,7 +510,7 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--json" || a === "--quiet") values.set(a, []);
-    else if (["--for", "--from", "--by", "--why", "--set", "--fixtures"].includes(a)) {
+    else if (["--for", "--from", "--by", "--why", "--until", "--set", "--fixtures"].includes(a)) {
       const v = args[++i];
       if (v === undefined) return yield* usage(`${a} needs something after it.`);
       values.set(a, [...(values.get(a) ?? []), v]);
@@ -522,8 +529,9 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
     if (!second || more.length || values.has("--for")) return yield* usage(`${first} answers one question, named by its code.`);
     const typed = values.get("--set") ?? [], changes = typed.map(changeOf), bad = typed.find((_, i) => changes[i] === null);
     if (bad !== undefined) return yield* usage(`--set takes <field>=<value>, not ${bad}.`);
-    return yield* answer(c, first, second, changes.filter((x) => x !== null), one("--why"));
+    return yield* answer(c, first, second, changes.filter((x) => x !== null), one("--why"), one("--until"));
   }
+  if (values.has("--until")) return yield* usage("--until goes with a no: the day to ask you again.");
   if (first === "now" && second === undefined && !["--set", "--why", "--for"].some((k) => values.has(k))) {
     if (!(yield* sayNow(c, [])) && !values.has("--quiet")) yield* out("Nothing that cannot wait. naive process shows what waits for your answer, and naive due what is due.");
     return 0;

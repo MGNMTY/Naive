@@ -121,7 +121,7 @@
       "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts",
       "packages/naive/src/interfaces/tests/no-is-kept-by-command-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "48e12466245a875fbcfa36934e28d9a6533cefb0",
     "frozen": [
       "packages/naive/src/engine/program/no-is-kept-test.ts",
       "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts",

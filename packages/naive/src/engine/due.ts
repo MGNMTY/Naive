@@ -74,6 +74,7 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf, type ProgramFact, type ProgramFacts, type TriggerFact } from "./program/facts.ts";
+import { saidNo, type KeptNo } from "./program/kept-no.ts";
 import { openProgramRuns } from "./program/open-runs.ts";
 import { DEFAULT_TRIES } from "./program/program.ts";
 import { waitingLine } from "./program/questions.ts";
@@ -125,6 +126,9 @@ export type WorkflowRun = {
   subject_ended?: true;
   /** Set on an incomplete run, which ended with nothing failed because records it needs are missing: the record types it waits for. */
   waits_for?: readonly string[];
+  /** What people said no to that still stands, and the first day one of them named to be asked again (EE-644, program/kept-no.ts). */
+  noes?: readonly KeptNo[];
+  asks_on?: string;
   /** Its place in the run log's hash chain (packages/naive/src/platform/run-chain.ts), set by recordRun. */
   prev?: string; hash?: string;
   /** Set on a run another working copy of this business finished and a sync pull brought down (core/log-sync.ts). */
@@ -330,10 +334,12 @@ const SHORT_RUNS = DEFAULT_TRIES;
 function shortOf(best: DueEntry, lane: Lane, now: string): DueEntry {
   const mine = lane.runs.filter((r) => r.at <= now).toSorted((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), last = mine.at(-1);
   if (last?.outcome !== "incomplete" || !last.waits_for?.length) return best;
-  const from = last.started ?? last.at, types = last.waits_for, missing = `its last run, on ${last.at.slice(0, 10)}, found records missing and waits for ${types.join(", ")}`;
+  const no = last.noes?.filter((n) => n.holds) ?? [], day = last.asks_on;
+  if (day !== undefined && day <= now.slice(0, 10)) return { ...best, status: "due", why: `${no.map((n) => saidNo(n)).join("; ")}, and ${day} is the day to ask again.`, next_due: null };
+  const from = last.started ?? last.at, types = last.waits_for, missing = no.length ? `${no.map((n) => saidNo(n)).join("; ")}, and it waits until ${types.join(" or ")} changes` : `its last run, on ${last.at.slice(0, 10)}, found records missing and waits for ${types.join(", ")}`;
   const watched = lane.about.filter((e) => e.at <= now && types.some((t) => ofType(t, e.route)));
   const arrived = watched.filter((e) => e.at > from && (e.run === undefined || e.run !== last.run));
-  if (!arrived.length) return best.status === "due" ? best : { ...best, status: "waiting", why: `Nothing failed: ${missing}. It starts again when one of them is written.`, next_due: best.next_due };
+  if (!arrived.length) return best.status === "due" ? best : { ...best, status: "waiting", why: `Nothing failed: ${missing}. It starts again when one of them is written${day === undefined ? "" : `, or on ${day}`}.`, next_due: best.next_due };
   const byHand = watched.filter((e) => e.run === undefined).at(-1)?.at ?? "";
   const inARow = mine.slice(mine.findLastIndex((r) => r.outcome !== "incomplete") + 1).filter((r) => (r.started ?? r.at) >= byHand).length;
   const why = `${arrived.at(-1)!.route} was written since, and ${missing}.`;

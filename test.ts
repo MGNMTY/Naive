@@ -308,6 +308,7 @@ export const steps: Step[] = [
   ["a person's no is kept with its reason: a later run asks again only when something it rested on changed the question, or on the day they named, and no model is asked meanwhile (EE-644)", "node", ["packages/naive/src/engine/program/no-is-kept-test.ts"]],
   ["a person's no on a real Postgres: the next run asks nobody, a changed record or the named day brings the question back, and a program killed while it takes the no keeps it (EE-644)", "node", ["packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts"]],
   ["naive process no with a reason and a day: the next run tells the founder what they said, and asks again on that day (EE-644)", "node", ["packages/naive/src/interfaces/tests/no-is-kept-by-command-test.ts"]],
+  ["a rule that cannot work a record out again while a person is asked about it: nobody is asked about the old words, and the run says why", "node", ["packages/naive/src/engine/program/worked-out-again-fails-test.ts"]],
   ["Naive's own search (EE-547): the real 1.1.1 searches on Exa or the service the founder chose, says why when it cannot, keeps only pages Naive opened as proof, and refuses the links a harness found by itself", "node", ["packages/naive/src/interfaces/tests/process-search-test.ts"]],
   ["one CLI: naive new, and every record command through naive", "node", ["packages/naive/src/interfaces/tests/naive-cli-test.ts"]],
   ["naive api: the HTTP API started as a harness keeps the capability route lock", "node", ["packages/naive/src/interfaces/tests/naive-api-test.ts"]],

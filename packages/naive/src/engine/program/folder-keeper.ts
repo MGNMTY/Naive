@@ -245,6 +245,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
     standing: (name) => Effect.zipWith(runStanding(dir, PROGRAMS, name), openRunVersion(dir, PROGRAMS, name), (at, version) => at && { ...at, version }),
     open: (name, version, _places, rerun) => openRunEffect(dir, PROGRAMS, name, undefined, version, rerun).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
     ran: (run) => readRuns(dir).pipe(Effect.map((lines) => lines.findLast((l) => l.run === run) ?? null)),
+    noes: (workflow, subject) => readRuns(dir).pipe(Effect.map((lines) => lines.findLast((l) => l.workflow === workflow && l.program && (l.for ?? "") === subject)?.noes ?? [])),
     began: (name) => beganAt(dir, name),
     waits: (name, on) => noteRunWait(dir, PROGRAMS, name, on),
     answered: (name, answer) => noteRunAnswer(dir, PROGRAMS, name, answer),

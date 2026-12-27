@@ -22,5 +22,5 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 - `Turn`, which `GoesOn` decides: [`makeTurns` in turns.ts](../../../../../packages/naive/src/engine/program/turns.ts#L35-L72) sets an activity aside at its question, and only one works at a time.
 - `Waits`, which `Holds` decides: [`needAnswer` in turns.ts](../../../../../packages/naive/src/engine/program/turns.ts#L85-L94).
-- `aside`, which `Aside` decides: [the check that is made again, in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1581-L1586).
-- `PutAgain`, `Take` and `Stand`, which `Fresh`, `Writes` and `Keeps` decide: [`nextAnswer` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1793-L1816) looks at each question whose records changed, then takes one answer in a durable race that keeps which it was.
+- `aside`, which `Aside` decides: [the check that is made again, in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1651-L1656).
+- `PutAgain`, `Take` and `Stand`, which `Fresh`, `Writes` and `Keeps` decide: [`nextAnswer` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1871-L1895) looks at each question whose records changed, then takes one answer in a durable race that keeps which it was.

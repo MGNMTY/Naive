@@ -62,7 +62,7 @@ export const runLine = (p: Program, t: RunTrace, at: string): WorkflowRun | null
   const done = t.outcome === "done" && Object.keys(p.activities).length > 0;
   return {
     workflow: programKey(p), at, outcome: t.subjectEnded ? "skipped" : done ? "done" : t.waitsFor?.length ? "incomplete" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version },
-    ...(t.run ? { run: t.run } : {}), ...(t.started ? { started: t.started } : {}), ...(t.rerun ? { rerun: t.rerun, carried } : {}), ...(t.subjectEnded ? { subject_ended: true as const } : t.waitsFor?.length ? { waits_for: t.waitsFor } : {}),
+    ...(t.run ? { run: t.run } : {}), ...(t.started ? { started: t.started } : {}), ...(t.rerun ? { rerun: t.rerun, carried } : {}), ...(t.subjectEnded ? { subject_ended: true as const } : t.waitsFor?.length ? { waits_for: t.waitsFor } : {}), ...(t.noes?.length ? { noes: t.noes } : {}), ...(t.asksOn ? { asks_on: t.asksOn } : {}),
   };
 };
 
@@ -79,7 +79,7 @@ export const codeOf = (s: Started): number => {
   return s.recorded.outcome === "incomplete" || (s.trace.outcome === "waiting" && s.trace.lines.some((l) => l.state === "met")) ? INCOMPLETE : 1;
 };
 
-/** Every reason a person gave in one answer, which the model that works the next draft reads. Pure. */
+/** Every reason a person gave in one answer, and any day they named, which the model that works the next draft reads. Pure. */
 const whysOf = (a: WaitAnswer): readonly string[] => {
   const said = answerOf(a);
   if (said === null || !("by" in said)) return [];

@@ -201,6 +201,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
         return (yield* sql<{ id: string }>`select run::text as id from run where name = ${name} and closed is null`)[0]!.id;
       })),
       ran: (id) => asRun(sql<{ line: WorkflowRun }>`select ended as line from run where run::text = ${id} and closed is not null and ended is not null`).pipe(Effect.map((rows) => rows[0]?.line ?? null)),
+      noes: (workflow, subject) => asRun(sql<{ line: WorkflowRun }>`select ended as line from run where ended is not null and ended ->> 'workflow' = ${workflow} and coalesce(ended ->> 'for', '') = ${subject} order by closed desc limit 1`).pipe(Effect.map((rows) => rows[0]?.line.noes ?? [])),
       began: (name) => asRun(sql<{ at: Date }>`select opened as at from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => (rows[0]?.at ?? new Date(0)).toISOString())),
       waits: (name, on) => onRun(name, sql`waits = ${json(on)}, answer = null`),
       answered: (name, answer) => onRun(name, sql`waits = null, answer = ${json(answer)}`),

@@ -155,7 +155,7 @@ export const openRunVersion = Effect.fnUntraced(function* (dir: string, kind: st
 });
 
 /** What an open run waits on: the wait's name, since when, what the run had done by then as the kind keeps it, and what it had read, as the kind keeps it. */
-export type RunWait = { readonly wait: string; readonly since: string; /** The other questions the run stands at beside that one, the oldest first. */ readonly also?: readonly { readonly wait: string; readonly since: string }[]; /** The wait by which the runner has the run look again without touching a question. */ readonly look?: string; readonly lines: readonly unknown[]; readonly saw?: unknown };
+export type RunWait = { readonly wait: string; readonly since: string; /** The other questions the run stands at beside that one, the oldest first. */ readonly also?: readonly { readonly wait: string; readonly since: string }[]; /** The wait by which the runner has the run look again without touching a question. */ readonly look?: string; readonly lines: readonly unknown[]; /** What people said no to in it so far, for a run that is ended there (EE-644). */ readonly noes?: readonly unknown[]; readonly saw?: unknown };
 /** Every question an open run stands at, each as if it were the only one, the oldest first. Pure. */
 export const eachWait = ({ also = [], ...first }: RunWait): readonly RunWait[] => [first, ...also.map((x) => ({ ...first, ...x }))];
 /**

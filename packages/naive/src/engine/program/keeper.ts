@@ -17,6 +17,7 @@ import { folderKeeper } from "./folder-keeper.ts";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import type { WorkflowRun } from "../due.ts";
 import type { Version } from "./beside.ts";
+import type { KeptNo } from "./kept-no.ts";
 import type { Rec } from "./program.ts";
 
 /** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. `as` is the record as it was written, where that is another version than the task made. */
@@ -93,6 +94,8 @@ export type KeeperShape = {
     readonly open: (_name: string, _version: string, _places: readonly string[], _rerun?: unknown) => Does<string>;
     /** The line one finished run left in the run log, or null when no run of that id finished, or the one asking may not read it. */
     readonly ran: (_run: string) => Does<WorkflowRun | null>;
+    /** What people said no to that still stands, as the last finished run of this process and subject left it (./kept-no.ts). */
+    readonly noes: (_workflow: string, _subject: string) => Does<readonly KeptNo[]>;
     readonly began: (_name: string) => Does<string>;
     readonly waits: (_name: string, _on: RunWait) => Does<void>;
     readonly answered: (_name: string, _answer: unknown) => Does<void>;
