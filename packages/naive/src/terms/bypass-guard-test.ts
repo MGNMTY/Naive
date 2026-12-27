@@ -162,6 +162,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-string-references-test.ts": plain("counts strings of each kind on copies of one line for check-string-references.ts"),
   "packages/naive/src/checks/check-program-places.ts": plain("record types a program names by a route written out (EE-483): it reads string literals and matches them with the route table, against a list that only shrinks; it decides no term"),
   "packages/naive/src/checks/check-program-places-test.ts": plain("breaks each rule of check-program-places.ts on small copies of a program"),
+  "packages/naive/src/checks/check-request-names.ts": plain("requests a function names in another way than requestIdFor (EE-609): it reads the object and the task a request is written in, against a list that only shrinks; it decides no term"),
+  "packages/naive/src/checks/check-request-names-test.ts": plain("breaks the rule of check-request-names.ts on small copies of a program"),
   "packages/naive/src/checks/check-unread-fields.ts": plain("fields an element or a program states and no code that runs reads (EE-483): it follows the TypeScript checker's symbols from each field to its readers, against a list that only shrinks; it decides no term"),
   "packages/naive/src/checks/check-unread-fields-test.ts": plain("breaks each rule of check-unread-fields.ts on small programs held in memory"),
   "packages/naive/src/checks/check-owed-names.ts": plain("owed names (EE-483): finds every name an element or a program uses for a thing with no module, counts them by kind and function, and compares ids with the record type modules and the computations that exist; it matches ids, it decides no term"),
