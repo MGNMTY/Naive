@@ -1,0 +1,54 @@
+{
+  "id": "people-list-keeps-a-founder",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-193",
+    "EE-342"
+  ],
+  "no_design": "a fix: the authority view on main already says a business is never left with no one able to act, and the Postgres store already refuses to let the last person who may approve leave; the list of people kept in files left that check out",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/decisions.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "a list of people that names no founder is refused, with the reason, and the founder still answers",
+        "test": "packages/naive/src/interfaces/tests/people-founder-test.ts"
+      },
+      {
+        "source": "B12 part 5.1",
+        "case": "an agent's list without a founder is refused and never waits as a draft a yes could make live",
+        "test": "packages/naive/src/interfaces/tests/people-founder-test.ts"
+      },
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "a business changes hands in one step, to a list that names another founder",
+        "test": "packages/naive/src/interfaces/tests/people-founder-test.ts"
+      },
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "a founder an older list left off still answers and puts themselves back, and the first person on that list does not answer for them",
+        "test": "packages/naive/src/interfaces/tests/people-founder-test.ts"
+      },
+      {
+        "source": "EE-193",
+        "case": "a business whose delegation names its founder may leave them off the list",
+        "test": "packages/naive/src/interfaces/tests/people-founder-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/people-founder-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/people-founder-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
