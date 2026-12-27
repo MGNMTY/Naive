@@ -1,6 +1,6 @@
 # A founder answers what a process asks, and Postgres keeps it
 
-Who: a test founder whose business is kept on Postgres. Code at `87aa87658c`, on 2026-12-27. Every step went as it should.
+Who: a test founder whose business is kept on Postgres. Code at `8d23743b95`, on 2026-12-27. Every step went as it should.
 
 ## 1. I start the first process, and Naive asks me for what it lacks
 
@@ -8,7 +8,7 @@ Layers: harness, work-catalogue, rules. As it should be.
 
 ```
 $ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.1
-Question ykpae. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question ga4rg. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The problem is not written down yet, and only a person can give the first one.
 
@@ -18,10 +18,10 @@ Question ykpae. Assess the external environment (1.1.1). Asked on 27 December 20
     statement (needed): The problem in the words of the people who have it
     segment (needed): Who has it, specifically enough to find them
 
-  naive process yes ykpae --by <you> --set statement="..." --set segment="..."
-  naive process no ykpae --by <you>   if you do not have it yet
+  naive process yes ga4rg --by <you> --set statement="..." --set segment="..."
+  naive process no ga4rg --by <you>   if you do not have it yet
 
-Question r9krk. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question cfs72. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The customer is not written down yet, and only a person can give the first one.
 
@@ -30,10 +30,10 @@ Question r9krk. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     who (needed): Who they are, specifically enough to find ten of them
 
-  naive process yes r9krk --by <you> --set who="..."
-  naive process no r9krk --by <you>   if you do not have it yet
+  naive process yes cfs72 --by <you> --set who="..."
+  naive process no cfs72 --by <you>   if you do not have it yet
 
-Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question g5exb. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The industry is not written down yet, and only a person can give the first one.
 
@@ -42,10 +42,10 @@ Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     name (needed)
 
-  naive process yes ncpzu --by <you> --set name="..."
-  naive process no ncpzu --by <you>   if you do not have it yet
+  naive process yes g5exb --by <you> --set name="..."
+  naive process no g5exb --by <you>   if you do not have it yet
 
-Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question ffymq. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   A customer interview is not written down yet, and only a person can give the first one.
 
@@ -57,8 +57,8 @@ Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 20
     consent (needed)
     transcript (needed): The raw source the transcript lives in
 
-  naive process yes 864r3 --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
-  naive process no 864r3 --by <you>   if you do not have it yet
+  naive process yes ffymq --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no ffymq --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -67,7 +67,7 @@ Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 20
 Layers: identity. As it should be.
 
 ```
-$ env NAIVE_KEY=test-key-founders-ai node packages/naive/src/interfaces/cli/naive.ts process yes r9krk --by test-founder --set 'who=TEST words of an AI'
+$ env NAIVE_KEY=test-key-founders-ai node packages/naive/src/interfaces/cli/naive.ts process yes cfs72 --by test-founder --set 'who=TEST words of an AI'
 Not answered: only a person answers a process: an assistant is signed in here for test-founder.
 (exit 2)
 ```
@@ -82,13 +82,13 @@ type,id,person,spoken_for_by,n,who,statement
 (exit 0)
 ```
 
-## 4. I give another name than the one my key is for, and I am told which one it is
+## 4. Somebody else gives their own name with my key
 
 Layers: identity. As it should be.
 
 ```
-$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes r9krk --by 'Test Stranger' --set 'who=TEST words of a stranger'
-Not answered: only a person answers a process: Test Stranger is not who is signed in here. This key is test-founder's: answer with --by test-founder.
+$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes cfs72 --by 'Test Stranger' --set 'who=TEST words of a stranger'
+Not answered: only a person answers a process: Test Stranger is not who is signed in here.
 (exit 2)
 ```
 
@@ -97,10 +97,10 @@ Not answered: only a person answers a process: Test Stranger is not who is signe
 Layers: harness, decisions. As it should be.
 
 ```
-$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes r9krk --by test-founder --set 'who=TEST customer: ten test people'
+$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes cfs72 --by test-founder --set 'who=TEST customer: ten test people'
 Your yes is recorded, test-founder.
 
-3 questions you have seen still wait: ykpae, ncpzu, 864r3. naive process shows them.
+3 questions you have seen still wait: ga4rg, g5exb, ffymq. naive process shows them.
 (exit 5)
 ```
 
@@ -123,7 +123,7 @@ Layers: harness, records. As it should be.
 $ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process
 3 questions wait on you.
 
-Question ykpae. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question ga4rg. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The problem is not written down yet, and only a person can give the first one.
 
@@ -133,10 +133,10 @@ Question ykpae. Assess the external environment (1.1.1). Asked on 27 December 20
     statement (needed): The problem in the words of the people who have it
     segment (needed): Who has it, specifically enough to find them
 
-  naive process yes ykpae --by <you> --set statement="..." --set segment="..."
-  naive process no ykpae --by <you>   if you do not have it yet
+  naive process yes ga4rg --by <you> --set statement="..." --set segment="..."
+  naive process no ga4rg --by <you>   if you do not have it yet
 
-Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question g5exb. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The industry is not written down yet, and only a person can give the first one.
 
@@ -145,10 +145,10 @@ Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     name (needed)
 
-  naive process yes ncpzu --by <you> --set name="..."
-  naive process no ncpzu --by <you>   if you do not have it yet
+  naive process yes g5exb --by <you> --set name="..."
+  naive process no g5exb --by <you>   if you do not have it yet
 
-Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question ffymq. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   A customer interview is not written down yet, and only a person can give the first one.
 
@@ -160,8 +160,8 @@ Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 20
     consent (needed)
     transcript (needed): The raw source the transcript lives in
 
-  naive process yes 864r3 --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
-  naive process no 864r3 --by <you>   if you do not have it yet
+  naive process yes ffymq --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no ffymq --by <you>   if you do not have it yet
 (exit 0)
 ```
 
@@ -170,7 +170,7 @@ Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 20
 Layers: harness, records, runs. As it should be.
 
 ```
-$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes ykpae --by test-founder --set 'statement=TEST problem: test people lose a day a week' --set 'segment=TEST people with one test task'   # killed once a row was there for: select 1 from version where value->>'statement' like 'TEST problem%'
+$ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes ga4rg --by test-founder --set 'statement=TEST problem: test people lose a day a week' --set 'segment=TEST people with one test task'   # killed once a row was there for: select 1 from version where value->>'statement' like 'TEST problem%'
 
 ```
 
@@ -180,7 +180,7 @@ Layers: harness, runs. As it should be.
 
 ```
 $ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.1
-Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question g5exb. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The industry is not written down yet, and only a person can give the first one.
 
@@ -189,10 +189,10 @@ Question ncpzu. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     name (needed)
 
-  naive process yes ncpzu --by <you> --set name="..."
-  naive process no ncpzu --by <you>   if you do not have it yet
+  naive process yes g5exb --by <you> --set name="..."
+  naive process no g5exb --by <you>   if you do not have it yet
 
-Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question ffymq. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   A customer interview is not written down yet, and only a person can give the first one.
 
@@ -204,10 +204,10 @@ Question 864r3. Assess the external environment (1.1.1). Asked on 27 December 20
     consent (needed)
     transcript (needed): The raw source the transcript lives in
 
-  naive process yes 864r3 --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
-  naive process no 864r3 --by <you>   if you do not have it yet
+  naive process yes ffymq --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no ffymq --by <you>   if you do not have it yet
 
-Question jc4u7. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question d8rt5. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
   Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
@@ -215,8 +215,8 @@ Question jc4u7. Assess the external environment (1.1.1). Asked on 27 December 20
 
   Waiting for it: Identify competitors.
 
-  naive process yes jc4u7 --by <you>
-  naive process no jc4u7 --by <you>   to leave it for later
+  naive process yes d8rt5 --by <you>
+  naive process no d8rt5 --by <you>   to leave it for later
 (exit 5)
 ```
 
