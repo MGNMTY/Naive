@@ -157,6 +157,22 @@ A record type with a lifecycle is a node kind that one function builds from its 
 | 11 | answered | It ends in one of its lifecycle's end states, by whoever that row names, and nothing another record points at is deleted ([the programs view](B15-programs/run-lifecycle.md#87-one-retire-act-for-everything-that-ends)). This holds while every state leads to an end |
 | 12 | answered | Each event of its lifecycle names who may send it, and the door holds or refuses anyone else ([the authority view](B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
 
+### Rules for two records about the same thing
+
+Each record type answers row 10 for itself, and rows 5 and 7 where it owes them, by naming one of these seven rules (EE-633).
+They are about two records; of two changes to one record, the one made on an older copy is refused.
+Not built: no code holds a second record back, counts it once or watches a last day by these rules yet.
+
+| Rule | Row | What happens |
+|---|---|---|
+| 1. The same thing recorded twice | 10 | Both are kept, the first counts, and a person is asked which stands. An exact copy is dropped |
+| 2. A new version | 10 | The old one stays in force until the new one is approved |
+| 3. A new test, warning or opinion | 10 | All are kept, and the latest approved one is used |
+| 4. One person, machine or place booked twice for one time | 10 | The second waits until somebody moves one or says both are right |
+| 5. A copy from an outside system | 10 | One record for each of that system's numbers, corrected in that system |
+| 6. Waiting on someone outside | 5 | There is always a last day, and silence is never a yes or a no |
+| 7. Done without a person's yes | 7 | It counts only with proof or a named source |
+
 ## Old section to view
 
 | Old section | Now in |
