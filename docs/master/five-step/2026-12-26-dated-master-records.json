@@ -1,0 +1,67 @@
+{
+  "id": "2026-12-26-dated-master-records",
+  "date": "2026-12-26",
+  "about": "The work came before the plan: the model, the code and its test were written on 2026-12-26, before this entry and before the build record that names it. Covers one part of EE-571: the table of a master record type keeps one row for each version, with the days that version held. Torian agreed on 2026-12-26 with \"Yes, your ideas look good.\" (cmsg_01TRojivaFzywKqAKrsycdv8Aih9jH4y1mt31JXMC7s6pG), said of the proposal that master records keep dated versions, superseded and not edited. Question: does every record type need dated versions? No, only a master record is edited, so its class decides and nobody lists the types. Delete: the overwrite of a master record's row. Simplify: the period is a column of the table the record type already has, not a second table of old versions. Accelerate: a question about the record now asks for the row whose period covers today. Automate: Postgres refuses two versions that hold on one day, and the obligations check fails when a master record type's table is not dated.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/store/postgres/shape/table-from-schema.ts",
+      "verdict": "keep",
+      "why": "Gains the copy and the refill of a dated table: the open period closes on the day of a write and the next one opens from that day."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/shape/all-tables.ts",
+      "verdict": "keep",
+      "why": "Says from the record type's class whether its table is dated, and picks the matching statements."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/records.ts",
+      "verdict": "keep",
+      "why": "A question and a count read the period that covers today."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/shape/dated-test.ts",
+      "verdict": "add",
+      "why": "Runs what the model says on a real Postgres."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/shape/fills-test.ts",
+      "verdict": "keep",
+      "why": "Refills a table the way its class says, instead of always the undated way."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-record-obligations.ts",
+      "verdict": "keep",
+      "why": "Reads whether each table is dated, so its baseline of master types with no dated versions falls to none."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Its register of files gains the new test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Its list of models gains the dated master record under the Ownership view."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list gains the new test."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "The lines the docs owe an owner."
+    },
+    {
+      "paths": "docs/master/B7-ownership-and-master-records/**",
+      "verdict": "keep",
+      "why": "The Ownership view gains section 4.8, the model and the scenario that walks it."
+    }
+  ]
+}
