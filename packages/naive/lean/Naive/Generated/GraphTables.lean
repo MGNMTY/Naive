@@ -868,6 +868,50 @@ def price_list : Table := advocacy_position
 def prioritization_model : Table := access_grant
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := advocacy_position
+/-- The product kind's table, as describe in machine.ts gives it. -/
+def product : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "idea", stage := .proposed, absorbing := false },
+    { name := "building", stage := .«open», absorbing := false },
+    { name := "live", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "idea", guards := [] },
+    { src := "idea", event := "build", to := some "building", guards := [] },
+    { src := "building", event := "launch", to := some "live", guards := [] },
+    { src := "live", event := "retire", to := some "retired", guards := [] }
+  ]
+}
+/-- The product-capability kind's table, as describe in machine.ts gives it. -/
+def product_capability : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "building", stage := .«open», absorbing := false },
+    { name := "live", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "build", to := some "building", guards := [] },
+    { src := "building", event := "launch", to := some "live", guards := [] },
+    { src := "live", event := "retire", to := some "retired", guards := [] }
+  ]
+}
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
 /-- The project kind's table, as describe in machine.ts gives it. -/
