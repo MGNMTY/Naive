@@ -21,7 +21,7 @@ APQC note (verbatim): "Establishing a direction and vision for an organization. 
 
 ### 1.1 Define the business concept and long-term vision (APQC 17040)
 
-Definition: Builds the picture the strategy stands on: the outside world, the customer's needs, the business's own capabilities and constraints, the stakeholder profiles and the vision. Owns the concept and vision master record. (drafted, person confirms)
+Definition: Builds the picture the strategy stands on: the outside world, the customer's needs, the business's own capabilities and constraints, the stakeholder profiles and the vision. Owns the concept and vision records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -35,7 +35,7 @@ APQC note (verbatim): "Creating a conceptual framework of the organization's bus
 
 ### 1.2 Develop business strategy (APQC 10015)
 
-Definition: Turns the concept into choices: why the business exists, what it values, which options it takes, its long-term strategy and objectives; how customers should experience it. Owns the business strategy master record. (drafted, person confirms)
+Definition: Turns the concept into choices: why the business exists, what it values, which options it takes, its long-term strategy and objectives; how customers should experience it. Owns the business strategy records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -53,7 +53,7 @@ APQC note (verbatim): "Developing an organization's mission statement, strategy,
 
 ### 1.3 Develop and measure strategic initiatives (APQC 10016)
 
-Definition: Turns objectives into funded work: develops, values, selects, measures, launches, reviews and refines strategic initiatives. Owns the strategic initiatives master record. (drafted, person confirms)
+Definition: Turns objectives into funded work: develops, values, selects, measures, launches, reviews and refines strategic initiatives. Owns the strategic initiatives records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -69,7 +69,7 @@ APQC note (verbatim): "Managing strategic initiatives, from development through 
 
 ### 1.4 Develop and maintain business models (APQC 20944)
 
-Definition: Says how the business creates, delivers and captures value, keeps that model current; governs who may change it. Owns the business models master record. (drafted, person confirms)
+Definition: Says how the business creates, delivers and captures value, keeps that model current; governs who may change it. Owns the business models records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

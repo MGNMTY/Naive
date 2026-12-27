@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D9-observability/README.md",
+  "anchor": "60200f2cae30a501",
+  "owner": "F-master",
+  "text": "| 12 | open | not built: on the hosted Naive platform a business's traces are shown only to its founder and the founder's own AI, not to the on-call staff ([EE-587](../../decisions/EE-587.json)), and nothing holds a shared collector to that (owner F-master) |"
+}

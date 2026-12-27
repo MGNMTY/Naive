@@ -13,11 +13,12 @@
 //   node packages/naive/src/router/orchestration/disclose.ts <venture dir> known <party> [--json]
 //   node packages/naive/src/router/orchestration/disclose.ts <venture dir> changed <id> [--json]
 //
-// draft renders the kind's reading copy as naive render does, written for the party by name, keeps the bytes in the
-// blob store and records their sha256. approve is a person's. sent renders the kind again with the same date and
-// reader, logs the disclosure only when the bytes hash to the approved sha256, and then marks it delivered; when the
-// records moved after approval it refuses, and a person withdraws it and approves a new draft. known and changed
-// write nothing.
+// draft renders the kind's reading copy as naive render does, written for the party by name and for its audience, so a
+// field above that audience's clearance is withheld. It keeps the bytes in the blob store and records their sha256. The
+// audience is the kind's first, unless that one is cleared for internal fields: then --audience says who the party is.
+// approve is a person's. sent renders the kind again with the same date, reader and audience, logs the disclosure only
+// when the bytes hash to the approved sha256, and then marks it delivered; when the records moved after approval it
+// refuses, and a person withdraws it and approves a new draft. known and changed write nothing.
 
 import { Effect } from "effect";
 import { blobHash, hasBlobEffect, readBlobEffect, writeBlobEffect } from "../../core/blobs.ts";
@@ -85,10 +86,19 @@ const personActing = Effect.fnUntraced(function* (dir: string, by: string | unde
   return by;
 });
 
-/** The reading copy of the disclosure's kind, rendered with its own date and written for its party by name. */
-const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "party" | "document_kind" | "rendered_at">): Effect.fn.Return<string, NaiveError, VentureServices> {
+/** The reading copy of the disclosure's kind, rendered with its own date, written for its party by name, with every field above its audience's clearance withheld. */
+const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "party" | "document_kind" | "rendered_at" | "audience">): Effect.fn.Return<string, NaiveError, VentureServices> {
   const party = yield* partyOf(dir, d.party);
-  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name] })).md;
+  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name], audience: d.audience })).md;
+});
+
+/** Who the party is to the business: the audience named, else the kind's first, which may not be one cleared for internal fields. */
+const audienceFor = Effect.fnUntraced(function* (k: NonNullable<ReturnType<typeof kindOf>>, named: string | undefined): Effect.fn.Return<Disclosure["audience"], NaiveError, VentureServices> {
+  if (named !== undefined) return named as Disclosure["audience"];
+  const first = k.audience[0]!;
+  if ((yield* readAudiences()).audiences.find((a) => a.id === first)?.clearance === "internal")
+    return yield* refuse("disclosure-audience", `${k.title} is written for ${first} first, who reads internal fields an outside party does not: say who the party is`, `pass --audience with one of ${k.audience.join(", ")}`);
+  return first;
 });
 
 const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
@@ -100,14 +110,15 @@ export const draft = Effect.fn("draft")(function* (dir: string, partyId: string,
   if (!k) return yield* refuse("unknown-document-kind", `no document kind ${documentKind}`, "naive render lists the catalog");
   yield* notForFounder(k.id, o.audience ?? k.audience[0]);
   yield* partyOf(dir, partyId);
+  const audience = yield* audienceFor(k, o.audience);
   const at = nowIso();
-  const md = yield* bytesNow(dir, { party: partyId, document_kind: k.id, rendered_at: at });
+  const md = yield* bytesNow(dir, { party: partyId, document_kind: k.id, rendered_at: at, audience });
   const sha256 = yield* writeBlobEffect(dir, md);
   const taken = new Set((yield* disclosures(dir)).map((d) => d.id));
   let n = 1;
   while (taken.has(`${partyId}-${k.id}-${n}`)) n++;
   const made = draftDisclosure({ id: `${partyId}-${k.id}-${n}`, party: partyId, document_kind: k.id, sha256, rendered_at: at,
-    audience: (o.audience ?? k.audience[0]) as Disclosure["audience"], ...(o.channel ? { channel: o.channel as Disclosure["channel"] } : {}) });
+    audience, ...(o.channel ? { channel: o.channel as Disclosure["channel"] } : {}) });
   if (!made.ok || !made.draft) return yield* refuse("disclosure-schema", (made.errors ?? []).join("; ") || "the disclosure does not match its schema");
   const by = o.by && !actingAgent(o.by) ? o.by : null;
   yield* write(dir, made.draft, by, `naive disclose draft: ${k.id} for ${partyId}, bytes ${sha256}`);
