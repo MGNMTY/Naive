@@ -1,5 +1,5 @@
 {
-  "id": "EE-618",
+  "id": "EE-625",
   "date": "2026-12-26",
   "decision": "A founder chooses at sign-up whether the business's records are kept in the EU or in the US. The choice is filled in from their time zone. Changing it later means moving everything to a new database. Not built on main: the choice, and a database made in the region chosen. Not decided: where the small shared database runs, which holds the founders' own sign-ins.",
   "why": "Torian was asked on 2026-12-26 at 19:06Z, point 3 of four, each with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8NHyp5uoQ1hDzExqaeQMhsT), and answered at 19:43Z: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB). The recommendation was the agent's. A Neon project stays in the region it was made in (https://neon.com/docs/introduction/regions), which is why it is asked before the database is made. On 2026-12-27 that page lists one region in the EU, Frankfurt. London is in Europe and not in the EU.",

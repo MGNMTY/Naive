@@ -1,5 +1,5 @@
 {
-  "id": "EE-616",
+  "id": "EE-623",
   "date": "2026-12-26",
   "decision": "Signing up writes the business's own record in the founder's name. It starts in Discovery, with Strategy, Products, and Marketing and Sales. On Postgres that one record is where the business keeps its phase and the functions it runs, and a step that needs either waits until the record exists. Not built on main.",
   "why": "Torian was asked on 2026-12-26 at 19:06Z, point 1 of four, each with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8NHyp5uoQ1hDzExqaeQMhsT), and answered at 19:43Z: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB). The recommendation was the agent's. That a business keeps its phase and functions in one record of itself was point 11 of a list of 18:41Z (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5), answered at 18:43Z: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn).",
