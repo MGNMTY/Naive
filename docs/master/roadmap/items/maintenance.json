@@ -81,6 +81,7 @@
     "derived-from-names-files",
     "checks-find-hidden-business",
     "canary-at-once",
+    "canary-says-why",
     "folder-per-element",
     "canary-planned-time",
     "planned-step-times",
