@@ -58,6 +58,7 @@
     "kit-coverage-from-tree",
     "action-effects-model-cases",
     "catch-up-model-cases",
+    "sandbox-linked-packages",
     "open-pulls-by-git",
     "one-line-serves-a-pair",
     "branch-sweep",
