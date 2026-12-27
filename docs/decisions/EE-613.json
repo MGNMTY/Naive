@@ -1,0 +1,29 @@
+{
+  "id": "EE-613",
+  "date": "2026-12-26",
+  "decision": "A person records a payment as paid until the business has connected its bank. Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match. The same report arriving twice is recorded once, by the bank's own reference. Naive never moves money.",
+  "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. The Finance view said the bank marks a payment as paid, the code lets only a person do it, and no bank is connected. Matching incoming money and the bank's own reference are the recommendations the page gave under \"Still open\".",
+  "status": "in-force",
+  "related": [
+    "EE-615"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-9-finance-apqc-9-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/payment.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A payment recorded as paid by anything but a person or a connected bank's own report, one bank report counted twice, or text that says Naive sends money.",
+    "owner": "F-master"
+  }
+}

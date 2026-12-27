@@ -15,7 +15,7 @@ Definition: Decides how the business deploys: its standards for change and relea
 | Activity | What it adds |
 |---|---|
 | 8.6.1.1 Assess IT deployment business impact | the business impact of deploying |
-| 8.6.1.2 Establish IT deployment policies | deployment policies, as requests to Risk and compliance |
+| 8.6.1.2 Establish IT deployment policies | deployment policies, written as IT's own policies |
 | 8.6.1.3 Define and create deployment procedure workflow | the deployment procedure (change, release, rollout) |
 | 8.6.1.4 Define IT change/release standards | change and release standards, as a decision |
 | 8.6.1.5 Assign deployment approval responsibilities | approval duties, raised as a decision card to the founder (decision rights are the venture's) |

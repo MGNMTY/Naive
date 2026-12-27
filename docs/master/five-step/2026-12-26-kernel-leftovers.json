@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-26-kernel-leftovers",
+  "date": "2026-12-26",
+  "about": "Plans taking out the code the shared kernel left in Naive (EE-539, EE-581). Question: does Naive use it? Only its own tests do. Delete: sealing the timeline, messages between two models, the kernel's own goal, their tests and three models. Simplify: the pages of docs/master/kernel no longer describe code that is not here. Accelerate: none. Automate: scripts/kernel-left-test.ts, which already fails when the kernel comes back, names these files too. The kernel's own repository is confirmed to hold a copy first.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/platform/graph/archive.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/durable-design-test.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/messages.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/messages-test.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kernel-goal.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kernel-goal-test.ts",
+      "verdict": "delete",
+      "why": "Nothing in Naive uses it."
+    },
+    {
+      "paths": "docs/master/kernel/models/archive/**",
+      "verdict": "delete",
+      "why": "The model of code that leaves with it."
+    },
+    {
+      "paths": "docs/master/kernel/models/causal-order/**",
+      "verdict": "delete",
+      "why": "The model of code that leaves with it."
+    },
+    {
+      "paths": "docs/master/kernel/models/closing-receiver/**",
+      "verdict": "delete",
+      "why": "The model of code that leaves with it."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-archive.json",
+      "verdict": "delete",
+      "why": "The case of a model that leaves."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-causal-order.json",
+      "verdict": "delete",
+      "why": "The case of a model that leaves."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-closing-receiver.json",
+      "verdict": "delete",
+      "why": "The case of a model that leaves."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "Its baseline loses the three cases."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "Lists that name what leaves only shrink."
+    },
+    {
+      "paths": "scripts/kernel-left-test.ts",
+      "verdict": "keep",
+      "why": "Names the files that left."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Loses the tests of what leaves."
+    }
+  ]
+}

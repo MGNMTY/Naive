@@ -8,7 +8,7 @@ This page adds one declaration to a record type, one to a store, and one compute
 
 ## 1. The defect it closes
 
-A record type states its data category and its paths. [Where a record lives](README.md#42-where-a-record-lives-one-master-record-per-process-group) follows from the category: a section of a master record, or one file per instance. Nothing states how many records a type expects, which other types it must change together with, or what it must be found by. Nothing compares that with what a box's store can do. So a business kept as a folder of files can be handed invoices and journal entries, and no code says that a folder cannot keep them right.
+A record type states its data category and its paths. [Where a record lives](README.md#42-where-a-record-lives) follows from the category: a record of its own, or one file per instance. Nothing states how many records a type expects, which other types it must change together with, or what it must be found by. Nothing compares that with what a box's store can do. So a business kept as a folder of files can be handed invoices and journal entries, and no code says that a folder cannot keep them right.
 
 Measured on main on 2026-12-21: 279 record type modules, of which 103 are master, 98 transactional, 16 reference, 8 derived and 54 state no category. None states a storage need.
 
