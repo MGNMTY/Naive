@@ -16,6 +16,8 @@ Up: [Durability, the cluster and workers](../../README.md)
 node packages/daedalus/scripts/tla.ts docs/master/D4-durability-cluster-and-workers/models/sandbox-sync Sync.cfg
 ```
 
+The bridge logs a sandbox's id as soon as the host gives it and before its policy is applied, so when that sync is killed the next one finds the sandbox in the log and deletes it (`SyncLateLog` is the path without this). One sync runs at a time under `.naive/sandboxes.lock`, because two that read one log each make a sandbox (`SyncNoLock`). [`openshell-sync-test.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-sync-test.ts) kills and races real processes over a stand-in for OpenShell.
+
 Outside the model: a sync killed while the host is still making the sandbox, before it answers an id.
 
 ## The code it is held to
