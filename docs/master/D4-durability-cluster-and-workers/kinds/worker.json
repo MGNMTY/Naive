@@ -204,17 +204,17 @@
     {
       "name": "every live sandbox is logged",
       "tla": "EveryLiveSandboxIsLogged",
-      "predicate": "syncSandboxes in packages/naive/src/engine/agents/openshell-bridge.ts: a create that fails after openshell made the sandbox deletes that sandbox"
+      "predicate": "syncSandboxes in packages/naive/src/engine/agents/openshell-bridge.ts: the sandbox's id is logged before its policy is applied, a create that fails after openshell made the sandbox deletes it, and the next sync deletes one a killed sync left (Sync.tla)"
     },
     {
       "name": "an ended worker leaves no sandbox",
       "tla": "EndedLeavesNoSandbox",
-      "predicate": "syncSandboxes: resume deletes the stopped sandbox it replaces before it creates the next generation, and end deletes the current one"
+      "predicate": "syncSandboxes: resume deletes the stopped sandbox it replaces before it creates the next generation, and end deletes every sandbox the log still names for the worker, even when an earlier create was refused"
     },
     {
       "name": "at most one sandbox runs per worker",
       "tla": "AtMostOneRunning",
-      "predicate": "syncSandboxes: a create runs only after the stopped generation is deleted"
+      "predicate": "syncSandboxes: one sync runs at a time under .naive/sandboxes.lock, and a create runs only after every sandbox the log names for the worker is deleted"
     },
     {
       "name": "only a person activates",
@@ -360,6 +360,11 @@
           "recovery": "retry"
         },
         {
+          "failure": "another sync of the business runs for more than ten minutes",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
           "failure": "a provenance line's record bytes are missing",
           "error": "none: that worker is blocked and reported",
           "recovery": "request"
@@ -370,7 +375,7 @@
           "recovery": "fail"
         }
       ],
-      "idempotency_key": "the provenance line key of the status move (lineKey: its hash) logged in .naive/sandboxes.jsonl, so an applied move is never applied again",
+      "idempotency_key": "the provenance line key of the status move (lineKey: its hash) logged in .naive/sandboxes.jsonl, so an applied move is never applied again; the key with #made names a sandbox whose create is not finished",
       "span": "syncSandboxes",
       "attributes": [
         "worker",
@@ -402,7 +407,7 @@
     {
       "service": "the agent sandbox hook (core/runtime.ts)",
       "methods": [
-        "create",
+        "make and ready, or create",
         "stop",
         "delete"
       ],
@@ -519,6 +524,11 @@
       "end_state": "ended, with no live sandbox: resume deleted generation 1 and end deleted generation 2"
     },
     {
+      "path": "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "scenario": "sandbox-sync SyncLateLog.cfg and SyncNoLock.cfg: a sync killed halfway, and two at once, over a stand-in host",
+      "end_state": "one running sandbox, named by the log, and none after the worker ends"
+    },
+    {
       "path": "packages/naive/src/interfaces/tests/workers-test.ts",
       "scenario": "D4 5.3: deployed by its agent, activated and suspended by a person, ended by itself when its run finishes",
       "end_state": "ended, ended_how finished"
@@ -537,7 +547,7 @@
       "issueWorkerToken: the worker is live now"
     ],
     "ordering_key": "the worker record's version (blob sha) under compare-on-write; the provenance log's order for the sandbox bridge",
-    "concurrent_writes": "two moves of one worker from one read: the second is refused as worker-moved (team-seat/Move.tla, MoveFixed.cfg); deployments run one at a time under .naive/workers.lock, and a seat is taken under the team record's compare (team-seat/Team.tla)"
+    "concurrent_writes": "two moves of one worker from one read: the second is refused as worker-moved (team-seat/Move.tla, MoveFixed.cfg); deployments run one at a time under .naive/workers.lock, and a seat is taken under the team record's compare (team-seat/Team.tla); sandbox syncs run one at a time under .naive/sandboxes.lock (sandbox-sync/Sync.tla)"
   },
   "terms": [
     "digital worker",

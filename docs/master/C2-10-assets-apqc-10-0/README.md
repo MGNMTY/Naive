@@ -293,7 +293,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Supply chain view | Owner of suppliers, purchase orders, shipments and returns. |
 | The Risk and compliance view | Owner of risks, obligations and filings. |
 | The venture view | Rules R1 to R10; rule R7 keeps the access grant and the permission as two concepts. |
-| The ownership view | Master records and folders for the 14 record types. |
+| The ownership view | Where the records live for the 14 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
