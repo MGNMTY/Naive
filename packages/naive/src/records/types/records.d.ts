@@ -2292,6 +2292,10 @@ export type CustomerJourney = {
     as_of?: string;
     /** What breaks here, as observed rather than as feared */
     pain?: string;
+    /** Whether this stage decides if the customer stays */
+    moment_that_matters?: boolean;
+    /** What the customer thinks and feels here */
+    thinks_and_feels?: string;
   }[];
   /** How the journey was checked: walked as a buyer, watched, or counted from records, and when */
   evaluation?: string;
@@ -3661,7 +3665,7 @@ export type EvalPlanPoints = EvalPlanTime[];
 /** The projected route pattern the recipe makes, as its file path without .recipe.ts: competitors/[id]/signals, market/rounds */
 export type EvalPlanPattern = string;
 
-/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Fits the existing packages/naive/test/evals/*.json files. */
+/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Naive keeps no suites of its own (EE-402). */
 export type EvalSuite = {
   skill_name?: string;
   /** Product or skill id the suite tests, when not a skill */
@@ -7992,6 +7996,8 @@ export type Metric = {
   };
   /** What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped */
   decision_criteria?: string;
+  /** What moves the number, in plain words */
+  drivers?: string[];
   /** The goal it serves, as a goal id or <goal>/<measure> */
   goal?: string;
   /** The person or role who answers for the definition and the reading */
@@ -9128,6 +9134,8 @@ export type OrgUnit = {
   classification?: "company" | "division" | "department" | "team" | "board" | "committee";
   /** The function of the 13 this unit carries, when it carries one */
   function?: string;
+  /** The segment ids this unit or place serves */
+  markets?: string[];
   /** Who answers for the unit (org:headOf): a person of the business, a role, or both */
   head?: {
     person?: string;
