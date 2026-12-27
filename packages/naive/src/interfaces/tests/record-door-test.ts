@@ -49,7 +49,7 @@ try {
   expect("init-venture makes the venture", init.status === 0, init.stderr);
   writeFileSync(join(dir, "people/people.json"), JSON.stringify({ venture: "v", mode: "solo", people: [{ id: "founder", name: "Torian", role: "founder" }] }, null, 2));
 
-  // A bug: the shared case lifecycle, where every move is a person's, so an agent's is held as a draft (EE-585).
+  // A bug: the shared case lifecycle, where every move is a person's, so an agent's is held as a draft (EE-628).
   const agentFiles = await write("product/bugs/b1", bug("open"), "products-agent");
   expect("an agent filing a bug is held as a draft, and no bug is written",
     agentFiles.ok === true && agentFiles.result?.draft === true && /only a person/.test(agentFiles.result?.note ?? "") && !existsSync(join(dir, "product/bugs/b1.json")), agentFiles);

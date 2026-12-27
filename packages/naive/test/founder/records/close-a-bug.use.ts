@@ -1,4 +1,4 @@
-// A founder files a bug, an agent says it is fixed, and it stays open until the founder says yes (EE-585).
+// A founder files a bug, an agent says it is fixed, and it stays open until the founder says yes (EE-628).
 //   node packages/daedalus/src/groundwork/run-use.ts packages/naive/test/founder/records/close-a-bug.use.ts
 import { Effect } from "effect";
 

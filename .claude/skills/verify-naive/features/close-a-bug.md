@@ -4,7 +4,7 @@ A founder files a bug, an agent says it is fixed, and the bug stays open until t
 
 ## Sub-features
 
-- `held`: an agent's own bug, and an agent's word that a bug is fixed, are each kept as a draft (EE-585).
+- `held`: an agent's own bug, and an agent's word that a bug is fixed, are each kept as a draft (EE-628).
 - `accepted`: the founder accepts the draft, and the bug is fixed.
 
 ## How to get to it (user POV)
