@@ -117,45 +117,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `lease` | Lease | 10.0 (10.1.2, 10.1.3 and 10.4.10) | 10.0 | [lease.json](kinds/lease.json) |
 | `fixed-asset` | FixedAsset | 10.0 (10.1 to 10.4) | 10.0 | [fixed-asset.json](kinds/fixed-asset.json) |
 
-A lease and an item on the asset register have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Lease" as Lease {
-    state "proposed" as lease_proposed
-    state "active" as lease_active
-    state "notice-given" as lease_notice_given
-    state "ended" as lease_ended
-    [*] --> lease_proposed: propose !
-    lease_proposed --> lease_active: sign
-    lease_active --> lease_notice_given: give notice
-    lease_notice_given --> lease_active: withdraw notice
-    lease_proposed --> lease_ended: drop proposed !
-    lease_active --> lease_ended: end
-    lease_notice_given --> lease_ended: end
-    lease_ended --> [*]
-  }
-  state "Fixed asset" as FixedAsset {
-    state "in-use" as fixedAsset_in_use
-    state "in-storage" as fixedAsset_in_storage
-    state "in-repair" as fixedAsset_in_repair
-    state "disposed" as fixedAsset_disposed
-    [*] --> fixedAsset_in_use: register !
-    [*] --> fixedAsset_in_storage: register stored !
-    fixedAsset_in_use --> fixedAsset_in_storage: store
-    fixedAsset_in_repair --> fixedAsset_in_storage: store
-    fixedAsset_in_use --> fixedAsset_in_repair: send for repair
-    fixedAsset_in_storage --> fixedAsset_in_repair: send for repair
-    fixedAsset_in_storage --> fixedAsset_in_use: put to use
-    fixedAsset_in_repair --> fixedAsset_in_use: put to use
-    fixedAsset_in_use --> fixedAsset_disposed: dispose
-    fixedAsset_in_storage --> fixedAsset_disposed: dispose
-    fixedAsset_in_repair --> fixedAsset_disposed: dispose
-    fixedAsset_disposed --> [*]
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`assets-door-test.ts`](../../../packages/naive/src/interfaces/tests/assets-door-test.ts) runs them.
+A lease and an item on the asset register have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards between records, that a lease turns active only with its signed document on file, and that an item held under a lease ends when the lease does.
 
@@ -251,32 +213,7 @@ sequenceDiagram
 7. Finance never answers: the request stays open, the item is disposed on the register and the proceeds are not in the books. The request's own wait rule applies (the inputs and requests view), and the gap shows in Finance's close.
 8. End: the item is disposed with its evidence, and the journal entry cites the sale.
 
-### Scenario 3: two people act on one item of equipment, and a process dies (10.4)
-
-Trigger: the founder takes a laptop out of repair while a co-founder records that it was sold. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: put A to use again
-  Note over D: fixed-asset:A: in-repair, and the move is judged from it
-  B->>D: dispose of A, wiped and sold
-  D->>T: disposed, by the co-founder
-  Note over D: fixed-asset:A: in-repair to disposed
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: fixed-asset:A: stays disposed
-```
-
-1. The founder records that laptop A is back in use. Node `fixed-asset:A`: in-repair. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder records that A was wiped and sold. Node `fixed-asset:A`: in-repair to disposed (`dispose`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `fixed-asset:A`: stays disposed.
-4. Failure: without that compare, a laptop the business sold would stand on the register as in use, and an ended lease would come back the same way (Lease-norecheck.cfg, FixedAsset-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Lease-anyone.cfg, FixedAsset-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Lease-logfirst.cfg, FixedAsset-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: A is disposed once, with how it left and that it was wiped, and the founder knows.
+On [a page of its own](scenarios.md): [two people act on one item of equipment, and a process dies (10.4)](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104).
 
 ## Relationships
 
@@ -372,6 +309,40 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | open | not built (owner F-master): two work orders opened for one fault, or two dispositions decided for one item; decided: the first work order or disposition is shown, and a person is asked before a second is opened (EE-593) |
 | 11 | open | not built (owner F-master): a build or a decommissioning stopped part way, and what state the register and the permits are left in; decided: the work goes on hold with a list of what is still open, and a person closes it (EE-593) |
 | 12 | answered | a person signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `lease` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/lease.json)) |
+| 2 | open | not built (owner F-master): a lease is not looked at again when the spend line or the signed document it names changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties ([the compliance position](../C2-11-risk-and-compliance-apqc-11-0/README.md)); not built (owner F-master): a reminder as such a date comes near |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | giving notice or signing happens outside Naive, and the record only says a person did it |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104)) |
+| 11 | answered | a proposed lease is dropped by code, a signed one is ended by a person, and ended is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `fixed-asset` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/fixed-asset.json)) |
+| 2 | open | not built (owner F-master): an item held under a lease is not looked at again when the lease ends |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | not applicable | an item on the register waits for nobody; it stays where a person last put it |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | open | a disposed item is refused without its date, how it left and whether its data was wiped; not built (owner F-master): asking who received it and for proof of the wipe |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104)) |
+| 11 | answered | only a person disposes of an item, and disposed is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 
