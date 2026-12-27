@@ -6,7 +6,7 @@ Re-derived on 2026-12-15 under the metamodel. The three points the draft left as
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records are named by the process group's head noun (B7); transactional types are one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. The names of the record files are not decided (EE-641); transactional types are one file per instance in a folder named after the type, under the owner's name.
 In a business folder each record is a file; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
 | Record type | Writers | Lowest common ancestor | Owner | Where it lives (B7) |
@@ -147,8 +147,8 @@ Answered here for other functions: Strategy's 1.1.3.4 reads connection (producer
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a section of 8.1's master record; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a service-level record that names the IT service (drafted, person confirms) |
-| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one section per record type in 8.4's master record; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a line of knowledge-sources, moved only by a person (drafted, person confirms) |
+| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a record of its own; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a service-level record that names the IT service (drafted, person confirms) |
+| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one entry per record type, in a record of its own under 8.4; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a line of knowledge-sources, moved only by a person (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 
