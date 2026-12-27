@@ -17,7 +17,7 @@ Definition: Plans the support team (people and digital workers) against the fore
 | 6.2.1.1 Forecast volume of customer service contacts (APQC 10390) | the computed contact forecast per channel and period |
 | 6.2.1.2 Schedule customer service workforce (APQC 10391) | a request to Human capital for the shift schedule |
 | 6.2.1.3 Track work force utilization (APQC 10392) | computed utilization of the team |
-| 6.2.1.4 Monitor and evaluate quality of customer interactions with customer service representatives (APQC 10393) | a quality score on each sampled case, with its rubric (judge) |
+| 6.2.1.4 Monitor and evaluate quality of customer interactions with customer service representatives (APQC 10393) | a quality score for each sampled case, with its rubric (judge), in a record of its own (EE-615; not built) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -56,7 +56,7 @@ Definition: Handles each question, problem and request that arrives on a support
 | Controls | support-policy (targets, escalation, reasons); consent, checked at intent and at delivery (C5); publication policy for public answers |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | first response time against target; share of replies citing an article (reuse); repeat contacts |
-| Done conditions | each request node is linked to a case [code: reference check]; each reply cites an approved article or is marked new [code: citation check]; a request is answered only by our reply in its own conversation [code: C5 AnsweredInItsConversation]; a reply that commits the business was approved by a person [code: gate] |
+| Done conditions | each request node is linked to a case [code: reference check]; each reply cites an approved article or is marked new [code: citation check]; a request is answered only by our reply in its own conversation [code: C5 AnsweredInItsConversation]; until the business's limits are built, each reply was approved by a person (EE-615) [code: gate] |
 
 APQC note (verbatim): "Handling the requests and inquiries from customers that seek information regarding the organization's products/services. Obtain the customer requests online and by phone. Direct these requests to higher-level representatives. Approve requests, and respond to customers."
 
@@ -93,7 +93,7 @@ Definition: Takes goods back: authorizes or refuses each return, records it on r
 | Activity | What it adds |
 |---|---|
 | 6.2.4.1 Authorize return (APQC 10364) | the return authorisation, authorised or refused, and the refund decision |
-| 6.2.4.2 Process return and record reason (APQC 20095) | receipt, reason and disposition on the authorisation, and the requests to Finance and Supply chain |
+| 6.2.4.2 Process return and record reason (APQC 20095) | receipt and reason on the authorisation, the condition and disposition of each returned item in a record of its own (EE-615; not built), and the requests to Finance and Supply chain |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
