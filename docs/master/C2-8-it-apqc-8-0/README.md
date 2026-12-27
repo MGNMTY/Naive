@@ -316,7 +316,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 
 ## Open work
 
-- Not built (owner F-master): the fields the two records gain under EE-614, the IT service on `service-level` and who keeps a kind of record right on a line of `knowledge-sources`.
+- Not built (owner F-master): who keeps a kind of record right, the field a line of `knowledge-sources` gains under EE-614. The other field is built: a `service-level` names the IT service in `service`.
 - The connection moved to master data.
 - One build contract each for the connection and the permission, with lifecycle models; the nine contracts brought to the owners the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.

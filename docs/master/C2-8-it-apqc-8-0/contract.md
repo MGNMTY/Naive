@@ -22,7 +22,7 @@ In a business folder each record is a file; on the hosted service it is a row in
 | architecture-principle | 8.2.1.5, 8.2.3.1 | 8.2 | 8.2 | it-business-strategy.json, section |
 | venture-data-model | 8.4.2.2 | 8.4.2.2 | 8.4 (lifted) | information.json, section |
 | instruction-file | 8.5.1.2, 8.5.3.7 | 8.5 | 8.5 | services-and-solutions.json, section |
-| service-level, naming the IT service (EE-614; not built) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 here; 5.1 in Service delivery | 0 | Service delivery today (see findings) | service-delivery/service-levels/<id>.json |
+| service-level, naming the IT service in `service` (EE-614) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 here; 5.1 in Service delivery | 0 | the business (0), because IT and Service delivery both write it | business/service-levels/<id>.json |
 | knowledge-sources, one line per record type: the system that holds it and who keeps it right (EE-614; not built) | 8.4.2.3, 8.4.2.4, 8.4.2.5 | 8.4.2 | venture (0), whose map it is | knowledge/sources.json |
 | project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | the venture's master record (the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
 
