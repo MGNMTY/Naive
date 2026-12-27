@@ -93,7 +93,7 @@ APQC note (verbatim): "Performing activities by an organization that are fundame
 
 ### 13.1 Manage business processes (APQC 16378)
 
-Definition: Governs, frames, defines, runs and improves the business's processes. It owns the business processes master record and runs the amendment procedure (B5) for this business. (drafted, person confirms)
+Definition: Governs, frames, defines, runs and improves the business's processes. It owns the business processes records and runs the amendment procedure (B5) for this business. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -119,7 +119,7 @@ APQC note (verbatim): "Managing investments, holdings, products, businesses, and
 
 ### 13.3 Manage enterprise quality (APQC 17471)
 
-Definition: Says what quality means for each output, checks outputs against it, and learns from every non-conformance. It owns the enterprise quality master record. (drafted, person confirms)
+Definition: Says what quality means for each output, checks outputs against it, and learns from every non-conformance. It owns the enterprise quality records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -132,7 +132,7 @@ APQC note (verbatim): "Managing organizational attributes that are closely assoc
 
 ### 13.4 Manage change (APQC 11074)
 
-Definition: Plans, designs, carries out and sustains each change to how the business works, on its people side. It owns the changes master record. (drafted, person confirms)
+Definition: Plans, designs, carries out and sustains each change to how the business works, on its people side. It owns the changes records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -158,7 +158,7 @@ APQC note (verbatim): "Creating and administering the capability of the organiza
 
 ### 13.6 Manage Content (APQC 21646)
 
-Definition: Keeps the business's content: its knowledge articles, the taxonomy, where each kind of content lives and what has been published. It owns the content master record. (drafted, person confirms)
+Definition: Keeps the business's content: its knowledge articles, the taxonomy, where each kind of content lives and what has been published. It owns the content records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -174,7 +174,7 @@ APQC note (verbatim): "Storing, managing, curating and delivering enterprise con
 
 ### 13.7 Measure and benchmark (APQC 21584)
 
-Definition: Defines how the business measures itself, takes the readings, compares them with peers and says what the figures mean. It owns the measures and benchmarks master record. (drafted, person confirms)
+Definition: Defines how the business measures itself, takes the readings, compares them with peers and says what the figures mean. It owns the measures and benchmarks records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -206,7 +206,7 @@ APQC note (verbatim): "Creating new and improving existing analytical capabiliti
 
 ### 13.9 Manage environmental health and safety (EHS) (APQC 11179)
 
-Definition: Finds the business's environmental, health and safety impacts, sets its EHS policy, records EHS events and reports EHS performance. It owns the EHS master record. (drafted, person confirms)
+Definition: Finds the business's environmental, health and safety impacts, sets its EHS policy, records EHS events and reports EHS performance. It owns the EHS records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

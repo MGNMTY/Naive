@@ -1,0 +1,25 @@
+{
+  "id": "EE-649",
+  "date": "2026-12-27",
+  "decision": "Only a founder, in person, starts a step that reads interview transcripts. The founder's own AI cannot start one. This makes EE-634 exact, which lets a run read a transcript in a step the founder started. It leaves EE-562 as it is: the founder's own AI may still read transcripts itself. The agents read \"you\" as any founder of the business, where there are several. Proposed, and not agreed by Torian: a run that may read everything still needs transcripts given to it by name, it may write nothing but needs, and it stops when the person who started it is no longer a founder. Not built.",
+  "why": "Torian was asked on 2026-12-27 as number 22 of a list: \"Interview transcripts: only you can start a step that reads them, not even your own AI. Keep it that strict?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z he answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD).",
+  "status": "in-force",
+  "related": [
+    "EE-560",
+    "EE-562",
+    "EE-634"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that reads a transcript in a step which an AI, or a person who is no founder, started.",
+    "owner": "F-master"
+  }
+}

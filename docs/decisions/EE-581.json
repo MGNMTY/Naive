@@ -1,0 +1,25 @@
+{
+  "id": "EE-581",
+  "date": "2026-12-26",
+  "decision": "Eight old things that no earlier decision replaced leave main: (1) the two scripts of the hackathon demo, decision-harness.ts and live-agent.ts; (2) the code the shared kernel left behind that only its own tests use, which is sealing the timeline, messages between two models and the kernel's own goal, with its three models, once the kernel's repository is confirmed to hold a copy; (3) use-model.ts, the label for steps that call a model; (4) the Effect service that names where a business's records live; (5) the one-time tool that renamed relations in idea records; (6) the October benchmarks for picking a method, with the record type that describes only them; (7) the page about the console paused in May; (8) the record types design-document and term-list. The page `naive dev` serves, board.ts, is in the demo's folder and is in use, so it stays. The steps that upgrade an old business folder stay until business folders go.",
+  "why": "Nothing but their own tests uses them, or nothing at all, and each one left on main is read as if it were the design. The check removals-inventory adds shows who uses each one, by import, by path and by name. EE-073, which asked for the label in (3), was never agreed. EE-161 meant the router to move onto the service in (4), and it never did. The question was put to Torian on 2026-12-26 at 15:51Z as \"May eight unused things be removed, the list (1766) merge as a one-time exception, and the five engine cleanups merge? Recommended: yes.\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z he answered the whole list: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA).",
+  "status": "in-force",
+  "related": [
+    "EE-073",
+    "EE-161",
+    "EE-539"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/interfaces/demo/board.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "One of the eight comes back to main, or a removal takes board.ts or the upgrade steps with it.",
+    "owner": "F-master"
+  }
+}
