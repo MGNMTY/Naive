@@ -265,7 +265,7 @@
   {
     "id": "daedalus:record-obligations",
     "file": "packages/naive/src/checks/check-record-obligations.ts",
-    "about": "What each record type's class obliges is kept: no transactional record type has a dated table, and no count of unkept obligations rises above a baseline that only shrinks.",
+    "about": "What each record type's class obliges is kept: no transactional record type has a dated table, and each count its shrink-only baseline names equals it.",
     "run": {
       "_tag": "command",
       "argv": [
