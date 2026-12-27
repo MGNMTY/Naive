@@ -117,6 +117,7 @@
     "runs-on-postgres",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "rules-kept-on-postgres",
     "done-suite-plan",
     "done-suite",
     "done-rows-design",

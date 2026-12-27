@@ -1,0 +1,125 @@
+{
+  "id": "rules-kept-on-postgres",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-220",
+    "EE-221",
+    "EE-546",
+    "EE-671"
+  ],
+  "no_design": "Gaps named in what is built: the README beside the tables listed these rules of a business folder as not built. The database's own functions refuse the same writes now, so the runner, the terminal and a direct write with a key all meet them. No record, state or event changes. Torian agreed on 2026-12-27 that the database refuses what a business folder refuses, for a person as well as for the AI. He was told of one example, results added to a test before it is registered, and not of the others by name. Nor was he told that no signing key and no role's permissions can be made active on Postgres for now, because the tables cannot judge them, or that four cases of person-moves-test.ts change for that reason: there an AI's change of a key or a permission waited, and here it is refused, as a folder refuses it, and the founder cannot make one active either. The tests were written first and failed, and the code was written before this specification, on a branch that was never pushed. The skeleton holds the specification and the tests without the code.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-220",
+        "case": "a test that is new or a draft and already carries results, or is registered with its results in the same write",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-220",
+        "case": "a test registered with something missing",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-220",
+        "case": "the line to pass, a result already written, or the way back to a draft, after a test was registered",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-220",
+        "case": "a registered test that was taken back and is written anew under its name",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-220",
+        "case": "the words a person adds to an assistant's draft",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-221",
+        "case": "the claim of a registered bet, and its outcome a second time",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-221",
+        "case": "odds that an assistant puts on a bet",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-221",
+        "case": "the claim of a bet that a registered test tests, also when both are written at the same moment",
+        "test": "packages/naive/src/store/postgres/registered-test.ts"
+      },
+      {
+        "source": "EE-220",
+        "case": "a person answers a run's question with results for a test that is not registered",
+        "test": "packages/naive/src/engine/program/registered-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a hand-off written by an agent that neither asked for it nor claimed it, or claimed by writing it",
+        "test": "packages/naive/src/store/postgres/whose-work-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a second run writes a hand-off that another run claimed",
+        "test": "packages/naive/src/store/postgres/whose-work-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "an agent rewords a goal a person adopted",
+        "test": "packages/naive/src/store/postgres/whose-work-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "an assistant hands over a web page nobody here looked for, where a process searches the web itself",
+        "test": "packages/naive/src/store/postgres/whose-work-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a worker's reach that widens, and a worker that ended and is written again",
+        "test": "packages/naive/src/store/postgres/as-given-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a signing key handed to somebody else, or given another public key",
+        "test": "packages/naive/src/store/postgres/as-given-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a signing key or a role's permissions made active, by the founder too",
+        "test": "packages/naive/src/store/postgres/as-given-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a raw source that is changed, and one text kept twice",
+        "test": "packages/naive/src/store/postgres/as-given-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a time box that ends before it starts, or on a day that is none",
+        "test": "packages/naive/src/store/postgres/as-given-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/registered-test.ts",
+      "packages/naive/src/store/postgres/whose-work-test.ts",
+      "packages/naive/src/store/postgres/as-given-test.ts",
+      "packages/naive/src/engine/program/registered-on-postgres-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/store/postgres/registered-test.ts",
+      "packages/naive/src/store/postgres/whose-work-test.ts",
+      "packages/naive/src/store/postgres/as-given-test.ts",
+      "packages/naive/src/engine/program/registered-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu"
+  }
+}
