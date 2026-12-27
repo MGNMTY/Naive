@@ -92,7 +92,7 @@
     ],
     "about": "beside/bs-stuck.cfg breaks Ends, as the table on its page says.",
     "expect": "fail",
-    "says": "breaks Ends"
+    "says": "breaks a temporal property"
   },
   {
     "id": "model-beside-bs-twice",
