@@ -117,34 +117,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `sales-order` | Commitment | 3.5 (3.5.4 and 3.5.6 to 3.5.8) | [sales-order.json](kinds/sales-order.json) |
 | `opportunity` | Opportunity | 3.5 (3.5.1, 3.5.3 and 3.5.7) | [opportunity.json](kinds/opportunity.json) |
 
-An opportunity has a lifecycle of its own, on its `pipeline_stage` field. A proposal can be made again after talks, and a lost opportunity is not reopened: new interest is a new opportunity. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Opportunity" as Opportunity {
-    state "lead" as opportunity_lead
-    state "qualified" as opportunity_qualified
-    state "proposal" as opportunity_proposal
-    state "negotiation" as opportunity_negotiation
-    state "won" as opportunity_won
-    state "lost" as opportunity_lost
-    [*] --> opportunity_lead: capture !
-    opportunity_lead --> opportunity_qualified: qualify !
-    opportunity_qualified --> opportunity_proposal: offer
-    opportunity_negotiation --> opportunity_proposal: offer
-    opportunity_proposal --> opportunity_negotiation: negotiate
-    opportunity_proposal --> opportunity_won: win
-    opportunity_negotiation --> opportunity_won: win
-    opportunity_lead --> opportunity_lost: lose
-    opportunity_qualified --> opportunity_lost: lose
-    opportunity_proposal --> opportunity_lost: lose
-    opportunity_negotiation --> opportunity_lost: lose
-    opportunity_won --> [*]
-    opportunity_lost --> [*]
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`opportunity-door-test.ts`](../../../packages/naive/src/interfaces/tests/opportunity-door-test.ts) runs them.
+An opportunity has a lifecycle of its own, on its `pipeline_stage` field: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards on the opportunity, that a won one names its customer record, and that a won or lost one says why and who gave the reason.
 
@@ -237,32 +210,7 @@ sequenceDiagram
 8. A quote issued from PL1 before step 4 is not checked again against PL2 (gap table, row 2).
 9. End: PL2 is approved, PL1 is superseded, and new quotes cite PL2.
 
-### Scenario 3: two people act on one opportunity, and a process dies (3.5.3)
-
-Trigger: the founder records a sale as won while a co-founder records that the buyer walked away. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: O was won
-  Note over D: opportunity:O: negotiation, and the move is judged from it
-  B->>D: O was lost, the buyer chose another
-  D->>T: lost, by the co-founder
-  Note over D: opportunity:O: negotiation to lost
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: opportunity:O: stays lost
-```
-
-1. The founder records that O was won. Node `opportunity:O`: negotiation. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder records that the buyer walked away. Node `opportunity:O`: negotiation to lost (`lose`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `opportunity:O`: stays lost.
-4. Failure: without that compare, the pipeline would count a sale the buyer had turned down (Opportunity-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Opportunity-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Opportunity-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: O is lost once, with its reason, and the founder knows.
+On [a page of its own](scenarios.md): [two people act on one opportunity, and a process dies (3.5.3)](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353).
 
 ## Relationships
 
@@ -361,6 +309,23 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | two acts on one record are ordered by timeline seq and the second is refused; two edits of one draft are a version conflict (item 10 of each contract in [`kinds/`](kinds/)) |
 | 11 | answered | only a person cancels, voids or retires, and settled, void, completed, cancelled, superseded and retired are absorbing ([Models](#models), AbsorbingStays) |
 | 12 | answered | code writes drafts and a person makes every other act ([Build contracts](#build-contracts)) |
+
+### Gap table for the `opportunity` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/opportunity.json)) |
+| 2 | open | not built (owner F-master): an opportunity is not looked at again when the customer profile it was qualified against changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of an opportunity whose expected close has passed |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | an offer leaves as a quote, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353)) |
+| 11 | answered | only a person marks one lost, lost and won are final, and new interest is a new opportunity ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 
