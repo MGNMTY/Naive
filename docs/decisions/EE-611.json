@@ -1,0 +1,29 @@
+{
+  "id": "EE-611",
+  "date": "2026-12-26",
+  "decision": "There is no separate help article record. An answer for customers and an answer for people inside the business are both a knowledge-article, the record type Capabilities owns, marked with who may read it. Customer service writes the customer ones, and a person approves each before a customer sees it. This replaces the help-article type accepted as design on 2026-12-15 (need N1 of the Customer service view).",
+  "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. The knowledge-article schema already has an audience of internal, customer or public. Two types would give one answer two homes, and a correction could reach one of them only.",
+  "status": "in-force",
+  "related": [
+    "EE-615"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-6-customer-service-apqc-6-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/knowledge-article.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type for help articles beside knowledge-article, or a customer-facing answer that no person approved.",
+    "owner": "F-master"
+  }
+}
