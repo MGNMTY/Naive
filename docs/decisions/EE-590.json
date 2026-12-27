@@ -1,0 +1,24 @@
+{
+  "id": "EE-590",
+  "date": "2026-12-26",
+  "decision": "Only a founder with full rights lets people into a business, and when somebody leaves, the work they started stops. Full rights means a founder who may approve everything in that business. Proposed, and not agreed by Torian: the work stops before its next step, another founder is asked whether to start it again as theirs, and the other founders are told when somebody is let in. Not built.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z in point B of a list (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti), was pointed to that list again at 16:20Z with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and answered at 16:24Z: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). The recommendation was the agent's. What happens after the work stops was in the longer question of 02:11Z (cmsg_01TRojivaFzywKqAKrsycdv8G83etwkWnKw2xro5fMNeSa) and left out of the one he answered.",
+  "status": "in-force",
+  "related": [
+    "EE-342",
+    "EE-560"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody let into a business by anyone but a founder with full rights, or a run that goes on after the person who started it left.",
+    "owner": "F-master"
+  }
+}
