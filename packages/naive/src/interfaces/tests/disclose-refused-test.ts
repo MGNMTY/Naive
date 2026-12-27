@@ -35,8 +35,12 @@ try {
     write(`sales/opportunities/test-referral-${x}.visibility.json`, { fields: Object.fromEntries(["title", "source", "pipeline_stage"].map((f) => [f, { visibility: "partner", approved_by: "Test Person Owner" }])) });
   }
   const before = holding("Test Partner B");
-  const tried = await runVenture(dir, draft(dir, "test-partner-a", "relationships-register", { by: PERSON, audience: "partner" }).pipe(
+  const register = (audience: string) => runVenture(dir, draft(dir, "test-partner-a", "relationships-register", { by: PERSON, audience }).pipe(
     Effect.map((d) => ({ rule: null as string | null, message: d.id })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
+  // The register is written for the founder and the board, so a draft that names neither stops at the audience.
+  const unwritten = await register("partner");
+  expect("the relationships register is refused for an audience it is not written for", unwritten?.rule === "audience-not-for-kind", unwritten);
+  const tried = await register("board");
   console.log(`refused (${tried?.rule}): ${tried?.message}`);
   expect("the relationships register is refused for Test Partner A, by the rule that no section may show another party's records", tried?.rule === "unbound-outside-section", tried);
   expect("the refusal names the section and no party", !!tried?.message.includes("section parties") && !/Test Partner|Test Client/.test(tried.message), tried);
