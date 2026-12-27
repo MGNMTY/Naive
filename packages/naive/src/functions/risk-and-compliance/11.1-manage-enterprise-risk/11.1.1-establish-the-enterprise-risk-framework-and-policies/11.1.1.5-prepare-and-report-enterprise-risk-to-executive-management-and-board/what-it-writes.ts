@@ -1,7 +1,7 @@
 // What activity 11.1.1.5 writes: one request a quarter to put the risks the business carries on the board's agenda, the largest expected loss first.
 
 import { Effect } from "effect";
-import { expectedLoss } from "../../../../../engine/generators/risk.ts";
+import { expectedLoss } from "./expected-loss.ts";
 import { BoardMeeting } from "../../../../../records/types/board-meeting.record.ts";
 import { Board } from "../../../../../records/types/board.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
