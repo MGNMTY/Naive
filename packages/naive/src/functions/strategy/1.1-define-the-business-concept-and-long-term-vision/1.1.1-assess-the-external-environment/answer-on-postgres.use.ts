@@ -1,23 +1,22 @@
 // The records of a business are on Postgres. A founder starts a process, their AI may not answer for them, they answer,
 // and an answer cut off halfway is there afterwards and goes on.
-//   node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/answer-on-postgres.use.ts
+//   node packages/daedalus/src/groundwork/run-use.ts <this file> --write
 // Signing up on Postgres is not built, so the business and its founder's two keys are put there before the first step.
 import { PgClient } from "@effect/sql-pg";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import type { Use } from "../../../../packages/daedalus/src/groundwork/use.ts";
-import { CannotRun } from "../../../../packages/effect-base/src/errors.ts";
-import { NodeFs } from "../../../../packages/naive/src/core/effect/fs.ts";
-import { makeJobTables } from "../../../../packages/naive/src/store/postgres/jobs.ts";
-import { found, makeTables } from "../../../../packages/naive/src/store/postgres/tables.ts";
+import { CannotRun } from "../../../../core/effect/errors.ts";
+import { NodeFs } from "../../../../core/effect/fs.ts";
+import { makeJobTables } from "../../../../store/postgres/jobs.ts";
+import { found, makeTables } from "../../../../store/postgres/tables.ts";
 
-const NAIVE = ["node", new URL("../../../../packages/naive/src/interfaces/cli/naive.ts", import.meta.url).pathname] as const;
+const NAIVE = ["node", new URL("../../../../interfaces/cli/naive.ts", import.meta.url).pathname] as const;
 const FOUNDER = "test-key-founder", AI = "test-key-founders-ai";
 const as = (key: string, ...words: readonly string[]): readonly string[] => ["env", `NAIVE_KEY=${key}`, ...NAIVE, ...words];
 const CUSTOMER = "The customer is not written down yet", PROBLEM = "The problem is not written down yet";
 const LIVE = "select type, id, person, coalesce(via, 'nobody') as spoken_for_by, n, value->>'who' as who, value->>'statement' as statement from version where type <> 'request' order by type, n";
 
-const signedUp = (owner: string) => Effect.gen(function* () {
+const signedUp = Effect.fnUntraced(function* (owner: string) {
   const signIns = Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe("create role naive_app login").pipe(Effect.andThen(sql.unsafe("create role naive_jobs login"))));
   yield* signIns.pipe(Effect.andThen(makeTables), Effect.andThen(found({
     business: { id: "magnanimity", name: "Magnanimity" },
@@ -27,11 +26,12 @@ const signedUp = (owner: string) => Effect.gen(function* () {
   yield* makeJobTables(Redacted.make(owner));
 });
 
-export const use: Use = {
+// The product imports nothing of the build kit (EE-420), so the runner checks this shape when it loads the file.
+export const use = {
   id: "answer-on-postgres",
   who: "a test founder whose business is kept on Postgres",
   wants: "A founder answers what a process asks, and Postgres keeps it",
-  world: (given) => {
+  world: (given: { readonly folder: string; readonly database?: string }) => {
     const owner = given.database ?? "", signedInAs = (role: string): string => { const u = new URL(owner); u.username = role; return u.href; };
     return signedUp(owner).pipe(
       Effect.mapError((e) => new CannotRun({ message: `the business could not be put on Postgres: ${String(e)}`, cause: e })),
@@ -44,7 +44,7 @@ export const use: Use = {
     },
     { _tag: "Type", says: "My AI tries to answer in my place", at: ["identity"], command: as(AI, "process", "yes", "{customer}", "--by", "test-founder", "--set", "who=TEST words of an AI"), sees: { exit: 2 } },
     { _tag: "Row", says: "Nothing of it was kept", at: ["records"], sql: LIVE, sees: { exit: 0, not: ["TEST words of an AI"] } },
-    { _tag: "Type", says: "I give another name than the one my key is for, and I am told which one it is", at: ["identity"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "Test Stranger", "--set", "who=TEST words of a stranger"), sees: { exit: 2, words: ["This key is test-founder's"] } },
+    { _tag: "Type", says: "Somebody else gives their own name with my key", at: ["identity"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "Test Stranger", "--set", "who=TEST words of a stranger"), sees: { exit: 2, words: ["is not who is signed in here"] } },
     {
       _tag: "Type", says: "I answer who the customer is", at: ["harness", "decisions"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "test-founder", "--set", "who=TEST customer: ten test people"),
       sees: { exit: 5, words: ["Your yes is recorded"] },
