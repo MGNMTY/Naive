@@ -70,9 +70,10 @@ const alone = (p: Program, activity: string): Program => {
   return { ...rest, activities: { [activity]: one } };
 };
 
-/** Runs the activity once per step, each on the business the step before it left. A program that runs once for each record of a type is run for the one `subject` names. */
-export const runs = async (program: Program, activity: string, steps: readonly Step[], subject?: string): Promise<readonly After[]> => {
+/** Runs the activity once per step, each on the business the step before it left. A program that runs once for each record of a type is run for the one `subject` names. `at` is told where the business is. */
+export const runs = async (program: Program, activity: string, steps: readonly Step[], subject?: string, at?: (_dir: string) => void): Promise<readonly After[]> => {
   const dir = mkdtempSync(join(tmpdir(), "naive-service-delivery-")), only = alone(program, activity), out: After[] = [];
+  at?.(dir);
   const put = (rel: string, v: unknown) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), `${JSON.stringify(v, null, 2)}\n`); };
   const files = (): Files => new Map(readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json") && f !== "venture.json" && !f.startsWith(".naive")).toSorted().map((f) => [f, JSON.parse(readFileSync(join(dir, f), "utf8")) as Rec]));
   put("venture.json", { id: "practice", name: "Practice", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
