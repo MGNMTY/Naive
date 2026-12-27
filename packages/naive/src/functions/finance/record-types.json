@@ -765,10 +765,11 @@
         "told_on": { "type": "string", "format": "date", "description": "The day a party whose credit was cut was told" },
         "told_why": { "type": "string", "description": "The reason they were given" },
         "next_review": { "type": "string", "format": "date", "description": "The day of the next look, at most a year on" },
-        "customer": { "type": "string", "description": "The customer id, when they are a customer" }
+        "customer": { "type": "string", "description": "The customer id, when they are a customer" },
+        "supersedes": { "type": "string", "description": "The credit review id this one replaces" }
       },
       "source_role": "of-record",
-      "refs": [{ "field": "party", "to": "party" }, { "field": "reviewed_by", "to": "people" }, { "field": "changes[].fraud_case", "to": "fraud-case" }, { "field": "decision", "to": "decision-record" }],
+      "refs": [{ "field": "party", "to": "party" }, { "field": "reviewed_by", "to": "people" }, { "field": "changes[].fraud_case", "to": "fraud-case" }, { "field": "decision", "to": "decision-record" }, { "field": "supersedes", "to": "credit-review" }],
       "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.5, "platform": 0.6 },
       "why": "A customer or a bank that was sound last year may not be now, and the limit does not lower itself"
     },
@@ -919,7 +920,8 @@
         "prepared_by": { "type": "string", "description": "The people id of whoever did it" },
         "reviewed_by": { "type": "string", "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money" },
         "reviewed_on": { "type": "string", "format": "date", "description": "The day it was looked over" },
-        "next_due": { "type": "string", "format": "date", "description": "When the account is compared again" }
+        "next_due": { "type": "string", "format": "date", "description": "When the account is compared again" },
+        "supersedes": { "type": "string", "description": "The account reconciliation id this one replaces" }
       },
       "source_role": "of-record",
       "refs": [
@@ -928,7 +930,8 @@
         { "field": "group_company", "to": "group-company" },
         { "field": "differences[].journal_entry", "to": "journal-entry" },
         { "field": "prepared_by", "to": "people" },
-        { "field": "reviewed_by", "to": "people" }
+        { "field": "reviewed_by", "to": "people" },
+        { "field": "supersedes", "to": "account-reconciliation" }
       ],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
       "why": "Books that are never held against the bank drift from it, and the first sign is a payment that fails"
@@ -988,7 +991,8 @@
         "action": { "type": "string", "description": "What is done" },
         "action_by": { "type": "string", "description": "The people id of whoever does it" },
         "action_due": { "type": "string", "format": "date", "description": "The day it is done by" },
-        "decision": { "type": "string", "description": "The decision id, when the plan is changed" }
+        "decision": { "type": "string", "description": "The decision id, when the plan is changed" },
+        "supersedes": { "type": "string", "description": "The variance explanation id this one replaces" }
       },
       "source_role": "of-record",
       "refs": [
@@ -996,7 +1000,8 @@
         { "field": "forecast", "to": "forecast" },
         { "field": "explained_by", "to": "people" },
         { "field": "action_by", "to": "people" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "decision", "to": "decision-record" },
+        { "field": "supersedes", "to": "variance-explanation" }
       ],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.7 },
       "why": "A budget that is missed without a reason teaches nothing, and the next one is missed the same way"
@@ -1043,6 +1048,7 @@
         },
         "passed_to": { "type": "string", "description": "The party id the money goes to" },
         "passed_by": { "type": "string", "description": "The day it must reach them, such as three business days after pay" },
+        "answer_due": { "type": "string", "format": "date", "description": "The last day to hear from the payroll system whether it accepted this deduction. Silence after it is neither a yes nor a no" },
         "source": { "type": "string", "description": "The connection to the payroll system, which is authoritative for it", "pattern": "^[a-z0-9-]+$" },
         "source_id": { "type": "string", "description": "The payroll system's own number for this deduction", "minLength": 1 },
         "fetched_at": { "type": "string", "format": "date-time", "description": "When this version was read from the payroll system" },
@@ -1099,6 +1105,7 @@
         "first_pay_run": { "type": "string", "description": "The pay run id it first counted in" },
         "replaces": { "type": "string", "description": "The withholding statement id it replaced" },
         "signed_copy": { "type": "string", "description": "Where the signed form is kept" },
+        "answer_due": { "type": "string", "format": "date", "description": "The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no" },
         "source": { "type": "string", "description": "The connection to the payroll system, which is authoritative for it", "pattern": "^[a-z0-9-]+$" },
         "source_id": { "type": "string", "description": "The payroll system's own number for this form; never a tax number of the person", "minLength": 1 },
         "fetched_at": { "type": "string", "format": "date-time", "description": "When this version was read from the payroll system" },
@@ -1331,7 +1338,8 @@
         },
         "declarations": { "type": "array", "items": { "type": "string" }, "description": "The customs declaration ids that claim it" },
         "proof": { "type": "array", "items": { "type": "string" }, "description": "The path or artifact id of each of the maker's papers that prove it" },
-        "keep_until": { "type": "string", "format": "date", "description": "The day until which the papers are kept" }
+        "keep_until": { "type": "string", "format": "date", "description": "The day until which the papers are kept" },
+        "supersedes": { "type": "string", "description": "The origin certificate id this one replaces" }
       },
       "source_role": "of-record",
       "refs": [
@@ -1339,7 +1347,8 @@
         { "field": "certifier", "to": "party" },
         { "field": "producer", "to": "party" },
         { "field": "covers.shipments[]", "to": "shipment" },
-        { "field": "declarations[]", "to": "customs-declaration" }
+        { "field": "declarations[]", "to": "customs-declaration" },
+        { "field": "supersedes", "to": "origin-certificate" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.2, "platform": 0.3 },

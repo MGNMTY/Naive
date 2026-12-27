@@ -191,6 +191,10 @@
       "format": "date",
       "description": "When the account is compared again"
     },
+    "supersedes": {
+      "type": "string",
+      "description": "The account reconciliation id this one replaces"
+    },
     "updated": {
       "type": "string",
       "format": "date",

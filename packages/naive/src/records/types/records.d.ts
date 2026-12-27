@@ -123,6 +123,8 @@ export type AccountReconciliation = {
    * @format date
    */
   next_due?: string;
+  /** The account reconciliation id this one replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -2421,6 +2423,8 @@ export type CreditReview = {
   next_review: string;
   /** The customer id, when they are a customer */
   customer?: string;
+  /** The credit review id this one replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -10060,6 +10064,8 @@ export type OriginCertificate = {
    * @format date
    */
   keep_until?: string;
+  /** The origin certificate id this one replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -10349,6 +10355,11 @@ export type PayDeduction = {
   passed_to?: string;
   /** The day it must reach them, such as three business days after pay */
   passed_by?: string;
+  /**
+   * The last day to hear from the payroll system whether it accepted this deduction. Silence after it is neither a yes nor a no
+   * @format date
+   */
+  answer_due?: string;
   /** The connection to the payroll system, which is authoritative for it */
   source: string;
   /** The payroll system's own number for this deduction */
@@ -16208,6 +16219,8 @@ export type VarianceExplanation = {
   action_due?: string;
   /** The decision id, when the plan is changed */
   decision?: string;
+  /** The variance explanation id this one replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -17110,6 +17123,11 @@ export type WithholdingStatement = {
   replaces?: string;
   /** Where the signed form is kept */
   signed_copy?: string;
+  /**
+   * The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no
+   * @format date
+   */
+  answer_due?: string;
   /** The connection to the payroll system, which is authoritative for it */
   source: string;
   /** The payroll system's own number for this form; never a tax number of the person */

@@ -7696,6 +7696,11 @@
           "field": "decision",
           "to": "decision-record",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "credit-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One look at the credit of one customer, bank or other party: each outside report read, what changed and which change could be fraud, and the limit and terms advised. A person decides the limit, and the next look has a date. What they owe and how they paid is worked out from the bills and payments.",
@@ -7799,6 +7804,11 @@
           "field": "reviewed_by",
           "to": "people",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "account-reconciliation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One comparison of one ledger account with what stands outside it, such as a bank statement, a count, the asset register or a sister company's books, on one day. It holds both balances, each difference with its cause and what was corrected, who did it and who else checked it. The balance itself is still read from the journal.",
@@ -7881,6 +7891,11 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "variance-explanation",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -8117,6 +8132,11 @@
         {
           "field": "declarations[]",
           "to": "customs-declaration",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "origin-certificate",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],

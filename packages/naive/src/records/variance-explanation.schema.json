@@ -108,6 +108,10 @@
       "type": "string",
       "description": "The decision id, when the plan is changed"
     },
+    "supersedes": {
+      "type": "string",
+      "description": "The variance explanation id this one replaces"
+    },
     "updated": {
       "type": "string",
       "format": "date",

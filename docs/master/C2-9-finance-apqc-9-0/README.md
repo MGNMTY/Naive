@@ -293,6 +293,60 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a raise closed or abandoned part way, and an instrument converted or repaid; decided: a person closes the raise, signed agreements stand and unsigned ones are listed and dropped, and converted and repaid are steps only a person makes, with the cap table change drafted alongside (EE-615) |
 | 12 | answered | a person approves, issues, signs, accepts and files; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+The answers every record type shares are in the [master README](../README.md). Each of the eight types agreed on 2026-12-26 that have a lifecycle answers the rows that are its own.
+
+### Gap table for the `account-reconciliation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same ledger account of the same company, compared with the same outside side. A comparison for another day is one more record. One done again for the same day names the one it replaces in `supersedes` |
+
+### Gap table for the `credit-review` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same party in the same role. A look on another day is one more record, and one that takes the place of another names it in `supersedes` |
+
+### Gap table for the `group-company` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same company, by its `party`, with days that overlap. A company that left the group and comes back is a new record with its own first day, because a retired one has no way back |
+
+### Gap table for the `hedge-designation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same trade that covers the same item against the same risk, while the first has not ended. A hedge that was replaced ends, and `ended.replaced_by` names the one that took its place |
+
+### Gap table for the `origin-certificate` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same goods under the same trade agreement, for the same shipments or for days that overlap. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+
+### Gap table for the `pay-deduction` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | answered | rule 6 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | rule 7 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `origin_grade` says when a report is a claim and not yet a fact. A wrong one is corrected there, after a request |
+| 10 | answered | rule 5 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same deduction, by the payroll system's own number in `source_id`. A second report with that number updates the record and is added to its `changes` |
+
+### Gap table for the `variance-explanation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same figure and period against the same plan, since a figure can be off the budget for one reason and off the forecast for another. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+
+### Gap table for the `withholding-statement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | answered | rule 6 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | rule 7 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `signed_copy` says where the signed form is kept. A wrong one is corrected there, after a request |
+| 10 | answered | rule 5 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)), for the same form, by the payroll system's own number in `source_id`. A second report with that number updates the record. A new form has its own number, so it is a new record, and names the one it replaced in `replaces` |
+
 ## Open work
 
 - Not built; owner F-master: a record schema for `time-entry`, the SAFE and note kinds on `financial-instrument`, and the cap table citing instruments by id in place of holding them.

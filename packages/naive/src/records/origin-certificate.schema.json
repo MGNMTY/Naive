@@ -145,6 +145,10 @@
       "format": "date",
       "description": "The day until which the papers are kept"
     },
+    "supersedes": {
+      "type": "string",
+      "description": "The origin certificate id this one replaces"
+    },
     "updated": {
       "type": "string",
       "format": "date",

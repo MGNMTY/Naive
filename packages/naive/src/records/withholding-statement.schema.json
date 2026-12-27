@@ -139,6 +139,11 @@
       "type": "string",
       "description": "Where the signed form is kept"
     },
+    "answer_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no"
+    },
     "source": {
       "type": "string",
       "description": "The connection to the payroll system, which is authoritative for it",

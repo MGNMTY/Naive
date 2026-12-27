@@ -21,7 +21,15 @@
       "packages/naive/src/functions/finance/new-types.ts",
       "packages/naive/src/functions/finance/new-record-types.json"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "not agreed yet",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/finance/new-record-types.json",
+        "at": "bae6547cbdd15cba84ed57bdba7b7137f15e27de",
+        "what": "Four types gain supersedes, the record each one replaces, and two gain answer_due, the last day to hear from the payroll system, as the seven rules of EE-633 ask. Nothing is taken out or made looser.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb"
+      }
+    ]
   },
   "no_design": "It adds Finance's 11 record types and the fields on others as record data, written from the specification: the catalog, the schemas and generators printed from it, the elements that write each type, and on the design page a build contract for each of the eight types that have a lifecycle. No program changes."
 }

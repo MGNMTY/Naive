@@ -192,6 +192,10 @@
       "type": "string",
       "description": "The customer id, when they are a customer"
     },
+    "supersedes": {
+      "type": "string",
+      "description": "The credit review id this one replaces"
+    },
     "updated": {
       "type": "string",
       "format": "date",
