@@ -1,0 +1,24 @@
+{
+  "id": "EE-586",
+  "date": "2026-12-26",
+  "decision": "Naive sends one person at most 3 mails a day of its own, and one mailbox sends at most 20 interview invitations a day. This is about two kinds of mail: Naive's own mail to a person who uses it, and the invitations that leave from a founder's connected mailbox. Proposed, and not agreed by Torian: the 3 are counted over all of a person's businesses, and what is over waits on Naive's page; and a founder who wants to write to more people than 20 a day is running a campaign, which goes through the business's own email service. Not built: nothing counts either number today.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z, as point 24 of a list with a recommendation each (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26), and answered at 15:52Z: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). It answers the open row of the email design, which asked how many invitations a business may send in a day, below what Gmail allows. Gmail stops a personal mailbox at 500 mails a day and can hold the block for 24 hours, so 20 stays far below. The two numbers were the agent's recommendation. What is listed as proposed was in the longer question of 02:11Z or in the draft of the layer, and not in the question he answered.",
+  "status": "in-force",
+  "related": [
+    "EE-554",
+    "EE-555"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "More than 3 mails from Naive to one person in a day, or more than 20 interview invitations from one mailbox in a day.",
+    "owner": "F-master"
+  }
+}
