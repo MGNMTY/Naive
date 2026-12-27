@@ -1,0 +1,32 @@
+{
+  "id": "EE-576",
+  "date": "2026-12-25",
+  "decision": "An element's id is its PCF number, such as 1.1.2.2, with APQC's own five-digit id stored beside it. We make no numbers or names of our own for an element that the framework has. The number says what an element is and never when it runs: the order is worked out from the graph. A phase is not a level. The levels say what the business is made of, and a phase says where it is in its life. Each phase is a process of its own that runs beside the levels and points to activities by their PCF number, grouped in its stages. A phase states only what must be true to finish it, and the graph works back from that to the activities it needs, their order and where to begin. Nobody lists them by hand. On main an element's id is already its PCF number, with APQC's five-digit id in the field pcf beside it (packages/naive/src/functions/pcf.json). The phase that states only its finish is not built: packages/naive/src/phases/discovery/phase.json still lists its stages and workflows by hand.",
+  "why": "On 2026-12-25 at 13:51Z Torian wrote that for ids \"i still want to use the PCF since we're not recreating our own numbers\", and asked whether a phase should be a process, and level 1 or level 2 (cmsg_01TRojivaFzywKqAKrsycdv8CkuncyezHipWCKmGpkrkSg). The agent dropped the ids it had drafted from names, and at 13:52Z recommended the phase beside the levels, because 23 of the 32 processes the phases list are in more than one phase and would be copied (cmsg_01TRojivaFzywKqAKrsycdv8WpTDHr2fHN3vcmJzhD5DK1). It asked whether to draft Discovery that way, and he answered \"yes\" at 13:57Z (cmsg_01TRojivaFzywKqAKrsycdv8PzmbtLPWityqgCvK2DbjhN). His yes was to a draft of Discovery. Using the same shape for the other phases is what the recommendation says.",
+  "status": "in-force",
+  "related": [
+    "EE-165",
+    "EE-542",
+    "EE-548",
+    "EE-551"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An id for a framework element that is not its PCF number, an order kept in an id, a phase modelled as a level, or a hand-written list of a phase's processes or of their order.",
+    "owner": "F-master"
+  }
+}

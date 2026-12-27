@@ -82,7 +82,7 @@ APQC note (verbatim): "Creating and delivering reports to regulatory agencies to
 
 ### 6.4.5 Monitor and audit recall effectiveness (APQC 20115)
 
-Definition: Watches how well the recall is working: units remedied against units affected, holders reached, and returns that came back. (drafted, person confirms)
+Definition: Watches how well the recall is working: units remedied against units affected, holders reached, and returns that came back. Each holder of recalled units has a record of its own (EE-615; not built). (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
