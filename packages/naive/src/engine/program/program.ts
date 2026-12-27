@@ -71,6 +71,8 @@ export type Facts = {
   readonly texts?: ReadonlyMap<string, string>;
   /** Every search this run made, in order: for which task, what was looked for, where, when and how many pages came back. */
   readonly searched?: readonly Searched[];
+  /** The records each task of this run read, as they stood then, once it got through its work: by task id, then by place. For a task that answers for the work of another (./change-after.ts). */
+  readonly workedFrom?: ReadonlyMap<string, ReadonlyMap<string, readonly Rec[]>>;
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
 };
@@ -290,6 +292,8 @@ export type ComputeTask = Acting & {
   readonly reads: readonly string[];
   readonly writes: string;
   readonly compute: (_f: Facts) => readonly Rec[];
+  /** The task of its process whose work it answers for: it writes only once that task got through (./change-after.ts). */
+  readonly after?: string;
 };
 /** A task a hand-written rule settles (./code.ts): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };

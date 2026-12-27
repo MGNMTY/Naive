@@ -29,7 +29,7 @@ import { out } from "../core/effect/print.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, follows, newRuns, readFanOut, startEdges, type AsWritten, type WriteStep } from "../engine/action-controls.ts";
-import { overlap, type CauseEdge } from "../engine/action-effects.ts";
+import { namedApart, overlap, type CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import type { Act } from "../engine/program/acts.ts";
 import { readsWhole } from "../engine/program/facts.ts";
@@ -291,6 +291,35 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
 }));
 
 /**
+ * Every type of which changes are asked for after the hand-over and that not exactly one process closes the requests of
+ * (EE-654): nobody would answer them, or two would. Each side may name its records by how their ids begin, and then two
+ * processes may each close for their own. A process that closes them names the step that did the work, and that step has
+ * to read the requests. Pure.
+ */
+export const unclosedChanges = (programs: readonly Program[]): string[] => {
+  type Side = { readonly by: string; readonly type: string; readonly ids: readonly string[] };
+  const asks: Side[] = [], closes: Side[] = [], problems: string[] = [];
+  for (const p of programs) for (const a of Object.values(p.activities)) for (const [tid, t] of Object.entries(a.tasks)) {
+    const act = "act" in t ? t.act : undefined;
+    if (act?.act === "create" && act.asksChangeOf) asks.push({ by: p.id, type: act.asksChangeOf, ids: act.ids ?? [""] });
+    if (act?.act !== "modify" || !act.closes) continue;
+    closes.push({ by: p.id, type: act.closes, ids: act.ids ?? [""] });
+    if (t.kind !== "compute" || t.after === undefined) continue;
+    const work = Object.values(p.activities).flatMap((x) => Object.entries(x.tasks)).find(([id]) => id === t.after)?.[1];
+    if (!work || !("reads" in work) || !work.reads.includes(act.place)) problems.push(`${tid} closes them after ${t.after}, which reads no request, so none would ever be closed`);
+  }
+  /** Whether both speak of some one record, and the name of the records, as the names of the requests about them begin. */
+  const meet = (x: Side, y: Side): boolean => x.type === y.type && !namedApart(x.ids, y.ids);
+  const which = (s: Side): string => { const named = s.ids.flatMap((id) => id.split(`--${s.type}--`)[1] || []); return `${s.type}${named.length ? ` whose id begins with ${named.join(" or ")}` : ""}`; };
+  for (const x of asks) if (!x.ids.every((id) => closes.some((c) => c.type === x.type && c.ids.some((k) => id.startsWith(k))))) problems.push(`${x.by} asks for changes to a ${which(x)} after it was handed on, and no process closes those requests: a later process does (closesChanges), or the owner is asked (ownerLooks)`);
+  for (const [n, x] of closes.entries()) {
+    if (!asks.some((a) => meet(a, x))) problems.push(`${x.by} closes requests for changes to a ${which(x)}, and no process asks for one`);
+    for (const y of closes.slice(n + 1)) if (x.by !== y.by && meet(x, y)) problems.push(`${[x.by, y.by].toSorted().join(" and ")} both close requests for changes to a ${which(x)}, and only one process takes a record over`);
+  }
+  return [...new Set(problems)];
+};
+
+/**
  * The trigger cycles among programs (B15 8.3, model TriggerCycle.tla): an edge runs from a program that writes a record
  * type to each other program with a record-state trigger on that type. A program with a person step starts nothing
  * before a person acts, so no edge leaves it, and a schedule trigger is no edge, so a loop through either is broken. A
@@ -391,7 +420,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...unclosedChanges(allPrograms), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });

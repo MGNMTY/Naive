@@ -23,6 +23,11 @@
       "kind": "withdraw",
       "payload": "request: status withdrawn",
       "sender": "person"
+    },
+    {
+      "kind": "answer",
+      "payload": "request: status answered, only on a request for a change after a hand-over",
+      "sender": "code"
     }
   ],
   "invariants": [
@@ -32,9 +37,14 @@
       "predicate": "a request's id is its file name, so the router writes one record per id (operations/requests/<id>.json)"
     },
     {
-      "name": "only a person answers a request, and a person-only record is never made by an agent",
+      "name": "only a person approves, rejects or withdraws a request, and a person-only record is never made by an agent",
       "tla": "PersonOnlyPerson",
       "predicate": "the shared request lifecycle in packages/naive/src/records/lifecycles.json: approve, reject and withdraw are a person's, an agent's held"
+    },
+    {
+      "name": "a request for a change after a hand-over is closed only on the words the work was done from",
+      "tla": "AnsweredWasLookedAt",
+      "predicate": "closesChange's asRead in packages/naive/src/engine/program/change-after.ts, which the door asks at the write (EE-654); request.schema.json allows answered only on an id that ends in --for-changed-since"
     },
     {
       "name": "a finding the judge named is never silent",
@@ -80,6 +90,11 @@
           "failure": "an agent tries to answer",
           "error": "Refused",
           "recovery": "request"
+        },
+        {
+          "failure": "the request's words changed since the later process read them",
+          "error": "Refused",
+          "recovery": "retry"
         },
         {
           "failure": "the request is already answered (an absorbing state)",

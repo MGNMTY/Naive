@@ -22,8 +22,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A request for a change after a hand-over that waits for a person though a later process did the work, or that nobody is asked about.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/change-after-test.ts"
   }
 }

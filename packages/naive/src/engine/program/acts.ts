@@ -25,9 +25,9 @@ export type While = { readonly field: string; readonly is: readonly [string, ...
 type WhileOf<T> = { [K in FieldOf<T>]: { readonly field: K; readonly is: readonly [StateOf<T, K>, ...StateOf<T, K>[]]; readonly leaves?: readonly [StateOf<T, K>, ...StateOf<T, K>[]] } }[FieldOf<T>];
 type StateOf<T, K extends keyof T> = Extract<T[K], string>;
 /** A create: the record type, the place its records are kept, and the field that says what a new record is about. */
-export type CreateAct = { readonly act: "create"; readonly record: RecordHandle; readonly place: string; readonly about: string } & Names;
+export type CreateAct = { readonly act: "create"; readonly record: RecordHandle; readonly place: string; readonly about: string; /** The record type of which it asks for changes after the hand-over (./change-after.ts). */ readonly asksChangeOf?: string } & Names;
 /** A modify: the record type, its place, and the only fields the task may change. With `raisedHere` it changes only records an element of its own process raised (their `from`). */
-export type ModifyAct = { readonly act: "modify"; readonly record: RecordHandle; readonly place: string; readonly owns: readonly [string, ...string[]]; readonly raisedHere?: true; readonly while?: While } & Names;
+export type ModifyAct = { readonly act: "modify"; readonly record: RecordHandle; readonly place: string; readonly owns: readonly [string, ...string[]]; readonly raisedHere?: true; readonly while?: While; /** Fields it does not change and that must stand as the task read them, because its answer is an answer to them. */ readonly asRead?: readonly string[]; /** The record type whose requests for a change it closes (./change-after.ts). */ readonly closes?: string } & Names;
 export type Act = CreateAct | ModifyAct;
 
 /** The route table, read once: a program's tasks each name a record type, and the table does not change while a process runs. */
@@ -95,7 +95,7 @@ export const allows = (a: Act, was: Readonly<Record<string, unknown>> | null, ne
   if (strayed.length) return { go: "refuse", why: `the task owns ${a.owns.join(", ")} of ${a.record.id} and changed ${strayed.join(", ")}` };
   const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
   if (a.owns.every((k) => same(was[k], next[k]))) return { go: "there-already" };
-  const moved = read === null ? [] : a.owns.filter((k) => !same(was[k], read[k]) && !same(was[k], next[k]));
+  const moved = read === null ? [] : [...a.owns.filter((k) => !same(was[k], read[k]) && !same(was[k], next[k])), ...(a.asRead ?? []).filter((k) => !same(was[k], read[k]))];
   return moved.length ? { go: "refuse", why: `${moved.join(", ")} changed since the task read ${a.record.id}, so it is not written over` } : { go: "write" };
 };
 

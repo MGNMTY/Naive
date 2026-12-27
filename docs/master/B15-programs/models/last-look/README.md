@@ -16,9 +16,9 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 ## Where the code holds each action
 
 - `Work`: [each task that changes records keeps the ids it was shown](../../../../../packages/naive/src/engine/program/run.ts#L1108-L1112).
-- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L383-L388). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1245-L1248) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1371-L1384).
+- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L385-L390). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1251-L1254) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1377-L1390).
 - `OnlyNew`: [a task that goes back only for new records leaves out what it was shown before](../../../../../packages/naive/src/engine/program/run.ts#L862-L862).
-- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1375-L1379).
+- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1381-L1385).
 
 ## Runtime view: a record comes while the run works
 

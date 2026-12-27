@@ -165,6 +165,18 @@ Not built (owner F-master): holding a program back while the one it requires run
 
 Rule 3 is structural, so a code predicate decides it; part 6 also models what it stops. Rules 1, 2 and 4 are modeled in part 6.
 
+### When something changes after the hand-over
+
+A process that handed a record on leaves it alone, also when something the record rests on changes later ([EE-654](../../decisions/EE-654.json)). It asks for a look at it, with a request for a record of the same type.
+
+- **Asking** ([`asksForChange`](../../../packages/naive/src/engine/program/change-after.ts)). Code writes the request and names what changed. A further change is said in the request that is still open. Once that one is settled, the next change gets a request of its own, numbered 2, 3 and on.
+- **Answering** (`closesChanges`). The later process does the work and moves the request to `answered`. It closes only a request whose words are the ones it worked from. While its work was refused or waits for a person's yes, the request stays open.
+- **No later process** (`ownerLooks`). The process that asks puts the request to the record's owner, whose yes closes it. A later process that never looks at what changed is no process that can answer, so the owner is asked there too.
+- **Many processes, one type.** Several processes make decisions or projects. Each side then names its own records by how their ids begin (`ids`), and each closes for its own.
+- **Check.** A pull request fails when a program asks for changes to records and nobody closes such requests, or more than one process does.
+
+Model [change-after](models/change-after/README.md): `ca-design.cfg` holds, and its page walks one change from start to end.
+
 ## 5. Emphasis
 
 Emphasis is a number per element, computed on every read and never stored, the way the roadmap ranks build items ([the roadmap state view](../D12-roadmap-state/README.md)).
@@ -284,6 +296,8 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | AE-6 | If an element's emphasis is read, then it is computed from the graph at that read and no stored value is used. | code predicate | `none: not built` |
 | AE-7 | If the query answers, then every question of 1.2 is in the answer, either with its value or as not answered with the reason; none is left out silently. | code predicate | `none: not built` |
 | AE-8 | If an action has run, then its prediction is compared with the timeline, and each difference is listed as a finding. | code predicate | `none: not built` |
+| AE-9 | If a program asks for changes to records that were handed on, and not exactly one process, or the owner through the program that asks, closes such requests, then the pull request fails. | code predicate, model invariant `Settles` | `unclosedChanges` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts), tested by [`check-programs-change-after-test.ts`](../../../packages/naive/src/checks/check-programs-change-after-test.ts); [`ca-design.cfg`](models/change-after/ca-design.cfg), [`ca-nobody.cfg`](models/change-after/ca-nobody.cfg) |
+| AE-10 | If a request for a change is worded again after the later process read it, then closing it is refused. | code predicate, model invariant `AnsweredWasLookedAt` | [`change-after-test.ts`](../../../packages/naive/src/engine/program/change-after-test.ts); [`ca-older-words.cfg`](models/change-after/ca-older-words.cfg) |
 | AE-9 | If the graph holds unwritten programs or owed inputs on a path, then the answer says so and is marked incomplete. | code predicate | `none: not built` |
 | AE-10 | If one program feeds two others one record type and the first one's write starts the second, or a program reads two record types from one writer, then the loop check passes. | code predicate, model invariant `OrdinaryPasses` | the same check and test as AE-1; [`ae-feeds.cfg`](models/action-effects/ae-feeds.cfg), [`ae-two.cfg`](models/action-effects/ae-two.cfg), [`ae-strict.cfg`](models/action-effects/ae-strict.cfg) |
 | AE-11 | If a program misses a record, then its request starts the one program that writes the record type, and starts nothing when several write it or none does. | code predicate, model invariant `RunsCapped`, `NeverSilent` | `askedFor` in [`action-effects.ts`](../../../packages/naive/src/engine/action-effects.ts), tested by [`request-owner-test.ts`](../../../packages/naive/src/engine/request-owner-test.ts); [`ro-design.cfg`](models/request-owner/ro-design.cfg), [`ro-every.cfg`](models/request-owner/ro-every.cfg), [`ro-silent.cfg`](models/request-owner/ro-silent.cfg) |

@@ -136,9 +136,9 @@ The 16 runtime scenarios, each with its sequence diagram:
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | The waiting run finishes on its start version |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, starts a claimed run; refused bug paths `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg`, `LoopRetriesKilled.cfg`, `WorkflowWaitSkip.cfg` |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | A run under way finishes on v1, new runs read v2; bug paths `WorkInstruction-nopin.cfg`, `WorkInstruction-agentapproves.cfg` |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query writes nothing; bug paths `ae-separate.cfg`, `ae-reassemble.cfg`, `fo-direct.cfg`, `fo-noorder.cfg`, `ro-every.cfg`, `ro-race.cfg`, `ro-silent.cfg`, `ae-strict.cfg`, `ae-loose.cfg` |
 | 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run; bug paths `sr-end.cfg`, `sr-onerun.cfg`, `sr-memory.cfg`, `sr-all.cfg`, `sr-second.cfg`, `sq-each.cfg`, `sq-joins.cfg`, `sq-unkeyed.cfg` |
-| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | One activity drafts a standard and has a person accept it, so it is split: the intake drafts, and each standard's own run asks; bug paths `si-whole.cfg` (one unanswered product holds up all), `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg`, each said in [the model](models/split-intake/README.md), are refused |
+| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | The intake drafts, and each standard's own run asks; bug paths `si-whole.cfg`, `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg` |
 | 9. A founder changes an answer | [answer-again](models/answer-again/README.md) | the old answer stands until the new one; bug paths `aa-withdraws.cfg` and `aa-secondrun.cfg` |
 | 10. A person writes what a run could not | [out-of-tries](models/out-of-tries/README.md) | only a person's write wakes it; bug paths `oot-deaf.cfg` and `oot-echo.cfg` |
 | 11. A run finds records missing | [missing-records](models/missing-records/README.md) | it waits, nothing failed; bug paths `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` |
@@ -147,6 +147,7 @@ The 16 runtime scenarios, each with its sequence diagram:
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
 | 15. A record appears while a run works | [last-look](models/last-look/README.md) | the run looks once more before it says done; bug paths `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` |
 | 16. Two processes ask about one field | [two-askers](models/two-askers/README.md) | the second question shows the first answer; bug paths `ta-unseen.cfg` and `ta-dropped.cfg` |
+| 17. Something changes after the hand-over | [change-after](models/change-after/README.md) | the later process closes the request; bug paths `ca-older-words.cfg`, `ca-asked-once.cfg` and `ca-nobody.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -220,7 +221,7 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-What each of the 22 models checks is in [the models of this view](run-lifecycle.md#814-the-models-of-this-view). The configurations that hold and those that break (those of scenarios 6 to 16 are named with the scenario or there), each a folder in `models/`:
+What each of the 25 models checks is in [the models of this view](run-lifecycle.md#814-the-models-of-this-view). The configurations that hold and those that break (those of scenarios 6 to 17 are named with the scenario or there), each a folder in `models/`:
 
 - activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
 - run-lifecycle: `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break.
@@ -233,6 +234,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - out-of-tries: `oot-design.cfg` holds.
 - last-look: `ll-design.cfg` holds.
 - two-askers: `ta-design.cfg` holds.
+- change-after: `ca-design.cfg` holds.
 - answer-again: `aa-design.cfg` holds.
 - missing-records: `mr-design.cfg` holds.
 - retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
@@ -278,6 +280,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-490 | What the loop check counts as a loop: not the two edges of one read, not one program feeding two others one record type, not a program's own write. | [what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls) |
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
+| EE-654 | A change after the hand-over is asked for; the later process, or the owner, answers it. | `change-after-test.ts`, `check-programs-change-after-test.ts` |
 | EE-655 | A process may say which records it waits for. | `check-programs-named-waits-test.ts` |
 | EE-646 | A process no longer changes a record it handed on; one later process takes over. | `handed-on-test.ts`, `check-programs-handed-on-test.ts` |
 | EE-617 | A process counts as a writer only where one of its steps writes. | `check-programs-listed-is-no-write-test.ts` |

@@ -445,9 +445,9 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 115 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 128 TLC configurations across the 25 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (115 total) |
+| Model | What it checks | Verified TLC configs (128 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -460,6 +460,7 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [out-of-tries](models/out-of-tries/OutOfTries.tla) | A run out of tries goes on once a person writes the record by hand, and never because a program did ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `oot-design.cfg` holds; `oot-deaf.cfg` and `oot-echo.cfg` break |
 | [last-look](models/last-look/LastLook.tla) | A run looks once more for records that came since it read before it says done ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break |
 | [two-askers](models/two-askers/TwoAskers.tla) | Two processes ask a person about one field, and the second question is put again by what stands now ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ta-design.cfg` holds; `ta-unseen.cfg` and `ta-dropped.cfg` break |
+| [change-after](models/change-after/ChangeAfter.tla) | A change after the hand-over is asked for, and closed only on the words the work was done from ([when something changes after the hand-over](what-an-action-sets-off.md#when-something-changes-after-the-hand-over)) | `ca-design.cfg` holds; `ca-older-words.cfg`, `ca-asked-once.cfg` and `ca-nobody.cfg` break |
 | [answer-again](models/answer-again/AnswerAgain.tla) | An answer a person changes stands until the new one is taken, and the same run works the rest out from it ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `aa-design.cfg` holds; `aa-withdraws.cfg` and `aa-secondrun.cfg` break |
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
