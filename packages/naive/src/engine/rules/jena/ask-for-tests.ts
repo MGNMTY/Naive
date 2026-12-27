@@ -3,7 +3,7 @@
 // <lib> an empty folder outside the repository:
 //
 //   (cd packages/naive/src/engine/rules/jena && mvn -q dependency:copy-dependencies -DoutputDirectory=<lib> && javac -cp '<lib>/*' -d <lib>/classes AskJena.java)
-//   node packages/naive/src/engine/rules/jena/ask.ts | java -cp '<lib>/classes:<lib>/*' AskJena > packages/naive/src/engine/rules/jena/answers.txt
+//   node packages/naive/src/engine/rules/jena/ask-for-tests.ts | java -cp '<lib>/classes:<lib>/*' AskJena > packages/naive/src/engine/rules/jena/answers.txt
 import { fileURLToPath } from "node:url";
 import { Console, Effect } from "effect";
 import { Refused } from "../../../core/effect/errors.ts";
