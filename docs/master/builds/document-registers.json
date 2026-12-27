@@ -51,6 +51,12 @@
         "at": "0f76001fccfbd019c2688e38fc8434dc471a5cfc",
         "what": "The file was not there at the skeleton commit. It is the check this build makes, which this record also lists among its acceptance tests, so writing it counts as changing a locked file. It was written once, in the commit named here. No test of that name stood before it, so nothing is asked less. Of the kinds the decision names it is the third: a test that asks for more than before.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/checks/check-document-contents-test.ts",
+        "at": "b31d0967c8fdea4f70c3628a391d6ace71eb350c",
+        "what": "Twelve cases are added: five on the record type an unheld content item names as its holder, three on counting those holders by function, one on a record type whose schema is filed under another name, and three on which activities and processes a register must cover. Every case that was there before stays as it was, so nothing is asked less. Of the kinds the decision names it is the third: a test that asks for more than before.",
+        "agreed_by": "EE-689"
       }
     ]
   }
