@@ -1,0 +1,51 @@
+{
+  "id": "one-line-serves-a-pair",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "no_design": "It changes which lines one check that exists counts. The rule was tried in the check's own model first. It adds no state and touches no layer of the platform.",
+  "decisions": [
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "if two open pull requests overlap and either body names the other with an answer and a reason, then neither fails for that pair, whichever opened first",
+        "test": "packages/daedalus/scripts/catch-up-either-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "if neither of the two has written a line, then both fail, whichever opened first",
+        "test": "packages/daedalus/scripts/catch-up-either-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a line of the other body that names a third pull request, gives no reason or gives none of the three answers counts for nobody",
+        "test": "packages/daedalus/scripts/catch-up-either-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an after or replaces line holds the pull request that wrote it and not the one it names",
+        "test": "packages/daedalus/scripts/catch-up-either-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "if only one of the two lists the other, because one changes a kind contract the other's view uses, then the one that lists it fails until either has written the line",
+        "test": "packages/daedalus/scripts/catch-up-either-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/catch-up-either-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/daedalus/scripts/catch-up-either-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb"
+  }
+}

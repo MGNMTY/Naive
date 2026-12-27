@@ -42,6 +42,8 @@ export interface OpenWork {
   readonly author?: string;
   /** When it was opened, an ISO instant from GitHub. */
   readonly opened?: string;
+  /** The lines of its body under `Caught up`: a whole one that names this pull request counts for both (EE-629). */
+  readonly lines?: readonly CaughtUpLine[];
   /** Why its topic could not be read; such work is always listed. */
   readonly unread?: string;
 }
