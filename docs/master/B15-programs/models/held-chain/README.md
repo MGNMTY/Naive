@@ -23,7 +23,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 - `Sees` and `Own`: [`heldOf` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L262-L281) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L361-L364) puts them before a task that names their type.
 - `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L768-L771) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L982-L986) holds an agent's write that names one still waiting.
-- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L942-L950) leaves out a draft whose base is not accepted.
+- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L943-L951) leaves out a draft whose base is not accepted.
 - `No`, which `Follows` decides: [`takeBack` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L589-L603) ends the draft and all that rests on it. With `Keeps`, a person task that says `turnedDown: "keep"` has the run write the no into its draft instead, and its `only` is what `Rewrites` stands for.
 - `Release`: [`follow` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L610-L641) finds what waits for nothing any more, and writes it through the door.
 - `Exit`, which `LiveOnly` decides: [`liveFacts` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L579) is all a guard or a check is given.
