@@ -69,7 +69,7 @@
       "packages/naive/src/engine/program/there-but-lacks-test.ts",
       "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "9c1f689fe4b9092cda55a7ba26baa2997039385d",
     "frozen": [
       "packages/naive/src/engine/program/there-but-lacks-test.ts",
       "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"

@@ -8,19 +8,26 @@
 import type { Facts, Guard, Rec } from "./program.ts";
 import { lackOf } from "./program.ts";
 
-type Value = Readonly<Record<string, unknown>>;
+export type Value = Readonly<Record<string, unknown>>;
 /** A field of a record's schema, as far as a stand-in value for it needs. */
-type Prop = { readonly type?: string | readonly string[]; readonly enum?: readonly unknown[] };
+export type Prop = { readonly type?: string | readonly string[]; readonly enum?: readonly unknown[]; readonly items?: Prop; readonly properties?: Readonly<Record<string, Prop>>; readonly format?: string };
 export type Fields = Readonly<Record<string, Prop>>;
 /** One field the waiting work checks, and the values that let the work go on where the schema lists them. */
 export type Checked = { readonly field: string; readonly has?: readonly string[] };
-/** Why a guard would still say no: in its own words, and the field of the record it stopped at. */
-export type Holds = { readonly until: string; readonly at: { readonly place: string; readonly field: string } | null };
+/** Why a guard would still say no: in its own words, and the record it stopped at, with the field of it. No field is known of a record the guard copied before it looked. */
+export type Holds = { readonly until: string; readonly at: { readonly place: string; readonly id: string; readonly field: string | null } | null };
 
 /** What a guard says to these records, each watched, so the last field it looked at is known. */
-const asked = (g: Guard, facts: Facts, stated: ReadonlyMap<string, Value>): Holds | null => {
+export const asked = (g: Guard, facts: Facts, stated: ReadonlyMap<string, Value>): Holds | null => {
   let at: Holds["at"] = null;
-  const watched = (place: string, r: Rec): Rec => ({ ...r, value: new Proxy(r.value, { get: (v, k) => { if (typeof k === "string") at = { place, field: k }; return Reflect.get(v, k) as unknown; } }) });
+  const watched = (place: string, r: Rec): Rec => {
+    // A copy looks at every field in a row, each right after it asked whether there is one. That says nothing of what is wanted.
+    let copies: string | symbol | null = null;
+    return { ...r, value: new Proxy(r.value, {
+      getOwnPropertyDescriptor: (v, k) => { copies = k; return Reflect.getOwnPropertyDescriptor(v, k); },
+      get: (v, k) => { if (typeof k === "string") at = { place, id: r.id, field: copies === k ? null : k }; copies = null; return Reflect.get(v, k) as unknown; },
+    }) };
+  };
   const records = new Map([...facts.records].map(([place, rs]) => [place, rs.map((r) => watched(place, r))] as const));
   for (const [place, value] of stated) records.set(place, [watched(place, { id: String(value["id"] ?? "stated"), value })]);
   // What it waits for from other steps is not the person's to say, so those count as met.
@@ -31,10 +38,13 @@ const asked = (g: Guard, facts: Facts, stated: ReadonlyMap<string, Value>): Hold
   return { until: ((): string => { try { return lackOf(g, now); } catch { return g.says; } })(), at: last };
 };
 
-/** A value that stands in for one the person has not given yet, so a guard looks past it. */
-const standIn = (p: Prop | undefined): unknown => {
+/** A value that stands in for one the person has not given yet, so a guard looks past it. `word` is what it says where any text will do. */
+export const standIn = (p: Prop | undefined, word = "x"): unknown => {
   const type = Array.isArray(p?.type) ? (p.type as readonly string[])[0] : p?.type;
-  return p?.enum?.[0] ?? (type === "array" ? ["x"] : type === "object" ? {} : type === "number" || type === "integer" ? 1 : type === "boolean" ? true : "x");
+  if (p?.enum?.length) return p.enum[0];
+  if (type === "array") return [p?.items ? standIn(p.items, word) : word];
+  if (type === "object") return Object.fromEntries(Object.entries(p?.properties ?? {}).map(([k, v]) => [k, standIn(v, word)]));
+  return type === "number" || type === "integer" ? 1 : type === "boolean" ? true : word;
 };
 
 /**
@@ -45,7 +55,8 @@ export const checkedIn = (guards: readonly Guard[], facts: Facts, place: string,
   const blank: Value = { ...Object.fromEntries(needed.map((k) => [k, standIn(fields[k])])), ...known }, checks = new Map<string, Checked>(), until = new Set<string>();
   for (const g of guards) {
     const says = (value: Value) => asked(g, facts, new Map([...others.map((o) => [o, {}] as const), [place, value]])), no = says(blank);
-    if (no?.at?.place !== place || !Object.hasOwn(fields, no.at.field)) continue;
+    if (no?.at?.place !== place) continue;
+    if (no.at.field === null || !Object.hasOwn(fields, no.at.field)) { if (no.at.field === null) until.add(no.until); continue; }
     const { field } = no.at, listed = fields[field]?.enum?.filter((v): v is string => typeof v === "string") ?? [];
     until.add(no.until);
     if (field === "id" || needed.includes(field)) continue;
@@ -56,9 +67,10 @@ export const checkedIn = (guards: readonly Guard[], facts: Facts, place: string,
 };
 
 /** Why the work would still wait once this record is there, for a guard that stops at this record and not at another one. Null when it would not. */
-export const stillWaits = (guards: readonly Guard[], facts: Facts, place: string, others: readonly string[], value: Value): Holds | null => {
+export const stillWaits = (guards: readonly Guard[], facts: Facts, place: string, others: readonly string[], rec: Rec): Holds | null => {
+  const then: Facts = { ...facts, records: new Map([...facts.records, [place, [...(facts.records.get(place) ?? []).filter((r) => r.id !== rec.id), rec]]]) };
   for (const g of guards) {
-    const no = asked(g, facts, new Map([...others.map((o) => [o, {}] as const), [place, value]]));
+    const no = asked(g, then, new Map(others.map((o) => [o, {}] as const)));
     if (no?.at?.place === place) return no;
   }
   return null;
