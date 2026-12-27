@@ -46,43 +46,6 @@
       "why": "Once work repeats, the business needs one written definition per metric so two readings can be compared at all"
     },
     {
-      "id": "metric-reading",
-      "title": "Metric reading",
-      "description": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them.",
-      "folder": "capabilities/metric-readings",
-      "data": "transactional",
-      "lifecycle": null,
-      "standard": "ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)",
-      "required": ["metric", "as_of", "value"],
-      "properties": {
-        "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id this reading is of" },
-        "as_of": { "type": "string", "format": "date", "description": "The day the reading is for, or the last day of the window it covers" },
-        "period_start": { "type": "string", "format": "date", "description": "The first day of the window, when the reading covers one" },
-        "value": { "type": "number" },
-        "unit": { "type": "string", "description": "The unit, when it differs from the metric's own" },
-        "count": { "type": "integer", "minimum": 0, "description": "How many runs or observations the figure rests on, so a reading on too few is visible" },
-        "scenario": { "enum": ["actual", "budget", "forecast"], "description": "The XBRL scenario dimension; a reading with none is actual" },
-        "entity": { "type": "string", "description": "Which part the reading is for, when the metric covers several" },
-        "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
-        "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" },
-        "definition_version": { "type": "string", "format": "date", "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code" },
-        "inputs": {
-          "type": "array",
-          "description": "Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale",
-          "items": {
-            "type": "object", "required": ["route", "version"], "additionalProperties": false,
-            "properties": {
-              "route": { "type": "string", "minLength": 1 },
-              "version": { "type": "string", "minLength": 1 }
-            }
-          }
-        }
-      },
-      "refs": [{ "field": "metric", "to": "metric" }],
-      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.8, "platform": 0.8 },
-      "why": "A metric is worth keeping only if its readings are kept, because one figure says nothing and a series says whether the work is getting better"
-    },
-    {
       "id": "benchmark-comparison",
       "title": "Benchmark comparison",
       "description": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement.",

@@ -5571,13 +5571,13 @@
     {
       "id": "forecast",
       "layer": "purpose",
-      "function": "finance",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/forecast.schema.json",
       "generator": "packages/naive/src/engine/generators/forecast.ts",
       "route": "finance/forecasts",
-      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/finance/forecasts/*.json",
         "packages/naive/src/records/examples/**/finance/forecasts/*.json"
@@ -6350,13 +6350,13 @@
     {
       "id": "interaction",
       "layer": "purpose",
-      "function": "marketing-and-sales",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/interaction.schema.json",
       "generator": "packages/naive/src/engine/generators/interaction.ts",
       "route": "customers/interactions",
-      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/customers/interactions/*.json",
         "packages/naive/src/records/examples/**/customers/interactions/*.json"
@@ -7617,13 +7617,13 @@
     {
       "id": "metric-reading",
       "layer": "operations",
-      "function": "capabilities",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/metric-reading.schema.json",
       "generator": "packages/naive/src/engine/generators/metric-reading.ts",
       "route": "capabilities/metric-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/capabilities/metric-readings/*.json",
         "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"

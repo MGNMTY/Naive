@@ -186,7 +186,7 @@ The white-box view: how each face above is met, taken from the same kind contrac
 | Function | [How a definition is written](#4-how-a-definition-is-written); the definition template has no code yet (none: no binding until the noun files exist) |
 | Authority | the door admits activate and retire only from a person. A noun's person moves are the Decisions view's decide and reopen, with the guards `engine-passes`, `uncited` and `replacement-admitted` (`B6:decision`, [the noun contract](kinds/noun.json)) |
 | Behavior | the metric record schema's transitions (the kind is generated from the schema); the noun kind's move table in [its contract](kinds/noun.json) |
-| Structure | `metric` and `metric-reading`, owned by Capabilities (13.0); `noun` files, owned and written by IT (8.0) through merged pull requests ([metric](kinds/metric.json), [noun](kinds/noun.json)) |
+| Structure | `metric`, owned by Capabilities (13.0); `metric-reading`, owned by the business (0) because several functions write it; `noun` files, owned and written by IT (8.0) through merged pull requests ([metric](kinds/metric.json), [noun](kinds/noun.json)) |
 | Derivation | state (5 worked examples) and reading (1); noun state (5 worked examples) and citations (1); [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) |
 | Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/effect-base/src/fs.ts)) |
 | Observation | ordering by the door's timeline position of the reading; a noun's by the git commit that changed its file ([the graph machine](../../../packages/naive/src/platform/graph/README.md)) |

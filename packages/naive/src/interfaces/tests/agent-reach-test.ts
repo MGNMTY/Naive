@@ -16,6 +16,8 @@ import { actedTypes, functionOfAgent, functionWrites, reachRefusal } from "../..
 import type { ProgramFact } from "../../engine/program/facts.ts";
 import { kept, readProgramFacts } from "../../engine/program/read-facts.ts";
 import { functionAgent } from "../../engine/agents/function-spec.ts";
+import { catalog } from "../../engine/departments.ts";
+import { readDataModel } from "../../records/index.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
 let failed = 0;
@@ -49,6 +51,16 @@ try {
   expect("reachRefusal passes finance-agent on decisions/pick", reachRefusal({ role: "finance-agent", route: "decisions/pick", table: "decisions/[id]" }) === null);
   expect("reachRefusal passes marketing-and-sales-agent on customers/acme", reachRefusal({ role: "marketing-and-sales-agent", route: "customers/acme", table: "customers/[id]" }) === null);
   expect("reachRefusal leaves a lead unchecked", reachRefusal({ role: "finance-lead", route: "customers/acme" }) === null);
+
+  // Three record types several functions write are the business's (Torian, 2026-12-26). The agent of the function that
+  // owned each one before may still write it. Another function's agent writes it once a task of its programs has an act
+  // on it, and gains nothing by the change of owner alone.
+  for (const [type, fn, route] of [["metric-reading", "capabilities", "capabilities/metric-readings"], ["interaction", "marketing-and-sales", "customers/interactions"], ["forecast", "finance", "finance/forecasts"]] as const) {
+    expect(`${type} is the business's own record type`, readDataModel().records.find((r) => r.id === type)?.function === null);
+    expect(`${fn}-agent still may write ${type}`, reachRefusal({ role: `${fn}-agent`, route: `${route}/one`, table: `${route}/[id]` }) === null, functionWrites(fn).join(", "));
+    const others = catalog().map((d) => d.id).filter((id) => id !== fn && !actedTypes(kept.facts!, id).has(type) && functionWrites(id).includes(`${route}/*`));
+    expect(`the change of owner gives ${type} to no agent whose tasks do not act on it`, others.length === 0, others.join(", "));
+  }
 
   // Through the router.
   const made = spawnSync(process.execPath, [join(repo, "packages/naive/src/engine/init-venture.ts"), join(ws, "ventures/lab"), "lab", "--type", "software-startup"], { encoding: "utf8", env });

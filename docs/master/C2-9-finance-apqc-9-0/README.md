@@ -108,7 +108,7 @@ Each Finance node kind has a build contract in [kinds/](kinds/), one file per ki
 | [journal-entry](kinds/journal-entry.json) | commitment | 9.3.2 | 9.0 | accounting |
 | [ledger-account](kinds/ledger-account.json) | register | 9.3.2 | 9.0 | accounting |
 | [financial-statement](kinds/financial-statement.json) | document | 9.3.4 | 9.0 | no |
-| [forecast](kinds/forecast.json) | document | 9.1.2 | 9.0 | no |
+| [forecast](kinds/forecast.json) | document | 9.1.2 | 0 | no |
 | [pay-run](kinds/pay-run.json) | run | 9.5.2 | 9.5 | payroll |
 | [expense-claim](kinds/expense-claim.json) | request | 9.6.2 | 9.6 | expense |
 | [financial-instrument](kinds/financial-instrument.json) | register | 9.7.4 | 9.0 | no |

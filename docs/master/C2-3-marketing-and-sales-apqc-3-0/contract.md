@@ -12,7 +12,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 |---|---|---|---|---|
 | campaign | 3.3.4.1, 3.3.4.3, 3.3.4.4, 3.3.4.5, 3.3.4.7, 3.3.4.8, 3.4.2.5 | 3.0 | 3.0 | marketing-and-sales.json, one file per entry |
 | customer-account (schema not built) | 3.2.7.2, 3.3.5.5, 3.4.2.4, 3.4.2.6, 3.4.2.11, 3.5.2.1, 3.5.2.2, 3.5.2.3, 3.5.2.5, 3.5.4.2 | 3.0 | 3.0 | marketing-and-sales.json, section |
-| interaction | 3.2.2.1, 3.2.7.3, 3.3.6.1, 3.5.1.8, 3.5.4.6, 3.5.5.1, 3.5.6, 3.5.7 | 3.0 | 3.0 | marketing-and-sales.json, one file per entry |
+| interaction | 3.2.2.1, 3.2.7.3, 3.3.6.1, 3.5.1.8, 3.5.4.6, 3.5.5.1, 3.5.6, 3.5.7, and activities of other functions | the business (0) | the business (0) | customers/interactions/, one file per entry |
 | marketing-message | 3.2.1.1, 3.2.1.2, 3.3.4.2, 3.3.9.2 | 3.0 | 3.0 | marketing-and-sales.json, section |
 | market-anatomy | 3.1.1.3, 3.1.1.6 | 3.1.1 | 3.1 (lifted) | market-understanding.json, section |
 | market-study | 3.1.1.1, 3.1.1.4, 3.1.1.5, 3.1.2.4 | 3.1 | 3.1 | market-understanding.json, one file per entry |
@@ -36,7 +36,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 
 Written here but owned elsewhere: relationship (roles customer and partner) is written by 3.4.2.1, 3.4.2.3, 3.5.1.1, 3.5.2.4, 3.5.4.1, 3.5.5.4; by T8 over its writers in six functions its owner is the venture (C6, verified), so its section lives in the venture's master record. The rule gives the venture: one relationship kind with a role field is decided, and the placement rule puts it where its writers meet.
 
-Four types sit at 3.0 because their writers span process groups: campaign (3.3.4 and trade programs in 3.4.2.5), marketing-message (3.2.1, 3.3.4.2, 3.3.9.2), customer-account (3.2.7.2, 3.3.5.5, 3.4.2, 3.5.2, 3.5.4.2) and interaction (mentions, member engagement, replies, sales calls, outlet and field sales). The checker test confirms the lift: if 3.5.1.6 also wrote the price list, its owner would rise from 3.3 to 3.0.
+Three types sit at 3.0 because their writers span process groups: campaign (3.3.4 and trade programs in 3.4.2.5), marketing-message (3.2.1, 3.3.4.2, 3.3.9.2) and customer-account (3.2.7.2, 3.3.5.5, 3.4.2, 3.5.2, 3.5.4.2). The business owns interaction (mentions, member engagement, replies, sales calls, outlet and field sales), because other functions write it too. The checker test confirms the lift: if 3.5.1.6 also wrote the price list, its owner would rise from 3.3 to 3.0.
 
 Retired and method-level types:
 

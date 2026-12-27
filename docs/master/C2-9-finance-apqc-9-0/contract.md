@@ -17,7 +17,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | payment | 9.2.3.2, 9.2.3.3, 9.5.2.5, 9.5.2.6, 9.5.3.3, 9.6.1.4, 9.6.1.8, 9.6.2.4, 9.7.2.3, 9.7.3.3, 9.7.3.4, 9.10.2, 9.11.6, 9.11.9 | 9.0 | 9.0 | finance/payment/, one file per entry | synced (bank rail); Naive never moves money |
 | expense-claim | 9.6.2.2, 9.6.2.3, 9.6.2.4, 9.6.2.5, 9.6.3.4 | 9.6 | 9.6 | payables-and-expenses/expense-claim/, one file per entry | synced (expense or card rail) |
 | exchange-rate | 9.10.1 | 9.10.1 | 9.10 (lifted) | international-funds/exchange-rate/, one file per entry | external source, synced |
-| forecast | 9.1.1, 9.1.2.4, 9.7.2.4 | 9.0 | 9.0 | finance/forecast/, one file per entry | naive |
+| forecast | 9.1.1, 9.1.2.4, 9.7.2.4, and activities of other functions | the business (0) | the business (0) | finance/forecast/, one file per entry | naive |
 | financial-instrument | 9.6.3.3, 9.6.3.5, 9.6.3.6, 9.7.2.2, 9.7.4.5, 9.7.5.5, 9.11.10 | 9.0 | 9.0 | finance.json, section financial-instrument | naive until a cap table or lending rail exists |
 | tax-registration | 9.9.1.3 | 9.9.1.3 | 9.9 (lifted) | taxes.json, section tax-registration | naive (mirror of the authority's register) |
 | fraud-case | 9.7.6 | 9.7.6 | 9.7 (lifted) | treasury/fraud-case/, one file per entry | naive |

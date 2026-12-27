@@ -2,39 +2,6 @@
   "function": "marketing-and-sales",
   "types": [
     {
-      "id": "interaction",
-      "title": "Interaction",
-      "description": "One dated exchange between the business and someone outside it: a call, a visit, an email, a post or a mention. It is appended once and never moved, and the pipeline, campaign and coverage counts are read from the interactions rather than stored.",
-      "folder": "customers/interactions",
-      "data": "transactional",
-      "lifecycle": null,
-      "standard": "Schema.org CommunicateAction (agent, recipient, about, startTime, instrument, result)",
-      "required": ["happened_at", "kind", "about"],
-      "properties": {
-        "happened_at": { "type": "string", "format": "date-time", "description": "When it happened (startTime)" },
-        "kind": { "enum": ["call", "visit", "meeting", "demo", "email", "message", "post", "mention", "event"], "description": "What sort of exchange it was; a visit is a sales visit and a mention is press or community coverage" },
-        "direction": { "enum": ["outbound", "inbound"], "description": "Whether the business reached out or was reached" },
-        "about": { "type": "string", "minLength": 1, "description": "What it was about, in one line" },
-        "party": { "type": "string", "description": "The party id on the other side, when there is one named record for them" },
-        "customer": { "type": "string", "description": "The customer id, when the other side is a customer" },
-        "opportunity": { "type": "string", "description": "The opportunity id this exchange moved" },
-        "campaign": { "type": "string", "description": "The campaign id it belongs to" },
-        "channel": { "type": "string", "description": "The channel id it went out on or came in through" },
-        "by": { "type": "string", "description": "The person or role who held it, by their id in people/people.json" },
-        "outcome": { "type": "string", "description": "What was said or agreed, in the other side's own words where they gave them" },
-        "link": { "type": "string", "format": "uri", "description": "Where a public post or mention can be read" }
-      },
-      "refs": [
-        { "field": "party", "to": "party" },
-        { "field": "customer", "to": "customer" },
-        { "field": "opportunity", "to": "opportunity" },
-        { "field": "campaign", "to": "campaign" },
-        { "field": "channel", "to": "channel" }
-      ],
-      "need_now": { "discovery": 0.2, "validation": 0.4, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
-      "why": "From the first outreach the business needs a dated line per conversation, so a pipeline stage, a campaign result and a piece of coverage each cite an exchange that happened"
-    },
-    {
       "id": "campaign",
       "title": "Campaign",
       "description": "One promotion, launch, trade program or run of outreach: what it offers, who it goes to, which channels carry it, when it runs and what came back. A person activates it, because a campaign speaks in public and usually spends money.",

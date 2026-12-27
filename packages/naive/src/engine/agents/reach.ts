@@ -87,15 +87,27 @@ export const actedTypes = (facts: ProgramFacts, fn: string): ReadonlySet<string>
   new Set(facts.programs.filter((p) => p.function === fn).flatMap((p) => p.acts ?? []));
 
 /**
+ * Record types that were one function's until Torian agreed on 2026-12-26 that a record several functions write is the
+ * business's own. The agent of the function that had each one keeps its right to write it, because the change of owner
+ * takes no work away. It is no way to a new right: another function's agent writes one of these once a task of its
+ * programs has an act on it (`actedTypes`), and an entry goes once a task of its own function has one.
+ */
+const KEPT_WRITES: Readonly<Record<string, readonly string[]>> = {
+  capabilities: ["metric-reading"],
+  finance: ["forecast"],
+  "marketing-and-sales": ["interaction"],
+};
+
+/**
  * The write globs of one function's agent: decisions/* (to raise a question), operations/handoff/* (to hand work to
  * another function, as its workflows do; the handoff claim rules then limit who edits it), operations/requests/* (to
  * ask for a record type another function owns, B8, EE-345; only a person answers one) plus every concrete write route,
- * [id] as *, of a record type the data model gives this function and of one a task of its programs has an act on (`actedTypes`). Left
- * out: any route whose files include a team-plan file (PLANS), any route only the signal projector writes (writer
- * projection), and, for a type that is another function's or nobody's, any the data model gives a writer, because
- * writerRule refuses those to this agent anyway. The record type's function, not the folder its file sits in,
- * decides. A route in reach may still be held for a person: the gate decides that after this rule. Derived once per
- * process.
+ * [id] as *, of a record type the data model gives this function, of one it kept when the business became the owner
+ * (`KEPT_WRITES`) and of one a task of its programs has an act on (`actedTypes`). Left out: any route whose files
+ * include a team-plan file (PLANS), any route only the signal projector writes (writer projection), and, for a type
+ * that is another function's or nobody's, any the data model gives a writer, because writerRule refuses those to this
+ * agent anyway. The record type's function, not the folder its file sits in, decides. A route in reach may still be
+ * held for a person: the gate decides that after this rule. Derived once per process.
  */
 export function functionWrites(fn: string, dir?: string | null): string[] {
   const configured = permissionWrites(`${fn}-agent`, dir);
@@ -103,7 +115,7 @@ export function functionWrites(fn: string, dir?: string | null): string[] {
   const hit = cache.get(fn);
   if (hit) return hit;
   const model: DataModel = readDataModel();
-  const mine = new Set(model.records.filter((r) => r.function === fn).map((r) => r.id));
+  const mine = new Set([...model.records.filter((r) => r.function === fn).map((r) => r.id), ...(KEPT_WRITES[fn] ?? [])]);
   const acted = actedTypes(sync(readProgramFacts()), fn);
   const all: { route: string; record?: string; actions?: string[]; files?: string[]; writer?: string }[] = routes();
   const owned = all.filter((r) => r.actions?.includes("write") && r.files?.length && r.record
