@@ -1,0 +1,23 @@
+{
+  "id": "EE-651",
+  "date": "2026-12-27",
+  "decision": "When a record is there but lacks something the work needs, Naive asks a person for just that part. The agents added how it is held, and the question put to Torian did not name these: a value that is already filled in is shown beside the question and changed only by the answer; if the work needs a second record of the same kind, Naive asks for that one too; of several records the one that lacks the least is asked about; and what a later step of the same process fills in is not asked for.",
+  "why": "Torian was asked on 2026-12-27 as question 40: \"when a record is there but lacks something the work needs, may Naive ask you for just that part? Today it can wait without telling you.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8JzHeFWjCfdSGXayKSWSnYt). At 03:20Z Torian answered \"Go with your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE). EE-544 has Naive ask for a record that is missing, and nobody was asked about one that is there. Marketing and Sales counted that after the first answers on an empty business, 30 of its 35 stopped activities stood at such a record.",
+  "status": "in-force",
+  "related": [
+    "EE-544",
+    "EE-645"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+  }
+}
