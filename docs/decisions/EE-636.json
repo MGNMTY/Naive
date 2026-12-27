@@ -1,0 +1,24 @@
+{
+  "id": "EE-636",
+  "date": "2026-12-27",
+  "decision": "The review of the golden records at a phase gate is light in Discovery and strict from Beachhead on. This settles one of the two things that EE-572 left open. The rest of EE-572 stands, so a skip is recorded and never stops the phase from changing. Not decided: what light and strict ask of the founder, and which of the two Validation gets. The presets lenient, standard and strict in packages/naive/src/phases/gate-policies.json are about the evidence for a gate's items (EE-156), and are not this review. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 5 of a list: \"Phase reviews: light in Discovery, strict from Beachhead on? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The reason was given at 2026-12-26 05:31Z (cmsg_01TRojivaFzywKqAKrsycdv83WcqQNGza3g7qK3UZ6nENr): what the records say changes most in Discovery, but the review matters most later, when people and money rest on them.",
+  "status": "in-force",
+  "related": [
+    "EE-156",
+    "EE-572"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A gate that asks the same review of the golden records in Discovery as in Beachhead, Scale or Ecosystem.",
+    "owner": "F-master"
+  }
+}

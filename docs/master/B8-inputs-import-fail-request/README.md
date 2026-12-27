@@ -37,7 +37,7 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 | Function | Statically reject imports outside the level 1 contract or own function before execution; at run time, fail a missing import with a tagged missing-record error; raise or join one request node naming only the record type; resolve the owner at the door via T5 and T8; escalate unowned record types into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); wait on missing prerequisites and request each blocker; close requests whose input was removed or withdraw them when the last waiting importer ends. |
 | Authority | Only level 1 authors cross-function boundary contracts. Anyone (including any function agent, EE-345) may raise a request; only a person approves, rejects, or withdraws a request, and only a person produces a person-only record via a decision card. Agents never produce person-only records. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | A request moves from missing to requested, then waiting (if blockers exist) or ready, then made; a second import of the same missing record joins the open request without creating a duplicate. If the owner's run ends before writing the record, the request returns to requested with the reason. |
-| Structure | A request node ([request](kinds/request.json)) names only the requested record type and tracks waiting importers; its id is its collection key so duplicate raises target one node. Its shared request lifecycle has states requested, approved, rejected, and withdrawn. |
+| Structure | A request node ([request](kinds/request.json)) names only the requested record type and tracks waiting importers; its id is its collection key so duplicate raises target one node. [Section 4.3](#43-how-a-request-is-named-ee-609) says how the id is made. Its shared request lifecycle has states requested, approved, rejected, and withdrawn. |
 | Derivation | Request ownership is derived on every move from T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)), never frozen at raise time. Blocker chains are derived from the prerequisites lock (EE-217). |
 | Effects | Raising, joining, waiting, escalating, fulfilling, or withdrawing a request writes the request node through the door and appends structured events to the run event stream. |
 | Observation | Every tagged missing-record error carries the record type, computed owner (element and role), readiness flag, and missing blockers. The run event stream exposes the full blocker chain and wait state to people. |
@@ -63,6 +63,27 @@ How a missing record or an unusable tool reaches a person, and how the run goes 
 - **Contract changes:** A request whose importers no longer declare the input, because a contract change removed it, closes with that reason. A contract change is versioned like every other definition ([B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5)), and a run pinned to the old contract keeps its import until it ends.
 - **Person waits (R1):** A request for a person-only record becomes a decision card, which is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The waiting run races its own deadline (EE-338), so the wait shows in the run event stream.
 - **Endings (R3):** A request keeps the list of imports waiting on it, and is withdrawn ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)) when the last of them ends. A request whose owner's run ends before writing the record goes back to requested, with the reason, and stays in the stream.
+
+### 4.3 How a request is named (EE-609)
+
+A request is named after the record wanted and what it is about, never after the activity that asks. Two activities with one want then name one request, and one activity with two wants names two.
+
+```mermaid
+flowchart LR
+  A["what an activity lacks"] --> Q{"about a record?"}
+  Q -- "no, any record of the type" --> B["wants-policy-exception"]
+  Q -- "yes, the policy expenses" --> C["wants-policy-exception--policy--expenses"]
+  P["a person states the exception for expenses"] -->|answers| B
+  P -->|answers| C
+```
+
+- One function makes every name, `requestIdFor` in [`request-id.ts`](../../../packages/naive/src/engine/program/request-id.ts). It is given the record type wanted and, when the want is about a record, that record's type and id. A model never chooses the name.
+- Two hyphens hold the parts apart, because a record type's id has single ones. With one hyphen, a `policy` about a record called `exception` would share its name with any `policy-exception`.
+- The subject's type is part of the name, because a supplier and a customer may have the same id.
+- A person is never the subject, because a person's id may be their name. The request names the record that is about them.
+- A record a person states answers the open requests for any record of its type and those about a record it names (`isAnsweredBy`). Every other request stays as it is.
+
+[`check-request-names.ts`](../../../packages/naive/src/checks/check-request-names.ts) finds a request named another way and holds the ones already there to a list that only shrinks.
 
 ## 5. White box
 
@@ -188,6 +209,7 @@ stateDiagram-v2
 - **Code decides, skills stay words (2026-12-14 12:45Z):** process programs and kind tables decide failures, routing, and waits; skills serve process guidance on demand.
 - **Platform-independent separation:** Effect import calls and tagged error classes live in [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the domain rules and error fields.
 - **A run that lacks a record or a tool asks the founder where they work (EE-544, 2026-12-25):** [what a run lacks](what-a-run-lacks.md). A circle between elements starts with what the founder states, and is no longer refused.
+- **A request is named after the record wanted and what it is about (EE-609, 2026-12-26):** [section 4.3](#43-how-a-request-is-named-ee-609). It replaces names made from the asker, a date, a count or a model.
 - **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
 
 ## 12. Gap table

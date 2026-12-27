@@ -256,10 +256,15 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
   const { reads, writes, carried } = placesOf(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
+  const tasked = new Set(typed(writes)), planned = new Set([...carries].filter((type) => !tasked.has(type)));
+  const waits = (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t] : []);
   return [p.id, {
     writes: written,
+    planned,
     reads: new Set(typed(reads)),
-    listens: new Set((p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t.type.id] : [])),
+    listens: new Set(waits.map((t) => t.type.id)),
+    wakes: new Map(waits.filter((t) => waits.every((u) => u.type.id !== t.type.id || u.fields)).map((t) => [t.type.id, waits.flatMap((u) => u.type.id === t.type.id ? u.fields ?? [] : [])])),
+    sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
     after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
