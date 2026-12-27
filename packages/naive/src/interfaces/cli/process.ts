@@ -34,7 +34,7 @@ import { openProgramRuns } from "../../engine/program/open-runs.ts";
 import { activitiesOf } from "../../engine/program/intake.ts";
 import { meaningOf } from "../../engine/program/lacks.ts";
 import { unwritten, type Program } from "../../engine/program/program.ts";
-import { answerTo, fillOf, linesOf, missing, openQuestions, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
+import { answerTo, fillOf, linesOf, missing, openQuestions, questionOf, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
 import { readType, typeAt } from "../../engine/program/records.ts";
 import { onlyIdOf, versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
@@ -447,8 +447,8 @@ const change = Effect.fnUntraced(function* (c: Call, code: string): Effect.fn.Re
 
 /** Gives one answer from the flags. */
 const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
-  const found = (yield* openQuestions(c.dir)).filter((q) => q.code === code.toLowerCase()), [q] = found;
-  if (!q || found.length > 1) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
+  const q = questionOf(yield* openQuestions(c.dir), code);
+  if (!q) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
   const who = personOf(c.dir, c.by);
   if ("why" in who) return yield* new CannotRun({ message: `not answered: ${who.why}` });
   const got = saidOf(q, word, changes, why);

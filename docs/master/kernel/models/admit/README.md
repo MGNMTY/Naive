@@ -14,8 +14,8 @@ Two writers race on one node at the door. The door judges each event against the
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/admit design.cfg
 ```
 
-Not modelled: more than two writers, guards, authority. `router.ts` reads a stored worker outside the record's lock and writes later, the same shape as `nocas.cfg`, so its write names the version it read. [`worker-end-test.ts`](../../../../../packages/naive/src/interfaces/tests/worker-end-test.ts) replays that path: a copy judged while the worker was active, written after it ended.
+Not modelled: more than two writers, guards, authority. `router.ts` reads a stored worker outside the timeline lock and writes later, the same shape, and its write names the version it read, so a worker that moved in between is refused; [`door-race-test.ts`](../../../../../packages/naive/src/interfaces/tests/door-race-test.ts) replays the bug path against it.
 
 ## The code it is held to
 
-- [The router reads the stored worker outside the record's lock and judges it](../../../../../packages/naive/src/router/router.ts#L740-L742), the action `Judge`; the write that follows is the action `Log`, and the version read is its expected head.
+- [The router reads the stored worker outside the timeline lock and judges it](../../../../../packages/naive/src/router/router.ts#L739-L743), the action `Judge`; the write that follows is the action `Log`, and its expected head is the version judged here.

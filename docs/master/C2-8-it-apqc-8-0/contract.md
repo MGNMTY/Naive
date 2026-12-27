@@ -7,6 +7,7 @@ Re-derived on 2026-12-15 under the metamodel. The three points the draft left as
 ## 4. Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records are named by the process group's head noun (B7); transactional types are one file per instance in a folder named after the type, under the owner's name.
+In a business folder each record is a file; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
 | Record type | Writers | Lowest common ancestor | Owner | Where it lives (B7) |
 |---|---|---|---|---|
@@ -21,8 +22,8 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | architecture-principle | 8.2.1.5, 8.2.3.1 | 8.2 | 8.2 | it-business-strategy.json, section |
 | venture-data-model | 8.4.2.2 | 8.4.2.2 | 8.4 (lifted) | information.json, section |
 | instruction-file | 8.5.1.2, 8.5.3.7 | 8.5 | 8.5 | services-and-solutions.json, section |
-| it-service-level (schema not built) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 | 8.1 | 8.1 | it-customer-relationships.json, section |
-| system-of-record (schema not built) | 8.4.2.3, 8.4.2.4, 8.4.2.5 | 8.4.2 | 8.4 (lifted) | information.json, section |
+| service-level, naming the IT service (EE-614; not built) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 here; 5.1 in Service delivery | 0 | Service delivery today (see findings) | service-delivery/service-levels/<id>.json |
+| knowledge-sources, one line per record type: the system that holds it and who keeps it right (EE-614; not built) | 8.4.2.3, 8.4.2.4, 8.4.2.5 | 8.4.2 | venture (0), whose map it is | knowledge/sources.json |
 | project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | the venture's master record (the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
 
 Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, `it/service-requests` under `it/support-services/`, and `it/connections/<id>.json` becomes a section of `it.json` because connection is master data (a code change, not built).
@@ -60,13 +61,14 @@ Today's routes move with their owners: `it/changes` and `it/releases` go under `
 | Input | support-policy | Customer service (6.0) | 6 | 8.2.4, 8.6.5, 8.7.2, 8.7.5, 8.7.8 |
 | Input | support-case | Customer service (6.0) | 20 | 8.1.7, 8.5.5, 8.6.5, 8.7.2, 8.7.5 |
 | Control | delegation, decision rights, approval classes (spend, security-loosening, new-dependency, cancel-or-downgrade, irreversible-data-change), publication policy, venture phase | venture (0) | 0 for delegation and decision rights | see the process contracts |
-| Output | connection, permission, service, it-service-level, configuration-item, incident, service-request, change-request, software-release, architecture-principle, venture-data-model, instruction-file, system-of-record | IT | | read by every function that reaches an outside system or holds a record type kept elsewhere |
+| Output | connection, permission, service, configuration-item, incident, service-request, change-request, software-release, architecture-principle, venture-data-model, instruction-file; written here, owned elsewhere: service-level, knowledge-sources | IT | | read by every function that reaches an outside system or holds a record type kept elsewhere |
 | Output (key documents, Compiled) | IT service catalog, IT performance report, transformation roadmap, deployment schedule | IT | | B9 |
 | Mechanism | IT agent, code, a person with the decision right (person-only acts: approve, connect, revoke, move a system of record, widen a permission); the Naive platform (accounts, authentication, Nango behind the connection port, the token vault, connection probes) | | | |
 
 ## 6. Requests (B8), replacing every handoff
 
 Inbound: a process imports a record that does not exist yet.
+Naive starts the work that makes it and asks a person only for what no work can make (EE-542, EE-544; not built).
 
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
@@ -107,7 +109,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | Id | Process | Request | Owner asked |
 |---|---|---|---|
 | RO1 | 8.1.3 | communicate IT services | Human capital (7.0), employee communications |
-| RO2 | 8.1.5 | contract | the owner of each contract by counterparty role (E4): Supply chain (4.0) for supplier contracts, Marketing and sales (3.0) for customer contracts |
+| RO2 | 8.1.5 | contract | External relationships (12.0), keeper of contract, the one record type for everyone outside the business (EE-615) |
 | RO3 | 8.1.6 | requirement | Products (2.0), owner of requirement (2.2.3) |
 | RO4 | 8.2.2 | resources | Finance (9.0) for budget; Human capital (7.0) for team-plan |
 | RO5 | 8.2.3 | policy exception | the function that wrote the policy; for one of IT's own policies, IT's own writing activity, with no request |
@@ -139,14 +141,14 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO31 | 8.7.4 | budget | Finance (9.0), owner of budget (licence volumes) |
 | RO32 | 8.7.5 | knowledge article | Capabilities (13.0), owner of knowledge-article (internal answers) |
 
-Answered here for other functions: Strategy's 1.1.3.4 reads connection (producers exist: 8.5.1, 8.5.3, 8.6.4); Strategy's RO4 (realign), RO8 (inform) and RO9 (start initiative) reach 8.0 when an initiative or goal names IT; Human capital's 7.7.2 and 7.7.4 and Capabilities' 13.6.3 and 13.8.4 to 13.8.9 are answered by service-request, connection, system-of-record and venture-data-model (see CROSS_FUNCTION.md).
+Answered here for other functions: Strategy's 1.1.3.4 reads connection (producers exist: 8.5.1, 8.5.3, 8.6.4); Strategy's RO4 (realign), RO8 (inform) and RO9 (start initiative) reach 8.0 when an initiative or goal names IT; Human capital's 7.7.2 and 7.7.4 and Capabilities' 13.6.3 and 13.8.4 to 13.8.9 are answered by service-request, connection, the lines of knowledge-sources and venture-data-model (see CROSS_FUNCTION.md).
 
 ## 7. Needs (B5)
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a section of 8.1's master record; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one section per record type in 8.4's master record; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a section of 8.1's master record; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a service-level record that names the IT service (drafted, person confirms) |
+| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one section per record type in 8.4's master record; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a line of knowledge-sources, moved only by a person (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 
@@ -158,7 +160,7 @@ Answered here for other functions: Strategy's 1.1.3.4 reads connection (producer
 | market-anatomy | 8.2.1, 8.3.1 | deleted in C2.1; industry-anatomy covers it |
 | provenance | 8.1.7, 8.2.5, 8.3.3, 8.3.6, 8.3.7, 8.3.8 | the timeline, not a record type |
 | detector | 8.2.5, 8.3.3 | Naive platform machinery, not a business record |
-| knowledge-sources, naive-config, where-used | 8.2.1, 8.2.3, 8.3.4, 8.3.5, 8.4.1 to 8.4.4, 8.5.1 | Naive platform data; the business's source map is the system-of-record setting (N2) |
+| knowledge-sources, naive-config, where-used | 8.2.1, 8.2.3, 8.3.4, 8.3.5, 8.4.1 to 8.4.4, 8.5.1 | Naive platform data, except knowledge-sources, whose lines 8.4 reads and moves since EE-614 |
 | freshness-log, data-stream | 8.4.4 | information-health computes freshness from connections and settings |
 | release | 8.3.7 | replaced by software-release (R7) |
 | worker | 8.3.8 | a mechanism (a role's worker definition), not an input; permission names the role |
@@ -192,9 +194,9 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 | 5. change-request and software-release | As decided: 8.6.3 writes change-request and 8.6.4 and 8.6.5 write software-release. 8.6.2 also writes the plan fields of change-request (window, rollout groups, rollback); the owner stays 8.6. Transactional, one file per instance under it/deployments/. |
 | 6. project | As decided, 8.2.2.4 and 8.2.2.6 declare their project write. With 13.2.3 also writing it, the placement rule puts project at the venture. |
 | 7. Connections | Nango sits behind the connection port; the box keeps connection records only (provider, scopes, status, Nango's id as a pointer). 8.5.1.5 declares, 8.5.3.3 writes the integration contract, 8.6.4.3 connects (signed by the person, never Nango), 8.5.2.5 revokes (person, box-first). fail and recover are Naive platform observations on the node, not writes. One connection per business per system; permission narrows each role. Writers span 8.5 and 8.6, so T8 gives 8.0 (P1). |
-| 8. System-of-record setting per record type | A new Stored type, system-of-record (N2), one setting per record type, written only by person acts in 8.4.2.3 to 8.4.2.5 and owned by 8.4. Naive ships the default per type (computed by the Naive platform); a business overrides it by decision; check-sources refuses two systems of record (P2). |
+| 8. System-of-record setting per record type | A line of knowledge-sources (EE-614, replacing N2), one per record type, moved only by person acts in 8.4.2.3 to 8.4.2.5. Naive ships the default per type (computed by the Naive platform); a business overrides it by decision; check-sources refuses two systems of record (P2). |
 | 9. policy written by IT processes | Reversed by Torian's decision of 2026-12-21: every function writes its own policies and controls. 8.2.3, 8.3.3, 8.3.5, 8.4.3, 8.5.1, 8.5.3 and 8.6.1 write IT's policies, and 8.2.5 and 8.3.3 write IT's controls. With writers in every function, the placement rule puts policy and control at the venture. |
-| 10. Service levels (E2) | The IT part of service-level is it-service-level, owned by 8.1 (N1). The service record's operating schedule stays as is. |
+| 10. Service levels (E2) | 8.1 writes a service-level record that names the IT service (EE-614, replacing N1). The service record's operating schedule stays as is. |
 
 ## 13. Generated contract table
 
@@ -252,5 +254,6 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 - C2.9's line for 9.8.1 to 9.8.3 ("each writes the permission and rule configuration it governs, owned by the function it governs") contradicts T5 and R4. Under R4, 9.8 raises requests to 8.3.8 and permission stays one type with one owner.
 - `functions/it/README.md` lists eight record types; `record-types.json` holds nine (it leaves out `instruction-file`), and `connection` and `permission` live in `records/` rather than the catalog. The README and the code disagree.
 - `data-model.json` gives `bug` to Products; the re-derived C2.1 table gives it to Customer service. One of them should change.
+- With 8.1 writing service-level beside Service delivery's 5.1, the placement rule puts it at the venture; C2.5 must agree.
 - Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to the venture's master record; C2.13 must agree.
 
