@@ -13,7 +13,7 @@ import { findReportsThatNeverCame, UNANSWERED, UNDATED as REQUEST_UNDATED } from
 import { findingsSay } from "./what-the-findings-share.ts";
 import { Effect } from "effect";
 import { create, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, allOf, asWhen, every, has, process, task, unchecked, unwritten, type Check, type Facts, type Guard } from "../../../../engine/program/program.ts";
+import { activity, allOf, asWhen, both, every, has, process, task, unchecked, unwritten, type Check, type Facts, type Guard } from "../../../../engine/program/program.ts";
 import type { WhatItWrites } from "../../what-an-activity-writes.ts";
 import { E11_1_1, E11_1_2_7 } from "../../handles.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
@@ -121,7 +121,7 @@ export const program = process(e11_1_2, {
     }),
     "11.1.2.8": activity({
       title: "Ensure that each business unit/function follows the enterprise risk management process",
-      entry: aRiskIsWritten,
+      entry: both(aRiskIsWritten, has(POLICIES)),
       exit: allOf(thePolicyIsApproved, findingsSay([UNFOUNDED, OFF_REGISTER], "names the policy it is held against, when 11.1.2.8 raised it", "criterion")),
       when: [asWhen(followTheRiskProcessTestRule)],
       tasks: {

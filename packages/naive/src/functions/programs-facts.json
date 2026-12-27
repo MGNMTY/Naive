@@ -13506,6 +13506,7 @@
         "operations/requests"
       ],
       "needs": [
+        "legal/policies",
         "legal/risks"
       ],
       "makes": [
@@ -13715,6 +13716,7 @@
         "capabilities/metric-readings"
       ],
       "needs": [
+        "capabilities/metrics",
         "legal/control-tests",
         "legal/obligations"
       ],

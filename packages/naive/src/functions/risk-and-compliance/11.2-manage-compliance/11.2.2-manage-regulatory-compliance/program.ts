@@ -6,7 +6,7 @@ import { complianceReportsRule } from "./11.2.2.8-compile-and-communicate-intern
 import { CONTROLS_WORKING, DUTIES_MET, readTheComplianceScorecard } from "./11.2.2.7-compile-and-communicate-compliance-scorecard-s/what-it-writes.ts";
 import { Effect } from "effect";
 import { create, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, asWhen, every, has, process, task, unchecked, unwritten, type Check, type Guard, type Rec } from "../../../../engine/program/program.ts";
+import { activity, asWhen, both, every, has, process, task, unchecked, unwritten, type Check, type Guard, type Rec } from "../../../../engine/program/program.ts";
 import { E11_1_1 } from "../../handles.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
@@ -77,7 +77,7 @@ export const program = process(e11_2_2, {
     }),
     "11.2.2.7": activity({
       title: "Compile and communicate compliance scorecard(s)",
-      entry: somethingToCount,
+      entry: both(somethingToCount, has(placeOf(Metric))),
       exit: scorecardIsRead,
       tasks: {
         "11.2.2.7.N1": task.code.compute({
