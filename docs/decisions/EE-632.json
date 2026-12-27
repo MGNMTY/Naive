@@ -1,0 +1,23 @@
+{
+  "id": "EE-632",
+  "date": "2026-12-27",
+  "decision": "When a founder has not let Naive send cases to the AI, the terminal says so when the process runs, and says how to allow it. Nothing is sent until a person allows it. Not built on main.",
+  "why": "Torian, 2026-12-27 01:31Z, \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), to question 13, asked at 01:27Z (cmsg_01TRojivaFzywKqAKrsycdv8C4z6uGDRAucbcijPLboUkm): \"AI not allowed: when a founder hasn't let Naive send cases to the AI, may the terminal say so, and how to allow it? Today it just asks them to sort every case by hand.\" The agents added that it is said once for each start and names how many records, and that a business with no AI set up is told that instead.",
+  "status": "in-force",
+  "related": [
+    "EE-252"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/interfaces/cli/process.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A process that leaves the cases to a person because the AI is not allowed, and does not say so and how to allow it; or a case sent to the AI before a person allowed it.",
+    "owner": "F-master"
+  }
+}

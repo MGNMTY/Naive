@@ -15,7 +15,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 
 | Path | Holds |
 |---|---|
-| [`case.ts`](./case.ts) | The check entry and case schemas, and the pure rules: `judge`, `readExit`, `readTlc`, `argvOf` |
+| [`case.ts`](./case.ts) | The check entry and case schemas, and the pure rules: `judge`, `readExit`, `readTlc`, `lineOf`, `memoryNow`, `argvOf` |
 | [`coverage.ts`](./coverage.ts) | `coverage`: every gap between the corpus, the baseline and the tree |
 | [`health.ts`](./health.ts) | `due` (nightly, by hand, and on the push that crosses each 20th merge) and `issuePlan` (one issue per check that did not fire) |
 | [`runner.ts`](./runner.ts) | Effect programs: `loadCorpus`, `readTree`, `applyEdit`, `runCase`, `runCorpus` |
@@ -37,12 +37,16 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/read-tlc-action-property-test.ts` tests that a broken action property, which TLC reports with a small p, reads as the rule it broke; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/runner-at-once-test.ts` tests what cases running at once share and what they do not, with a stand-in process; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/canary-says-why-test.ts` tests that a case that cannot run says what ended it, still fails and runs once, with real processes that are killed; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/moved-files-test.ts` tests a case whose file moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/counted-cases-test.ts` refuses a case that repeats a count of today's tree, because a released kit runs it on trees whose counts have moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
 
 The canary runs four cases at once and prints them in the corpus's order. Cases share git's list of worktrees and the download of the TLC jar, so those are taken one at a time. Each TLC run has its own temporary folder, because TLC unpacks its standard modules there under fixed names ([`tlcArgs` in case.ts](./case.ts)).
+
+A case that cannot run fails, is run once, and says why on its own line, before what the check printed: the signal that ended it or its exit code, the machine's free memory just after, and how many processes the kernel has ended for want of memory since the machine started (`lineOf` and `memoryNow` in [case.ts](./case.ts)). A count above 0 on a fresh runner means memory ran out; a signal with a count of 0 means something else stopped the check.
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
 
