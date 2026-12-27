@@ -20,8 +20,9 @@ import { routes } from "../records/routes/routes.ts";
 import { schemaNameOf, readDataModel, venturePaths } from "../records/index.ts";
 import { validateValue } from "../records/validate.ts";
 import { writeRecord } from "../store/record-write.ts";
+import { computedStore } from "./computed.ts";
 import { pull, replay } from "./orchestration/signals.ts";
-import { call } from "./router.ts";
+import { call, registerComputed } from "./router.ts";
 
 let failed = 0;
 const expect = (name: string, ok: unknown, saw?: unknown): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${String(JSON.stringify(saw)).slice(0, 900)}`}`); if (!ok) failed++; };
@@ -49,6 +50,10 @@ put("naive-workspace.json", { name: "ws", timeZone: "UTC" }, ws);
 put("venture.json", { id: "magnanimity", name: "Magnanimity", parent: null, owner: "Test Founder", status: "active", type: "software-startup", phase: "discovery", timeZone: "UTC", layers: { purpose: true, knowledge: true, operations: true, evidence: true, governance: true, interface: true } });
 put("people/people.json", { venture: "magnanimity", mode: "solo", people: [{ id: "test-founder", name: "Test Founder", role: "founder" }] });
 
+/** A read before the door registered what works these records out. */
+const bare = await read("operations/activity-summary");
+registerComputed(computedStore);
+
 try {
   await group("the list", async () => {
     const listed = [...computed.COMPUTED_ON_READ] as string[];
@@ -57,6 +62,7 @@ try {
     expect("where a fact is used is not listed, because a person writes what it holds", !listed.includes("where-used"));
     const writable = routes().filter((r) => r.kind === "record" && TYPES.includes(r.record) && r.actions.includes("write")).map((r) => r.route);
     expect("no route of theirs has a write", writable.length === 0, writable);
+    expect("a door that registered no computation says so and answers nothing", !bare.ok && /registered nothing/.test(bare.error ?? ""), bare);
     const suggested = needNow(dir).rows.map((r) => r.type).filter((t) => TYPES.includes(t));
     expect("nobody is told to write one", suggested.length === 0, suggested);
   });

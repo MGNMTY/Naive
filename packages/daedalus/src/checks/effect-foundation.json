@@ -83,7 +83,7 @@
     "packages/naive/src/core/venture-paths.ts": { "fs-sync": 14, "throw-error": 1 },
     "packages/naive/src/engine/activity-kinds.ts": { "fs-sync": 2, "async-fn": 1 },
     "packages/naive/src/engine/activity-proposals.ts": { "fs-sync": 1, "run-effect": 1 },
-    "packages/naive/src/engine/activity.ts": { "fs-sync": 8, "throw-error": 1 },
+    "packages/naive/src/engine/activity.ts": { "fs-sync": 6, "throw-error": 1 },
     "packages/naive/src/engine/adapters.ts": { "fs-sync": 17, "throw-error": 3, "async-fn": 3 },
     "packages/naive/src/engine/add-department.ts": { "fs-sync": 4, "console": 5 },
     "packages/naive/src/engine/agents/assignments.ts": { "fs-sync": 1, "run-effect": 1 },

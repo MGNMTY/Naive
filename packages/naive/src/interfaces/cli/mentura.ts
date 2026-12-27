@@ -100,7 +100,8 @@ import "./guard.ts"; // wf/writes hook: a broken framework file answers with rec
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { call, draftOf, files, glob, groups, lockRoutes, registerComputed, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { actingAgent, agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
@@ -121,6 +122,8 @@ blockingStdio();
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
+// What works out the records that are kept nowhere (packages/naive/src/router/computed.ts, EE-639).
+registerComputed(computedStore);
 
 /** A strategy statement in the strategy brief frame. */
 type Statement = StrategyBrief["questions"][number]["statements"][number];
