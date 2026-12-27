@@ -103,6 +103,20 @@ expect("a companion whose bytes moved since its base fails the write with Versio
 expect("and writes neither the companion nor the record", readFileSync(ventureFile(dir, "notes/target.json"), "utf8").includes("yearly") && JSON.parse(readFileSync(ventureFile(dir, NEW), "utf8")).title === "Merged" && entries(dir).length === before2);
 const nowBase = blobSha(readFileSync(ventureFile(dir, "notes/target.json")));
 expect("a companion whose base matches is written", tagOf(() => writeRecord(dir, NEW, { ...asNew, title: "Shared" }, { agent: person, base: recordBase, companions: [{ ...target, text: "{\"answer\": \"shared\", \"term\": \"yearly\"}\n", base: nowBase }] })) === null && readFileSync(ventureFile(dir, "notes/target.json"), "utf8").includes("shared"));
+// A value given as a function is worked out from the record as it is stored, and again when another write lands first.
+let asked = 0;
+writeRecord(dir, NEW, (stored: unknown) => {
+  if (++asked === 1) writeRecord(dir, NEW, (was: unknown) => ({ ...(was as object), title: "Theirs" }), { agent: person });
+  return { ...(stored as object), format: "pdf" };
+}, { agent: person });
+const both = JSON.parse(readFileSync(ventureFile(dir, NEW), "utf8"));
+expect("a change worked out from a record that moved is worked out again, so both changes are kept", asked === 2 && both.title === "Theirs" && both.format === "pdf", JSON.stringify({ asked, both }));
+let turns = 0;
+const restless = tagOf(() => writeRecord(dir, NEW, (stored: unknown) => {
+  writeRecord(dir, NEW, { ...(stored as object), title: `Moved ${++turns}` }, { agent: person });
+  return { ...(stored as object), title: "Never" };
+}, { agent: person }));
+expect("a record that moves every time is given up on with VersionConflict, and nothing is written over", restless === "VersionConflict" && turns === 5 && JSON.parse(readFileSync(ventureFile(dir, NEW), "utf8")).title === "Moved 5", `${restless} after ${turns}`);
 const locks = ventureFile(dir, ".naive/locks");
 expect("every record lock is let go once the write ends", !existsSync(locks) || readdirSync(locks).length === 0);
 

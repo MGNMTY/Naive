@@ -7,12 +7,13 @@
 // 1 and 2 are computed from their children, so their outputs are not writers. A read never counts.
 //
 // Verdicts (record-placement.ts): a `contradicted` declaration always fails. A type with `no-writer`, and one whose
-// declaration is `unproved`, must be listed in packages/naive/src/checks/record-placement.json, and both lists may
-// only shrink. Record types outside the box (the method's and the workspace's) and derived types, which only the
+// declaration is `unproved`, must be listed in packages/naive/src/checks/record-placement.json. A type leaves the lists
+// or moves from no_writer to unproved when it gains its first writers; none joins them and none moves back, which
+// packages/daedalus/scripts/preflight-baselines.ts holds against main. So a new type lands with its writer declared. Record types outside the box (the method's and the workspace's) and derived types, which only the
 // projector writes, are not placed by this check.
 //
 //   node packages/naive/src/checks/check-record-placement.ts          check
-//   node packages/naive/src/checks/check-record-placement.ts --shrunk  print the lists with every entry dropped that no longer holds, never one added
+//   node packages/naive/src/checks/check-record-placement.ts --shrunk  print the lists with every entry dropped that no longer holds, or moved to unproved, never one added
 //   node packages/naive/src/checks/check-record-placement.ts --json   print every placement
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,19 +104,21 @@ export const placementProblems = (rows: readonly Placement[], baseline: Baseline
     for (const t of list) {
       const r = by.get(t);
       if (!r) problems.push(`${t}: listed under ${name} in ${BASELINE} but it is not a placed record type`);
+      else if (name === "no_writer" && r.verdict === "unproved") problems.push(`${t}: listed under ${name} in ${BASELINE} but it is now unproved; move it to unproved (--shrunk prints the lists with it moved)`);
       else if (r.verdict !== verdict && r.verdict !== "contradicted") problems.push(`${t}: listed under ${name} in ${BASELINE} but it is now ${r.verdict}; remove it (--shrunk prints the lists without it)`);
     }
   }
   return problems;
 };
 
-/** The baseline with every entry dropped that no longer holds. Never adds one. Pure. */
+/** The baseline with every entry dropped that no longer holds, and a type whose first writers place it below its
+ *  declared owner moved from no_writer to unproved. Never adds a type the lists do not hold. Pure. */
 export const shrink = (rows: readonly Placement[], baseline: Baseline): Baseline => {
   const verdict = new Map(rows.map((r) => [r.type, r.verdict]));
   return {
     ...baseline,
     no_writer: baseline.no_writer.filter((t) => verdict.get(t) === "no-writer"),
-    unproved: baseline.unproved.filter((t) => verdict.get(t) === "unproved"),
+    unproved: [...new Set([...baseline.no_writer, ...baseline.unproved])].filter((t) => verdict.get(t) === "unproved").sort(byString),
   };
 };
 
