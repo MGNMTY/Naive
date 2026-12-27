@@ -7,9 +7,10 @@
 // rules hold after it: who may read, who may know, what the public sees and what a list shows. It reads the records it
 // follows from through the store it is given, so a read as of a past time follows from what those records said then.
 import { Effect } from "effect";
-import { IoError, type NaiveError } from "../core/effect/errors.ts";
+import { IoError, Refused, type NaiveError } from "../core/effect/errors.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { summaryOf, DAY_FILE } from "../engine/activity.ts";
+import { impactOf, mergedDecisions } from "../engine/impact.ts";
 import { localDate, zoneOf } from "../platform/clock.ts";
 import type { ComputedOnRead } from "../records/computed-on-read.ts";
 import type { Activity, Venture } from "../records/types/records.d.ts";
@@ -44,8 +45,19 @@ const activitySummary = Effect.fnUntraced(function* (ask: Ask): Effect.fn.Return
   return summaryOf(venture?.id ?? days[0]?.venture ?? "", zone, days, localDate(ask.at, zone));
 });
 
+/** decisions/<id>.impact.json, the address of one decision's map. */
+const MAP = /^decisions\/([a-z0-9][a-z0-9-]*)\.impact\.json$/;
+/** A map follows from the marks and the where-used list, which keep no past, so a read of a past one is refused and not guessed. */
+const live = <A>(ask: Ask, work: () => A): Work<A> => ask.past
+  ? Effect.fail(new Refused({ rule: "computed-on-read", message: `the impact of a decision is worked out from marks that keep no past, so it cannot be read as of ${ask.at.toISOString()}`, hint: "read it with no reads_as_of" }))
+  : Effect.sync(work);
+
 const COMPUTATIONS: Readonly<Record<ComputedOnRead, Computation>> = {
   "activity-summary": one("operations/activity/_summary.json", activitySummary),
+  "decision-impact": {
+    list: (ask) => live(ask, () => mergedDecisions(ask.dir).map((id) => `decisions/${id}.impact.json`)),
+    read: (ask, path) => live(ask, () => { const id = MAP.exec(path)?.[1]; return id ? impactOf(ask.dir, id) : null; }),
+  },
 };
 
 /** A store that holds one computed record type: each read works the record out, and it has no write. */

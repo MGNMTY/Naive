@@ -6,38 +6,39 @@
 //      recorded (provenance derived_from and the where-used list, through stale.ts notify(); and the
 //      refs in packages/naive/src/records/data-model.json: a record whose type refers to a changed record's type), and
 //      marked stale through the existing revalidation marks;
-//   2. the map is written to <decision folder>/<id>.impact.json (packages/naive/src/records/decision-impact.schema.json);
-//   3. each function with affected records gets an open follow-up decision through propose(). Naive
-//      proposes; a person decides (EE-058). The note is an agent's draft, null until one writes it.
+//   2. each function with affected records gets an open follow-up decision through propose(). Naive
+//      proposes; a person decides (EE-058).
 //
-// merge() runs it at the end and returns the summary.
+// merge() runs it at the end and returns the summary. The map itself (packages/naive/src/records/decision-impact.schema.json)
+// is worked out by impactOf() when somebody reads governance/decision-impact/<id>, from the decision, what depends on
+// the changed records now, the marks and the follow-ups, and is kept nowhere (EE-639). Its note is always null.
 //
 //   node packages/naive/src/engine/impact.ts <venture dir> <decision id> [--json]
 //   mentura impact <decision> --venture <id>
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { decisionFile, propose, recordOf } from "./decisions.ts";
+import { join } from "node:path";
+import { decisionFile, decisionFiles, propose, recordOf, type ImpactSummary } from "./decisions.ts";
 import { HOME } from "./packages.ts";
-import { agentFromEnv, entries as provenance, type Entry, withoutVersion } from "../core/provenance.ts";
-import { mark, notify } from "./stale.ts";
+import { entries as provenance, type Entry, withoutVersion } from "../core/provenance.ts";
+import { LOCAL } from "../store/connectors/index.ts";
+import { markedBy, notify, readersOf } from "./stale.ts";
 import { isVentureDir, layoutOf, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { readDataModel } from "../records/index.ts";
-import { writeRecord } from "../store/record-write.ts";
 
 import type { DataModel, DecisionImpact, DecisionRecord } from "../records/types/records.d.ts";
 import { now } from "../platform/clock.ts";
 
-/** What a merge of a decision touches, as impact() returns it. */
-export type ImpactSummary = { file: string; affected: number; functions: { function: string; affected: number; proposed: string[] }[] };
-type FunctionImpact = { function: string; affected_records: string[]; stale: string[]; note: string | null; proposed_decisions: string[] };
+export type { ImpactSummary };
+type FunctionImpact = DecisionImpact["functions"][number];
 
 const MODEL: DataModel = readDataModel();
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const stamp = () => now().toISOString().replace(/\.\d+Z$/, "Z");
 
 /** Every venture function, in the order the impact map lists them. */
-export const FUNCTIONS: string[] = ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money", "operations"];
+export const FUNCTIONS = ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money", "operations"] as const satisfies readonly FunctionImpact["function"][];
+const NAMES: readonly string[] = FUNCTIONS;
 // A record type's function: its core package, with legal records under strategy, relationships under
 // customers, and the money and fund records named here.
 const EXTRA: Record<string, string | undefined> = { account: "customers", deal: "investors", "fund-thesis": "investors", "fund-terms": "investors", "money-summary": "money", venture: "strategy", "venture-profile": "strategy", founder: "people", people: "people" };
@@ -47,7 +48,7 @@ export function functionOf(file: string): string | null {
   const byType = t && (EXTRA[t] ?? PKG[String(HOME[t])] ?? HOME[t]);
   if (byType) return byType;
   const top = file.split("/")[0];
-  return FUNCTIONS.includes(top) ? top : PKG[top] ?? null;
+  return NAMES.includes(top) ? top : PKG[top] ?? null;
 }
 
 export { files as ventureRecords };
@@ -80,44 +81,64 @@ export function structural(dir: string, d: Pick<DecisionRecord, "merged" | "appl
   const log: Entry[] = all?.provenance ?? provenance(dir);
   const readers = log.filter((e) => (e.derived_from ?? []).some((x) => changed.includes(withoutVersion(x)))).map((e) => e.entity).filter((f) => !changed.includes(f) && !f.includes("://"));
   const records = [...new Set([...readers, ...byRefs(dir, changed, all?.files)])].sort();
-  const functions = [...new Set([...changed, ...records].map(functionOf).filter((f) => f !== null))].sort((a, b) => FUNCTIONS.indexOf(a) - FUNCTIONS.indexOf(b));
+  const functions = [...new Set([...changed, ...records].map(functionOf).filter((f) => f !== null))].sort((a, b) => NAMES.indexOf(a) - NAMES.indexOf(b));
   return { changed, records, functions };
 }
 
-/** Builds, writes and returns the impact map of a decision's merged version. */
-export function impact(dir: string, id: string, { via = "framework", proposeFollowUps = true } = {}): { ok: false; error: string; result?: undefined } | { ok: true; result: ImpactSummary; error?: undefined } {
+type Merged = { readonly version: number; readonly changed: string[] };
+/** What a decision's merged version changed, or why there is nothing to follow up. */
+function mergedOf(dir: string, id: string): { ok: false; error: string } | ({ ok: true } & Merged) {
   const file: string | undefined = decisionFile(dir, id);
   if (!file) return { ok: false, error: `no decision ${id}` };
   const d: DecisionRecord = load(ventureFile(dir, file));
   if (!d.merged) return { ok: false, error: `${id} was never merged: nothing changed yet (packages/naive/src/engine/impact.ts structural() shows what a merge would touch)` };
   const { version, files: changed = [] } = d.merged;
-  if (!changed.length) return { ok: false, error: `${id} names no applies_to: nothing changed` };
-  const at = join(dirname(file), `${id}.impact.json`);
-  const prior: DecisionImpact | null = existsSync(ventureFile(dir, at)) ? load(ventureFile(dir, at)) : null;
-  // The map of this merged version is already built and its records marked: a rerun returns it unchanged.
-  if (prior?.version === version) return { ok: true, result: summary(at, prior.functions) };
-  const why = `decision ${id} version ${version}`;
-  // Readers by provenance and the where-used list, marked by notify(); readers by data-model refs, marked here.
-  const readers: string[] = notify(dir, { source: "venture", paths: changed, version: String(version), via }).stale;
-  const refs = byRefs(dir, changed);
-  const marked = new Set<string>([...readers, ...mark(dir, refs.filter((f) => !readers.includes(f)), { paths: changed, version: String(version), reads: why, via })]);
-  const affected = [...new Set([...readers, ...refs])].filter((f) => !f.includes("://")).sort();
-  const functions = FUNCTIONS.map((fn): FunctionImpact => {
-    const recs = affected.filter((f) => functionOf(f) === fn);
-    const proposed: string[] = [];
-    if (recs.length && proposeFollowUps) {
-      const fid = `revise-${fn}-after-${id}-v${version}`.slice(0, 80).replace(/-+$/, "");
-      const p = propose(dir, { at: fn, id: fid, question: `Revise ${recs.join(", ")} after ${id} version ${version}?`, decides: { path: recs[0] } }, { agentId: "naive-impact", via });
-      if (p.ok) proposed.push(fid);
-    }
-    return { function: fn, affected_records: recs, stale: recs.filter((f) => marked.has(f)), note: null, proposed_decisions: proposed };
-  });
-  const out = { decision: id, version, changed, functions, built_at: stamp() };
-  writeRecord(dir, at, out, { agent: agentFromEnv("agent", via, { id: "naive-impact" }), activity: prior ? "write" : "create", derived_from: [file], note: `impact map of ${why}` });
-  return { ok: true, result: summary(at, functions, affected.length) };
+  return changed.length ? { ok: true, version, changed } : { ok: false, error: `${id} names no applies_to: nothing changed` };
 }
 
-const summary = (file: string, functions: FunctionImpact[], affected = functions.reduce((n, f) => n + f.affected_records.length, 0)): ImpactSummary => ({ file, affected, functions: functions.filter((f) => f.affected_records.length).map((f) => ({ function: f.function, affected: f.affected_records.length, proposed: f.proposed_decisions })) });
+/** The id of the follow-up one function gets after a merged version. */
+const followUp = (fn: string, id: string, version: number): string => `revise-${fn}-after-${id}-v${version}`.slice(0, 80).replace(/-+$/, "");
+
+/**
+ * The impact map of a decision's merged version, worked out from what the records say now: what depends on the changed
+ * records, by provenance, the where-used list and data-model refs; which of them the merge marked stale; and the
+ * follow-ups that exist. A record the merge marked stays on the map after it stops depending on the change. Null for a
+ * decision that was never merged or changed nothing. Marks, proposes and writes nothing.
+ */
+export function impactOf(dir: string, id: string): DecisionImpact | null {
+  const m = mergedOf(dir, id);
+  if (!m.ok) return null;
+  const marked = new Set(markedBy(dir, id, String(m.version)) ?? []);
+  const affected = [...new Set([...readersOf(dir, LOCAL, m.changed).keys(), ...byRefs(dir, m.changed), ...marked])].filter((f) => !f.includes("://")).sort();
+  const functions = FUNCTIONS.map((fn): FunctionImpact => {
+    const recs = affected.filter((f) => functionOf(f) === fn);
+    const fid = followUp(fn, id, m.version);
+    return { function: fn, affected_records: recs, stale: recs.filter((f) => marked.has(f)), note: null, proposed_decisions: decisionFile(dir, fid) ? [fid] : [] };
+  });
+  return { decision: id, version: m.version, changed: m.changed, functions, built_at: stamp() };
+}
+
+/** Every decision whose merge has an impact map: the ids, in order. */
+export const mergedDecisions = (dir: string): string[] => decisionFiles(dir).map((f): DecisionRecord => load(ventureFile(dir, f))).filter((d) => d.merged?.files?.length).map((d) => d.id).sort();
+
+/** Follows a decision's merged version up, once: marks what depends on it stale, proposes a follow-up for each function
+ *  that has such a record, and returns the summary. A second run marks nothing and proposes only a follow-up the first
+ *  run did not reach. */
+export function impact(dir: string, id: string, { via = "framework", proposeFollowUps = true } = {}): { ok: false; error: string; result?: undefined } | { ok: true; result: ImpactSummary; error?: undefined } {
+  const m = mergedOf(dir, id);
+  if (!m.ok) return m;
+  const version = String(m.version);
+  if (markedBy(dir, id, version) === null) notify(dir, { source: LOCAL, paths: m.changed, version, decision: id, also: { files: byRefs(dir, m.changed), reads: `decision ${id} version ${version}` }, via });
+  const marked = markedBy(dir, id, version) ?? [];
+  if (proposeFollowUps) for (const fn of FUNCTIONS) {
+    const recs = marked.filter((f) => functionOf(f) === fn);
+    const fid = followUp(fn, id, m.version);
+    if (recs.length && !decisionFile(dir, fid)) propose(dir, { at: fn, id: fid, question: `Revise ${recs.join(", ")} after ${id} version ${version}?`, decides: { path: recs[0] } }, { agentId: "naive-impact", via });
+  }
+  const map = impactOf(dir, id);
+  const functions = (map?.functions ?? []).filter((f) => f.affected_records.length).map((f) => ({ function: f.function, affected: f.affected_records.length, proposed: f.proposed_decisions }));
+  return { ok: true, result: { affected: functions.reduce((n, f) => n + f.affected, 0), functions } };
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, id] = process.argv.slice(2);
@@ -126,5 +147,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!r.ok) { console.error(r.error); process.exit(1); }
   const result = r.result;
   if (process.argv.includes("--json")) console.log(JSON.stringify(result, null, 2));
-  else console.log(result.functions.length ? result.functions.map((f) => `${f.function.padEnd(11)} ${f.affected} affected${f.proposed.length ? `; proposed ${f.proposed.join(", ")}` : ""}`).join("\n") + `\nwritten to ${result.file}` : `nothing depends on what ${id} changed; written to ${result.file}`);
+  else console.log(result.functions.length ? result.functions.map((f) => `${f.function.padEnd(11)} ${f.affected} affected${f.proposed.length ? `; proposed ${f.proposed.join(", ")}` : ""}`).join("\n") : `nothing depends on what ${id} changed`);
 }

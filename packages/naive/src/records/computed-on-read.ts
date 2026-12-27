@@ -11,7 +11,7 @@
 import { globRegExp, readDataModel } from "./index.ts";
 
 /** The record types nothing stores. A type joins this list when its computation exists and its readers use it. */
-export const COMPUTED_ON_READ = ["activity-summary"] as const satisfies readonly string[];
+export const COMPUTED_ON_READ = ["activity-summary", "decision-impact"] as const satisfies readonly string[];
 export type ComputedOnRead = (typeof COMPUTED_ON_READ)[number];
 
 /** Whether a record type is worked out when it is read. */

@@ -139,7 +139,7 @@
     "packages/naive/src/engine/generators/standard.ts": { "fs-sync": 1 },
     "packages/naive/src/engine/handoff-review.ts": { "fs-sync": 3, "throw-error": 1, "async-fn": 1 },
     "packages/naive/src/engine/harness-sandbox.ts": { "fs-sync": 5, "run-effect": 1 },
-    "packages/naive/src/engine/impact.ts": { "fs-sync": 4 },
+    "packages/naive/src/engine/impact.ts": { "fs-sync": 3 },
     "packages/naive/src/engine/init-venture.ts": { "fs-sync": 22, "spawn-sync": 1 },
     "packages/naive/src/engine/interview-coding.ts": { "fs-sync": 4, "throw-error": 1, "run-effect": 1, "async-fn": 1 },
     "packages/naive/src/engine/kinds/document.ts": { "throw-error": 1 },
