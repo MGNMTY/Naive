@@ -498,14 +498,14 @@ if (cmd === "propose") {
 }
 
 if (cmd === "understand") {
-  // The Understand gate (EE-069): the founder has looked over the map and the graph, corrected what
-  // Mentura got wrong, and confirms the understanding before the ideas are routed.
+  // The Understand gate (EE-069): the founder has looked over the map, and the graph worked out from it,
+  // corrected what Mentura got wrong, and confirms the understanding before the ideas are routed.
   const venture = opt("venture"), dir = venture && ventureDir(venture, workspace);
   if (!dir) usage();
-  const hits = ["purpose/ideas/map.mdx", "purpose/ideas/graph.json"].filter((f) => existsSync(ventureFile(dir, f)));
+  const hits = ["purpose/ideas/map.mdx"].filter((f) => existsSync(ventureFile(dir, f)));
   if (!hits.length) { console.error(`${venture} has no idea map yet: map the idea dump first (purpose/ideas)`); process.exit(1); }
   if (!(await typed("ideas", `Confirming Mentura's understanding of your ideas: ${hits.join(", ")}`, "Your ideas are routed to their records from this understanding."))) { console.error("not confirmed: the confirmation did not match"); process.exit(1); }
-  for (const f of hits) record(dir, { entity: f, route: f.endsWith(".mdx") ? "purpose/ideas" : "purpose/ideas/graph", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
+  for (const f of hits) record(dir, { entity: f, route: "purpose/ideas", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
   out("confirmed: ideas");
   process.exit(0);
 }

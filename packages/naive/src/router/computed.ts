@@ -10,6 +10,7 @@ import { Effect } from "effect";
 import { IoError, Refused, type NaiveError } from "../core/effect/errors.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { summaryOf, DAY_FILE } from "../engine/activity.ts";
+import { MAPS, businessIn, graphFrom } from "../engine/idea-graph.ts";
 import { impactOf, mergedDecisions } from "../engine/impact.ts";
 import { localDate, zoneOf } from "../platform/clock.ts";
 import type { ComputedOnRead } from "../records/computed-on-read.ts";
@@ -45,6 +46,15 @@ const activitySummary = Effect.fnUntraced(function* (ask: Ask): Effect.fn.Return
   return summaryOf(venture?.id ?? days[0]?.venture ?? "", zone, days, localDate(ask.at, zone));
 });
 
+/** The graph of the idea map as of the time asked about, from the first place that keeps one. */
+const ideaGraph = Effect.fnUntraced(function* (ask: Ask): Effect.fn.Return<unknown, NaiveError, VentureServices> {
+  for (const source of MAPS) {
+    const map = yield* textAt(ask, source);
+    if (map !== null) return yield* graphFrom(map, { ...businessIn(yield* jsonAt<Venture>(ask, "venture.json")), source });
+  }
+  return null;
+});
+
 /** decisions/<id>.impact.json, the address of one decision's map. */
 const MAP = /^decisions\/([a-z0-9][a-z0-9-]*)\.impact\.json$/;
 /** A map follows from the marks and the where-used list, which keep no past, so a read of a past one is refused and not guessed. */
@@ -58,6 +68,7 @@ const COMPUTATIONS: Readonly<Record<ComputedOnRead, Computation>> = {
     list: (ask) => live(ask, () => mergedDecisions(ask.dir).map((id) => `decisions/${id}.impact.json`)),
     read: (ask, path) => live(ask, () => { const id = MAP.exec(path)?.[1]; return id ? impactOf(ask.dir, id) : null; }),
   },
+  "idea-graph": one("ideas/graph.json", ideaGraph),
 };
 
 /** A store that holds one computed record type: each read works the record out, and it has no write. */

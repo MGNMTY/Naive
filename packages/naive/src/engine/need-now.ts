@@ -154,8 +154,12 @@ export function neededRecords(needs: readonly CheckpointNeed[]): Map<string, Che
   return out;
 }
 
+const priors = (): { suggest: number; records: Record<string, Prior> } => load(join(root, "packages/naive/src/engine/need-now.json"));
+/** What each phase needs of each record type before any fact about a business is known. */
+export const basePriors = (): Readonly<Record<string, Prior | undefined>> => priors().records;
+
 export function needNow(dir: string) {
-  const N: { suggest: number; records: Record<string, Prior> } = load(join(root, "packages/naive/src/engine/need-now.json"));
+  const N = priors();
   const model: DataModel = readDataModel();
   const f = factsOf(dir);
   const v = load(ventureFile(dir, "venture.json"));
