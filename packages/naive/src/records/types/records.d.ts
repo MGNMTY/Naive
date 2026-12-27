@@ -3669,6 +3669,8 @@ export type EmergencyPlan = {
    * @format date
    */
   review_due?: string;
+  /** The plan this one replaces, by id. The old one stays in force until a person approves this one */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date

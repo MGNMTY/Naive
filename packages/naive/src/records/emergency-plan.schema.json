@@ -235,6 +235,11 @@
       "format": "date",
       "description": "The day it is next read against the place as it then is"
     },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The plan this one replaces, by id. The old one stays in force until a person approves this one"
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -9,7 +9,7 @@
     "effect": [],
     "edge_cases": [],
     "acceptance": ["packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"],
-    "skeleton": "cb64cbd7b9febc03b11e812921f4bed70ccee325",
+    "skeleton": "baffe41ae33877a26f99fca4c1eb1138f11496a8",
     "frozen": [
       "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts",
       "packages/naive/src/functions/capabilities/new-types-check-for-tests.ts",
@@ -17,6 +17,6 @@
       "packages/naive/src/functions/capabilities/new-types.ts",
       "packages/naive/src/functions/capabilities/new-record-types.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA for the types; the answer to cmsg_01TRojivaFzywKqAKrsycdv81PAY2256uv73dBiWteyHWP for the two corrected tests"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA for the types; the answer to cmsg_01TRojivaFzywKqAKrsycdv81PAY2256uv73dBiWteyHWP for the two corrected tests; cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD for the field that names the plan a new one replaces"
   }
 }
