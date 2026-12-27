@@ -9,7 +9,7 @@ import { readJson } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { readDataModel } from "../../records/index.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
-import { resolve as resolveRoute, routes } from "../../records/routes/routes.ts";
+import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { folderRecords } from "../../store/records-folder.ts";
 import { type KeptType, type RecordAt, type RecordsError, versionOf } from "../../store/records.ts";
 import { isVentureView, type VentureFields, viewOf } from "../venture-views.ts";
@@ -59,20 +59,6 @@ export const onlyIdOf = (type: string): string | null => {
   if (isVentureView(typeAt(type))) return typeAt(type);
   const files = filesOf(type);
   return files.length > 0 && files.every((f) => !f.includes("/*")) ? idOfFile(files[0]!) : null;
-};
-
-/** The record a business file holds, by its type and id (`competitors/acme.json`), or null for a file that is no record's. Pure. */
-export const recordInFile = (file: string): { readonly type: string; readonly id: string } | null => {
-  for (const r of routes()) {
-    if (r.kind !== "record" || "view_of" in r) continue;
-    for (const f of r.files ?? []) {
-      const [before = "", after] = f.split("*");
-      if (after === undefined) { if (f === file) return { type: r.record, id: idOfFile(f) }; continue; }
-      const id = file.startsWith(before) && file.endsWith(after) ? file.slice(before.length, file.length - after.length) : "";
-      if (id && !id.includes("/")) return { type: r.record, id };
-    }
-  }
-  return null;
 };
 
 /** The route of one record of a type: the type's own when it is a single record (`strategy/problem`), and one of its items when it keeps many. */
