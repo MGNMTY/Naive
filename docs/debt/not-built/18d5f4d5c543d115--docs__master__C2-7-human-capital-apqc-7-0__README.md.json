@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+  "anchor": "18d5f4d5c543d115",
+  "owner": "F-master",
+  "text": "| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); a process whose required inputs are ready starts at once ([EE-542](../../decisions/EE-542.json)), not built (owner F-master) |"
+}
