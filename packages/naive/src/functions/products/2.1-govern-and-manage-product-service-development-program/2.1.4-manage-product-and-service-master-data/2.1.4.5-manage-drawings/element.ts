@@ -3,14 +3,15 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_4 } from "../../../handles.ts";
-import { AccessAndRetentionDecision, DataAccessDecision, ProductsAgent, WorkItem } from "../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, DataAccessDecision, ProductsAgent } from "../../../../shared/owed.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Project } from "../../../../../records/types/project.record.ts";
 
 // APQC PCF 8.0, element 11745, name: "Manage drawings"
 // APQC PCF 8.0, element 11745, definition: "Administering the specifications of the product/service and ensure accessibility for product alteration/new product development."
 // Ours, printed from the slots below, name: "Keep the information about a product's shape and layout, as drawn"
-// Ours, printed from the slots below, definition: "Keep the information about a product's shape and layout, as drawn, so that anyone who may see it can rely on what is on record about a product's shape and layout, as drawn. What it says is stated by the product record. Where it comes from is stated by the product capability record. What it is used for is stated by the work item record. That it is right is shown by nothing, because no record says how a drawing is checked against the product. Who may see and change it is stated by the data access decision. How long it is kept is stated by the access and retention decision. It starts when a capability moves to building, a capability moves to live, a supplier changes, a software release changes or someone asks for access to product data. It reads the product and product capability records. It is held to the term engine (EE-095) for classification terms and disclosure levels records. The products agent performs it. It writes the product record."
+// Ours, printed from the slots below, definition: "Keep the information about a product's shape and layout, as drawn, so that anyone who may see it can rely on what is on record about a product's shape and layout, as drawn. What it says is stated by the product record. Where it comes from is stated by the product capability record. What it is used for is stated by the project record. That it is right is shown by nothing, because no record says how a drawing is checked against the product. Who may see and change it is stated by the data access decision. How long it is kept is stated by the access and retention decision. It starts when a capability moves to building, a capability moves to live, a supplier changes, a software release changes or someone asks for access to product data. It reads the product and product capability records. It is held to the term engine (EE-095) for classification terms and disclosure levels records. The products agent performs it. It writes the product record."
 export const e2_1_4_5: Element = {
   id: "2.1.4.5", level: 4, parent: E2_1_4,
   pcf_id: 11745,
@@ -18,7 +19,7 @@ export const e2_1_4_5: Element = {
   object: proposed(objectOf(InformationTemplate, { of: Product, words: "a product's shape and layout, as drawn" }, {
     holds: proposed({ record: Product }, TEMPLATE_DRAFT),
     source: proposed({ record: ProductCapability }, TEMPLATE_DRAFT),
-    used_for: proposed({ record: WorkItem }, TEMPLATE_DRAFT),
+    used_for: proposed({ record: Project }, TEMPLATE_DRAFT),
     correct: proposed({ none: "no record says how a drawing is checked against the product" }, TEMPLATE_DRAFT),
     access: proposed({ decision: DataAccessDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),

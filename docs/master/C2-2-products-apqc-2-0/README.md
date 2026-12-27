@@ -126,7 +126,7 @@ The Bug and Register design configs also hold PersonOnly (a state only a person'
 
 `ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-Kinds the re-derivation owes and no contract holds yet: `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Two of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+Kinds the re-derivation owes and no contract holds yet: `version-scope`, `requirement`, `bill-of-materials`, `anatomy-answers`, and the two new record types of the needs, `warranty-policy` and `technology-assessment`. Two of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
 
 ## Runtime view
 
@@ -219,7 +219,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10 for every function's contract, and edge case E4, which places `ip-asset` here. |
 | The Strategy view | Owner of the validation records and of 14 inputs. |
 | The needs view | Needs N1 to N5 went through its procedure. |
-| The ownership view | Master records and folders for the twelve record types. |
+| The ownership view | Master records and folders for the eleven record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -265,7 +265,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | PD-1 | Products asks Strategy to record the customer tests of 2.3.2.2. Strategy keeps owning the interview and feedback records. | Torian, 2026-12-21 06:56Z, message cmsg_01TRojivaFzywKqAKrsycdv8EKjxbRPpzN4C2cxvCtLrFs |
 | PD-2 | `product-capability` is one record through its life, owned by 2.0, with a proposed state added. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8WPGbwGfcpwocHNxWxhyrAm |
 | PD-3 | Products writes and owns `bill-of-materials`. Supply chain reads it and never writes it. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8W9xdSgqXYcs2WWSM2UEmDz |
-| | Needs N1 to N5 (work item, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | Needs N1 to N5 (work item, since replaced by EE-615, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
 No decision record is written for PD-1 to PD-3 here. Each lands with the build that enforces it.
@@ -342,7 +342,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, and transitions tables for `version-scope` and `requirement`.
+- Not built; owner F-master: record schemas for `warranty-policy` and `technology-assessment`, and transitions tables for `version-scope` and `requirement`.
 - Then one build contract and one lifecycle model per kind listed under Build contracts.
 - The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
 - The refusals of conditions PR-1 to PR-3 at the door.
@@ -352,6 +352,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The findings table (a measurement, already in the assessments file) is replaced by a link.
 - The light fold's table "The contract each process should have" is replaced by the processes page and the contract page. Its row for 2.1.3 said the process was record-less; it writes `ip-asset`.
-- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes work items (need N1).
+- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes the build work on the `project` record (need N1, replaced by EE-615).
 - The draft's list of three person choices is replaced by decisions PD-1 to PD-3.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.

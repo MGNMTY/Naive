@@ -15,7 +15,7 @@ Definition: Keeps the set of products the business offers right for the market a
 | Activity | What it adds |
 |---|---|
 | 2.1.1.1 Evaluate performance of existing products/services against market opportunities | each product judged against the core product and the market (anatomy-answers), and computed product performance |
-| 2.1.1.2 Confirm alignment of product/service concepts with business strategy | the core product fixed in anatomy-input, and a computed alignment of every concept with goals, initiatives and the value proposition |
+| 2.1.1.2 Confirm alignment of product/service concepts with business strategy | the core product confirmed from the facts already kept about it, with no record of its own (EE-615), and a computed alignment of every concept with goals, initiatives and the value proposition |
 | 2.1.1.3 Prioritize and select new product/service concepts | the selected concepts: a new product card where a concept is a new product, and a priority on each selected capability |
 | 2.1.1.4 Plan and develop cost and quality targets | cost and quality targets on each product card, and a request to Finance for the budget |
 | 2.1.1.5 Specify development timing targets | target dates on each version scope |
@@ -26,8 +26,8 @@ Definition: Keeps the set of products the business offers right for the market a
 | Trigger | intake (a first run writes the first product card), a new proposed capability, Strategy's request to refine a business unit, or the quarterly portfolio review |
 | End state | every product judged and aligned; the founder accepted the selection and the targets |
 | Primary output | product |
-| Outputs | product (Stored); anatomy-input (Stored); anatomy-answers (Stored); product-capability (Stored); version-scope (Stored); product-performance (Computed); portfolio-alignment (Computed); decision: concept selection (Decision); request: budget for targets (Request); request: open project (Request) |
-| Inputs | product (own); anatomy-input (own); product-capability (function); bug (function); goal (boundary); strategic-initiative (boundary); value-proposition (boundary); business-model (boundary); market-analysis (boundary); competitor (boundary); stakeholder-profile (boundary); budget (boundary); money-summary (computed); product-market-fit (computed) |
+| Outputs | product (Stored); anatomy-answers (Stored); product-capability (Stored); version-scope (Stored); product-performance (Computed); portfolio-alignment (Computed); decision: concept selection (Decision); request: budget for targets (Request); request: open project (Request) |
+| Inputs | product (own); product-capability (function); bug (function); goal (boundary); strategic-initiative (boundary); value-proposition (boundary); business-model (boundary); market-analysis (boundary); competitor (boundary); stakeholder-profile (boundary); budget (boundary); money-summary (computed); product-market-fit (computed) |
 | Controls | goals and the value proposition (Strategy); decision rights; venture phase |
 | Mechanisms | products agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | share of products with a current judgment; concepts selected that align with a goal; total cost of generating ideas per 1,000 of revenue (APQC 103683) |
@@ -53,7 +53,7 @@ Definition: Takes products and capabilities through their life: plans what a lau
 | End state | the version shipped or the product retired, the indicators current and the review decided |
 | Primary output | version-scope |
 | Outputs | version-scope (Stored); product (Stored); product-capability (Stored); post-launch-review (Computed); decision: continue, change or stop (Decision); request: launch (Request); request: retire (Request) |
-| Inputs | version-scope (own); product (own); product-capability (function); bug (function); work-item (function); software-release (boundary); validation-feedback (boundary); support-case (boundary); money-summary (computed); product-market-fit (computed); relationship (boundary) |
+| Inputs | version-scope (own); product (own); product-capability (function); bug (function); project (venture); software-release (boundary); validation-feedback (boundary); support-case (boundary); money-summary (computed); product-market-fit (computed); relationship (boundary) |
 | Controls | decision rights; publication policy (what a launch may say) |
 | Mechanisms | products agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | days from version commit to shipped; share of launches with a post launch review |

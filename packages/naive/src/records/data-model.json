@@ -1159,20 +1159,6 @@
       "note": "Scores per product per question; the matrix is rendered from them"
     },
     {
-      "id": "anatomy-input",
-      "layer": "purpose",
-      "function": "products",
-      "level": "venture",
-      "data": "master",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "instance/**/product/anatomy/*.json",
-        "instance/**/purpose/anatomy/*.json"
-      ],
-      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura"
-    },
-    {
       "id": "decision",
       "source_role": "of-record",
       "layer": "knowledge",
@@ -5032,13 +5018,13 @@
     {
       "id": "project",
       "layer": "operations",
-      "function": "capabilities",
+      "function": null,
       "level": "venture",
       "data": "master",
       "schema": "packages/naive/src/records/project.schema.json",
       "generator": "packages/naive/src/engine/generators/project.ts",
       "route": "capabilities/projects",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/capabilities/projects/*.json",
         "packages/naive/src/records/examples/**/capabilities/projects/*.json"
@@ -7722,6 +7708,10 @@
     }
   ],
   "ignore": [
+    {
+      "path": "instance/**/product/anatomy/*.json",
+      "reason": "A file a business may still hold from the record type anatomy-input, dropped by EE-615 because it mostly repeats facts kept elsewhere. The file stays and nothing reads it"
+    },
     {
       "path": "docs/decisions/EE-*.json",
       "reason": "One decision of the schema's log. Readers compose the log from these files and from docs/decisions/log.json, so two pull requests that each add a decision write different files. An entry is not a record of its own"
