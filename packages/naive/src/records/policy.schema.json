@@ -140,6 +140,7 @@
             "enum": [
               "legal",
               "regulatory",
+              "political",
               "financial",
               "operational",
               "security",
