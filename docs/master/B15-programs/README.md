@@ -40,7 +40,7 @@ This view says how an element's work is written and run: the program of a level 
 | Founder and the people of a business | Work done in the business's name follows instructions a person put in force; nothing waits on them forever, and nothing a model writes decides what happens next. |
 | Role holders who answer person steps | Which tasks their role performs, and that a person step sits only where a value, a decision or a commitment is written. |
 | Actors who perform tasks (digital workers, Claude threads, Hermes, any harness) | One work instruction per step they take, compiled into their harness as an agent pack, and the tools their role's reach allows, no more. |
-| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions (claim only complete specs, never design in a build, shrink-only baselines). |
+| Builders of Naive | The program constructors, the step grammar, the checks and the builder work instructions. |
 | Authors of every other view | One run kind, one trigger rule, one person-wait rule and one retire act to cite. |
 | Auditors | Every run pinned to a program version, every output naming the input versions it read, and every work instruction in force by a person's act. |
 
@@ -150,31 +150,31 @@ All 16 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 
 ### 8.1 A run is pinned to the program version it started on
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
+[Rules and model check](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
+[Rules and model check](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
+[Rules and model check](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, built).
 
 ### 8.4 The other rules
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
+[Rules](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Full rules, escalation ladder, and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
+[Rules, escalation ladder and model check](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
+[Rules](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
+[Rules and model check](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
 ### 8.12 One run per subject
 
