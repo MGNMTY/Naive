@@ -119,33 +119,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `process` | Process | 13.1 (13.1.4 and 13.1.5) | 13.1 | [process.json](kinds/process.json) |
 | `postmortem` | Postmortem | 13.3.3 | 13.3 | [postmortem.json](kinds/postmortem.json) |
 
-A business process and a postmortem have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Process" as Process {
-    state "draft" as process_draft
-    state "active" as process_active
-    state "retired" as process_retired
-    [*] --> process_draft: draft !
-    process_draft --> process_active: adopt
-    process_active --> process_retired: retire
-    process_draft --> process_retired: drop draft !
-    process_retired --> [*]
-  }
-  state "Postmortem" as Postmortem {
-    state "draft" as postmortem_draft
-    state "reviewed" as postmortem_reviewed
-    state "closed" as postmortem_closed
-    [*] --> postmortem_draft: draft !
-    postmortem_draft --> postmortem_reviewed: review
-    postmortem_reviewed --> postmortem_draft: send back
-    postmortem_reviewed --> postmortem_closed: close
-    postmortem_closed --> [*]
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`capabilities-door-test.ts`](../../../packages/naive/src/interfaces/tests/capabilities-door-test.ts) runs them.
+A business process and a postmortem have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guard that a postmortem closes only when each of its actions is done or dropped. An action has a status and no id, so it cannot be a node of its own until its schema gives it one.
 
@@ -237,32 +211,7 @@ sequenceDiagram
 6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
 7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
 
-### Scenario 3: two people act on one postmortem, and a process dies (13.3.3)
-
-Trigger: the founder sends a postmortem back to be written again while a co-founder closes it. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: send M back
-  Note over D: postmortem:M: reviewed, and the move is judged from it
-  B->>D: close M
-  D->>T: closed, by the co-founder
-  Note over D: postmortem:M: reviewed to closed
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: postmortem:M: stays closed
-```
-
-1. The founder sends M back, because a cause is missing. Node `postmortem:M`: reviewed. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder closes M. Node `postmortem:M`: reviewed to closed (`close`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `postmortem:M`: stays closed.
-4. Failure: without that compare, a closed postmortem would stand as a draft again, and a retired process would come back the same way (Process-norecheck.cfg, Postmortem-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Process-anyone.cfg, Postmortem-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Process-logfirst.cfg, Postmortem-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: M is closed once, and the founder, told so, writes what was missing as a postmortem of its own.
+On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333).
 
 ## Relationships
 
@@ -363,6 +312,40 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions; decided: the second definition is refused until a person renames it or uses the first (EE-593) |
 | 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in; decided: it goes on hold with its unfinished items listed, and a person closes it (EE-593) |
 | 12 | answered | a person adopts, activates, accepts and sets targets; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `process` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/process.json)) |
+| 2 | open | not built (owner F-master): an adopted process is not looked at again when a function or a measure it names changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | not applicable | a draft has no date to be adopted by; it stays a draft until a person decides |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | a process description stays inside the business |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333)) |
+| 11 | answered | code drops a draft, only a person retires an adopted process, and retired is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `postmortem` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/postmortem.json)) |
+| 2 | not applicable | it records what happened on one day, which does not change |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of a postmortem that waits for its review or of an action past its date |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | a postmortem stays inside the business |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333)) |
+| 11 | answered | a person sends a review back or closes it, and closed is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 
