@@ -1,0 +1,34 @@
+{
+  "id": "action-property-read",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-27-kit-fixes",
+  "decisions": [
+    "EE-359"
+  ],
+  "no_design": "A bug fix with no design choice: one pattern that reads TLC's output also takes the small p TLC writes for a broken action property, so a model's bug config that breaks one can be a known-bad case. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. No message of Torian's asked for this fix. agreed_by names EE-359, the decision that makes the TLA+ bug paths cases of the canary, which the reader failed to serve.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a bug config breaks an action property, which TLC reports with a small p, and the canary must read the rule it broke and not a run that could not start",
+        "test": "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a broken temporal property, which TLC reports with a capital P, still reads as its rule",
+        "test": "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "EE-359"
+  }
+}

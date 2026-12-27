@@ -1,0 +1,46 @@
+{
+  "id": "record-obligations-baseline",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-27-kit-fixes",
+  "decisions": [
+    "EE-409"
+  ],
+  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. The test did fail before the code, at commit 409905050f, where this record was not yet written. No message of Torian's asked for this change. agreed_by names EE-409, which covers the registered file that may only shrink. EE-409 does not say that a count below its baseline fails. That rule is the agents' choice, asked for by the project's coordinator, and it waits for Torian to see it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-409",
+        "case": "a count rises above its baseline and the check fails",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a fix lowers the baseline and must never raise one that is too low",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/check-record-obligations.ts",
+        "case": "a count falls below its baseline and nobody lowers it, so a later change could grow back into the room",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/check-record-obligations.ts",
+        "case": "one count rises while another falls, and the total must not hide it",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "EE-409"
+  }
+}
