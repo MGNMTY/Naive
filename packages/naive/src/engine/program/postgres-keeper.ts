@@ -15,11 +15,13 @@ import { Request } from "../../records/types/request.record.ts";
 import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
 import { type Read, Records, type RecordsShape, type Session, type Value } from "../../store/postgres/records.ts";
+import type { WorkflowRun } from "../due.ts";
 import { RecordMissing, requestFor } from "./import.ts";
 import { Keeper, type KeeperShape, type Rested, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { onlyIdOf, typeAt } from "./records.ts";
+import { onRecords } from "./rule-files.ts";
 import { isLive } from "./subject.ts";
 
 const REQUESTS = Request.route ?? "operations/requests";
@@ -40,7 +42,7 @@ const namedBy = (route: string): Omit<Read, "n"> => {
 };
 
 /** The keeper of one business for the person who signed in. A person's answer counts only when it is theirs. */
-export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"]): KeeperShape => {
+export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"], dir: string): KeeperShape => {
   const speaking = (actor: string): Session => ({ ...person, via: person.via ?? actor });
   const run = speaking("a run"), lockOf = (what: string) => `${person.business} ${what}`;
   const read = (place: string) => records.list(run, typeAt(place)).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
@@ -92,6 +94,9 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
   }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
 
+  /** The line each finished run left, the oldest first. */
+  const runLog = asRun(sql<{ ended: WorkflowRun }>`select ended from run where ended is not null order by closed`).pipe(Effect.map((rows) => rows.map((r) => r.ended)));
+
   /** Changes the open run of one name. */
   const onRun = (name: string, set: ReturnType<typeof sql<object>>) => Effect.asVoid(asRun(sql`update run set ${set} where name = ${name} and closed is null`));
   const json = (v: unknown) => sql`${JSON.stringify(v ?? null)}::text::json`;
@@ -137,6 +142,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     }).pipe(Effect.mapError(told)),
     walks: false,
     hold: (record) => Effect.asVoid(lock(`record ${record}`, true)),
+    answer: (rule) => onRecords(read, dir, rule, runLog),
     text: () => Effect.fail(notYet("reading a raw source")),
     stranger: (name) => Effect.succeed(name === person.person && person.via === null ? null : `${name} is not who is signed in here`),
     lacks: (name, right) => asRun(sql<{ ok: boolean }>`select i_can('approve', '*') as ok`).pipe(Effect.map((rows) => name === person.person && rows[0]?.ok ? null : `${name} may not say yes to this: it needs the right ${right}`)),
@@ -208,5 +214,5 @@ const onJobs = (run: string) => jobsEngine(run).pipe(Layer.provide(JobsDatabase)
 /** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
 export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {
   const records = yield* Records, sql = yield* SqlClient.SqlClient, who = yield* records.connect(token);
-  return yield* work(who).pipe(Effect.provideService(Keeper, () => postgresKeeper(records, sql, who, onJobs)));
+  return yield* work(who).pipe(Effect.provideService(Keeper, (dir) => postgresKeeper(records, sql, who, onJobs, dir)));
 });

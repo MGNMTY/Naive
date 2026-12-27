@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "e47654a40c927aff",
+  "owner": "L4",
+  "text": "- On Postgres a rule about the business's phase, the functions it runs or the businesses nested in it is refused, because keeping those there is not built. Eleven `when` rules ask for one: 1.2.3.6, 1.2.5.5, 1.2.7.1, 2.2.3.3, 3.5.1.2, 6.1.1, 8.1.2.3, 8.2.1.3, 11.1.2.7, 11.1.2.8 and 13.5.1.2."
+}

@@ -96,6 +96,7 @@
     "older-inputs-by-whom",
     "refill-on-postgres",
     "runs-on-postgres",
+    "rules-read-the-tables",
     "runs-side-by-side",
     "done-suite-plan",
     "done-suite",
