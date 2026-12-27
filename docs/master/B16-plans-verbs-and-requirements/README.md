@@ -85,7 +85,7 @@ Agreed 2026-12-15 22:24Z to 2026-12-16 00:27Z (message cmsg_01TRojivaFzywKqAKrsy
 |---|---|
 | Purpose | Unify plans (commitments and expectations), verb frames, element failure-mode declarations and requirement discovery into one platform-independent metamodel so every commitment is backed by live funds and every failure has a declared handler. |
 | Function | Classify plans by schedule and stance; map each verb+object frame to its output type, controls, instruments, mechanisms, person step and failure template (T1 to T9); narrow verbs and objects down levels 1 to 6; discover requirements from verb ancestors and check parent wiring; gate project starts on live derived funds availability. |
-| Authority | Only a person commits a plan version (`PersonCommits`), decides a budget allocation (roadmap owner proposes, Finance holder decides), confirms a none-found market outcome (`NoneMetOnlyApproved`), or resolves a defunded project wait (deadline climbs to CEO, never a model). |
+| Authority | Only a person commits a plan version (`PersonCommits`), decides a budget allocation (roadmap owner proposes, Finance holder decides), confirms a none-found market outcome (`NoneMetOnlyApproved`), or resolves a defunded project wait (deadline climbs to CEO, never a model). Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | Committed plan version lifecycle: draft -> proposed -> committed -> superseded (plus withdrawn), with at most one version in force (`OneInForce`) and no dangling placed items (`NoDanglingItems`). Commitment guards are acyclic; proposal loops are bounded by policy rounds; computations are acyclic or bounded solvers. |
 | Structure | Plan classes (stored versions/assumptions, computed state/variance, compiled documents), verb-frame catalog rows on the Naive platform, element Effect declarations (Success, Failures, Requirements), and encumbrance allocations per budget line. |
 | Derivation | Funded state is derived on every read from live balance facts (cash fetched from bank + policy inflows - committed spend), never stored (`NoUncoveredStart`). Balance origin sets grade: bank-fetched is "original", person-stated is "funded (stated)", harness-claimed never counts. Plan as a whole is a derived union of its classes. |
@@ -290,7 +290,7 @@ Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 
 - **Functional suitability (completeness and correctness):** Every element verb+object frame declares its output class, instruments, ending bound and failure handlers; zero unhandled failures may reach level 1; obligations and infringements cannot remain silent prose notes.
 - **Reliability (fault tolerance and freshness):** Live funds derivation prevents uncovered project starts; source SHA-256 hashing catches vanished or mutated evidence; proposal cycles and solvers are bounded.
-- **Security (integrity and authority):** Only a person commits a plan, allocates funds, approves a none-found market, or decides a defunded project's fate; allocations serialize at the door.
+- **Security (integrity and authority):** Until the business sets limits (EE-542), only a person commits a plan, allocates funds, approves a none-found market, or decides a defunded project's fate; allocations serialize at the door.
 
 
 ### Conditions
@@ -298,7 +298,7 @@ Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | B16-C1 | At most one committed version of a plan may be in force at a time. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`OneInForce`) |
-| B16-C2 | Only a person may commit a plan version. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`PersonCommits`) |
+| B16-C2 | Until the business sets limits (EE-542), only a person may commit a plan version. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`PersonCommits`) |
 | B16-C3 | A committed plan version may place only items that exist at commit time. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`NoDanglingItems`) |
 | B16-C4 | A project must not start building unless funded is derived live on read from an original, fresh balance covering its encumbrance. | model invariant | [funds-design.cfg](models/plan/funds-design.cfg) (`NoUncoveredStart`) |
 | B16-C5 | A genuinely empty market (none-found) must reach met only when a person approves the none-found outcome. | model invariant | [nonefound-design.cfg](models/failure-modes-1-1-1/nonefound-design.cfg) (`EventuallyMet`, `NoneMetOnlyApproved`) |
@@ -339,7 +339,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 9 | open | A connector send that follows a commit (for example to a product tool) is held until the commit is signed; the outbound sync rule for plans is not built. |
 | 10 | answered | The door serializes allocations on a line, and OneInForce holds ([What TLC checked](#what-tlc-checked)). |
 | 11 | open | Defunding is covered ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)); an item retired under a committed plan files an amendment request, and its model is not built. |
-| 12 | answered | Only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
+| 12 | answered | Until the business sets limits (EE-542), only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
 
 ## 12. Open work
 
