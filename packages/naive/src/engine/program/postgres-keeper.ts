@@ -148,6 +148,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     // Nobody types a name here: whoever holds the key is who answers.
     meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
+    // The database compares by the versions a write names in `from` (restsOn).
+    version: () => Effect.succeed(undefined),
     moved: (place, id) => Effect.gen(function* () {
       const d = (yield* waiting(place)).find((x) => x.id === id);
       return d !== undefined && (yield* newest(d.type, id)) !== d.base;
