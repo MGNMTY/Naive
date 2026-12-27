@@ -94,6 +94,7 @@
     "on-postgres-plan",
     "runs-on-postgres",
     "empty-fields-on-postgres",
+    "record-tables",
     "done-suite-plan",
     "done-suite",
     "done-rows-design",

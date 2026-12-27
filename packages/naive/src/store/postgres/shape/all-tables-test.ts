@@ -25,8 +25,11 @@ const { tables, owed } = shapeOfRecords();
 const refused: { readonly type: string; readonly words: string }[] = [];
 for (const t of tables) {
   const there = await asOwner(`select count(*)::int as n from pg_tables where schemaname = 'public' and tablename = '${t.name}'`);
-  if (Number(there[0]?.n) !== 1) refused.push({ type: t.type, words: `no table ${t.name}` });
+  if (Number(there[0]?.n) !== 1) { refused.push({ type: t.type, words: `no table ${t.name}` }); continue; }
+  const copy = await asOwner(`select count(*)::int as n from pg_trigger where tgname = 'fill_${t.name}' and tgrelid = 'version'::regclass`);
+  if (Number(copy[0]?.n) !== 1) refused.push({ type: t.type, words: `no copy that fills ${t.name}` });
 }
+if (tables.length === 0) refused.push({ type: "the data model", words: "not one record type has a table" });
 for (const r of refused) console.log(`FAIL  ${r.type}: ${r.words}`);
 
 const made = await asOwner("select count(*)::int as n from pg_tables where schemaname = 'public'");
