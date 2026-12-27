@@ -142,7 +142,7 @@ Not built (owner F-master): the founder as the only sender of the start's `claim
 
 ### 3.1 Revisiting a record at a phase gate
 
-What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md), where this section's words moved. [The gate revisit](models/gate-revisit/README.md) is its model.
+A revisit, one run of it and its gap table are on [the gate revisit page](gate-revisit.md). [The gate revisit](models/gate-revisit/README.md) is its model.
 
 The revisit is not built: the gate scores items from the venture folder today and
 records no revisit at all.
@@ -224,7 +224,7 @@ Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current vers
 
 Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
 
-A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day. Its rows come first in the table.
+A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day.
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
