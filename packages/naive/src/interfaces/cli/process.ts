@@ -21,6 +21,7 @@
 
 import { createInterface } from "node:readline/promises";
 import { Console, Effect } from "effect";
+import { eachWait } from "../../core/effect/durable.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { err, out } from "../../core/effect/print.ts";
@@ -245,7 +246,7 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   if (c.json) return ran;
   const next = yield* openQuestions(c.dir, { process: p.id, subject: q.subject ?? undefined }), told = outcomeText(p, ran, "");
   const again = next.flatMap((n) => n.asks.kind === "confirm" && q.asks.kind === "confirm" && n.task === q.task && n.wait !== q.wait && n.asks.record.id === q.asks.record.id ? n.asks.record.back ?? [] : [])[0];
-  const refused = ran.kind === "under-way" || (ran.trace.waitsOn === q.wait) || again !== undefined;
+  const refused = ran.kind === "under-way" || ran.trace.waitsOn === q.wait || (ran.trace.alsoWaitsOn ?? []).includes(q.wait) || again !== undefined;
   // The records may have changed while it waited: then nothing was written, and the person hears that and not that it is recorded.
   const about = q.asks.kind === "confirm" ? q.asks.record.id : null, late = about !== null && ran.kind === "ran" && ran.trace.lines.some((l) => l.task === q.task && l.note.startsWith(`${about} no longer waits for this answer`));
   if (late) yield* out(`Your answer was not used, ${by}, because the records it rests on changed after you were asked.${next.length ? " Here is the question again, as they stand now." : ""}`);
@@ -360,7 +361,7 @@ const list = Effect.fnUntraced(function* (c: Call): Effect.fn.Return<number, Nai
   // A run that cannot go on now keeps its question, and says why when it is started by name.
   const { runs } = (yield* Keeper)(c.dir);
   for (const r of yield* runs.list()) {
-    const cut = r.name.indexOf("#"), p = cut >= 0 && r.waits && (yield* runs.news(r.waits)) ? programOf(r.name.slice(0, cut)) : undefined;
+    const cut = r.name.indexOf("#"), p = cut >= 0 && (yield* Effect.filter(r.waits ? eachWait(r.waits) : [], runs.news)).length ? programOf(r.name.slice(0, cut)) : undefined;
     if (p) yield* startRun(p, c.dir, { subject: r.name.slice(cut + 1), saved: c.saved }).pipe(Effect.catchTag("CannotRun", () => Effect.void));
   }
   const questions = yield* openQuestions(c.dir);

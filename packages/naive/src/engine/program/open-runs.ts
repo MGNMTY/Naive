@@ -3,7 +3,7 @@
 // to leave it alone, and the runner to close it. It loads no workflow engine.
 
 import { Effect } from "effect";
-import { claimRun, closeRunEffect, openRuns, type RunWait, stepBegan } from "../../core/effect/durable.ts";
+import { claimRun, closeRunEffect, eachWait, openRuns, type RunWait, stepBegan } from "../../core/effect/durable.ts";
 import { VentureFs } from "../../core/effect/fs.ts";
 import { entriesEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
@@ -87,8 +87,8 @@ export const freedBy = Effect.fnUntraced(function* (dir: string, waits: RunWait)
 });
 
 /**
- * One open run of a whole process: its process, the subject it is for or null, its id, and the person's question it waits on since when, if it waits.
- * `freed` names the record that lets it go on without an answer (`freedBy`), and `moved` says its question is older than the records (`newsSince`).
+ * One open run of a whole process: its process, the subject it is for or null, its id, and the oldest question it asks a person, since when, if it waits.
+ * `freed` names the record that lets it go on without an answer (`freedBy`), and `moved` says a question of it is older than the records (`newsSince`).
  */
 export type OpenProgramRun = { readonly process: string; readonly subject: string | null; readonly run: string; readonly wait: { readonly wait: string; readonly since: string; readonly freed: string | null; readonly moved: boolean } | null };
 
@@ -98,7 +98,8 @@ export const openProgramRuns = Effect.fnUntraced(function* (dir: string) {
   for (const r of yield* openRuns(dir, PROGRAMS)) {
     const cut = r.name.indexOf("#"), process = r.name.slice(0, cut);
     if (cut < 0 || process.includes("/")) continue;
-    out.push({ process, subject: r.name.slice(cut + 1) || null, run: r.id, wait: r.waits ? { wait: r.waits.wait, since: r.waits.since, freed: yield* freedBy(dir, r.waits), moved: yield* newsSince(dir, r.waits) } : null });
+    const each = r.waits ? eachWait(r.waits) : [], freed = yield* Effect.forEach(each, (w) => freedBy(dir, w)), moved = yield* Effect.forEach(each, (w) => newsSince(dir, w));
+    out.push({ process, subject: r.name.slice(cut + 1) || null, run: r.id, wait: r.waits ? { wait: r.waits.wait, since: r.waits.since, freed: freed.find((x) => x !== null) ?? null, moved: moved.includes(true) } : null });
   }
   return out;
 });

@@ -25,6 +25,10 @@
 // A person task waits the same way, on `confirm/<task>/<n>`: the person confirms or rejects the drafts it asks about,
 // and a confirm is written through the door as that person.
 //
+// An activity that waits on a person is set aside, and the work that does not need the answer goes on (EE-645, ./turns.ts,
+// docs/master/B15-programs/one-question.md). When nothing more can start, the run stands at every question at once and takes
+// one answer at a time, in the order its journal keeps.
+//
 // A program that names a `subject` runs once for each live record of that type (docs/master/B15-programs/README.md, "One
 // run per subject"). Such a run sees only its own subject in the facts, with the others beside it in `others`, and a task
 // writes, judges, labels or asks only about records that belong to it (./subject.ts), so a run that waits on one
@@ -39,11 +43,11 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
+import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema, type Scope } from "effect";
 import { ShardGroup } from "effect/cluster/ClusterSchema";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine, WorkflowInstance } from "effect/workflow/WorkflowEngine";
-import { durableEngine, runEngine } from "../../core/effect/durable.ts";
+import { durableEngine, eachWait, runEngine } from "../../core/effect/durable.ts";
 import { Keeper, type KeeperShape, type Rested, Wrote } from "./keeper.ts";
 import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
@@ -82,6 +86,7 @@ import {
 import { RepositoryReader, RepositoryReaderLive, sourceIdOf, type RepositoryRead } from "./repository.ts";
 import { NOT_KEPT } from "./rule-files.ts";
 import { DEFAULT_SERVICE, Found, SERVICES, serviceNames, WebSearch, WebSearchLive, type Search } from "./search.ts";
+import { makeTurns, mayWrite, needAnswer, type Turn } from "./turns.ts";
 import { SourceReader, SourceReaderLive, citedUrls, withoutForged, rehash, sha256, type PageRead } from "./sources.ts";
 
 /** Where requests are kept. */
@@ -234,6 +239,14 @@ const worded = (v: unknown): unknown => {
 };
 /** A person's reasons without a card, bank or social security number, so none is ever written to a record or a run. */
 const spared = <S extends typeof Said.Type>(s: S): S => ({ ...s, ...(s.why === undefined ? {} : { why: withoutAccounts(s.why) }) });
+/** One answer a run took, and the question it was for. A run that stands at several takes one at a time. */
+const Taken = Schema.Struct({ wait: Schema.String, said: Schema.Union([Confirmation, Answer]) });
+/** What the runner itself says to a question it only looks at again. */
+const LOOKED: typeof Confirmation.Type = { answer: "look", by: "the runner" };
+/** What the question about missing records and tools stands under beside the activities. */
+const LACKS = "lacks";
+/** What the runner's own look at the records stands under. */
+const LOOKS = "looks";
 const readConfirmation = Schema.decodeUnknownOption(Confirmation), readRetry = Schema.decodeUnknownOption(Answer);
 /** An answer in the shape its wait takes, with yes and no read as the question means them, or null when it is not one. Pure. */
 export const answerOf = (given: WaitAnswer): WaitAnswer | null => {
@@ -504,10 +517,19 @@ export const runName = (p: Program, subject: string, call?: Call): string => cal
 const live = new Map<string, TraceLine[]>();
 /** What each run this process is driving last read (`seenOf`). Rebuilt by the replay, like `live`. */
 const seen = new Map<string, Seen>();
+/** Where a run stands: its questions, the oldest first, and the wait by which the runner has it look at its records again, which leaves each question as it was put. A run in the older way has none, and a question of it is looked at instead. */
+type Standing = { readonly waits: readonly string[]; readonly look?: string };
+/** Where each run this process is driving stands. Set each time a run is about to wait. */
+const stands = new Map<string, Standing>();
+/** The runs this process opened itself, so nothing of them was done in the older way, one question at a time (EE-645). */
+const opened = new Set<string>();
 
 /** What a step of a run may need, and what may stop it. Written out because a question does steps again and a step may ask a question. */
 type Steps = VentureServices | Readers | WorkflowEngine | WorkflowInstance;
 type Stops = string | ToolLack;
+
+/** What comes back to a question: the answer, and what the run had seen when it began to wait for it. With `anew` nobody answered: the runner looks at the question again, because work of its own changed something, and `news` says what was done again. */
+type Reply = { readonly said: typeof Confirmation.Type | typeof Answer.Type; readonly before: Sight; readonly anew?: true; readonly news?: ReturnType<typeof movedIn> };
 
 /** The body of one program's workflow: the loop at the top of this file. Its result is the run's trace, as JSON. */
 const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string; readonly call?: Call; readonly again?: AskAgain; readonly rerun?: Rerun }) {
@@ -519,16 +541,28 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
+  stands.delete(run);
+  // A run an older Naive opened has written down its steps in the older order, so it goes on in that one (OneQuestion.tla, SameOrderAgain).
+  const many = !call && (yield* Activity.make({ name: "many", success: Schema.Boolean, execute: Effect.sync(() => opened.has(run)) }));
   const c: Carried = { today, met: new Set(), did: new Map(), renews: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   /** Whether this run is a rerun, whose steps make new versions of what they made before (./beside.ts). */
   const redoing = (task: string): boolean => payload.rerun !== undefined || c.renews.has(task);
   /** What this run last saw of each place it reads: each record by its id, with the version it stood at. */
   let sight: Sight = new Map();
+  /** The activities of this run that stand at a question while others work. */
+  const turns = makeTurns<Reply, Stops>();
+  /** Waits for the answer to one question: in its turn, or alone when nothing else works beside it. */
+  const answerTo = Effect.fnUntraced(function* (wait: string) {
+    if (turns.inTurn()) return yield* turns.stand(wait, sight);
+    stands.set(run, { waits: [wait] });
+    const before = sight, said = yield* wait.startsWith("confirm/") ? DurableDeferred.await(confirmPoint(wait)) : DurableDeferred.await(waitPoint(wait));
+    return { said, before } satisfies Reply as Reply;
+  });
   /** The version this run last wrote of each record, by `place/id`, so its own work is never taken for somebody's change. */
   const wrote = new Map<string, string>();
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
-  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
+  let lacks = 0, nexts = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
   const readDay = Effect.fnUntraced(function* () {
     c.today = yield* Activity.make({ name: `day/${days++}`, success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
@@ -1058,10 +1092,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     /** Asks the business who may answer, once for each answer, so a run picked up later never judges an old answer by today's people. */
     const refusedBy = (name: string, ask: ReturnType<KeeperShape["stranger"]>) => Activity.make({ name, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), execute: Effect.map(ask, (why) => ({ why })).pipe(Effect.catch((e) => Effect.succeed({ why: e.message }))) }).pipe(Effect.map((a) => a.why));
     const fits = (value: unknown, kept?: Proposal): string | null => { const v = t.act && !kept ? validateValue(t.act.record.schema, value) : null, bad = t.act && kept ? faultOf(t.act.record.schema, value, kept.leaves) : null; return bad === null && (v === null || v.status === 0) ? null : (bad ?? (v!.stdout || v!.stderr).trim().split("\n")[0]!).replace(/^(\S+): (?:\[\]|''|"") should be non-empty$/, "$1 is empty, and it needs something in it"); };
+    /** The question as it was last put, so one the runner looks at again and finds the same stands as it was. */
+    type Put = { readonly wait: string; readonly asks: string; readonly shown: readonly string[] } | null;
+    let put = null as Put, anew = null as TraceLine | null;
     while (left.length) {
-      const n = (c.waits.get(tid) ?? 0) + 1;
-      c.waits.set(tid, n);
-      const wait = confirmName(tid, n), ids = left.map((r) => r.id).join(", ");
+      const ids = left.map((r) => r.id).join(", ");
       const rested = new Map(left.map((r) => [r.id, t.restsOn?.(r, at.facts)]));
       const askedOf = left.map((r): AskedRecord => { const v = filled(r), back = c.back.get(key(r)), given = credits(r); return { id: r.id, value: v.value, ...(t.shows ? { shows: t.shows(v, at.facts) } : {}), ...(back === undefined ? {} : { back }), ...(given === "" ? {} : { given, gave: Object.keys(givenOf(r)) }) }; });
       const about = askedOf.flatMap((r) => [...(r.shows === undefined ? [] : [`\n${r.id}: ${r.shows}`]), ...(r.back === undefined ? [] : [`\n${r.id} was sent back: ${r.back}`]), ...(r.given === undefined ? [] : [`\n${r.id}: ${r.given}`])]).join("");
@@ -1070,14 +1105,25 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const along = [...c.drafts].filter(([f, d]) => !d.asks && waitsFor(c.drafts, f).some((x) => asked.includes(x))).map(([f]) => nameOfDraft(f));
       const goes = along.length ? `\nWaiting with ${left.length === 1 ? "it" : "them"}, and taken back with a no: ${along.join(", ")}` : "";
       const question: Question = { kind: "confirm", text: t.asks.text, type: typeAt(t.writes), schema: t.act?.record.schema ?? null, fill: [...(t.fill ?? []), ...(t.mayFill ?? [])], ...(t.mayFill?.length ? { mayFill: t.mayFill } : {}), why: !changing && (t.reject?.length ?? 0) > 0, ...(t.whyNo && !changing ? { whyNeeded: t.whyNo } : {}), ...(t.partsStay ? { partsStay: t.partsStay } : {}), ...(along.length ? { along } : {}), records: askedOf };
-      c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}${lacking === undefined ? "" : `. Until then: ${lacking}`}`), wait, question });
+      const words = JSON.stringify([question, [...rested]]), stood: Put = anew && put?.asks === words ? put : null;
       // What the person is shown beside the record they answer for, as it stands while they are asked.
-      const shown = basedOnOf(at.now, t.reads.filter((x) => x !== t.writes)), besides = (from: readonly string[]) => { const nameOf = (f: string) => f.slice(0, f.lastIndexOf("@")), named = new Set(from.map(nameOf)); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
-      const before = sight, said = yield* DurableDeferred.await(confirmPoint(wait));
+      const shown = stood?.shown ?? basedOnOf(at.now, t.reads.filter((x) => x !== t.writes));
+      let wait = stood?.wait ?? "";
+      if (!stood) {
+        if (anew) c.lines.push(anew);
+        const n = (c.waits.get(tid) ?? 0) + 1;
+        c.waits.set(tid, n);
+        wait = confirmName(tid, n);
+        c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}${lacking === undefined ? "" : `. Until then: ${lacking}`}`), wait, question });
+      }
+      put = { wait, asks: words, shown };
+      anew = null;
+      const besides = (from: readonly string[]) => { const nameOf = (f: string) => f.slice(0, f.lastIndexOf("@")), named = new Set(from.map(nameOf)); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
+      const got = yield* answerTo(wait), said = got.said as typeof Confirmation.Type;
       // The answer is judged and dated on the day it is given, by the records as they are then, not as they were when it was asked.
-      yield* readDay();
+      if (!got.anew) yield* readDay();
       let all = yield* readAll();
-      const news = said.redo ? yield* redo(before) : null;
+      const news = said.redo ? yield* redo(got.before) : got.news?.length ? got.news : null;
       /** Why a record is asked about again: what it was worked out from changed, unless somebody changed that record itself. */
       const since = (id: string): string | null => news === null || news.some((x) => x.place === t.writes && x.id === id) ? null : `${news.map((x) => x.id).join(", ")} changed while this was asked, so the work that rests on it was done again`;
       if (news) all = yield* readAll();
@@ -1085,7 +1131,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       at = said.answer === "look" && old.size ? yield* fresh() : yield* standing(seenBy(all, []));
       if (said.answer === "look") {
         const gone = left.filter((r) => !at.open.some((x) => x.id === r.id)).map((r) => r.id);
-        c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `the records changed while this question stood, so it is worked out again${gone.length ? `; ${gone.join(", ")} no longer waits for an answer` : ""}`));
+        const looked = lineOf(aid, tid, stepAt(t, "read"), `the records changed while this question stood, so it is worked out again${gone.length ? `; ${gone.join(", ")} no longer waits for an answer` : ""}`);
+        if (got.anew && at.open.length) anew = looked; else c.lines.push(looked);
         for (const r of left) { const why = since(r.id); if (why !== null && at.open.some((x) => x.id === r.id && !same(x.value, r.value))) c.back.set(key(r), why); }
         // News is no failed try, so the tries start again. The records changed first, so this ends when they stop changing.
         c.tries.set(aid, 0);
@@ -1338,7 +1385,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
    * rest on what they then made (EE-583; Redo.tla). Answers the records that changed, or null when no task rests on one.
    * An activity whose exit check no longer passes, or whose tool is away, is open again once the question that stands is answered.
    */
-  const redo = Effect.fnUntraced(function* (before: Sight, stuck?: string): Effect.fn.Return<ReturnType<typeof movedIn> | null, Stops, Steps> {
+  const redo = Effect.fnUntraced(function* (before: Sight, stuck: ReadonlySet<string> = triesAgain()): Effect.fn.Return<ReturnType<typeof movedIn> | null, Stops, Steps> {
     const news = [...movedIn(before, sight)], again = new Set<string>();
     // What somebody else changes while the steps are done again is news as well, so the steps that rest on it get another pass.
     for (let late = news.slice(); late.length;) {
@@ -1346,7 +1393,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       late = [];
       for (const [tid, aid] of [...c.did]) {
         const t = p.activities[aid]!.tasks[tid]!;
-        if (aid === stuck || !readsOf(t).some((r) => moved.has(r))) continue;
+        if (stuck.has(aid) || !readsOf(t).some((r) => moved.has(r))) continue;
         again.add(aid);
         c.renews.add(tid);
         c.lines.push({ activity: aid, task: tid, note: `done again, because ${why} changed while a person was asked` });
@@ -1367,6 +1414,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       news.push(...late);
     }
     if (!again.size) return null;
+    // The other questions that stand hear of it too, so each says why it is put again.
+    for (const t of turns.standing) t.news = [...t.news, ...news];
     const facts = liveFacts(yield* readAll());
     for (const aid of again) {
       if (!c.met.has(aid)) continue;
@@ -1419,6 +1468,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return true;
   });
 
+  /** The activities out of tries, which do all their tasks once more when a person says so, and are not done again before. */
+  function triesAgain(...more: readonly string[]): ReadonlySet<string> { return new Set([...more, ...turns.standing.flatMap((t) => (t.asks !== null && !t.asks.startsWith("confirm/") ? [t.at] : []))]); }
+
   /** A person's answer to try again or end, asked once the tries of an activity or of a called task are used up. */
   const askToRetry = Effect.fnUntraced(function* (aid: string, at: string, why: string | null, tasks: readonly Task[], records: ReadonlyMap<string, readonly Rec[]>) {
     const n = (c.waits.get(at) ?? 0) + 1;
@@ -1426,12 +1478,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const wait = waitName(at, n);
     const saw = sawOf([...new Set(tasks.flatMap((t) => [...("writes" in t && t.writes ? [t.writes] : []), ...readsOf(t)]))], records, c.subject && { type: c.subject.type.id, id: c.subject.id });
     c.lines.push({ activity: aid, state: "unmet", wait, question: { kind: "retry", tries: max, why }, saw, note: `${max} tries did not finish this${why ? `: ${why}` : ""}. Waiting on a person to try again, to write it by hand, or to end the run` });
-    const before = sight, said = yield* DurableDeferred.await(waitPoint(wait));
+    const { said, before } = yield* answerTo(wait);
     yield* readDay();
-    if (said !== "renew") return said;
+    if (said !== "renew") return said as "retry" | "end";
     yield* readAll();
     // The stuck activity does all its tasks once more anyway.
-    yield* redo(before, aid);
+    yield* redo(before, triesAgain(aid));
     return "retry" as const;
   });
 
@@ -1481,7 +1533,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** Runs this run's part of one open activity until it is met or handed on, or until a person ends it. */
-  const runActivity = Effect.fnUntraced(function* ({ id: aid, tasks: ids, finishes }: Part, a: ProgramActivity) {
+  const runActivity = Effect.fnUntraced(function* ({ id: aid, tasks: ids, finishes }: Part, a: ProgramActivity): Effect.fn.Return<void, Stops, Steps> {
     const tasks = ids.map((tid) => [tid, a.tasks[tid]!] as const);
     // What another run finishes cannot pass the exit check yet, so this part is held to its own tasks' checks.
     const exit = finishes ? a.exit : allOf(...tasks.flatMap(([, t]) => "check" in t && t.check ? [t.check] : []));
@@ -1506,7 +1558,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const tries = (c.tries.get(aid) ?? 0) + 1;
       c.tries.set(aid, tries);
       c.lines.push({ activity: aid, state: "open", note: !c.failed.has(aid) ? `entry guard holds: ${a.entry.says}` : `back to its tasks${tries > 1 ? `, try ${tries}` : ""}: ${c.failed.get(aid)}` });
-      c.undrafted.clear();
+      for (const [tid] of tasks) c.undrafted.delete(tid);
       const did = yield* tasksOnce(aid, tasks, c.failed.get(aid) ?? null).pipe(Effect.catchIf(isLack, (lack) => Effect.succeed(lack)));
       if (isLack(did)) {
         // A call that never reached an answer is no failed try. What does not need the tool goes on (RL-10).
@@ -1520,8 +1572,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const ruleFails = did;
       let records = yield* readAll(), v = exit.check(liveFacts(records));
       if (!ruleFails.length && !v.ok && (yield* askToLetThrough(aid, tasks.map(([id]) => id), v.why, (f) => exit.check(f).ok))) { records = yield* readAll(); v = exit.check(liveFacts(records)); }
+      // The check looks at what somebody is being asked about, so it is made again once they answered (OneQuestion.tla, NoFalseAlarm).
+      while (!ruleFails.length && !v.ok && turns.standing.some((t) => exit.reads.some((r) => t.may.has(r)))) {
+        c.lines.push({ activity: aid, state: "waiting", note: `its check may change with an answer that is still open, so it is made again after that: ${v.why}` });
+        yield* turns.stand(null, sight);
+        records = yield* readAll();
+        v = exit.check(liveFacts(records));
+      }
       const news = appearedSince(c, tasks, liveFacts(records));
-      const other = [...ruleFails, ...(v.ok ? [] : [v.why, ...[...c.undrafted.values()].map((e) => `what the model wrote was refused: ${inWords(e)}`)])];
+      const other = [...ruleFails, ...(v.ok ? [] : [v.why, ...tasks.flatMap(([tid]) => c.undrafted.get(tid) ?? []).map((e) => `what the model wrote was refused: ${inWords(e)}`)])];
       const why = [...other, ...(news.length ? [cameSince(news)] : [])].join("; ");
       if (news.length && !other.length) c.again.add(aid); else c.again.delete(aid);
       if (!why) {
@@ -1555,13 +1614,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return JSON.stringify({ process: p.id, version, ...t, lines: c.lines } satisfies RunTrace);
   });
 
+  /** The places the closed activities read where nothing is, each with who waits, but for what this program makes itself. */
+  const emptyFor = (closed: readonly (readonly [string, Guard])[], facts: Facts): ReadonlyMap<string, readonly string[]> => {
+    const waits = new Map<string, string[]>(), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
+    for (const [id, g] of closed) for (const at of new Set(g.reads)) if (!own.has(at) && !(facts.records.get(at) ?? []).length) waits.set(at, [...waits.get(at) ?? [], id]);
+    return waits;
+  };
   /**
    * The records the closed activities wait on that only a person can give, each with one request through the door that
    * names every element that waits (RL-1, RL-3). One this program makes itself, another process can make now, or a draft of which waits for a person, is not asked for.
    */
-  const missingRecords = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts) {
-    const waits = new Map<string, string[]>(), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
-    for (const [id, g] of closed) for (const at of new Set(g.reads)) if (!own.has(at) && !(facts.records.get(at) ?? []).length) waits.set(at, [...waits.get(at) ?? [], id]);
+  const missingRecords = Effect.fnUntraced(function* (waits: ReadonlyMap<string, readonly string[]>) {
     if (!waits.size) return [];
     return yield* Activity.make({
       name: `lacks/${lacks++}`, success: Schema.Array(Schema.Struct({ place: Schema.String, waits: Schema.Array(Schema.String) })), error: Schema.String,
@@ -1593,9 +1656,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     });
     const lacking = [...c.tools.values()].map(({ lack, held }): ToolAsk => ({ lack, seen: c.seenTo.get(toolId(lack.tool)) ?? 0, waits: titles(held), ...of(toolId(lack.tool)) }));
     c.lines.push({ activity: missing[0]?.waits[0] ?? [...[...c.tools.values()][0]?.held ?? []][0] ?? p.id, state: "waiting", wait, question: { kind: "lacks", records, tools: lacking }, note: `waits on a person for ${[...records.map((r) => r.place), ...lacking.map((t) => `${t.lack.tool} (${t.lack.reason})`)].join(", ")}` });
-    const before = sight, said = yield* DurableDeferred.await(confirmPoint(wait));
+    const got = yield* answerTo(wait), said = got.said as typeof Confirmation.Type;
+    // What is missing changed, so whoever looks next asks for that.
+    if (got.anew) return;
     yield* readDay();
-    if (said.redo) { yield* readAll(); yield* redo(before); }
+    if (said.redo) { yield* readAll(); yield* redo(got.before); }
     // Our own search may be back by now, so a run that is looked at tries it once more. Nobody has to say so (WS-4).
     for (const { lack } of [...c.tools.values()]) if (!theirs(lack)) c.tools.delete(lack.tool);
     if (said.answer === "look") return;
@@ -1657,13 +1722,54 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.lines.push({ activity: took.step, state: "met", carried: from, note: `exit check passes: ${why}, as run ${from} left it${lowers ? ` (graded lower: ${lowers})` : ""}` });
     }
   }
+  /** Asks for what is missing beside the questions that stand, unless that question stands already. Answers whether anything was done. */
+  let lacksPut = "";
+  const askBeside = Effect.fnUntraced(function* (empty: ReadonlyMap<string, readonly string[]>, facts: Facts): Effect.fn.Return<boolean, Stops, Steps | Scope.Scope> {
+    const key = JSON.stringify([[...empty], [...c.tools].map(([tool, t]) => [tool, [...t.held]])]), stood = turns.standing.find((t) => t.at === LACKS);
+    if (stood && key === lacksPut) return false;
+    if (stood) { yield* turns.goOn(stood, { said: LOOKED, before: sight, anew: true }); return true; }
+    const missing = yield* missingRecords(empty);
+    if (!missing.length && !c.tools.size) return false;
+    lacksPut = key;
+    yield* turns.begin(LACKS, [], askLacks(missing, facts));
+    return true;
+  });
+  /**
+   * What a run does when no activity may start: it looks again at each question whose records its own work changed, then
+   * stands at all of them until one is answered. Which answer it took is written down before it is used, so a program that
+   * starts again takes them in the same order.
+   */
+  const nextAnswer = Effect.fnUntraced(function* (): Effect.fn.Return<void, Stops, Steps | Scope.Scope> {
+    const { standing } = turns, after = standing.find((t, i) => t.asks === null && !standing.slice(0, i).some((x) => x.may.size > 0));
+    if (after) return yield* turns.goOn(after, { said: LOOKED, before: sight });
+    // A step done again may ask a person once more. What follows that step waits with its own question until they answer (Redo.tla, InOrder).
+    const later = new Set(standing.flatMap((t) => {
+      const asker = parts.findIndex((x) => x.id !== t.at && x.tasks.some((tid) => t.asks?.startsWith(`confirm/${tid}/`)));
+      return asker < 0 ? [] : [...needAnswer(parts.slice(asker + 1).map((x) => ({ id: x.id, activity: p.activities[x.id]!, tasks: x.tasks })), [{ may: new Set(mayWrite({ activity: p.activities[parts[asker]!.id]!, tasks: parts[asker]!.tasks })) }])];
+    }));
+    const put = standing.filter((t) => !later.has(t.at));
+    const old = put.find((t) => t.asks?.startsWith("confirm/") && t.at !== LACKS && movedIn(t.saw, sight).length > 0);
+    if (old) return yield* turns.goOn(old, { said: LOOKED, before: sight, anew: true, news: old.news });
+    const waits = put.flatMap((t) => t.asks ?? []), before = sight, look = confirmName(LOOKS, nexts);
+    stands.set(run, { waits, look });
+    const one = (wait: string): Effect.Effect<typeof Taken.Type, never, Steps> => wait.startsWith("confirm/")
+      ? Effect.map(DurableDeferred.await(confirmPoint(wait)), (said) => ({ wait, said })) : Effect.map(DurableDeferred.await(waitPoint(wait)), (said) => ({ wait, said }));
+    const { wait, said } = yield* DurableDeferred.raceAll({ name: `next/${nexts++}`, success: Taken, error: Schema.Never, effects: [one(look), ...waits.map(one)] });
+    if (wait !== look) return yield* turns.goOn(standing.find((t) => t.asks === wait)!, { said, before });
+    yield* readDay();
+    yield* readAll();
+    // Our own search may be back by now, so it is tried once more, and what waits on it goes on (WS-4).
+    for (const { lack } of [...c.tools.values()]) if (!theirs(lack)) c.tools.delete(lack.tool);
+    // Doing a step again may ask a person too, so it takes a turn like any other work.
+    if (movedIn(before, sight).length) yield* turns.begin(LOOKS, [...c.did.values()].flatMap((id) => mayWrite({ activity: p.activities[id]!, tasks: Object.keys(p.activities[id]!.tasks) })), Effect.asVoid(redo(before)));
+  });
   while (true) {
     const facts = liveFacts(yield* readAll());
     const states = ids.map((id) => [id, c.handed.has(id) ? "met" : activityState(p.activities[id]!, facts, id, { tries: c.tries.get(id) ?? 0, failed: false, ended: c.ended.has(id) })] as const);
     if (c.ended.size) {
       return yield* close({ outcome: "ended", why: `a person ended it at ${[...c.ended].join(", ")}` });
     }
-    if (states.every(([, s]) => s === "met")) {
+    if (!turns.standing.length && states.every(([, s]) => s === "met")) {
       // A person or a later activity may have taken days, so what came since then is looked for once more.
       const again = parts.flatMap((x) => { const news = c.handed.has(x.id) ? [] : appearedSince(c, x.tasks.map((tid) => [tid, p.activities[x.id]!.tasks[tid]!] as const), facts); return news.length ? [[x.id, news] as const] : []; });
       if (again.length) {
@@ -1681,18 +1787,23 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       }
       return yield* close({ outcome: "done", why: `every activity is met${c.handed.size ? " or handed on" : ""}: ${ids.join(", ")}`, ...gradeOf(c) });
     }
-    const held = new Set([...c.unsure.keys(), ...[...c.tools.values()].flatMap((t) => [...t.held])]);
+    const at = new Set(turns.standing.map((t) => t.at)), needs = needAnswer(parts.flatMap((x, n) => (states[n]![1] === "met" || at.has(x.id) ? [] : [{ id: x.id, activity: p.activities[x.id]!, tasks: x.tasks }])), turns.standing);
+    const held = new Set([...c.unsure.keys(), ...[...c.tools.values()].flatMap((t) => [...t.held]), ...at, ...needs]);
     const open = parts.find((x, n) => states[n]![1] === "open" && !held.has(x.id));
     if (!open) {
-      const closed = states.filter(([, s]) => s === "waiting").map(([id]) => [id, p.activities[id]!.entry] as const);
-      const missing = yield* missingRecords(closed, facts);
-      if (missing.length || c.tools.size) { yield* askLacks(missing, facts); continue; }
+      const closed = states.filter(([id, s]) => s === "waiting" && !at.has(id)).map(([id]) => [id, p.activities[id]!.entry] as const);
+      const empty = emptyFor(closed, facts), missing = many ? [] : yield* missingRecords(empty);
+      if (many) {
+        if (yield* askBeside(empty, facts)) continue;
+        if (turns.standing.length) { yield* nextAnswer(); continue; }
+      } else if (missing.length || c.tools.size) { yield* askLacks(missing, facts); continue; }
       const reads = closed.some(([, g]) => g === unwritten) ? [] : [...new Set(closed.flatMap(([, g]) => g.reads))].toSorted();
       return yield* close({ outcome: "waiting", why: [...[...c.unsure].map(([id, why]) => `${id} cannot tell whether it is needed now: ${why}`), ...closed.map(([id, g]) => `${id} waits on ${lackOf(g, facts)}`)].join("; ") || "no activity is written", ...(reads.length ? { waitsFor: reads } : {}), ...gradeOf(c) });
     }
-    yield* runActivity(open, p.activities[open.id]!);
+    const a = p.activities[open.id]!, works = runActivity(open, a);
+    if (many) yield* turns.begin(open.id, mayWrite({ activity: a, tasks: open.tasks }), works); else yield* works;
   }
-}, Effect.orDie);
+}, Effect.scoped, Effect.orDie);
 
 /** A person task of a program by its id, with the activity it is in, or null. Pure. */
 export const personTask = (p: Program, id: string): { readonly activity: string; readonly task: PersonTask } | null => {
@@ -1754,7 +1865,7 @@ const handOver = Effect.fnUntraced(function* (workflow: ReturnType<typeof workfl
 /** Where a drive stopped: the run finished, with its exit, or it waits on a person. */
 type Stopped =
   | { readonly kind: "finished"; readonly exit: Exit.Exit<string> }
-  | { readonly kind: "waits"; readonly on: string; readonly lines: readonly TraceLine[] };
+  | { readonly kind: "waits"; readonly on: Standing; readonly lines: readonly TraceLine[] };
 
 /** Drives a run on its engine until it finishes, or until it waits on a person at a question the given answer is not for. */
 const drive = Effect.fnUntraced(function* (flow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, answer: Handed | null): Effect.fn.Return<Stopped, never, WorkflowEngine> {
@@ -1765,9 +1876,9 @@ const drive = Effect.fnUntraced(function* (flow: ReturnType<typeof workflowOf>, 
   while (true) {
     const polled = yield* flow.poll(id);
     if (Option.isSome(polled) && polled.value._tag === "Complete") return { kind: "finished", exit: polled.value.exit };
-    const lines = live.get(run) ?? [], at = lines.findLast((l) => l.wait !== undefined);
+    const lines = live.get(run) ?? [], at = stands.get(run);
     // The engine reports a run suspended until its replay has passed the wait just answered.
-    if (Option.isSome(polled) && at?.wait !== undefined && at.wait !== answer?.wait) return { kind: "waits", on: at.wait, lines };
+    if (Option.isSome(polled) && at && !(answer && (at.look === answer.wait || at.waits.includes(answer.wait)))) return { kind: "waits", on: at, lines };
     // A run another process left suspended, with its question unwritten or its answer not yet taken up, is not replayed
     // until it is woken.
     if (Option.isSome(polled) && !woken && at === undefined) { woken = true; yield* flow.resume(id); }
@@ -1775,10 +1886,10 @@ const drive = Effect.fnUntraced(function* (flow: ReturnType<typeof workflowOf>, 
   }
 });
 
-/** A waiting run's trace: the question it waits on and what it had done by then. Pure. */
-const waitingOn = (p: Program, version: string, run: string, started: string, wait: string, lines: readonly TraceLine[]): RunTrace => {
-  const at = lines.findLast((l) => l.wait === wait);
-  return { process: p.id, version, outcome: "waiting", why: `waiting on a person at ${at?.task ?? at?.activity ?? "an activity"}: answer ${wait.startsWith("confirm/") ? "confirm or reject" : "retry or end"}`, run, started, waitsOn: wait, lines };
+/** A waiting run's trace: the questions it stands at, the oldest first, and what it had done by then. Pure. */
+const waitingOn = (p: Program, version: string, run: string, started: string, waits: readonly string[], lines: readonly TraceLine[]): RunTrace => {
+  const why = waits.map((wait) => { const at = lines.findLast((l) => l.wait === wait); return `waiting on a person at ${at?.task ?? at?.activity ?? "an activity"}: answer ${wait.startsWith("confirm/") ? "confirm or reject" : "retry or end"}`; }).join("; ");
+  return { process: p.id, version, outcome: "waiting", why, run, started, waitsOn: waits[0]!, ...(waits.length > 1 ? { alsoWaitsOn: waits.slice(1) } : {}), lines };
 };
 
 /**
@@ -1800,7 +1911,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
   if (p.subject && !opts.call && subject === "" && !activitiesOf(p, "intake").length) return yield* new CannotRun({ message: `${p.id} runs once for each ${p.subject.id}, and none is named` });
   return yield* Effect.scoped(Effect.gen(function* () {
     yield* keeper.runs.claim(name);
-    const open = yield* keeper.runs.standing(name);
+    const open = yield* keeper.runs.standing(name), asked = open?.waits ? eachWait(open.waits) : [], names = asked.map((w) => w.wait);
     const rerun = opts.rerun ?? (open?.rerun as Rerun | null | undefined) ?? undefined;
     const as = rerun ? { rerun: { from: rerun.from, step: rerun.step, by: rerun.by } } : {};
     if (p.subject && !opts.call && subject !== "") {
@@ -1810,7 +1921,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
         const started = yield* keeper.runs.began(name);
         yield* keeper.runs.close(name, open.id);
         live.delete(open.id);
-        return { process: p.id, version: versionOf(p), outcome: "ended", why: `${about} ${record ? "has ended" : "is gone"}, so its run is closed${open.waits ? ` and ${open.waits.wait} is asked of nobody` : ""}`, run: open.id, started, ...as, subjectEnded: true, lines: (open.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
+        return { process: p.id, version: versionOf(p), outcome: "ended", why: `${about} ${record ? "has ended" : "is gone"}, so its run is closed${names.length ? ` and ${names.join(" and ")} ${names.length > 1 ? "are" : "is"} asked of nobody` : ""}`, run: open.id, started, ...as, subjectEnded: true, lines: (open.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
       }
     }
     if (opts.again && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was asked again. Answer or end what it asks first` });
@@ -1820,7 +1931,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     // sent before anybody was asked, would otherwise settle a question nobody read.
     if (opts.answer) {
       if (open?.id !== opts.answer.run) return yield* new CannotRun({ message: `run ${opts.answer.run} of ${name} is not open, so the answer to ${opts.answer.wait} is not taken` });
-      if (open.waits?.wait !== opts.answer.wait) return yield* new CannotRun({ message: `run ${opts.answer.run} of ${name} waits on ${open.waits?.wait ?? "nobody"} and not on ${opts.answer.wait}, so the answer is not taken` });
+      if (!names.includes(opts.answer.wait)) return yield* new CannotRun({ message: `run ${opts.answer.run} of ${name} waits on ${names.join(" and ") || "nobody"} and not on ${opts.answer.wait}, so the answer is not taken` });
       const { wait } = opts.answer, answer = says, asks = wait.startsWith("confirm/");
       if ((answer === "retry" && asks) || (!asks && (answer === "confirm" || answer === "reject"))) return yield* new CannotRun({ message: `${wait} is answered ${asks ? "confirm or reject" : "retry or end"}, so ${answer} is not taken` });
     }
@@ -1828,6 +1939,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     // the question stands. One an older version kept that way is let go, and the question is asked again.
     const read = opts.answer ? answerOf(opts.answer) : null, keptAnswer = open?.answer ? answerOf(open.answer as WaitAnswer) : null;
     const run = yield* keeper.runs.open(name, versionOf(p), typesOf(p), opts.rerun);
+    if (!open) opened.add(run);
     if (opts.again) yield* keeper.runs.again(name, opts.again);
     const again = opts.again ?? (open?.again as AskAgain | null | undefined) ?? undefined;
     const started = yield* keeper.runs.began(name);
@@ -1844,21 +1956,24 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     }
     const mismatch = yield* pinCheck(p, payload).pipe(Effect.catchTag("VersionMismatch", (m) => Effect.succeed(m)));
     if (mismatch) {
-      return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}. Answer end to end it, and the next run asks again.`, run, started, ...as, ...(open?.waits ? { waitsOn: open.waits.wait } : {}), lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
+      return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}. Answer end to end it, and the next run asks again.`, run, started, ...as, ...(names.length ? { waitsOn: names[0]!, ...(names.length > 1 ? { alsoWaitsOn: names.slice(1) } : {}) } : {}), lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
     }
     if (opts.answer && !read) return yield* new CannotRun({ message: `the answer to ${opts.answer.wait} cannot be read, so it is not taken and the question stands: ${opts.answer.wait.startsWith("confirm/") ? "say who answers in `by`, and give `answer` as yes or no, for the one record or for each under `records`" : "give `answer` as retry or end"}` });
     // A run out of tries goes on by itself once somebody wrote what it could not (OutOfTries.tla), and a question is held
     // against the records again once they change: settled at the decision door, or joined by something new.
-    const freed = open?.waits && !opts.answer ? yield* keeper.runs.freed(open.waits) : null;
-    const answer: WaitAnswer | undefined = read ?? (freed && open?.waits ? { run: open.id, wait: open.waits.wait, answer: "retry" } : undefined);
-    const look: Handed | null = !answer && open?.waits && ((yield* keeper.runs.news(open.waits)) || waitsOnUs(open.waits.lines as readonly TraceLine[], open.waits.wait)) ? { run, wait: open.waits.wait, answer: "look", by: "the runner" } : null;
-    if (open?.waits && !answer && !look) return { ...waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]), ...as };
+    const freed = opts.answer ? undefined : (yield* Effect.filter(asked, (w) => Effect.map(keeper.runs.freed(w), (by) => by !== null)))[0];
+    const answer: WaitAnswer | undefined = read ?? (freed ? { run, wait: freed.wait, answer: "retry" } : undefined);
+    const moved = answer ? undefined : asked.find((w) => waitsOnUs(w.lines as readonly TraceLine[], w.wait)) ?? (yield* Effect.filter(asked, keeper.runs.news))[0];
+    const look: Handed | null = moved ? { run, wait: open!.waits!.look ?? moved.wait, answer: "look", by: "the runner" } : null;
+    if (open?.waits && !answer && !look) return { ...waitingOn(p, versionOf(p), run, started, names, open.waits.lines as readonly TraceLine[]), ...as };
     if (answer) yield* keeper.runs.answered(name, answer);
     // An answer a process took and died with is still on the run's file, so this one hands it over again.
     const got = yield* drive(workflowOf(p, engines.alone ? run : undefined), payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines.of(name, run)));
     if (got.kind === "waits") {
-      yield* keeper.runs.waits(name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
-      return { ...waitingOn(p, versionOf(p), run, started, got.on, got.lines), ...as };
+      // A question that stands as it was put has been open since then.
+      const [first, ...also] = got.on.waits.map((wait) => ({ wait, since: asked.find((w) => w.wait === wait)?.since ?? now().toISOString() }));
+      yield* keeper.runs.waits(name, { ...first!, ...(also.length ? { also } : {}), ...(got.on.look ? { look: got.on.look } : {}), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
+      return { ...waitingOn(p, versionOf(p), run, started, got.on.waits, got.lines), ...as };
     }
     // The engine keeps a finished workflow's result, a crash included, so its run closes whatever the outcome and the next
     // request is a new run that reads the records afresh.

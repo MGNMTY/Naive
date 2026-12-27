@@ -131,7 +131,7 @@
       "packages/naive/src/engine/program/one-question-test.ts",
       "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "444f56542db32804e2c187b3353753d4cee5c4c4",
     "frozen": [
       "packages/naive/src/engine/program/one-question-test.ts",
       "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"

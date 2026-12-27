@@ -5,6 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
+import { eachWait } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
 import { Keeper } from "./keeper.ts";
@@ -47,27 +48,29 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
     const cut = r.name.indexOf("#"), subject = r.name.slice(cut + 1) || null;
     const program = programs.find((p) => p.process === r.name.slice(0, cut));
     if (!program || !r.waits || (only.process ?? program.process) !== program.process || (only.subject ?? subject) !== subject) continue;
-    const { wait, since } = r.waits, line = (r.waits.lines as readonly TraceLine[]).findLast((l) => l.wait === wait), q = line?.question;
-    if (!line || !q) continue;
-    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* keeper.runs.freed(r.waits) };
-    if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
-    if (q.kind === "lacks") {
-      const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {
-        // Several runs may wait on one record. It is asked for once, and the question names all of them.
-        const had = out.findIndex((x) => x.lacks && !x.lacks.tool && x.asks.kind === "confirm" && x.asks.record.id === id), first = out[had];
-        if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] } };
-        else out.push({ ...at, code: codeOf([r.id, ...code]), asks, lacks });
-      };
-      const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
-      for (const s of q.records) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
-        { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.${goesOnOnce(s)}`, type: s.type, schema: s.schema, fill: [...s.fill, ...checked(s)], ...(s.checks ? { mayFill: checked(s) } : {}), why: false, record: { id: s.place, value: s.value, ...back(s) } });
-      for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
-        { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
-      continue;
+    for (const on of eachWait(r.waits)) {
+      const { wait, since } = on, line = (on.lines as readonly TraceLine[]).findLast((l) => l.wait === wait), q = line?.question;
+      if (!line || !q) continue;
+      const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* keeper.runs.freed(on) };
+      if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
+      if (q.kind === "lacks") {
+        const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {
+          // Several runs may wait on one record. It is asked for once, and the question names all of them.
+          const had = out.findIndex((x) => x.lacks && !x.lacks.tool && x.asks.kind === "confirm" && x.asks.record.id === id), first = out[had];
+          if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] } };
+          else out.push({ ...at, code: codeOf([r.id, ...code]), asks, lacks });
+        };
+        const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
+        for (const s of q.records) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
+          { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.${goesOnOnce(s)}`, type: s.type, schema: s.schema, fill: [...s.fill, ...checked(s)], ...(s.checks ? { mayFill: checked(s) } : {}), why: false, record: { id: s.place, value: s.value, ...back(s) } });
+        for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
+          { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
+        continue;
+      }
+      const { records, ...rest } = q;
+      // The code leaves out which time the run asks, so a question about one record stands while another is answered.
+      for (const record of records) out.push({ ...at, code: codeOf([r.id, line.task, record.id, record.value, record.back ?? null]), asks: { ...rest, record } });
     }
-    const { records, ...rest } = q;
-    // The code leaves out which time the run asks, so a question about one record stands while another is answered.
-    for (const record of records) out.push({ ...at, code: codeOf([r.id, line.task, record.id, record.value, record.back ?? null]), asks: { ...rest, record } });
   }
   return out.toSorted((a, b) => programs.indexOf(a.program) - programs.indexOf(b.program) || (a.subject ?? "").localeCompare(b.subject ?? ""));
 });
