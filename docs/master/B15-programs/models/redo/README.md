@@ -21,5 +21,5 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 ## Where the code holds each action
 
 - `ItIsLookedAt`, which `Checks` and `Journals` decide: [`movedIn` in redo.ts](../../../../../packages/naive/src/engine/program/redo.ts#L8-L12) compares what the run's own journal says it saw with the records as they are.
-- `TheFirstAgain` and `TheSecondAgain`, which `Redoes`, `Only`, `Chains` and `Again` decide: [`redo` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1336-L1376) does the tasks again, and starts another pass for a change that is not its own.
-- `APersonSaysYes`: [`person` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1162) takes a yes only to a record that reads as it did when it was asked about.
+- `TheFirstAgain` and `TheSecondAgain`, which `Redoes`, `Only`, `Chains` and `Again` decide: [`redo` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1339-L1379) does the tasks again, and starts another pass for a change that is not its own.
+- `APersonSaysYes`: [`person` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1165) takes a yes only to a record that reads as it did when it was asked about.
