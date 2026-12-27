@@ -544,11 +544,13 @@ test("another thing in place of refused equipment is a request of its own", () =
   assert.deepEqual(requests(b), { [ROW]: "rejected", [WANTS]: "requested", "wants-fixed-asset-practice-offer-machine": "requested" });
 }));
 
-test("the first equipment an offer names while its plan waits is said to be asked for at the next run, and then is, once", () => business({ "service-offer": [OFFER] }, ({ inputs }) => [WORKER, CARRIER, ...((inputs["promises"] as string[]).includes("Practice machine") ? [MACHINE] : [])], async (b) => {
+test("the first equipment an offer names while its plan waits is asked for in that run or said to be asked for at the next, and is asked for once", () => business({ "service-offer": [OFFER] }, ({ inputs }) => [WORKER, CARRIER, ...((inputs["promises"] as string[]).includes("Practice machine") ? [MACHINE] : [])], async (b) => {
   await b.run("practice-offer");
   b.put({ "service-offer": [EQUIPPED] });
   const p = await b.run("practice-offer", YES);
-  assert.equal(p.trace.outcome, "done"); assert.match(lowered(p), /the practice machine is equipment the offer names, and is asked for when this runs again/);
+  // A runner that does again what rests on a changed record (EE-583) asks for it in this run already.
+  const now = requests(b)[ROW] !== undefined;
+  assert.equal(p.trace.outcome, "done"); assert.match(lowered(p), now ? /the practice machine was asked for and is not here yet/ : /the practice machine is equipment the offer names, and is asked for when this runs again/);
   await b.run("practice-offer");
   assert.deepEqual(requests(b), { [ROW]: "requested", [WANTS]: "requested" });
 }));
