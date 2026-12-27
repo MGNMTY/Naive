@@ -4645,6 +4645,85 @@ example : step process "absent" "no-such-event" { principal := .system, system :
 
 /-! ## procurement-plan: the rows of advocacy-position, whose 148 cases are its own -/
 
+/-! ## product: 76 cases over 6 states and 3 events -/
+
+example : step product "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "absent" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "absent" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step product "discovery" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .moved } := by decide
+example : step product "discovery" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .held } := by decide
+example : step product "discovery" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .held } := by decide
+example : step product "discovery" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .held } := by decide
+example : step product "discovery" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "discovery" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noRow } := by decide
+example : step product "validation" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .refused .noRow } := by decide
+example : step product "validation" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .refused .noRow } := by decide
+example : step product "validation" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "validation", verdict := .refused .noRow } := by decide
+example : step product "validation" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .refused .noRow } := by decide
+example : step product "validation" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .moved } := by decide
+example : step product "validation" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "validation" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "validation" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "validation" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "validation" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "validation" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "validation" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .held } := by decide
+example : step product "beachhead" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .refused .noRow } := by decide
+example : step product "beachhead" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .refused .noRow } := by decide
+example : step product "beachhead" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .refused .noRow } := by decide
+example : step product "beachhead" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .refused .noRow } := by decide
+example : step product "beachhead" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .moved } := by decide
+example : step product "beachhead" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "beachhead" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "beachhead" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "beachhead" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "validation", verdict := .moved } := by decide
+example : step product "beachhead" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "beachhead" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "beachhead" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .held } := by decide
+example : step product "scale" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .refused .noRow } := by decide
+example : step product "scale" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .refused .noRow } := by decide
+example : step product "scale" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "scale", verdict := .refused .noRow } := by decide
+example : step product "scale" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .refused .noRow } := by decide
+example : step product "scale" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .moved } := by decide
+example : step product "scale" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "scale" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "scale" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "scale" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "beachhead", verdict := .moved } := by decide
+example : step product "scale" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "scale" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "scale" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .held } := by decide
+example : step product "platform" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "advance" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "advance" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .refused .noRow } := by decide
+example : step product "platform" "recycle" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "scale", verdict := .moved } := by decide
+example : step product "platform" "recycle" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .held } := by decide
+example : step product "platform" "recycle" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "platform", verdict := .held } := by decide
+example : step product "platform" "recycle" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "platform", verdict := .held } := by decide
+example : step product "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step product "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step product "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step product "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## production-order: the rows of exercise, whose 186 cases are its own -/
 
 /-! ## project: the rows of audit, whose 148 cases are its own -/

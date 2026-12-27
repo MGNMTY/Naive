@@ -73,6 +73,7 @@
     "schema:price-list.schema.json#status": "price-list",
     "schema:process.schema.json#status": "process",
     "schema:procurement-plan.schema.json#status": "procurement-plan",
+    "schema:product.schema.json#phase": "product",
     "schema:production-order.schema.json#status": "production-order",
     "schema:project-stakeholder-register.schema.json#status": "project-stakeholder-register",
     "schema:project.schema.json#status": "project",

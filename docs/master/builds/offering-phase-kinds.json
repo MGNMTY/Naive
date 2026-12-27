@@ -51,7 +51,7 @@
       "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
       "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "accf3d47a064bb5a3286a4fa3ca582e68de2e52c",
     "frozen": [
       "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
       "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"

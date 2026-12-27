@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-2-products-apqc-2-0/README.md",
+  "anchor": "4ee0967bca0ff958",
+  "owner": "F-master",
+  "text": "Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. An agent may add an offering in Discovery, as it could before, and may move none (not built: narrowing `create`, with the other events open to `anyone`). `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft."
+}

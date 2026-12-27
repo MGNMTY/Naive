@@ -9898,6 +9898,8 @@ export type Product = {
   allowed_from?: "validation" | "beachhead" | "scale" | "platform";
   /** Products this one sends users, data or revenue to; Product Anatomy computes spillover from these */
   flows_to?: string[];
+  /** Where this one offering stands, beside the phase of the business (venture.json). A business in Scale may start an offering in Discovery. A person moves it, one phase at a time. Left out, it is in Discovery. */
+  phase?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
   status?: "idea" | "building" | "live" | "retired";
   /** The product is, or contains, software the venture builds. Such a product needs a repository, so its venture (or a parent) lists one in repos (EE-020) */
   software?: boolean;

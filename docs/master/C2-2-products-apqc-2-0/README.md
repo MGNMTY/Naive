@@ -100,6 +100,33 @@ Each kind below is generated from its record schema's transitions block, so its 
 |---|---|---|---|---|
 | `bug` | Bug | 2.3.1 | 2.3 | [bug.json](kinds/bug.json) |
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
+| `product` | Product | 2.1 | 2.1 | [product.json](kinds/product.json) |
+
+Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. An agent may add an offering in Discovery, as it could before, and may move none (not built: narrowing `create`, with the other events open to `anyone`). `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Product" as Product {
+    state "discovery" as product_discovery
+    state "validation" as product_validation
+    state "beachhead" as product_beachhead
+    state "scale" as product_scale
+    state "platform" as product_platform
+    [*] --> product_discovery: create !
+    product_discovery --> product_validation: advance
+    product_validation --> product_beachhead: advance
+    product_beachhead --> product_scale: advance
+    product_scale --> product_platform: advance
+    product_validation --> product_discovery: recycle
+    product_beachhead --> product_validation: recycle
+    product_scale --> product_beachhead: recycle
+    product_platform --> product_scale: recycle
+  }
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`offering-phase-door-test.ts`](../../../packages/naive/src/interfaces/tests/offering-phase-door-test.ts) runs them.
+
+Not built (owner F-master): anything that reads an offering's phase. The rules, the due list and the documents still read the phase of the business alone.
 
 Every contract gives each event one sender by the same rule:
 
@@ -109,18 +136,21 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
+An offering's `status` (idea, building, live or retired) has no steps drawn: it stays a plain field (not built).
+
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
 | [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Product](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla) | Product-design.cfg holds | Product-anyone.cfg breaks AgentNeverMoves, Product-norecheck.cfg breaks EveryMoveHasARow, Product-logfirst.cfg breaks LineIsNeverAhead |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
 `ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-Kinds the re-derivation owes and no contract holds yet: `product`, `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Four of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+Kinds the re-derivation owes and no contract holds yet: `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Three of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
 
 ## Runtime view
 
@@ -180,6 +210,33 @@ sequenceDiagram
 5. Failure: a Products step writes `validation-interview` directly. The door refuses it, because the record type's only writers are in Strategy. Were it allowed, the owner would move to the venture. Today the write is a handoff and nothing checks the writer, so this refusal waits on condition PR-1.
 6. Strategy never answers: the request stays open, the decision cannot be drafted, and the request's own wait rule applies (the inputs and requests view).
 7. End: the capability carries its market results, and a person's decision says continue, change or stop.
+
+### Scenario 3: two people move one offering, and a process dies
+
+Trigger: the founder moves offering `P` on to Beachhead while a co-founder sends it back to Discovery. Where: the business's own folder, through the router.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: P goes on to Beachhead
+  Note over D: product:P: validation, and the move is judged from it
+  B->>D: P goes back to Discovery
+  D->>T: discovery, by the co-founder
+  Note over D: product:P: validation to discovery
+  D-->>A: refused: the record changed while this was being checked
+  Note over D: product:P: stays discovery
+```
+
+1. The founder moves P on. Node `product:P`: validation. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder sends P back, because the interviews did not hold up. Node `product:P`: validation to discovery (`recycle`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `product:P`: stays discovery.
+4. Failure: without that compare, P would stand in Beachhead, straight from Discovery, and Validation would have been skipped (Product-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (Product-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Product-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: P is in Discovery once, and the founder knows.
 
 ## Relationships
 
@@ -263,7 +320,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product-capability`, `version-scope` and `requirement`.
 - Then one build contract and one lifecycle model per kind listed under Build contracts.
 - The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
 - The refusals of conditions PR-1 to PR-3 at the door.
