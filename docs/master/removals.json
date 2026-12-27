@@ -350,7 +350,8 @@
         1842,
         1854,
         1881,
-        1894
+        1894,
+        1930
       ],
       "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
     },
@@ -410,7 +411,8 @@
         1857,
         1881,
         1894,
-        1906
+        1906,
+        1930
       ],
       "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
     },
@@ -465,7 +467,8 @@
         1842,
         1854,
         1881,
-        1894
+        1894,
+        1930
       ],
       "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together. The other views already say a set of documents."
     },
@@ -562,7 +565,8 @@
         1845,
         1854,
         1881,
-        1894
+        1894,
+        1930
       ],
       "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
     },
