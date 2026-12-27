@@ -11,9 +11,9 @@ Up: [the master design](../README.md)
 | Verification method | analysis: [TLA+](ref:tla-plus) models across 22 folders (115 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
 | Evidence | [the models](run-lifecycle.md#814-the-models-of-this-view) and the kinds encoded below |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
-| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3, the loop check over the three causes, the fan-out cap and the unordered writers check ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
+| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), 363 program modules and `check-programs` (B4), with the checks on trigger cycles (8.3), loops over the three causes, fan-out and unordered writers ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338; EE-406, EE-413, EE-414 |
-| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (EE-413) and agent packs (EE-414); context-budget split and 43-config TLC verification 2026-12-19 |
+| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406, EE-413, EE-414) |
 | Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
 
 ## What it is
@@ -277,7 +277,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
 | EE-413 | Work instructions: the control on a step, a configuration item a person puts in force, pinned per run. | bug paths WorkInstruction-nopin.cfg, WorkInstruction-agentapproves.cfg |
 | EE-414 | Agent packs compiled per harness from the graph. | not built |
-| EE-619 | Code writes a request's text where it is only fixed phrases put together, in every function. | a reviewer: a check cannot tell when a model's words add something |
+| EE-619 | Code writes a request's text where it is only fixed phrases put together, in every function. | a reviewer reads each one |
 
 ## Gap table
 
