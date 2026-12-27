@@ -1092,6 +1092,7 @@
         "benefit": { "type": "string", "description": "The id of the benefit in that plan", "pattern": "^[a-z0-9-]+$" },
         "choice": { "enum": ["joined", "declined"], "description": "Whether the person joined or turned it down" },
         "chosen_on": { "type": "string", "format": "date", "description": "The day the person chose" },
+        "confirm_by": { "type": "string", "format": "date", "description": "The last day the provider has to confirm the choice. When it passes with no word, that is neither a yes nor a no, and the owner of this record is told" },
         "chance": {
           "type": "object",
           "additionalProperties": false,

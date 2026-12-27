@@ -1668,6 +1668,11 @@ export type BenefitEnrollment = {
    * @format date
    */
   chosen_on?: string;
+  /**
+   * The last day the provider has to confirm the choice. When it passes with no word, that is neither a yes nor a no, and the owner of this record is told
+   * @format date
+   */
+  confirm_by?: string;
   /** What let the person choose at this time */
   chance?: {
     /** What opened the choice; a change in life is not described further */

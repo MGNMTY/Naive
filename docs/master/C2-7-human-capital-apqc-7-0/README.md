@@ -328,133 +328,133 @@ The [shared gap table](../README.md#shared-gap-table-for-record-types) answers t
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two ways in use at once to judge the same skill for the same job, and which one a candidate gets |
+| 10 | answered | rule 1, for the same skill judged for the same job; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `background-check` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second check ordered on one candidate for the same opening while the first still runs |
+| 10 | answered | rule 1, for the same candidate and the same opening ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `bargaining-round` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second round opened with the same body on the same topics before the first one ended |
+| 10 | answered | rule 1, for the same body and the same topics while the first round runs ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `benefit-claim` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | open | not built (owner F-master): the provider never says what became of a claim it holds |
-| 7 | open | not built (owner F-master): the provider reports a claim refused or paid by mistake, and who has it corrected |
-| 10 | open | not built (owner F-master): two claims for the same loss of one person under the same benefit |
+| 5 | answered | rule 6: `answer_due.on` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 7 | answered | rule 7: the provider is the named source, and it corrects a mistake ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | rule 5, for the same claim by the provider's own number ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `benefit-enrollment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | open | not built (owner F-master): the provider never confirms a choice somebody made |
-| 7 | open | not built (owner F-master): the provider reports a wrong choice, cover or pay deduction, and who has it corrected |
-| 10 | open | not built (owner F-master): two choices of one person on the same benefit for the same days |
+| 5 | answered | rule 6: `confirm_by` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 7 | answered | rule 7: the provider is the named source, and it corrects a mistake ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | rule 5, for the same choice by the provider's own number ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `career-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two plans in force for one person at once |
+| 10 | answered | rule 1, for the same person; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `compensation-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two plans in force for the same people on the same days, and which one sets their pay |
+| 10 | answered | rule 1, for the same people on the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `departure` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second departure opened for one person who is already leaving, such as a dismissal after a resignation |
+| 10 | answered | rule 1, for one person who is already leaving ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | open | not built (owner F-master): a person who is leaving withdraws it, or stays past the last day, and what happens to the steps already taken |
 
 ### Gap table for the `employee-certificate` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two certificates that say the same thing about one person, such as one given again before the first ended |
+| 10 | answered | rule 1, for the same person, title and issuer; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `employee-journey` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two descriptions of the same way through the business for the same people |
+| 10 | answered | rule 1, for the same way through the business for the same people; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `employee-suggestion` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): the same idea sent in twice, by one person or by two, and who gets the answer |
+| 10 | answered | rule 3, for the same idea sent in again; `earlier` names the first, and each person gets an answer ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `employer-promise` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two promises in force to the same people |
+| 10 | answered | rule 1, for the same people; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `employment-contract` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | open | not built (owner F-master): the other side never signs a contract that was issued |
-| 10 | open | not built (owner F-master): two contracts in force for one person on the same days |
+| 5 | answered | rule 6: `offer_until` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | rule 1, for the same person or group and the same job on the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `inclusion-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two plans that take the same aim for the same people over the same days |
+| 10 | answered | rule 1, for the same aim for the same people over the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `job-family` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one job placed in two families |
+| 10 | answered | rule 1, for the same jobs ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `job-requisition` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second requisition opened for a seat that already has one open |
+| 10 | answered | rule 1, for the same seat ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `leave-of-absence` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second leave asked for one person on days the first one covers |
+| 10 | answered | rule 4, for one person with days that overlap ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `performance-review` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two reviews of one person for the same or overlapping days |
+| 10 | answered | rule 1, for the same person and the same period ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `recruiting-event` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): the same event recorded twice, and which one the people who came belong to |
+| 10 | answered | rule 1, for the same event ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `succession-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two plans in force for one role |
+| 10 | answered | rule 1, for the same role; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `work-assignment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two assignments of one person to different work on the same days |
+| 10 | answered | rule 4, for one person with days that overlap ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## Open work
 

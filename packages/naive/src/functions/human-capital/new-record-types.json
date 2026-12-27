@@ -1,5 +1,5 @@
 {
- "note": "The record types Human Capital's documents need, as Torian agreed them on 2026-12-26, each written the way record-types.json writes one, and the two lifecycles main did not have. It is the specification: record-types.json is what the generators read, and new-types-acceptance-test.ts holds the one to the other. closes lists, for each type, the contents of document-contents.json that it settles. writers lists the elements that write it. added gives the fields a type on main needs besides, and added_refs the references among them. worked_out lists the contents that code works out, so nothing stores them. new-types.ts says why each type is a record.",
+ "note": "The record types Human Capital's documents need, as Torian agreed them on 2026-12-26, each written the way record-types.json writes one, and the two lifecycles main did not have. It is the specification: record-types.json is what the generators read, and new-types-acceptance-test.ts holds the one to the other. closes lists, for each type, the contents of document-contents.json that it settles. writers lists the elements that write it. added gives the fields a type on main needs besides, and added_refs the references among them. worked_out lists the contents that code works out, so nothing stores them. new-types.ts says why each type is a record. Amended on 2026-12-27, as Torian agreed the seven rules for two records about the same thing (EE-633): benefit-enrollment has confirm_by, the last day to hear back.",
  "shapes": {
   "opening": {
    "start": "opened",
@@ -1478,6 +1478,7 @@
     "benefit": {"type": "string", "description": "The id of the benefit in that plan", "pattern": "^[a-z0-9-]+$"},
     "choice": {"enum": ["joined", "declined"], "description": "Whether the person joined or turned it down"},
     "chosen_on": {"type": "string", "format": "date", "description": "The day the person chose"},
+    "confirm_by": {"type": "string", "format": "date", "description": "The last day the provider has to confirm the choice. When it passes with no word, that is neither a yes nor a no, and the owner of this record is told"},
     "chance": {
      "type": "object",
      "additionalProperties": false,
