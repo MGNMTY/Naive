@@ -221,7 +221,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The relationships view and the stakeholder list | The relationship kind with its role field, owned by the venture; the engagement program. |
 | The membership test view | The test that site copy failed. |
 | The venture view | Rules R1 to R10. |
-| The ownership view | Master records and folders for the 23 record types. |
+| The ownership view | Where the records live for the 23 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -310,7 +310,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.
-- Whether market-anatomy and Strategy's market-analysis stay two types or become one is settled by the Strategy view; until then both are kept as they are.
+- market-anatomy and Strategy's market-analysis become one record, called market analysis ([EE-640](../../decisions/EE-640.json)); the Strategy view lists what is left, and until then both are kept as they are.
 
 ## Folded out of this view
 
