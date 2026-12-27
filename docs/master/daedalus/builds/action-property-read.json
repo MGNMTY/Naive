@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5cfc00ba33608a0d1eb05830981cd645f3bfa8d6",
     "frozen": [
       "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
     ],
