@@ -512,7 +512,7 @@ export const RULES: readonly Rule[] = [
     lands: "required",
     severity: "error",
     before_required: [],
-    decisions: ["EE-599"],
+    decisions: ["EE-609"],
   },
   {
     id: "daedalus:requirement-cycle",
