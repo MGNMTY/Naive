@@ -169,6 +169,12 @@ test("fo-ids: two programs that each say how their records are named pass when n
   assert.deepEqual(made(changes(B, ["recall-"]), changes(C)), [`${B} ${C} goal`]);
   assert.deepEqual(made(changes(B, ["pay-"]), changes(C, ["pay-late-"])), [`${B} ${C} goal`]);
 });
+test("a program that waits for a record type another writes runs after it, also when a person acts between, and one that only reads it does not", () => {
+  const both = (on: readonly ProgramTrigger[], reads: readonly RecordHandle[] = []) => problems([prog(A, { writes: [Budget] }), prog(B, { on: [listens(Budget)], writes: [Goal], person: true }), prog(C, { on: [listens(Budget), ...on], reads, writes: [Goal] })]).length;
+  assert.equal(both([listens(Goal)]), 0);
+  assert.equal(both([], [Goal]), 1, "a read declares no order");
+  assert.equal(both([]), 1);
+});
 test("two writers of one record type that no one action starts together pass, and so does one started only after a person acts", () => {
   assert.deepEqual(problems([prog(A, { writes: [Goal] }), prog(B, { writes: [Goal] })]), []);
   assert.deepEqual(problems([prog(A, { writes: [Budget, Goal] }), prog(B, { on: [listens(Budget)], writes: [Forecast], person: true }), prog(C, { on: [listens(Forecast)], writes: [Goal] })]), []);

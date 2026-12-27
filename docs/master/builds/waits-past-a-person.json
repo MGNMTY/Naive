@@ -1,0 +1,19 @@
+{
+  "id": "waits-past-a-person",
+  "realizes": ["B15"],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": ["EE-490", "EE-217"],
+  "no_design": "The view already states the rule (what-an-action-sets-off.md, part 4 rule 3): a program is declared to run after another when its record-state trigger names a record type the other writes. The check left the pair out when a person acts between. This record came after the code: the fix was written on 2026-12-26 at 18:10Z, before Torian agreed the rule at 18:43Z, was taken out in the skeleton commit, and was put back after this record, as he allowed at 17:59Z (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      { "source": "B15", "case": "a program that waits for a record type another writes runs after it, also when a person acts between, and one that only reads it does not", "test": "packages/naive/src/checks/check-programs-fan-out-test.ts" }
+    ],
+    "acceptance": ["packages/naive/src/checks/check-programs-fan-out-test.ts"],
+    "skeleton": "98fc63bd8ca22c03ca40c37aa15659e5e6c07c71",
+    "frozen": ["packages/naive/src/checks/check-programs-fan-out-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}
