@@ -96,6 +96,15 @@
           "pain": {
             "type": "string",
             "description": "What breaks here, as observed rather than as feared"
+          },
+          "moment_that_matters": {
+            "type": "boolean",
+            "description": "Whether this stage decides if the customer stays"
+          },
+          "thinks_and_feels": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the customer thinks and feels here"
           }
         }
       }

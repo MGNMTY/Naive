@@ -54,6 +54,7 @@
     "kit-coverage-from-tree",
     "action-effects-model-cases",
     "catch-up-model-cases",
+    "open-pulls-by-git",
     "branch-sweep",
     "tool-lock-model-cases",
     "b1-timeline-upcasters",
@@ -66,6 +67,7 @@
     "preflight-nothing-lost",
     "tlc-own-folder",
     "due-new-business",
+    "record-replaced-whole",
     "one-folder-per-business",
     "derived-from-names-files",
     "checks-find-hidden-business",
@@ -78,6 +80,7 @@
     "program-runner",
     "canary-any-count",
     "release-idle-connection",
+    "worker-end-settled",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
     "daedalus-pin-0-3-7",
@@ -91,7 +94,11 @@
     "levels-shown",
     "outside-tool-design",
     "harness-and-email-design",
+<<<<<<< HEAD
     "worker-end-settled",
+=======
+    "idea-reading-compared",
+>>>>>>> claude/project-thread-tk5s5e-replace
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
