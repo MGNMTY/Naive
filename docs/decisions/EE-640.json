@@ -1,0 +1,31 @@
+{
+  "id": "EE-640",
+  "date": "2026-12-27",
+  "decision": "The name market anatomy goes, and the record is called market analysis, as industry anatomy becomes industry analysis (EE-578). This settles what EE-578 left open. A record type called market-analysis is already on main (EE-283): it holds the size of the market, its segments and its trends, and its schema says that the market files are folded into it by a migration that is not built. So the new name is reached by that migration, and not by giving two types one name. That is the agents' reading: the question did not say that the name was taken. Not decided: how a business with several markets keeps one analysis for each, and which function owns the joined record, since Strategy owns one of the two today and Marketing and sales the other. Until then both types stay as they are. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 9 of a list: \"Market anatomy: rename it market analysis? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. Two names of one kind for the market and the industry would be worse than either. EE-157 gave both records the name anatomy, which is our own word. That the name was taken was found while writing this record.",
+  "status": "in-force",
+  "related": [
+    "EE-157",
+    "EE-283",
+    "EE-578"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "New text or code that uses the name market anatomy, or a second record type named market analysis beside the one on main.",
+    "owner": "F-master"
+  }
+}

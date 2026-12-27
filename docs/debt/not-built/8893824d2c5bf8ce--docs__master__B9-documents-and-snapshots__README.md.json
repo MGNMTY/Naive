@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B9-documents-and-snapshots/README.md",
-  "anchor": "8893824d2c5bf8ce",
-  "owner": "F-master",
-  "text": "Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built."
-}

@@ -1,0 +1,23 @@
+{
+  "id": "EE-631",
+  "date": "2026-12-27",
+  "decision": "Naive always offers warranty, return and registration as reasons for a customer's message, beside the reasons a business lists itself, because a process starts from each of the three: warranty claims, returns and product registration. Not built on main.",
+  "why": "Torian, 2026-12-27 01:31Z, \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), to question 12, asked at 01:27Z (cmsg_01TRojivaFzywKqAKrsycdv8C4z6uGDRAucbcijPLboUkm): \"Contact reasons: may Naive always offer warranty, return and registration beside the reasons a business lists itself? Today a warranty claim is labeled a defect, so the claim process never starts by itself.\" The agents added that a business that lists no reasons gets the three beside the default ones, and that a business that lists one of them itself is offered it once.",
+  "status": "in-force",
+  "related": [
+    "EE-258"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A business whose list of reasons for a customer's message leaves out warranty, return or registration.",
+    "owner": "F-master"
+  }
+}

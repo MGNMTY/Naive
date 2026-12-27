@@ -4,8 +4,9 @@
 // README.md.
 //
 // Protocol: one JSON job on stdin, one JSON reply on stdout, then exit.
-//   job:   { realm, module, prelude, script, callMs, memoryMb, calls: [{ input, knobs, mode }] }, every value a
-//          string or a number; realm is "vm" or "quickjs", and module is the QuickJS realm's file URL
+//   job:   { realm, module, packages, prelude, script, callMs, memoryMb, calls: [{ input, knobs, mode }] }, every value a
+//          string or a number; realm is "vm" or "quickjs", module is the QuickJS realm's file URL, and packages
+//          holds the URLs of the two packages it imports ({ core, variant }), or is null for vm
 //   reply: { results: [{ ok: true, value } | { ok: false, reason }] }, or { error } when the job is unusable
 // Each call gets a fresh realm. In the vm realm that is a vm context with an ordinary global object, string and
 // wasm code generation off, microtasks drained inside the call's timeout. In the QuickJS realm it is a QuickJS
@@ -20,7 +21,8 @@ import util from "node:util";
 import vm from "node:vm";
 
 type Call = { input: string; knobs: string; mode: "run" | "exports" };
-type Job = { realm: "vm" | "quickjs"; module: string; prelude: string; script: string; callMs: number; memoryMb: number; calls: Call[] };
+type Packages = { core: string; variant: string };
+type Job = { realm: "vm" | "quickjs"; module: string; packages: Packages | null; prelude: string; script: string; callMs: number; memoryMb: number; calls: Call[] };
 type Result = { ok: true; value: string } | { ok: false; reason: string };
 
 const isCall = (c: unknown): c is Call => {
@@ -29,13 +31,21 @@ const isCall = (c: unknown): c is Call => {
   return typeof o.input === "string" && typeof o.knobs === "string" && (o.mode === "run" || o.mode === "exports");
 };
 
+const asPackages = (p: unknown): Packages | null => {
+  if (typeof p !== "object" || p === null) return null;
+  const { core, variant } = p as Record<string, unknown>;
+  return typeof core === "string" && typeof variant === "string" ? { core, variant } : null;
+};
+
 const asJob = (j: unknown): Job | null => {
   if (typeof j !== "object" || j === null) return null;
   const o = j as Record<string, unknown>;
   if (o.realm !== "vm" && o.realm !== "quickjs") return null;
   if (typeof o.module !== "string" || typeof o.prelude !== "string" || typeof o.script !== "string" || typeof o.callMs !== "number" || typeof o.memoryMb !== "number" || !Array.isArray(o.calls)) return null;
   if (!o.calls.every(isCall)) return null;
-  return { realm: o.realm, module: o.module, prelude: o.prelude, script: o.script, callMs: o.callMs, memoryMb: o.memoryMb, calls: o.calls };
+  const packages = asPackages(o.packages);
+  if (o.realm === "quickjs" && !packages) return null;
+  return { realm: o.realm, module: o.module, packages, prelude: o.prelude, script: o.script, callMs: o.callMs, memoryMb: o.memoryMb, calls: o.calls };
 };
 
 // A recipe's own throws are caught inside the realm and come back as a string, so what reaches here is a
@@ -87,9 +97,9 @@ function runVm(job: Job): void {
 }
 
 // The QuickJS realm, imported by URL only when a job asks for it, under the read grant the host gave for it.
-function runQuickjs(job: Job): void {
+function runQuickjs(job: Job, packages: Packages): void {
   import(job.module)
-    .then((realm: typeof import("./sandbox-quickjs.ts")) => realm.runBatch(job))
+    .then((realm: typeof import("./sandbox-quickjs.ts")) => realm.runBatch({ ...job, packages }))
     .then((results) => reply({ results }), (e: unknown) => reply({ error: `the QuickJS realm did not load: ${describe(e)}` }));
 }
 
@@ -99,6 +109,6 @@ process.stdin.on("end", () => {
   let parsed: unknown;
   try { parsed = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { reply({ error: "the job is not JSON" }); return; }
   const job = asJob(parsed);
-  if (!job) { reply({ error: "the job is not { realm, module, prelude, script, callMs, memoryMb, calls }" }); return; }
-  if (job.realm === "quickjs") runQuickjs(job); else runVm(job);
+  if (!job) { reply({ error: "the job is not { realm, module, packages, prelude, script, callMs, memoryMb, calls }" }); return; }
+  if (job.realm === "quickjs" && job.packages) runQuickjs(job, job.packages); else runVm(job);
 });

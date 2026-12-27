@@ -141,7 +141,7 @@ Definition: Decides how people are paid, rewarded and supported, and works out w
 |---|---|
 | 7.5.1 Develop and manage reward, recognition, and motivation programs | the compensation plan and the per-person terms in each employment contract |
 | 7.5.2 Manage and administer benefits | benefit enrollments synced from the provider and a computed reconciliation |
-| 7.5.3 Manage employee assistance and retention | the assistance and work-life programs in the compensation plan |
+| 7.5.3 Manage employee assistance and retention | the assistance and work-life programs, each in a record of its own (EE-615; not built) |
 | 7.5.4 Administer payroll | the computed pay due per person and period, and the request to Finance to pay |
 | 7.5.5 Manage/Collect employee suggestions and perform employee research | computed themes from employee suggestions for retention (the same APQC element as 7.7.9, which writes them) |
 
