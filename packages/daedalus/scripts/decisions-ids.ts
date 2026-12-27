@@ -6,12 +6,13 @@
 //   node packages/daedalus/scripts/decisions-ids.ts --check --base <ref> [--head <ref>] [--pr <n>] [--repo <owner/name>]
 //
 // --check refuses an id this change adds that main already holds, or that an open pull request numbered below --pr
-// also adds. Main is read at --base; the change is `git diff base...head`; open pull requests come from `gh api`.
-// The preflight workflow runs --check on every pull request.
+// also adds. Main is read at --base; the change is `git diff base...head`; open pull requests are read
+// as ./open-pulls.ts reads them. The preflight workflow runs --check on every pull request.
 
 import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
+import { changesOf, readPulls } from "./open-pulls.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 
 const ID = /^docs\/decisions\/(EE-(\d+))\.json$/;
@@ -56,23 +57,13 @@ export const mainIds = Effect.fn("decisions-ids.mainIds")(function* (ref: string
   return idsOf(lines(yield* run("git", ["ls-tree", "--name-only", ref, "docs/decisions/"])));
 });
 
-/** Every open pull request of `repo` and the decision files it adds, page by page. */
-export const openIds = Effect.fn("decisions-ids.openIds")(function* (repo: string) {
-  const out: Open[] = [];
-  for (let page = 1; ; page++) {
-    const prs = lines(yield* run("gh", ["api", `repos/${repo}/pulls?state=open&per_page=100&page=${page}`, "--jq", ".[].number"])).map(Number);
-    for (const pr of prs) {
-      const files: string[] = [];
-      for (let p = 1; ; p++) {
-        const got = lines(yield* run("gh", ["api", `repos/${repo}/pulls/${pr}/files?per_page=100&page=${p}`, "--jq", '.[] | select(.status == "added") | .filename']));
-        files.push(...got);
-        if (got.length < 100) break;
-      }
-      const ids = idsOf(files);
-      if (ids.length) out.push({ pr, ids });
-    }
-    if (prs.length < 100) return out;
-  }
+/** Every open pull request of `repo` that adds a decision file, with the ids it adds. */
+export const openIds = Effect.fn("decisions-ids.openIds")(function* (repo: string, root: string = process.cwd()) {
+  const pulls = yield* readPulls(root, repo), changes = yield* changesOf(root, pulls);
+  return pulls.flatMap((p): Open[] => {
+    const ids = idsOf((changes.get(p.number) ?? []).filter((c) => c.status === "added").map((c) => c.path));
+    return ids.length ? [{ pr: p.number, ids }] : [];
+  });
 });
 
 /** The repository's owner/name from the origin remote, when --repo is not given. */
