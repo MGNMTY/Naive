@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. The four points the draft left as 
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository.
 
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | service-offer | 5.1.2.4, 5.1.2.5, 5.1.2.6, 5.1.2.7 | 5.1.2 | 5.1 (lifted) | service-delivery/governance-and-strategies.json, section service-offer |
@@ -105,7 +107,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, one keyed entry per offer in the service delivery system master record; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, a record of its own with one keyed entry per offer; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N2 | service-run | 5.3.3 output; read by 5.2.1 and 5.3.4; no record holds one delivery of an operated service | 5.3 (writers 5.3.3, 5.3.4) | new record type, transactional, one file per run; fixed once its review window closes | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | service-level | read by 5.1.1, 5.3.4 and 5.4.1; 0 producers today | 5.1 (writers 5.1.1.2, 5.1.2.1) | B5 step 5 quick path: 5.1.1.2 and 5.1.2.1 declare the write; split by service (E2): support response targets stay in Customer service's support-policy; an IT service level is a service-level record too, which names the IT service (EE-614); drop kind supplier (it lives in the supply agreement) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | service-engagement (fields) | APQC 5.4.1.4 to 5.4.1.6.2, 5.4.3.6 name objectives, readiness, assignments, people objectives, engagement rules and lessons that no field holds | 5.4 (writers 5.4.x) | schema change on the renamed type: add those fields; drop the ids of the deleted transfer record type (C1 R4); fix the PCF ids it cites (5.3 is now 5.4, changes are 5.4.2.4 to 5.4.2.5) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
@@ -174,7 +176,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - service-offer holds a price and currency, and Marketing and sales owns price-list (3.3.3). R7 keeps one price, in price-list; the offer cites it (N5, RO2).
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
-- 5.2 stores nothing: all of its results are Computed, decisions or requests. B7 says every process group owns one master record; B7 should say a group with no record type has none.
+- 5.2 stores nothing: all of its results are Computed, decisions or requests. No process group has a master record of its own (EE-641), so nothing is missing.
 - C1 R7 (one forecast, owned by Finance) is applied: 5.2.1 computes service-demand and requests the forecast lines (RO4), as Supply chain's 4.1.2 does.
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.

@@ -2247,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
