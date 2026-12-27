@@ -72,3 +72,19 @@ test("the same program started by an assistant with a key of its own leaves a dr
   assert.deepEqual(versions, []);
   assert.equal(trace.outcome, "waiting", trace.why);
 });
+test("a field a rule sets to undefined is left out of the record, as it is in a file", async () => {
+  const db = await pg.database();
+  await pg.sql(db, makeTables.pipe(Effect.andThen(found({ business: { id: "test-business", name: "Test business" }, people: [{ id: "test-founder", name: "Test founder", role: "founder", key: "key-founder", aiKey: "key-ai" }], rights: { founder: { "*": ["read", "write", "approve"] } }, gated: ["competitor"] })), Effect.provide(NodeFs)));
+  const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", db)) }))));
+  try {
+    const left = await app.runPromise(Effect.gen(function* () {
+      const r = yield* Records, me = yield* r.connect("key-founder"), ai = yield* r.connect("key-ai");
+      const change = (who: typeof me, id: string, value: Value) => r.change(who, { type: "competitor", id, base: 0, value: { id, name: "Test rival", ...value }, reads: [] });
+      yield* change(me, "written", { notes: undefined });
+      const asked = yield* change(ai, "approved", {});
+      if ("waits" in asked) yield* r.decide(me, asked.waits, true, undefined, { id: "approved", name: "Test rival, corrected", notes: undefined });
+      return (yield* r.list(me, "competitor")).map((k) => k.value);
+    }));
+    assert.deepEqual(left, [{ id: "approved", name: "Test rival, corrected" }, { id: "written", name: "Test rival" }]);
+  } finally { await app.dispose(); }
+});
