@@ -17,6 +17,7 @@ import { decisionAdmission } from "../../engine/kinds/decision.ts";
 import { KINDS } from "../../engine/kinds/index.ts";
 import { admitWrite } from "../../platform/graph/admit.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
+import { readDataModel } from "../../records/index.ts";
 import { routes } from "../../records/routes/routes.ts";
 import { found, makeTables } from "./tables.ts";
 
@@ -241,7 +242,7 @@ describe("what a record type is decides whether an AI's change to it waits", () 
   const says = async (...classes: readonly Value[]): Promise<void> => { assert.ok((await change("key-founder", "decision-rights", "decision-rights", at++, { id: "decision-rights", classes })).saved); };
 
   test("every record type that waits on files waits here, and no other does", async () => {
-    const model = JSON.parse(readFileSync(new URL("../../records/data-model.json", import.meta.url), "utf8")) as { readonly records: readonly { readonly id: string; readonly level: string; readonly decision_class?: string | null }[] };
+    const model = readDataModel();
     const levels = new Map((JSON.parse(readFileSync(new URL("../../../template/governance/decision-rights.json", import.meta.url), "utf8")) as { readonly classes: readonly { readonly id: string; readonly level: string }[] }).classes.map((c) => [c.id, c.level]));
     const { moves, types } = JSON.parse(readFileSync(new URL("./person-moves.json", import.meta.url), "utf8")) as { readonly types: readonly { readonly type: string }[]; readonly moves: readonly { readonly type: string; readonly list: string; readonly rows: readonly string[] | null }[] };
     // A type the tables do not know is refused, as a test above says.
