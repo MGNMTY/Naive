@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "854d954646ba4be6",
+  "owner": "F-master",
+  "text": "Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667)."
+}
