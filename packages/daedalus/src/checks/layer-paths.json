@@ -4,6 +4,7 @@
     "packages/naive/src/functions/": "work-catalogue",
     "packages/naive/src/engine/due.ts": "order",
     "packages/naive/src/engine/loop.ts": "order",
+    "packages/naive/src/engine/order/": "order",
     "packages/naive/src/engine/prerequisites.ts": "order",
     "packages/naive/src/engine/decisions.ts": "decisions",
     "packages/naive/src/engine/program/": "runtime",

@@ -85,7 +85,7 @@ APQC note (verbatim): "Managing process groups relevant to the business of infor
 
 ### 8.1 Develop and manage IT customer relationships (APQC 20608)
 
-Definition: Knows who depends on the business's systems and what they need, promises each service at a level, and measures how well it keeps the promise. Owns the IT services master record, and writes each IT service level as a service-level record that names the service (EE-614). (drafted, person confirms)
+Definition: Knows who depends on the business's systems and what they need, promises each service at a level, and measures how well it keeps the promise. Owns the IT services records, and writes each IT service level as a service-level record that names the service (EE-614). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

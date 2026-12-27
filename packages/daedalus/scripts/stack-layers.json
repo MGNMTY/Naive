@@ -34,6 +34,7 @@
     "packages/naive/src/engine": "business",
     "packages/naive/src/engine/anatomy": "business",
     "packages/naive/src/engine/rules": "business",
+    "packages/naive/src/engine/order": "business",
     "packages/naive/src/engine/agents": "business",
     "packages/naive/src/engine/kinds": "business",
     "packages/naive/src/engine/agents/teams.ts": "business",

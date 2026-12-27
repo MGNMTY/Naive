@@ -63,7 +63,7 @@ APQC note (verbatim): "Managing interactions with current customers after the de
 
 ### 6.1 Develop customer service strategy (APQC 10378)
 
-Definition: Decides how the business supports its customers and writes it down as the support policy: what each segment needs, how a contact should go, which channels are open, the rules for complaints, refunds, warranties and returns, the targets per segment, and how support works with the other functions. Owns the customer service strategy master record. (drafted, person confirms)
+Definition: Decides how the business supports its customers and writes it down as the support policy: what each segment needs, how a contact should go, which channels are open, the rules for complaints, refunds, warranties and returns, the targets per segment, and how support works with the other functions. Owns the customer service strategy records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -92,7 +92,7 @@ APQC note (verbatim): "Planning and administering workforce operations for custo
 
 ### 6.3 Service products after sales (APQC 12658)
 
-Definition: Services products after the sale: registers units to customers, settles warranty claims, recovers costs from suppliers and services products for individual customers. Owns the after-sales service master record (product registrations, when a business sells registrable units), the warranty claims and the supplier recovery claims, each a record of its own (EE-615; not built). (drafted, person confirms)
+Definition: Services products after the sale: registers units to customers, settles warranty claims, recovers costs from suppliers and services products for individual customers. Owns the after-sales service records (product registrations, when a business sells registrable units), the warranty claims and the supplier recovery claims, each a record of its own (EE-615; not built). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
