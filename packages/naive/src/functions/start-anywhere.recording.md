@@ -1,6 +1,6 @@
 # Any process starts as soon as its own records are there, and Strategy is only suggested first
 
-Who: a founder on the first day, who already has a customer and a product to make. Code at `5351e94db3`, on 2026-12-27. Every step went as it should.
+Who: a founder on the first day, who already has a customer and a product to make. Code at `ba1da78301`, on 2026-12-27. Every step went as it should.
 
 ## 1. I start my business
 
@@ -51,7 +51,7 @@ Layers: harness, work-catalogue, order. As it should be.
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts due --json
 {
-  "at": "2026-12-27T01:13:46.739Z",
+  "at": "2026-12-27T17:17:28.299Z",
   "due": [
     {
       "workflow": "strategy/1.1.1",
@@ -2139,7 +2139,7 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.2.2
-Question wmk3a. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 27 December 2026.
+Question dj6yr. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 27 December 2026.
 
   The support case is not written down yet, and only a person can give the first one.
 
@@ -2152,8 +2152,8 @@ Question wmk3a. Manage customer service problems, requests, and inquiries (6.2.2
     summary (needed): What the customer needs, in a sentence, with no personal details
     status (needed)
 
-  naive process yes wmk3a --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
-  naive process no wmk3a --by <you>   if you do not have it yet
+  naive process yes dj6yr --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
+  naive process no dj6yr --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -2178,7 +2178,7 @@ $ env -C magnanimity sh -c 'printf %s "$1" > record.json; shift; "$@" --input re
   "written": "customers/test-customer.json",
   "draft": false,
   "gate": null,
-  "provenance": "a37776b373effc954283a53af767da6c3cb327381c9ee6e2ab07ca436c39c896",
+  "provenance": "d5efe2d3768ddc470eeac5f88d1e96af6a82c872ca4550eee38f8320a4fc18bf",
   "note": "written",
   "changed": {
     "record": {
@@ -2225,7 +2225,7 @@ Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.1
-Question a3nuu. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question u6yg7. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The problem is not written down yet, and only a person can give the first one.
 
@@ -2235,10 +2235,10 @@ Question a3nuu. Assess the external environment (1.1.1). Asked on 27 December 20
     statement (needed): The problem in the words of the people who have it
     segment (needed): Who has it, specifically enough to find them
 
-  naive process yes a3nuu --by <you> --set statement="..." --set segment="..."
-  naive process no a3nuu --by <you>   if you do not have it yet
+  naive process yes u6yg7 --by <you> --set statement="..." --set segment="..."
+  naive process no u6yg7 --by <you>   if you do not have it yet
 
-Question zh843. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question bde5h. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   The customer is not written down yet, and only a person can give the first one.
 
@@ -2247,10 +2247,10 @@ Question zh843. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     who (needed): Who they are, specifically enough to find ten of them
 
-  naive process yes zh843 --by <you> --set who="..."
-  naive process no zh843 --by <you>   if you do not have it yet
+  naive process yes bde5h --by <you> --set who="..."
+  naive process no bde5h --by <you>   if you do not have it yet
 
-Question 42uxn. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question 3kzws. Assess the external environment (1.1.1). Asked on 27 December 2026.
 
   A customer interview is not written down yet, and only a person can give the first one.
 
@@ -2262,7 +2262,7 @@ Question 42uxn. Assess the external environment (1.1.1). Asked on 27 December 20
     consent (needed)
     transcript (needed): The raw source the transcript lives in
 
-  naive process yes 42uxn --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
-  naive process no 42uxn --by <you>   if you do not have it yet
+  naive process yes 3kzws --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no 3kzws --by <you>   if you do not have it yet
 (exit 5)
 ```
