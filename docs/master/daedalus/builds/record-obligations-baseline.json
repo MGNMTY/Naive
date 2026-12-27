@@ -1,0 +1,46 @@
+{
+  "id": "record-obligations-baseline",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-27-kit-fixes",
+  "decisions": [
+    "EE-409"
+  ],
+  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. The code was written before any plan and before this record. The merge check reads its proof from one commit that holds both this record and the failing test, and that commit was made afterwards: this record was put on commit 409905050f, which holds the test and empty rules and not the fix, and the test was run there without the fix, where four of its eight cases fail. The test itself was committed before the fix, at 409905050f, and only the record is late. Torian allowed a proof made afterwards on 2026-12-27. The question was \"the merge check wants proof that a test failed before its fix was written. For these two, may that proof be made afterwards, by running each test without its fix, with the record saying so openly? You allowed this for the document registers.\" (question 21 of cmsg_01TRojivaFzywKqAKrsycdv86D6GbrjTBiK22GZf8wAJPk). The answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw, which agreed_by names), and the recommendation was yes. EE-696 records it. The other of the two fixes, action-property-read, did not need it, because it was written again on a branch of its own with the test first. The rule this build makes is a separate agreement of the same day: that \"a shared check holds the exact total and only lets it go down\". Those words are from question 9 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, and his answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu); the recommendation was yes. So a count above its baseline fails, and a count below it fails until the baseline is lowered to it. The question spoke of the total of record types with no class. That the same rule holds the three other counts in the file is the agents' choice. EE-409 covers the registered file that may only shrink. The test is not listed as frozen, because it was not locked before the code was written.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-409",
+        "case": "a count rises above its baseline and the check fails",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a fix lowers the baseline and must never raise one that is too low",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/check-record-obligations.ts",
+        "case": "a count falls below its baseline and nobody lowers it, so a later change could grow back into the room",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/check-record-obligations.ts",
+        "case": "one count rises while another falls, and the total must not hide it",
+        "test": "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw"
+  }
+}
