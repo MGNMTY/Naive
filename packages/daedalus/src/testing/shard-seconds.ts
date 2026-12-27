@@ -1,7 +1,8 @@
 // Seconds each step took on GitHub Actions run 48459625839, from the pass lines.
 // The two canaries came later, as planning weights: each fills a whole runner, so neither may count as a short step.
 // The steps that came after that run were measured on run 51788309895: each had counted as a short one of 15 seconds.
-// The last ones were measured on run 52144786093, read from the pass lines in its shard logs, which end in the seconds.
+// The last ones are planning weights, taken from the pass lines in the shard logs of run 52144786093. The logs aren't kept
+// here, so nothing holds a weight to its line; a wrong one only makes the shards less even, and shard-balance-test.ts limits that.
 // A step with no entry is a short one. The function-module check is split from its entry in test.ts.
 export const SHARD_SECONDS = {
   "sourceRun": "48459625839",
