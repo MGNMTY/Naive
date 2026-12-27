@@ -226,7 +226,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of obligation, risk and filing; reports compiled here are filed there (`C2.11:filing`). |
 | The External relationships view | Owner of the press release a recall asks for (`C2.12:press-release`). |
 | The venture view | Rules R1 to R10; edge cases E2 (service level by service), E3 (survey by audience) and E5 (product registration). |
-| The ownership view | Master records and folders for the function's record types. |
+| The ownership view | Where the records live for the function's record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
