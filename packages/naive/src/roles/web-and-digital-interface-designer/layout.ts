@@ -16,7 +16,7 @@ import type { ContainerCatalog, MarketingMessage, MarketingSitemap } from "../..
 
 export type Kind = ContainerCatalog["kinds"][number];
 export type Slot = Kind["slots"][number];
-/** As much of the marketing matrix as layout reads. The matrix has no schema of its own (site/presence.ts types it). */
+/** As much of the marketing matrix as layout reads. The whole of it is marketing-matrix.schema.json. */
 export type Matrix = {
   items: Record<string, { component?: string }>;
   copy: { kinds: Record<string, string>; chrome: { item: string; kind: string }[] };
