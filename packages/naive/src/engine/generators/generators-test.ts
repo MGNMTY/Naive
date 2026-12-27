@@ -245,6 +245,8 @@ t("onet: a link to an activity the release lacks is refused", !onet.draft({ rele
 
 const op = opportunity.draft({ title: "Corner Bakery POS", source: "inbound", created: "2026-11-20T15:00:00Z", value: { amount: 600, currency: "USD", cadence: "annual" } });
 t("opportunity: draft starts at lead with no reply yet and passes the schema", op.ok && op.route === "sales/opportunities/corner-bakery-pos" && op.draft.pipeline_stage === "lead" && op.draft.first_response === null);
+const referred = opportunity.draft({ title: "A test sale", source: "partner", created: "2026-12-01T00:00:00Z", referring_partner: "test-partner-a" });
+t("opportunity: the partner who referred it is kept in the draft", referred.ok && referred.draft?.referring_partner === "test-partner-a");
 t("opportunity: a lost opportunity with no outcome is refused", !opportunity.draft({ ...op.draft, pipeline_stage: "lost" }).ok);
 t("opportunity: a lost opportunity with the buyer's reason passes", opportunity.draft({ ...op.draft, pipeline_stage: "lost", outcome: { reason: "Chose to keep the spreadsheet", category: "no-decision", from: "buyer" } }).ok);
 const pol = supportPolicy.draft({ channels: [{ channel: "email", hours: "weekdays" }], targets: [{ first_response_hours: 24, business_hours: true }], refunds: { rule: "Full refund within 30 days of purchase" } });

@@ -8555,6 +8555,8 @@ export type Opportunity = {
   pipeline_stage: "lead" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
   /** How the opportunity reached the venture */
   source: "inbound" | "outbound" | "referral" | "partner" | "event" | "other";
+  /** The partner who referred it, by reference: the id of a partner record (relationships/partners/<id>.json), which names its party. Absent when no partner did */
+  referring_partner?: string;
   /** The traction channel it came through, such as search, a community or a conference (Weinberg and Mares, Traction) */
   channel?: string;
   /**

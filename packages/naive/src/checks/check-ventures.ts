@@ -15,7 +15,8 @@
 // capability or a requirement of the venture, nothing is both included and excluded, one version of a product has at
 // most one committed or shipped scope, a shipped scope ships only live capabilities, and a scope past proposed names
 // the person who committed it. Party ids are unique within a venture, every party an account, customer, investor or
-// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. A
+// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. The
+// partner an opportunity says referred it is one of the venture's partner records. A
 // saved view views a record type whose records form a list collection, fits that type's columns (viewProblems), and a
 // function's view names a function of departments.json. Layer locations exist, relative to the venture
 // folder; several markets mark one primary. Warns on a business model outside the vocabulary (its extras and the
@@ -31,7 +32,7 @@ import { knownRoutes, measuresOf, namingProblems } from "../engine/time-box-exit
 import { readDataModel, readSchema, schemaNameOf } from "../records/index.ts";
 import { routes } from "../records/routes/routes.ts";
 import { listRouteOf, viewProblems } from "../records/views.ts";
-import type { Account, Bug, DepartmentCatalog, Goal, Party, PatternCatalog, Product, ProductCapability, Requirement, SavedView, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
+import type { Account, Bug, DepartmentCatalog, Goal, Opportunity, Partner, Party, PatternCatalog, Product, ProductCapability, Requirement, SavedView, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
 
 // The St. Gallen 55 are the block ids of the pattern catalog the vocabulary names (EE-268); the extras stay in the vocabulary.
 const models = (() => {
@@ -201,6 +202,9 @@ for (const v of ventures.values()) {
     else if (org.kind !== "organization") errors.push(`${v.id}/parties/${p.id}: member of ${o}, which is a ${org.kind}; a person is a member of organizations only`);
   }
   for (const r of v.related) if (r.party !== undefined && !parties.has(r.party)) errors.push(`${r.at}: party ${r.party} is no party of this venture`);
+  const partners = new Set(jsonIn(ventureFile(v.root, "relationships/partners")).map((f) => load<Partner>(f).id));
+  for (const o of jsonIn(ventureFile(v.root, "sales/opportunities")).map((f) => load<Opportunity>(f)))
+    if (o.referring_partner !== undefined && !partners.has(o.referring_partner)) errors.push(`${v.id}/sales/opportunities/${o.id}: referring partner ${o.referring_partner} is no partner record of this venture`);
   for (const f of jsonIn(ventureFile(v.root, "artifacts"))) {
     const a = load<{ id?: string; readers?: unknown }>(f);
     if (!Array.isArray(a.readers)) continue;

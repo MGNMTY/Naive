@@ -17,6 +17,7 @@
       "description": "lead: interest shown, not yet qualified. qualified: the economic buyer, decision criteria and a reason to act now are known. proposal: an offer was sent. negotiation: terms are being agreed. won or lost: closed"
     },
     "source": { "enum": ["inbound", "outbound", "referral", "partner", "event", "other"], "description": "How the opportunity reached the venture" },
+    "referring_partner": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The partner who referred it, by reference: the id of a partner record (relationships/partners/<id>.json), which names its party. Absent when no partner did" },
     "channel": { "type": "string", "description": "The traction channel it came through, such as search, a community or a conference (Weinberg and Mares, Traction)" },
     "created": { "type": "string", "format": "date-time", "description": "When the interest was first recorded" },
     "first_response": { "type": ["string", "null"], "format": "date-time", "description": "When the venture first replied; null while no one has. Inbound leads are answered within an hour (Oldroyd, McElheran and Elkington, HBR 2011)" },
