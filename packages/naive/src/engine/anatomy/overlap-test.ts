@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
-import { classify, decisionId, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
+import { classify, decisionId, modelTypes, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
 const coaching = join(repo, "packages/naive/src/records/examples/coaching/ventures/steadfast");
@@ -51,14 +51,8 @@ t("a record type every function agent may write (a request, EE-345) is the ventu
 const decided = classify([
   claim("decision-record", "5.1.1.1", "service-delivery"),
   claim("decision-record", "5.2.1.4", "service-delivery"),
-], [{ id: "decision-record", function: null, route: null, paths: ["instance/**/decisions/*.decision.json"] }], categoryOf);
-t("a decision has no route and is known by its decisions/ folder: the venture's, element 0, and no overlap", decided.open.length === 0 && decided.kept[0]?.element === "0" && decided.kept[0]?.function === "venture");
-
-const elsewhere = classify([
-  claim("note", "5.1.1.1", "service-delivery"),
-  claim("note", "5.2.1.4", "service-delivery"),
-], [{ id: "note", function: null, route: null, paths: ["instance/**/notes/*.json"] }], categoryOf);
-t("a record type with no function in a folder that is not shared stays open", elsewhere.open.length === 1 && elsewhere.kept.length === 0);
+], modelTypes(), categoryOf);
+t("a decision states no route, has the one the route table gives it, and is the venture's, element 0, and no overlap", decided.open.length === 0 && decided.kept[0]?.element === "0" && decided.kept[0]?.function === "venture");
 
 const alone = classify([claim("goal", "1.0", "strategy")], types, categoryOf);
 t("one element is not an overlap", alone.kept.length === 0 && alone.open.length === 0);
