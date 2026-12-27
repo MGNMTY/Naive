@@ -24,6 +24,11 @@
 // record. The subject is read from the document's own record, never from the request that asks for the render: the
 // type `Subject` below can only be made by `subjectOf`, so a caller has no way to pass a party it chose itself.
 //
+// One copy shows every party's records in a bound section: the business's own (EE-659). It is asked for by an audience
+// the audience catalog clears as `internal`, it is not sent to anyone, and its record names no reader. `whoseOf` decides
+// that and is the only maker of `EveryParty`. Each record is shown under the party it is bound to, and a record whose
+// bound field is empty is left out, as it is for every party.
+//
 // Two shapes were sketched. A keeps the conditions on the section, as here. B names a selection once per record type
 // in a list of its own, and a section points at it by name. A was chosen: what a section reads has one owner, the
 // section, so a reader of the catalog needs no second place to look and a selection cannot outlive its last section.
@@ -85,6 +90,31 @@ export function subjectOf(record: DocumentRecord | null): SubjectOf {
   const party = PARTY_PATH.exec(reader)?.[1];
   if (party === undefined) return { _tag: "NoSubject", why: "not-a-party" };
   return { _tag: "Subject", subject: { party, document: record.path } as Subject };
+}
+
+declare const staysInside: unique symbol;
+/**
+ * Every party's records, each shown under its party, for one audience inside the business. Only `whoseOf` makes one,
+ * so the right to read them all never comes from a caller either.
+ */
+export type EveryParty = { readonly audience: string; readonly [staysInside]: true };
+
+/** Whose records the bound sections of one copy show, or why the copy has no answer. */
+export type Whose = SubjectOf | { readonly _tag: "EveryParty"; readonly every: EveryParty };
+
+/** What is known of one copy before it is made: the audience it was asked for, and whether it is sent to a party. */
+export type Copy = { readonly audience: string | undefined; readonly sent: boolean };
+
+/**
+ * Whose records one copy shows (EE-659). A copy whose record names one party shows that party's. A copy for a named
+ * audience that the audience catalog clears as `internal` shows every party's, but only when it is not sent and its
+ * record names no reader. Every other copy with no subject keeps `NoSubject` and is refused. Pure.
+ */
+export function whoseOf(subject: SubjectOf, copy: Copy, audiences: readonly AudienceClearance[]): Whose {
+  const named = subject._tag === "Subject" || subject.why === "several-readers" || subject.why === "not-a-party";
+  const inside = audiences.some((a) => a.id === copy.audience && a.clearance === "internal");
+  if (named || copy.sent || copy.audience === undefined || !inside) return subject;
+  return { _tag: "EveryParty", every: { audience: copy.audience } as EveryParty };
 }
 
 /**
@@ -181,14 +211,32 @@ export function asksOf(selection: Selection, subject: Subject | null, related: R
     asks.flatMap((ask) => [...new Set(among)].flatMap((is) => (Object.hasOwn(ask, field) && ask[field] !== is ? [] : [{ ...ask, [field]: is }]))), [{}]);
 }
 
+const holds = (record: Readonly<Record<string, unknown>>, rules: ReturnType<typeof allowed>): boolean =>
+  rules.every(({ field, among }) => among.some((is) => is === (record[field] ?? null)));
+
 /**
  * Whether one record's body is among the records a selection reads: the same answer the store gives, for the render
  * that reads a business folder (./render-document.ts). Pure.
  */
 export function keeps(selection: Selection, subject: Subject | null, related: Related, body: unknown): boolean {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return false;
+  return holds(body as Readonly<Record<string, unknown>>, allowed(selection, subject, related));
+}
+
+/**
+ * The same for a copy that shows every party's records: the id each bound field of one record holds, or null when the
+ * record breaks a fixed condition or leaves a bound field empty. A selection with no bound field gives an empty list
+ * for each record it keeps. Pure.
+ */
+export function boundTo(selection: Selection, _every: EveryParty, body: unknown): readonly { readonly id: string; readonly reach: Reach }[] | null {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return null;
   const record = body as Readonly<Record<string, unknown>>;
-  return allowed(selection, subject, related).every(({ field, among }) => among.some((is) => is === (record[field] ?? null)));
+  if (!holds(record, selection.fixed)) return null;
+  const ids = selection.bound.flatMap(({ field, reach }) => {
+    const id = record[field];
+    return typeof id === "string" && id !== "" ? [{ id, reach }] : [];
+  });
+  return ids.length === selection.bound.length ? ids : null;
 }
 
 /** The rules a catalog's selecting sections are held to. */
@@ -265,15 +313,15 @@ const NO_SUBJECT: Readonly<Record<Extract<SubjectOf, { readonly _tag: "NoSubject
 
 /**
  * Whether a render of one kind is refused: a kind with a section bound to the subject and no subject is refused with
- * `no-subject`, and a kind with a finding is refused with that finding's rule. Null means the render may go on.
- * Pure.
+ * `no-subject`, unless the copy is the business's own and shows every party's, and a kind with a finding is refused
+ * with that finding's rule. Null means the render may go on. Pure.
  */
-export function refusalFor(kind: SelectingKind, subject: SubjectOf, findings: readonly Finding[]): Refusal | null {
+export function refusalFor(kind: SelectingKind, whose: Whose, findings: readonly Finding[]): Refusal | null {
   const wrong = findings.find((f) => f.document === kind.id);
   if (wrong) return { rule: wrong.rule, message: `${kind.title} cannot be written: its section ${wrong.section} is refused, because ${wrong.why}.` };
   const bound = kind.sections.find(isBound);
-  if (bound && subject._tag === "NoSubject")
-    return { rule: "no-subject", message: `${kind.title} cannot be written: its section ${bound.id} shows one party's records, and the document names no such party, because ${NO_SUBJECT[subject.why]}.` };
+  if (bound && whose._tag === "NoSubject")
+    return { rule: "no-subject", message: `${kind.title} cannot be written: its section ${bound.id} shows one party's records, and the document names no such party, because ${NO_SUBJECT[whose.why]}.` };
   return null;
 }
 
@@ -356,12 +404,12 @@ export function recordModel(records: readonly TypeRefs[] = readDataModel().recor
 /**
  * The refusal of one render, or null, over the real data model. `outside` is the audiences outside the business and
  * `goesOutside` says whether this copy leaves it: the privacy rule holds for a copy that does, even of a kind written
- * for the business's own people alone, and for a copy that stays only the other rules do. A bound section needs a
- * subject either way.
+ * for the business's own people alone, and for a copy that stays only the other rules do. A bound section needs an
+ * answer from `whoseOf` either way.
  */
-export function refusalOf(kind: SelectingKind, subject: SubjectOf, goesOutside: boolean, outside: readonly string[], model: Model): Refusal | null {
+export function refusalOf(kind: SelectingKind, whose: Whose, goesOutside: boolean, outside: readonly string[], model: Model): Refusal | null {
   const named = kind.audience.filter((a) => outside.includes(a));
   const readers = !goesOutside ? [] : named.length > 0 ? named : kind.audience;
   const findings = findingsFor([kind], model, readers, aboutParty(readDataModel().records as readonly TypeRefs[]));
-  return refusalFor(kind, subject, findings);
+  return refusalFor(kind, whose, findings);
 }

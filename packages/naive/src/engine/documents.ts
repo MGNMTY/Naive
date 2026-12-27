@@ -150,8 +150,10 @@ export function passagesMarkdown(c: DocumentCatalog, kindId: string, passages: R
  * A record as the render reads it: its logical path and its parsed body, or null when the record is missing. The
  * section that asks is given too, so a reader that applies a section's `where` answers with the records it selects.
  */
-export type Read = (_path: string, _section?: Section) => { path: string; body: unknown }[];
-type Found = { path: string; body: unknown };
+export type Read = (_path: string, _section?: Section) => Found[];
+/** The party a record is shown under in the business's own copy: its id, its name, and the record the name is read from. */
+export type Under = { readonly id: string; readonly name: string; readonly path?: string };
+type Found = { path: string; body: unknown; under?: Under };
 
 /** One table cell as the record holds it: a number stays a number. */
 export type Cell = string | number | boolean | null;
@@ -302,6 +304,7 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     return [empty._tag === "Says" ? [empty.line, ""] : [], [], null];
   };
   if (!found.length) return made(...gap());
+  if (found.some((r) => r.under !== undefined)) return grouped(s, found, (rows) => section(s, kindId, () => rows, opts), hidden, mark);
 
   if (as === "table") {
     const columns = s.columns ?? [];
@@ -383,6 +386,29 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     sources.push({ path, field: s.field });
   }
   return made(body, sources, value, missing);
+}
+
+/**
+ * One section whose records are each shown under a party: a heading per party, in the order their first record comes,
+ * then the section as it would read for that party alone. The heading's name is cited after the block, and a name above
+ * the audience's clearance is withheld. Such a section has no one value to read back, so its value is null.
+ */
+function grouped(s: Section, found: Found[], of: (_rows: Found[]) => Made, hidden: (_path: string, _field: string) => boolean, mark: string): Made {
+  const parties = new Map<string, { under: Under | undefined; rows: Found[] }>();
+  for (const { under, ...r } of found) {
+    const key = under?.id ?? "";
+    const party = parties.get(key) ?? { under, rows: [] };
+    party.rows.push(r);
+    parties.set(key, party);
+  }
+  const parts = [...parties.values()].map(({ under, rows }) => ({ under, made: of(rows) })).filter(({ made }) => made.lines.length > 0);
+  const lines = parts.flatMap(({ under, made }) => {
+    const name = under?.path !== undefined && hidden(under.path, "name") ? mark : cellText(under?.name ?? "");
+    return [`### ${name}`, "", ...made.lines.slice(2), ...(under?.path === undefined ? [] : [cite([under.path], ["name"]), ""])];
+  });
+  const missing = parts.find(({ made }) => made.missing !== undefined)?.made.missing;
+  return { id: s.id, title: s.title, kind: "bound", as: s.as ?? "text", sources: parts.flatMap(({ made }) => made.sources), value: null,
+    lines: lines.length ? [`## ${s.title}`, "", ...lines] : [], ...(missing === undefined ? {} : { missing }) };
 }
 
 /** Each section of one document kind as the render makes it, wrapped in markers when asked, in catalog order. Pure. */

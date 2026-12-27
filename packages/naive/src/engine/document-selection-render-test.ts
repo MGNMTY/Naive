@@ -12,7 +12,7 @@ import { VentureFs, writeJson } from "../core/effect/fs.ts";
 import { runPromise } from "../core/effect/run.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
 import { type Kept, Records, type Session } from "../store/postgres/records.ts";
-import { ASK_LIMIT, NONE_LINE, outsideOf, recordModel, refusalOf, selected, subjectOf, type Selection, type Subject } from "./document-selection.ts";
+import { ASK_LIMIT, NONE_LINE, outsideOf, recordModel, refusalOf, selected, subjectOf, whoseOf, type EveryParty, type Selection, type Subject } from "./document-selection.ts";
 import { audienceClearances, catalog, type Section } from "./documents.ts";
 import { compose, render } from "./render-document.ts";
 
@@ -49,7 +49,7 @@ const business = Effect.fn("business")(function* (readers: readonly string[] | n
   return v;
 });
 /** What a render came to: the rule that refused it, and the copy it wrote. */
-const outcome = Effect.fn("outcome")(function* (v: string, from: DocumentCatalog, kind = "test-agreement", audience: string | undefined = "customer") {
+const outcome = Effect.fn("outcome")(function* (v: string, from: DocumentCatalog, kind = "test-agreement", audience: string | null = "customer") {
   const fs = yield* VentureFs;
   const rule = yield* render(v, kind, "md", { now: AT, from, ...(audience ? { audience } : {}) }).pipe(Effect.as(null), Effect.catchTag("Refused", (r) => Effect.succeed(r.rule)));
   const out = join(v, `artifacts/${kind}-reading-copy${audience ? `-for-${audience}` : ""}.md`);
@@ -61,7 +61,7 @@ test("SubjectNoBinding: a kind for someone outside that gathers every party's re
     const v = yield* business(["parties/test-client-a.json"]);
     const unbound = withKind([table({})]);
     assert.deepEqual(yield* outcome(v, unbound), { rule: "unbound-outside-section", copy: null });
-    assert.deepEqual(yield* outcome(v, unbound, "test-agreement", undefined), { rule: "unbound-outside-section", copy: null }, "a copy for everyone the kind names is a copy for a customer");
+    assert.deepEqual(yield* outcome(v, unbound, "test-agreement", null), { rule: "unbound-outside-section", copy: null }, "a copy for everyone the kind names is a copy for a customer");
     const own = yield* outcome(v, unbound, "test-agreement", "team");
     assert.equal(own.rule, null, "the business's own people read their own records");
     assert.ok(own.copy?.includes(A) && own.copy.includes(B), own.copy ?? "");
@@ -197,6 +197,84 @@ test("the partner program shows each partner the sales they referred, no sale of
       for (const hidden of [`Test Partner ${other}`, `test-sale-${other.toLowerCase()}`, `test-partner-${other.toLowerCase()}`, "test-sale-direct"])
         assert.ok(!copy.includes(hidden), `the copy for Test Partner ${own} holds ${hidden}`);
     }
+  })));
+
+/** The lines of the referrals section that say whose a sale is or show one. */
+const referralLines = (copy: string | null): string[] => (copy ?? "").split("\n").filter((l) => l.startsWith("### ") || l.includes("Test Sale"));
+const FOUNDER_COPY = "artifacts/partner-program-reading-copy-for-founder.json";
+const ALL_REFERRALS = [
+  "### Test Partner A (a test party)", "| Test Sale A (a test sale) | partner |  | qualified [^1] [^2] |",
+  "### Test Partner B (a test party)", "| Test Sale B (a test sale) | partner |  | qualified [^3] [^4] |",
+];
+
+test("EE-659: the founder's copy lists every partner's sales, each under its partner, and no sale nobody referred", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    const { rule, copy } = yield* outcome(v, catalog(), "partner-program", "founder");
+    assert.equal(rule, null, `the founder's copy is refused: ${rule}`);
+    assert.ok(copy?.includes("Written for Founder."), copy ?? "");
+    assert.deepEqual(referralLines(copy), ALL_REFERRALS);
+    assert.ok(!copy?.includes("test-sale-direct") && !copy?.includes("Test Sale Direct"), copy ?? "");
+    const fs = yield* VentureFs;
+    const { built_from } = (JSON.parse(yield* fs.readText(join(v, FOUNDER_COPY)))) as { built_from: { record: string }[] };
+    assert.deepEqual(built_from.map((b) => b.record).filter((r) => /partner|part(y|ies)|sales/.test(r)).sort(), ["a", "b"].flatMap((x) => [`parties/test-party-${x}.json`, `relationships/partners/test-partner-${x}.json`, `sales/opportunities/test-sale-${x}.json`]).sort(),
+      "the copy records the sales it shows and the records that name each partner");
+    assert.equal((yield* outcome(v, catalog(), "partner-program", "founder")).copy, copy, "a second render reads its own record and gives the same copy");
+  })));
+
+test("EE-659: a sale whose partner the business has no record of is shown to the founder under the id it names", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    yield* writeJson(join(v, "sales/opportunities/test-sale-lost.json"), { id: "test-sale-lost", title: "Test Sale Lost (a test sale)", source: "partner", pipeline_stage: "qualified", referring_partner: "test-partner-lost" });
+    const { copy } = yield* outcome(v, catalog(), "partner-program", "founder");
+    assert.deepEqual(referralLines(copy), [...ALL_REFERRALS, "### test-partner-lost", "| Test Sale Lost (a test sale) | partner |  | qualified [^5] |"]);
+  })));
+
+test("EE-659: a partner whose party record is confidential is withheld from the founder's copy by name, not left out", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    yield* writeJson(join(v, "parties/test-party-b.visibility.json"), { record: { visibility: "confidential" } });
+    const { copy } = yield* outcome(v, catalog(), "partner-program", "founder");
+    assert.deepEqual(referralLines(copy).slice(2), ["### _Withheld for Founder_", ALL_REFERRALS[3]]);
+    assert.ok(!copy?.includes("Test Partner B"), copy ?? "");
+  })));
+
+test("EE-659: a copy that names a party, or names no audience, is not the founder's copy", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    const naming = Effect.fnUntraced(function* (...readers: string[]) {
+      yield* writeJson(join(v, FOUNDER_COPY), { id: "partner-program-reading-copy-for-founder", readers });
+      return yield* outcome(v, catalog(), "partner-program", "founder");
+    });
+    assert.deepEqual(yield* outcome(v, catalog(), "partner-program", null), { rule: "no-subject", copy: null }, "with no audience named the copy is for the partner too");
+    assert.deepEqual(yield* naming("parties/test-party-a.json", "parties/test-party-b.json"), { rule: "no-subject", copy: null }, "a copy that names two parties is for them, and shows neither the other's sales");
+    assert.deepEqual(yield* naming("customers/test-client-a.json"), { rule: "no-subject", copy: null });
+    const one = yield* naming("parties/test-party-a.json");
+    assert.ok(one.rule === null && one.copy?.includes("Test Sale A") && !one.copy.includes("Test Sale B"), one.copy ?? "");
+  })));
+
+// The same for the whole list: no caller can hand a render the right to read every party.
+const everyByACaller: { readonly audience: string } extends EveryParty ? true : false = false;
+
+test("the attack: a copy that leaves the business and claims the founder audience shows no other partner's sale", () =>
+  runPromise(Effect.gen(function* () {
+    assert.equal(everyByACaller, false);
+    const v = yield* referrals();
+    const claim = (readers: readonly string[] | undefined) => compose(v, "partner-program", { at: AT, audience: "founder", sent: { path: "governance/disclosures/test-disclosure.json", ...(readers ? { readers } : {}) } })
+      .pipe(Effect.map((r) => r.md), Effect.catchTag("Refused", (r) => Effect.succeed(r.rule)));
+    const own = yield* claim(["parties/test-party-a.json"]);
+    assert.ok(own.includes("Test Sale A") && !own.includes("Test Sale B") && !own.includes("Test Partner B") && !own.includes("test-sale-b"), own);
+    for (const readers of [undefined, [], ["parties/test-party-a.json", "parties/test-party-b.json"]])
+      assert.equal(yield* claim(readers), "no-subject", JSON.stringify(readers));
+    // The audience's name decides nothing by itself: the clearance the audience catalog holds for it does.
+    const nobody = subjectOf(null), real = audienceClearances();
+    const got = (audience: string | undefined, sent: boolean, audiences = real) => whoseOf(nobody, { audience, sent }, audiences)._tag;
+    assert.equal(got("founder", false), "EveryParty");
+    assert.equal(got("founder", true), "NoSubject", "a copy that is sent");
+    assert.equal(got("partner", false), "NoSubject", "an audience outside");
+    assert.equal(got(undefined, false), "NoSubject", "no audience");
+    assert.equal(got("Founder", false), "NoSubject", "a name the catalog does not hold");
+    assert.equal(got("founder", false, [{ id: "founder", clearance: "partner" }]), "NoSubject", "a founder the catalog does not clear as internal");
   })));
 
 test("the partner program is refused when its record names no partner, and shows no sale to a party that is no partner", () =>

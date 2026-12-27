@@ -123,6 +123,9 @@ export const recordsFor = Effect.fn("recordsFor")(function* (who: Session, kindI
  * The subject of one document, or a refusal before any record a section reads is read. The subject is the one party
  * the reading copy's own artifact record names, which is read as the person asking and only when a section is bound to
  * it. With no audience the copy is for everyone the kind is written for.
+ *
+ * A copy that shows every party's records (EE-659) is never made here: the audience is what the caller of this session
+ * says it is, and nothing on the way in says whether the person is one of the business's own.
  */
 const subjectFor = Effect.fnUntraced(function* (who: Session, c: DocumentCatalog, k: Kind, model: Model, audience: RenderOptions["audience"]) {
   const records = yield* Records;

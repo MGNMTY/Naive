@@ -161,6 +161,9 @@ ok("and it is made of that one record", JSON.stringify(forA?.cited.map((c) => `$
 await named(1, ["parties/test-client-a.json", "parties/test-client-b.json"]);
 ok("a document for two parties has no one subject and is refused", ruleOf(await forCustomer([bound])) === "no-subject", await forCustomer([bound]));
 await named(2, ["parties/test-client-b.json"]);
+const claimed = await tried("test-key-founder", (_r, s) => documentFrom(s, "test-agreement", { at: AT, business: "Magnanimity", from: { ...agreement([bound]), kinds: agreement([bound]).kinds.map((k) => (k.id === "test-agreement" ? { ...k, audience: ["customer", "founder"] } : k)) },
+  audience: { id: "founder", title: "Founder", clearance: "internal", levelOf: () => "internal" } }));
+ok("a session that only claims the founder audience is not given every client's records: the copy is refused (EE-659)", ruleOf(claimed) === "no-subject", claimed);
 const picked = madeOf(await forCustomer([{ id: "closed", title: "Closed work", where: [{ field: "status", is: "cancelled" }], everyone: true, because: "A test reason." }]));
 ok("a section that selected nothing says so, and is neither missing nor withheld", picked?.markdown.includes("_None on record._") === true && picked.missing.length === 0 && picked.withheld.length === 0, picked ?? "refused");
 ok("a person with no right to the records a bound section reaches through reads none of them", !JSON.stringify(await forCustomer([bound], "test-key-watcher")).includes("Work for"), await forCustomer([bound], "test-key-watcher"));

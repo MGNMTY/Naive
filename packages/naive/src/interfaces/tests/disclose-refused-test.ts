@@ -48,6 +48,9 @@ try {
     expect(`the partner program drafted for Test Partner ${own} shows the sale they referred`, bytes.includes(`| Test Client ${own} (a test party), referred by Test Partner ${own} |`), bytes);
     expect(`and nothing of the sale Test Partner ${other} referred`, bytes !== "" && !bytes.includes(`Test Client ${other}`) && !bytes.includes(`Test Partner ${other}`) && !bytes.includes(`test-referral-${other.toLowerCase()}`), bytes);
   }
+  const claimed = await runVenture(dir, draft(dir, "test-partner-a", "partner-program", { by: PERSON, audience: "founder" }));
+  const claimedBytes = claimed?.artifact ? readFileSync(join(dir, claimed.artifact), "utf8") : "";
+  expect("a draft sent to Test Partner A that claims the founder audience still shows only the sale they referred (EE-659)", claimedBytes.includes("Test Client A") && !/Test Client B|Test Partner B|test-referral-b/.test(claimedBytes), claimedBytes);
   const memo = await runVenture(dir, draft(dir, "test-partner-a", "one-pager", { by: PERSON, audience: "partner" }));
   expect("a document that reads nothing about a party is drafted for the same reader", memo?.party === "test-partner-a", memo);
 } finally {

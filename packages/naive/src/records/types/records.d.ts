@@ -3165,7 +3165,7 @@ export type DocumentCatalog = {
       }[];
       /** A field path (EE-300) naming an array inside each record whose items become the rows of a table or the bullets of a list, such as lines in a budget. Without it each record is one row. */
       items?: string;
-      /** Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party. */
+      /** Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party, except the business's own copy, which shows every party's records under their names (EE-659). */
       where?: ({
         /** A field of the record that has a column of its own in the record type's table. */
         field: string;

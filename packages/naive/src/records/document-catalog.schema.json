@@ -164,7 +164,7 @@
                 "where": {
                   "type": "array",
                   "minItems": 1,
-                  "description": "Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party.",
+                  "description": "Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party, except the business's own copy, which shows every party's records under their names (EE-659).",
                   "items": {
                     "type": "object",
                     "required": ["field"],
