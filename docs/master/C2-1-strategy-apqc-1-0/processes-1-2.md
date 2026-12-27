@@ -204,7 +204,7 @@ Definition: Says how customers should experience the business from first contact
 | Trigger | the customer profile is accepted, or bugs cross a line |
 | End state | customer experience strategy accepted |
 | Primary output | customer-experience-strategy |
-| Outputs | customer-experience-strategy (Stored) |
+| Outputs | customer-experience-strategy (Compiled) |
 | Inputs | stakeholder-profile (own); validation-problem (own); validation-interview (own); validation-feedback (own); product (boundary); product-capability (boundary); bug (boundary); marketing-brand (boundary) |
 | Controls | none |
 | Mechanisms | strategy agent (generate, judge); founder (decide, person store) |
