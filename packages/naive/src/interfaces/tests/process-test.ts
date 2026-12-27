@@ -73,7 +73,7 @@ test("a founder starts a process, reads its question in words and answers it, by
   assert.equal(begun.code, 5, begun.text);
   assert.match(begun.text, /No competitor was found for this customer/); assert.match(begun.text, /naive process yes \w+ --by <you>/);
   assert.doesNotMatch(begun.text, /confirm\/|1\.1\.1\.\d|N\d|[0-9a-f]{8}-[0-9a-f]{4}/, "no wait name, task id or run id");
-  assert.match(spawnSync(process.execPath, [DUE, dir], { encoding: "utf8", env: ENV }).stdout, /1 question waits on you: naive process/);
+  assert.match(spawnSync(process.execPath, [DUE, dir], { encoding: "utf8", env: ENV }).stdout, /3 questions wait on you: naive process/, "the one about the searches, and beside it the industry and an interview, which only a person can give (EE-645)");
 
   const code = await codeFor(dir, NONE_FOUND), yes = ["yes", code, "--fixtures", NOBODY];
   const refused = async (args: readonly string[], why: RegExp) => { const r = await here(dir, args); assert.ok(r.refused, r.text); assert.match(r.text, why); };
