@@ -4,7 +4,8 @@
 import { e3_2_4 } from "./element.ts";
 import { sizable, toolTasks, toolsAsked } from "./3.2.4.5-identify-required-channel-capabilities/channel-tools.ts";
 import { orchestrateSeamlessCustomerExperienceAcrossSupportedChannelsRule } from "./3.2.4.7-orchestrate-seamless-customer-experience-across-supported-channels/more-than-one-channel.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, changed, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { Channel } from "../../../../records/types/channel.record.ts";
 import { E3_1_1 } from "../../handles.ts";
 
 export const program = process(e3_2_4, {
@@ -70,6 +71,7 @@ export const program = process(e3_2_4, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // What it works from. What 3.2.5 notes about a channel, such as the events that moved its sales, gives it nothing new to do.
+  triggers: [{ kind: "request" }, changed(Channel, ["name", "medium", "connection", "format", "objectives", "status"])],
   requires: { meetings: [E3_1_1] },
 });
