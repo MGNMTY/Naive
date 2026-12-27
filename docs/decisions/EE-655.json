@@ -16,8 +16,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A process that a change to a record it does not need starts, though its trigger could name the ones it waits for.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-named-waits-test.ts"
   }
 }

@@ -23,12 +23,12 @@ import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
 import type { While } from "./program/acts.ts";
 import type { ProgramTrigger } from "./program/program.ts";
-import { causeEdges, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
+import { causeEdges, namedApart, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
 /** One modify act as the check reads it (./program/acts.ts). */
 export interface WriteStep { readonly owns: readonly string[], readonly raised: boolean, readonly asked: boolean, readonly ids?: readonly string[], readonly while?: While }
 /** One record-state trigger as the controls read it (./program/program.ts): it waits for a state, or for one of its fields to change. */
-export type Wait = Pick<Extract<ProgramTrigger, { readonly kind: "record-state" }>, "state" | "fields" | "where">;
+export type Wait = Pick<Extract<ProgramTrigger, { readonly kind: "record-state" }>, "state" | "fields" | "where" | "ids">;
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
   /** It has a step only a person takes, so it sends no edge. */
@@ -39,8 +39,6 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly after: ReadonlySet<string>,
   /** Per record type it writes, the keys of the record its tasks own, or null when it writes the whole record. */
   readonly keys: ReadonlyMap<string, readonly string[] | null>,
-  /** Per record type every one of its writes names records for (an act's `ids`), how their ids begin. The runner refuses any other. */
-  readonly ids?: ReadonlyMap<string, readonly string[]>,
   /** Per record type it listens for, each wait: what the record has to reach or change, and the values it has to hold. None says nothing about them, so any write may start it. */
   readonly waits?: ReadonlyMap<string, readonly Wait[]>,
   /** The record types it is listed to write and no task of it writes yet, so nothing says yet which records they will be. */
@@ -107,20 +105,21 @@ export const everyAction = (programs: AsWritten): Action[] => [
   ...[...new Set([...programs.values()].flatMap((p) => [...p.writes, ...p.reads, ...p.listens]))].sort(byString).map((record): Action => ({ kind: "write", record })),
 ];
 
-/** One write of a record: a new one or a change of one that stands, the state it takes it into, if any, and the values the record then holds. */
-interface OneWrite { readonly made: boolean, readonly state?: string, readonly holds: Readonly<Record<string, string>> }
+/** One write of a record: a new one or a change of one that stands, the state it takes it into, if any, and the id and values of the record. */
+interface OneWrite { readonly id?: string, readonly made: boolean, readonly state?: string, readonly holds: Readonly<Record<string, string>> }
 
 /** Whether one write is what a wait is for, as the runner reads it (`starts` in ./due.ts). A write may change every field at once. Pure. */
-const isFor = (w: Wait, write: OneWrite): boolean => Object.entries(w.where ?? {}).every(([field, values]) => values.includes(write.holds[field] ?? ""))
+const isFor = (w: Wait, write: OneWrite): boolean => Object.entries(w.where ?? {}).every(([field, values]) => values.includes(write.holds[field] ?? "")) && (!w.ids || w.ids.some((id) => write.id?.startsWith(id)))
   && (w.fields ? !write.made : w.state === write.state || w.state === "created" && write.made);
 
-/** Every write that differs to some wait: each state a wait names or none, with each value the waits name in each field. Pure. */
+/** Every write that differs to some wait: each state a wait names or none, with each value the waits name in each field, of a record named each way they name one. Pure. */
 const writesOf = (waits: readonly Wait[]): readonly OneWrite[] => {
   const named = new Map<string, Set<string>>();
   for (const [field, values] of waits.flatMap((w) => Object.entries(w.where ?? {}))) named.set(field, new Set([...(named.get(field) ?? []), ...values]));
   const held = [...named].reduce<readonly OneWrite["holds"][]>((all, [field, values]) => all.flatMap((h) => [...values].map((v) => ({ ...h, [field]: v }))), [{}]);
   const states = [undefined, ...new Set(waits.flatMap((w) => (w.state === undefined || w.state === "created" ? [] : [w.state])))];
-  return [true, false].flatMap((made) => states.flatMap((state) => held.map((holds) => ({ made, ...(state === undefined ? {} : { state }), holds }))));
+  const starts = [...new Set(waits.flatMap((w) => w.ids ?? []))], ids = starts.length ? starts : [undefined];
+  return [true, false].flatMap((made) => states.flatMap((state) => held.flatMap((holds) => ids.map((id) => ({ made, holds, ...(id === undefined ? {} : { id }), ...(state === undefined ? {} : { state }) })))));
 };
 
 /** What each single write of a record type may start, of the programs that listen for it: the ones that differ, each once. A program that does not say what it waits for is started by any. Pure. */
@@ -152,9 +151,6 @@ const reachedBy = (causes: ReadonlySet<Cause>, oneWrite: boolean) => (programs: 
 export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stale"]), false);
 /** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607), and a write as one write. Pure. */
 export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]), true);
-
-/** Whether no name fits both of two lists of how ids begin. Pure. */
-const namedApart = (m: readonly string[] | undefined, n: readonly string[] | undefined): boolean => Boolean(m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k))));
 
 /**
  * Whether two steps never undo each other because the record is handed on between them (EE-646): both say in which states of

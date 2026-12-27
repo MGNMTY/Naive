@@ -573,7 +573,7 @@ export type ProgramDef = {
 export type ProgramTrigger =
   | { readonly kind: "request" }
   | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
-  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly during?: "campaign" | "sprint"; readonly where?: Holding } & Reaches;
+  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly during?: "campaign" | "sprint"; readonly where?: Holding; readonly ids?: IdStarts } & Reaches;
 /**
  * What a record state trigger listens for: the record reaches a named state, or one of the named fields of a record that
  * exists gets another value while its status stays, such as a safety note on a bug that is open already.
@@ -581,10 +581,12 @@ export type ProgramTrigger =
 export type Reaches = { readonly state: string; readonly fields?: undefined } | { readonly state?: undefined; readonly fields: readonly [string, ...string[]] };
 /** Which records of a type a trigger listens for, by the values a field may hold. One type can serve many processes: a request for a bill is Finance's, and one for a legal duty is not. */
 export type Holding = Readonly<Record<string, readonly [string, ...string[]]>>;
+/** How the ids of the records a trigger listens for begin, as an act says it of the ones it writes (./acts.ts). A process that waits for the answers to its own decisions names them, so another process's decision does not start it. */
+export type IdStarts = readonly [string, ...string[]];
 /** The trigger that starts a program when a record that holds one of these values reaches a state. A name the type does not have is a compile error. */
-export const reaches = <T>(type: TypedHandle<T>, state: string, where: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] }): ProgramTrigger => ({ kind: "record-state", type, state, where: where as Holding });
-/** The trigger that starts a program when one of these fields of a record that exists gets another value. A name the type does not have is a compile error. */
-export const changed = <T>(type: TypedHandle<T>, fields: readonly [FieldOf<T>, ...FieldOf<T>[]]): ProgramTrigger => ({ kind: "record-state", type, fields });
+export const reaches = <T>(type: TypedHandle<T>, state: string, where: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] }, ids?: IdStarts): ProgramTrigger => ({ kind: "record-state", type, state, where: where as Holding, ...(ids ? { ids } : {}) });
+/** The trigger that starts a program when one of these fields of a record that exists gets another value: of any record of the type, or only of those `which` names, by how their ids begin or by the values they hold once they have changed. A name the type does not have is a compile error. */
+export const changed = <T>(type: TypedHandle<T>, fields: readonly [FieldOf<T>, ...FieldOf<T>[]], which?: { readonly ids?: IdStarts; readonly where?: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] } }): ProgramTrigger => ({ kind: "record-state", type, fields, ...(which?.ids ? { ids: which.ids } : {}), ...(which?.where ? { where: which.where as Holding } : {}) });
 /** The moment somebody looks, in milliseconds, and the time zone the business keeps. */
 export type Clock = { readonly at: number; readonly zone: string };
 /**
