@@ -33,6 +33,8 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 
 A decision a person settles in a run is signed as on files: who, when, in which phase, whose words, and the sha256 of each record a reason cites, over the text the record has as a file. The phase comes from the business's own `venture` record. Without one, or with a cited text that Postgres does not keep, nothing is signed and the reason is given. What a run says a person decided waits for that person ([signed-on-postgres-test.ts](../../engine/program/signed-on-postgres-test.ts)).
 
+One yes may take a record through more than one state, as a return goes from draft through submitted to approved: the run writes a version for each, and nothing when somebody else changed the record meanwhile.
+
 ## Not built
 
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
