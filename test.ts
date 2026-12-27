@@ -273,6 +273,7 @@ export const steps: Step[] = [
   ["the independent write check: the judge's confidence before the gate, never a person's write (EE-257)", "node", ["packages/naive/src/interfaces/tests/write-check-test.ts"]],
   ["a decision under a renamed route still locks what it unlocks; product-exists holds an agent's product card", "node", ["packages/naive/src/interfaces/tests/product-lock-test.ts"]],
   ["check-records: one business's records against their schemas, the done criterion records-valid", "node", ["packages/naive/src/checks/check-records-test.ts"]],
+  ["a business keeps a founder: a list of people that names none is refused, it can change hands in one step, and a founder an older list left off still answers and puts themselves back", "node", ["packages/naive/src/interfaces/tests/people-founder-test.ts"]],
   ["a person withdraws a decision as a duplicate of another (EE-185)", "node", ["packages/naive/src/interfaces/tests/decision-withdraw-test.ts"]],
   ["two people working one decision at once: a stale door or merge writes nothing, a crashed merge converges", "node", ["packages/naive/src/interfaces/tests/decision-race-test.ts"]],
   ["two people moving one record at once: a finished record stays finished, the later write is refused, and a killed write leaves a state the table has", "node", ["packages/naive/src/interfaces/tests/record-race-test.ts"]],
