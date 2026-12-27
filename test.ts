@@ -97,6 +97,7 @@ export const steps: Step[] = [
   ["programs are generated: every level 3 process has its module, and the 13 indexes and functions/programs.ts are as the generator writes them", "node", ["packages/naive/importers/generate-programs.ts", "--check"]],
   ["program metamodel: the step grammar per task kind, guards and exit checks, the activity's derived state, holes and owned-field merges", "node", ["packages/naive/src/engine/program/program-test.ts"]],
   ["request ids: no two wants share a name, a name says what it wants, a person is no subject, and a person who states a missing record answers the requests it answers and no other", "node", ["packages/naive/src/engine/program/request-id-test.ts"]],
+  ["the name of a request for something that falls due again: it carries its due day, so each time is asked about, and a record a person states does not answer it (EE-600)", "node", ["packages/naive/src/engine/program/request-due-test.ts"]],
   ["importing a record: a present one comes with its version, a missing required one fails RecordMissing and raises or joins the one request for its type through the door, a missing optional one is none", "node", ["packages/naive/src/engine/program/import-test.ts"]],
   ["requirement cycles: elements that wait on each other's outputs are found statically, and the shipped elements have none", "node", ["packages/naive/src/checks/check-requirements-test.ts"]],
   ["requirement cycles in the shipped elements: none (check-requirements.ts, EE-345)", "node", ["packages/naive/src/checks/check-requirements.ts"]],
