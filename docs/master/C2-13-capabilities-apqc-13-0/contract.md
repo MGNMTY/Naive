@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. The two points the draft left as c
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository, for Capabilities' own types. Project and measure have writers outside Capabilities, so they are placed by hand under the same rule and listed last.
 
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | process | 13.1.1.2, 13.1.1.3, 13.1.2.2, 13.1.3.1, 13.1.3.2, 13.1.3.3, 13.1.3.4, 13.1.3.5, 13.1.4.3, 13.1.5.4 | 13.1 | 13.1 | business-processes.json, section |
@@ -121,7 +123,7 @@ Answered: requests other functions raise to Capabilities.
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | work-item | 13.2.3 (13.2.3.4.2 reports completed and open tasks; 13.2.3.4.3 manages scope) | 13.2 or the venture (decided: a work item is a need) | no record type; until a person accepts one, the status report compiles task state from the project's milestones and deliverables; the B5 procedure runs in 13.1.2 | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | quality-plan | 13.3.1 and 13.3.4 output; read by 13.1.3, 13.3.2, 13.3.3 | 13.3 (writers 13.3.1.1 to 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4) | new record type, a section of the enterprise-quality master record; elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | quality-plan | 13.3.1 and 13.3.4 output; read by 13.1.3, 13.3.2, 13.3.3 | 13.3 (writers 13.3.1.1 to 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4) | new record type, a record of its own; elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | change-plan | 13.4 output; read by 13.4.2 to 13.4.4 | 13.4 (writers in 13.4.1 to 13.4.4) | new record type, one file per change, referencing its project; the people side of a change that project does not hold | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | ehs-event | 13.9.2.4 output; read by 13.3.3, 13.9.3 | 13.9 (writer 13.9.2.4) | new record type, one file per event (date, place, severity, people affected, immediate action) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | glossary | read by 13.5.2, 13.6.2, 13.6.5; 0 producers, no owner | 13.6 (writer 13.6.2.2 through the EE-095 term engine) | B5 step 5 quick path: 13.6.2.2 declares the write; if another function also writes terms, T8 moves it to the venture | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
@@ -228,7 +230,7 @@ Items 1 to 4 are the light fold's To re-derive list; items 5 to 7 are placements
 ## Findings for other views (not changed here)
 
 - project: the decided writes (13.2.3 here, 8.2.2 in IT) put its owner at the venture by T8, so its folder leaves capabilities. The IT re-derivation should record the same result.
-- B7 says a process group owns one master record named by its head noun. Under this draft 13.2, 13.5, 13.8 and 13.10 own none: their results are decisions, computed and compiled outputs and requests. B7 should say a group may own none.
+- No process group has a master record of its own (EE-641). Under this draft 13.2, 13.5, 13.8 and 13.10 own none: their results are decisions, computed and compiled outputs and requests.
 - Decisions are owned at the venture (B6), so the KM strategy, content strategy, systems-of-record, EHS and sustainability policies sit outside Capabilities' folders. B7 or B6 should say how a function finds its own policy decisions (by kind and by what they affect).
 - The checker script's rule R2 tests that a writer is inside its owner with a string prefix, so a writer 13.10.x passes as inside owner 13.1. It does not change any result here, but it could hide a wrong writer.
 - glossary and publications have their writers declared here (N5, N7). If Marketing and Sales also writes terms or publishes, T8 moves both to the venture; check this when Marketing is re-derived.

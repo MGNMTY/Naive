@@ -682,11 +682,28 @@ const rosterOf = (dir: string): Person[] => { const pf = ventureFile(dir, "peopl
 /** Whether a role is a founding one, by the roles register (founder, co-founder, general partner). */
 const founding = (role: string) => ventureRoles().some((r: { founder?: boolean; id: string }) => r.founder && r.id === role);
 
-/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. */
+/** The ids and names of the people in a list who hold a founding role. */
+const foundersIn = (people: readonly Pick<Person, "id" | "name" | "role">[]): string[] => people.filter((p) => founding(p.role)).flatMap((p) => [p.id, p.name]).filter(Boolean);
+/** The founders a business has a file for (people/founders/<id>.json), whoever its list of people names. */
+const foundersOnFile = (dir: string): string[] =>
+  foundersIn(logicalFiles(dir).filter((f) => /^people\/founders\/[^/]+\.json$/.test(f)).map((f) => load(ventureFile(dir, f)) as Person));
+
+/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. Where
+ *  neither names one and there is a list, the founders it has a file for, so a list that lost them shuts nobody out. */
 function foundersOf(dir: string, del: Delegation | null): Set<string> {
-  const out = new Set([del?.founder ?? []].flat());
-  for (const p of rosterOf(dir)) if (founding(p.role)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  return out;
+  const roster = rosterOf(dir), out = new Set([...[del?.founder ?? []].flat(), ...foundersIn(roster)]);
+  return out.size || !roster.length ? out : new Set(foundersOnFile(dir));
+}
+
+/** Why a list of people may not take the place of the one there is, or null: a business that has a founder keeps one, or
+ *  nobody could approve everything and the first person on the list would answer for the founder (signers). A business
+ *  that names no founder, such as one watched from outside, refuses no list. */
+export function leavesNoFounder(dir: string, people: readonly Pick<Person, "id" | "name" | "role">[]): string | null {
+  let del: Delegation | null = null;
+  try { del = delegationOf(dir); } catch (e) { return `${(e as Error).message}: the list of people is not changed until it is fixed`; }
+  if ([del?.founder ?? []].flat().length || foundersIn(people).length) return null;
+  const now = [...new Set([...foundersOf(dir, del), ...foundersOnFile(dir)])];
+  return now.length ? `nobody on this list could approve everything, because it names no founder (today: ${now.join(", ")}), so nothing was written: name at least one founder on it, with the role founder` : null;
 }
 
 /** Who signs for the venture's founders: every founder it names, else its first person, else no one. */
@@ -705,12 +722,11 @@ export function founderName(dir: string): string {
 }
 
 /** The people who may act as a person in this venture: ids and names in people/people.json, and the
- *  founders named in governance/delegation.json. Empty when the venture records no one. */
+ *  founders (foundersOf). Empty when the venture records no one. */
 function peopleOf(dir: string): Set<string> {
   const out = new Set<string>();
   for (const p of rosterOf(dir)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  const founders = delegationOf(dir)?.founder;
-  for (const f of [founders ?? []].flat()) if (f) out.add(f);
+  for (const f of foundersOf(dir, delegationOf(dir))) if (f) out.add(f);
   return out;
 }
 

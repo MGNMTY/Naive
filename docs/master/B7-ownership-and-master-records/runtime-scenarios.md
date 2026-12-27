@@ -15,25 +15,25 @@ sequenceDiagram
   end
   box Hosted on the Naive platform
     participant G as router and gate
-    participant M as strategy business-strategy master record
+    participant M as the mission and values records
   end
   participant A as strategy agent
-  A->>G: write business-strategy#values (draft)
-  Note over G: section values: current to held (person-only)
-  Note over M: route business-strategy: open to held (a draft it contains is held)
-  F->>G: save #mission, based on version n
+  A->>G: write values (draft)
+  Note over G: values: current to held (person-only)
+  Note over M: route of the values: open to held (a draft it contains is held)
+  F->>G: save mission, based on version n
   G->>M: mission version n is current: write
   Note over M: mission: version n+1; values: still held
   F->>G: accept values draft
   Note over G: values: held to current, written as the founder
-  Note over M: route business-strategy: held to open
+  Note over M: route of the values: held to open
   alt the mission moved after the founder read it
     G-->>F: refused: shows both versions
     Note over M: mission unchanged until the founder saves again
   end
 ```
 
-Failure paths are the two bug traces. With a record-wide lock, `fileLock.cfg` breaks NoCrossBlock, because the lock refuses the mission edit. Without the base check, `noBase.cfg` breaks NoLostUpdate, because a save overwrites a version nobody saw. The design refuses both, because the hold and the base check are per section.
+Failure paths are the two bug traces. With one lock over both, `fileLock.cfg` breaks NoCrossBlock, because the lock refuses the mission edit. Without the base check, `noBase.cfg` breaks NoLostUpdate, because a save overwrites a version nobody saw. The design refuses both, because the hold and the base check are kept for each fact, whether it is a record of its own or a section of one.
 
 ### 7.2 The competitor list moves up to Strategy
 
@@ -46,8 +46,8 @@ sequenceDiagram
   end
   box Hosted (Naive platform)
     participant D as door (router and gate)
-    participant O as concept-and-vision master record
-    participant N as strategy master record (function)
+    participant O as records under 1.1
+    participant N as records under Strategy
     participant T as timeline
   end
   box Outside
@@ -74,7 +74,7 @@ sequenceDiagram
   end
 ```
 
-End state: one competitor list, in Strategy's master record, with the founder's accepted version, its full history reachable from the move entry, and no request or draft addressed to 1.1.
+End state: one competitor list, under Strategy, with the founder's accepted version, its full history reachable from the move entry, and no request or draft addressed to 1.1.
 
 ### 7.3 The telos route opens for intake
 
