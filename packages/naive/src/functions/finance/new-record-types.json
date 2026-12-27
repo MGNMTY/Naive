@@ -1,5 +1,5 @@
 {
- "note": "The specification a person agreed on 2026-12-26, read by no generator: the record types Finance's documents need, each written the way record-types.json writes one, and the one lifecycle that was new with them. closes lists, for each type, the contents of document-contents.json that it settles, and writers the activities that write it. fields lists the contents that one more field on a record type of main settles, and gains says what each of those fields holds. worked_out lists the contents code works out, so nothing stores them. new-types.ts says why. record-types.json holds the types now, and new-types-acceptance-test.ts holds them to this file until the fields Assets and Marketing and Sales own are there too.",
+ "note": "The specification a person agreed on 2026-12-26, read by no generator: the record types Finance's documents need, each written the way record-types.json writes one, and the one lifecycle that was new with them. closes lists, for each type, the contents of document-contents.json that it settles, and writers the activities that write it. fields lists the contents that one more field on a record type of main settles, and gains says what each of those fields holds. worked_out lists the contents code works out, so nothing stores them. new-types.ts says why. record-types.json holds the types now, and new-types-acceptance-test.ts holds them to this file until the fields Assets and Marketing and Sales own are there too. Amended on 2026-12-27 for the seven rules about two records (EE-633, agreed in cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb): account-reconciliation, credit-review, origin-certificate and variance-explanation gain supersedes, the record each one replaces, and pay-deduction and withholding-statement gain answer_due, the last day to hear from the payroll system. Nothing was taken out or made looser.",
  "shapes": {
   "mirror": {
    "start": "pending",
@@ -241,6 +241,10 @@
     "customer": {
      "type": "string",
      "description": "The customer id, when they are a customer"
+    },
+    "supersedes": {
+     "type": "string",
+     "description": "The credit review id this one replaces"
     }
    },
    "source_role": "of-record",
@@ -260,6 +264,10 @@
     {
      "field": "decision",
      "to": "decision-record"
+    },
+    {
+     "field": "supersedes",
+     "to": "credit-review"
     }
    ],
    "need_now": {
@@ -657,6 +665,10 @@
      "type": "string",
      "format": "date",
      "description": "When the account is compared again"
+    },
+    "supersedes": {
+     "type": "string",
+     "description": "The account reconciliation id this one replaces"
     }
    },
    "source_role": "of-record",
@@ -684,6 +696,10 @@
     {
      "field": "reviewed_by",
      "to": "people"
+    },
+    {
+     "field": "supersedes",
+     "to": "account-reconciliation"
     }
    ],
    "need_now": {
@@ -919,6 +935,10 @@
     "decision": {
      "type": "string",
      "description": "The decision id, when the plan is changed"
+    },
+    "supersedes": {
+     "type": "string",
+     "description": "The variance explanation id this one replaces"
     }
    },
    "source_role": "of-record",
@@ -942,6 +962,10 @@
     {
      "field": "decision",
      "to": "decision-record"
+    },
+    {
+     "field": "supersedes",
+     "to": "variance-explanation"
     }
    ],
    "need_now": {
@@ -1083,6 +1107,11 @@
     "passed_by": {
      "type": "string",
      "description": "The day it must reach them, such as three business days after pay"
+    },
+    "answer_due": {
+     "type": "string",
+     "format": "date",
+     "description": "The last day to hear from the payroll system whether it accepted this deduction. Silence after it is neither a yes nor a no"
     },
     "source": {
      "type": "string",
@@ -1260,6 +1289,11 @@
     "signed_copy": {
      "type": "string",
      "description": "Where the signed form is kept"
+    },
+    "answer_due": {
+     "type": "string",
+     "format": "date",
+     "description": "The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no"
     },
     "source": {
      "type": "string",
@@ -1935,6 +1969,10 @@
      "type": "string",
      "format": "date",
      "description": "The day until which the papers are kept"
+    },
+    "supersedes": {
+     "type": "string",
+     "description": "The origin certificate id this one replaces"
     }
    },
    "source_role": "of-record",
@@ -1958,6 +1996,10 @@
     {
      "field": "declarations[]",
      "to": "customs-declaration"
+    },
+    {
+     "field": "supersedes",
+     "to": "origin-certificate"
     }
    ],
    "decision_class": "legal-or-terms",
