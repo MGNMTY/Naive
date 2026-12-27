@@ -53,9 +53,9 @@ const part = (id: string, slot: unknown, value: string, accept: boolean) => {
 };
 
 /** EE-270: a business started with no type lists strategy and products, and leaving a phase needs each listed
- *  function's intake proved by a verified run or a closed meeting (EE-227). The maker start loosens the prerequisite
- *  lock (EE-274), not that proof. This test is about gaps holding the phase, so its business lists no functions, as
- *  every business started with no type did before EE-270, and only the gaps can hold it. */
+ *  function's intake proved by a verified run or a closed meeting (EE-227). No process waits for another any more
+ *  (EE-604), but that proof still stands. This test is about gaps holding the phase, so its business lists no
+ *  functions, as every business started with no type did before EE-270, and only the gaps can hold it. */
 const listsNoFunctions = (venture: string): void => {
   const file = join(venture, "venture.json");
   const v = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
