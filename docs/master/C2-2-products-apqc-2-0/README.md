@@ -192,7 +192,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10 for every function's contract, and edge case E4, which places `ip-asset` here. |
 | The Strategy view | Owner of the validation records and of 14 inputs. |
 | The needs view | Needs N1 to N5 went through its procedure. |
-| The ownership view | Master records and folders for the ten record types. |
+| The ownership view | Where the records live for the ten record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
