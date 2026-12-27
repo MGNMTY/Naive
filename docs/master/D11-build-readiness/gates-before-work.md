@@ -21,6 +21,8 @@ A pull request's topic is a set of views, computed and never typed:
 1. every view its build records realize (the `realizes` field, the edge gate 1 already reads), and
 2. every view whose folder it changes.
 
+A pull request that stands on another branch counts its own change alone. When it has merged a newer main than that branch holds, what main changed is left out.
+
 Two pull requests overlap when their topics share a view. A pull request also overlaps one that changes a member its views use: a kind contract or a provided face named by a `uses` edge in the view's `interface.json` ([the view interface check](../daedalus/interfaces/README.md)).
 
 Sharing a file is not the rule. Measured on the 15 pull requests open on 2026-12-21 at 15:30Z: 58 pairs share a file, and most of those share only a registry file such as the list of tests, which says nothing about the work. By the rule above 8 pairs overlap, on two views: the element contract view (4 pull requests) and the programs view (3 pull requests). Those 8 are the pairs whose authors had to read each other.
@@ -29,7 +31,7 @@ A branch with no pull request that is ahead of main counts the same way, by the 
 
 ### 1.3 The rule
 
-A pull request whose topic is not empty carries, in its body under the heading `Caught up`, one line for each open pull request and each unmerged branch that overlaps it. A line names the other by number or branch name, gives one of three answers, and gives a reason in a sentence.
+Every pair of pull requests that overlap has one line, in the body of either, under the heading `Caught up` ([EE-629](../../decisions/EE-629.json)). An unmerged branch has no body, so the pull request it overlaps writes the line. A line names the other by number or branch name, gives one of three answers, and gives a reason in a sentence.
 
 | Answer | Means | The gate also holds until |
 |---|---|---|
@@ -37,9 +39,9 @@ A pull request whose topic is not empty carries, in its body under the heading `
 | `after` | This one builds on the other, which lands first | the other is merged |
 | `replaces` | This one makes the other unnecessary | the other is closed |
 
-The gate fails when an overlapping pull request or branch has no line, when a line has no reason, or when an `after` or `replaces` line still waits. A line that names something no longer open is ignored.
+The gate fails when an overlapping pull request has no line in either body, when a line has no reason, or when an `after` or `replaces` line still waits. A waiting line holds only the pull request that wrote it. A line that names something no longer open is ignored.
 
-The rule holds both ways. Each of two overlapping pull requests answers the other at its own next push, so the one that pushed last has always read the other. The gate runs on every push and on every edit of the body. It does not run in the merge group, because a merge group has no body; [the model](#15-model) shows that the push rule alone is enough.
+The rule holds both ways. Until one of two overlapping pull requests has written the line, neither passes, whichever opened first. Once it is there it counts for both, so a new pull request that opens with its lines holds no older one up. A check that ran before the line was written runs again. The gate runs on every push and on every edit of the body. It does not run in the merge group, because a merge group has no body; [the model](#15-model) shows that the push rule alone is enough.
 
 ### 1.4 The eight aspects
 
@@ -56,22 +58,22 @@ The rule holds both ways. Each of two overlapping pull requests answers the othe
 
 ### 1.5 Model
 
-[`CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) models two pull requests that may come to touch one topic. The gate result is computed on a push and kept until the next push, as a check run is. The rule `NoBlindPair` says: two pull requests that touched one topic while both were open never both merge unless one answered the other, or the later one's gate last ran with the earlier one already on main.
+[`CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) models two pull requests that may come to touch one topic. The gate result is computed on a push and kept until the next push, as a check run is. A push may add a line or take one back. The rule `NoBlindPair` says: two pull requests that touched one topic while both were open never both merge unless one answered the other, or the later one's gate last ran with the earlier one already on main.
 
 | Config | Rule left out | Result |
 |---|---|---|
 | `cu-design.cfg` | none | holds in 154 distinct states, depth 8 |
 | `cu-open-only.cfg` | the gate runs on every push | `NoBlindPair` breaks in 5 steps |
-| `cu-newer-only.cfg` | each answers every other | `NoBlindPair` breaks in 5 steps |
+| `cu-newer-only.cfg` | both are held until one has answered | `NoBlindPair` breaks in 5 steps |
 
-Both bug paths are the same five steps. The first pull request opens on another topic. The second opens on the topic and owes nothing, because nothing else touches it. The first then pushes a change that reaches the topic. With the gate run only at opening, that push is never checked. With only the newer one answering, the older one owes nothing. Both merge and neither read the other.
+Both bug paths are the same five steps. The first pull request opens on another topic. The second opens on the topic and owes nothing, because nothing else touches it. The first then pushes a change that reaches the topic. With the gate run only at opening, that push is never checked. With only the newer one asked, the older one's push passes, and the newer one's earlier pass stands. Asking only the newer one has a second hole the model does not hold: when one changes a kind contract the other's view uses, only the other lists the overlap, and if that is the older one nobody is asked. Both merge and neither read the other.
 
 ```mermaid
 stateDiagram-v2
   [*] --> NothingOwed: opens, topic empty or nothing overlaps
   [*] --> Unanswered: opens, something overlaps
   NothingOwed --> Unanswered: a push reaches a shared view
-  Unanswered --> CaughtUp: every overlap has a line
+  Unanswered --> CaughtUp: every overlap has a line in one of the two bodies
   CaughtUp --> Unanswered: its own push finds a new overlap
   Unanswered --> NothingOwed: the other merges or closes
   CaughtUp --> [*]: merges
@@ -96,7 +98,7 @@ sequenceDiagram
   PR->>PF: the gate runs
   PF->>O: reads topics at their heads
   alt a line is missing
-    PF-->>PR: fails, names the pull request with no line
+    PF-->>PR: fails, names each pair with no line
   else an after line waits
     PF-->>PR: fails until the other is merged
   else every overlap answered
@@ -108,12 +110,12 @@ sequenceDiagram
 2. The agent asks for the list. The command reads GitHub and writes nothing. Node touched: none.
 3. The agent reads each listed pull request, writes its build, and opens its pull request with the lines. Node: the `build` node, state `designed` or later.
 4. The preflight job runs the gate on that push and on each later push or body edit. Where: GitHub Actions. It reads the other pull requests and writes only its check result.
-5. Failure path, from `cu-open-only.cfg`: an older pull request that did not touch the programs view pushes a change that does. Its own push runs the gate, finds this pull request, and fails until it carries a line. The design refuses the bug path at that step.
-6. End state: every pair of overlapping pull requests has a line from the one that pushed last. The person sees the answers in each body and in each squash commit.
+5. Failure path, from `cu-open-only.cfg`: an older pull request that did not touch the programs view pushes a change that does. Its own push runs the gate, finds this pull request, and fails until one of the two carries a line. The design refuses the bug path at that step.
+6. End state: every pair of overlapping pull requests has a line from one of the two. The person sees the answers in each body and in each squash commit.
 
 ### 1.7 Today's open work
 
-When the gate lands, the pull requests then open carry no lines. Their numbers go on a list that may only shrink, and a listed pull request is not asked for lines of its own. Every other pull request still answers a listed one. A number leaves the list when its pull request merges or closes.
+When the gate lands, the pull requests then open carry no lines. Their numbers go on a list that may only shrink, and a listed pull request is not asked for lines of its own. A pair with a listed one still needs its line, from the other or from the listed one. A number leaves the list when its pull request merges or closes.
 
 ## 2. The twelve questions on every page
 
@@ -144,7 +146,7 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 |---|---|---|---|
 | CU-1 | If two open pull requests realize or change the same view, then each one's list of overlaps holds the other. | code predicate | `packages/daedalus/scripts/catch-up.ts` `overlaps` |
 | CU-2 | If two pull requests share only files and no view, then neither is in the other's list. | code predicate | `packages/daedalus/scripts/catch-up.ts` `overlaps` |
-| CU-3 | If an overlapping pull request or branch has no line in the body, or its line has no reason, then the gate fails and names it. | code predicate | `packages/daedalus/scripts/catch-up.ts` `gateOf` |
+| CU-3 | If two overlapping pull requests have no whole line for each other in either body, then the gate of each fails and names the other; a line in one body counts for both, and a line of its own with no reason still fails. | code predicate | `packages/daedalus/scripts/catch-up.ts` `gateOf` |
 | CU-4 | If a line says `after` and the other is not merged, or says `replaces` and the other is not closed, then the gate fails. | code predicate | `packages/daedalus/scripts/catch-up.ts` `gateOf` |
 | CU-5 | If a push makes a pull request reach a view another open one holds, then that push's run fails until the line is there. | model invariant `NoBlindPair` | `cu-design.cfg` |
 | CU-6 | If GitHub cannot be read, then the run stops with exit code 2 and the gate does not pass. | code predicate | `packages/daedalus/scripts/catch-up.ts` `catchUpGate` |
@@ -180,5 +182,5 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`), and the ledger entry of a page's open row (build `page-open-rows`).
 
 1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
-2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json). It reads the open pull requests at the commits one listing named: build `open-pulls-by-git`.
+2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). One line serves a pair: build `one-line-serves-a-pair` (EE-629). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json). It reads the open pull requests at the commits one listing named: build `open-pulls-by-git`.
 3. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).
