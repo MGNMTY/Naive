@@ -24,15 +24,16 @@
 
 import { createHash } from "node:crypto";
 import { Cause, Context, Effect, Exit, Layer } from "effect";
-import { Refused } from "../core/effect/errors.ts";
+import { Refused, VersionConflict } from "../core/effect/errors.ts";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { ventureFile } from "../core/venture-paths.ts";
 import { artifacts } from "./check-artifacts.ts";
 import { leaks } from "./check-leaks.ts";
 import { check, frontmatter } from "./publish-lint.ts";
 import { actingAgent, record } from "../core/provenance.ts";
-import { writeRecord, programWriter, writerFromEnv } from "../store/record-write.ts";
+import { writeRecord, programWriter, writerFromEnv, type WriteInput } from "../store/record-write.ts";
 import type { PublicationPolicy, Publications } from "../records/types/records.d.ts";
 import { now as clockNow } from "../platform/clock.ts";
 import { writeBlobEffect } from "../core/blobs.ts";
@@ -59,8 +60,32 @@ export { Refused };
 function refuse(m: string): never { throw new Refused({ rule: "publish", message: m }); }
 
 export const policy = (dir: string): { channels?: Channel[] } | null => { const f = ventureFile(dir, "governance/publication-policy.json"); return existsSync(f) ? load(f) : null; };
-export const manifestPath = (dir: string) => ventureFile(dir, "governance/publications.json");
+const MANIFEST = "governance/publications.json";
+export const manifestPath = (dir: string) => ventureFile(dir, MANIFEST);
 export const manifest = (dir: string): Publications => existsSync(manifestPath(dir)) ? load(manifestPath(dir)) : { entries: [] };
+const without = (e: Entry | undefined): unknown => { const { stale: _stale, ...rest } = e ?? {}; return rest; };
+
+/**
+ * Writes what a publish changed in its channel's entry, from `was` to `next`, on the manifest as it stands now. Every
+ * other channel's entry, and every field of this one the publish did not change, stays as it is on disk. The first
+ * write of a publish is `claims`: it refuses when the entry is not the one the publish was judged from (a stale mark
+ * aside), so of two publishes of one channel only one goes out; from then on the entry says deploying, which no person's act leaves.
+ */
+function writeEntry(dir: string, was: Entry, next: Entry, input: Omit<WriteInput, "base" | "companions">, { claims = false, isNew = false } = {}): void {
+  writeRecord(dir, MANIFEST, (stored: unknown) => {
+    const m = (stored ?? { entries: [] }) as Publications;
+    const at = m.entries.findIndex((e) => e.channel === next.channel);
+    if (claims && !isDeepStrictEqual(without(m.entries[at]), without(isNew ? undefined : was))) refuse(`another publish of ${next.channel} went through while this one was being checked, so nothing went out: look at naive publish status and publish again`);
+    const entry: Record<string, unknown> = { ...(m.entries[at] ?? was) };
+    const from: Record<string, unknown> = { ...was }, to: Record<string, unknown> = { ...next };
+    for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) {
+      if (isDeepStrictEqual(from[k], to[k])) continue;
+      if (to[k] === undefined) delete entry[k]; else entry[k] = to[k];
+    }
+    if (at < 0) m.entries.push(entry as Entry); else m.entries[at] = entry as Entry;
+    return m;
+  }, input);
+}
 const channelOf = (dir: string, id: string) => policy(dir)?.channels?.find((c) => c.id === id) ?? refuse(`no channel ${id} in governance/publication-policy.json`);
 
 /** The approved public MDX variants for a channel, in path order: { file, meta, body }. */
@@ -103,11 +128,11 @@ export function build(dir: string, channel: string, { artifact }: { artifact?: s
     if (rec && existsSync(ventureFile(dir, rec))) from.set(rec, shaFile(ventureFile(dir, rec)));
   }
   const aFile = ventureFile(dir, `artifacts/${id}.json`);
-  const had = existsSync(aFile);
-  const prior = had ? load(aFile) : {};
-  const a = { ...prior, id, kind: prior.kind ?? (ch.kind === "docs-site" || ch.kind === "site" ? "site" : "page"), title: prior.title ?? ch.name ?? id,
-    built_at: clockNow().toISOString(), built_from: [...from].map(([r, s]) => ({ record: r, sha256: s })), output: { path: rel, sha256: sha, channel } };
-  writeRecord(dir, `artifacts/${id}.json`, a, { agent: programWriter("naive-publish"), activity: had ? "write" : "create", note: `naive publish build ${channel}: the artifact record of ${rel}` });
+  writeRecord(dir, `artifacts/${id}.json`, (stored: unknown) => {
+    const prior = (stored ?? {}) as { kind?: string, title?: string };
+    return { ...prior, id, kind: prior.kind ?? (ch.kind === "docs-site" || ch.kind === "site" ? "site" : "page"), title: prior.title ?? ch.name ?? id,
+      built_at: clockNow().toISOString(), built_from: [...from].map(([r, s]) => ({ record: r, sha256: s })), output: { path: rel, sha256: sha, channel } };
+  }, { agent: programWriter("naive-publish"), activity: existsSync(aFile) ? "write" : "create", note: `naive publish build ${channel}: the artifact record of ${rel}` });
   return { artifact: id, output: rel, sha256: sha, sources: srcs.map((s) => s.file), leaks: found };
 }
 
@@ -168,7 +193,7 @@ function defaults(ch: Channel, door: string | undefined, reversibility: string |
 
 /** A refusal as one of publishing's own failures: a tagged error, thrown by the plain checks and failed by the program. */
 const attempt = <A,>(fn: () => A): Effect.Effect<A, Refused> =>
-  Effect.try({ try: fn, catch: (e) => { if (e instanceof Refused) return e; throw e; } });
+  Effect.try({ try: fn, catch: (e) => { if (e instanceof Refused) return e; if (e instanceof VersionConflict) return new Refused({ rule: "publish", message: e.message }); throw e; } });
 
 /** The capability a channel's kind needs before anything goes out on it, or null for a kind no capability covers. */
 export const capabilityFor = (kind: string | undefined): string | null =>
@@ -214,7 +239,7 @@ function preflight(dir: string, channel: string, now: Date) {
   if (found.length) refuse(`the output carries internal text (${found.map((l: { pattern: string }) => l.pattern).join(", ")})`);
   if (entry?.not_before && now < new Date(entry.not_before)) refuse(`embargoed until ${entry.not_before}`);
   const mdx: string[] = a.built_from.map((b: { record: string }) => b.record).filter((r: string) => r.endsWith(".mdx"));
-  return { ch, target, m, entry, id, a, out, bytes, sha, mdx };
+  return { ch, target, entry, id, a, out, bytes, sha, mdx };
 }
 
 /** The state a manifest entry's publication is in on the publication kind. An entry from before it, with a live sha, is live. */
@@ -243,15 +268,15 @@ const ask = (from: PublicationStatus, event: PublicationEvent, by: Firer, around
  * Deploys the decided bytes and reads back what the host serves (LiveIsServed). The entry moves to deploying, then
  * to live only on an exact sha256 match; on anything else it is failed, kept on the manifest with why, and refused.
  */
-const deployAndVerify = Effect.fnUntraced(function* (dir: string, channel: string, m: Publications, entry: Entry, target: DeployTarget, bytes: Uint8Array, name: string, sha: string, from: PublicationStatus, by: string, decision: string) {
+const deployAndVerify = Effect.fnUntraced(function* (dir: string, channel: string, was: Entry, isNew: boolean, entry: Entry, target: DeployTarget, bytes: Uint8Array, name: string, sha: string, from: PublicationStatus, by: string, decision: string) {
   const deployer = yield* Deployer;
   let s = yield* ask(from, "deploy", "publisher", { decided: yield* decidedFor(dir, decision, sha) });
   entry.deployment = { state: s, target: sha, at: clockNow().toISOString() };
-  yield* attempt(() => writeRecord(dir, "governance/publications.json", m, { agent: programWriter("naive-publish"), note: `deploying ${entry.artifact} on ${channel} (${sha.slice(0, 12)})` }));
+  yield* attempt(() => writeEntry(dir, was, entry, { agent: programWriter("naive-publish"), note: `deploying ${entry.artifact} on ${channel} (${sha.slice(0, 12)})` }, { claims: true, isNew }));
   const failWith = Effect.fnUntraced(function* (why: string, served: string | null) {
     s = yield* ask(s, "verify-failed", "verifier", {});
     entry.deployment = { state: s, target: sha, served, at: clockNow().toISOString(), why };
-    yield* attempt(() => writeRecord(dir, "governance/publications.json", m, { agent: programWriter("naive-publish"), note: `deploy of ${entry.artifact} on ${channel} failed: ${why}` }));
+    yield* attempt(() => writeEntry(dir, was, entry, { agent: programWriter("naive-publish"), note: `deploy of ${entry.artifact} on ${channel} failed: ${why}` }));
     return yield* new Refused({ rule: "publish", message: `the deploy of ${channel} failed: ${why}. Nothing is live that was not before; fix the host and publish again (--by ${by})` });
   });
   const deployed = yield* deployer.deploy({ dir, channel, target, bytes, name }).pipe(Effect.catchTag("DeployFailed", (e) => failWith(e.message, null)));
@@ -268,7 +293,7 @@ const deployAndVerify = Effect.fnUntraced(function* (dir: string, channel: strin
 export const publish = Effect.fn("publish")(function* (dir: string, channel: string, { by, as = "founder", door, exposure = "low", who = [], reversibility, url, now = clockNow() }: { by?: string, as?: string, door?: string, exposure?: string, who?: string[], reversibility?: string, url?: string, now?: Date } = {}) {
   if (!EXPOSURE.includes(exposure)) return yield* new Refused({ rule: "publish", message: `exposure is low, medium or high, not ${exposure}` });
   const p = yield* attempt(() => preflight(dir, channel, now));
-  const { ch, target, m, id, a, bytes, sha } = p;
+  const { ch, target, id, a, bytes, sha } = p;
   // The publish lint on the MDX the output was built from, where each file's sources still sit in its frontmatter.
   const lint = yield* Effect.tryPromise({ try: () => check(p.mdx.map((r) => ventureFile(dir, r)), { venture: dir }), catch: (e) => new Refused({ rule: "publish", message: `the publish lint could not run: ${String(e)}` }) });
   const errors = lint.findings.filter((f) => f.severity === "error" && !f.waived);
@@ -287,10 +312,9 @@ export const publish = Effect.fn("publish")(function* (dir: string, channel: str
   const vfs = yield* VentureFs;
   yield* vfs.writeText(ventureFile(dir, kept), Buffer.from(bytes)).pipe(Effect.mapError((e) => new Refused({ rule: "publish", message: e.message })));
   yield* writeBlobEffect(dir, bytes).pipe(Effect.mapError((e) => new Refused({ rule: "publish", message: e.message })));
-  let entry = p.entry;
-  if (!entry) { entry = { channel, artifact: id }; m.entries.push(entry); }
+  const entry: Entry = p.entry ?? { channel, artifact: id };
   const before: Entry = structuredClone(entry);
-  const live = yield* deployAndVerify(dir, channel, m, entry, target, bytes, `${id}.md`, sha, requested, by, decision);
+  const live = yield* deployAndVerify(dir, channel, before, !p.entry, entry, target, bytes, `${id}.md`, sha, requested, by, decision);
   const at = clockNow().toISOString();
   if (entry.sha256 && entry.sha256 !== sha) entry.previous = [{ sha256: entry.sha256, output: `.release/publish/${channel}/versions/${entry.sha256}.md`, approved_by: entry.approved_by, at: entry.at, decision: entry.decision }, ...(entry.previous ?? [])];
   const where = url ?? live.url ?? entry.url;
@@ -298,9 +322,10 @@ export const publish = Effect.fn("publish")(function* (dir: string, channel: str
     deployment: { state: live.state, target: sha, served: live.served, location: live.location, verified_at: at, at } });
   delete entry.stale;
   const approver = { kind: "person", via: "cli", id: by };
-  yield* recordLive(dir, channel, m, entry, before, sha, live.served, by, () => writeRecord(dir, "governance/publications.json", m, { agent: approver, decision, note: `published ${id} on ${channel}: deployed to ${live.location} and read back` }));
+  yield* recordLive(dir, channel, entry, before, sha, live.served, by, () => writeEntry(dir, before, entry, { agent: approver, decision, note: `published ${id} on ${channel}: deployed to ${live.location} and read back` }));
   yield* attempt(() => {
-    writeRecord(dir, `artifacts/${id}.json`, { ...a, published: true, ...(entry.url ? { url: entry.url } : {}) }, { agent: approver, decision, note: `published ${id} on ${channel}: the artifact marked published` });
+    // A page built again while this one was going out keeps its own record: only the mark is added.
+    writeRecord(dir, `artifacts/${id}.json`, (stored: unknown) => ({ ...(stored ?? a), published: true, ...(entry.url ? { url: entry.url } : {}) }), { agent: approver, decision, note: `published ${id} on ${channel}: the artifact marked published` });
     record(dir, ({ entity: kept, activity: "publish", agent: approver, derived_from: [a.output.path], decision, sha256: sha, note: `published ${id} on ${channel} to ${live.location} (${d.door} door), read back from the host` }) as Parameters<typeof record>[1]);
   });
   return { decision, entry };
@@ -312,14 +337,14 @@ export const publish = Effect.fn("publish")(function* (dir: string, channel: str
  * to failed (deploying on verify-failed), with why, and the publish is refused. The host serves the decided bytes,
  * which failed does not deny, and a rollback from failed puts back the version last verified live.
  */
-export const recordLive = Effect.fnUntraced(function* (dir: string, channel: string, m: Publications, entry: Entry, before: Entry, sha: string, served: string | null, by: string, write: () => void) {
+export const recordLive = Effect.fnUntraced(function* (dir: string, channel: string, entry: Entry, before: Entry, sha: string, served: string | null, by: string, write: () => void) {
   const wrote = yield* Effect.try({ try: write, catch: (e) => (e instanceof Error ? e.message : String(e)) }).pipe(Effect.as(null), Effect.catch((why: string) => Effect.succeed(why)));
   if (wrote === null) return;
   const why = `the host serves the decided ${sha.slice(0, 12)}, but the manifest could not record it live: ${wrote}`;
   const s = yield* ask("deploying", "verify-failed", "verifier", {});
   for (const k of Object.keys(entry)) delete (entry as Record<string, unknown>)[k];
   Object.assign(entry, before, { deployment: { state: s, target: sha, served, at: clockNow().toISOString(), why } });
-  const again = yield* Effect.try({ try: () => writeRecord(dir, "governance/publications.json", m, { agent: programWriter("naive-publish"), note: `publishing on ${channel} failed: ${why}` }), catch: (e) => (e instanceof Error ? e.message : String(e)) }).pipe(Effect.as(null), Effect.catch((e: string) => Effect.succeed(e)));
+  const again = yield* Effect.try({ try: () => writeEntry(dir, before, entry, { agent: programWriter("naive-publish"), note: `publishing on ${channel} failed: ${why}` }), catch: (e) => (e instanceof Error ? e.message : String(e)) }).pipe(Effect.as(null), Effect.catch((e: string) => Effect.succeed(e)));
   return yield* new Refused({ rule: "publish", message: again === null
     ? `${why}. The entry is failed; publish again or roll back (--by ${by})`
     : `${why}, and marking it failed did not write either (${again}): the manifest may still say deploying for ${channel}` });
@@ -342,9 +367,9 @@ export const rollback = Effect.fn("publish.rollback")(function* (dir: string, ch
     const afterFailure = stateOf(entry) === "failed";
     const prev = afterFailure && entry?.sha256 ? { sha256: entry.sha256, output: entry.output } : entry?.previous?.[0];
     if (!entry || !prev || !entry.sha256) refuse(`nothing to roll back to on ${channel}`);
-    return { target, m, entry, prev, afterFailure };
+    return { target, entry, prev, afterFailure };
   });
-  const { target, m, entry, prev, afterFailure } = pre;
+  const { target, entry, prev, afterFailure } = pre;
   const bytes = yield* (yield* VentureFs).readBytes(ventureFile(dir, prev.output ?? "")).pipe(Effect.mapError(() => new Refused({ rule: "publish", message: `the previous version's output ${prev.output} is gone` })));
   if (sha256(bytes) !== prev.sha256) return yield* new Refused({ rule: "publish", message: `the kept copy ${prev.output} no longer has the sha256 it was published with` });
   const gate = mayApprove(dir, { by, as, door: "two-way", exposure: "low" });
@@ -353,32 +378,33 @@ export const rollback = Effect.fn("publish.rollback")(function* (dir: string, ch
   if (!gate.ok || !by) return yield* new Refused({ rule: "publish", message: `${gate.why} (the decision waits open in ${decision})` });
   const requested = yield* ask(stateOf(entry), "rollback", firerOf(by), { had_live: true }, by);
   const before: Entry = structuredClone(entry);
-  const live = yield* deployAndVerify(dir, channel, m, entry, target, bytes, `${entry.artifact}.md`, prev.sha256, requested, by, decision);
+  const live = yield* deployAndVerify(dir, channel, before, false, entry, target, bytes, `${entry.artifact}.md`, prev.sha256, requested, by, decision);
   const at = clockNow().toISOString();
   const undone = { sha256: entry.sha256 as string, output: entry.output, approved_by: entry.approved_by, at: entry.at, decision: entry.decision };
   Object.assign(entry, { sha256: prev.sha256, output: prev.output, approved_by: by, at, decision, deployment: { state: live.state, target: prev.sha256, served: live.served, location: live.location, verified_at: at, at } });
   if (!afterFailure) entry.previous = [undone, ...(entry.previous ?? []).slice(1)];
-  yield* recordLive(dir, channel, m, entry, before, prev.sha256, live.served, by, () => writeRecord(dir, "governance/publications.json", m, { agent: { kind: "person", via: "cli", id: by }, decision, note: `rolled ${channel} back: deployed to ${live.location} and read back` }));
+  yield* recordLive(dir, channel, entry, before, prev.sha256, live.served, by, () => writeEntry(dir, before, entry, { agent: { kind: "person", via: "cli", id: by }, decision, note: `rolled ${channel} back: deployed to ${live.location} and read back` }));
   yield* attempt(() => {
     record(dir, ({ entity: prev.output, activity: "rollback", agent: { kind: "person", via: "cli", id: by }, decision, sha256: prev.sha256, note: `rolled ${channel} back from ${undone.sha256.slice(0, 12)} to ${prev.sha256.slice(0, 12)}, read back from the host` }) as Parameters<typeof record>[1]);
   });
   return { decision, entry };
 });
 
-/** Republish on change: every manifest entry whose artifact went stale is marked stale and listed. */
+/**
+ * Republish on change: every manifest entry whose artifact went stale is marked stale and listed. The marks are made on
+ * the manifest as it is stored when they are written, so a publication made meanwhile is kept.
+ */
 export function stale(dir: string, { mark = true } = {}) {
   const states = new Map(artifacts(dir).map((a: { id: string, state?: string, changed?: string[], missing?: string[] }) => [a.id, a] as const));
+  const isStale = (e: Entry): boolean => { const s = states.get(e.artifact)?.state; return s === "stale" || s === "broken"; };
   const m = manifest(dir);
-  const out: { channel: string, artifact: string, changed: string[] }[] = [];
+  const out = m.entries.filter(isStale).map((e) => { const a = states.get(e.artifact); return { channel: e.channel, artifact: e.artifact, changed: [...(a?.changed ?? []), ...(a?.missing ?? [])] }; });
   // Written only when a mark changed, so reading the status does not add a provenance line.
-  let changed = false;
-  for (const e of m.entries) {
-    const a = states.get(e.artifact);
-    const isStale = a?.state === "stale" || a?.state === "broken";
-    if (isStale) out.push({ channel: e.channel, artifact: e.artifact, changed: [...(a.changed ?? []), ...(a.missing ?? [])] });
-    if (mark && isStale !== !!e.stale) { changed = true; if (isStale) e.stale = true; else delete e.stale; }
-  }
-  if (mark && changed && existsSync(manifestPath(dir))) writeRecord(dir, "governance/publications.json", m, { agent: programWriter("naive-publish"), note: `updated the stale marks: ${out.length} publication${out.length === 1 ? " is" : "s are"} stale` });
+  if (mark && m.entries.some((e) => isStale(e) !== !!e.stale) && existsSync(manifestPath(dir))) writeRecord(dir, MANIFEST, (stored: unknown) => {
+    const now = (stored ?? { entries: [] }) as Publications;
+    for (const e of now.entries) if (isStale(e)) e.stale = true; else delete e.stale;
+    return now;
+  }, { agent: programWriter("naive-publish"), note: `updated the stale marks: ${out.length} publication${out.length === 1 ? " is" : "s are"} stale` });
   return out;
 }
 
