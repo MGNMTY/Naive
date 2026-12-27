@@ -261,6 +261,7 @@ describe("what a record type is decides whether an AI's change to it waits", () 
           if (first && to) value[first.at] = to;
           const start = moves.find((m) => m.type === type && m.list === "" && !first)?.rows?.find((x) => x.startsWith("absent>"))?.split(">")[1];
           if (start) value["status"] = start;
+          if (type === "people") value["people"] = [{ id: "test-founder", role: "founder" }]; // a list of people names a founder
           out[type] = ((yield* sql<{ did: Did }>`select change(${type}, ${id}, 0, ${JSON.stringify(value)}::text::json, null, null) as did`)[0]!.did).waits ? "waits" : "live";
         }
         return out;
