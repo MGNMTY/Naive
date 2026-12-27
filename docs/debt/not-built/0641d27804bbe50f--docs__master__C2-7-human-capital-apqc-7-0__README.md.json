@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+  "anchor": "0641d27804bbe50f",
+  "owner": "F-master",
+  "text": "| Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). A person's pay, reviews, complaints and leave are seen by that person and by the few people the business names for each of the four. A manager sees the reviews of their own team, and never a complaint about themselves. AI agents see none of the four until the business allows it ([EE-612](../../decisions/EE-612.json)). Not built (owner F-master): these reading limits; today a role with no reading limits may read every kind of record. | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |"
+}

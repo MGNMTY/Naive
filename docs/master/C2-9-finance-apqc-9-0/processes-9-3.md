@@ -14,7 +14,7 @@ Definition: Sets the accounting policies, publishes them, and asks for the appro
 
 | Activity | What it adds |
 |---|---|
-| 9.3.1.1 Negotiate service-level agreements | a request to Supply chain, owner of supplier contracts, for the service levels of outside finance providers |
+| 9.3.1.1 Negotiate service-level agreements | a request to External relationships, which keeps the contracts with everyone outside the business, for the service levels of outside finance providers |
 | 9.3.1.2 Establish accounting policies | the accounting policies |
 | 9.3.1.3 Publish accounting policies | the policies published (policy state) |
 | 9.3.1.4 Set and enforce approval limits | a request to the venture for approval limits (delegation, a person's act) |
