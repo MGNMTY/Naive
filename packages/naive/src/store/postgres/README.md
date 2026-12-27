@@ -40,4 +40,5 @@ One yes may take a record through more than one state, as a return goes from dra
 
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
+- Not built: rules a folder keeps for one kind of record. A test's results wait until it is registered, and what was registered stays (EE-220). So does a bet's claim (EE-221). Only who claimed a hand-off carries it on. An agent never rewords a goal a person adopted; here that change waits for a person. A worker's reach never widens, a signing key keeps its holder, and a time box ends after it starts. A raw source stays as it came, and an assistant hands over no page Naive did not look for. A signing key is made active only by a signed act, and a role's permissions only within what the role may reach.
 - Not built: the text of a raw source, which functions a business has switched off, and what is due for a process that runs once for each record.

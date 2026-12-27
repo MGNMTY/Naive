@@ -21,6 +21,8 @@ A pull request's topic is a set of views, computed and never typed:
 1. every view its build records realize (the `realizes` field, the edge gate 1 already reads), and
 2. every view whose folder it changes.
 
+A pull request that stands on another branch counts its own change alone. When it has merged a newer main than that branch holds, what main changed is left out.
+
 Two pull requests overlap when their topics share a view. A pull request also overlaps one that changes a member its views use: a kind contract or a provided face named by a `uses` edge in the view's `interface.json` ([the view interface check](../daedalus/interfaces/README.md)).
 
 Sharing a file is not the rule. Measured on the 15 pull requests open on 2026-12-21 at 15:30Z: 58 pairs share a file, and most of those share only a registry file such as the list of tests, which says nothing about the work. By the rule above 8 pairs overlap, on two views: the element contract view (4 pull requests) and the programs view (3 pull requests). Those 8 are the pairs whose authors had to read each other.
