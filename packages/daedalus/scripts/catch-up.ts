@@ -171,17 +171,25 @@ export function answersOf(body: string): CaughtUpLine[] {
   return out;
 }
 
-/** The gate (CU-3, CU-4, CU-8): every overlap has a line with an answer and a reason, and no `after` or `replaces`
+/** Whether these lines hold a whole one for `name`: one of the three answers and a reason. Pure. */
+const names = (lines: readonly CaughtUpLine[], name: string): boolean =>
+  lines.some((l) => nameOf(l.ref) === name && l.answer !== undefined && /[A-Za-z]/.test(l.reason));
+
+/** The gate (CU-3, CU-4, CU-8): every overlap has a line with an answer and a reason, here or in the other's body
+ *  (EE-629: one line serves the pair, and until one of the two has it neither passes), and no `after` or `replaces`
  *  line names work that is still open. `open` names all open work (`#<n>` or a branch); a line naming other work is
- *  ignored, and the first line that names a piece of work is the one read. Age plays no part, so the rule holds both
- *  ways (the bug path of cu-newer-only.cfg). Pure. */
+ *  ignored, and the first line that names a piece of work is the one read. Age plays no part: asking only the newer
+ *  one lets both merge unread (the bug path of cu-newer-only.cfg). Pure. */
 export function gateOf(self: WorkRef, list: OverlapList, lines: readonly CaughtUpLine[], open: ReadonlySet<string>, excused: ReadonlySet<number>): Verdict {
   if ("pr" in self && excused.has(self.pr)) return { state: "excused", failing: [] };
   const me = nameOf(self);
   const read = new Map<string, CaughtUpLine>();
   for (const l of lines) { const name = nameOf(l.ref); if (name !== me && open.has(name) && !read.has(name)) read.set(name, l); }
   const failing: string[] = [];
-  for (const o of list.overlaps) if (!read.has(nameOf(o.other.ref))) failing.push(`${nameOf(o.other.ref)} overlaps this pull request and has no line under Caught up`);
+  for (const o of list.overlaps) {
+    const name = nameOf(o.other.ref);
+    if (!read.has(name) && !names(o.other.lines ?? [], me)) failing.push(`${name} overlaps this pull request, and neither has a line under Caught up`);
+  }
   for (const [name, l] of read) {
     if (l.answer === undefined) failing.push(`${name}: its line gives none of ${ANSWERS.join(", ")}`);
     else if (!/[A-Za-z]/.test(l.reason)) failing.push(`${name}: its line says ${l.answer} and gives no reason`);
@@ -195,7 +203,7 @@ export function gateOf(self: WorkRef, list: OverlapList, lines: readonly CaughtU
 export function verdictLines(v: Verdict): string[] {
   if (v.failing.length === 0) return [`pass  catch-up: ${v.state}${v.state === "excused" ? ` (on ${EXCUSED})` : ""}`];
   return [`FAIL  catch-up: ${v.state}`, ...v.failing.map((f) => `  ${f}`),
-    "  Read each one, then answer it in the body under a heading Caught up, one line each: #<number> independent, after or replaces, then the reason in a sentence."];
+    "  Read each one, then answer it in this body under a heading Caught up, unless the other one already answers for both, one line each: #<number> independent, after or replaces, then the reason in a sentence."];
 }
 
 const Excused = Schema.Struct({ says: Schema.String, open: Schema.Array(Schema.Number) });
@@ -228,7 +236,7 @@ export const readWorks = Effect.fn("catchUp.readWorks")(function* (root: string,
       if (decoded._tag === "Some") records.push({ path, realizes: decoded.value.realizes ?? [] });
       else unread.push(`its build record ${path} is not a build record`);
     }
-    const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, ...(unread.length ? { unread: unread.join("; ") } : {}) };
+    const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, lines: answersOf(p.body), ...(unread.length ? { unread: unread.join("; ") } : {}) };
     return work;
   }));
 });

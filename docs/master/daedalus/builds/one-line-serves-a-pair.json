@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/scripts/catch-up-either-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "42d72823c3d7bfbc01340583a245e88135e50407",
     "frozen": [
       "packages/daedalus/scripts/catch-up-either-test.ts"
     ],
