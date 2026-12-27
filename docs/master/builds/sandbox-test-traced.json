@@ -1,0 +1,31 @@
+{
+  "id": "sandbox-test-traced",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-125"
+  ],
+  "no_design": "a repair of a test: what the recipe sandbox does is unchanged. On main every test runs under a read trace named in NODE_OPTIONS, and sandbox-linked-packages-test.ts starts a child that inherits it and may not read it, so the child dies before it answers. The sandbox starts its own child with a clean environment (SANDBOX_ENV in packages/naive/src/engine/recipes/sandbox.ts), and the test now does the same.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/recipes/sandbox.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "the test of a linked node_modules passes with main's read trace preloaded in every process it starts",
+        "test": "packages/naive/src/engine/recipes/sandbox-traced-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/recipes/sandbox-traced-test.ts"
+    ],
+    "frozen": [
+      "packages/naive/src/engine/recipes/sandbox-traced-test.ts"
+    ]
+  }
+}

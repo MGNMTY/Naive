@@ -63,6 +63,7 @@
     "action-effects-model-cases",
     "catch-up-model-cases",
     "sandbox-linked-packages",
+    "sandbox-test-traced",
     "open-pulls-by-git",
     "one-line-serves-a-pair",
     "branch-sweep",
