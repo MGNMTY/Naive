@@ -1067,6 +1067,7 @@
         "signs"
       ],
       "properties": {
+        "replaces": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The engagement program id this one takes the place of. The earlier one stays in force until this one is approved" },
         "relationship": {
           "type": "string",
           "minLength": 1,
@@ -1215,6 +1216,7 @@
         }
       },
       "refs": [
+        { "field": "replaces", "to": "engagement-program" },
         {
           "field": "opening.through",
           "to": "party"
@@ -1331,6 +1333,7 @@
         "stages"
       ],
       "properties": {
+        "replaces": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The matter budget id this one takes the place of. The earlier one stays in force until this one is approved" },
         "matter": {
           "type": "string",
           "minLength": 1,
@@ -1542,6 +1545,7 @@
         }
       },
       "refs": [
+        { "field": "replaces", "to": "matter-budget" },
         {
           "field": "matter",
           "to": "legal-matter"

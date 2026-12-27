@@ -305,37 +305,37 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): what happens when one question is put to the same adviser a second time, and which of the two answers counts |
+| 10 | answered | rule 1, for the same question put to the same adviser ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `counsel-work` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): what happens when the same work is asked of the same lawyer twice on one matter, and how the second is told from a new piece of work |
+| 10 | answered | rule 1, for the same work on the same legal matter ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `engagement-program` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one plan serves one relationship, and what happens to a second plan written for the same relationship |
+| 10 | answered | rule 1, for two plans for the same relationship. A new version of a plan follows rule 2 and names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `interest-declaration` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): what happens when one person declares the same interest in the same matter again, and whether the earlier declaration is closed |
+| 10 | answered | rule 1, for the same person, matter and interest ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `ip-use` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): what happens when the same use of the same right by the same party is found again, and whether the second finding joins the first |
+| 10 | answered | rule 1, for the same right, user and place ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `matter-budget` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | two budgets from one firm for one matter are two versions, told apart by `version`; the one a person agreed to stays until the newer one is agreed ([the specification of the types](../../../packages/naive/src/functions/external-relationships/new-types.ts), `matter-budget`) |
+| 10 | answered | rule 1, for the same version from the same lawyer for the same legal matter. A later `version` follows rule 2 and names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## Open work
 

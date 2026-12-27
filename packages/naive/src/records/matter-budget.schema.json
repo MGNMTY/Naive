@@ -31,6 +31,11 @@
       ],
       "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
     },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The matter budget id this one takes the place of. The earlier one stays in force until this one is approved"
+    },
     "matter": {
       "type": "string",
       "minLength": 1,

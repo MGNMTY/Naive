@@ -3962,6 +3962,8 @@ export type EngagementProgram = {
   id: string;
   /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
   status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The engagement program id this one takes the place of. The earlier one stays in force until this one is approved */
+  replaces?: string;
   /** The relationship id: one party in one role; one plan serves one relationship */
   relationship: string;
   /** What the business wants from the engagement, set before any contact */
@@ -8434,6 +8436,8 @@ export type MatterBudget = {
   id: string;
   /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
   status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The matter budget id this one takes the place of. The earlier one stays in force until this one is approved */
+  replaces?: string;
   /** The legal matter id */
   matter: string;
   /** The party id of the lawyer or firm that sent it */

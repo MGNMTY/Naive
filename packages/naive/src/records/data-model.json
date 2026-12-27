@@ -7748,6 +7748,11 @@
       ],
       "refs": [
         {
+          "field": "replaces",
+          "to": "engagement-program",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "opening.through",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -7789,6 +7794,11 @@
         "packages/naive/src/records/examples/**/relationships/matter-budgets/*.json"
       ],
       "refs": [
+        {
+          "field": "replaces",
+          "to": "matter-budget",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
         {
           "field": "matter",
           "to": "legal-matter",
