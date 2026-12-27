@@ -24,7 +24,8 @@
     "ai-publication-design",
     "draft-may-be-incomplete",
     "document-registers",
-    "component-who"
+    "component-who",
+    "computed-on-read"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

@@ -1,0 +1,56 @@
+{
+  "id": "computed-on-read",
+  "realizes": [
+    "B4",
+    "B7"
+  ],
+  "five_step": "2026-12-27-computed-on-read",
+  "decisions": [
+    "EE-639",
+    "EE-184"
+  ],
+  "no_design": "Its design is the Ownership view's section 4.2, which already says that a derived record is not stored and that a module computes it on read. It adds no state and no part of its own. It covers four of the five record types EE-639 names. The fifth, where a fact is used (where-used), stays stored: a person writes what it holds, and no other record holds it, so there is nothing to work it out from.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-639",
+        "case": "a program or a person writes one of the four as a record or as text",
+        "test": "packages/naive/src/router/computed-on-read-test.ts"
+      },
+      {
+        "source": "EE-639",
+        "case": "a file from before is still at the address of one of the four, and a read must not take it",
+        "test": "packages/naive/src/router/computed-on-read-test.ts"
+      },
+      {
+        "source": "EE-639",
+        "case": "the records it is worked out from change, and the next read must say so with no program run",
+        "test": "packages/naive/src/router/computed-on-read-test.ts"
+      },
+      {
+        "source": "EE-639",
+        "case": "what a merge follows up is run twice, and a record that was written again since must stay fresh",
+        "test": "packages/naive/src/router/computed-on-read-test.ts"
+      },
+      {
+        "source": "EE-639",
+        "case": "one of the four gets a table or a file again",
+        "test": "packages/naive/src/checks/check-record-obligations-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/router/computed-on-read-test.ts",
+      "packages/naive/src/checks/check-record-obligations-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/router/computed-on-read-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb"
+  }
+}
