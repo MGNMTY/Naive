@@ -142,7 +142,7 @@ Not built (owner F-master): the founder as the only sender of the start's `claim
 
 ### 3.1 Revisiting a record at a phase gate
 
-What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md). [The gate revisit](models/gate-revisit/README.md) is its model.
+What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md).
 
 The revisit is not built: the gate scores items from the venture folder today and
 records no revisit at all.
@@ -201,7 +201,7 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 [Walked on the gate revisit page](gate-revisit.md#2-runtime-view-the-founder-confirms-the-problem-statement-at-the-discovery-gate-while-a-run-rewrites-it), from TLC's traces. The revisit in this scenario is not built, and each of its steps says so.
 
-Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current version, not the one shown: `ConfirmRecordsWhatWasOpen` breaks); `GateRevisitSilence.cfg` (a phase is left with nothing recorded: `EveryPhaseLeftIsAnswered` breaks); `GateRevisitBlocking.cfg` (a skip refuses the phase change: `NotStuckOnASkip` breaks).
+Failure paths, each in [the model table](#models): `GateRevisitStaleConfirm.cfg`, `GateRevisitSilence.cfg`, `GateRevisitBlocking.cfg`.
 
 ## Relationships
 
