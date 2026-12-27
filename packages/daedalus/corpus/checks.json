@@ -176,7 +176,7 @@
   {
     "id": "daedalus:request-names",
     "file": "packages/naive/src/checks/check-request-names.ts",
-    "about": "A request is named after the record wanted and what it is about, by requestIdFor, never after the activity that asks and never by a model; the other names on main are listed by process and only shrink (EE-599).",
+    "about": "A request is named after the record wanted and what it is about, by requestIdFor, never after the activity that asks and never by a model; the other names on main are listed by process and only shrink (EE-609).",
     "run": {
       "_tag": "command",
       "argv": [
