@@ -59,7 +59,7 @@
       "packages/daedalus/src/testing/action-property-test.ts",
       "packages/daedalus/src/checks/models-placed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cfa64074dcecb51bebffe72b219cfc5b2b1e0e0a",
     "frozen": [
       "packages/naive/src/checks/check-document-contents-test.ts",
       "packages/naive/src/checks/check-document-fetching-test.ts",
