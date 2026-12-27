@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-26-removals-inventory",
+  "date": "2026-12-26",
+  "about": "Plans the list of old designs and code still on main, and the check that reads it (EE-580). Question: how does anyone know what is old, and what still uses it? Today by searching by hand, and a search by import misses a name in a string, a script or a workflow. Delete: nothing here; each removal is a change of its own. Simplify: one file and one check. Accelerate: none. Automate: the check fails when a thing marked safe gains a user, when a listed path or passage is gone, and when a decision it cites is not in force, so the list can only shrink with the code.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-removals*.ts",
+      "verdict": "add",
+      "why": "The check and its test. Nothing on main reads which code is old."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the check and its test."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Lists the new file among the files that are not records, as its own check asks."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Lists the check among the files that name nouns without going through the term engine, as that test asks."
+    }
+  ]
+}
