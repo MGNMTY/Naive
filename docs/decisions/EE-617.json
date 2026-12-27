@@ -1,0 +1,24 @@
+{
+  "id": "EE-617",
+  "date": "2026-12-26",
+  "decision": "A process counts as writing a record type beside another process only where one of its steps writes it. A type it only lists clashes with nothing. What a listed type may start still counts toward the limit on runs and toward loops.",
+  "why": "With every function's steps written, 675 of the 1,045 clashes the check named were with a type that a process lists and no step of it writes, so nothing could be lost there. The clash is named as soon as such a step is written. Torian agreed to it on 2026-12-26, as question 15: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "status": "in-force",
+  "related": [
+    "EE-484",
+    "EE-608",
+    "EE-618"
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "listed-is-no-write",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-484"
+  ],
+  "no_design": "It narrows what an existing check counts, over the programs as they are already written. No record, step, screen or lifecycle is added, so there is nothing to walk or play. The same answer corrects one case of the listed-writes build's test, which said a listed type clashes: its three lines now expect no clash. Five cases of the fan-out and real-starts tests stood on a listed type and now have a step that writes it, and expect what they expected before.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a process that only lists a type clashes with none that writes it, and with none that lists it too",
+        "test": "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "it clashes from the first step that writes one",
+        "test": "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a third process that only lists the type hides no clash between two that write it",
+        "test": "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "what a listed type starts still counts",
+        "test": "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp",
+    "models": []
+  }
+}
