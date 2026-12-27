@@ -1,0 +1,24 @@
+{
+  "id": "EE-573",
+  "date": "2026-12-26",
+  "decision": "Two strategies and six other things are not records. The long-term strategy and the customer experience strategy are documents, made from the records that already hold most of their facts, such as goals, partners and customer journeys. This replaces the yes of 2026-12-15 to both as record types (N1 and N2 in the Strategy view), which had no decision record. Where each missing fact should live is shown to Torian before a field is written. Of the 20 record definitions drafted on 2026-12-26, 14 are kept, because they hold facts or are Naive's own reference lists. Six are taken out: document passages, marketing content, the business profile and the pillars are pages or passages, and the idea map and the anatomy input mostly repeat facts kept elsewhere. Not decided: the six new fields proposed for the two strategies. Not built on main.",
+  "why": "Both follow from the meaning of a record in EE-569. They were put to Torian on two cards with these recommendations: keep 14 of 20, at 04:02Z (cmsg_01TRojivaFzywKqAKrsycdv87NNW2tSmjUEL4K8y9BJ8Y5), and make both strategies documents, at 04:06Z (cmsg_01TRojivaFzywKqAKrsycdv8XcUo2ntMKaebw338L7uyjM). An audit had found that 36 of the 54 contents of the two strategies belong in other records. A post of 06:46Z named both questions as waiting on him, without repeating the options (cmsg_01TRojivaFzywKqAKrsycdv8VcXw9FRZtjgX526b4Krtfh). At 06:47Z he answered: \"I give you my approval for anything related to this that you just named\" (cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf). The threads read that as a yes to the recommended option on each card, and he did not tap either one.",
+  "status": "in-force",
+  "related": [
+    "EE-569",
+    "EE-483"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type or schema for either strategy, or for one of the six, or a fact of a strategy kept in the document and in a record.",
+    "owner": "F-master"
+  }
+}
