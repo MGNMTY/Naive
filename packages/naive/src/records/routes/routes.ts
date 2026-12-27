@@ -15,6 +15,7 @@ import {
   BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
 } from "./commands.ts";
+import { isComputedOnRead } from "../computed-on-read.ts";
 import { readDataModel, venturePaths } from "../index.ts";
 import type {
   DataModel, DecisionRights, DepartmentCatalog, Layer, LeanCanvas, PhaseModule, RouteAliases, TeamPlan, Venture, VentureAnatomy,
@@ -127,10 +128,6 @@ const TEXT_ITEMS = new Set(["marketing-content"]);
 // Prose any actor writes whole, under the gate like any record: a document's own passages (EE-282, documents/<kind>.md),
 // which an agent drafts and a person edits. Other prose is a person's alone (writer person).
 const SHARED_PROSE = new Set(["document-passages"]);
-// Derived records a program writes through the store's writeRecord (packages/naive/src/store/record-write.ts), never
-// the router: their route reads only, so no agent's write reach holds them. naive activity --write writes the activity
-// summary from the days (packages/naive/src/engine/activity.ts).
-const READ_ONLY = new Set(["activity-summary"]);
 // Record types whose files sit at two levels, each its own route (EE-266): the business target is one file,
 // strategy/target, and each product's target is an item of strategy/target/products. Every other record type's
 // files are one route, a collection or a whole record.
@@ -182,7 +179,7 @@ function buildRoutes(): Route[] {
       // A collection's one wildcard is a whole id at the start of a path segment (products/*.json, accounts/*/account.json).
       const collection = filesOf.length >= 1 && filesOf.every((p) => (p.match(/\*/g) ?? []).length === 1 && /(^|\/)\*[./]/.test(p) && !p.includes("**"));
       const concrete = filesOf.every((f) => !f.includes("*"));
-      const writable = !READ_ONLY.has(r.id) && !!(((r.schema && form === "json") || prose) && (collection || concrete));
+      const writable = !isComputedOnRead(r.id) && !!(((r.schema && form === "json") || prose) && (collection || concrete));
       if (collection) {
         out.push({ ...common, route: base, files: filesOf, collection: "list" as const, actions: ["read", "view", "layout", ...(checks.length ? ["check"] : []), ...(template ? ["template"] : [])] });
         out.push({ ...common, route: `${base}/[id]`, files: filesOf, collection: "item" as const,

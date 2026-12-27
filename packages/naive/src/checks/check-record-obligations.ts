@@ -14,20 +14,25 @@
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a
 //     contradiction in the model rather than a gap in it;
-//   - any count rises above the baseline below, which may only shrink.
+//   - a record type that is worked out when it is read (../records/computed-on-read.ts, EE-639) has a file at its
+//     address in an example business or the template, or is not of the derived class;
+//   - any count rises above the baseline below, which may only shrink. It is 0 for a derived type with a table.
 //
-// It does not fail the eight derived record types that have a table of their own, because each is a question for a
-// person and not a rule: either the type is not really derived, as a money summary somebody reads as a fact may not
-// be, or the table is the same fact in two places and the table should go. The count is a baseline so that the
-// number can only fall while that is settled.
+// A derived record type that still has a file and is not on that list does not fail: the money summary, whose
+// computation is owed, the venture package, and where a fact is used, which a person writes. They are printed.
 //
 // It does not fail an unclassed record type: check-data-model.ts already requires a class on every workspace and
 // venture record type Naive ships, and an app's own types may leave it out. It counts them, so the number is visible.
 
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { Effect } from "effect";
+import type { NaiveError } from "../core/effect/errors.ts";
+import { VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../records/obligations.ts";
-import { readDataModel } from "../records/index.ts";
+import { COMPUTED_ON_READ, isComputedOnRead } from "../records/computed-on-read.ts";
+import { globRegExp, readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
 /**
@@ -87,6 +92,29 @@ export const over = (counts: Readonly<Record<string, number>>): readonly string[
     ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${(BASELINE as Readonly<Record<string, number>>)[k]}`]
     : []));
 
+/** What breaks a type's promise to be worked out on read: a file at its address, or a listed type that is not computed. */
+export const fileProblems = (records: readonly { readonly id: string; readonly data?: string; readonly paths?: readonly string[] }[], listed: readonly string[], files: readonly string[]): readonly string[] => listed.flatMap((id) => {
+  const r = records.find((x) => x.id === id);
+  if (!r) return [`${id} is listed as worked out on read, and the data model holds no such record type`];
+  if (r.data !== "derived") return [`${id} is listed as worked out on read, and its class is ${r.data ?? "none"}, not derived`];
+  const at = (r.paths ?? []).map((p) => globRegExp(p));
+  return files.filter((f) => at.some((re) => re.test(f))).map((f) => `${f} keeps ${id}, which is worked out when it is read and stored nowhere (EE-639)`);
+});
+
+const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
+/** The folders of the repository that hold a business's records: the examples, the template a new one starts from, and a business kept in the repository. */
+const KEPT = ["packages/naive/src/records/examples", "packages/naive/template", "instance"];
+
+/** Every file under a folder, from the repository's root. A folder that is not there holds none. */
+const filesUnder = Effect.fnUntraced(function* (folder: string): Effect.fn.Return<readonly string[], NaiveError, "kernel/Files"> {
+  const fs = yield* VentureFs;
+  const st = yield* fs.stat(join(ROOT, folder));
+  if (!st?.isDirectory) return st ? [folder] : [];
+  const below: string[] = [];
+  for (const name of yield* fs.list(join(ROOT, folder))) below.push(...(yield* filesUnder(`${folder}/${name}`)));
+  return below;
+});
+
 /** The whole report, as this check reads the repository. */
 export const checkRecordObligations = Effect.fn("checkRecordObligations")(function* () {
   // Both read files of the repository as they stand, so each read is an effect of this step and not a constant.
@@ -98,7 +126,9 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
   const known = (type: string): Known => ({ stored: stored.has(type), dated: isDated(type), retained: false, owned: false });
   const rows = rowsFor(model.records as readonly { readonly id: string; readonly data?: string }[], known);
   const counts = countsOf(rows);
-  return { rows, counts, failures: failures(rows), keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };
+  const files = (yield* Effect.forEach(KEPT, filesUnder)).flat();
+  const kept = fileProblems(model.records, COMPUTED_ON_READ, files);
+  return { rows, counts, failures: [...failures(rows), ...kept], keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -116,6 +146,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const c = out.counts;
       console.log(`${out.rows.length} record types, ${c.unclassed} with no class at all`);
       console.log(`unkept: ${c["dated-versions"]} master types without dated versions, ${c["a-retention-period"]} without a retention period, ${c["an-owner-of-the-list"]} lists without an owner, ${c["stored-nowhere"]} derived types stored in a table of their own`);
+      console.log(`worked out when read, with no table and no file: ${COMPUTED_ON_READ.join(", ")}; derived and still kept in a file: ${out.rows.filter((r) => r.data === "derived" && !isComputedOnRead(r.type)).map((r) => r.type).join(", ") || "none"}`);
       if (out.keptTwice.length) console.log(`a person decides, for each of these, whether it is really derived or really a fact of its own: ${out.keptTwice.join(", ")}`);
     }
     for (const f of out.failures) console.log(`FAIL ${f}`);

@@ -6,7 +6,7 @@
   "transitions": [
     {
       "field": "status",
-      "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610)",
+      "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
       "default": "idea",
       "states": {
         "idea": { "stage": "proposed" },
@@ -15,8 +15,8 @@
         "retired": { "stage": "gone", "absorbing": true }
       },
       "events": {
-        "propose": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person writes {id} first" },
-        "build": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person moves {id} to building" },
+        "propose": { "class": "act", "by": "anyone", "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing" },
+        "build": { "class": "act", "by": "anyone", "why": "anyone moves {id} to building, an agent included, because nothing is offered yet" },
         "launch": { "class": "act", "by": "person", "agent": "hold", "why": "only a person marks {id} live, because what the business offers commits it" },
         "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person retires {id}, because what the business stops offering commits it too" }
       },

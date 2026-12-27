@@ -7,12 +7,14 @@
     {
       "kind": "propose",
       "payload": "product-capability",
-      "sender": "code"
+      "sender": "model",
+      "decision": "EE-660"
     },
     {
       "kind": "build",
       "payload": "product-capability",
-      "sender": "code"
+      "sender": "model",
+      "decision": "EE-660"
     },
     {
       "kind": "launch",
@@ -32,9 +34,14 @@
       "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product-capability.schema.json: launch and retire fire only for a person actor; an agent's attempt is held"
     },
     {
-      "name": "a model never moves the record",
-      "tla": "AgentNeverMoves",
-      "predicate": "mayFire over the by column of packages/naive/src/records/product-capability.schema.json: false for an agent on every event"
+      "name": "what a live or retired record says was written or accepted by a person",
+      "tla": "LiveWordsByPerson",
+      "predicate": "approvedEdit in packages/naive/src/engine/kinds/approved-edit.ts over personStatesOf in packages/naive/src/engine/kinds/record-kind.ts: an edit by an agent or by Naive's own code in the state live or retired is held"
+    },
+    {
+      "name": "a draft, a move to building and an edit before the record is live never wait (EE-660)",
+      "tla": "DraftsNeverWait",
+      "predicate": "mayFire over the by column of packages/naive/src/records/product-capability.schema.json: true for an agent on propose and build; approvedEdit answers null in every state before live"
     }
   ],
   "operations": [
@@ -127,6 +134,11 @@
       "path": "packages/naive/src/interfaces/tests/product-status-test.ts",
       "scenario": "ProductStatus-unheld.cfg: an agent fires launch on a product-capability that is building",
       "end_state": "building"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "scenario": "ProductStatus-all-held.cfg: an agent fires propose on a new product-capability",
+      "end_state": "proposed"
     }
   ],
   "model_steps": [
@@ -158,7 +170,7 @@
       "packages/naive/src/engine/generators/product-capability.ts"
     ],
     "non_goals": [
-      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "narrowing `by: anyone` on propose and build: a person agreed that an agent's draft and its move to building do not wait (EE-660)",
       "the timers the clock reads would start",
       "the business's own limit within which Naive may mark one live (EE-542)"
     ],

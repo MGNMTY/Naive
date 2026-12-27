@@ -9,6 +9,9 @@
 //   2. writes the file where the venture's layout puts that logical path;
 //   3. appends the provenance line, which stores the bytes so an as-of read can return them.
 //
+// It refuses to write a record type that is worked out when it is read (../records/computed-on-read.ts, EE-639): its
+// value follows from other records, so a stored copy would be the same fact in two places. Nothing is written or logged.
+//
 // A caller that read the record first and decided from it passes `base`, the blob sha of the bytes it read (null for
 // a record it believes is new). The write then holds the record's own lock (.naive/locks/), reads the bytes on disk,
 // and goes ahead only when they are still the ones the caller read, the connector contract's compare on write
@@ -28,12 +31,13 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { SchemaInvalid, type IoError, type NotFound, type ParseError, type Refused, type VersionConflict } from "../core/effect/errors.ts";
+import { Refused, SchemaInvalid, type IoError, type NotFound, type ParseError, type VersionConflict } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { runSync } from "../core/effect/run.ts";
 import { actingAgent, agentFromEnv, lockFile, recordEffect, type Entry, type EntryAgent, type RecordInput } from "../core/provenance.ts";
 import { blobSha, checkWriteEffect } from "./connectors/contract.ts";
 import { ventureFile } from "../core/venture-paths.ts";
+import { computedAt, refusalOf } from "../records/computed-on-read.ts";
 import { globRegExp, readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateValue } from "../records/validate.ts";
 
@@ -120,10 +124,12 @@ export function recordTypeAt(logical: string): { id: string; schema: string | nu
   return best ? { id: best.id, schema: best.schema } : null;
 }
 
-type WriteError = SchemaInvalid | IoError | NotFound | ParseError;
+type WriteError = Refused | SchemaInvalid | IoError | NotFound | ParseError;
 
-const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, value: unknown, input: WriteInput): Effect.fn.Return<Entry, WriteError | VersionConflict | Refused, "kernel/Files"> {
+const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, value: unknown, input: WriteInput): Effect.fn.Return<Entry, WriteError | VersionConflict, "kernel/Files"> {
   const fs = yield* VentureFs;
+  const computed = computedAt(logical);
+  if (computed) return yield* new Refused({ rule: "computed-on-read", message: refusalOf(computed, logical) });
   const text = typeof value === "string" ? value : `${JSON.stringify(value, null, 2)}\n`;
   const type = typeof value === "string" ? null : recordTypeAt(logical);
   if (type?.schema) {
@@ -156,11 +162,12 @@ const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, v
  * Writes one record, or one file a record names, and logs it. `value` is the record itself (written as JSON with a
  * trailing newline, the way every Naive record is written) or the text of a file that is not JSON. A value that does
  * not match its record type's schema fails with SchemaInvalid and nothing is written or logged.
- * A write with no base compares nothing, so it fails neither with VersionConflict nor with a refused base.
+ * A write with no base compares nothing, so it never fails with VersionConflict. An address of a record type that is
+ * worked out when it is read is refused with Refused (rule computed-on-read).
  */
 export const writeRecordEffect = writeEffect as {
   (..._: [string, string, unknown, WriteInput & { base?: undefined }]): Effect.Effect<Entry, WriteError, "kernel/Files">;
-  (..._: Parameters<typeof writeEffect>): Effect.Effect<Entry, WriteError | VersionConflict | Refused, "kernel/Files">;
+  (..._: Parameters<typeof writeEffect>): Effect.Effect<Entry, WriteError | VersionConflict, "kernel/Files">;
 };
 
 /** writeRecordEffect, run now. Throws what the Effect fails with. */

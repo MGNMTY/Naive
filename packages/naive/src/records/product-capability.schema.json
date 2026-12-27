@@ -6,7 +6,7 @@
   "transitions": [
     {
       "field": "status",
-      "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610)",
+      "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
       "states": {
         "proposed": { "stage": "proposed" },
         "building": { "stage": "open" },
@@ -14,8 +14,8 @@
         "retired": { "stage": "gone", "absorbing": true }
       },
       "events": {
-        "propose": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person writes {id} first" },
-        "build": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person moves {id} to building" },
+        "propose": { "class": "act", "by": "anyone", "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing" },
+        "build": { "class": "act", "by": "anyone", "why": "anyone moves {id} to building, an agent included, because nothing is offered yet" },
         "launch": { "class": "act", "by": "person", "agent": "hold", "why": "only a person marks {id} live, because what the business offers commits it" },
         "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person retires {id}, because what the business stops offering commits it too" }
       },

@@ -106,11 +106,12 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`build` of a product or a capability, `create`, `propose`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`create`, `propose`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
+- An agent writes a product or a capability first and moves it to building (`propose` and `build` of those two kinds). The sender is the model, and nothing waits (EE-660).
 - Every other act the code opens to `anyone` (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The bug's schema still opens its events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348). The two events of a product and a capability stay open, because a person agreed that (EE-660).
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
@@ -118,9 +119,9 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 |---|---|---|
 | [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
-| [Product status](models/product-status/ProductStatus.tla) | ProductStatus-product.cfg and ProductStatus-capability.cfg hold | ProductStatus-unheld.cfg breaks LiveOrRetiredByPerson |
+| [Product status](models/product-status/ProductStatus.tla) | ProductStatus-product.cfg and ProductStatus-capability.cfg hold | ProductStatus-unheld.cfg breaks LiveOrRetiredByPerson, ProductStatus-all-held.cfg breaks DraftsNeverWait |
 
-A product goes from idea to building, live and retired, and a capability from proposed to building, live and retired, one step at a time and never back. Naive's own code or a person writes either first and moves it to building. Only a person marks one live or retired (EE-610). An agent's own attempt at any of these steps is held as a draft. A record written for the first time may already be live, when a person writes it.
+A product goes from idea to building, live and retired, and a capability from proposed to building, live and retired, one step at a time and never back. An agent, Naive's own code or a person writes either first, moves it to building and edits it until it is live. Only a person marks one live or retired (EE-610). An agent's change waits for a person in three cases only: it marks the record live, it marks it retired, or it edits a record that is live or retired (EE-660). A record written for the first time may already be live, when a person writes it. A migration writes as an agent, so one it brings in as live waits too.
 
 The Bug and Register design configs also hold PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
@@ -196,15 +197,17 @@ sequenceDiagram
   participant A as Agent
   participant D as Door
   participant P as Person
+  A->>D: write the capability, then move it to building
+  D-->>A: written, nothing waits
   A->>D: write the capability as live
   D-->>A: held as a draft, the capability is still building
   P->>D: accept the draft (a signed act)
   D-->>P: capability live
 ```
 
-1. The agent writes the record with the status live. The door finds the step `launch`, which only a person may take, and holds the write as a draft. Node: building.
-2. A person accepts the draft, or writes the status. Node: building to live (`launch`, person). Retiring works the same way (`retire`, person).
-3. Failure, the bug path of ProductStatus-unheld.cfg: with nobody asked, the agent's own write makes it live. TLC's path is four states long, and the last has `by = agent`.
+1. The agent writes the record as proposed, edits it and moves it to building. Each write lands (`propose`, `build`, anyone). It then writes the status live. The door finds the step `launch`, which only a person may take, and holds the write as a draft. Node: building.
+2. A person accepts the draft, or writes the status. Node: building to live (`launch`, person). Retiring works the same way (`retire`, person), and so does an agent's edit of a live or retired record, which the door holds as an approved edit.
+3. Failure, the bug path of ProductStatus-unheld.cfg: with nobody asked, the agent's own write makes it live. TLC's path is four states long, and the last has `by = agent`. The bug path of ProductStatus-all-held.cfg is the opposite: the agent's first write of a draft waits, in two states.
 4. A write that skips a step or goes back is refused, for a person too, and nothing is written.
 5. End: the capability is live because a person said so.
 
@@ -230,8 +233,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Bug-anyone.cfg | the code today: anyone, an agent included, may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for `ip-asset` | holds |
 | Register-anyone.cfg | the code today | breaks AgentNeverMoves |
-| [Product status](models/product-status/ProductStatus.tla), ProductStatus-product.cfg and ProductStatus-capability.cfg | one order for each record, and only a person marks it live or retired | hold |
+| [Product status](models/product-status/ProductStatus.tla), ProductStatus-product.cfg and ProductStatus-capability.cfg | one order for each record, only a person marks it live or retired or changes what a live one says, and nothing else waits | hold |
 | ProductStatus-unheld.cfg | the code before EE-610: any write sets any status | breaks LiveOrRetiredByPerson |
+| ProductStatus-all-held.cfg | the code before EE-660: an agent's every step waits | breaks DraftsNeverWait |
 
 ## Quality
 
@@ -250,7 +254,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | PR-3 | If a Supply chain element writes `bill-of-materials`, then the write is refused. | code predicate | `none: not built` |
 | PR-4 | If 2.3.3 starts for a capability, then a person has decided to continue after its market test and a version scope is committed. | person's act | `none: not built` |
 | PR-5 | If an event moves a bug, then a person sent it or it is a program's draft. | model invariant | [Bug-design.cfg](models/bug/Bug-design.cfg) |
-| PR-7 | If a product or a capability is live or retired, then a person made it so. | model invariant | [ProductStatus-capability.cfg](models/product-status/ProductStatus-capability.cfg) |
+| PR-7 | If a product or a capability is live or retired, then a person made it so, and wrote or accepted what it says. | model invariant | [ProductStatus-capability.cfg](models/product-status/ProductStatus-capability.cfg) |
 | PR-6 | If a record type of Products has writers, then its owner is their lowest common ancestor, lifted to level 2. | code predicate | `none: not built` |
 
 ## Standards
@@ -321,7 +325,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
 | 10 | open | not built (owner F-master): what makes two records the same product, and what happens to the second |
 | 11 | open | not built (owner F-master): a product dropped before it is live, because the order has no step for it, and what a retired one leaves unfinished |
-| 12 | answered | Only a person marks it live or retired, and an agent's own act is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson) |
+| 12 | answered | Anyone writes and builds it. Only a person marks it live or retired, and an agent that does so, or edits it after, is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson, LiveWordsByPerson and DraftsNeverWait) |
 
 ### Gap table for the `product-capability` kind
 
@@ -338,7 +342,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
 | 10 | open | not built (owner F-master): what makes two records the same capability, and what happens to the second |
 | 11 | open | not built (owner F-master): a capability dropped before it is live, because the order has no step for it, and what a retired one leaves unfinished |
-| 12 | answered | Only a person marks it live or retired, and an agent's own act is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson) |
+| 12 | answered | Anyone writes and builds it. Only a person marks it live or retired, and an agent that does so, or edits it after, is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson, LiveWordsByPerson and DraftsNeverWait) |
 
 ## Open work
 

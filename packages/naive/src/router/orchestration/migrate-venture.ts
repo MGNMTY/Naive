@@ -294,8 +294,9 @@ export async function apply(dir: string) {
     const a = answerOf(d);
     if (a === "leave" || !a) { it.status = "left"; done.left++; continue; }
     if (a === "point") { it.status = "pointed"; pointed = true; done.pointed++; continue; }
-    // Naive's own code brings in what a person decided to bring, so a record lands as proposed and is not held again.
-    const r = await call({ workspace: dirname(dir), venture: basename(dir), route: it.route, action: "write", input: it.record, actor: "agent", actor_id: "naive-migrate", via: "program",
+    // Written as the agent that planned it, so a record only a person may put in its state, such as a live product, is a
+    // draft until a person accepts it: the yes was to bring the files in, not to each state the agent read there (EE-660).
+    const r = await call({ workspace: dirname(dir), venture: basename(dir), route: it.route, action: "write", input: it.record, actor: "agent", actor_id: "naive-migrate", via: "migrate",
       provenance: { note: `migrated from ${it.from.map((f) => join(p.from, f)).join(", ")}: ${it.reshaping}`, decision: d.id, derived_from: it.from.map((f) => `file://${join(p.from, f)}`) } });
     if (!r.ok) { it.status = "failed"; it.why = r.error; done.failed++; continue; }
     // A record write answers what it wrote and whether it is a draft (packages/naive/src/router/router.ts).
