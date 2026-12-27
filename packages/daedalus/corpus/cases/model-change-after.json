@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-change-after-ca-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "change-after",
+      "cfg": "ca-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/change-after",
+      "ca-design.cfg"
+    ],
+    "about": "change-after/ca-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-change-after-ca-older-words",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "change-after",
+      "cfg": "ca-older-words.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/change-after",
+      "ca-older-words.cfg"
+    ],
+    "about": "change-after/ca-older-words.cfg breaks AnsweredWasLookedAt, as its README says.",
+    "expect": "fail",
+    "says": "breaks AnsweredWasLookedAt"
+  },
+  {
+    "id": "model-change-after-ca-asked-once",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "change-after",
+      "cfg": "ca-asked-once.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/change-after",
+      "ca-asked-once.cfg"
+    ],
+    "about": "change-after/ca-asked-once.cfg breaks NoneMissed, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoneMissed"
+  },
+  {
+    "id": "model-change-after-ca-nobody",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "change-after",
+      "cfg": "ca-nobody.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/change-after",
+      "ca-nobody.cfg"
+    ],
+    "about": "change-after/ca-nobody.cfg breaks Settles, as its README says.",
+    "expect": "fail",
+    "says": "breaks Settles"
+  }
+]

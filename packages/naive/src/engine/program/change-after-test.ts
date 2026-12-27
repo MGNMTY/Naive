@@ -1,0 +1,210 @@
+// When something a record rests on changes after the record was handed on (EE-654): the process that made it asks for a
+// change, and the one later process does the work and closes the request itself, or the owner is asked. Every run goes
+// through the real router, in a folder. The model is a stand-in.
+//   node packages/naive/src/engine/program/change-after-test.ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { ManagedRuntime } from "effect";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { ModelFake } from "../../core/effect/model.ts";
+import { validateValue } from "../../records/validate.ts";
+import { Request } from "../../records/types/request.record.ts";
+import { Service } from "../../records/types/service.record.ts";
+import { allows, modify, placeOf } from "./acts.ts";
+import { asksForChange, changeAsked, closesChange, closesChanges, openChanges, ownerLooks } from "./change-after.ts";
+import { activity, process as program, task, type Program, type Rec, type Task } from "./program.ts";
+import { requestIdFor, wantIn } from "./request-id.ts";
+import { programLayer, runProgram, type RunTrace } from "./run.ts";
+
+// The router is reached by path, as held-test.ts reaches it, so engine does not import router.
+const { call } = (await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts"))) as { call: (_args: Record<string, unknown>) => Promise<{ readonly ok: boolean }> };
+
+const S = placeOf(Service), R = placeOf(Request), always = { says: "always", reads: [], holds: () => true }, looked = { says: "TEST its work was tried", reads: [], check: () => ({ ok: true, why: "TEST" }) };
+const CHANGE = "wants-service--service--p-1--for-changed-since";
+type V = Record<string, unknown>;
+
+const business = () => {
+  const dir = mkdtempSync(join(tmpdir(), "naive-change-after-"));
+  const at = (place: string, id: string): string => join(dir, place, `${id}.json`);
+  const put = (file: string, v: unknown): void => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(v)); };
+  put(join(dir, "venture.json"), { id: "test-business", name: "TEST", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
+  const service = (id: string, v: V): void => put(at(S, id), { id, status: "active", name: `TEST ${id}`, description: "TEST", ...v });
+  service("p-1", { description: "TEST made for aim one" });
+  service("p-2", { name: "aim one", status: "proposed" });
+  const read = (place: string, id: string): V | null => existsSync(at(place, id)) ? JSON.parse(readFileSync(at(place, id), "utf8")) as V : null;
+  return {
+    dir, service, read, put: (place: string, id: string, v: V) => put(at(place, id), v),
+    /** A person's yes to the change of a service in use, which the door holds for them: the draft goes live. */
+    yes: (): void => { const held = join(dir, `_drafts/${S.replaceAll("/", "__")}__p-1.json.draft`); writeFileSync(at(S, "p-1"), readFileSync(held, "utf8")); rmSync(held); },
+    requests: () => existsSync(join(dir, R)) ? readdirSync(join(dir, R)).map((f) => f.replace(".json", "")).sort() : [],
+    run: async (p: Program, answer: (_asked: string) => unknown = () => assert.fail("no model is asked"), opts: { readonly answer?: { readonly answer: "confirm" | "reject"; readonly by: string } } = {}): Promise<RunTrace> => {
+      const model = ModelFake((a: { messages: readonly { content: string }[] }) => ({ text: JSON.stringify(answer(a.messages.map((m) => m.content).join("\n"))), calls: [], usage: null, model: "stand-in" }));
+      const rt = ManagedRuntime.make(programLayer(p, dir, { model }, layerMemory));
+      try {
+        const first = await rt.runPromise(runProgram(p, dir, {}));
+        return opts.answer ? await rt.runPromise(runProgram(p, dir, { answer: { ...opts.answer, run: first.run!, wait: first.waitsOn! } })) : first;
+      } finally { await rt.dispose(); }
+    },
+  };
+};
+const only = (id: string, tasks: Readonly<Record<string, Task>>): Program => program({ id, level: 3 }, { activities: { [`${id}.N1`]: activity({ title: "Work", entry: always, exit: looked, tasks }) } });
+
+/** The maker: a service it made says which aim it was made for, and that aim is the name of p-2. */
+const moved = (r: Rec, f: { readonly records: ReadonlyMap<string, readonly Rec[]> }, last: Rec | null) => {
+  const aim = String((f.records.get(S) ?? []).find((x) => x.id === "p-2")!.value["name"]);
+  return r.id !== "p-1" || String((last ?? r).value[last ? "about" : "description"]).includes(aim) ? [] : [{ type: Service, id: "p-2", now: `its name is ${aim}` }];
+};
+const asks = asksForChange(Service, { activity: "8.2.2.N1", from: 1, mine: { field: "status", is: ["proposed"] }, moved });
+const maker = only("8.2.2", asks);
+const owned = only("8.2.2", { ...asks, "8.2.2.N1.N3": ownerLooks(Service) });
+
+/** The later process: it writes the aim there is now, for each service a change was asked for. */
+const work = (over: { readonly refuse?: boolean } = {}) => task.worker.generate({
+  title: "Look at it again", act: modify(Service, ["description"], { while: { field: "status", is: ["active"] } }), fills: ["id", "description"], reads: [Service], mayRead: [Request], prompt: { id: "l", text: "Look again" },
+  each: (f) => openChanges(Service, f).map(({ request, about }) => ({ about, inputs: { request: [request.value] } })), ...(over.refuse ? { refuse: () => "TEST this will not do" } : {}),
+});
+const later = (over: { readonly refuse?: boolean } = {}): Program => only("8.2.3", { "8.2.3.N1.N1": work(over), "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+const words = (asked: string): unknown => [{ id: "p-1", description: `TEST made for ${/its name is ([a-z ]+)/.exec(asked)![1]}` }];
+
+test("a second request about one record, once the first is settled, has a number, and the name still says what is wanted", () => {
+  const on = (nth: number) => ({ type: Service, id: "p-1", for: "changed-since", nth }) as const;
+  assert.equal(requestIdFor(Service, { type: Service, id: "p-1", for: "changed-since" }), CHANGE);
+  assert.equal(requestIdFor(Service, on(1)), CHANGE);
+  assert.equal(requestIdFor(Service, on(2)), `${CHANGE}--2`);
+  assert.deepEqual(wantIn(`${CHANGE}--2`), { wants: "service", about: { type: "service", id: "p-1", for: "changed-since", nth: 2 } });
+  assert.deepEqual(wantIn(CHANGE), { wants: "service", about: { type: "service", id: "p-1", for: "changed-since" } });
+  for (const bad of [0, -1, 1.5]) assert.throws(() => requestIdFor(Service, on(bad)), /number/);
+  assert.throws(() => requestIdFor(Service, { type: Service, id: "p-1", for: "advice", nth: 2 }), /only a request for a change/);
+  for (const text of ["--1", "--0", "--02", "--x"]) assert.equal(wantIn(CHANGE + text), null, text);
+});
+
+test("only a request for a change may be answered by Naive's own code, and every other one still waits for a person", async () => {
+  const value = (id: string, status: string) => ({ id, wants: "service", about: "TEST", from: "8.2.2", status }), fits = (id: string): boolean => validateValue("request.schema.json", value(id, "answered")).status === 0;
+  assert.equal(fits(CHANGE), true);
+  assert.equal(fits(`${CHANGE}--2`), true);
+  for (const id of ["wants-service", "wants-service--service--p-1", "wants-service--service--p-1--for-advice"]) assert.equal(fits(id), false, id);
+  const b = business(), id = "wants-service--service--p-1";
+  b.put(R, id, value(id, "requested"));
+  const closes = only("8.2.3", { "8.2.3.N1.N1": task.code.compute({ title: "Close it", act: modify(Request, ["status"]), reads: [Request], compute: () => [{ id, value: value(id, "approved") }] }) });
+  await b.run(closes);
+  assert.equal(b.read(R, id)!["status"], "requested", "a person still grants a request");
+});
+test("an agent that is not Naive's own code can't close one", async () => {
+  const b = business(), v = { id: CHANGE, wants: "service", about: "TEST", from: "8.2.2", status: "requested" };
+  b.put(R, CHANGE, v);
+  await call({ venture: `./${basename(b.dir)}`, workspace: dirname(b.dir), route: `${R}/${CHANGE}`, action: "write", input: { ...v, status: "answered" }, actor: "agent", actor_id: "test-agent", via: "cli" });
+  assert.equal(b.read(R, CHANGE)!["status"], "requested");
+});
+
+test("nothing is asked while nothing changed, or while the record is still the maker's own", async () => {
+  const b = business();
+  await b.run(maker);
+  assert.deepEqual(b.requests(), []);
+  b.service("p-2", { name: "aim two", status: "proposed" }); b.service("p-1", { description: "TEST made for aim one", status: "proposed" });
+  await b.run(maker);
+  assert.deepEqual(b.requests(), []);
+});
+test("a change after the hand-over is asked for once, in words code wrote, and the record is left as it stands", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" });
+  await b.run(maker); await b.run(maker);
+  assert.deepEqual(b.requests(), [CHANGE]);
+  const r = b.read(R, CHANGE)!;
+  assert.deepEqual([r["wants"], r["from"], r["status"], r["basis"]], ["service", "8.2.2", "requested", ["service/p-1", "service/p-2"]]);
+  assert.match(String(r["about"]), /service p-1 .*service p-2 \(its name is aim two\)/);
+  assert.equal(b.read(S, "p-1")!["description"], "TEST made for aim one");
+});
+test("a second change while the request is open is said in the same request", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  b.service("p-2", { name: "aim three", status: "proposed" }); await b.run(maker);
+  assert.deepEqual(b.requests(), [CHANGE]);
+  assert.match(String(b.read(R, CHANGE)!["about"]), /aim three/);
+});
+
+test("the later process does the work and closes the request itself", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  await b.run(later(), words);
+  assert.equal(b.read(R, CHANGE)!["status"], "requested", "the change waits for a person's yes, and the request with it");
+  b.yes();
+  const t = await b.run(later(), words);
+  assert.equal(b.read(S, "p-1")!["description"], "TEST made for aim two");
+  assert.deepEqual([t.outcome, b.read(R, CHANGE)!["status"]], ["done", "answered"]);
+});
+test("it closes a request too when it looked and nothing had to change", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  await b.run(later(), () => [{ id: "p-1", description: "TEST made for aim one" }]);
+  assert.deepEqual([b.read(S, "p-1")!["description"], b.read(R, CHANGE)!["status"]], ["TEST made for aim one", "answered"]);
+});
+test("a request stays open while its work was refused, and the next run does it", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  await b.run(later({ refuse: true }), words);
+  assert.equal(b.read(R, CHANGE)!["status"], "requested");
+  await b.run(later(), () => [{ id: "p-1", description: "TEST made for aim one" }]);
+  assert.equal(b.read(R, CHANGE)!["status"], "answered");
+});
+test("a request that was worded again while the work was under way is not closed on the older words", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  const stale = b.read(R, CHANGE)!;
+  let n = 0;
+  await b.run(later(), (asked) => { if (n++ === 0) b.put(R, CHANGE, { ...stale, about: "TEST its name is aim three" }); return [{ id: "p-1", description: "TEST made for aim one" }]; });
+  assert.deepEqual([b.read(R, CHANGE)!["status"], b.read(R, CHANGE)!["about"]], ["requested", "TEST its name is aim three"]);
+  await b.run(later(), words); b.yes(); await b.run(later(), words);
+  assert.deepEqual([b.read(S, "p-1")!["description"], b.read(R, CHANGE)!["status"]], ["TEST made for aim three", "answered"]);
+});
+test("the write that closes it is refused when the words changed since they were read", () => {
+  const was = { id: CHANGE, about: "TEST newer", basis: ["service/p-1"], status: "requested" }, read = { ...was, about: "TEST older" };
+  assert.deepEqual(allows(closesChange(Service), was, { ...was, status: "answered" }, was), { go: "write" });
+  const no = allows(closesChange(Service), was, { ...was, status: "answered" }, read);
+  assert.match(no.go === "refuse" ? no.why : "", /about changed since the task read request/);
+});
+test("a change after an answer is asked for again under the next number, whoever settled the one before", async () => {
+  for (const settled of ["answered", "rejected", "withdrawn"]) {
+    const b = business();
+    b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+    b.put(R, CHANGE, { ...b.read(R, CHANGE)!, status: settled }); await b.run(maker);
+    assert.deepEqual(b.requests(), [CHANGE], `${settled}: nothing new changed, so nothing is asked`);
+    b.service("p-2", { name: "aim three", status: "proposed" }); await b.run(maker);
+    assert.deepEqual(b.requests(), [CHANGE, `${CHANGE}--2`], settled);
+    assert.equal(b.read(R, CHANGE)!["status"], settled);
+  }
+});
+test("where no later process changes the record, its owner is asked, and their yes closes the request", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" });
+  const t = await b.run(owned);
+  assert.equal(t.outcome, "waiting");
+  assert.match(t.lines.map((l) => l.note ?? "").join("\n"), /changed after it was handed on/);
+  assert.equal(b.read(R, CHANGE)!["status"], "requested", "nobody answers for the owner");
+  const c = business();
+  c.service("p-2", { name: "aim two", status: "proposed" });
+  await c.run(owned, undefined, { answer: { answer: "confirm", by: "ana" } });
+  assert.equal(c.read(R, CHANGE)!["status"], "answered");
+});
+test("a process that names its own records asks about those, and one that names them answers those alone", async () => {
+  const b = business(), OTHER = "wants-service--service--q-1--for-changed-since";
+  b.service("q-1", { description: "TEST made for aim one" }); b.service("p-2", { name: "aim two", status: "proposed" });
+  const any = (r: Rec, f: Parameters<typeof moved>[1], last: Rec | null) => r.id === "p-2" ? [] : moved({ ...r, id: "p-1" }, f, last);
+  const say = (ids?: readonly [string, ...string[]]) => only("8.2.2", asksForChange(Service, { activity: "8.2.2.N1", from: 1, ...(ids ? { ids } : {}), mine: { field: "status", is: ["proposed"] }, moved: any }));
+  await b.run(say(["q-"]));
+  assert.deepEqual(b.requests(), [OTHER]);
+  await b.run(say());
+  assert.deepEqual(b.requests(), [CHANGE, OTHER]);
+  const own = only("8.2.3", { "8.2.3.N1.N1": task.code.compute({ title: "Look", act: modify(Service, ["description"]), reads: [Service], mayRead: [Request], compute: (f) => { assert.deepEqual(openChanges(Service, f, ["q-"]).map((x) => x.about), ["q-1"]); return []; } }), "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1", ["q-"]) });
+  // The step reads the requests, as the check asks of it.
+  const step = own.activities["8.2.3.N1"]!.tasks["8.2.3.N1.N1"]!; assert.ok("reads" in step && step.reads.includes(R));
+  await b.run(own);
+  assert.deepEqual([b.read(R, OTHER)?.["status"], b.read(R, CHANGE)?.["status"]], ["answered", "requested"]);
+  assert.deepEqual(changeAsked(Service, ["q-"]), { kind: "record-state", type: Request, state: "requested", where: {}, ids: ["wants-service--service--q-"] });
+});
+test("the later process waits only for changes to its own type", () => {
+  const t = changeAsked(Service);
+  assert.deepEqual(t.kind === "record-state" ? [t.type.id, t.state, t.ids] : [], ["request", "requested", ["wants-service--service--"]]);
+});

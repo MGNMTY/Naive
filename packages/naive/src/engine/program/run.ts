@@ -69,11 +69,11 @@ import { allows, allowsHeld, misnamed, placeOf, handedOn, raisedElsewhere, type 
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
 import { behindOf } from "./behind.ts";
 import { readsOf, suppliesOf } from "./facts.ts";
-import { requestIdFor } from "./import.ts";
 import { askedWhen, badDay, dayCame, KeptNo, keyOf, movedSince, nextDay, saidNo, stillNo, whyAgain, type Looked } from "./kept-no.ts";
 import { checkedIn, stillWaits, type Checked } from "./looked-at.ts";
 import { wantsOf, type Blank, type Want } from "./wants.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
+import { isAnsweredBy, requestIdFor } from "./request-id.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
@@ -381,6 +381,8 @@ type Carried = {
   seenTo: Map<string, number>;
   /** The ids of the records each task that changes records was last shown, for the run to look once more before it is done. */
   shown: Map<string, ReadonlySet<string>>;
+  /** The records each task that got through its work had read, by task and place. */
+  workedFrom: Map<string, ReadonlyMap<string, readonly Rec[]>>;
   /** The activities that went back only for records that appeared, where nobody is asked a second time about what they saw. */
   again: Set<string>;
   /** The records this run wrote, as place and id, which are no news to it. */
@@ -409,7 +411,7 @@ const soundOf = (all: readonly Rec[], wrongWith: (_d: Rec, _beside: readonly Rec
 };
 /** A refusal as a person reads it. The pattern a value must match is for the model, which is told it in full. Pure. */
 export const inWords = (why: string): string => why.replace(/ does not match "\^[^"]*\$"/g, " is not written the way this record needs it");
-const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
+const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, workedFrom: c.workedFrom, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
 /** The run's own subject, which is the only record of its type in what a run reads. Pure. */
 const subjectIn = (records: ReadonlyMap<string, readonly Rec[]>, place: string): Pick<Facts, "subject"> => { const [subject] = records.get(place) ?? []; return subject ? { subject } : {}; };
 
@@ -466,12 +468,14 @@ const answerIn = (text: string, answers: readonly string[]): { readonly answer: 
 };
 
 /** The line of one write: the node, its state before (absent, or as it stood) and after, and what the door answered. */
+/** How the note of a write that did not go through begins. */
+const REFUSED = "refused by the door";
 const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], made: string, w: Wrote, place = stepAt(t, "write")?.node): TraceLine => {
   const id = w.as?.id ?? made;
   const s = stepAt(t, "write");
   const node = `${place ?? "?"}/${id}`;
   const had = before.find((r) => r.id === id), was = !had ? "absent" : had.held === undefined ? "written" : "held";
-  return { activity, task, ...(s ? { step: s.id, op: s.op, by: s.by } : {}), node, before: was, after: w.held ? was : w.ok ? s?.after ?? null : was, note: w.there ? "there already, so it stands as it was" : w.waits ? "held as a draft with what it was built on, and goes live once that does" : w.held ? "held as a draft until a person accepts it, so it is not live" : w.ok ? "through the door" : `refused by the door: ${w.error}` };
+  return { activity, task, ...(s ? { step: s.id, op: s.op, by: s.by } : {}), node, before: was, after: w.held ? was : w.ok ? s?.after ?? null : was, note: w.there ? "there already, so it stands as it was" : w.waits ? "held as a draft with what it was built on, and goes live once that does" : w.held ? "held as a draft until a person accepts it, so it is not live" : w.ok ? "through the door" : `${REFUSED}: ${w.error}` };
 };
 
 /** The text of a model's reply as JSON, or the reason it is not. Pure. */
@@ -563,7 +567,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   stands.delete(run);
   // A run an older Naive opened has written down its steps in the older order, so it goes on in that one (OneQuestion.tla, SameOrderAgain).
   const many = !call && (yield* Activity.make({ name: "many", success: Schema.Boolean, execute: Effect.sync(() => opened.has(run)) }));
-  const c: Carried = { today, met: new Set(), did: new Map(), renews: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), prior: new Map(), noes: new Map(), quiet: new Map(), refused: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), did: new Map(), renews: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), prior: new Map(), noes: new Map(), quiet: new Map(), refused: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), workedFrom: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   // Nobody is asked again what they said no to in an earlier run, while it rests on what it did (KeptNo.tla).
   if (many) for (const no of yield* Activity.make({ name: "noes", success: Schema.Array(KeptNo), error: Schema.String, execute: keeper.runs.noes(programKey(p), payload.subject).pipe(Effect.mapError((e) => e.message)) })) if (p.activities[no.step]) c.prior.set(keyOf(no), no);
@@ -1098,7 +1102,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const person = Effect.fnUntraced(function* (aid: string, tid: string, t: PersonTask, records: ReadonlyMap<string, readonly Rec[]>, changing = false, lacking?: string) {
     const yes = t.confirm;
     const confirmed = (r: Rec) => !changing && hasYes(t, r);
-    const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
+    const before = c.again.has(aid) ? c.shown.get(tid) : undefined, from = c.lines.length;
     /** Records somebody else gave another value while the person answered. They are asked about again though that value settled the question (EE-618). */
     const crossed = new Set<string>();
     /** What waits for this person, by the records and the day as they are now. */
@@ -1418,10 +1422,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   const taskOnce = Effect.fnUntraced(function* (aid: string, tid: string, t: Task, reason: string | null) {
+    c.workedFrom.delete(tid);
     for (const tool of toolsOf(t)) yield* toolReady(tool);
     if (leavesOf(t) !== null) forget(tid);
     const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t)), any = changesAny(t);
-    const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
+    const before = c.again.has(aid) ? c.shown.get(tid) : undefined, from = c.lines.length;
     if (any && t.kind !== "person") c.shown.set(tid, idsAt(records, any.place));
     switch (t.kind) {
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before); break;
@@ -1444,6 +1449,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         c.lines.push(lineOf(aid, tid, undefined, `not built: a ${t.kind} task in a program run`)); break;
     }
     c.did.set(tid, aid);
+    if ("reads" in t && !c.undrafted.has(tid) && !c.lines.slice(from).some((l) => l.task === tid && l.note?.startsWith(REFUSED))) c.workedFrom.set(tid, new Map(t.reads.map((place) => [place, records.get(place) ?? []])));
     return null;
   });
 
@@ -1822,8 +1828,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.given.delete(key);
       // Words they stood by are not asked about again in this run, though the work still waits.
       if (c.wouldWait.get(key) === words) settledAs.add(ask.place);
-      const request = (yield* readLive(REQUESTS)).find((r) => r.id === requestIdFor(handleAt(ask.place)));
-      if (request?.value["status"] === "requested") yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
+      const answered = (yield* readLive(REQUESTS)).filter((r) => r.value["status"] === "requested" && isAnsweredBy(r.id, handleAt(ask.place), rec));
+      for (const request of answered) yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
     }
   });
 
