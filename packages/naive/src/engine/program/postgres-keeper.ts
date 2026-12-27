@@ -5,7 +5,9 @@
 // A claim and a hold are locks of one database session, so they end when the process that holds them dies. The address must
 // therefore be the database's direct one and never a pooled one.
 //
-// Not built: the text of a raw source, and a decision's signature with its cited files, which still read the business folder.
+// A decision is signed as on files (`signed` below, `signedAs` in ../decisions.ts). One a run says is settled waits for a person.
+//
+// Not built: the text of a raw source, so a decision that cites a file which is no record is refused.
 
 import { Effect, Fiber, Layer } from "effect";
 import type { Scope } from "effect/Scope";
@@ -14,12 +16,16 @@ import { CannotRun, isNaiveError, type NaiveError, Refused } from "../../core/ef
 import { Request } from "../../records/types/request.record.ts";
 import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
-import { type Read, Records, type RecordsShape, type Session, type Value } from "../../store/postgres/records.ts";
+import { type Read, Records, type RecordsShape, type Session, sha256, type Value } from "../../store/postgres/records.ts";
+import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import type { DecisionRecord as Decision, Venture } from "../../records/types/records.d.ts";
+import { signedAs } from "../decisions.ts";
+import { decisionAdmission } from "../kinds/decision.ts";
 import { RecordMissing, requestFor } from "./import.ts";
 import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
-import { onlyIdOf, typeAt } from "./records.ts";
+import { onlyIdOf, recordInFile, typeAt } from "./records.ts";
 import { isLive } from "./subject.ts";
 
 const REQUESTS = Request.route ?? "operations/requests";
@@ -33,6 +39,11 @@ const isLost = (e: unknown): boolean => {
   return _tag === "SqlError" || _tag === "PersistenceError" || (cause !== undefined && cause !== e && isLost(cause));
 };
 
+/** The text a record has as a file, so that its sha256 is the same wherever the business is kept. Pure. */
+const asFile = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+/** Whether a citation names a file of the business, and not a page on the web or another record's id. Pure. */
+const isFile = (ref: string): boolean => /\.[a-z0-9]+$/i.test(ref) && !ref.includes("..") && !ref.startsWith("/") && !ref.includes("://");
+
 /** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
 const namedBy = (route: string): Omit<Read, "n"> => {
   const only = onlyIdOf(route), cut = route.lastIndexOf("/");
@@ -41,7 +52,8 @@ const namedBy = (route: string): Omit<Read, "n"> => {
 
 /** The keeper of one business for the person who signed in. A person's answer counts only when it is theirs. */
 export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"]): KeeperShape => {
-  const speaking = (actor: string): Session => ({ ...person, via: person.via ?? actor });
+  /** Who writes: an assistant by its own key, or else the run, which signs as a program whatever name it was started under. */
+  const speaking = (actor: string): Session => ({ ...person, via: person.via ?? (actor.startsWith("program:") ? actor : `program:${actor}`) });
   const run = speaking("a run"), lockOf = (what: string) => `${person.business} ${what}`;
   const read = (place: string) => records.list(run, typeAt(place)).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
   const waiting = (place: string) => records.waiting(run).pipe(Effect.map((ds) => ds.filter((d) => d.type === typeAt(place))), Effect.mapError(told));
@@ -73,10 +85,39 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   });
   const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
 
+  const newestOf = (who: Session, type: string, id: string) => Effect.map(records.list(who, type), (rs) => rs.find((r) => r.id === id)?.value);
+  /** The phase in the business's own record, for whoever may read it, or null when it says none. */
+  const phase = Effect.map(newestOf(person, "venture", person.business), (v) => (v?.["phase"] as Venture["phase"] | undefined) ?? null);
+
+  /** The sha256 of each record these reasons cite, as it stands now. What the person cannot see or Postgres does not keep is refused by name, so nobody signs for less than the reasons say. */
+  const cited = Effect.fnUntraced(function* (reasons: Decision["reasons"]) {
+    const now = new Map<string, string>();
+    for (const ref of new Set((reasons ?? []).flatMap((r) => (r.citations ?? []).map((c) => c.ref)).filter(isFile))) {
+      const at = recordInFile(ref), unkept = new Refused({ rule: "cannot-freeze", message: `a reason cites the file ${ref}, which Postgres does not keep yet, so this cannot be signed with it` });
+      if (!at) return yield* unkept;
+      const [may] = yield* records.as(person, sql<{ ok: boolean }>`select i_can('read', ${at.type}) as ok`);
+      if (may?.ok !== true) return yield* new Refused({ rule: "cannot-freeze", message: `a reason cites ${ref}, which ${person.person} may not read, so they cannot sign for it` });
+      const value = yield* newestOf(person, at.type, at.id);
+      // A record in JSON that is gone is signed without a version, as on files. A text may well be there in the folder, so nobody can tell.
+      if (value !== undefined) now.set(ref, sha256(asFile(value))); else if (!ref.endsWith(".json")) return yield* unkept;
+    }
+    return now;
+  });
+
+  /** Why a decision may not move this way, or null, by the table files use too (../kinds/decision.ts). Whether the move waits for a person is the tables' to say. */
+  const cannot = Effect.fnUntraced(function* (type: string, rec: Rec, theirs: boolean) {
+    if (type !== DecisionRecord.id) return null;
+    const was = yield* newestOf(theirs ? person : run, type, rec.id), at = theirs ? yield* phase : null;
+    const late = !(at === "discovery" || at === "validation") || was?.["door"] === "one-way" || rec.value["door"] === "one-way";
+    const said = decisionAdmission(was ?? null, rec.value, { actor: theirs ? "person" : "agent", acting: !theirs, id: theirs ? person.person : null }, { late, override: null });
+    return said.then === "refuse" ? said.why : null;
+  });
+
   const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
     const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
     if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
-    const who = theirs ? person : speaking(by.actor);
+    const who = theirs ? person : speaking(by.actor), why = yield* cannot(type, rec, theirs);
+    if (why !== null) return { ok: false, error: why };
     const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
     if (draft) {
       yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
@@ -84,8 +125,11 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     }
     const { reads, builtOn } = yield* restsOn(from);
     // A change is made to the version its writer read, so one written over a newer version is refused.
-    const base = reads.find((r) => r.type === type && r.id === rec.id)?.n ?? (yield* newest(type, rec.id));
-    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task: `run:${by.run}/${by.task}`, ...(builtOn.length ? { builtOn } : {}) });
+    // One yes may take a record through more than one state, a version for each, so what this same yes wrote is no newer version.
+    const task = `run:${by.run}/${by.task}`, read = reads.find((r) => r.type === type && r.id === rec.id)?.n;
+    const others = theirs && read !== undefined ? yield* records.as(person, sql`select 1 from version where type = ${type} and id = ${rec.id} and n > ${read} and (task is distinct from ${task} or person <> ${person.person})`) : [null];
+    const base = read === undefined || !others.length ? yield* newest(type, rec.id) : read;
+    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task, ...(builtOn.length ? { builtOn } : {}) });
     return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
   }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
 
@@ -115,12 +159,17 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     settle: (place, id, by, withdrawn) => Effect.gen(function* () {
       for (const d of yield* waiting(place)) if (d.id === id) yield* records.withdraw(run, d.draft, withdrawn ? `taken back by ${by} for ${withdrawn.task}` : `answered by ${by}`);
     }).pipe(Effect.mapError(told)),
-    walks: false,
+    walks: true,
     hold: (record) => Effect.asVoid(lock(`record ${record}`, true)),
     text: () => Effect.fail(notYet("reading a raw source")),
     stranger: (name) => Effect.succeed(name === person.person && person.via === null ? null : `${name} is not who is signed in here`),
     lacks: (name, right) => asRun(sql<{ ok: boolean }>`select i_can('approve', '*') as ok`).pipe(Effect.map((rows) => name === person.person && rows[0]?.ok ? null : `${name} may not say yes to this: it needs the right ${right}`)),
-    signed: () => Effect.fail(notYet("signing a decision")),
+    signed: (was, next, by) => Effect.gen(function* () {
+      if (by !== person.person || person.via !== null) return { ok: false, error: `only a person approves a decision: ${by} is not who is signed in here` } as const;
+      const at = next.status === "decided" ? yield* phase : null, now = next.status === "decided" ? yield* cited(next.reasons) : new Map<string, string>();
+      if (next.status === "decided" && at === null) return { ok: false, error: "the business's own record says no phase here, and a decision is signed with the phase it was made in" } as const;
+      return { ok: true, result: signedAs(was as Partial<Decision>, next, by, "program", () => ({ phase: at!, shaNow: (ref) => now.get(ref) ?? null })) } as const;
+    }).pipe(Effect.catchTag("Refused", (e) => Effect.succeed({ ok: false, error: e.message } as const)), Effect.mapError(told)),
     need: (type, by, today) => Effect.gen(function* () {
       if ((yield* records.list(run, type.id)).length) return;
       const asked = requestFor(type, by, today, (yield* records.list(run, Request.id)).find((r) => r.id === `wants-${type.id}`)?.value);

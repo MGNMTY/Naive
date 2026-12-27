@@ -50,7 +50,7 @@
       "packages/naive/src/engine/program/signed-on-postgres-test.ts",
       "packages/naive/src/engine/program/yes-walks-on-postgres-test.ts"
     ],
-    "skeleton": "b5d8c077eac90616ef05b07a245fd405e3124ef1",
+    "skeleton": "b2865df98f1a132a01839c3328182e8b491d53f3",
     "frozen": [
       "packages/naive/src/engine/program/signed-on-postgres-test.ts",
       "packages/naive/src/engine/program/yes-walks-on-postgres-test.ts"
