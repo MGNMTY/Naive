@@ -119,6 +119,7 @@
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
+    "loop-loses-no-start",
     "done-rows-design",
     "processes-start-on-their-records",
     "done-report",
