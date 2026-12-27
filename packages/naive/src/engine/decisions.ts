@@ -41,7 +41,7 @@ import { VENTURE_ROLES, isPersonRole, knownRoles, loadRoles } from "../roles/rol
 import { impact } from "./impact.ts";
 import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
-import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
+import { changedReasons, citesOf, stamp } from "./reasons.ts";
 import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
@@ -874,19 +874,13 @@ const wordingOf = (was: string | null | undefined, drafted: Drafter, by: string,
 export function signed(dir: string, was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string): DoorResult<DecisionRecord> {
   const refused = refusedPerson(dir, by);
   if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
-  return { ok: true, result: signedAs(was, next, by, via, () => ({ phase: load(ventureFile(dir, "venture.json")).phase, shaNow: (ref) => shaOf(dir, ref) })) };
-}
-
-/** What signing puts on a decision, wherever the business is kept. `held` is asked only for one that is decided: the
- *  phase the business is in, and the sha256 of what a reason cites as it stands now. The caller has made sure `by` is a person who is here. */
-export function signedAs(was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string, held: () => { readonly phase: Venture["phase"]; readonly shaNow: (_ref: string) => string | null }): DecisionRecord {
   const at = clockNow().toISOString().replace(/\.\d+Z$/, "Z");
-  if (next.status === "withdrawn") return { ...next, withdrawn_by: by, withdrawn_at: at };
-  if (next.status !== "decided") return next;
-  const { phase, shaNow } = held(), drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
-  const frozen = next.reasons?.length ? stampedWith(next.reasons, shaNow, { keep: false }) : null;
+  if (next.status === "withdrawn") return { ok: true, result: { ...next, withdrawn_by: by, withdrawn_at: at } };
+  if (next.status !== "decided") return { ok: true, result: next };
+  const drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
+  const frozen = next.reasons?.length ? stamp(dir, next.reasons, { keep: false }) : null;
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
-  return { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } };
+  return { ok: true, result: { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase: load(ventureFile(dir, "venture.json")).phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } } };
 }
 
 /** A person approves a decision: as worded, or with their own answer. unverified marks an approval
