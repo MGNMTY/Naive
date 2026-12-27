@@ -319,25 +319,25 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): new evidence is added to the open study, and nothing says what happens when a second study is opened for the same harm from another finding |
+| 10 | answered | rule 1, for one harm: new evidence goes into the open study, and a second study of the same harm, opened from another finding, is the same thing recorded twice ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing), EE-633) |
 
 ### Gap table for the `insurance-review` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | reviews of the business's cover follow one another: the later one names the earlier in `previous`, and the earlier is kept as it was ([the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
+| 10 | answered | rule 3, for the same policies looked at on another day: the later one names the earlier in `previous`, and the earlier is kept as it was ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing), EE-633; [the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
 
 ### Gap table for the `obligation-assessment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | two judgments of one `rule` are about the same thing: the later one names the earlier in `supersedes`, and both are kept ([the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
+| 10 | answered | rule 3, for one `rule` judged on another day: the later one names the earlier in `supersedes`, and both are kept ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing), EE-633; [the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
 
 ### Gap table for the `rule-watch` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one watch is kept for each `subject`, and nothing refuses or joins a second one with the same subject |
+| 10 | answered | rule 1, for one `subject` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing), EE-633) |
 
 ## Open work
 
