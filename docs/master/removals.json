@@ -33,7 +33,12 @@
       ],
       "names": [],
       "used_by": [],
-      "pulls": [],
+      "pulls": [
+        1770,
+        1773,
+        1893,
+        1894
+      ],
       "note": "A rewrite, not a deletion. engine/kinds/box.ts names the Durable Object in one more line. The box contract, its kind and its test change together."
     },
     {
@@ -55,7 +60,6 @@
       "used_by": [],
       "pulls": [
         1745,
-        1758,
         1860
       ],
       "note": "A rewrite: the same steps run on the hosted Naive platform."
@@ -109,8 +113,7 @@
       "pulls": [
         1709,
         1796,
-        1809,
-        1864
+        1809
       ],
       "note": "Unhook the command line, the MCP server and the HTTP API first, then what reads its run lines. workflow-facts.ts stays: the functions still use it. kinds/workflow-run.ts stays: a run is a node in the Programs view."
     },
@@ -255,7 +258,8 @@
         "packages/naive/src/store/connectors/index.ts"
       ],
       "pulls": [
-        1762
+        1811,
+        1815
       ],
       "note": "The whole router stands on it today. It goes last, after every process reads and writes Postgres. A folder stays as a way in and a copy out (EE-350)."
     },
@@ -337,13 +341,16 @@
       "pulls": [
         1577,
         1738,
-        1758,
         1770,
+        1773,
         1775,
+        1789,
         1838,
         1840,
         1842,
-        1881
+        1854,
+        1881,
+        1894
       ],
       "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
     },
@@ -388,18 +395,22 @@
       ],
       "pulls": [
         1738,
-        1758,
         1767,
         1770,
+        1773,
         1775,
+        1789,
         1805,
+        1836,
         1838,
         1840,
         1842,
         1845,
+        1854,
         1857,
-        1869,
-        1881
+        1881,
+        1894,
+        1906
       ],
       "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
     },
@@ -437,22 +448,6 @@
           "says": "accountable for one body of output and one master document"
         },
         {
-          "file": "docs/master/B7-ownership-and-master-records/README.md",
-          "says": "its master document ([B9](../B9-documents-and-snapshots/README.md))"
-        },
-        {
-          "file": "docs/master/B9-documents-and-snapshots/README.md",
-          "says": "A **master document** exists one per process group (level 2)"
-        },
-        {
-          "file": "docs/master/B9-documents-and-snapshots/working-copies-and-design.md",
-          "says": "master documents per process group and key documents"
-        },
-        {
-          "file": "docs/master/D10-the-web-app/README.md",
-          "says": "the function's master documents ([B9](../B9-documents-and-snapshots/README.md)), one per process group"
-        },
-        {
           "file": "packages/naive/src/functions/metamodel/level-limits.ts",
           "says": "accountable for one body of output and one master document"
         }
@@ -460,23 +455,19 @@
       "names": [],
       "used_by": [],
       "pulls": [
-        1650,
         1738,
-        1745,
-        1747,
-        1758,
         1770,
-        1772,
+        1773,
         1775,
+        1789,
         1838,
         1840,
         1842,
-        1857,
-        1858,
-        1860,
-        1881
+        1854,
+        1881,
+        1894
       ],
-      "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together."
+      "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together. The other views already say a set of documents."
     },
     {
       "id": "six-record-types",
@@ -562,13 +553,16 @@
       "pulls": [
         1738,
         1770,
+        1773,
         1775,
         1805,
         1838,
         1840,
         1842,
         1845,
-        1881
+        1854,
+        1881,
+        1894
       ],
       "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
     },
