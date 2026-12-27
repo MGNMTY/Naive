@@ -97,7 +97,7 @@ How the folder meets each face, one row per aspect. Each row names its binding.
 
 ## 2. Layout
 
-The layout is B7's, unchanged: one folder per function, each process group's master record as one JSON file, and transactional records one file per instance in a folder named after the record type. Folders and files are named, never numbered. Every file's path is its record's route, except a decision's.
+The layout is B7's, unchanged: one folder per function, and each record a file of its own under its owner, with transactional records one file per instance in a folder named after the record type. No file gathers a process group's records ([EE-641](../../decisions/EE-641.json)). Folders and files are named, never numbered. Every file's path is its record's route, except a decision's.
 
 A decision lives in one of two places (EE-054, [B6](../B6-decisions/README.md)): the top-level `decisions/` folder, or a `decisions/` folder beside what it decides, so beside the function that owns it. The decision about who the first customer is may sit in `strategy/decisions/` or in `decisions/`, and a folder holds it in one of the two. [`folder-files.ts`](../../../packages/naive/src/engine/folder-files.ts) lists the folder's records, decisions from both places included, in the order of their paths; that list is what an upload is to read.
 The router's `decisions/[id]` route names only the top-level folder's files, so writing or reading a decision beside its function by that route is not built ([section 11](#11-open-work)).
@@ -214,7 +214,7 @@ Failure paths, one per bug config of the model:
 
 | View | Relationship |
 |---|---|
-| The ownership view | The layout: one folder per function, master records and per-instance folders, every path a route. |
+| The ownership view | The layout: one folder per function, a file per record, every path a route. |
 | The output types view | The record schemas each file decodes against. |
 | The hosted Naive platform view | Upload, the founding act, the replay and export (its section 10). |
 | The authority view | Person-only records wait for a signature inside the box. |

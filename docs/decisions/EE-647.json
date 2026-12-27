@@ -1,0 +1,38 @@
+{
+  "id": "EE-647",
+  "date": "2026-12-27",
+  "decision": "The verifier cannot read the chat in which Torian decides, so it fails a pull request whose records quote him. Claude may post his confirmation there, as a comment whose first line is PASS and the head's sha. This narrows EE-507 and EE-347 for that one case, and the verifier stays the judge of everything else. It holds only when all of these are true: the pull request holds decision records; the verifier has read the current head; the one point it left open is that it cannot see Torian's words; and each quote was compared with the message it names. The comment quotes the exact message with its id and the question it answered, and says that Claude is passing on Torian's words. It is never written as if Torian posted it. Any other finding is repaired first, and a new head needs the verifier's verdict again. It holds until the check of EE-661 is built.",
+  "why": "Torian was asked on 2026-12-27 as number 15 of a list: \"Confirming your answers: the reviewer can't read our chat, so it fails pull requests that quote you. May Claude post your confirmation on every pull request of decision records, always with your exact message?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z he answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). The limits beyond the exact message are the agents'. #1755 and #1904 each met this refusal, and for each he was asked by itself. The weakness that stays: the agent that wrote the records also compares the quotes, and a comment does not show who typed it. That is why EE-661 has a second Claude compare them.",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-347",
+    "EE-507",
+    "EE-661"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier-agent.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "AGENTS.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A PASS posted by an agent on a pull request with another open finding, on a head the verifier has not read, without the exact message and its id, or written as if Torian had posted it.",
+    "owner": "F-master"
+  }
+}
