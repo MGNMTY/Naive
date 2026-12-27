@@ -367,7 +367,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | a plan turned down is written again and agreed anew, and a pretend job shows a wrong plan before a customer meets it ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 2) |
 | 8 | answered | its runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | not applicable | the record only describes what the business delivers on; the deliveries leave as runs |
-| 10 | open | not built (owner F-master): two live systems for one offer, and which one a new run is made on |
+| 10 | answered | rule 2, for two systems of one offer ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)): the live one stays in force until a person puts the new one live, and then new runs are made on the new one, which names the old one in `replaces`. Of two live ones where neither names the other, a person says which stands (rule 1); until then 5.3.3 plans no run on either and says why ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/plan-runs.ts)) |
 | 11 | open | not built (owner F-master): a system is retired or held while runs on it are still due |
 | 12 | answered | a person agrees its plan, puts it live and retires it; code drafts, starts and holds it ([the contract](kinds/service-system.json)) |
 
@@ -381,10 +381,10 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | open | not built (owner F-master): a run is due and its performer or its place is not named |
 | 5 | answered | 5.3.3 asks a person once the day is over, and again on every look until they say ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/program.ts), N2) |
 | 6 | answered | a second `finish` finds no row from done and is refused ([the contract](kinds/service-run.json)) |
-| 7 | answered | an outcome is never rewritten; what fell short is added to the run beside it ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), steps 3 and 4) |
+| 7 | answered | rule 7 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)): a run nobody said yes to counts as done only with its proof in `evidence`; in 5.3.3 a person says whether it was done ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/record-runs.ts)). An outcome is never rewritten; what fell short is added to the run beside it ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), steps 3 and 4) |
 | 8 | answered | its process is bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | open | not built (owner F-master): a service already given cannot be taken back, and the remedy the customer is owed is not decided by code or put to a person |
-| 10 | open | not built (owner F-master): two runs due at one time for one performer |
+| 10 | answered | rule 1, for two records of one run of one order line or, with no order, for the same service, customer and start; rule 4, for two runs that need one performer at one time ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | a run stopped part way is interrupted, and ends done or missed ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 2) |
 | 12 | answered | code writes what the performer reports, and an agent's own attempt is held under the design ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 5) |
 
@@ -401,7 +401,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | a person approves each need, `agreed` keeps who on the customer's side agreed to the words, and `rewordings` keeps how they changed ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
 | 8 | open | not built (owner F-master): the budget rule of [the programs view](../B15-programs/README.md) bounds the program that will write it |
 | 9 | not applicable | the record says what was asked; nothing leaves the business when it is written |
-| 10 | open | not built (owner F-master): two records that state the same need, or needs that contradict each other |
+| 10 | answered | rule 1, for the same need of the same customer; rule 2, for a new wording that names the old one in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). Two needs that contradict each other are two needs, and finding them is not built (owner F-master) |
 | 11 | open | not built (owner F-master): a need is retired while a solution or a deliverable still answers it |
 | 12 | answered | code or a person drafts it and puts it forward; only a person approves, replaces or retires it ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
 
@@ -418,7 +418,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | what fell short is kept in `shortfalls` with its proof and its owner, and the next version puts it right ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
 | 8 | open | not built (owner F-master): the budget rule of [the programs view](../B15-programs/README.md) bounds the program that will write it |
 | 9 | not applicable | the record says how the work will be done; the deliverables leave under the service engagement |
-| 10 | open | not built (owner F-master): two approved solutions for one engagement, with neither replacing the other |
+| 10 | answered | rule 1, for the same customer and the same needs in one engagement or bid; rule 2, for a new version that names the old one in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | open | not built (owner F-master): a solution is retired while its engagement is still being delivered |
 | 12 | answered | code or a person drafts it; only a person puts it forward, approves, replaces or retires it ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
 
