@@ -1,0 +1,97 @@
+{
+  "id": "2026-12-26-records-and-documents",
+  "date": "2026-12-26",
+  "about": "Plans one build: the checks on what a record type's class obliges and on what each document must contain, the table a record type gets from its schema, and the models of a dated master record and of a record shown again at a phase gate. This entry was written after the work, not before it: the code and its tests were written together on another branch, on top of the database work, and cut from it afterwards so that they need none of it. Preflight reads a build's five-step lines from main, so this entry lands first.",
+  "lines": [
+    {
+      "paths": "docs/master/B7-ownership-and-master-records/models/dated-master-record/**",
+      "verdict": "add",
+      "why": "The model of a master record that keeps each version's period: one design config that holds and three that break. Question: must an edit keep what the record said before? Yes, because a figure or a gate answer rests on the version that held that day."
+    },
+    {
+      "paths": "docs/master/C1-the-venture-and-the-13-functions/models/gate-revisit/**",
+      "verdict": "add",
+      "why": "The model of a record shown again at a phase gate: one design config that holds and three that break. It is a design only; no code of the revisit is in this build."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/*.json",
+      "verdict": "add",
+      "why": "The canary's cases: one file for each of the two models, and one for each of the three new checks, with a tree the check must refuse."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "Names the three new checks beside the ones it holds."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view each of the two models belongs to."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Names the three new checks, so none can stand in the repository unregistered."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/case.ts",
+      "verdict": "keep",
+      "why": "Reads the model checker's words for a broken action property, which it wrote with a small letter and the reader missed. Simplify: one letter in one pattern, no second reader."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/action-property-test.ts",
+      "verdict": "add",
+      "why": "The test of that reading."
+    },
+    {
+      "paths": "packages/naive/src/checks/*.ts",
+      "verdict": "add",
+      "why": "Three checks and their tests: what each activity's document must contain, where each document's passages are read from, and what a record type's class obliges. The record placement check now also passes over a type the data model gives the projector as its only writer; it already passed over computed types for that reason. Delete: nothing, because no check did any of the three."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/document-contents.json",
+      "verdict": "add",
+      "why": "The register the first check reads, for Strategy and for Products. The other functions bring theirs in their own changes."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Lists the three checks among those that read the repository and not a business."
+    },
+    {
+      "paths": "packages/naive/src/records/obligations.ts",
+      "verdict": "add",
+      "why": "What each class of record owes, as data and pure functions. Simplify: it uses the class the data model already gives each type, and adds no new classification."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Two types, what is known of a competitor and what a recipe heard, are classed as events, because they are observed one at a time and add up; and the files of the register are listed with the reason they are not records."
+    },
+    {
+      "paths": "packages/naive/src/records/types/*.ts",
+      "verdict": "keep",
+      "why": "Generated from the data model: the class of those two types."
+    },
+    {
+      "paths": "packages/naive/src/records/storage-needs-unstated.json",
+      "verdict": "keep",
+      "why": "The list of types that state no storage need. The two types classed as events state theirs now, so they leave it, and the list gets shorter."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/shape/**",
+      "verdict": "add",
+      "why": "Works out a record type's table from its schema, and the statements that fill and rebuild it. The text of the statements is tested. The database they run in is another build, and this one does not wait for it."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Says of each new file that it settles nothing symbolic."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests, so they run."
+    }
+  ]
+}
