@@ -47,7 +47,7 @@
       "packages/naive/src/router/computed-on-read-test.ts",
       "packages/naive/src/checks/check-record-obligations-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5904a450fb207153d60e5a2332d01a1ade183e90",
     "frozen": [
       "packages/naive/src/router/computed-on-read-test.ts"
     ],
