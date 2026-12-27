@@ -4,7 +4,8 @@
 import { invited, joinTasks, open } from "./3.2.7.2-acquire-members-to-customer-loyalty-program/join-drive.ts";
 import { changeAsked, changeTasks, followed } from "./3.2.7.4-monitor-customer-loyalty-program-benefits-to-the-enterprise-and-the-customer/loyalty-change.ts";
 import { e3_2_7 } from "./element.ts";
-import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { Channel } from "../../../../records/types/channel.record.ts";
 import { E3_1_1 } from "../../handles.ts";
 
 export const program = process(e3_2_7, {
@@ -41,6 +42,7 @@ export const program = process(e3_2_7, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // What it works from. The events 3.2.5 notes on a channel give it nothing new to do.
+  triggers: [{ kind: "request" }, changed(Channel, ["name", "cost", "cost_basis", "status"])],
   requires: { meetings: [E3_1_1] },
 });

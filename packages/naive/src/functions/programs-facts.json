@@ -2536,6 +2536,16 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/channels",
+          "fields": [
+            "name",
+            "cost",
+            "cost_basis",
+            "status"
+          ]
         }
       ],
       "requires": {
