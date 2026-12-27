@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on SupportCase, on the Case, Program and Request lifecycle shapes, and on QuestionCluster |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists; [the SupportCase model](models/support-case/README.md) |
@@ -85,7 +85,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | Customers get answers, remedies and safe products after the sale, and the business learns what they keep asking. | The customer experience strategy from Strategy, read as a record. |
 | Function | 26 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person accepts the policy, sets the frequent line, decides each refund, redress, claim, recall and frequent-cluster choice, and approves each public article. | Decisions and their states: `B6:decision`. |
+| Authority | A person accepts the policy, sets the frequent line, decides each refund, redress, claim, recall and frequent-cluster choice, and approves each public article. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the four kinds under Build contracts, and the question cluster's states. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 7 record types owned at 6.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Channels a policy lists: `C5:connection`. Inputs read as records: `C2.2:bug`, `C2.3:sales-order`, `C2.9:payment`. |
 | Derivation | Computed: the question cluster, the contact forecast, utilization, satisfaction, complaint analysis, recall effectiveness, warranty and recall performance. Compiled: the public support policy, the help center, incident and recall reports, recall notices, the warranty report. | Product and bug from Products. |

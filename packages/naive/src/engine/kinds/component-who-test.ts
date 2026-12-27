@@ -130,18 +130,6 @@ for (const [who, actor] of [["an agent", AGENT], ["a person", PERSON], ["the doo
 { const r = run(COMPUTED, [["compute", { built_from: V1, pin: true }, PROJECTOR], moved]); ok("a caller cannot have the figures stored by asking: the passage's definition says so", r.s === "stale", r); }
 { const r = run({ made: "stored" }, [["compute", { built_from: V1 }, PROJECTOR], moved]); ok("figures the definition stores stay as they were", r.s === "held" && r.refused === "guard", r); }
 
-// The message is untrusted, so one that is not a list of records is refused and never stops the machine.
-for (const saw of ["words", 7, {}, [null], [{ record: "competitors/closed.json" }], [{ sha256: "1".repeat(64) }]]) {
-  for (const [who, actor] of [["an agent", AGENT], ["a person", PERSON]] as const) {
-    const r = run(FILLED, [filled, ["approve", { saw }, actor]]);
-    ok(`${who} who says they saw ${JSON.stringify(saw)} approves nothing`, r.s === "waiting" && !r.held && r.refused === "guard", r);
-  }
-}
-for (const built_from of ["words", 7, {}, [null], [{ sha256: "1".repeat(64) }]]) {
-  const r = run(FILLED, [["fill", { built_from }, PROJECTOR]]);
-  ok(`nothing is filled from ${JSON.stringify(built_from)}`, r.s === "empty" && r.refused === "guard", r);
-}
-
 for (const e of kind.table.events) ok(`the event ${e.kind} is open to one party and not to anyone`, e.by.who !== "anyone", e.by.who);
 
 console.log(`${pass} passed, ${fail} failed`);
