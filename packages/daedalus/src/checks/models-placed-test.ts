@@ -111,6 +111,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["scope", "D1-the-levels-in-effect"],
   ["snapshot", "B9-documents-and-snapshots"],
   ["spec-life", "daedalus"],
+  ["sandbox-sync", "D4-durability-cluster-and-workers"],
   ["staffing", "D4-durability-cluster-and-workers"],
   ["staleness", "B15-programs"],
   ["start", "C1-the-venture-and-the-13-functions"],
