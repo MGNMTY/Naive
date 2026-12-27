@@ -163,7 +163,7 @@ sequenceDiagram
 5. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 6. End: the node is approved.
 
-On [a page of their own](scenarios.md): [the function is switched on](scenarios.md#scenario-2-the-function-is-switched-on), and [two people act on one engagement, and a process dies (5.4)](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54).
+On [a page of their own](scenarios.md): [the function is switched on](scenarios.md#scenario-2-the-function-is-switched-on), and [two people act on one engagement, and a process dies (5.4)](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54). The last one fails when an agent acts (ServiceOffer-anyone, ServiceEngagement-anyone, ServiceEngagementChanges-anyone, ServiceEngagementDeliverables-anyone), nothing is compared (ServiceOffer-norecheck, ServiceEngagement-norecheck, ServiceEngagementChanges-norecheck, ServiceEngagementDeliverables-norecheck) or the timeline is written first (ServiceOffer-logfirst, ServiceEngagement-logfirst, ServiceEngagementChanges-logfirst, ServiceEngagementDeliverables-logfirst).
 
 ## Relationships
 
