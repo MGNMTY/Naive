@@ -4,7 +4,6 @@
 import { e10_3_1 } from "./element.ts";
 import { specifyMaintenancePoliciesRule } from "./10.3.1.3-specify-maintenance-policies/needs-servicing.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E10_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 
@@ -56,6 +55,5 @@ export const program = process(e10_3_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E10_1_1] },
   writes: [FixedAsset, DecisionRecord],
 });
