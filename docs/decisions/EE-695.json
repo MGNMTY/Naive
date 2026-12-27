@@ -1,0 +1,25 @@
+{
+  "id": "EE-695",
+  "date": "2026-12-23",
+  "decision": "Where hours are kept depends on whose they are. The hours of a founder or a contractor, kept to see where time goes or to bill a customer, are in Naive's own timesheet. The hours of an employee paid by the hour are in Gusto: Naive copies them in, and corrections happen in Gusto. A business that already uses a time tool keeps it, and Naive copies from it. Not built on main: the copying from Gusto and from another time tool.",
+  "why": "On 2026-12-23 at 09:48Z Torian asked for a check of \"if this is something that we should utilize a vendor for or not\" (cmsg_01TRojivaFzywKqAKrsycdv8CMZneMCbZL2Ri9KZqsm4DU), and said at 09:51Z that it was about keeping hours (cmsg_01TRojivaFzywKqAKrsycdv8WetCTwLrZtNxT4DXXNP1yn). At 09:52Z the agent laid out the three cases and asked \"Do you agree with that split?\" (cmsg_01TRojivaFzywKqAKrsycdv8Qp4gf2D9znqwMqEU2KkxnE). At 09:53Z Torian answered \"Agreed. Let's continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8Si2kDBVtoYCmEC7qHN5jx9). The reasons given were that the law asks for complete and accurate records of an employee's hours, that pay depends on them, and that Gusto was already chosen for payroll, so it adds no vendor. The connection to Gusto had not been tried. The same message says that somebody else approves a founder's or a contractor's timesheet. For a founder with nobody else to ask, EE-694 came later the same day and replaces that part. The agreement had no record until 2026-12-27.",
+  "status": "in-force",
+  "related": [
+    "EE-665",
+    "EE-693",
+    "EE-694"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-7-human-capital-apqc-7-0/kinds/timesheet.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Naive keeps the hours of an employee paid by the hour as its own first copy, or asks a business to give up the time tool it uses.",
+    "owner": "F-master"
+  }
+}
