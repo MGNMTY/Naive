@@ -1,0 +1,77 @@
+{
+  "id": "2026-12-27-who-may-see-on-postgres",
+  "date": "2026-12-27",
+  "about": "Plans one build, who-may-see-on-postgres: the rule of who may see a person's pay, reviews, complaints and leave (EE-612, EE-652, EE-653), for a business kept in a database. The work came before this plan. Question: is a second rule needed? No: the schemas name the groups, and the tables are given that list. Delete: nothing on main held such a rule. Simplify: the rule stands in the tables, so no command that reads them needs a change. Accelerate: files and tables are held to one table of cases. Automate: a record type that joins a group in its schema joins it in the tables.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/store/postgres/tables.sql",
+      "verdict": "keep",
+      "why": "The rule stands in the tables themselves, so a command that reads them directly meets it too, and a complaint is told to its writer before it is kept."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/tables.ts",
+      "verdict": "keep",
+      "why": "It hands the tables which record types are private, read from the schemas, so nobody writes that list by hand."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "merge",
+      "why": "Written again by its generator."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves-test.ts",
+      "verdict": "keep",
+      "why": "Two lines, because a test founder has to be told first who will see a complaint."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/who-may-see-test.ts",
+      "verdict": "merge",
+      "why": "The acceptance test: the shared cases, read and written straight against the tables."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/README.md",
+      "verdict": "merge",
+      "why": "The rule and its limits in a database."
+    },
+    {
+      "paths": "packages/naive/src/platform/who-may-see.ts",
+      "verdict": "keep",
+      "why": "It offers the table of groups the database is given."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/postgres-keeper.ts",
+      "verdict": "keep",
+      "why": "A run says that it is an AI, so the tables show it no more than an AI may see."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/who-may-see-on-postgres-test.ts",
+      "verdict": "merge",
+      "why": "The test of a run in a database."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/new-types-on-postgres-test.ts",
+      "verdict": "keep",
+      "why": "The test of the 22 record types names its founder for the four private groups."
+    },
+    {
+      "paths": "docs/master/builds/who-may-see-on-postgres.json",
+      "verdict": "merge",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/human-capital.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "What this build leaves open has an owner."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new tests run with the others."
+    }
+  ]
+}
