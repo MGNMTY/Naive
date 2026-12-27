@@ -101,7 +101,7 @@ How each of the eight aspects above is met inside this view.
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([Documents and snapshots](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
 | business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box (The business folder) | decided 2026-12-16 17:26Z |
 
-A kernel word is described in the kernel's own view. A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
+A word of the state rules is described in [their Vocabulary view](../kernel/vocabulary/README.md). A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
 
 ### 5.2 Built term engine versus open `R-N1` verdict surface
 
@@ -126,7 +126,7 @@ The first three terms are statechart, adopted and shrink-only.
 
 | Term | Facts, computed from the thing | Today |
 |---|---|---|
-| statechart | the kernel's conformance scenarios run on the machine: a compound state entered, two parallel regions active, history restored, entry and exit actions in order, a done event when every region is final, a child transition winning | the machine expresses none of them |
+| statechart | the conformance cases of the state rules run on the machine: a compound state entered, two parallel regions active, history restored, entry and exit actions in order, a done event when every region is final, a child transition winning | the machine passes a case for each ([`conformance-features-test.ts`](../../../packages/statechart/src/conformance-features-test.ts)) |
 | adopted (a standard) | something uses its terms (a noun, a record type or a view's standards shard names it) and `checked` is set, so someone opened the standard and confirmed the record | 18 of 19 adopted records have `checked: null` |
 | shrink-only | the list at the head is a subset of the list on main, per key | `preflight-baselines.ts` compares total counts |
 
