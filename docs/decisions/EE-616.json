@@ -1,5 +1,5 @@
 {
-  "id": "EE-600",
+  "id": "EE-616",
   "date": "2026-12-26",
   "decision": "Each metric picks how its figure is worked out from a short list: count, sum, average or share. The pick is part of the metric's definition, and code does the arithmetic.",
   "why": "Code could compute a reading, but no metric said how, so nothing computed one. Torian was asked on 2026-12-26 whether each metric may pick from such a list, with yes recommended, and answered \"Go with your recommendations and continue\" at 17:40Z (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf). The refusals (a record without the number, two currencies, no record to average) follow the view's rule that too few records never read as 0; they are Naive's, not asked one by one.",
