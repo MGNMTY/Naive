@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-27-somebody-stays",
+  "date": "2026-12-27",
+  "about": "Plans one build, somebody-stays: a departure that is called off, and a founder's word on who is gone (EE-663). The work came before this plan. Question: is a new record needed for the list to undo? No: the steps are on the departure already, so the list is worked out and each step only gains the day it was undone. Delete: activity 7.6.2.3 was a hole. Simplify: one pure rule judges every write, and both questions are person tasks the program runner already has. Accelerate: the test plays both questions through the real program. Automate: the founder is asked once a day while somebody is leaving, and nobody has to remember it. The same rule on Postgres is not built.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/records/somebody-leaving.ts",
+      "verdict": "merge",
+      "why": "The one rule, pure. It sits below the door, so the router and later Postgres can ask the same one."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The departure's schema gains who called it off, what a founder said, and the day a step was undone. Its types are written again by their generator."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "The door asks the rule for every write of a departure, a person's too."
+    },
+    {
+      "paths": "packages/naive/src/platform/who-may-see.ts",
+      "verdict": "keep",
+      "why": "Whether a name is a founder's is asked in one place, which is now exported."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/**",
+      "verdict": "keep",
+      "why": "Activity 7.6.2.3 asks the two questions, and the test and the play show them."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-facts.json",
+      "verdict": "merge",
+      "why": "Written again by its generator."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-graph.json",
+      "verdict": "merge",
+      "why": "Written again by its generator."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-programs-triggers-test.ts",
+      "verdict": "keep",
+      "why": "The new trigger on the departure is in its list."
+    },
+    {
+      "paths": "docs/master/C2-7-human-capital-apqc-7-0/**",
+      "verdict": "merge",
+      "why": "The page says what holds now, and what is not built on Postgres."
+    },
+    {
+      "paths": "docs/master/builds/somebody-stays.json",
+      "verdict": "merge",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/human-capital.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "What this build leaves open has an owner."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new test runs with the others."
+    }
+  ]
+}
