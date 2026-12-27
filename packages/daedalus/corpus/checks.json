@@ -210,6 +210,18 @@
     }
   },
   {
+    "id": "daedalus:record-references",
+    "file": "packages/naive/src/checks/check-record-references.ts",
+    "about": "Every reference a business's records make, as the data model declares them, points at a record that is there; the example businesses' older dangling values are on a shrink-only list.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-references.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:requirement-cycle",
     "file": "packages/naive/src/checks/check-requirements.ts",
     "about": "No element waits on a record whose writer waits on that element's own output: a requirement cycle among settled inputs and outputs is refused before anything runs (EE-345).",

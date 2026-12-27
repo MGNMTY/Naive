@@ -1,0 +1,28 @@
+[
+  {
+    "id": "record-references-hold",
+    "check": "daedalus:record-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every reference in the example businesses points at a record or is on the list.",
+    "expect": "pass"
+  },
+  {
+    "id": "record-references-dangling",
+    "check": "daedalus:record-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "An opportunity names a customer profile that no record of the business holds, and nobody listed it.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/records/examples/coaching/ventures/steadfast/sales/opportunities/opp-referral-columbus-couple.json",
+        "from": "\"icp\": \"busy-parents\"",
+        "to": "\"icp\": \"no-such-profile\""
+      }
+    ],
+    "expect": "fail",
+    "says": "icp names \"no-such-profile\", which is no record of type icp"
+  }
+]
