@@ -15,7 +15,7 @@ Definition: Keeps the set of products the business offers right for the market a
 | Activity | What it adds |
 |---|---|
 | 2.1.1.1 Evaluate performance of existing products/services against market opportunities | each product judged against the core product and the market (anatomy-answers), and computed product performance |
-| 2.1.1.2 Confirm alignment of product/service concepts with business strategy | the core product fixed in anatomy-input, and a computed alignment of every concept with goals, initiatives and the value proposition |
+| 2.1.1.2 Confirm alignment of product/service concepts with business strategy | the core product confirmed from the facts already kept about it, with no record of its own (EE-615), and a computed alignment of every concept with goals, initiatives and the value proposition |
 | 2.1.1.3 Prioritize and select new product/service concepts | the selected concepts: a new product card where a concept is a new product, and a priority on each selected capability |
 | 2.1.1.4 Plan and develop cost and quality targets | cost and quality targets on each product card, and a request to Finance for the budget |
 | 2.1.1.5 Specify development timing targets | target dates on each version scope |

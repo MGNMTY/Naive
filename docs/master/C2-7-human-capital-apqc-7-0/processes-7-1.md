@@ -41,7 +41,7 @@ APQC note (verbatim): "Creating a long-term plan that strategically aligns human
 
 ### 7.1.2 Develop and implement workforce planning, policies, and strategies (APQC 17045)
 
-Definition: Turns the team plan into the workforce plan, its programs and its structure: org units, teams and roles, with the person's choice on each program, and asks Risk and compliance to hold the HR policies. (drafted, person confirms)
+Definition: Turns the team plan into the workforce plan, its programs and its structure: org units, teams and roles, with the person's choice on each program, and writes the HR policies. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
