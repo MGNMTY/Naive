@@ -120,27 +120,7 @@ Each Risk and compliance node kind has a build contract in [kinds/](kinds/), one
 | [disclosure](kinds/disclosure.json) | its own | the disclose program | the venture |
 | [obligation](kinds/obligation.json) | its own | 11.2.2 | 11.2 |
 
-An obligation has a lifecycle of its own: it comes round again, so met is not its end. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Obligation" as Obligation {
-    state "upcoming" as obligation_upcoming
-    state "met" as obligation_met
-    state "missed" as obligation_missed
-    state "not-applicable" as obligation_not_applicable
-    [*] --> obligation_upcoming: record !
-    obligation_upcoming --> obligation_met: meet
-    obligation_missed --> obligation_met: meet
-    obligation_upcoming --> obligation_missed: miss !
-    obligation_upcoming --> obligation_not_applicable: rule out
-    obligation_missed --> obligation_not_applicable: rule out
-    obligation_not_applicable --> obligation_upcoming: apply again
-    obligation_met --> obligation_upcoming: come round !
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`obligations-door-test.ts`](../../../packages/naive/src/interfaces/tests/obligations-door-test.ts) runs them.
+An obligation has a lifecycle of its own: it comes round again, so met is not its end. [How it moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards on the obligation, that met carries its evidence, and that Naive's code says missed only once the due date has passed.
 
@@ -230,32 +210,7 @@ sequenceDiagram
 7. IT never answers: node `request:RO14` stays open, and the compliance position of 11.2.2.4 shows the duty unmet. The request's own wait rule applies (the inputs and requests view).
 8. End: IT's policy meets the duty, a person approved it, and IT's control set cites it.
 
-### Scenario 4: two people act on one duty, and a process dies (11.2.2)
-
-Trigger: the founder records that a filing was made while a co-founder records that it never applied. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: O was met, with the receipt
-  Note over D: obligation:O: upcoming, and the move is judged from it
-  B->>D: O does not apply to us
-  D->>T: not-applicable, by the co-founder
-  Note over D: obligation:O: upcoming to not-applicable
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: obligation:O: stays not-applicable
-```
-
-1. The founder records that O was met. Node `obligation:O`: upcoming. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder records that O does not apply to the business. Node `obligation:O`: upcoming to not-applicable (`rule-out`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `obligation:O`: stays not-applicable.
-4. Failure: without that compare, the record would say a filing was made that a person had just ruled out, and nobody would be told (Obligation-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Obligation-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Obligation-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: O does not apply, one person is asked to look again, and the two settle it between them.
+On [a page of its own](scenarios.md): [two people act on one duty, and a process dies (11.2.2)](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122).
 
 ## Relationships
 
@@ -366,6 +321,23 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source; decided: one open remediation per finding; several holds may stand on one source, which stays protected until the last is lifted (EE-593) |
 | 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in; decided: its holds stay in force and its actions stay open until a person closes each one (EE-593) |
 | 12 | answered | a person sets limits, approves, files, answers and releases; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `obligation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/obligation.json)) |
+| 2 | open | not built (owner F-master): a duty is not looked at again when the law or the contract it rests on changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded before a due date, and nothing says a duty was missed once the date has passed |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | open | not built (owner F-master): a duty recorded as met without its evidence; a person can still record it as missed or as not applying only from upcoming or missed |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | the filing itself is a disclosure, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122)) |
+| 11 | answered | a person rules a duty out, and it can apply again; no state is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 
