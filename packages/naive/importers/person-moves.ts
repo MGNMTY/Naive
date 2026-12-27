@@ -1,7 +1,13 @@
 // Writes down for the tables on Postgres which moves of a record are a person's, so that the tables hold what the files'
 // door holds (packages/naive/src/store/postgres/tables.sql, `persons_own`). It reads every kind that is a record with a
 // status, and writes packages/naive/src/store/postgres/person-moves.json. `types` names every record type, so that the
-// tables refuse one they do not know, and `moves` has an entry for each record type or list inside one that has a status.
+// tables refuse one they do not know, and says which of them an AI may not change without a person's yes. `moves` has an entry for each record type or list inside one that has a status.
+//
+//   class      the kind of decision a change to this type is, as on files (`gateOf` in records/routes/routes.ts)
+//   level      who makes that decision unless the business says otherwise, from template/governance/decision-rights.json.
+//              Empty when a change to the type needs no yes. A type no route leads to is one an AI cannot write on files
+//              either, so it says "escalate"
+//   proposed   the states a program may keep working in on such a record, while no person has acted on it (EE-531)
 //
 //   list       the field its parts sit in, such as a meeting's agenda, and empty for the record itself
 //   part       the field that names one part
@@ -31,11 +37,14 @@ import { personStates } from "../src/engine/kinds/approved-edit.ts";
 import { BLOCKS } from "../src/engine/kinds/blocks.ts";
 import { KINDS } from "../src/engine/kinds/index.ts";
 import { OPEN_FIELDS } from "../src/engine/kinds/connection.ts";
+import { atProposed } from "../src/engine/kinds/record-kind.ts";
+import { gateOf, routes } from "../src/records/routes/routes.ts";
 import { CONOPS_FIELD, RECORD as TARGET } from "../src/engine/target-parts.ts";
 import { COMMITMENT_FIELDS } from "../src/engine/version-scopes.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 export const PERSON_MOVES = "packages/naive/src/store/postgres/person-moves.json";
+const NO_BUSINESS = join(root, "packages/naive/src/store/postgres");
 const ABSENT = "absent", SAME = "same";
 
 type Rules = { readonly free: readonly string[]; readonly held: readonly string[]; readonly open: Readonly<Record<string, readonly string[]>> };
@@ -116,11 +125,21 @@ export const personMoves = (): readonly PersonMoves[] => {
   return [...blocks, ...hand, ...signed, ...parts].sort((a, b) => (`${a.type} ${a.list}` < `${b.type} ${b.list}` ? -1 : 1));
 };
 
+export type HeldType = { readonly type: string; readonly class: string | null; readonly level: string | null; readonly proposed: readonly string[] };
+/** Who has to say yes to an AI's change of each of these record types, by the same rule and template as on files. */
+export const heldTypes = (types: readonly string[]): readonly HeldType[] => types.map((type) => {
+  const mine = routes().filter((r) => r.record === type), at = mine.find((r) => r.decision_class);
+  // A place with no register of its own is read by the template alone.
+  const gate = at ? gateOf(at, NO_BUSINESS) : null, own = gate ? BLOCKS.filter((b) => b.record === type) : [];
+  const proposed = [...new Set(own.flatMap((b) => Object.keys(b.states)))].filter((s) => own.every((b) => atProposed(b, { [b.at]: s })));
+  return { type, class: gate?.class ?? null, level: gate?.level ?? (mine.length ? null : "escalate"), proposed };
+});
+
 /** The file's text: every record type that has a module (records/types/<id>.record.ts), and the moves. */
 export const personMovesText = Effect.fn("personMovesText")(function* () {
   const files = yield* (yield* VentureFs).list(join(root, "packages/naive/src/records/types")), end = ".record.ts";
   const types = files.filter((f) => f.endsWith(end)).map((f) => f.slice(0, -end.length)).sort();
-  return `{\n"types": ${JSON.stringify(types)},\n"moves": [\n${personMoves().map((m) => `  ${JSON.stringify(m)}`).join(",\n")}\n]\n}\n`;
+  return `{\n"types": [\n${heldTypes(types).map((t) => `  ${JSON.stringify(t)}`).join(",\n")}\n],\n"moves": [\n${personMoves().map((m) => `  ${JSON.stringify(m)}`).join(",\n")}\n]\n}\n`;
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

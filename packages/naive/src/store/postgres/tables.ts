@@ -20,7 +20,7 @@ export const makeTables = Effect.gen(function* () {
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
   yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
   const known = yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname);
-  yield* sql`insert into record_type select jsonb_array_elements_text(${known}::text::jsonb -> 'types')`;
+  yield* sql`insert into record_type select t.* from jsonb_populate_recordset(null::record_type, ${known}::text::jsonb -> 'types') t`;
   yield* sql`insert into lifecycle select m.* from jsonb_populate_recordset(null::lifecycle, ${known}::text::jsonb -> 'moves') m`;
 });
 
