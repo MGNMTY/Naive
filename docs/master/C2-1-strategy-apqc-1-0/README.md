@@ -354,7 +354,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [row 7](gaps.md#topic) |
 | 8 | answered | [row 8](gaps.md#topic) |
 | 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, for the same topic ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | rule 1, same topic ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [row 11](gaps.md#topic) |
 | 12 | answered | [row 12](gaps.md#topic) |
 
@@ -371,7 +371,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [row 7](gaps.md#model) |
 | 8 | answered | [row 8](gaps.md#model) |
 | 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, for two models in use at once ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | rule 1, two models ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [row 11](gaps.md#model) |
 | 12 | answered | [row 12](gaps.md#model) |
 
