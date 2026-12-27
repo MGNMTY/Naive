@@ -7,14 +7,14 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 13.0 Develop and Manage Business Capabilities, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; one point decided by Torian and two settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; one point decided by Torian and two settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -84,7 +84,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows how it works, measures itself the same way every time, and improves on purpose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 46 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. | Decisions and their states: `B6:decision`. |
+| Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the six kinds under Build contracts: four in shared shapes, and two of their own; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Record types owned at a process group, at 13.0 or at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Content systems: `C5:connection`. |
 | Derivation | Computed: every measure's figure, performance trends, the portfolio view, change adoption, quality evaluations. Compiled: the status report, the performance report, the safety report, the sustainability statement. | The computed state of a measure: `B17:metric-state`. Budget and the money summary, both Finance's. |
@@ -152,12 +152,12 @@ Not built (owner F-master): the guard that a postmortem closes only when each of
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`complete`, `fulfil`, `pause`) is a person's.
+- Every other act (`complete`, `fulfil`, `pause`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -288,7 +288,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | only a person activates a project; code drafts it | holds |
-| Program-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Program-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for knowledge articles | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for the project stakeholder register | holds |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | the same rule for element retirements | holds |
@@ -355,13 +355,13 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | answered | a figure is computed on read, so a changed source record changes the next read and nothing stale is stored ([Scenario 2](#scenario-2-a-function-declares-a-measure-and-reads-its-figure-1373), step 3) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner or is a need ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a proposed measure or project that no person accepts, and what reads of its figure return meanwhile |
+| 5 | open | not built (owner F-master): a proposed measure or project that no person accepts, and what reads of its figure return meanwhile; decided: its figure is shown marked as proposed, and no decision reads it (EE-593) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-project-a-person-moves-it), step 4) |
-| 7 | open | not built (owner F-master): a definition that counts the wrong thing, how it is caught, and who may supersede it |
+| 7 | open | not built (owner F-master): a definition that counts the wrong thing, how it is caught, and who may supersede it; decided: a person in the function that owns the definition supersedes it, and past figures keep the old one (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | nothing leaves the box here; the statement leaves through External relationships on request ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions |
-| 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in |
+| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions; decided: the second definition is refused until a person renames it or uses the first (EE-593) |
+| 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in; decided: it goes on hold with its unfinished items listed, and a person closes it (EE-593) |
 | 12 | answered | a person adopts, activates, accepts and sets targets; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
