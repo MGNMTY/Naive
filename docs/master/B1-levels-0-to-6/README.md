@@ -58,7 +58,7 @@ B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDE
 | 5 Task | Smallest piece handed to one performer with code-checkable done condition; open to per-business customization (13.1.2); implicit single task if activity has none | APQC, or Naive after membership test | None | Refines parent's |
 | 6 Step | One act on one node by one engine; decomposition stops here; idempotent on retry (evidence first) | Naive | None | Refines task's |
 
-EE-566 replaces row 2's master document with a [set of documents](../B9-documents-and-snapshots/README.md).
+EE-566 makes row 2's master document a [set of documents](../B9-documents-and-snapshots/README.md); EE-641 drops its master record.
 
 APQC names and definitions stay verbatim as reference notes separate from authored definitions.
 
@@ -118,7 +118,7 @@ Owner changes under T8 follow the same migration-act pattern ([B7 section 5](../
 ## 6. Relationships
 
 - **Bound to runtime by:** [D1. The levels in Effect](../D1-the-levels-in-effect/README.md).
-- **Refined by metamodel views:** [B2](../B2-the-element-contract-icom/README.md) (ICOM contract), [B4](../B4-output-types-and-derivation/README.md) (output types and derivation), [B5](../B5-needs-amendments-and-the-membership-test/README.md) (needs, amendments, membership test), [B7](../B7-ownership-and-master-records/README.md) (ownership and master records), [B8](../B8-inputs-import-fail-request/README.md) (inputs and requests), [B9](../B9-documents-and-snapshots/README.md) (documents and snapshots), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (wiring and hand-off), [B11](../B11-outcomes-and-cost-metering/README.md) (outcomes and cost), [B14](../B14-operators/README.md) (operators) and [B15](../B15-programs/README.md) (programs, waits, retire).
+- **Refined by metamodel views:** [B2](../B2-the-element-contract-icom/README.md) (ICOM contract), [B4](../B4-output-types-and-derivation/README.md) (output types and derivation), [B5](../B5-needs-amendments-and-the-membership-test/README.md) (needs, amendments, membership test), [B7](../B7-ownership-and-master-records/README.md) (ownership), [B8](../B8-inputs-import-fail-request/README.md) (inputs and requests), [B9](../B9-documents-and-snapshots/README.md) (documents and snapshots), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (wiring and hand-off), [B11](../B11-outcomes-and-cost-metering/README.md) (outcomes and cost), [B14](../B14-operators/README.md) (operators) and [B15](../B15-programs/README.md) (programs, waits, retire).
 - **Realized by binding views:** [D2](../D2-element-and-record-type-modules-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md), [D5](../D5-other-effect-modules/README.md), [D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md).
 
 ## 7. Runtime view
@@ -142,7 +142,7 @@ sequenceDiagram
   box Hosted (Naive platform)
     participant R as workflow-run 9.2.1 (pinned v1)
     participant D as door (router and gate)
-    participant M as finance master record
+    participant M as finance record
     participant T as timeline
   end
   box Outside

@@ -1,0 +1,21 @@
+{
+  "id": "EE-653",
+  "date": "2026-12-26",
+  "decision": "Four groups of records are private. Pay is employment contracts, pay runs, and benefit choices and claims. Reviews are performance reviews and the talks about them, and whoever wrote a review can see it. Leave is leave records. Complaints are staff suggestions, unless everybody was promised they could see them. Not on main: on a branch each of these record types says in its own schema which group it belongs to, and the door reads it there.",
+  "why": "Torian was asked on 2026-12-26 as number 23 of a list: \"Which records count as private?\" (cmsg_01TRojivaFzywKqAKrsycdv8VndjNnqaJgVniVip5yU5ar). The list gave the four groups in these words, and recommended yes. At 19:54Z he answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). It says which records EE-612 is about, which keeps pay, reviews, complaints and leave to the person and the few the founder names.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record of one of the four groups that somebody outside its group is shown, or a new record type about pay, reviews, leave or complaints whose schema doesn't say who may see it.",
+    "owner": "F-master"
+  }
+}
