@@ -1,0 +1,54 @@
+{
+  "id": "canary-says-why",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "no_design": "A fix of what the canary prints. Which cases run, how many at once and what a result means stay as EE-359 and EE-371 set them: a case that cannot run fails. Only its line changes, because the process service dropped the signal that ended a check.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/process/ChildProcessSpawner.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a check killed in silence: the case fails as cannot-run, and its line names the signal, the memory free after it and how many processes the kernel has ended for want of memory",
+        "test": "packages/daedalus/src/testing/canary-says-why-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a check that exits with a code that is neither 0 nor 1 names the code before what it printed, so a long output never cuts the reason off",
+        "test": "packages/daedalus/src/testing/canary-says-why-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a case that cannot run is run once and still fails: there is no second try in silence",
+        "test": "packages/daedalus/src/testing/canary-says-why-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a TLC run that is killed or ends with a code that is no verdict says so too",
+        "test": "packages/daedalus/src/testing/canary-says-why-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "on a machine without Linux's memory files the line leaves the memory out and nothing fails",
+        "test": "packages/daedalus/src/testing/canary-says-why-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/canary-says-why-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/daedalus/src/testing/canary-says-why-test.ts"
+    ],
+    "agreed_by": "EE-359"
+  }
+}
