@@ -191,6 +191,14 @@
     "frozen": [
       "packages/naive/src/functions/metamodel/record-changed-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/metamodel/record-changed-test.ts",
+        "at": "a72415bb25c34fdbf6d9bd22fd73bcf61b8601e3",
+        "what": "Every change, answer and run key names the id of the record that changed, because the key of element, record type and version was the same for two records of one type at one version.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+      }
+    ]
   }
 }
