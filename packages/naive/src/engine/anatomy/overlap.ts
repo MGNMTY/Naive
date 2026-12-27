@@ -33,7 +33,15 @@ import { ventureFile } from "../../core/venture-paths.ts";
 /** One write the graph attaches to an element. */
 export type Claim = { readonly record: string; readonly element: string; readonly function: string };
 /** The part of a data-model record type the rule reads. */
-export type ModelType = { readonly id: string; readonly function: string | null; readonly route?: string | null };
+export type ModelType = { readonly id: string; readonly function: string | null; readonly route?: string | null; readonly paths?: readonly string[] };
+/**
+ * True for a record type every function agent may write. A type with no route of its own, such as a decision, which lies
+ * in a decisions/ folder beside the record it decides, is known by the folder its paths name.
+ */
+const isShared = (t: ModelType): boolean => {
+  const folders = t.route ? [t.route] : (t.paths ?? []).flatMap((p) => /^instance\/\*\*\/(.+)\/[^/]+$/.exec(p)?.[1] ?? []);
+  return folders.some((f) => SHARED_WRITES.includes(`${f}/*`));
+};
 /** An overlap the data model or the source map settled on one element. */
 export type Kept = { readonly record: string; readonly element: string; readonly function: string; readonly by: "data-model" | "source-map" };
 /** An overlap neither source settled. */
@@ -134,7 +142,7 @@ export function classify(claims: readonly Claim[], types: readonly ModelType[], 
     else byRecord.set(c.record, [c]);
   }
   const typeOf = new Map(types.map((t) => [t.id, t.function]));
-  const sharedOf = new Set(types.filter((t) => t.route && SHARED_WRITES.includes(`${t.route}/*`)).map((t) => t.id));
+  const sharedOf = new Set(types.filter(isShared).map((t) => t.id));
   const kept: Kept[] = [];
   const open: OpenCase[] = [];
   for (const record of [...byRecord.keys()].sort(byString)) {
@@ -194,7 +202,7 @@ export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecis
   const graph = buildGraph(input);
   const categoryOf = new Map(input.functions.map((f) => [f.id, f.category]));
   const map = sourceMapOf(yield* readJson(ventureFile(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
-  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? null }));
+  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? null, paths: r.paths ?? [] }));
   const found = classify(claimsOf(graph), types, categoryOf, map, phase, accountableOf(graph));
   const filed: string[] = [];
   const open = found.open.map((o) => ({ ...o, already: decisionFile(dir, o.decision) !== undefined }));

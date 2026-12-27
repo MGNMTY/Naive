@@ -48,6 +48,18 @@ const requested = classify([
 ], [...types, { id: "request", function: null, route: "operations/requests" }], categoryOf);
 t("a record type every function agent may write (a request, EE-345) is the venture's, element 0, and no overlap", requested.open.length === 0 && requested.kept[0]?.element === "0" && requested.kept[0]?.function === "venture");
 
+const decided = classify([
+  claim("decision-record", "5.1.1.1", "service-delivery"),
+  claim("decision-record", "5.2.1.4", "service-delivery"),
+], [{ id: "decision-record", function: null, route: null, paths: ["instance/**/decisions/*.decision.json"] }], categoryOf);
+t("a decision has no route and is known by its decisions/ folder: the venture's, element 0, and no overlap", decided.open.length === 0 && decided.kept[0]?.element === "0" && decided.kept[0]?.function === "venture");
+
+const elsewhere = classify([
+  claim("note", "5.1.1.1", "service-delivery"),
+  claim("note", "5.2.1.4", "service-delivery"),
+], [{ id: "note", function: null, route: null, paths: ["instance/**/notes/*.json"] }], categoryOf);
+t("a record type with no function in a folder that is not shared stays open", elsewhere.open.length === 1 && elsewhere.kept.length === 0);
+
 const alone = classify([claim("goal", "1.0", "strategy")], types, categoryOf);
 t("one element is not an overlap", alone.kept.length === 0 && alone.open.length === 0);
 
@@ -90,12 +102,12 @@ const copy = mkdtempSync(join(tmpdir(), "overlap-"));
 const dir = join(copy, "steadfast");
 cpSync(coaching, dir, { recursive: true });
 try {
-  // The shipped graph's work is the programs (B4), and their tasks are still holes that write no record type, so the
-  // coaching example claims nothing yet: no overlap opens and --propose files nothing. The tie and the filing are tested
+  // The shipped graph's work is the programs (B4). The data model settles every overlap of the coaching example's
+  // functions, so none opens and --propose files nothing. The tie and the filing are tested
   // above on the pure helpers; this part checks the command end to end.
   const dry = run(dir, "--json");
   const dryBody = dry.status === 0 ? JSON.parse(dry.stdout) as { open: unknown[]; filed: string[] } : null;
-  t("the coaching example has no open overlap while the programs are holes, and files nothing without --propose", dry.status === 0 && dryBody?.open.length === 0 && dryBody.filed.length === 0);
+  t("the coaching example has no open overlap, and files nothing without --propose", dry.status === 0 && dryBody?.open.length === 0 && dryBody.filed.length === 0);
   if (dry.status !== 0) console.log(dry.stderr || dry.stdout);
 
   const first = run(dir, "--propose", "--json");
