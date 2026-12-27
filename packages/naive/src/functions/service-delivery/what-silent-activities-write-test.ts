@@ -15,7 +15,8 @@ type Rec = Readonly<Record<string, unknown>>;
 
 // The specification covers every silent activity and no other, and each row is of one kind.
 const typed = (o: unknown): boolean => typeof o === "object" && o !== null && !("owed" in o) && "id" in o;
-const slot = (v: unknown): readonly { readonly record?: unknown }[] => { const x = (v as { value?: unknown } | undefined)?.value; return Array.isArray(x) ? x as { record?: unknown }[] : []; };
+/** What a slot holds, settled or still proposed. */
+const slot = (v: unknown): readonly { readonly record?: unknown }[] => { const x = Array.isArray(v) ? v as unknown : (v as { value?: unknown } | undefined)?.value; return Array.isArray(x) ? x as { record?: unknown }[] : []; };
 const leaves = elements.filter((e) => !elements.some((x) => x.parent === e.id) && Number(e.level) >= 3);
 const silent = leaves.filter((e) => !slot(e.outputs).some((o) => typed(o.record))).map((e) => e.id).toSorted();
 // Two activities name a record of their own and also ask for another's.
