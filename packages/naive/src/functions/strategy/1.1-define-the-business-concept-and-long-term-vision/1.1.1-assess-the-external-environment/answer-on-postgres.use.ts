@@ -16,7 +16,7 @@ const as = (key: string, ...words: readonly string[]): readonly string[] => ["en
 const CUSTOMER = "The customer is not written down yet", PROBLEM = "The problem is not written down yet";
 const LIVE = "select type, id, person, coalesce(via, 'nobody') as spoken_for_by, n, value->>'who' as who, value->>'statement' as statement from version where type <> 'request' order by type, n";
 
-const signedUp = (owner: string) => Effect.gen(function* () {
+const signedUp = Effect.fnUntraced(function* (owner: string) {
   const signIns = Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe("create role naive_app login").pipe(Effect.andThen(sql.unsafe("create role naive_jobs login"))));
   yield* signIns.pipe(Effect.andThen(makeTables), Effect.andThen(found({
     business: { id: "magnanimity", name: "Magnanimity" },
