@@ -157,7 +157,58 @@ test("the store is asked no more than its limit of questions for one section", (
   }));
 });
 
+// The real catalog, on a business with two test partners. Each referred one sale, and one sale names no partner.
 const PARTNER_COPY = "artifacts/partner-program-reading-copy-for-partner.json";
+const referrals = Effect.fn("referrals")(function* () {
+  const fs = yield* VentureFs;
+  const v = join(yield* fs.makeTempDirectory("partner-program-render-test-"), "magnanimity");
+  const write = (rel: string, body: unknown) => writeJson(join(v, rel), body);
+  const sale = Effect.fnUntraced(function* (id: string, title: string, more: object) {
+    yield* write(`sales/opportunities/${id}.json`, { id, title, pipeline_stage: "qualified", created: "2026-12-01T00:00:00Z", ...more });
+    yield* write(`sales/opportunities/${id}.visibility.json`, { fields: Object.fromEntries(["title", "source", "pipeline_stage"].map((f) => [f, { visibility: "partner", approved_by: "Test Person Owner" }])) });
+  });
+  yield* write("venture.json", { id: "magnanimity", name: "Magnanimity" });
+  yield* write("people/people.json", { people: [{ id: "test-person-owner", name: "Test Person Owner" }] });
+  for (const x of ["a", "b"]) {
+    const X = x.toUpperCase();
+    yield* write(`parties/test-party-${x}.json`, { id: `test-party-${x}`, kind: "organization", name: `Test Partner ${X} (a test party)` });
+    yield* write(`relationships/partners/test-partner-${x}.json`, { id: `test-partner-${x}`, party: `test-party-${x}`, kind: "partner", status: "active" });
+    yield* sale(`test-sale-${x}`, `Test Sale ${X} (a test sale)`, { source: "partner", referring_partner: `test-partner-${x}` });
+  }
+  yield* sale("test-sale-direct", "Test Sale Direct (a test sale)", { source: "inbound" });
+  return v;
+});
+/** The partner program as `naive render` writes it for the one party the document's own record names. */
+const programFor = Effect.fn("programFor")(function* (v: string, x: "a" | "b") {
+  yield* writeJson(join(v, PARTNER_COPY), { id: "partner-program-reading-copy-for-partner", readers: [`parties/test-party-${x}.json`] });
+  const { rule, copy } = yield* outcome(v, catalog(), "partner-program", "partner");
+  return { rule, copy: copy ?? "" };
+});
+
+test("the partner program shows each partner the sales they referred, no sale of another partner and no sale nobody referred", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    for (const [x, own, other] of [["a", "A", "B"], ["b", "B", "A"]] as const) {
+      const { rule, copy } = yield* programFor(v, x);
+      assert.equal(rule, null, `the partner program for Test Partner ${own} is refused: ${rule}`);
+      assert.ok(copy.includes(`Written for Partner: Test Partner ${own} (a test party).`), copy.slice(0, 400));
+      assert.deepEqual(copy.split("\n").filter((l) => l.includes("Test Sale")), [`| Test Sale ${own} (a test sale) | partner |  | qualified [^1] |`]);
+      assert.ok(copy.includes(`sales/opportunities/test-sale-${x}.json`), "the copy cites the sale it shows");
+      for (const hidden of [`Test Partner ${other}`, `test-sale-${other.toLowerCase()}`, `test-partner-${other.toLowerCase()}`, "test-sale-direct"])
+        assert.ok(!copy.includes(hidden), `the copy for Test Partner ${own} holds ${hidden}`);
+    }
+  })));
+
+test("the partner program is refused when its record names no partner, and shows no sale to a party that is no partner", () =>
+  runPromise(Effect.gen(function* () {
+    const v = yield* referrals();
+    assert.deepEqual(yield* outcome(v, catalog(), "partner-program", "partner"), { rule: "no-subject", copy: null });
+    yield* writeJson(join(v, PARTNER_COPY), { id: "partner-program-reading-copy-for-partner", readers: ["parties/test-party-nobody.json"] });
+    const { rule, copy } = yield* outcome(v, catalog(), "partner-program", "partner");
+    assert.equal(rule, null);
+    assert.ok(!copy?.includes("Test Sale") && !copy?.includes("Referrals so far"), copy ?? "");
+  })));
+
 test("on the real catalog no document is refused for a reader outside once its record names one party", () => {
   const outside = outsideOf(audienceClearances()), model = recordModel();
   const kinds = catalog().kinds.filter((k) => k.audience.some((a) => outside.includes(a)));
