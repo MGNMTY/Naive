@@ -127,15 +127,15 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+Each scenario is walked end to end, with its Mermaid sequence diagram, on a companion page:
 
 | Scenario | Where | Summary |
 |---|---|---|
-| 1. External assessment (1.1.1) | [grammar-and-packs.md](grammar-and-packs.md#6-runtime-view-the-founder-asks-for-an-external-assessment) | Founder asks for an external assessment; activities open from data, tasks run by performer rule, sends hold for a person, exit checks gate completion |
-| 2. Unanswered person wait and retiring a record type in use | [run-lifecycle.md](run-lifecycle.md#88-runtime-views-a-wait-nobody-answers-and-retiring-a-record-type-in-use) | Person step deadline fires and climbs to delegate/CEO; retire act freezes new runs, drains live runs, and refuses early retirement |
-| 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
-| 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
-| 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
+| 1. External assessment (1.1.1) | [grammar-and-packs.md](grammar-and-packs.md#6-runtime-view-the-founder-asks-for-an-external-assessment) | Activities open from data, sends hold for a person, exit checks gate completion |
+| 2. Unanswered person wait and retiring a record type in use | [run-lifecycle.md](run-lifecycle.md#88-runtime-views-a-wait-nobody-answers-and-retiring-a-record-type-in-use) | The deadline fires and climbs; the retire act freezes new runs and drains live ones |
+| 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | The waiting run finishes on its start version; new runs start on the new one |
+| 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | What is due starts as a claimed run; bug paths `LoopRetryAnyFailure.cfg` and `WorkflowWaitSkip.cfg` |
+| 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` |
 | 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
 | 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run, so a reply nobody approves holds up no other; bug paths `sr-end.cfg` (a change made during a run is never seen), `sr-onerun.cfg` (one silent customer holds up all), `sr-memory.cfg` (a wait nobody can see), `sr-all.cfg` (a run drafts for another customer) and `sr-second.cfg` (two runs for one case) are refused, and in the question `sq-each.cfg` (a card for every case), `sq-joins.cfg` (a case added after the person read it) and `sq-unkeyed.cfg` (an old yes starts new work) |
 | 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | One activity drafts a standard and has a person accept it, so it is split: the intake drafts, and each standard's own run asks; bug paths `si-whole.cfg` (one unanswered product holds up all), `si-forgets.cfg` (a no with a reason is never written again), `si-run.cfg` (the run that heard the no writes the next draft and asks about both), `si-half.cfg` (a draft nobody accepted is told), `si-early.cfg` (a draft changes while a person reads it) and `si-far.cfg` (a new maker is never told) are refused |
@@ -150,31 +150,31 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 
 ### 8.1 A run is pinned to the program version it started on
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
 
 ### 8.4 The other rules
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
+Rules: [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Full rules, escalation ladder, and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
+Rules, escalation ladder and model check: [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
+Rules: [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
 ### 8.12 One run per subject
 
@@ -185,8 +185,6 @@ A program that names a `subject` runs once for each live record of that type, so
 Later tasks of a run see the drafts it wrote, marked held. What they build on one waits with it, goes live with it, or is taken back with it, and a person answers once for the whole. Rules, statechart and model: [run-lifecycle.md](run-lifecycle.md#813-what-a-run-builds-on-its-own-held-draft).
 
 ### Companion detail and open implementation lines
-
-Tracked implementation boundaries preserved verbatim for the view:
 
 Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, showing a person that an output is stale and asking for its re-run, input answers, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
@@ -329,8 +327,5 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 
 ## Folded out of this view
 
-- [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12 (two shapes, the four levels of 1.1.1, step grammar, code shape, activity node kind, external assessment runtime view, connections, engine data reading, loops that were skills, work instructions, and agent packs).
-- [run-lifecycle.md](run-lifecycle.md): part 8 (run version pinning, input version tracking, typed triggers and cycle rejection, other rules, person-wait steps, outside call deadlines, one retire act, runtime views 8.8 and 8.9, and node kinds 8.11).
-
-- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
-- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).
+- [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12.
+- [run-lifecycle.md](run-lifecycle.md): part 8, with the wording of the draft that was settled.
