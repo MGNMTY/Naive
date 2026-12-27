@@ -12,7 +12,7 @@
       "request": 10
     },
     "products": {
-      "record-type": 13,
+      "record-type": 12,
       "control": 5,
       "computation": 10,
       "role": 2,
@@ -22,7 +22,7 @@
     },
     "marketing-and-sales": {
       "record-type": 26,
-      "control": 12,
+      "control": 11,
       "computation": 21,
       "document-kind": 9,
       "role": 2,

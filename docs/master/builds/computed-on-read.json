@@ -51,6 +51,14 @@
     "frozen": [
       "packages/naive/src/router/computed-on-read-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-record-obligations-test.ts",
+        "at": "1cd28f2cf9be327d51294d1057bafd6e47807899",
+        "what": "The case that demanded that the number of record types with no class equal the baseline is replaced by cases that name the seven computed types this build relies on with the class of each, that hold every type worked out on read to be one of the seven, and that count every type once, with a class or without; the exact total is held by check-record-obligations.ts and the test of its baseline. Torian was asked in cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, question 9: \"May it name the seven types it depends on, while a shared check holds the exact total and only lets it go down?\" He answered on 2026-12-27 in cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu: \"Go with your recommendations\", and the recommendation was yes.",
+        "agreed_by": "EE-685"
+      }
+    ]
   }
 }

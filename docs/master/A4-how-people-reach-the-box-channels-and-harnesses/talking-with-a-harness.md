@@ -37,8 +37,8 @@ flowchart LR
 
 | Part of the stack | Its job when a step needs an account |
 |---|---|
-| The process, in BPMN | says that this step waits for a person |
-| The business's rules, in DMN | say which account may be used and who is asked |
+| The process, in [BPMN](ref:bpmn) | says that this step waits for a person |
+| The business's rules, in [DMN](ref:dmn) | say which account may be used and who is asked |
 | The connection's own states | say whether the account is connected |
 | Effect | remembers the wait, for minutes or for weeks |
 | **The harness layer** | gets the question to the person and the answer back |

@@ -1,5 +1,6 @@
 // What each record type's class obliges, held against what the repository really does.
 //   node packages/naive/src/checks/check-record-obligations.ts [--json] [--class master|transactional|reference|derived]
+//   node packages/naive/src/checks/check-record-obligations.ts --fix   lower the baseline to today's counts, never raise it
 //
 // The data model says what every record type is to the business, in data management's terms: master, reference,
 // transactional or derived. Until now that word obliged nothing, so a record could call itself derived and still be
@@ -8,32 +9,42 @@
 //
 // What it reads. Whether a record type is stored, and whether its table is dated, come from the Postgres shape,
 // which works out every type's table from its schema. Nothing in the repository holds a retention period or the
-// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted,
-// not demanded, until a field exists to hold them.
+// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted
+// and printed, and they never fail this check, until a field exists to hold them.
 //
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a
 //     contradiction in the model rather than a gap in it;
 //   - a record type that is worked out when it is read (../records/computed-on-read.ts, EE-639) has a file at its
 //     address in an example business or the template, or is not of the derived class;
-//   - any count rises above the baseline below, which may only shrink. It is 0 for a derived type with a table.
+//   - any count the baseline names is above it, or below it. record-obligations.json beside this file holds the
+//     baseline, one number per obligation a check can read and one for the record types with no class. It may only
+//     shrink, so a change that lowers a count lowers its number in the same change, by hand or with --fix, and no
+//     later change can grow back into the room. It does not name retention or a list's owner.
 //
 // A derived record type that still has a file and is not on that list does not fail: the money summary, whose
 // computation is owed, the venture package, and where a fact is used, which a person writes. They are printed.
 //
-// It does not fail an unclassed record type: check-data-model.ts already requires a class on every workspace and
-// venture record type Naive ships, and an app's own types may leave it out. It counts them, so the number is visible.
+// It does not fail a record type for having no class: check-data-model.ts already requires a class on every workspace
+// and venture record type Naive ships, and an app's own types may leave it out. It counts them against the baseline.
 
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { Effect } from "effect";
 import type { NaiveError } from "../core/effect/errors.ts";
-import { VentureFs } from "../core/effect/fs.ts";
+import { VentureFs, writeJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../records/obligations.ts";
 import { COMPUTED_ON_READ, isComputedOnRead } from "../records/computed-on-read.ts";
 import { globRegExp, readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
+import recorded from "./record-obligations.json" with { type: "json" };
+
+/** The counts the baseline names: every obligation a check can read today, and the record types with no class. */
+export type Baseline = Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list"> | "unclassed", number>>;
+
+/** Where the baseline's numbers are kept. */
+export const BASELINE_FILE = "packages/naive/src/checks/record-obligations.json";
 
 /**
  * Today's gap, which may only shrink (EE-409). Every obligation a check can read today is kept: a master record type's
@@ -43,12 +54,7 @@ import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
  * in the repository holds either: every record type of those classes owes them, so the number follows from the classes
  * and no change to the code can lower it. It becomes a baseline on the day a field exists to hold it.
  */
-export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list">, number>> & { readonly unclassed: number } = {
-  "dated-versions": 0,
-  "never-dated": 0,
-  "stored-nowhere": 0,
-  unclassed: 66,
-};
+export const BASELINE: Baseline = recorded.counts;
 
 /** One record type and what its class leaves unkept. */
 export type Row = { readonly type: string; readonly data: string | null; readonly unkept: readonly Owed[] };
@@ -86,11 +92,22 @@ export const failures = (rows: readonly Row[]): readonly string[] => rows.flatMa
 export const keptTwice = (rows: readonly Row[]): readonly string[] =>
   rows.filter((r) => r.unkept.includes("stored-nowhere")).map((r) => r.type);
 
+/** The counts a baseline names, in its order. */
+const named = (baseline: Baseline) => Object.keys(baseline) as (keyof Baseline)[];
+
 /** Every count above the baseline, in the order the baseline names them. Pure. */
-export const over = (counts: Readonly<Record<string, number>>): readonly string[] =>
-  Object.keys(BASELINE).flatMap((k) => ((counts[k] ?? 0) > (BASELINE as Readonly<Record<string, number>>)[k]
-    ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${(BASELINE as Readonly<Record<string, number>>)[k]}`]
+export const over = (counts: Baseline, baseline: Baseline = BASELINE): readonly string[] =>
+  named(baseline).flatMap((k) => (counts[k] > baseline[k] ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${baseline[k]}`] : []));
+
+/** Every count below the baseline, which is then lowered in the same change so no later one grows into the room. Pure. */
+export const under = (counts: Baseline, baseline: Baseline = BASELINE): readonly string[] =>
+  named(baseline).flatMap((k) => (counts[k] < baseline[k]
+    ? [`${k} is ${counts[k]}, under its baseline of ${baseline[k]}: lower it to ${counts[k]} in ${BASELINE_FILE} in this same change (run this check with --fix)`]
     : []));
+
+/** The baseline with each number lowered to today's count, and none raised. Pure. */
+export const lowered = (counts: Baseline, baseline: Baseline = BASELINE): Baseline =>
+  Object.fromEntries(named(baseline).map((k) => [k, Math.min(baseline[k], counts[k])])) as Baseline;
 
 /** What breaks a type's promise to be worked out on read: a file at its address, or a listed type that is not computed. */
 export const fileProblems = (records: readonly { readonly id: string; readonly data?: string; readonly paths?: readonly string[] }[], listed: readonly string[], files: readonly string[]): readonly string[] => listed.flatMap((id) => {
@@ -128,14 +145,21 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
   const counts = countsOf(rows);
   const files = (yield* Effect.forEach(KEPT, filesUnder)).flat();
   const kept = fileProblems(model.records, COMPUTED_ON_READ, files);
-  return { rows, counts, failures: [...failures(rows), ...kept], keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };
+  return { rows, counts, failures: [...failures(rows), ...kept], keptTwice: keptTwice(rows), over: over(counts), under: under(counts), tables: shape.tables.length };
+});
+
+/** The report once the baseline file is lowered to it, so what is left to say is what no lowering settles. */
+const fixed = Effect.fnUntraced(function* () {
+  const found = yield* checkRecordObligations();
+  yield* writeJson(join(ROOT, BASELINE_FILE), { ...recorded, counts: lowered(found.counts) });
+  return { ...found, under: [] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   const at = argv.indexOf("--class");
   const only = at >= 0 && at + 1 < argv.length ? argv[at + 1] as DataClass : null;
-  runMain(checkRecordObligations().pipe(Effect.map((out) => {
+  runMain((argv.includes("--fix") ? fixed() : checkRecordObligations()).pipe(Effect.map((out) => {
     const rows = only === null ? out.rows : out.rows.filter((r) => r.data === only);
     if (argv.includes("--json")) {
       console.log(JSON.stringify(only === null ? out : { class: only, rows }, null, 2));
@@ -150,7 +174,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (out.keptTwice.length) console.log(`a person decides, for each of these, whether it is really derived or really a fact of its own: ${out.keptTwice.join(", ")}`);
     }
     for (const f of out.failures) console.log(`FAIL ${f}`);
-    for (const o of out.over) console.log(`FAIL ${o}`);
-    if (out.failures.length + out.over.length > 0) process.exitCode = 1;
+    for (const o of [...out.over, ...out.under]) console.log(`FAIL ${o}`);
+    if (out.failures.length + out.over.length + out.under.length > 0) process.exitCode = 1;
   })));
 }

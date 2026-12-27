@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { ideaGraphOf } from "../../../engine/idea-graph.ts";
+import { ideaGraphOf } from "./idea-graph.ts";
 import type { StepContext } from "../../../engine/program/code.ts";
 
 /**

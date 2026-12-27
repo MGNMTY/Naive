@@ -54,7 +54,23 @@ ok("a count at the baseline passes and one above it fails", over({ ...BASELINE }
 // The real data model.
 const model = readDataModel();
 ok("every record type the data model holds is read", rowsFor(model.records as never, () => nothing).length === model.records.length);
-ok("the unclassed record types are the ones the baseline counts", unclassed(model.records as never).length === BASELINE.unclassed, unclassed(model.records as never).length);
+// The seven computed record types this build relies on, each with its class: the first four are worked out on read, the
+// other three are derived and still kept in a file. How many types have no class is not this build's fact:
+// check-record-obligations.ts holds that total to its baseline, exactly.
+const RELIED_ON: Readonly<Record<string, string>> = {
+  "activity-summary": "derived", "competitive-landscape": "derived", "decision-impact": "derived", "idea-graph": "derived",
+  "money-summary": "derived", "venture-package": "derived", "where-used": "derived",
+};
+for (const [type, data] of Object.entries(RELIED_ON)) {
+  const held = model.records.filter((r) => r.id === type).map((r) => r.data ?? "none");
+  ok(`${type} is in the data model once, and its class is ${data}`, held.join() === data, held);
+}
+ok("every type worked out on read is one of the seven named here", COMPUTED_ON_READ.every((type) => Object.hasOwn(RELIED_ON, type)), COMPUTED_ON_READ);
+const real = rowsFor(model.records as never, () => nothing);
+const classed = real.filter((r) => obligationsOf(r.data ?? undefined).length > 0).map((r) => r.type);
+const without = unclassed(model.records as never);
+ok("a record type has a class or has none, and each is counted once", classed.length + without.length === real.length
+  && new Set([...classed, ...without]).size === real.length && countsOf(real).unclassed === without.length, [classed.length, without.length, real.length]);
 
 // The money summary is computed from the money accounts and the budget, so the same figures must not be kept twice.
 const shape = shapeOfRecords();

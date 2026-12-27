@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Three points the draft left as cho
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records are named, never numbered: 3.0 marketing-and-sales.json, 3.1 market-understanding.json, 3.2 marketing-strategy.json, 3.3 marketing-plans.json, 3.4 sales-strategy.json, 3.5 sales-plans.json. Transactional types are one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Transactional types are one file per instance in a folder named after the type, under the owner's name.
+
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|

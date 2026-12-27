@@ -64,7 +64,7 @@ stateDiagram-v2
 | Function | A write, the record as it stood and the log in; live, or held with the reason, out. | `heldFromProgram`, [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts) |
 | Effects | One log line for each write, under the session `run:<run>/<task>`. The rule is asked again under the record's lock, and a write that lost the race lands nothing. | [router.ts](../../../packages/naive/src/router/router.ts) |
 | Derivation | Whether a person has acted is worked out from the log at each write and kept nowhere. | [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts) |
-| Authority | A program drafts. Only a person approves, and an agent is held as before. | EE-387, EE-531 |
+| Authority | A program drafts. Until the business sets limits, only a person approves, and an agent is held as before. | EE-387, EE-531, EE-542 |
 | Observation | A held program's write says what holds it in its answer, and who acted when somebody did. | [router.ts](../../../packages/naive/src/router/router.ts) |
 | Purpose | A program can finish the work of drafting before it asks a person for one answer. | EE-531 |
 

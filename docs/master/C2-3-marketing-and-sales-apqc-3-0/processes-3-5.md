@@ -106,7 +106,7 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | Activity | What it adds |
 |---|---|
 | 3.5.4.1 Accept and validate sales orders | the sales order accepted (a person's act: a contract to deliver) and validated against the quote; the customer relationship moves to committed on the first sale |
-| 3.5.4.2 Collect and maintain account information | account details on the customer account; contact details stay in the founder's own tools and the box keeps a pointer (3.5.4.2.1 to .8) |
+| 3.5.4.2 Collect and maintain account information | account details on the customer account; contact details are in the business's contact table and in no record (EE-563; 3.5.4.2.1 to .8) |
 | 3.5.4.3 Determine availability | computed availability, from offers and capacity |
 | 3.5.4.4 Determine fulfillment process | fulfilment, as a request to Service delivery (a service engagement) or Supply chain (a shipment) |
 | 3.5.4.5 Process back orders and updates | back orders as updates on the order |

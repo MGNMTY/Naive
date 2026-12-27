@@ -241,8 +241,8 @@
       {
         "file": "packages/naive/src/checks/needed-record-types-spec-test.ts",
         "at": "f96c1fd6cdabb059e264b736e412a029772b4d6f",
-        "what": "The one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes.",
-        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
+        "what": "The one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes. Torian said a function may correct its own locked test this way on 2026-12-26 (message cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf).",
+        "agreed_by": "EE-679"
       }
     ]
   }

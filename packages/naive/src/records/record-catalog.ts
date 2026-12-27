@@ -146,6 +146,11 @@ export function schemaOf(e: CatalogEntry, shapes: Shapes): SchemaFragment {
 
 export const CATALOG_PATH = (fn: string): string => `packages/naive/src/functions/${fn}/record-types.json`;
 
+/** The references of catalog record types that a check resolves on a business's own records, each with that check. */
+const RESOLVED: Readonly<Record<string, string>> = {
+  "org-unit.markets[]": "packages/naive/src/checks/check-ventures.ts",
+};
+
 /** The record type's data-model entry. */
 export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: string): Record<string, unknown> {
   return {
@@ -160,7 +165,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     route: e.folder,
     catalog: CATALOG_PATH(fn ?? "shared"),
     paths: [`instance/**/${e.folder}/*.json`, `packages/naive/src/records/examples/**/${e.folder}/*.json`],
-    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: r.checked_by ?? null })),
+    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: r.checked_by ?? RESOLVED[`${e.id}.${r.field}`] ?? null })),
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
     ...(e.source_role ? { source_role: e.source_role } : {}),

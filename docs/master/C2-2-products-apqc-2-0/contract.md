@@ -7,6 +7,7 @@ A page of the Products view. It holds where each record type of Products is owne
 ## 4. Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by a checker script that ran outside the repository on 2026-12-15; that check in the repository is not built.
+In a business folder each record is a file, placed as the last column says; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -24,6 +25,8 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | warranty-claim-code | 2.3.4.2 | 2.3.4.2 | 2.3 (lifted) | product-development/warranty-claim-codes/, one file per entry |
 
 The checker test confirms that if 2.3.2.4 also wrote requirement, T8 would put its owner at 2.0. In this draft 2.3.2.4 finalizes criteria on the capability instead.
+
+Only a person marks a product or a capability live or retired, or Naive within a limit the business has set. An agent may propose the step, and its attempt is held (EE-610).
 
 ## 5. The level 1 boundary
 
@@ -108,7 +111,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO14 | 2.3.3 | materials, equipment and systems | Supply chain (4.0), owner of purchase-order; Assets (10.0), owner of fixed-asset; IT (8.0), owner of connection |
 | RO15 | 2.3.3 | engineering or process change | IT (8.0), owner of change-request (8.6.3 writes it); Capabilities (13.0), owner of process |
 | RO16 | 2.3.3 | install and validate delivery | IT (8.0), software-release (8.6.4, 8.6.5); Service delivery (5.0) |
-| RO17 | 2.3.4 | supplier warranty terms | Supply chain (4.0), owner of supplier contracts (contracts split by counterparty role) |
+| RO17 | 2.3.4 | supplier warranty terms | Supply chain (4.0), owner of supplier; the terms go on the contract, one record type for everyone outside the business, kept by External relationships (12.0) (EE-615) |
 | RO18 | 2.3.4 | communicate the warranty | Marketing and Sales (3.0), owner of marketing-message; Customer service (6.0), owner of support-policy |
 | RO19 | 2.3.5 | recall procedure and hazards | Capabilities (13.0), owner of process; Risk and compliance (11.0), owner of risk; Customer service (6.0) runs a recall (6.4) |
 
@@ -119,8 +122,8 @@ Requests from other functions that Products answers are listed in each asking fu
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | work-item | decided: a work item is a need and 2.3.1 writes it; read by 2.1.2, 2.3.3 and Capabilities 13.2.3 | 2.3 (writers 2.3.1.1, .8, .9, .12) | new record type, transactional, one file per item in product-development/work-items/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms); replaced 2026-12-26: build work goes on the project record (EE-615) |
-| N2 | warranty-policy | 2.3.4 output; read by Customer service 6.3.2 and 6.5.4 | 2.3 (writers 2.3.1.5, 2.3.4.1, .2, .4) | new record type, a keyed map per product in the product-development master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | technology-assessment | 2.2.1 output; read by 2.2.2 | 2.2 (writers 2.2.1.1 to 2.2.1.3) | new record type, a keyed map per technology in the product-ideas master record; replaces the unowned knowledge-sources read | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | warranty-policy | 2.3.4 output; read by Customer service 6.3.2 and 6.5.4 | 2.3 (writers 2.3.1.5, 2.3.4.1, .2, .4) | new record type, a record of its own, a keyed map per product | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | technology-assessment | 2.2.1 output; read by 2.2.2 | 2.2 (writers 2.2.1.1 to 2.2.1.3) | new record type, a record of its own, a keyed map per technology; replaces the unowned knowledge-sources read | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | product-capability | read 25 times across Naive, produced 0 times | 2.0 (17 writers in all three groups) | B5 step 5 quick path: the activities that create, design, finalize, launch and retire a capability declare the write; status needs a proposed value (schema change, not built) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | version-scope | record type with no writer and no reader today | 2.1 (writers 2.1.1.5, 2.1.2.1, 2.1.2.2) | B5 step 5 quick path: launch planning declares the write; 2.3.3 and IT's software-release read it | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
@@ -187,5 +190,6 @@ The light fold had one To re-derive item (row 1). Rows 2 to 7 settle its table o
 - APQC 2.1.3.3 says patents and copyrights "are managed by Manage copyrights and patents [11062]", which is 12.4.6.1 in External relationships. With ip-asset decided for Products, 12.4.6.1 reads ip-asset and raises requests to 2.1; if it writes ip-asset, T8 moves it to the venture.
 - product-capability's status has no proposed value (live, building, retired). 2.2.2 writes proposals, so the schema needs a proposed state (not built).
 - requirement is read by IT (8.1.2, 8.1.4, 8.4.1, 8.5.1, 8.5.3 to 8.5.5) and Capabilities (13.2.3, 13.3.1). If 13.3.1 (establish quality requirements) writes requirement when C2.13 is re-derived, T8 moves requirement to the venture.
+- work-item: no longer a record type of its own. Build work is kept on the project record, which Capabilities (13.2.3) writes, and a new type is added only if something does not fit (EE-615).
 - B7 names one folder per function; transactional types here sit in product-development/bugs/ and product-development-program/anatomy-answers/. Today's routes are product/bugs and product/anatomy (a code change, not built).
 - Strategy's RO6 (refine unit) and RQ1 and RQ2 (product-capability) are answered: RO6 is a trigger of 2.1.1, and product-capability has 17 declared writers.

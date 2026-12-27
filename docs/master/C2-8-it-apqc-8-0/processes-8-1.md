@@ -121,8 +121,8 @@ Definition: Promises each IT service at a level: its hours, targets and response
 | 8.1.5.1 Understand IT service requirements | service requirements per service |
 | 8.1.5.2 Forecast IT service demand | a computed demand forecast from use and spend |
 | 8.1.5.3 Maintain IT services catalog | the services catalog, kept current |
-| 8.1.5.4 Define service level agreement | the IT service level per service (targets, hours, response) |
-| 8.1.5.5 Maintain IT customer contracts | requests to the owner of each contract, by counterparty role (supplier contracts to Supply chain) |
+| 8.1.5.4 Define service level agreement | the IT service level per service (targets, hours, response), as a service-level record that names the service |
+| 8.1.5.5 Maintain IT customer contracts | requests to External relationships, which keeps every contract with anyone outside the business |
 | 8.1.5.6 Negotiate and establish service level agreements | the agreed service level, accepted by a person |
 | 8.1.5.7 Develop and maintain improvement processes | improvement actions on the service level |
 

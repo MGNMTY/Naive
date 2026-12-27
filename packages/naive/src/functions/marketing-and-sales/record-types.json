@@ -548,7 +548,9 @@
               "counted_by": { "type": "string", "description": "The record or route that would show someone reached this stage" },
               "reached": { "type": "integer", "minimum": 0, "description": "How many got this far, counted from that record" },
               "as_of": { "type": "string", "format": "date" },
-              "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" }
+              "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" },
+              "moment_that_matters": { "type": "boolean", "description": "Whether this stage decides if the customer stays" },
+              "thinks_and_feels": { "type": "string", "minLength": 1, "description": "What the customer thinks and feels here" }
             }
           }
         },

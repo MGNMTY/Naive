@@ -12,6 +12,8 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 Definition: Designs and builds each selected capability: assigns the work, writes the business case and design, builds and tests prototypes, removes defects and agrees design work with suppliers. (drafted, person confirms)
 
+A work item below is a piece of build work kept on the project record, not a record type of its own. A new type is added only if something does not fit (EE-615).
+
 | Activity | What it adds |
 |---|---|
 | 2.3.1.1 Assign resources to product/service project | work items for the build, assigned to people or workers, with a request for the project and the team |

@@ -41,7 +41,7 @@ Definition: Says what the business stores and where each kind of record is kept:
 | 8.4.2.1 Determine enterprise business information requirements | information requirements per function, read from goals and products |
 | 8.4.2.2 Define enterprise data models | the business's own data model (venture-data-model) |
 | 8.4.2.3 Identify and understand external data sources | external sources linked per record type: a setting moves from external to synced through a connection |
-| 8.4.2.4 Establish data ownership and stewardship responsibilities | a steward per record type, on its system-of-record setting |
+| 8.4.2.4 Establish data ownership and stewardship responsibilities | a steward per record type, on its line of the business's map of its sources (EE-614) |
 | 8.4.2.5 Maintain and evolve enterprise data and information architecture | the setting kept current: begin cutover (freeze the old tool), complete once drained, revert, retire; each a person's act |
 
 | Contract (drafted, person confirms) | Value |
@@ -60,17 +60,17 @@ APQC note (verbatim): "Creating strategies to manage the organization's informat
 
 ### 8.4.3 Define and execute business information lifecycle planning and control (APQC 20776)
 
-Definition: Sets how information is kept through its life (retention, residency, erasure) by asking Risk and compliance for the policy, and checks the records follow it. (drafted, person confirms)
+Definition: Sets how information is kept through its life (retention, residency, erasure) by writing IT's own policy, and checks the records follow it. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
-| 8.4.3.1 Define and maintain enterprise information policies, standards, and procedures | information policies (retention, residency), as requests to Risk and compliance for policy |
+| 8.4.3.1 Define and maintain enterprise information policies, standards, and procedures | information policies (retention, residency), written as IT's own policies |
 | 8.4.3.2 Implement and execute data administration responsibilities | data administration: retention and erasure (crypto-shredding) run by code, conformance computed |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a new obligation or record type, or the yearly review |
-| End state | policy requested; conformance computed |
+| End state | policy written; conformance computed |
 | Primary output | data-lifecycle-conformance |
 | Outputs | data-lifecycle-conformance (Computed); policy (Stored, IT's own) |
 | Inputs | obligation (boundary); policy (boundary); system-of-record (own); venture-data-model (own) |
