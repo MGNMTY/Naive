@@ -55,3 +55,10 @@ How it is written: an Rpc group served inside the worker (`RpcServer.layerProtoc
 Not durable: a crashed worker loses its in-flight work. So only pure, idempotent computation runs on it (heavy level 6 compute and compile steps: PCF parsing, checks over all elements, hash chain and signature verification, token counting, index builds). The Activity is the durable unit: it calls the pool and records the result; a crash means the Activity retries. Never on a worker: writing a fact, waiting on a person, a judged model call. Optional: a child-process worker to isolate a harness adapter or risky parser (no workspace-wide sandbox).
 
 Adoption: behind a compute port, only when a measured step is slow; not up front.
+
+## Folded out of the view
+
+- 2026-12-15 gap rules (R6, R10): `Tick` and `Send` get a `PrimaryKey` (only `SubmitAct` had one), with models `Tick.tla` and `Send.tla`; a send carries the send id as the provider's idempotency key and holds for a person where the provider has none. "Level 3 resources that outlive a wait: `Workflow.scope`" was wrong on the cluster engine ([D1](../D1-the-levels-in-effect/README.md)). Added the dead letter row: `PersistedQueue` has no requeue.
+- 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
+- Section 25's first table ("Cluster and durability") is merged into the "How Naive uses it" table, which refined it at 03:21Z. Its "Schedules: ClusterCron, obligation cadence" row was superseded: ClusterCron is for schedules across the Naive platform, and a relationship's cadence is DeliverAt messages. Its "Platform-wide jobs: Singleton" row is kept as "jobs across all businesses".
+- "Platform" qualified throughout; section numbers replaced by view links; sections renumbered 1 and 2.
