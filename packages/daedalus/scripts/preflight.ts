@@ -632,7 +632,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const pr = yield* pullNumber("--lost-sentences", lostSentences);
-      const { readPull, repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { readPull } = yield* Effect.promise(() => import("./open-pulls.ts"));
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const { body } = yield* readPull(root, yield* repoAt(root, arg("--repo")), pr);
       const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);

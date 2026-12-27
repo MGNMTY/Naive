@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B5-needs-amendments-and-the-membership-test/README.md",
-  "anchor": "44b80a251adc0560",
-  "owner": "F-master",
-  "text": "Built or not: the idea slot node kind and the idea engine that asks it before each write are built, and a slot's state is read back from the profile's bytes. Not built (owner F-master): the door admitting a profile write, because the router serves no workspace-level record; the judge as the one sender of a reading, because the code still lets anyone read; and a check that a profile did not change between its read and its write."
-}
