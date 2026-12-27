@@ -24,7 +24,7 @@
         },
         {
           "file": "docs/master/D13-hosted-platform/kinds/box.json",
-          "says": "the box's Durable Object and the cleanup singleton's Cron Trigger"
+          "says": "only the door's code reports that a box's Durable Object and its key are made"
         },
         {
           "file": "packages/naive/src/engine/kinds/box.ts",
@@ -33,10 +33,8 @@
       ],
       "names": [],
       "used_by": [],
-      "pulls": [
-        1757
-      ],
-      "note": "A rewrite, not a deletion. kinds/box.json names the Durable Object in five more lines, and engine/kinds/box.ts in one more. The box contract, its kind and its test change together."
+      "pulls": [],
+      "note": "A rewrite, not a deletion. engine/kinds/box.ts names the Durable Object in one more line. The box contract, its kind and its test change together."
     },
     {
       "id": "naive-on-a-laptop-words",
@@ -111,7 +109,8 @@
       "pulls": [
         1709,
         1796,
-        1809
+        1809,
+        1864
       ],
       "note": "Unhook the command line, the MCP server and the HTTP API first, then what reads its run lines. workflow-facts.ts stays: the functions still use it. kinds/workflow-run.ts stays: a run is a node in the Programs view."
     },
@@ -255,7 +254,9 @@
       "used_by": [
         "packages/naive/src/store/connectors/index.ts"
       ],
-      "pulls": [],
+      "pulls": [
+        1762
+      ],
       "note": "The whole router stands on it today. It goes last, after every process reads and writes Postgres. A folder stays as a way in and a copy out (EE-350)."
     },
     {
@@ -337,7 +338,12 @@
         1577,
         1738,
         1758,
-        1811
+        1770,
+        1775,
+        1838,
+        1840,
+        1842,
+        1881
       ],
       "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
     },
@@ -384,7 +390,16 @@
         1738,
         1758,
         1767,
-        1811
+        1770,
+        1775,
+        1805,
+        1838,
+        1840,
+        1842,
+        1845,
+        1857,
+        1869,
+        1881
       ],
       "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
     },
@@ -412,8 +427,9 @@
       "id": "master-document-per-process-group",
       "group": "used",
       "what": "One master document for each process group, with a section for each process.",
-      "replaced_by": [],
-      "awaiting": "EE-566, in pull request 1755: a process group has a set of documents, each made by an activity, and a one-page cover that lists them.",
+      "replaced_by": [
+        "EE-566"
+      ],
       "paths": [],
       "passages": [
         {
@@ -449,46 +465,26 @@
         1745,
         1747,
         1758,
+        1770,
         1772,
-        1811,
+        1775,
+        1838,
+        1840,
+        1842,
         1857,
         1858,
-        1860
+        1860,
+        1881
       ],
       "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together."
-    },
-    {
-      "id": "one-database-for-every-business",
-      "group": "used",
-      "what": "The advice to keep every business in one shared database.",
-      "replaced_by": [],
-      "awaiting": "EE-559, in pull request 1719: one database for each business.",
-      "paths": [],
-      "passages": [
-        {
-          "file": "docs/master/D13-hosted-platform/README.md",
-          "says": "one database for every box, or one each. One is recommended"
-        },
-        {
-          "file": "docs/master/D13-hosted-platform/running-on-neon.md",
-          "says": "| one database for every box, or one each | one for every box |"
-        }
-      ],
-      "names": [],
-      "used_by": [],
-      "pulls": [
-        1650,
-        1709,
-        1719
-      ],
-      "note": "Pull request 1719 carries the decision."
     },
     {
       "id": "six-record-types",
       "group": "used",
       "what": "Six record types that are pages, passages or repeats of other records: document-passages, marketing-content, venture-profile, pillar, idea-map, anatomy-input.",
-      "replaced_by": [],
-      "awaiting": "EE-573, in pull request 1755: these six are taken out and 14 others keep their definitions.",
+      "replaced_by": [
+        "EE-573"
+      ],
       "paths": [
         "packages/naive/src/engine/generators/document-passages.ts"
       ],
@@ -534,14 +530,15 @@
       "pulls": [
         1740
       ],
-      "note": "Pull request 1740 holds the 14 that stay."
+      "note": "The 14 that stay have their schemas on main (EE-573)."
     },
     {
       "id": "two-strategies-as-records",
       "group": "used",
       "what": "The long term strategy and the customer experience strategy as records.",
-      "replaced_by": [],
-      "awaiting": "EE-573, in pull request 1755: both become documents made from other records.",
+      "replaced_by": [
+        "EE-573"
+      ],
       "paths": [],
       "passages": [
         {
@@ -564,7 +561,14 @@
       ],
       "pulls": [
         1738,
-        1811
+        1770,
+        1775,
+        1805,
+        1838,
+        1840,
+        1842,
+        1845,
+        1881
       ],
       "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
     },
@@ -584,15 +588,18 @@
         "packages/naive/src/engine/init-venture.ts",
         "packages/naive/src/engine/documents-test.ts"
       ],
-      "pulls": [],
+      "pulls": [
+        1874
+      ],
       "note": "More than 300 files use them, most of them tests. Magnanimity's real records never enter this repository, which is public, so what the tests run on instead has to be settled first."
     },
     {
       "id": "industry-anatomy-name",
       "group": "used",
       "what": "The name industry anatomy, for the record of the five forces, regulation and the money needed.",
-      "replaced_by": [],
-      "awaiting": "EE-578, in pull request 1755: the record is renamed industry analysis.",
+      "replaced_by": [
+        "EE-578"
+      ],
       "paths": [],
       "passages": [
         {
