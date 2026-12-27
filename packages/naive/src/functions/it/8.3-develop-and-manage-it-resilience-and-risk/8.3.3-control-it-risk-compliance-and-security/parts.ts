@@ -172,7 +172,7 @@ export const repairs: readonly [Writing, How] = [specOf(writing, E8_3_3_10), {
           const mine = broken.filter((b) => words(b.control, "risks[]").includes(r.id));
           if (!mine.length) return [];
           const seen = [...new Set(mine.flatMap((b) => findingsOn(read, b.control)))].filter((x) => allows(words(x, "risk"), r.id) && !filled(x.value, "obligation"));
-          return [{ about: `mending-${r.id}`, from: [[Risk, [r]], [Control, mine.map((b) => b.control)], [ControlTest, mine.map((b) => b.trial)], [AuditFinding, seen]] }];
+          return [{ about: `mending-${r.id}`, on: { type: Risk, id: r.id }, from: [[Risk, [r]], [Control, mine.map((b) => b.control)], [ControlTest, mine.map((b) => b.trial)], [AuditFinding, seen]] }];
         });
       },
     },

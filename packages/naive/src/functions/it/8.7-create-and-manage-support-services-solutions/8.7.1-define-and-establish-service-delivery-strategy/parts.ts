@@ -24,7 +24,7 @@ export const waysOfDelivering: readonly [Writing, How] = [specOf(writing, E8_7_1
   parts: {
     [Process.id]: {
       prompt: "Ask for a written way to hand this one service to the people who need it, and to take it away when they no longer do. Name each step in order and the role that does it. Do not describe how faults or calls for help are dealt with, which is written elsewhere.",
-      items: (read) => read(Service).filter(inUse).map((s) => ({ about: `delivering-${s.id}`, from: [[Service, [s]], [TeamPlan, read(TeamPlan)], [DecisionRights, read(DecisionRights)]] })),
+      items: (read) => read(Service).filter(inUse).map((s) => ({ about: `delivering-${s.id}`, on: { type: Service, id: s.id }, from: [[Service, [s]], [TeamPlan, read(TeamPlan)], [DecisionRights, read(DecisionRights)]] })),
     },
   },
 }];

@@ -54,7 +54,7 @@ export const applicationSecurity: readonly [Writing, How] = [specOf(writing, E8_
   parts: {
     [Audit.id]: {
       prompt: "Ask for a security look at the one application in the inputs. Say which version and which outside addresses it covers, and which protections it has to show are working. Do not say how the look came out, because nobody has looked yet.",
-      items: (read) => applications(read).map((a) => ({ about: `security-of-${a.id}`, from: [[ConfigurationItem, [a]], [Control, protections(read, a)], [Connection, reachedAt(read, a)]] })),
+      items: (read) => applications(read).map((a) => ({ about: `security-of-${a.id}`, on: { type: ConfigurationItem, id: a.id }, from: [[ConfigurationItem, [a]], [Control, protections(read, a)], [Connection, reachedAt(read, a)]] })),
     },
     [ControlTest.id]: {
       prompt: "Ask for a trial of the one protection in the inputs, on the one application in the inputs. Say what it should stop and how somebody could try to get past it. Do not say whether it holds.",

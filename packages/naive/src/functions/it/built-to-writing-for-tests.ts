@@ -3,6 +3,7 @@
 // ever run by the business: a real activity writes its words with a prompt, a rule and a question of its own.
 import { valuesAt } from "../../core/field-path.ts";
 import { create, modify, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
+import { requestIdFor } from "../../engine/program/request-id.ts";
 import { activity, type Activity, type Facts, type Rec, task, type Task } from "../../engine/program/program.ts";
 import { Request } from "../../records/types/request.record.ts";
 import type { Json } from "../../records/validate.ts";
@@ -82,7 +83,7 @@ export const builtFrom = (s: Writing, fault?: Fault): Activity => {
   const own = s.writes.filter((w) => w.act !== "ask"), asks = s.writes.filter((w) => w.act === "ask");
   const newId = (w: Write): string => w.act === "modify" ? idOf(w.record) : `test-new-${w.record.id}`;
   const standing = (w: Write, f: Facts): Rec | undefined => of(f, w.record).find((r) => r.id === newId(w));
-  const askId = (w: Write): string => `${s.activity.replaceAll(".", "-")}-${w.record.id}`;
+  const askId = (w: Write): string => requestIdFor(w.record, { type: w.record, id: "test-wanted" });
 
   /** Whether one that is written only sometimes would have to name a record that is not there. */
   const nothingToName = (w: Write, f: Facts): boolean => w.onlyIf !== undefined && Object.values(w.fields).some((x) => settles(x.from) === "reference" && !x.from.some((y) => business(f).some((r) => r.record.id === y.split(".")[0])));

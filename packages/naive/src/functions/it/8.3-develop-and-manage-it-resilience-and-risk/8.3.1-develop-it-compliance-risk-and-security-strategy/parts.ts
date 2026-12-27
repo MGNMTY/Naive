@@ -50,11 +50,11 @@ export const duties: readonly [Writing, How] = [specOf(writing, E8_3_1_1), {
         const kinds = [...new Set(all.map((s) => words(s, "data_class")[0] ?? "unknown"))];
         return [
           ...(all.length ? kinds.map((k): Item => ({ about: `law-on-${k}-data`, from: [trade, [ConfigurationItem, all.filter((s) => (words(s, "data_class")[0] ?? "unknown") === k)]] })) : [{ about: "law-on-data-to-be-held", from: [trade] }]),
-          ...read(Connection).filter((c) => live(c) && (c.value["personal_data"] === undefined || filled(c.value, "personal_data"))).map((c): Item => ({ about: `law-on-data-sent-to-${c.id}`, from: [trade, [Connection, [c]]] })),
+          ...read(Connection).filter((c) => live(c) && (c.value["personal_data"] === undefined || filled(c.value, "personal_data"))).map((c): Item => ({ about: `law-on-data-sent-to-${c.id}`, on: { type: Connection, id: c.id }, from: [trade, [Connection, [c]]] })),
           // An agreement whose clauses nobody has written out is asked about too, so that somebody reads it.
           ...read(Contract).filter((c) => live(c) && c.value["status"] !== "draft").flatMap((c): readonly Item[] => {
             const ours = promises(c);
-            return ours.length || !filled(c.value, "terms[].text") ? [{ about: `promises-in-${c.id}`, from: [[Contract, [withOnly(c, "terms", ours)]]] }] : [];
+            return ours.length || !filled(c.value, "terms[].text") ? [{ about: `promises-in-${c.id}`, on: { type: Contract, id: c.id }, from: [[Contract, [withOnly(c, "terms", ours)]]] }] : [];
           }),
         ];
       },

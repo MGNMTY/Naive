@@ -7,6 +7,7 @@ import { valuesAt } from "../../core/field-path.ts";
 import { placeOf } from "../../engine/program/acts.ts";
 import type { Activity, Facts, Rec, Task } from "../../engine/program/program.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
+import { requestIdFor } from "../../engine/program/request-id.ts";
 import type { Json } from "../../records/validate.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -29,7 +30,7 @@ const changedFrom = (s: Writing, w: Write): Rec["value"] => {
   return sampleOf(w.record, [...paths, ...found], (at) => (paths.includes(at) ? undefined : said[at])).value;
 };
 const recordFor = (s: Writing, w: Write): Rec => w.act === "ask"
-  ? { id: `ask-${w.record.id}`, value: { id: `ask-${w.record.id}`, wants: w.record.id, about: "test value", from: s.activity, basis: s.inputs.map((i) => `${i.record.id}/test-value`), raised: "2026-01-31", status: "requested" } }
+  ? { id: requestIdFor(w.record), value: { id: requestIdFor(w.record), wants: w.record.id, about: "test value", from: s.activity, basis: s.inputs.map((i) => `${i.record.id}/test-value`), raised: "2026-01-31", status: "requested" } }
   : { id: "test-value", value: changedFrom(s, w) };
 /** An input as it is when there is work to do: good enough, and saying what calls for the activity. */
 export const inputFor = (i: InputRule): Rec => ({ id: "test-value", value: sampleOf(i.record, [...i.enough.fields, ...Object.keys({ ...i.calls, ...i.shows })], (at) => ({ ...i.shows, ...i.calls })[at]).value });

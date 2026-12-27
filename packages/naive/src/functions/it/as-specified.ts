@@ -15,6 +15,7 @@ import { valuesAt } from "../../core/field-path.ts";
 import { create, modify, modifyRaised, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
 import { leaving } from "../../engine/program/ask-first.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
+import { type About, requestIdFor } from "../../engine/program/request-id.ts";
 import { activity, type Activity, type Brief, type Facts, type GenerateTask, type Rec, type Task, task } from "../../engine/program/program.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -26,8 +27,11 @@ import { A_PERSON, type InputRule, THE_CLOCK, THE_RUN, type Write, type Writing 
 
 type Fields = Readonly<Record<string, unknown>>;
 
-/** One record the work calls for: its id, or for a request what it is about, and the input records it rests on. */
-export type Item = { readonly about: string; readonly from: readonly (readonly [RecordHandle, readonly Rec[]])[]; readonly settled?: Fields };
+/**
+ * One record the work calls for: its id, and the input records it rests on. For a request, `about` is the id the record wanted
+ * should have. Where the want is about a record that stands, `on` names that one, and the request is named after it instead.
+ */
+export type Item = { readonly about: string; readonly on?: About; readonly from: readonly (readonly [RecordHandle, readonly Rec[]])[]; readonly settled?: Fields };
 /** The input records that are good enough to work from, by type. */
 export type Read = (_: RecordHandle) => readonly Rec[];
 
@@ -39,7 +43,7 @@ export type Part = {
   readonly items: (_read: Read, _f: Facts) => readonly Item[];
   /**
    * How the ids of the records this makes begin, where a record of the type is also written by another process. Each process is held
-   * to its own beginnings, so two of them never meet on one record. A request needs none: it says who raised it.
+   * to its own beginnings, so two of them never meet on one record. A request needs none: its name says what is wanted, and what about.
    */
   readonly named?: readonly [string, ...string[]];
   /** What it means that nothing calls for one, where that is a good answer, such as "every release was approved". Left out, the activity is not done until something does. */
@@ -71,8 +75,8 @@ const called = (i: InputRule, r: Rec): boolean => Object.entries(i.calls ?? {}).
 /** Whether it does, and holds every field the work needs. */
 const good = (i: InputRule, r: Rec): boolean => i.enough.fields.every((p) => filled(r.value, p)) && called(i, r);
 
-/** The id of the request for a record another function writes: what is wanted, and what it is about (never who asks). */
-export const requestId = (wants: RecordHandle, about: string): string => `wants-${wants.id}-${about}`;
+/** The record a request is about: the one it names, or else the record wanted, under the id it should have. So two wants for one type stay two. */
+const subjectOf = (wants: RecordHandle, item: Item): About => item.on ?? { type: wants, id: item.about };
 
 /** The states that say a record was taken back, across the types IT reads. */
 const TAKEN_BACK: ReadonlySet<string> = new Set(["retired", "withdrawn", "cancelled", "dropped", "superseded", "deleted", "revoked", "void", "disposed", "suspended", "not-applicable"]);
@@ -272,7 +276,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     if (!part) throw new Refused({ rule: "program-definition", message: `${s.activity} is to write a ${w.record.id}, and its folder does not say how` });
     return part;
   };
-  const idFor = (w: Write, item: Item): string => w.act === "ask" ? requestId(w.record, item.about) : item.about;
+  const idFor = (w: Write, item: Item): string => w.act === "ask" ? requestIdFor(w.record, subjectOf(w.record, item)) : item.about;
   const itemsOf = (w: Write, f: Facts): readonly Item[] => partOf(w).items(read(f), f);
   const kept = (w: Write): RecordHandle => w.act === "ask" ? Request : w.record;
   const standing = (w: Write, item: Item, f: Facts): Rec | undefined => of(f, kept(w)).find((r) => r.id === idFor(w, item)) ?? (onlyIdOf(placeOf(kept(w))) !== null ? of(f, kept(w))[0] : undefined);
@@ -304,9 +308,9 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     const single = onlyIdOf(placeOf(w.record)) !== null, itemAt = (id: string, f: Facts): Item | undefined => itemsOf(w, f).find((x) => single || idFor(w, x) === id);
     if (w.act === "ask") {
       const both = { reads: [], mayRead: [Request, ...s.inputs.map((i) => i.record)], prompt, fills: ["id", "about"] } as const;
-      const code = (item: Item, f: Facts, r?: Rec): Fields => ({ id: idFor(w, item), wants: w.record.id, from: s.activity, basis: r?.value["basis"] ?? item.from.flatMap(([t, rs]) => rs.map((x) => `${t.id}/${x.id}`)), raised: r?.value["raised"] ?? f.today.slice(0, 10), status: r?.value["status"] ?? "requested" });
-      add(task.worker.generate({ title: `Ask for the ${w.record.id}`, act: create(Request, "id", { ids: ["wants-"] }), ...both, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, code(x, f))) }));
-      add(task.worker.generate({ title: `Ask again for the ${w.record.id}`, act: { ...modifyRaised(Request, ["about"]), ids: ["wants-"] }, ...both, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && r.value["status"] === "requested" && due(w, x, f) ? [brief(x, f, code(x, f, r))] : []; }) }));
+      const code = (item: Item, f: Facts, r?: Rec): Fields => ({ id: requestIdFor(w.record, subjectOf(w.record, item)), wants: w.record.id, from: s.activity, basis: r?.value["basis"] ?? item.from.flatMap(([t, rs]) => rs.map((x) => `${t.id}/${x.id}`)), raised: r?.value["raised"] ?? f.today.slice(0, 10), status: r?.value["status"] ?? "requested" });
+      add(task.worker.generate({ title: `Ask for the ${w.record.id}`, act: create(Request, "id", { ids: [`${requestIdFor(w.record)}--`] }), ...both, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, code(x, f))) }));
+      add(task.worker.generate({ title: `Ask again for the ${w.record.id}`, act: { ...modifyRaised(Request, ["about"]), ids: [`${requestIdFor(w.record)}--`] }, ...both, each: (f) => itemsOf(w, f).flatMap((x) => { const r = standing(w, x, f); return r && r.value["status"] === "requested" && due(w, x, f) ? [brief(x, f, code(x, f, r))] : []; }) }));
       continue;
     }
     const names = part.named ? { ids: part.named } : {}, record = w.record as TypedHandle<Record<string, unknown>>, mine = [...new Set(Object.entries(w.fields).filter(([p, x]) => !(settles(x.from) === "person" && p === "status") && !w.later?.includes(top(p))).map(([p]) => top(p)))] as [string, ...string[]];

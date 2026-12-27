@@ -78,7 +78,7 @@ export const recoveryPlans: readonly [Writing, How] = [specOf(writing, E8_3_7_2)
   parts: {
     [ContinuityPlan.id]: {
       prompt: "Ask for a plan that brings the one service in the inputs back when it stops. Name everything it leans on, and mark what has no stand-in. Include a rebuild from a clean copy, for the day an attacker has locked the files. Never write down a password or a key, only where it is kept.",
-      items: (read) => read(Service).filter((s) => !isIn(s, "status", ["proposed", "retired"]) && hurtsSoon(s)).map((s) => ({ about: s.id, from: [[Service, [s]], [ConfigurationItem, partsOf(read, s)], [Connection, reliesOn(read, s)]] })),
+      items: (read) => read(Service).filter((s) => !isIn(s, "status", ["proposed", "retired"]) && hurtsSoon(s)).map((s) => ({ about: s.id, on: { type: Service, id: s.id }, from: [[Service, [s]], [ConfigurationItem, partsOf(read, s)], [Connection, reliesOn(read, s)]] })),
     },
   },
 }];
@@ -102,7 +102,7 @@ export const changeControl: readonly [Writing, How] = [specOf(writing, E8_3_7_3)
         const all = f.records.get(placeOf(ChangeRequest)) ?? [], named = idsIn(r, "changes");
         if (named.length && named.every((id) => all.some((c) => c.id === id && isIn(c, "status", APPROVED)))) return [];
         const touched = idsIn(r, "configuration_items");
-        return [{ about: `unapproved-release-${r.id}`, from: [[SoftwareRelease, [r]], [ChangeRequest, all.filter((c) => named.includes(c.id) || c.value["release"] === r.id)], [Policy, rulesThen(read, r)], [ConfigurationItem, read(ConfigurationItem).filter((c) => !touched.length || touched.includes(c.id))]] }];
+        return [{ about: `unapproved-release-${r.id}`, on: { type: SoftwareRelease, id: r.id }, from: [[SoftwareRelease, [r]], [ChangeRequest, all.filter((c) => named.includes(c.id) || c.value["release"] === r.id)], [Policy, rulesThen(read, r)], [ConfigurationItem, read(ConfigurationItem).filter((c) => !touched.length || touched.includes(c.id))]] }];
       }),
     },
   },
