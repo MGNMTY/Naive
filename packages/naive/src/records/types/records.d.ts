@@ -9960,7 +9960,7 @@ export type Policy = {
     id: string;
     name: string;
     /** The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk */
-    kind?: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
+    kind?: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
     amount?: {
       value: number;
       currency: string;
@@ -11845,8 +11845,8 @@ export type Risk = {
   cause: string;
   /** What it would do to the venture */
   consequence: string;
-  /** The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
-  category: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
+  /** The kind of risk. political is unrest, a change of government or an act of one that is not a rule the business has to meet; a rule is regulatory. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
+  category: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
   /** The person who owns the risk's treatment, by people record id or role */
   owner: string;
   /** The chance it happens in the next 12 months, as a 90% range of probabilities */

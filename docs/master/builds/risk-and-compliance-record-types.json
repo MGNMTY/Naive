@@ -35,6 +35,12 @@
         "at": "0fa413906560b17d54e218412601bdfa357f9416",
         "what": "The example of a type with no proposed stage is a recall written by 6.4.2 and no longer a legal matter written by 12.4.2, because a legal matter now belongs to the business. What the test asks for is unchanged.",
         "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+      },
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+        "at": "0304281d8b98f5a7ce44af3a182e8e826903e969",
+        "what": "The kinds of risk a limit can be for gain political, because a risk may now be political (EE-662). The case still asks that a limit's kinds are exactly the kinds a risk has.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ"
       }
     ]
   }
