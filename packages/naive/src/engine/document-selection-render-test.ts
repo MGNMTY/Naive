@@ -157,11 +157,11 @@ test("the store is asked no more than its limit of questions for one section", (
   }));
 });
 
-// The real catalog. A partner cannot be sent the partner program until its referrals are tied to the reader, because
-// an opportunity has no field that names the partner who referred it. Every other kind for someone outside passes.
-test("on the real catalog the partner program is the one document refused for a reader outside", () => {
+const PARTNER_COPY = "artifacts/partner-program-reading-copy-for-partner.json";
+test("on the real catalog no document is refused for a reader outside once its record names one party", () => {
   const outside = outsideOf(audienceClearances()), model = recordModel();
-  const refused = catalog().kinds.filter((k) => k.audience.some((a) => outside.includes(a)))
-    .flatMap((k) => { const r = refusalOf(k, subjectOf(null), true, outside, model); return r ? [`${k.id}: ${r.rule}`] : []; });
-  assert.deepEqual(refused, ["partner-program: unbound-outside-section"]);
+  const kinds = catalog().kinds.filter((k) => k.audience.some((a) => outside.includes(a)));
+  const refused = (readers: readonly string[]) => kinds.flatMap((k) => { const r = refusalOf(k, subjectOf({ path: PARTNER_COPY, readers }), true, outside, model); return r ? [`${k.id}: ${r.rule}`] : []; });
+  assert.deepEqual(refused(["parties/test-party-a.json"]), []);
+  assert.deepEqual(refused([]), ["partner-program: no-subject"], "the partner program is the one document tied to its reader");
 });

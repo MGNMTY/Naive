@@ -5691,6 +5691,12 @@
           "id": "referrals",
           "title": "Referrals so far",
           "from": "sales/opportunities/*.json",
+          "where": [
+            {
+              "field": "referring_partner",
+              "subject": true
+            }
+          ],
           "as": "table",
           "columns": [
             {

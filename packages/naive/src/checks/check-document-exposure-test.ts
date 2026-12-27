@@ -68,7 +68,11 @@ const realAbout = aboutParty(model.records as readonly TypeRefs[]);
 const real = exposuresOf(catalog().kinds, recordPaths(model.records), ["investor", "lender", "advisor", "counsel", "customer", "partner", "supplier", "regulator", "public"], realAbout);
 const party = real.filter((e) => e.about !== null).map(keyOf);
 ok("the real catalog's exposures about a party are the ones the baseline names", over(real).length === 0 && party.length === BASELINE.length, party);
-ok("the partner program, written for partners, gathers every sales opportunity", party.includes("partner-program#referrals opportunity"), party);
+ok("no document for someone outside gathers every record of a type about a party, so the baseline is empty", party.length === 0 && BASELINE.length === 0, party);
+const program = catalog().kinds.filter((k) => k.id === "partner-program");
+const untied = program.map((k): Kind => ({ ...k, sections: k.sections.map((s) => { const { where: _where, ...rest } = s; return rest; }) }));
+const untiedFound = exposuresOf(untied, recordPaths(model.records), ["partner"], realAbout).filter((e) => e.about !== null).map(keyOf);
+ok("the partner program with its referrals untied from the reader is an exposure again", over(exposuresOf(program, recordPaths(model.records), ["partner"], realAbout)).length === 0 && JSON.stringify(untiedFound) === '["partner-program#referrals opportunity"]', untiedFound);
 ok("an opportunity is about a party because the data model's refs say so", realAbout("opportunity") !== null && realAbout("service-offer") === null, realAbout("opportunity"));
 
 console.log(`${pass} passed, ${fail} failed`);

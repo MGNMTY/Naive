@@ -1,7 +1,8 @@
 // What `naive disclose` does with a document whose section reads every party's records (EE-334, build section-filter),
-// on a business folder of Magnanimity with two test partners. The partner program is drafted for Test Partner A while
-// both partners have a referred sale on record. The draft is refused by name and leaves nothing behind: no disclosure,
-// no bytes. A document that reads nothing about a party is still drafted for the same reader.
+// on a business folder of Magnanimity with two test partners, each with a referred sale on record. The relationships
+// register names every party, so its draft for Test Partner A is refused by name and leaves nothing behind: no
+// disclosure, no bytes. The partner program ties its referrals to the reader, so it is drafted, and each partner is
+// sent their own sale alone. A document that reads nothing about a party is drafted for the same reader.
 //
 // Every party here is a test party and says so in its name.
 //   node packages/naive/src/interfaces/tests/disclose-refused-test.ts
@@ -29,17 +30,24 @@ try {
   for (const x of ["a", "b"]) {
     const X = x.toUpperCase();
     write(`parties/test-partner-${x}.json`, { id: `test-partner-${x}`, kind: "organization", name: `Test Partner ${X} (a test party)` });
-    write(`sales/opportunities/test-referral-${x}.json`, { id: `test-referral-${x}`, title: `Test Client ${X} (a test party), referred by Test Partner ${X}`, source: "partner", pipeline_stage: "qualified", customer: `test-client-${x}` });
+    write(`relationships/partners/test-relationship-${x}.json`, { id: `test-relationship-${x}`, party: `test-partner-${x}`, kind: "partner", status: "active" });
+    write(`sales/opportunities/test-referral-${x}.json`, { id: `test-referral-${x}`, title: `Test Client ${X} (a test party), referred by Test Partner ${X}`, source: "partner", referring_partner: `test-relationship-${x}`, pipeline_stage: "qualified", customer: `test-client-${x}` });
     write(`sales/opportunities/test-referral-${x}.visibility.json`, { fields: Object.fromEntries(["title", "source", "pipeline_stage"].map((f) => [f, { visibility: "partner", approved_by: "Test Person Owner" }])) });
   }
-  const before = holding("Test Client B");
-  const tried = await runVenture(dir, draft(dir, "test-partner-a", "partner-program", { by: PERSON, audience: "partner" }).pipe(
+  const before = holding("Test Partner B");
+  const tried = await runVenture(dir, draft(dir, "test-partner-a", "relationships-register", { by: PERSON, audience: "partner" }).pipe(
     Effect.map((d) => ({ rule: null as string | null, message: d.id })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
   console.log(`refused (${tried?.rule}): ${tried?.message}`);
-  expect("the partner program is refused for Test Partner A, by the rule that no section may show another party's records", tried?.rule === "unbound-outside-section", tried);
-  expect("the refusal names the section and no party", !!tried?.message.includes("referrals") && !/Test Partner|Test Client/.test(tried.message), tried);
-  expect("a refused draft keeps no bytes that name Test Partner B's sale", JSON.stringify(holding("Test Client B")) === JSON.stringify(before), holding("Test Client B"));
-  expect("a refused draft writes no disclosure", holding("partner-program").length === 0, holding("partner-program"));
+  expect("the relationships register is refused for Test Partner A, by the rule that no section may show another party's records", tried?.rule === "unbound-outside-section", tried);
+  expect("the refusal names the section and no party", !!tried?.message.includes("section parties") && !/Test Partner|Test Client/.test(tried.message), tried);
+  expect("a refused draft keeps no bytes that name Test Partner B", JSON.stringify(holding("Test Partner B")) === JSON.stringify(before), holding("Test Partner B"));
+  expect("a refused draft writes no disclosure", holding("relationships-register").length === 0, holding("relationships-register"));
+  for (const [x, own, other] of [["a", "A", "B"], ["b", "B", "A"]] as const) {
+    const sent = await runVenture(dir, draft(dir, `test-partner-${x}`, "partner-program", { by: PERSON, audience: "partner" }));
+    const bytes = sent?.artifact ? readFileSync(join(dir, sent.artifact), "utf8") : "";
+    expect(`the partner program drafted for Test Partner ${own} shows the sale they referred`, bytes.includes(`| Test Client ${own} (a test party), referred by Test Partner ${own} |`), bytes);
+    expect(`and nothing of the sale Test Partner ${other} referred`, bytes !== "" && !bytes.includes(`Test Client ${other}`) && !bytes.includes(`Test Partner ${other}`) && !bytes.includes(`test-referral-${other.toLowerCase()}`), bytes);
+  }
   const memo = await runVenture(dir, draft(dir, "test-partner-a", "one-pager", { by: PERSON, audience: "partner" }));
   expect("a document that reads nothing about a party is drafted for the same reader", memo?.party === "test-partner-a", memo);
 } finally {

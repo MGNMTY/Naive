@@ -42,12 +42,9 @@ export { aboutParty, outsideOf, PARTY_ROOTS, type AudienceClearance, type TypeRe
 /**
  * Today's sections of outside documents that gather a record type about a party, as `document#section type`. It may
  * only shrink (EE-409): bind the section to the document's subject, or state that everyone may read it, and remove
- * its line. The one left cannot be tied to its reader, because an opportunity has no field that names the
- * partner who referred it, so the partner program is refused for a partner until a person decides what it shows.
+ * its line. None is left.
  */
-export const BASELINE: readonly string[] = [
-  "partner-program#referrals opportunity",
-];
+export const BASELINE: readonly string[] = [];
 
 /** One gathering section of an outside document, per record type it gathers. */
 export type Exposure = {
