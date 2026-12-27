@@ -27,8 +27,8 @@
       },
       "events": {
         "mark-duplicate": {
-          "by": "person", "agent": "hold",
-          "why": "only a person marks {id} a duplicate of another bug"
+          "by": "anyone",
+          "why": "anyone marks {id} a duplicate of another bug"
         }
       },
       "moves": [
