@@ -20,6 +20,7 @@ import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from 
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { onlyIdOf, typeAt } from "./records.ts";
+import { requestIdFor } from "./request-id.ts";
 import { isLive } from "./subject.ts";
 
 const REQUESTS = Request.route ?? "operations/requests";
@@ -73,7 +74,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   });
   const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
 
-  const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
+  const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[], stood?: string | null): Effect.Effect<Wrote> => Effect.gen(function* () {
     const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
     if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
     const who = theirs ? person : speaking(by.actor);
@@ -84,7 +85,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     }
     const { reads, builtOn } = yield* restsOn(from);
     // A change is made to the version its writer read, so one written over a newer version is refused.
-    const base = reads.find((r) => r.type === type && r.id === rec.id)?.n ?? (yield* newest(type, rec.id));
+    const base = reads.find((r) => r.type === type && r.id === rec.id)?.n ?? (stood === undefined ? yield* newest(type, rec.id) : Number(stood ?? 0));
     const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task: `run:${by.run}/${by.task}`, ...(builtOn.length ? { builtOn } : {}) });
     return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
   }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
@@ -111,6 +112,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     answers: (place, id) => Effect.map(waiting(place), (ds) => ds.filter((d) => d.id === id).map((d) => d.draft)),
     // One draft of a record waits at a time (`one_open_draft`), so none has a rival.
     rivalled: () => false,
+    version: (place, id) => newest(typeAt(place), id).pipe(Effect.map((n) => (n === 0 ? null : String(n))), Effect.mapError(told)),
     write,
     settle: (place, id, by, withdrawn) => Effect.gen(function* () {
       for (const d of yield* waiting(place)) if (d.id === id) yield* records.withdraw(run, d.draft, withdrawn ? `taken back by ${by} for ${withdrawn.task}` : `answered by ${by}`);
@@ -123,7 +125,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     signed: () => Effect.fail(notYet("signing a decision")),
     need: (type, by, today) => Effect.gen(function* () {
       if ((yield* records.list(run, type.id)).length) return;
-      const asked = requestFor(type, by, today, (yield* records.list(run, Request.id)).find((r) => r.id === `wants-${type.id}`)?.value);
+      const asked = requestFor(type, by, today, (yield* records.list(run, Request.id)).find((r) => r.id === requestIdFor(type))?.value);
       const gone = (why: string) => new RecordMissing({ record_type: type.id, request: asked.id, owner: type.function, message: `${type.id} is missing for ${asked.who}: ${why}` });
       if (asked.input === null) return yield* gone(`request ${asked.id} already names this importer`);
       const w = yield* write({ run: by.run, task: by.element, actor: `program:${by.element}` }, REQUESTS, { id: asked.id, value: asked.input }, [], []);
