@@ -51,7 +51,7 @@ APQC note (verbatim): "Ensuring that an organization effectively manages its ris
 
 ### 11.1 Manage enterprise risk (APQC 17060)
 
-Definition: Says which events could stop the business reaching its objectives, how likely and how costly each is, who owns it and what is done about it, within a tolerance a person sets. Owns the enterprise risk master record (the risk register). (drafted, person confirms)
+Definition: Says which events could stop the business reaching its objectives, how likely and how costly each is, who owns it and what is done about it, within a tolerance a person sets. Owns the enterprise risk records (the risk register). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -63,7 +63,7 @@ APQC note (verbatim): "Creating requisite frameworks and coordinating all risk m
 
 ### 11.2 Manage compliance (APQC 17467)
 
-Definition: Finds every duty that law, regulators and other authorities place on the business, makes sure a control meets each, tests the controls, and files what must be filed. Owns the compliance master record (the obligations register) and the audit, test, finding, filing and notice files. (drafted, person confirms)
+Definition: Finds every duty that law, regulators and other authorities place on the business, makes sure a control meets each, tests the controls, and files what must be filed. Owns the compliance records (the obligations register) and the audit, test, finding, filing and notice files. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -89,7 +89,7 @@ APQC note (verbatim): "Administering the efforts and activities for remediation.
 
 ### 11.4 Manage business resiliency (APQC 11216)
 
-Definition: Keeps the business able to carry on its priority activities through a disruption: sets the recovery limits, writes and tests the plans, keeps them current, and hands each function the controls that bind it. Owns the business resiliency master record (the continuity plans) and the exercise files. (drafted, person confirms)
+Definition: Keeps the business able to carry on its priority activities through a disruption: sets the recovery limits, writes and tests the plans, keeps them current, and hands each function the controls that bind it. Owns the business resiliency records (the continuity plans) and the exercise files. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
