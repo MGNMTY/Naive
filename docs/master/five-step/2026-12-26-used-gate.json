@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-26-used-gate",
+  "date": "2026-12-26",
+  "about": "Five-step pass, written before the build as the preflight requires, for the build roadmap-used-gate: no build is finished while its recorded use fails (EE-589). None of the lines below is built. Question: a roadmap item reads done when its builds are merged with acceptance tests and its views are verified, and nothing asks whether somebody could use the thing. On main today the recording of a founder who invites a person has 6 of 7 steps that did not go as they should. Delete: nothing is stored and no new list is kept. A recording already says which steps failed, and a build record already names its design (EE-564). No pull request is refused, because a use is recorded before its build and is meant to fail then (EE-557). Simplify: one more node on the requires edge that exists, used/<build>, beside tested/<item>, read by the gate that already separates built from done, rather than a new state, kind or check.",
+  "lines": [
+    { "paths": "packages/naive/src/engine/kinds/roadmap-item*.ts", "verdict": "keep", "why": "To change: the built gate is to read used/<build> as well, open while a merged build has a recorded use with a failing step." },
+    { "paths": "packages/naive/src/engine/kinds/README.md", "verdict": "keep", "why": "To change: it is to say that the built gate of a roadmap item reads used/<build>." },
+    { "paths": "packages/daedalus/**", "verdict": "keep", "why": "To change: roadmap-state.ts is to read the recordings beside the design a merged build names, and to add used/<build>. Its test, the groundwork README and the model's corpus case come with it." },
+    { "paths": "test.ts", "verdict": "keep", "why": "To change: one step is to run the new acceptance test, so CI runs it." },
+    { "paths": "docs/master/daedalus/builds/*.json", "verdict": "add", "why": "To be added: the build record of roadmap-used-gate." }
+  ]
+}
