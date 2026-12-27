@@ -52,7 +52,8 @@ const namedBy = (route: string): Omit<Read, "n"> => {
 
 /** The keeper of one business for the person who signed in. A person's answer counts only when it is theirs. */
 export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"]): KeeperShape => {
-  const speaking = (actor: string): Session => ({ ...person, via: person.via ?? actor });
+  /** Who writes: an assistant by its own key, or else the run, which signs as a program whatever name it was started under. */
+  const speaking = (actor: string): Session => ({ ...person, via: person.via ?? (actor.startsWith("program:") ? actor : `program:${actor}`) });
   const run = speaking("a run"), lockOf = (what: string) => `${person.business} ${what}`;
   const read = (place: string) => records.list(run, typeAt(place)).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
   const waiting = (place: string) => records.waiting(run).pipe(Effect.map((ds) => ds.filter((d) => d.type === typeAt(place))), Effect.mapError(told));
