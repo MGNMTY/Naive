@@ -4,7 +4,6 @@
 import { e5_3_4 } from "./element.ts";
 import { tellTheClientRule } from "./behind-on-a-promise.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
@@ -14,6 +13,5 @@ export const program = process(e5_3_4, {
   activities: {},
   unplaced: [tellTheClientRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
   writes: [DecisionRecord, Handoff, ServiceOffer],
 });

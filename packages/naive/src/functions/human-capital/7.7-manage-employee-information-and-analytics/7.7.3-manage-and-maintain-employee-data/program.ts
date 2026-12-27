@@ -3,7 +3,6 @@
 
 import { e7_7_3 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E7_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Founder } from "../../../../records/types/founder.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e7_7_3, {
   title: "Manage and maintain employee data",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E7_1_1] },
   writes: [DecisionRecord, People, Founder],
 });

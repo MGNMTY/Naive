@@ -57,6 +57,10 @@ export const CITED: readonly Cited[] = [
   s("rfc-9162", "D13-hosted-platform", "D13-hosted-platform/models/box-history"),
   s("iso-iec-9075-2", "D13-hosted-platform"),
   s("iso-16290"),
+  // The three EE-550 gives one job each, cited since 2026-12-25.
+  s("bpmn", "A4-how-people-reach-the-box-channels-and-harnesses"),
+  s("dmn", "A4-how-people-reach-the-box-channels-and-harnesses"),
+  s("shacl"),
   r("gero-1990-design-prototypes"),
   r("gallai-1967-transitiv-orientierbare-graphen", "daedalus"),
   r("simon-1962-architecture-of-complexity", "daedalus"),

@@ -7,10 +7,8 @@ import { activity, asWhen, process, task, unchecked, unwritten } from "../../../
 import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Icp } from "../../../../records/types/icp.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
-import { Product } from "../../../../records/types/product.record.ts";
 
 export const program = process(e3_1_1, {
   title: "Perform customer and market intelligence analysis",
@@ -60,6 +58,5 @@ export const program = process(e3_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  requires: { records: [Icp, Product] },
   writes: [Customer, DecisionRecord, MarketingBrand, Handoff, Opportunity],
 });
