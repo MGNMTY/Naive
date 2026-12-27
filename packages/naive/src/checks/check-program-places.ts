@@ -71,7 +71,7 @@ export const placesIn = (file: string, text: string, types: ReadonlyMap<string, 
 };
 
 /** How often each process writes each place, sorted. Pure. */
-export const tally = (found: readonly Found[]): Places => {
+export const tally = (found: readonly Pick<Found, "process" | "place">[]): Places => {
   const by: Record<string, Record<string, number>> = {};
   for (const f of found.toSorted((a, b) => a.process.localeCompare(b.process, "en", { numeric: true }) || a.place.localeCompare(b.place, "en"))) {
     const p = by[f.process] ??= {};
