@@ -749,7 +749,8 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "process") {
   // Starting a process, reading what it asks and answering it, as a person (packages/naive/src/interfaces/cli/process.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
-  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [here(), ...args]));
+  // On Postgres the business is the one NAIVE_KEY opens, and no folder is looked for (../signed-in.ts).
+  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [process.env["NAIVE_DATABASE_URL"] ? "." : here(), ...args]));
 } else if (cmd === "runs") {
   // Proof of work (packages/naive/src/engine/run-proof.ts, EE-227): every run's package checked against the provenance
   // log and the blob store, or one run by id, or the run log's hash chain (chain). --workflow and --json pass through.

@@ -146,7 +146,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
         return by === null || place === undefined ? [] : [{ place, id: r.id, run: by[1]!, task: by[2]!, by: r.via ?? r.person, person: r.via === null, at: r.at.toISOString(), hash: versionOf(r.value) }];
       }))),
     // Nobody types a name here: whoever holds the key is who answers.
-    meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
+    meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here. This key is ${person.person}'s: answer with --by ${person.person}` }),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
     // The database compares by the versions a write names in `from` (restsOn).
     version: () => Effect.succeed(undefined),
