@@ -2,10 +2,11 @@
 // The door reads what it reads, then stops at its first write inside the business, a file it writes or the lock file
 // it creates before writing, until the test lets it go. RACE_DIR names the business and RACE_GATE the path of the
 // two signal files: this process writes <gate>.ready (holding the path it stopped at) and waits for <gate>.go.
-// With RACE_AT it stops instead at the first write of a path ending in RACE_AT, so a test can kill it there. A record is
-// written to a temporary file beside it, whose name ends in .tmp and the writer's pid, and renamed into place: RACE_AT
-// stops there by the record's path, or by that path and .tmp.
-// decision-race-test.ts, record-race-test.ts and door-race-test.ts use it to stop one write between its read and its write while another lands.
+// With RACE_AT it stops instead at the first write of a path ending in RACE_AT, so a test can kill it there; several
+// endings are written with commas between them, and it stops at whichever comes first. A record is written to a
+// temporary file beside it, whose name ends in .tmp and the writer's pid, and renamed into place: RACE_AT stops there
+// by the record's path, or by that path and .tmp.
+// decision-race-test.ts, record-race-test.ts, door-race-test.ts and writer-race-test.ts use it to stop one write between its read and its write while another lands.
 import { createRequire } from "node:module";
 import { syncBuiltinESMExports } from "node:module";
 
@@ -20,7 +21,7 @@ if (dir && gate) {
     if (paused || typeof path !== "string" || !path.startsWith(`${dir}/`)) return;
     // The temporary file by its .tmp, then the record it stands for, whichever RACE_AT names.
     const named = path.replace(/\.tmp-\d+$/, ".tmp");
-    const p = at ? [named, named.replace(/\.tmp$/, "")].find((n) => n.endsWith(at)) : path;
+    const p = at ? [named, named.replace(/\.tmp$/, "")].find((n) => at.split(",").some((e) => n.endsWith(e))) : path;
     if (p === undefined) return;
     paused = true;
     // Rename into place so a reader never sees the signal file before its path is in it.
