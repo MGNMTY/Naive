@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "eb3b51fd37061c4e731d526027d80a72b0a117a7",
     "frozen": [],
     "agreed_by": "EE-409"
   }
