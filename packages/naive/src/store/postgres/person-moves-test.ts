@@ -5,6 +5,7 @@
 // It needs a Postgres it may make databases on, at NAIVE_OWNER_URL. With none it starts one of its own, and removes it.
 import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
 import { PgClient } from "@effect/sql-pg";
 import { Effect, ManagedRuntime, Redacted } from "effect";
@@ -16,6 +17,7 @@ import { decisionAdmission } from "../../engine/kinds/decision.ts";
 import { KINDS } from "../../engine/kinds/index.ts";
 import { admitWrite } from "../../platform/graph/admit.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
+import { routes } from "../../records/routes/routes.ts";
 import { found, makeTables } from "./tables.ts";
 
 const pg = await startPostgres(), db = await pg.database();
@@ -45,6 +47,9 @@ const live = (type: string, id: string): Promise<Value | undefined> => app.runPr
 }));
 /** Whether an act was refused in these words. The driver keeps Postgres's own words under the error it gives. */
 const refused = (act: Promise<unknown>, words: RegExp): Promise<void> => assert.rejects(act, (e) => { assert.match(inspect(e, { depth: 8 }), words); return true; });
+/** Whether a lifecycle keeps this change for a person, whatever kind of decision the record type is. */
+const own = async (type: string, was: Value | null, now: Value): Promise<boolean> => ((await pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (sql) => sql`
+  select persons_own(${type}, ${was ? JSON.stringify(was) : null}::text::jsonb, ${JSON.stringify(now)}::text::jsonb, true) as own`))) as readonly { readonly own: boolean }[])[0]!.own;
 let made = 0;
 /** What becomes of an assistant's write over a record a person left like `was`. */
 const tries = async (type: string, was: Value | null, now: Value, via?: string): Promise<"waits" | "live"> => {
@@ -103,7 +108,10 @@ describe("a yes that is a person's stays a person's", () => {
   for (const [what, was, now] of [
     ["a new part of the target nobody accepted", target(theirs), target(theirs, { ...part, id: "q" })],
     ["other words in a part nobody accepted", target({ ...part, id: "q" }, theirs), target({ ...part, id: "q", value: "Test value, changed" }, theirs)],
-  ] as const) test(`${what} is still an assistant's to write`, async () => assert.equal(await tries("target-architecture", was, now), "live"));
+  ] as const) test(`${what} is an assistant's to put forward, and waits only because of what a target is`, async () => {
+    assert.equal(await tries("target-architecture", was, now), "waits");
+    assert.equal(await own("target-architecture", was, now), false, "no lifecycle keeps it for a person");
+  });
 
   test("an agenda item that is pending is an assistant's to work", async () => assert.equal(await tries("meeting", meeting("pending"), meeting("done")), "live"));
 
@@ -179,7 +187,6 @@ describe("a yes that is a person's stays a person's", () => {
     ["a new open decision", "decision-record", null, open],
     ["other words for an open decision", "decision-record", open, { ...open, answer: "Test value: nine a month" }],
     ["an open decision set aside", "decision-record", open, { ...open, status: "deferred" }],
-    ["a goal proposed", "goal", null, { statement: "Test value", status: "proposed" }],
     ["a new document nobody signed", "artifact", null, { title: "Test value" }],
     ["other words in a document nobody signed", "artifact", { title: "Test value" }, { title: "Test value, changed" }],
     ["a record type with no lifecycle", "competitor", { name: "Test rival" }, { name: "Test rival, renamed" }],
@@ -223,4 +230,111 @@ test("every move the files' door keeps from an assistant or a program waits here
   assert.ok(asks.length > 3000, `${asks.length} moves`);
   const wrong = got.filter((g) => g.own === asks[g.n - 1]!.live).map((g) => { const a = asks[g.n - 1]!; return `${a.type}, ${a.who}: ${JSON.stringify(a.was)} to ${JSON.stringify(a.now)} is ${a.live ? "live" : "a person's"} on files`; });
   assert.deepEqual(wrong, []);
+});
+
+// On files the data model says what kind of decision each record type is, and an AI's change to most of them is a draft.
+// This business listed nothing in `gated`, and is held all the same.
+describe("what a record type is decides whether an AI's change to it waits", () => {
+  const PROGRAM = "program:13.1.1";
+  /** What the business of these tests says about its own decisions. */
+  let at = 0;
+  const says = async (...classes: readonly Value[]): Promise<void> => { assert.ok((await change("key-founder", "decision-rights", "decision-rights", at++, { id: "decision-rights", classes })).saved); };
+
+  test("every record type that waits on files waits here, and no other does", async () => {
+    const model = JSON.parse(readFileSync(new URL("../../records/data-model.json", import.meta.url), "utf8")) as { readonly records: readonly { readonly id: string; readonly level: string; readonly decision_class?: string | null }[] };
+    const levels = new Map((JSON.parse(readFileSync(new URL("../../../template/governance/decision-rights.json", import.meta.url), "utf8")) as { readonly classes: readonly { readonly id: string; readonly level: string }[] }).classes.map((c) => [c.id, c.level]));
+    const { moves, types } = JSON.parse(readFileSync(new URL("./person-moves.json", import.meta.url), "utf8")) as { readonly types: readonly { readonly type: string }[]; readonly moves: readonly { readonly type: string; readonly list: string; readonly rows: readonly string[] | null }[] };
+    // A type the tables do not know is refused, as a test above says.
+    const files = model.records.filter((r) => r.level === "venture" && r.id !== "venture" && types.some((t) => t.type === r.id));
+    const holds = files.filter((r) => r.decision_class && ["escalate", "recommend-approve"].includes(levels.get(r.decision_class) ?? "escalate")).map((r) => r.id);
+    assert.ok(holds.length > 60, `${holds.length} types wait on files`);
+    const said = await app.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      return yield* sql.withTransaction(Effect.gen(function* () {
+        yield* sql`select * from sign_in(${"key-ai"}, ${null})`;
+        const out: Record<string, string> = {};
+        for (const { id: type } of files) {
+          const id = `test-class-${type}`;
+          // A move no lifecycle has is refused before this is asked, so each record starts at its first state.
+          const first = BLOCKS.find((b) => b.record === type && b.list === null), value: Record<string, unknown> = { id };
+          const to = first?.moves.find((m) => [m.from].flat().includes("absent"))?.to;
+          if (first && to) value[first.at] = to;
+          const start = moves.find((m) => m.type === type && m.list === "" && !first)?.rows?.find((x) => x.startsWith("absent>"))?.split(">")[1];
+          if (start) value["status"] = start;
+          out[type] = ((yield* sql<{ did: Did }>`select change(${type}, ${id}, 0, ${JSON.stringify(value)}::text::json, null, null) as did`)[0]!.did).waits ? "waits" : "live";
+        }
+        return out;
+      }));
+    }));
+    assert.deepEqual(holds.filter((t) => said[t] !== "waits"), []);
+    // The rest may still wait because of where a lifecycle stands, which the tests above hold. A type no route leads to,
+    // such as what Naive keeps about its own work, is one an AI cannot write on files at all, so here it waits.
+    const routed = new Set(routes().map((r) => r.record));
+    const plain = files.filter((r) => !r.decision_class && !moves.some((m) => m.type === r.id) && routed.has(r.id)).map((r) => r.id);
+    assert.ok(plain.length > 60, `${plain.length} types are an AI's to change`);
+    assert.deepEqual(plain.filter((t) => said[t] !== "live"), []);
+  });
+
+  test("a contract an AI changed is nobody's until the founder says yes", async () => {
+    const id = "test-contract", now = { id, status: "draft", title: "Test value" };
+    const { waits } = await change("key-ai", "contract", id, 0, now);
+    assert.ok(waits);
+    assert.equal(await live("contract", id), undefined);
+    await refused(app.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${"key-ai"}, ${null})`, sql`select decide(${waits}::uuid, true, null, null)`));
+    })), /may not approve|only a person/);
+    await app.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${"key-founder"}, ${null})`, sql`select decide(${waits}::uuid, true, null, null)`));
+    }));
+    assert.deepEqual(await live("contract", id), now);
+    // What the founder said yes to, no program works on by itself.
+    assert.ok((await change("key-founder", "contract", id, 1, { ...now, title: "Test value, changed" }, PROGRAM)).waits);
+  });
+
+  test("a program keeps working on what it put forward itself, until a person touches it", async () => {
+    const id = "test-own-draft", now = { id, status: "draft", title: "Test value" };
+    assert.ok((await change("key-founder", "contract", id, 0, now, PROGRAM)).saved);
+    assert.ok((await change("key-founder", "contract", id, 1, { ...now, title: "Test value, two" }, PROGRAM)).saved);
+    assert.ok((await change("key-founder", "contract", id, 2, { ...now, title: "Test value, mine" })).saved, "the founder's own words");
+    assert.ok((await change("key-founder", "contract", id, 3, { ...now, title: "Test value, four" }, PROGRAM)).waits);
+  });
+  test("an assistant does not, with its own key or on the founder's", async () => {
+    assert.equal(await tries("contract", null, { status: "draft" }), "waits");
+    assert.equal(await tries("contract", null, { status: "draft" }, "claude"), "waits");
+  });
+  test("a program's record that an assistant's draft was put to a person about is the person's to settle", async () => {
+    const id = "test-asked", now = { id, status: "draft", title: "Test value" };
+    assert.ok((await change("key-founder", "contract", id, 0, now, PROGRAM)).saved);
+    const { waits } = await change("key-ai", "contract", id, 1, { ...now, title: "Test value, another" });
+    await app.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${"key-founder"}, ${null})`, sql`select decide(${waits!}::uuid, false, 'Test value', null)`));
+    }));
+    assert.ok((await change("key-founder", "contract", id, 1, { ...now, title: "Test value, three" }, PROGRAM)).waits);
+  });
+  test("a program does not write a payment by itself, which no lifecycle calls proposed", async () => assert.equal(await tries("purchase-order", null, { status: "draft" }, PROGRAM), "waits"));
+  test("an AI does not take back a contract", async () => {
+    const id = "test-back-contract";
+    assert.ok((await change("key-founder", "contract", id, 0, { id, status: "draft" })).saved);
+    await refused(app.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${"key-ai"}, ${null})`, sql`select take_back('contract', ${id}, 1, 'Test value')`));
+    })), /only a person/);
+  });
+
+  test("the business may leave a kind of decision to Naive, but never one that is the founder's alone", async () => {
+    assert.equal(await tries("naive-config", null, { note: "Test value" }), "waits");
+    await says({ id: "security-loosening", level: "decide-inform" }, { id: "legal-or-terms", level: "decide" });
+    assert.equal(await tries("naive-config", null, { note: "Test value" }), "live");
+    assert.equal(await tries("contract", null, { status: "draft" }), "waits", "the founder decides what the business signs");
+    await says({ id: "security-loosening", level: "escalate" });
+    assert.equal(await tries("naive-config", null, { note: "Test value" }), "waits");
+  });
+  test("an AI cannot loosen the limits it works under", async () => {
+    assert.ok((await change("key-ai", "decision-rights", "decision-rights", at, { id: "decision-rights", classes: [{ id: "security-loosening", level: "decide" }] })).waits);
+    assert.ok((await change("key-founder", "decision-rights", "test-second", 0, { id: "test-second", classes: [{ id: "security-loosening", level: "decide" }] }, PROGRAM)).waits);
+    assert.equal(await tries("naive-config", null, { note: "Test value" }), "waits");
+  });
 });
