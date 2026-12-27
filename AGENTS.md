@@ -247,6 +247,7 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>` or `FAIL <sha>` for the current head into that status.
+  Whether a decision record quotes Torian word for word is left to the `quotes` status: a second Claude, never the session that wrote the records, opens the messages and posts what `packages/daedalus/scripts/ship/quotes.ts` prints (EE-661).
   The author never comments PASS on their own pull request.
   There is no pass with notes: a doubt the verifier cannot settle from the change and its check results is a FAIL, and nothing files a finding as an issue.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).

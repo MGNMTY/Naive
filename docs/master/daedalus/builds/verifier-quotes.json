@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/quotes-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3bca28c86fd10042fcf68a9054e85aea61393d3f",
     "frozen": [
       "packages/daedalus/scripts/ship/quotes-test.ts"
     ],

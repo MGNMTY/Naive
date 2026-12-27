@@ -11,3 +11,9 @@ A verdict that waits for the quotes (EE-661). The verifier agent and the second 
 | [`norecheck.cfg`](norecheck.cfg) | breaks: a second comparison lands between the read and the write, and the verdict keeps the first one's answer |
 
 Run one with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/quotes design.cfg`. [`Quotes.tla`](Quotes.tla) leaves out a job that is stopped halfway.
+
+| Action | Code |
+|---|---|
+| `Answer` | [the verdict that waits, then the settling](../../../../../.github/workflows/verifier-agent.yml#L159-L164) |
+| `Post`, `Check` | [the comment's status, then the settling](../../../../../.github/workflows/verifier.yml#L94-L96) and [the verdict it may touch](../../../../../packages/daedalus/scripts/ship/settle-quotes.sh#L16-L19) |
+| `Look`, `Write` | [read, write, and read again](../../../../../packages/daedalus/scripts/ship/settle-quotes.sh#L20-L27) |
