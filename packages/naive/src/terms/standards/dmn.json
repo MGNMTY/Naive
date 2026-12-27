@@ -1,0 +1,18 @@
+{
+  "id": "dmn",
+  "name": "Decision Model and Notation",
+  "issuer": "Object Management Group",
+  "identifier": "DMN",
+  "version": "not settled: EE-550 names none",
+  "url": "https://www.omg.org/spec/DMN/",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Decisions held as tables a person can read, run by an existing engine (EE-550).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Not confirmed at its url: the issuer refused an automated read of the page on 2026-12-26, so checked stays null, and it says restricted until somebody has read its copyright terms. The version we hold ourselves to is settled with the engine. Added because EE-550 gives DMN one job. No code on main runs it yet."
+}
