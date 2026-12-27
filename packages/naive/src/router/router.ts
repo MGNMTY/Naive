@@ -57,7 +57,7 @@ import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
-import { decisionAdmission, decisionFile, holding, locked, notListedPerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
@@ -116,7 +116,7 @@ import { migrated, scale } from "../engine/canonical.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
-import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
+import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
 import type { RecordRoute, Route } from "../records/routes/routes.ts";
 import {
   ID_CHECKS, PHASES, allowed, deepItem, defaultWorkspace, files, gateOf, glob, groups, kits, load, repo, resolve, routes, skillsOf, ventureDir, ventures, venturesNamed,
@@ -838,6 +838,11 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
       if (left !== null) return { ok: false, error: `${left}\ndoes not match ${r.schema}:\n${failed}`, gate_rule: "draft-incomplete", fix: fix(r) };
       return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
     }
+  }
+  // A business that has a founder keeps one: refused before the gate, so an agent's list never waits as a draft either.
+  if (r.record === "people" && !remote) {
+    const why = leavesNoFounder(dir, (rec as unknown as People).people);
+    if (why !== null) return { ok: false, error: why, gate_rule: "last-approver", refused_by: "authority", fix: fix(r) };
   }
   // The schema describes ends as after starts. A start that is not a time, or an end that is not after it, never opens.
   if (r.record === "time-box") { const span = timeBoxSpan(rec.starts, rec.ends); if (span) return { ok: false, error: span }; }
