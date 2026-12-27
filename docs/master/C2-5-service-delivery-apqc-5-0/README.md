@@ -303,7 +303,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
 | The IT view | Owner of connections and of IT's own service levels. |
 | The venture view | Rules R1 to R10; rule R7 keeps one price and one forecast; owner of the function switch, of activity and of policy. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind model instances. |
 
 ## Models
