@@ -2,7 +2,7 @@
   "id": "EE-655",
   "date": "2026-12-27",
   "decision": "A process may say which records it waits for, and then only those start it. The limit on what one change may start stays at 20. The agents added how it is said: by how the ids of the records begin, or by the values their fields hold. Not built on main.",
-  "why": "Torian was asked on 2026-12-27 as number 36 of a list: \"one answered decision wakes 19 processes, and most don't need it. May each process say which records it waits for? The limit stays at 20.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z Torian answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Counted with every function's own activities in, one answered decision starts 21 processes and one changed metric 29. On the numbers, naming their own decisions brings the first under 18. The coordinator told Torian afterwards that the metric and the support case need narrower waits in five functions as well.",
+  "why": "Torian was asked on 2026-12-27 as number 36 of a list: \"one answered decision wakes 19 processes, and most don't need it. May each process say which records it waits for? The limit stays at 20.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z Torian answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Torian was told afterwards: \"One correction to 36: it fixes decisions, but a changed metric or support case still wakes too many processes, so five functions are narrowing what theirs wait for.\" (cmsg_01TRojivaFzywKqAKrsycdv8JzHeFWjCfdSGXayKSWSnYt).",
   "status": "in-force",
   "related": [
     "EE-484"

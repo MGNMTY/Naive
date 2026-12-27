@@ -12,7 +12,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/B15-programs/no-is-kept.md",
+      "target": "docs/master/B15-programs/README.md",
       "root": "repo",
       "expect": "exists"
     }

@@ -2,7 +2,7 @@
   "id": "EE-645",
   "date": "2026-12-27",
   "decision": "While one question waits for a person, the process goes on with the work that does not need the answer. The agents added how it is held: work needs the answer when it reads a record type that the asking step may change, or rests on work that does. When nothing more can be done, the run stands at every question it has asked, and a person may answer them in any order. A question stays as it was put unless its record changes. A run that was open before this goes on one question at a time. Not built on main.",
-  "why": "Torian was asked on 2026-12-27 as question 17: \"while one question waits for you, may the process go on with work that doesn't need the answer? Today one open question stops the whole process.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). EE-543 says that whatever is ready starts at once. On the 13 processes of Service Delivery's branch that ask a person, 56 of the 80 steps beside a question read nothing that the question may change.",
+  "why": "Torian was asked on 2026-12-27 as question 17: \"while one question waits for you, may the process go on with work that doesn't need the answer? Today one open question stops the whole process.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). EE-543 says that whatever is ready starts at once.",
   "status": "in-force",
   "related": [
     "EE-543"
