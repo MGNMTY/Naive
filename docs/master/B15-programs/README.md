@@ -280,6 +280,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
 | EE-608 | Two programs one action starts may write one record type when every write of both names what it does and they change no field both do. | `check-programs-shared-record-test.ts` |
 | EE-618 | Two processes may each ask a person about one field, and the second question is put again by what stands now. A field a model or code changes belongs to one process. | `two-askers-test.ts`, `check-programs-two-askers-test.ts` |
+| EE-617 | A process counts as writing a record type beside another process only where one of its steps writes it. | `check-programs-listed-is-no-write-test.ts` |
 | EE-607 | The limit on runs counts new runs, not every reader; it stays 20. | `check-programs-real-starts-test.ts` |
 | EE-606 | A run looks once more for new records before it says done, and asks a person only about the new ones. | `look-again-test.ts` |
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
