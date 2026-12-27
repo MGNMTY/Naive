@@ -46,6 +46,13 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
     ],
+    "written_after": [
+      {
+        "file": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts",
+        "what": "MR-1 is shown to come before the code: its test was committed on 2026-12-26 at 09:38:11Z, the pull request opened with that commit alone at 09:40Z, and the code came at 09:46:45Z. For the rest the order can't be shown. MR-2's test and this record were committed at 09:46:11Z, 34 seconds before that code. The tests of MR-3, MR-4 and MR-5 were committed at 10:04:04Z and their code at 10:06:09Z. The commit named as the skeleton is the one of 10:04:04Z, so the code for MR-1 and MR-2 was already there. No code was taken out.",
+        "agreed_by": "not agreed yet: it waits for Torian's answer to question 23"
+      }
+    ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
   }
 }
