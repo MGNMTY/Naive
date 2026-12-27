@@ -8,7 +8,7 @@ Torian agreed this on 2026-12-26, each open choice at its recommended option, in
 
 A document is made of sections, and a section reads records ([`document-sources.ts`](../../../packages/naive/src/engine/document-sources.ts)). A `*` in its `from` gathers the whole folder, and the database render reads each record type whole ([`document-records.ts`](../../../packages/naive/src/engine/document-records.ts)). The clearance of each field for the audience limits which fields show ([`render-document.ts`](../../../packages/naive/src/engine/render-document.ts)). Before this filter nothing limited which records.
 
-Four threads met this on their own. The filter gives each what it needs, and no section of the four states a `where` yet:
+Four threads met this on their own. The filter gives each what it needs. The partner program's referrals state a `where`; no other section of the four does yet:
 
 | Case | What it needs | What the section did without it |
 |---|---|---|
@@ -19,15 +19,17 @@ Four threads met this on their own. The filter gives each what it needs, and no 
 
 ## 2. The measure
 
-[`check-document-exposure.ts`](../../../packages/naive/src/checks/check-document-exposure.ts) counts it over the real catalog. An audience is outside the business when its clearance in the audience catalog is not `internal`. A record type is about a party when the data model's refs say so. On 2026-12-26 it found 24 document kinds written for someone outside and three of their sections that gathered a type about a party. Two are settled in [the document catalog](../../../packages/naive/src/functions/documents.json) and one is left:
+[`check-document-exposure.ts`](../../../packages/naive/src/checks/check-document-exposure.ts) counts it over the real catalog. An audience is outside the business when its clearance in the audience catalog is not `internal`. A record type is about a party when the data model's refs say so. On 2026-12-26 it found 24 document kinds written for someone outside and three of their sections that gathered a type about a party. All three are settled in [the document catalog](../../../packages/naive/src/functions/documents.json):
 
 | Section | Written for | Gathers every | Settled by |
 |---|---|---|---|
 | `business-plan#funding-request` | investor, partner | raise, which names its target investors | `everyone: true` with `because`. A raise names its investors inside lists, which no column holds, so it cannot be tied to one reader, and the table prints none of them. |
-| `partner-program#referrals` | partner | sales opportunity, which names its account and customer | Nothing yet. An opportunity has no field that names the partner who referred it, so the partner program is refused for a partner. |
+| `partner-program#referrals` | partner | sales opportunity, which names its account and customer | `where` `referring_partner` is the subject. The field names the partner record that referred the sale, and that record names its party. Torian agreed the field on 2026-12-26. |
 | `privacy-policy#recipients` | public, customer | supplier, which names its party | `everyone: true` with `because`. A privacy policy names who else handles people's data. |
 
-The one that is left is the check's baseline, which may only shrink. Before the filter, the partner program rendered for one test partner of the business Magnanimity listed the opportunity another test partner referred, which pull request 1856 showed on main. Now that render is refused by name, and `naive render partner-program --audience founder` still writes the business's own copy. [`document-selection-test.ts`](../../../packages/naive/src/engine/document-selection-test.ts) holds the real render to that: it passes only when the render is refused with the rule the filter names for it, or when the copy is word for word the copy of a business in which the other partner's sale was never recorded.
+The check's baseline is empty, and nothing may be added to it. Before the filter, the partner program rendered for one test partner of the business Magnanimity listed the opportunity another test partner referred, which pull request 1856 showed on main. Now each partner's copy shows the sales they referred and nothing of anyone else's, and a sale that names no referring partner is in no partner's copy. [`document-selection-render-test.ts`](../../../packages/naive/src/engine/document-selection-render-test.ts) renders it for each of two test partners, [`disclose-gathered-test.ts`](../../../packages/naive/src/interfaces/tests/disclose-gathered-test.ts) is the test pull request 1856 wrote, and [`document-selection-test.ts`](../../../packages/naive/src/engine/document-selection-test.ts) holds the copy word for word to the copy of a business in which the other partner's sale was never recorded.
+
+Two things follow. A sale shows only the fields a person cleared for a partner, so a sale nobody cleared leaves nothing in the copy. And the partner program is about one partner, so `naive render partner-program` is refused as `no-subject` for the business's own people too, until the document's record names one party.
 
 ## 3. The filter
 
@@ -70,7 +72,7 @@ flowchart TD
 | Case | The section would say | Fits |
 |---|---|---|
 | Privacy | `service-engagement` where `client` is the subject | Yes. `client` is a column and points at a customer record, which names its party. |
-| External Relationships | `partner` where `kind` is in `partner`, `reseller` and `status` is `active`; `contract` where `contract_type` is in `partnership`, `reseller` | The shape fits. The section still names other partners to a partner, so the rule asks the owner for `everyone: true` with a reason, or for a subject. The referrals section cannot be bound at all, because an opportunity has no field that names the partner who referred it. |
+| External Relationships | `partner` where `kind` is in `partner`, `reseller` and `status` is `active`; `contract` where `contract_type` is in `partnership`, `reseller` | The shape fits. The section still names other partners to a partner, so the rule asks the owner for `everyone: true` with a reason, or for a subject. The referrals section is `opportunity` where `referring_partner` is the subject, and it is bound. |
 | Customer Service | `knowledge-article` where `status` is `approved` and `audience` is in `customer`, `public` | Yes. Both are columns. |
 | Human Capital | `policy` where `topic` is `labour` and `status` is `approved` | Yes. Both are columns. |
 
@@ -89,7 +91,7 @@ A render killed part way writes nothing: the reading copy and its record are wri
 | 1 | open | A copy records the records it was built from and not the conditions that chose them, so a `where` that changes after a copy was made leaves the copy standing with nothing to say so. This is not built. |
 | 2 | open | A record written again about another party while a render runs is not read, because selecting and reading is one statement ([the model](models/subject/README.md), `SubjectTwoStatements.cfg`). A bound field that reaches the party through a relationship record is two questions in one transaction, and a relationship record that changes between them is not noticed. That part is not built. After delivery the copy is stale by the rule every copy follows ([the component](models/component/README.md)). |
 | 3 | answered | A person or a run asks for a render, and a render starts nothing itself ([section 5](#5-runtime-view)). |
-| 4 | open | A bound section with no subject refuses the render and reads no record ([the model](models/subject/README.md), `NoSubjectNoDocument`). An opportunity does not name the partner who referred it, so the partner program's referrals cannot be bound and that document is refused for a partner. The field is not built, and whether to add it or drop the section is a person's choice. |
+| 4 | answered | A bound section with no subject refuses the render and reads no record ([the model](models/subject/README.md), `NoSubjectNoDocument`). An opportunity names the partner who referred it in `referring_partner`, and one that names none is shown to no partner ([section 2](#2-the-measure)). |
 | 5 | answered | Until a person names the subject the render stays refused, and nothing times out or guesses ([the model](models/subject/README.md), `RenderRefuses`). |
 | 6 | answered | A render is a read: the same records and the same subject give the same bytes, so a second ask changes nothing ([section 5](#5-runtime-view)). |
 | 7 | open | A copy sent with `naive disclose` is made for the party the disclosure names. A person who sends a rendered copy by hand may send it to another party than the one its record names, and nothing compares the two. This is not built. |
