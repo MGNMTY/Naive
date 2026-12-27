@@ -9,8 +9,8 @@ const inside = (...words: readonly string[]): readonly string[] => ["env", "-C",
 /** One record as a founder keeps it: written from a file, in their own name. The customer is a test value. */
 const keep = (route: string, record: Readonly<Record<string, unknown>>): readonly string[] =>
   ["env", "-C", "magnanimity", "sh", "-c", 'printf %s "$1" > record.json; shift; "$@" --input record.json --as person', "sh", JSON.stringify(record), ...NAIVE, route, "write"];
-/** The functions the founder runs, typed into the business's own file: from then on Naive holds them to what they need first. */
-const LIST = `const f = require("fs"), v = JSON.parse(f.readFileSync("venture.json", "utf8")); v.departments = ["strategy", "marketing-and-sales", "supply-chain", "customer-service"]; f.writeFileSync("venture.json", JSON.stringify(v, null, 2));`;
+/** The functions the founder runs, typed by hand at the top of the business's own file, because no naive command sets them yet. From then on Naive holds them to what they need first. */
+const LIST = `1s/{/{ "departments": ["strategy", "marketing-and-sales", "supply-chain", "customer-service"],/`;
 
 // The product imports nothing of the build kit (EE-420), so the runner checks this shape when it loads the file.
 export const use = {
@@ -25,7 +25,7 @@ export const use = {
     },
     {
       _tag: "Type", says: "I list the functions I run", at: ["records"],
-      command: ["env", "-C", "magnanimity", "node", "-e", LIST], sees: { exit: 0, words: [] },
+      command: ["env", "-C", "magnanimity", "sed", "-i", LIST, "venture.json"], sees: { exit: 0, words: [] },
     },
     {
       _tag: "Type", says: "I ask what to do, and Strategy comes first", at: ["harness", "work-catalogue", "order"],
