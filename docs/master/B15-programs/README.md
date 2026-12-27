@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+The end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -145,6 +145,7 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
+| 15. An accept is killed | [recipe](models/recipe/README.md) | the next act finishes it; bug paths `LandingNoJournal.cfg` and `LandingAnyLock.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -236,7 +237,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - models/workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
 - models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.
-- [models/recipe](models/recipe/README.md): `Chart.cfg`, `Recipe.cfg` and `Landing.cfg` (a killed accept) hold; five break.
+- [models/recipe](models/recipe/README.md): `Chart.cfg`, `Recipe.cfg` and `Landing.cfg` (a killed accept) hold; `ShippedGate.cfg`, `ShippedMask.cfg`, `ShippedRollback.cfg`, `LandingNoJournal.cfg` and `LandingAnyLock.cfg` break.
 - models/work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
 - models/subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold.
 - models/subject-question: `sq-design.cfg` holds.
@@ -327,6 +328,3 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 
 - [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12 (two shapes, the four levels of 1.1.1, step grammar, code shape, activity node kind, external assessment runtime view, connections, engine data reading, loops that were skills, work instructions, and agent packs).
 - [run-lifecycle.md](run-lifecycle.md): part 8 (run version pinning, input version tracking, typed triggers and cycle rejection, other rules, person-wait steps, outside call deadlines, one retire act, runtime views 8.8 and 8.9, and node kinds 8.11).
-
-- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
-- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).
