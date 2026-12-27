@@ -58,6 +58,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-visibility-rubric-test.ts": plain("breaks each rule of check-visibility-rubric.ts on copies and temp ventures"),
   "packages/naive/src/checks/check-document-contents.ts": plain("what each activity's document must contain, held against the records that activity writes; it compares field paths against JSON Schemas and counts a gap, and settles nothing symbolic"),
   "packages/naive/src/checks/check-document-contents-test.ts": plain("breaks each rule of check-document-contents.ts on a copy of one row"),
+  "packages/naive/src/checks/check-document-contents-registers-test.ts": plain("breaks each rule on which functions have a register and on the numbers of its baseline, on a made-up tree; it compares counts and ids, not a term"),
   "packages/naive/src/store/postgres/shape/dated-test.ts": plain("a master record's periods on a real Postgres: it writes records and reads rows back, and settles nothing symbolic"),
   "packages/naive/src/checks/check-record-obligations.ts": plain("what each record type's class obliges and whether the repository keeps it; it counts and compares, and settles nothing symbolic"),
   "packages/naive/src/checks/check-record-obligations-test.ts": plain("breaks each class's obligations on a made-up record type and checks the counts against the real data model"),
