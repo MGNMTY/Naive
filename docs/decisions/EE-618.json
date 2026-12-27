@@ -1,0 +1,30 @@
+{
+  "id": "EE-618",
+  "date": "2026-12-26",
+  "decision": "Two processes may each ask a person about one field of one record. The person sees what stands now, and is asked again when somebody changed it meanwhile, so no answer is written over unseen and none is dropped. A field that a model or code changes belongs to one process.",
+  "why": "With every function's steps written, 49 pairs of processes change one field, most of them a project's dates, roles or milestones, and which of them a founder uses first is not known. Run for real, the second of two answers was dropped when the first had already settled the question. Torian agreed to it on 2026-12-26, as question 16: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "status": "in-force",
+  "related": [
+    "EE-484",
+    "EE-608",
+    "EE-606"
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/run-lifecycle.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ This view says how an element's work is written and run: the program of a level 
 | Founder and the people of a business | Work done in the business's name follows instructions a person put in force; nothing waits on them forever, and nothing a model writes decides what happens next. |
 | Role holders who answer person steps | Which tasks their role performs, and that a person step sits only where a value, a decision or a commitment is written. |
 | Actors who perform tasks (digital workers, Claude threads, Hermes, any harness) | One work instruction per step they take, compiled into their harness as an agent pack, and the tools their role's reach allows, no more. |
-| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions (claim only complete specs, never design in a build, shrink-only baselines). |
+| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions. |
 | Authors of every other view | One run kind, one trigger rule, one person-wait rule and one retire act to cite. |
 | Auditors | Every run pinned to a program version, every output naming the input versions it read, and every work instruction in force by a person's act. |
 
@@ -136,7 +136,7 @@ Each scenario is walked end to end, with its Mermaid sequence diagram, on a comp
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | The waiting run finishes on its start version; new runs start on the new one |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | What is due starts as a claimed run; bug paths `LoopRetryAnyFailure.cfg` and `WorkflowWaitSkip.cfg` |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg`, `ae-reassemble.cfg`, `fo-direct.cfg`, `fo-noorder.cfg`, `ro-every.cfg`, `ro-race.cfg`, `ro-silent.cfg`, `ae-strict.cfg` and `ae-loose.cfg` |
 | 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run, so a reply nobody approves holds up no other; bug paths `sr-end.cfg` (a change made during a run is never seen), `sr-onerun.cfg` (one silent customer holds up all), `sr-memory.cfg` (a wait nobody can see), `sr-all.cfg` (a run drafts for another customer) and `sr-second.cfg` (two runs for one case) are refused, and in the question `sq-each.cfg` (a card for every case), `sq-joins.cfg` (a case added after the person read it) and `sq-unkeyed.cfg` (an old yes starts new work) |
 | 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | One activity drafts a standard and has a person accept it, so it is split: the intake drafts, and each standard's own run asks; bug paths `si-whole.cfg` (one unanswered product holds up all), `si-forgets.cfg` (a no with a reason is never written again), `si-run.cfg` (the run that heard the no writes the next draft and asks about both), `si-half.cfg` (a draft nobody accepted is told), `si-early.cfg` (a draft changes while a person reads it) and `si-far.cfg` (a new maker is never told) are refused |
 | 9. A founder changes an answer | [answer-again](models/answer-again/README.md) | the old answer stands until the new one; bug paths `aa-withdraws.cfg` and `aa-secondrun.cfg` |
@@ -147,34 +147,35 @@ Each scenario is walked end to end, with its Mermaid sequence diagram, on a comp
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
 | 15. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
 | 16. A record appears while a run works | [last-look](models/last-look/README.md) | the run looks once more before it says done; bug paths `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` |
+| 17. Two processes ask about one field | [two-askers](models/two-askers/README.md) | the second question shows the first answer; bug paths `ta-unseen.cfg` and `ta-dropped.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
+[Rules and model check](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
+[Rules and model check](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
+[Rules and model check](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, built).
 
 ### 8.4 The other rules
 
-Rules: [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
+[Rules](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Rules, escalation ladder and model check: [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
+[Rules, escalation ladder and model check](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Rules: [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
+[Rules](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
+[Rules and model check](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
 ### 8.12 One run per subject
 
@@ -220,7 +221,7 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-What each of the 22 models checks is in [the models of this view](run-lifecycle.md#814-the-models-of-this-view). The configurations that hold and those that break (those of scenarios 6 to 14 are named there):
+What each model checks is in [the models of this view](run-lifecycle.md#814-the-models-of-this-view). The configurations that hold and those that break (those of scenarios 6 to 17 are named there):
 
 - models/activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
 - models/run-lifecycle: `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break.
@@ -230,22 +231,15 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/fan-out: `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg`, `fo-creates.cfg` and `fo-listens.cfg` hold.
 - models/request-owner: `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold.
 - models/person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
-- models/out-of-tries: `oot-design.cfg` holds.
-- models/last-look: `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break.
-- models/answer-again: `aa-design.cfg` holds.
-- models/missing-records: `mr-design.cfg` holds.
+- One configuration holds in each of models/out-of-tries `oot-design.cfg`, models/last-look `ll-design.cfg`, models/two-askers `ta-design.cfg`, models/answer-again `aa-design.cfg`, models/missing-records `mr-design.cfg`, models/subject-question `sq-design.cfg`, models/one-task-call `otc-design.cfg`, models/web-search `ws-design.cfg`, models/ask-first `af-design.cfg`.
 - models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - models/workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
 - models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.
 - models/recipe: `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break.
 - models/work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
 - models/subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold.
-- models/subject-question: `sq-design.cfg` holds.
 - models/split-intake: `si-design.cfg` and `si-chart.cfg` hold.
-- models/one-task-call: `otc-design.cfg` holds.
-- models/web-search: `ws-design.cfg` holds.
 - models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.
-- models/ask-first: `af-design.cfg` holds.
 
 ## Quality
 
@@ -278,6 +272,8 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
 | EE-608 | Two programs one action starts may write one record type when every write of both names what it does and they change no field both do. | `check-programs-shared-record-test.ts` |
+| EE-618 | Two processes may each ask a person about one field, and the second question is put again by what stands now. A field a model or code changes belongs to one process. | `two-askers-test.ts`, `check-programs-two-askers-test.ts` |
+| EE-617 | A process counts as writing a record type beside another process only where one of its steps writes it. | `check-programs-listed-is-no-write-test.ts` |
 | EE-607 | The limit on runs counts new runs, not every reader; it stays 20. | `check-programs-real-starts-test.ts` |
 | EE-606 | A run looks once more for new records before it says done, and asks a person only about the new ones. | `look-again-test.ts` |
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
@@ -332,4 +328,4 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 ## Folded out of this view
 
 - [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12.
-- [run-lifecycle.md](run-lifecycle.md): part 8, with the wording of the draft that was settled.
+- [run-lifecycle.md](run-lifecycle.md): part 8, with how the draft was settled.

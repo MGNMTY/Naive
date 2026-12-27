@@ -10,7 +10,7 @@ import { runPromise } from "../core/effect/run.ts";
 import { controlProblems, controlsOf, newRuns, readFanOut, type FanOutSetting } from "../engine/action-controls.ts";
 import type { Action } from "../engine/action-effects.ts";
 import { due, type DueProgram, type WorkflowRun } from "../engine/due.ts";
-import { activity, process, unchecked, unwritten, type Program } from "../engine/program/program.ts";
+import { activity, process, task, unchecked, unwritten, type Program } from "../engine/program/program.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { Bet } from "../records/types/bet.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
@@ -18,9 +18,9 @@ import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { asWritten, unionProblems } from "./check-programs.ts";
 
-const prog = (id: string, o: { readonly listens?: readonly RecordHandle[], readonly reads?: readonly RecordHandle[], readonly writes?: readonly RecordHandle[] }): Program =>
+const prog = (id: string, o: { readonly listens?: readonly RecordHandle[], readonly reads?: readonly RecordHandle[], readonly writes?: readonly RecordHandle[], readonly drafts?: RecordHandle }): Program =>
   process({ id: elementId(id), level: 3 }, {
-    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: {} }) },
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: o.drafts ? { [`${id}.N1.N1`]: task.worker.generate({ title: "draft", reads: [], writes: o.drafts.id, schema: o.drafts.schema, prompt: { id: "g", text: "Draft" } }) } : {} }) },
     triggers: o.listens ? o.listens.map((type) => ({ kind: "record-state", type, state: "created" })) : [{ kind: "request" }],
     inputs: (o.reads ?? []).map((r) => ({ type: r.id, required: true })),
     writes: o.writes ?? [],
@@ -62,7 +62,7 @@ test("two readers that wait for one missing record are both due the moment it is
 });
 
 test("so two readers of one written record that both write another are still refused, and the limit counts neither", () => {
-  const programs = asWritten([prog(A, { writes: [Budget] }), prog(B, { reads: [Budget], writes: [Goal] }), prog(C, { reads: [Budget], writes: [Goal] })]);
+  const programs = asWritten([prog(A, { writes: [Budget] }), prog(B, { reads: [Budget], drafts: Goal }), prog(C, { reads: [Budget], drafts: Goal })]);
   const { fan_out, unordered } = controlsOf(programs, cap, start(A));
   assert.deepEqual([fan_out.programs, unordered], [[A], [{ record: "goal", writers: [B, C] }]]);
   assert.ok(controlProblems(programs, cap).some((p) => p.includes(B) && p.includes(C) && p.includes("AE-3")));

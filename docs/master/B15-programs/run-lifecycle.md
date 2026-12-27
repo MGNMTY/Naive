@@ -126,6 +126,16 @@ Model [`LastLook.tla`](models/last-look/LastLook.tla), one run and up to five re
 | ll-asksall (it goes back for every record) | breaks AskedOnce in 4 steps: the second try asks about the first record again |
 | ll-forever (it never asks a person) | breaks Bounded: a record comes after each try, and the run goes round |
 
+**Two questions about one field.** Two processes may each ask a person about one field of one record ([EE-618](../../decisions/EE-618.json)). An answer is judged by the record as it stands when it comes. Where somebody else changed that field meanwhile to something else, nothing is written: the question is put again, shows what stands now and says why. That holds also when the other answer settled what this process asked for. A person who says what already stands is not asked again, and a no leaves the field as it is. A field a model or code changes belongs to one process, which [the check on what one action sets off](what-an-action-sets-off.md) holds.
+
+Model [`TwoAskers.tla`](models/two-askers/TwoAskers.tla), three processes and one field.
+
+| Config | Result |
+|---|---|
+| ta-design | holds, 461 distinct states: nothing a person said is written over unseen or dropped, and each question is put at most once more for each other process |
+| ta-unseen (the answer is written whatever stands) | breaks NothingUnseen in 2 steps: the second answer lands over the first, which its question never showed |
+| ta-dropped (the question counts as settled) | breaks NoneDropped in 2 steps: the first answer is written, and the second is thrown away |
+
 **An answer a person changes.** A process may say how an answer it took is changed (`again` on the person task). The founder names the answer, and the process asks the same question again. The old answer stays in force until a new yes changes it, and a no leaves it as it is. The run that asked goes on with the rest of the process itself, so a crash after the answer never leaves the rest resting on the old one. A process that does not say how is left out, because something may have acted on the answer already. Which answers may be changed in each function is not built, except in 1.1.1, 3.1.1 and 8.3.4.
 
 Model [`AnswerAgain.tla`](models/answer-again/AnswerAgain.tla), one process and four answers.
@@ -466,6 +476,7 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
 | [out-of-tries](models/out-of-tries/OutOfTries.tla) | A run out of tries goes on once a person writes the record by hand, and never because a program did ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `oot-design.cfg` holds; `oot-deaf.cfg` and `oot-echo.cfg` break |
 | [last-look](models/last-look/LastLook.tla) | A run looks once more for records that came since it read before it says done ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break |
+| [two-askers](models/two-askers/TwoAskers.tla) | Two processes ask a person about one field, and the second question is put again by what stands now ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ta-design.cfg` holds; `ta-unseen.cfg` and `ta-dropped.cfg` break |
 | [answer-again](models/answer-again/AnswerAgain.tla) | An answer a person changes stands until the new one is taken, and the same run works the rest out from it ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `aa-design.cfg` holds; `aa-withdraws.cfg` and `aa-secondrun.cfg` break |
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |

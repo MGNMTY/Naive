@@ -1,0 +1,94 @@
+{
+  "id": "two-askers",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-484"
+  ],
+  "no_design": "It repairs one step of the run lifecycle the programs view already has, and narrows what an existing check refuses. No record, screen or question is added. The loop it makes, a question put again, has a checked model, two-askers.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Workflow.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "two questions about one field, answered in either order: the second is put again by what stands now, and then the person's word counts",
+        "test": "packages/naive/src/engine/program/two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the same where the first answer settled what the second process asked for",
+        "test": "packages/naive/src/engine/program/two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the same where the second process asks only while the field is empty",
+        "test": "packages/naive/src/engine/program/two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a no to the question that is put again leaves the first answer as it is",
+        "test": "packages/naive/src/engine/program/two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two answers that say the same are not asked about again",
+        "test": "packages/naive/src/engine/program/two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two that each ask a person about one field pass",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a field a model or code changes in either is refused, whichever comes first",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a field a program both asks about and changes by itself is refused",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "one field each asks about does not excuse another that a model changes",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "what a yes writes beside the record it is about is no answer to it",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a model's change of the records it raised itself still clashes with a question about any of them",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the refusal says how to settle it",
+        "test": "packages/naive/src/checks/check-programs-two-askers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/two-askers-test.ts",
+      "packages/naive/src/checks/check-programs-two-askers-test.ts"
+    ],
+    "skeleton": "7354340b9cd0ddf7fe5061b5c24583ad818c8286",
+    "frozen": [
+      "packages/naive/src/engine/program/two-askers-test.ts",
+      "packages/naive/src/checks/check-programs-two-askers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp",
+    "models": [
+      "two-askers"
+    ]
+  }
+}

@@ -29,7 +29,7 @@ import { out } from "../core/effect/print.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, follows, newRuns, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
-import type { CauseEdge } from "../engine/action-effects.ts";
+import { overlap, type CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import type { Act } from "../engine/program/acts.ts";
 import { completerOf, leavesOf } from "../engine/program/ask-first.ts";
@@ -210,36 +210,46 @@ const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => 
 };
 
 /**
- * The act of every write of a record type by a program's tasks, or null for a write that carries none. A person's yes may
- * write records of other types (`puts`), and each of those has an act of its own. Pure.
+ * The act of every write of a record type by a program's tasks, or null for a write that carries none, and whether it is
+ * a person's answer about that record. A person's yes may write records of other types (`puts`), and each of those has an
+ * act of its own. Pure.
  */
-const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly (Act | null)[] =>
-  Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (Act | null)[] => {
-    if (t.kind === "sources") return typed(t.of).includes(type) ? [null] : [];
+const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly { readonly act: Act | null; readonly answer: boolean }[] => {
+  const by = (act: Act | null | undefined, answer = false) => ({ act: act ?? null, answer });
+  return Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t) => {
+    if (t.kind === "sources") return typed(t.of).includes(type) ? [by(null)] : [];
     if (!typed(writesOfTask(t)).includes(type)) return [];
-    if (t.kind !== "person") return [("act" in t && t.act) || null];
-    return [...(typed([t.writes]).includes(type) ? [t.act ?? null] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [x.act] : [])];
+    if (t.kind !== "person") return [by("act" in t ? t.act : null)];
+    return [...(typed([t.writes]).includes(type) ? [by(t.act, true)] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [by(x.act)] : [])];
   });
+};
 
 /**
  * Whether a program only ever makes new records of a type: every write of it carries a create act
  * (../engine/program/acts.ts), which leaves a record that is there already as it stands. Pure.
  */
 const onlyCreates = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  !carried.has(type) && actsOn(p, type, typed).every((act) => act?.act === "create");
+  !carried.has(type) && actsOn(p, type, typed).every(({ act }) => act?.act === "create");
 
-/** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
-const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[] } | null => {
+/**
+ * The fields of a type a program's modify acts change, of any record and of only those it raised, and the ones of them that
+ * only a person's answer changes, or null when one of its writes carries no act. What a yes writes beside its own record
+ * (`puts`) is not shown to the person as it stands, so it is no answer to it. Pure.
+ */
+const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly asked: readonly string[] } | null => {
   const any: string[] = [], raised: string[] = [];
-  for (const act of actsOn(p, type, typed)) {
+  const others: string[] = [];
+  for (const { act, answer } of actsOn(p, type, typed)) {
     if (!act) return null;
-    if (act.act === "modify") (act.raisedHere ? raised : any).push(...act.owns);
+    if (act.act !== "modify") continue;
+    (act.raisedHere ? raised : any).push(...act.owns);
+    if (!answer) others.push(...act.owns);
   }
-  return carried.has(type) ? null : { any, raised };
+  return carried.has(type) ? null : { any, raised, asked: [...any, ...raised].filter((k) => !others.some((l) => overlap(k, l))) };
 };
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
-  const ids = actsOn(p, type, typed).map((act) => act?.ids ?? null);
+  const ids = actsOn(p, type, typed).map(({ act }) => act?.ids ?? null);
   return carried.has(type) || ids.includes(null) ? null : ids.flatMap((id) => id ?? []);
 };
 
@@ -295,7 +305,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     reads: new Set(typed(reads)),
     listens: new Set(waits.map((t) => t.type.id)),
     wakes: new Map(waits.filter((t) => waits.every((u) => u.type.id !== t.type.id || u.fields)).map((t) => [t.type.id, waits.flatMap((u) => u.type.id === t.type.id ? u.fields ?? [] : [])])),
-    sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
+    sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [], asked: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
     after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
