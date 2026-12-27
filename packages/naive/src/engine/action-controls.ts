@@ -122,15 +122,15 @@ export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or
- * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one names its records and the other only
- * lists the type, which is held to those names once a task writes it. A create never lands on a record that is there, so the second of two asks for one id
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one only lists the type
+ * and no task of it writes one (EE-617). A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
+  if (a.planned?.has(record) || b.planned?.has(record)) return true;
   if (a.creates.has(record) && b.creates.has(record)) return true;
   const m = a.ids?.get(record), n = b.ids?.get(record);
   if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
-  if ((m && b.planned?.has(record)) || (n && a.planned?.has(record))) return true;
   const p = a.changes?.get(record), q = b.changes?.get(record), bothAsk = (k: string, l: string) => Boolean(p?.asked?.includes(k) && q?.asked?.includes(l));
   // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
   const clash = (k: string, l: string) => overlap(k, l) && !bothAsk(k, l);

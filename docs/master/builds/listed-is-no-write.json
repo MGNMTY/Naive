@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "55f361d54446fed3e0e4906c30659d1a3c027a86",
     "frozen": [
       "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
     ],
