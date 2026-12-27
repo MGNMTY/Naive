@@ -476,6 +476,16 @@ test("an offer that is already served gets its next plan beside the live one, wh
   assert.equal(back.asked.length, 0); assert.match(lowered(back), /practice-offer-system-2 is no longer needed, and only a person can retire a plan/);
 }, {}, () => [WORKER, CARRIER], { ...FILL, parts: [WORKER, CARRIER, { ...FOB, owner: "Second owner" }] }));
 
+test("a plan that startup begins while it is being written again is left as startup has it, and the offer gets its next plan beside it", () => agreed(async (b) => {
+  b.set("service-offer", "practice-offer", { includes: [ONE, TWO, THREE] });
+  let begun: Rec | undefined;
+  // Startup (5.3.2.N1) moves the agreed plan on after this run read it and before the model answers.
+  b.model = () => { if (!begun) { b.set("service-system", SYSTEM, { status: "starting", updated: TODAY }); begun = system(b); } return [WORKER, CARRIER, LADDER]; };
+  const p = await b.run("practice-offer", AS_IT_IS);
+  assert.deepEqual(system(b), begun, "nothing of what startup wrote is written over");
+  const next = system(b, `${SYSTEM}-2`);
+  assert.deepEqual([p.trace.outcome, next["status"], next["replaces"], next["parts"]], ["done", "planned", SYSTEM, [WORKER, CARRIER, LADDER]], p.trace.why);
+}));
 test("each offer has its own plan and its own request, and a run touches no other offer's (cases 12 and 44)", () => business({ "service-offer": [OFFER, { ...OFFER, id: "second-offer", name: "Second offer", includes: [TWO] }] }, ({ inputs }) => (inputs["promises"] as string[]).includes(ONE) ? [WORKER, CARRIER] : [CARRIER], async (b) => {
   await b.run("practice-offer", YES);
   assert.deepEqual(b.all("service-system").map((s) => s["id"]), [SYSTEM]);
