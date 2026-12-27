@@ -61,9 +61,9 @@ Moved verbatim to [decision-steps-and-lifecycle.md](decision-steps-and-lifecycle
 Each decision record is a node of the `decision` kind, with five states:
 
 - **Absent.** Nobody has proposed the decision yet.
-- **Open.** The decision asks its question and waits for a person.
+- **Open.** The decision asks its question and waits for its decider: a person, or Naive within a limit the business set.
 - **Deferred.** A person set the question aside. It still waits.
-- **Decided.** A person approved an answer. A changed answer is the decision's next version, so the decision stays decided.
+- **Decided.** A person approved an answer, or Naive decided within a limit the business set. A changed answer is the decision's next version, so the decision stays decided.
 - **Withdrawn.** A person took the question off the table. Nothing reopens a withdrawn decision, so the same question asked again is a new decision.
 
 Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. A decision within a limit the business set may be Naive's own (EE-542; the limits are not built). Until then only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
@@ -227,7 +227,7 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 
 | Stakeholder | Concern |
 |---|---|
-| The founder and every person who decides | Every decision of the business waits for them and is theirs alone; a model frames, scores and recommends, never decides. |
+| The founder and every person who decides | A decision waits for them where the law needs a person or the business has said so. Naive decides the rest within the business's limits (EE-542). A model frames, scores and recommends, and never decides. |
 | Role holders | Which decisions are addressed to their role, and that reopening a decision built on is guarded. |
 | Actors and models | What they may draft (a frame, a score, an argument) and that a draft of a decide, revise, withdraw or reopen is held for a person. |
 | Builders of Naive | One decision kind and one argument kind, with their contracts and models, that every deciding element uses. |
@@ -337,7 +337,7 @@ How each face above is met, taken from the same kind contracts. Each row names i
 
 | Quality | Target | Measured by |
 |---|---|---|
-| Authority | No decision is decided, revised, withdrawn or reopened by anything but a person. | `ByPerson` and `OnlyPersonDecides` hold; the door's held draft (built for decisions, EE-058). |
+| Authority | Until the business sets limits (EE-542), no decision is decided, revised, withdrawn or reopened by anything but a person. | `ByPerson` and `OnlyPersonDecides` hold; the door's held draft (built for decisions, EE-058). |
 | Currency | A decision is made on the facts and the rationale as they stand when it is made. | `DecidedOnCurrentFacts` and `DecidedOnCurrentRationale` hold; neither is built. |
 | Boundedness | Child decisions and argument chains stop at a depth limit; a wait on a person escalates. | `DepthBounded` and `WaitBounded` hold; not built. |
 | Traceability | Every decision keeps its rationale as arguments, rendered on demand. | The argument kind (not built). |
