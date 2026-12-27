@@ -210,7 +210,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of obligations, risks, filings and legal matters. Finance writes policies and controls for its own activities (FND-1). |
 | The relationships view | An investor's or lender's relationship is committed there on Finance's request. |
 | The channels and connections view | Each rail is read through a connection (`C5:connection`). |
-| The ownership view | Master records and folders for the 22 record types. |
+| The ownership view | Where the records live for the 22 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The six lifecycle shapes the kinds use, and the InvoicePayment model. |
 
 ## Models

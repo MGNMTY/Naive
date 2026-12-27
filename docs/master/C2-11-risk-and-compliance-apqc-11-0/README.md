@@ -218,7 +218,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Finance view | Pays filing fees (`C2.9:payment`); writes its own policies, controls and control tests (FND-1). |
 | The External relationships view | Owns the copies of the out log sent to its own roles, the regulator relationship and counsel. |
 | The venture view | Rules R1 to R10; owner of policy, control, decision rights and the publication policy. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | The needs view | The placing procedure that widens 11.3.4 before adding an element. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The lifecycle shapes the kinds use. |
 
