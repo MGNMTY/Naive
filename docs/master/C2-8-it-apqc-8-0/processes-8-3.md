@@ -10,7 +10,7 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 8.3.1 Develop IT compliance, risk, and security strategy (APQC 20707)
 
-Definition: Sets how much IT risk the business accepts, what compliance it aims for, and asks Risk and compliance to record IT's risks and controls. (drafted, person confirms)
+Definition: Sets how much IT risk the business accepts, what compliance it aims for, writes IT's own controls, and asks Risk and compliance to record IT's risks. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -23,7 +23,7 @@ Definition: Sets how much IT risk the business accepts, what compliance it aims 
 | 8.3.1.7 Identify systems to support compliance | the connections that support compliance, named |
 | 8.3.1.8 Identify and evaluate IT risk | IT risks found, as requests to add them to the risk register |
 | 8.3.1.9 Evaluate IT-related risks resiliency | resilience of each risk, evaluated |
-| 8.3.1.10 Create IT risk mitigation strategies and approaches | mitigation strategies, as requests for controls |
+| 8.3.1.10 Create IT risk mitigation strategies and approaches | mitigation strategies, written as IT's own controls |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -66,14 +66,14 @@ APQC note (verbatim): "Developing resilience strategies across IT and cybersecur
 
 ### 8.3.3 Control IT risk, compliance, and security (APQC 20721)
 
-Definition: Assesses IT threats against the business's obligations and asks Risk and compliance for the policy, controls and training that meet them. (drafted, person confirms)
+Definition: Assesses IT threats against the business's obligations, writes the IT policies and controls that meet them, and asks Human capital for the training. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
 | 8.3.3.1 Evaluate enterprise regulatory and compliance obligations | enterprise obligations, evaluated for IT |
 | 8.3.3.2 Analyze IT security threat impact | the impact of security threats |
-| 8.3.3.3 Create and maintain IT compliance requirements | IT compliance requirements, as requests for controls |
-| 8.3.3.4 Create and maintain IT security policies, standards, and procedures | IT security policies, standards and procedures, as requests to Risk and compliance for policy (R4) |
+| 8.3.3.3 Create and maintain IT compliance requirements | IT compliance requirements, written as IT's own controls |
+| 8.3.3.4 Create and maintain IT security policies, standards, and procedures | IT security policies, standards and procedures, written as IT's own policies |
 | 8.3.3.5 Develop and deploy risk management training | risk training, as a request to Human capital |
 | 8.3.3.6 Establish risk reporting capabilities and responsibilities | risk reporting duties, as a decision |
 | 8.3.3.7 Establish communication standards | communication standards, as part of that decision |
@@ -84,14 +84,14 @@ Definition: Assesses IT threats against the business's obligations and asks Risk
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a new obligation, threat or connection, or the quarterly review |
-| End state | threats assessed; a request raised for every gap |
+| End state | threats assessed; a policy, a control or a request for training for every gap |
 | Primary output | it-threat-assessment |
 | Outputs | it-threat-assessment (Computed); policy (Stored, IT's own); control (Stored, IT's own); request: training (Request); decision: risk reporting (Decision) |
 | Inputs | obligation (boundary); risk (boundary); policy (boundary); control (boundary); connection (function); configuration-item (function); permission (own) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | threats with a control |
-| Done conditions | every connection and critical item was assessed [code: count]; every gap has a request [code: reference check] |
+| Done conditions | every connection and critical item was assessed [code: count]; every gap has a policy, a control or a request for training [code: reference check] |
 
 APQC note (verbatim): "Ensuring effective control over IT and cybersecurity risks, compliance obligations, and security measures. Formulate and execute guidelines in line with regulatory bodies and organizational security objectives. Implement proactive measures such as threat intelligence, vulnerability management, and OT-specific controls to safeguard the organization's IT and OT environments. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI)."
 
@@ -127,7 +127,7 @@ Definition: Reviews how the business's data and systems are protected and decide
 |---|---|
 | 8.3.5.1 Assess IT regulatory and confidentiality requirements and policies | regulatory and confidentiality requirements, read from obligations and policy |
 | 8.3.5.2 Create IT security, privacy, and data protection risk governance | data protection risk governance, as a decision |
-| 8.3.5.3 Define IT data security and privacy policies, standards, and procedures | data security and privacy policies, as requests for policy |
+| 8.3.5.3 Define IT data security and privacy policies, standards, and procedures | data security and privacy policies, written as IT's own policies |
 | 8.3.5.4 Review and monitor physical and logical IT data security measures | physical and logical data security measures, reviewed |
 | 8.3.5.5 Review and monitor application security controls | application security controls, reviewed |
 | 8.3.5.6 Review and monitor IT physical environment security controls | physical environment controls, reviewed against Assets' access grants |
