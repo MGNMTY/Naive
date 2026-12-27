@@ -16,12 +16,12 @@
 // This file is plain code with no Effect: the child has no read grant to the effect package. The host's run of a
 // realm is the Effect program (sandbox.ts). Imports nothing in the repository.
 
-import { newQuickJSWASMModuleFromVariant } from "quickjs-emscripten-core";
 import type { DisposableFail, DisposableSuccess, QuickJSContext, QuickJSHandle, QuickJSSyncVariant, QuickJSWASMModule } from "quickjs-emscripten-core";
-import * as variantModule from "@jitl/quickjs-wasmfile-release-sync";
 
 export type RealmCall = { input: string; knobs: string; mode: "run" | "exports" };
-export type RealmJob = { prelude: string; script: string; callMs: number; memoryMb: number; calls: RealmCall[] };
+/** The URLs of the two packages the realm imports, each where it really is. */
+export type RealmPackages = { core: string; variant: string };
+export type RealmJob = { packages: RealmPackages; prelude: string; script: string; callMs: number; memoryMb: number; calls: RealmCall[] };
 export type RealmResult = { ok: true; value: string } | { ok: false; reason: string };
 
 /** QuickJS's own stack limit for one call. Without it deep recursion overflows the wasm stack and traps the
@@ -45,12 +45,15 @@ export const NO_CODE_GENERATION = `"use strict";
 
 // Under nodenext the package's CommonJS types make its default export a namespace; Node's ESM entry gives the
 // variant itself as the default. Reading `default` once, and once more when it is still the namespace, covers both.
-const variant = ((m: unknown): QuickJSSyncVariant => {
+const variantOf = (m: unknown): QuickJSSyncVariant => {
   const inner = (m as { default?: unknown }).default ?? m;
   return ((inner as { default?: unknown }).default ?? inner) as QuickJSSyncVariant;
-})(variantModule);
+};
 
-const load = (): Promise<QuickJSWASMModule> => newQuickJSWASMModuleFromVariant(variant);
+// The host names the packages by URL: by name, Node would look them up through a node_modules that is a link in a git
+// worktree sharing its packages, which this process may not read.
+const load = (packages: RealmPackages): Promise<QuickJSWASMModule> => Promise.all([import(packages.core) as Promise<typeof import("quickjs-emscripten-core")>, import(packages.variant)])
+  .then(([core, variant]) => core.newQuickJSWASMModuleFromVariant(variantOf(variant)));
 
 type Evaluated = DisposableSuccess<QuickJSHandle> | DisposableFail<QuickJSHandle>;
 const failed = (r: Evaluated): r is DisposableFail<QuickJSHandle> => r.error !== undefined;
@@ -125,9 +128,9 @@ export const runBatch = (job: RealmJob): Promise<RealmResult[]> => {
     for (let k = i; k < job.calls.length; k++) {
       const { result, broken } = runCall(mod, job, job.calls[k]);
       results.push(result);
-      if (broken) return load().then((fresh) => from(fresh, k + 1));
+      if (broken) return load(job.packages).then((fresh) => from(fresh, k + 1));
     }
     return Promise.resolve(results);
   };
-  return load().then((mod) => from(mod, 0));
+  return load(job.packages).then((mod) => from(mod, 0));
 };
