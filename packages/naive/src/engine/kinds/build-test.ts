@@ -165,7 +165,7 @@ test("a build whose spec freezes its tests merges only with those tests and that
   assert.deepEqual(from("right", body("a + b")), merges);
   assert.deepEqual(from("wrong", body("a - b")), stopped("encoded", `test/${TEST}`));
   assert.deepEqual(from("weakened", { ...body("a - b"), [TEST]: asserts(-1) }), stopped("encoded", "frozen/b2"), "the test was bent to the code");
-  assert.deepEqual(from("amended", { ...body("a + b"), ...record({ skeleton, edge_cases: [{ source: "x", case: "a new one", test: TEST }] }) }), stopped("modeled", "spec-hash/b2"));
-  assert.deepEqual(from("thawed", { ...body("a - b"), [TEST]: asserts(-1), ...record({ skeleton, frozen: [] }) }), stopped("modeled", "spec-hash/b2"), "the frozen list is part of the spec");
+  assert.deepEqual(from("amended", { ...body("a + b"), ...record({ skeleton, edge_cases: [{ source: "x", case: "a new one", test: TEST }] }) }), stopped("modeled", "agreed/b2", "spec-hash/b2"));
+  assert.deepEqual(from("thawed", { ...body("a - b"), [TEST]: asserts(-1), ...record({ skeleton, frozen: [] }) }), stopped("modeled", "agreed/b2", "spec-hash/b2"), "the frozen list is part of the spec");
   assert.deepEqual(from("not-agreed", { ...body("a + b"), ...record({ skeleton, agreed_by: "" }) }), stopped("modeled", "agreed/b2"));
 });

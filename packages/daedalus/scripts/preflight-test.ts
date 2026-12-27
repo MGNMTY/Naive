@@ -11,7 +11,7 @@ import { ProcessFake } from "../../effect-base/src/process.ts";
 import { runPromise } from "../../effect-base/src/run.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { ClaimRefs, ClaimRefsGit, expireClaims, preflightClaims, releaseClaim, takeClaim } from "./claims.ts";
-import { kindOf, noSpecAdded, preflight, readiness, report, specHash, verified, viewFolder, wellFormedAgreement, type BuildRecord, type BuildSpec, type FiveStepEntry, type Main, type SpecEvidence } from "./preflight.ts";
+import { BuildRecord, frozenChanged, kindOf, noSpecAdded, preflight, readiness, report, specHash, verified, viewFolder, wellFormedAgreement, type BuildSpec, type FiveStepEntry, type Main, type SpecEvidence } from "./preflight.ts";
 
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-15", lines: [{ paths: "packages/naive/src/engine/kinds/**", verdict: "keep", why: "kinds" }] };
 const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"], ["EE-9", "proposed"]]), noSpec: new Set(["b5", "b6"]) };
@@ -247,7 +247,7 @@ const twoAgents = async (body: (claude: Agent, hermes: Agent, github: { answers:
           git(dir, "commit", "--quiet", "--message", `${b}\n\nClaim: ${b} ${id}`);
           git(dir, "push", "--quiet", "--force", "origin", `${name}/${b}`);
         },
-        check: (b) => runPromise(preflightClaims(dir, "origin/main", `${name}/${b}`, [b], false)),
+        check: (b) => runPromise(preflightClaims(dir, "origin/main", `${name}/${b}`, [b], false, { BuildRecord, frozenChanged })),
       };
     };
     await body(agent("claude"), agent("hermes"), { answers: (up) => up ? rmSync(join(ws, "github-is-down")) : writeFileSync(join(ws, "github-is-down"), "") });
