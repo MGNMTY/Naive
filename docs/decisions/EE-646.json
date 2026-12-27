@@ -1,0 +1,25 @@
+{
+  "id": "EE-646",
+  "date": "2026-12-27",
+  "decision": "Once a process hands a record on, it no longer changes that record, and one later process takes it over. The later process's first change may itself be the hand-over. Each step says in which states of the record it writes, and the door refuses it in any other. From this it follows that when something the record rests on changes after the hand-over, the process that made it leaves the record alone and raises a request that says what changed, and the later process that waits for such requests answers it in the record.",
+  "why": "Without it the check names two processes that change one field of one record as a clash, also where the first is finished with the record before the second begins. It was raced on files and on Postgres before it was agreed. A first process that kept writing lost the later change in 8 of 16 races, always when it wrote last, and on Postgres nobody was told. One that stopped lost none in 32. Where the later process takes over with its first change none was lost in 40. A change that arrived after the hand-over reached the record in all 12 races in which a later process waited for the request, and in none of 4 in which none did. Torian agreed to it on 2026-12-27, as question 24: \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD).",
+  "status": "in-force",
+  "related": [
+    "EE-484",
+    "EE-608",
+    "EE-617",
+    "EE-618"
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/handed-on-test.ts"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
