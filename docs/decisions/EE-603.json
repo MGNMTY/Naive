@@ -1,0 +1,23 @@
+{
+ "id": "EE-603",
+ "date": "2026-12-26",
+ "decision": "The gap answers that are the same for every record type are written once, and each record type answers only its own. This narrows EE-341, which asks every node kind for all 12 answers. It covers the kinds built from a record schema's lifecycle; a view and a kind written by hand still answer all 12. The shared answers are one table of 12 rows in docs/master/README.md. Seven of them hold for every record type (rows 1, 2, 4, 6, 8, 9 and 12). Four count for a type only while its lifecycle keeps a rule the check reads: it does not start itself (3), it waits for no system or party outside (5), it is not done without a person's yes (7), and every state leads to an end (11). Where a rule does not hold, the type answers that row itself. Row 10, when two records are about the same thing and what happens to the second, is always the type's own. A type's table holds its own rows and may add a row where its answer differs. The check fails for a type with a row of its own unanswered, and counts no shared answer when the shared table is missing or a row short. The list of kinds without a table still only shrinks. Not built.",
+ "why": "Torian, 2026-12-26 18:43Z (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn): \"Go with recommendations\", answering a list whose question 12 was that answers that are the same for every record type are written once, so 98 are left to write instead of 1,020 (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). The question named the idea and the count; which rows are shared, and the four rules, are how the check holds it. One function builds every record kind from its schema, so one machine and one door already answer most questions alike, and 21 copies of the same words would look like thought where there is none.",
+ "status": "in-force",
+ "related": [
+  "EE-341",
+  "EE-485"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/README.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "check",
+  "target": "packages/daedalus/src/checks/check-gap-table.ts"
+ }
+}
