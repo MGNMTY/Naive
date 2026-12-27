@@ -1,0 +1,61 @@
+{
+  "id": "offering-phase-kinds",
+  "realizes": [
+    "C2.2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "the Products view names the offering as a record whose transitions table and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "product",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Product-design.cfg",
+        "bug_cfgs": [
+          "Product-anyone.cfg",
+          "Product-norecheck.cfg",
+          "Product-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Product-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts"
+      },
+      {
+        "source": "Product-norecheck.cfg",
+        "case": "an offering somebody sent back to Discovery is not moved to Beachhead by a write judged before that",
+        "test": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+      },
+      {
+        "source": "Product-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB"
+  }
+}
