@@ -1,0 +1,736 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release.schema.json",
+  "title": "Release",
+  "description": "A release of one business, its static shell, in two files. <business>/.release/release.json is the manifest: every confirmed record frozen in with its date and who confirmed it, what stays live, the route table and the frozen command answers. <business>/.release/card.json is the release card, the few numbers a reader sees first, assembled from the manifest. A file with headline is the card and any other is the manifest. packages/naive/src/router/orchestration/releases.ts writes both and its header states the rules by id (C-11, C-13, C-17, H-4, O-7).",
+  "type": "object",
+  "required": [
+    "venture",
+    "name",
+    "phase",
+    "release",
+    "built_at",
+    "packages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The id of the business"
+    },
+    "name": {
+      "type": "string",
+      "description": "The business's name"
+    },
+    "phase": {
+      "$ref": "phase.schema.json",
+      "description": "The phase the business was in"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "The release id: a hash of what the release holds, so the same business gives the same id"
+    },
+    "built_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was built, by the clock"
+    },
+    "now": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the release was built as of, an input (--now)"
+    },
+    "key": {
+      "type": "object",
+      "description": "What the release and its cache are keyed by (C-17). A change to any part starts the cache fresh",
+      "required": [
+        "framework",
+        "packages",
+        "model"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "framework": {
+          "type": "string",
+          "description": "The framework version (packages/naive/src/records/VERSION)"
+        },
+        "packages": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "A hash of every package definition"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The model named in MENTURA_MODEL, or null when none was"
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "record",
+          "route",
+          "route_template",
+          "as_of",
+          "confirmed_by",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The record's path in the business folder"
+          },
+          "record": {
+            "type": "string",
+            "description": "Its record type"
+          },
+          "route": {
+            "type": "string",
+            "description": "Its route"
+          },
+          "route_template": {
+            "type": "string",
+            "description": "The route in the route table, with [id] for an item of a collection"
+          },
+          "id": {
+            "type": "string",
+            "description": "The item's id, when the record is an item of a collection"
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When a person confirmed it. Null for a decision that records no approval time"
+          },
+          "confirmed_by": {
+            "type": "string",
+            "description": "Who confirmed it"
+          },
+          "withheld_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the private fields left out of the frozen copy"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The sha256 of the frozen copy"
+          }
+        }
+      },
+      "description": "Every confirmed record frozen in, by file. The frozen copy is at .release/records/<file>"
+    },
+    "holes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "file",
+          "record",
+          "route",
+          "route_template",
+          "why",
+          "live",
+          "to_freeze"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "decision",
+              "money",
+              "stream",
+              "attribute"
+            ],
+            "description": "decision: an open decision. money: a money account. stream: append-only activity. attribute: one field another system masters"
+          },
+          "name": {
+            "type": "string",
+            "description": "The hole's name: a decision's id, an item's id, a stream's folder or a route and its field"
+          },
+          "file": {
+            "type": "string",
+            "description": "The file it is read from"
+          },
+          "record": {
+            "type": "string",
+            "description": "Its record type"
+          },
+          "route": {
+            "type": "string",
+            "description": "Its route"
+          },
+          "route_template": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The route in the route table, or null for a stream found as a folder"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it stays live"
+          },
+          "live": {
+            "type": "string",
+            "description": "The command or place that reads it live"
+          },
+          "to_freeze": {
+            "type": "string",
+            "description": "What would let a later release hold it"
+          },
+          "decides": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "decision only: the record type it decides, or null when it names none"
+          },
+          "field": {
+            "type": "string",
+            "description": "attribute only: the field that is mastered elsewhere"
+          },
+          "stream": {
+            "type": "string",
+            "description": "stream only: the stream's id"
+          }
+        }
+      },
+      "description": "What stays live, each named with where to read it (C-11, C-14)"
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file's path in the business folder"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it was left out"
+          },
+          "fix": {
+            "type": "string",
+            "description": "The command that would let it in, when there is one"
+          }
+        }
+      },
+      "description": "Files that are not in the release, each with why"
+    },
+    "withheld": {
+      "type": "object",
+      "description": "How much private material was held back. A count and never a name",
+      "required": [
+        "private_records",
+        "private_folder_files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "private_records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records marked private"
+        },
+        "private_folder_files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Files under _private/"
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "route",
+          "kind",
+          "in"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "description": "The route"
+          },
+          "kind": {
+            "enum": [
+              "record",
+              "command"
+            ],
+            "description": "Whether the route is a record's or a command's"
+          },
+          "in": {
+            "enum": [
+              "release",
+              "hole",
+              "empty",
+              "left out"
+            ],
+            "description": "release: the release answers it. hole: it stays live. empty: nothing to hold when it was built. left out: a type that never ships"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it is where it is"
+          },
+          "live": {
+            "type": "string",
+            "description": "hole only: the command that reads it live"
+          },
+          "record": {
+            "type": "string",
+            "description": "record only: the record type"
+          },
+          "collection": {
+            "enum": [
+              "list",
+              "item"
+            ],
+            "description": "record only: whether the route is a collection's list or one item of it"
+          }
+        }
+      },
+      "description": "The route table as the release holds it"
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "The ids of the items known when it was built, by collection route (N-10). An id is null for a decided decision kept outside decisions/, which the writer lists without its id"
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "result",
+          "built_from"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "description": "What the command answered. Its shape is the command's own"
+          },
+          "built_from": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "The release id the answer was computed for. It stays when an item is added later"
+          }
+        }
+      },
+      "description": "The answers of the commands that read only confirmed records, by route, run when it was built (H-4)"
+    },
+    "incremental": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "route",
+          "file",
+          "from",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "description": "The route that was added"
+          },
+          "file": {
+            "type": "string",
+            "description": "The record's path in the business folder"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "The release id it was added to"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was added"
+          }
+        }
+      },
+      "description": "Items added since the full build, without rebuilding the rest (C-18)"
+    },
+    "cache": {
+      "type": "object",
+      "description": "How the local cache served the build (C-17). It is no part of the release id",
+      "required": [
+        "key_hash",
+        "fresh",
+        "hits",
+        "misses"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "A hash of the key"
+        },
+        "fresh": {
+          "type": "boolean",
+          "description": "The cache started empty, because there was none or the key changed"
+        },
+        "hits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Answers the cache held"
+        },
+        "misses": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Answers computed again"
+        },
+        "previous_key": {
+          "type": "object",
+          "description": "The key the old cache had, when a changed key started it fresh",
+          "required": [
+            "framework",
+            "packages",
+            "model"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "framework": {
+              "type": "string",
+              "description": "The framework version (packages/naive/src/records/VERSION)"
+            },
+            "packages": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "description": "A hash of every package definition"
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The model named in MENTURA_MODEL, or null when none was"
+            }
+          }
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/manifestPackage"
+          },
+          {
+            "$ref": "#/$defs/cardPackage"
+          }
+        ]
+      },
+      "description": "Each package open now. The manifest names what each froze, what stays live and what it lacks. The card holds the counts"
+    },
+    "headline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "as_of",
+          "confirmed_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What the number counts"
+          },
+          "value": {
+            "type": "number",
+            "description": "The number"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its unit, such as USD per month. Null when the price names none"
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The date the number holds for. Null when no record dates it"
+          },
+          "confirmed_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who confirmed the records behind it"
+          }
+        }
+      },
+      "description": "The headline numbers, each with its date and who confirmed it"
+    },
+    "confirmed_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Everyone who confirmed a record in the release"
+    },
+    "note": {
+      "type": "string",
+      "description": "How the card was made and what draws it"
+    }
+  },
+  "if": {
+    "required": [
+      "headline"
+    ]
+  },
+  "then": {
+    "description": "The card, .release/card.json",
+    "required": [
+      "headline",
+      "confirmed_by",
+      "note"
+    ],
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "now"
+          ]
+        },
+        {
+          "required": [
+            "key"
+          ]
+        },
+        {
+          "required": [
+            "records"
+          ]
+        },
+        {
+          "required": [
+            "holes"
+          ]
+        },
+        {
+          "required": [
+            "left_out"
+          ]
+        },
+        {
+          "required": [
+            "withheld"
+          ]
+        },
+        {
+          "required": [
+            "routes"
+          ]
+        },
+        {
+          "required": [
+            "items"
+          ]
+        },
+        {
+          "required": [
+            "commands"
+          ]
+        },
+        {
+          "required": [
+            "incremental"
+          ]
+        },
+        {
+          "required": [
+            "cache"
+          ]
+        }
+      ]
+    },
+    "properties": {
+      "packages": {
+        "items": {
+          "$ref": "#/$defs/cardPackage"
+        }
+      }
+    }
+  },
+  "else": {
+    "description": "The manifest, .release/release.json",
+    "required": [
+      "now",
+      "key",
+      "records",
+      "holes",
+      "left_out",
+      "withheld",
+      "routes",
+      "items",
+      "commands",
+      "incremental",
+      "cache"
+    ],
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "headline"
+          ]
+        },
+        {
+          "required": [
+            "confirmed_by"
+          ]
+        },
+        {
+          "required": [
+            "note"
+          ]
+        }
+      ]
+    },
+    "properties": {
+      "packages": {
+        "items": {
+          "$ref": "#/$defs/manifestPackage"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "manifestPackage": {
+      "type": "object",
+      "description": "An open package in the manifest",
+      "required": [
+        "id",
+        "title",
+        "releasable",
+        "frozen",
+        "holes",
+        "gaps",
+        "blockers",
+        "shell"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The package's id"
+        },
+        "title": {
+          "type": "string",
+          "description": "The package's title"
+        },
+        "releasable": {
+          "type": "boolean",
+          "description": "No record it requires is unconfirmed"
+        },
+        "frozen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The files it froze"
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of its holes"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The required record types not written yet"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The files that stop it from being released"
+        },
+        "shell": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The share of the package that is frozen: frozen over frozen plus holes. Null when it holds neither"
+        }
+      }
+    },
+    "cardPackage": {
+      "type": "object",
+      "description": "An open package on the card",
+      "required": [
+        "title",
+        "shell",
+        "gaps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The package's title"
+        },
+        "shell": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The share of the package that is frozen: frozen over frozen plus holes. Null when it holds neither"
+        },
+        "gaps": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many required record types are not written yet"
+        }
+      }
+    }
+  }
+}
