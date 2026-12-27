@@ -26,6 +26,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { IoError, Refused } from "../core/effect/errors.ts";
+import { replaceFile } from "../core/effect/fs.ts";
 import { withLockFileEffect } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { nowIso } from "./clock.ts";
@@ -101,16 +102,15 @@ export function readTokens(dir: string): TokenStore {
   return v && typeof v === "object" && Array.isArray((v as TokenStore).tokens) ? (v as TokenStore) : { tokens: [] };
 }
 
-/** Writes the whole store, under the lock its caller holds. */
-const writeTokens = (dir: string, store: TokenStore): Effect.Effect<void, IoError> => Effect.try({
+/** Replaces the whole store in one step, under the lock its caller holds: a lookup takes no lock, so it must never read half a file. */
+const writeTokens = (dir: string, store: TokenStore): Effect.Effect<void, IoError, "kernel/Files"> => replaceFile(join(dir, TOKENS), (tmp) => Effect.try({
   try: () => {
-    const file = join(dir, TOKENS);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify(store, null, 2) + "\n", { mode: 0o600 });
-    chmodSync(file, 0o600);
+    mkdirSync(dirname(tmp), { recursive: true });
+    writeFileSync(tmp, JSON.stringify(store, null, 2) + "\n", { mode: 0o600 });
+    chmodSync(tmp, 0o600);
   },
   catch: (cause) => new IoError({ path: join(dir, TOKENS), op: "write", cause }),
-});
+}));
 
 /** The store, read under the lock its caller holds. */
 const heldTokens = (dir: string): Effect.Effect<TokenStore, IoError> =>
