@@ -1,0 +1,16 @@
+{
+  "id": "EE-566",
+  "date": "2026-12-26",
+  "decision": "A process group has a set of documents, and no longer one master document with a section for each process. An activity produces a document of the set, and the steps and tasks below it produce the document's parts. An activity whose output is only a part of a document owns that named part instead, so nobody makes a document that no reader wants. Each document of the set stands alone, with its own owner, approver, retention and lifecycle. The process group keeps a cover of one page that lists the documents of its set and the state of each. The cover holds none of their contents. This changes the master document alone. Whether a process group keeps one master record is not decided here, and a function or a view still declares key documents as EE-380 says. Not built.",
+  "why": "Torian asked on 2026-12-26 at 01:49Z whether an activity should produce the document and its steps and tasks the parts (cmsg_01TRojivaFzywKqAKrsycdv8Etgx9PcUwXkxwAcGrZSKoA), and at 01:51Z whether a set would be better than one master document (cmsg_01TRojivaFzywKqAKrsycdv87EzXknthVo8RwUtXDu2Lif). The agent recommended the set the same minute, with the activity's document in it and the cover that only lists (cmsg_01TRojivaFzywKqAKrsycdv87Wzo5LhEwhsrgDo3iRLJhi). At 01:57Z he answered: \"That's the approach I want to take\" (cmsg_01TRojivaFzywKqAKrsycdv82jvv1GFUZyBnJ6zdfvVhQW). One large document is approved, versioned and handed over by nobody as a whole, and a document of its own can be. The rule for an activity that makes only a part is the agent's caution of 01:49Z (cmsg_01TRojivaFzywKqAKrsycdv8Jkydb4edYyFBCxFdvwox46), which he did not answer by itself. The rule this replaces was confirmed on 2026-12-15 and is written in the Documents, Levels, Ownership and Web app views, and had no decision record.",
+  "status": "in-force",
+  "related": ["EE-380"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/B9-documents-and-snapshots/README.md", "root": "repo", "expect": "exists" }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view or code path that renders one document for a whole process group with its processes as sections, or a cover that holds the contents of the documents it lists.",
+    "owner": "F-master"
+  }
+}
