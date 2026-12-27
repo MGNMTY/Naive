@@ -48,9 +48,9 @@
       "description": "The recovery point objective: how much work or data may be lost, in hours"
     },
     "set_by": {
-      "x-person-act": true,
       "type": "string",
-      "description": "The person who set the two figures, by people record id"
+      "description": "The person who set the two figures, by people record id",
+      "x-person-act": true
     },
     "dependencies": {
       "type": "array",

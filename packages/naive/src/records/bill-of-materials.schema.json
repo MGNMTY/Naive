@@ -107,9 +107,9 @@
       "description": "The date units start being made to this revision"
     },
     "approved_by": {
-      "x-person-act": true,
       "type": "string",
-      "description": "The person who approved the revision"
+      "description": "The person who approved the revision",
+      "x-person-act": true
     },
     "supersedes": {
       "type": "string",

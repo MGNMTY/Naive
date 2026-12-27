@@ -70,9 +70,9 @@
       "description": "Units scrapped or reworked, so first pass yield is produced over produced plus scrapped"
     },
     "run_by": {
-      "x-person-act": true,
       "type": "string",
-      "description": "The person who ran it"
+      "description": "The person who ran it",
+      "x-person-act": true
     },
     "contract_manufacturer": {
       "type": "string",

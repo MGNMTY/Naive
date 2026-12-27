@@ -295,7 +295,7 @@
         "shipped": { "type": "string", "format": "date", "description": "The date a person certified and the transporter took it (item 15)" },
         "received": { "type": "string", "format": "date", "description": "The date the facility signed for it (item 20). This is what settles the manifest" },
         "discrepancy": { "type": "string", "description": "What the facility reported as different from the manifest (item 18)" },
-        "certified_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The person who signed the generator's certification, by people record id. Only a person signs one" },
+        "certified_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The person who signed the generator's certification, by people record id. Only a person signs one", "x-person-act": true },
         "cost": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
@@ -333,7 +333,7 @@
         "areas": { "type": "array", "items": { "type": "string" }, "description": "Which areas it reaches, such as the main door, the studio or the server cupboard" },
         "identifier": { "type": "string", "description": "The number stamped on the key, fob or badge. Never the code itself: a door or alarm code is a secret and is never written in a record" },
         "issued": { "type": "string", "format": "date" },
-        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who issued it, by people record id" },
+        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who issued it, by people record id", "x-person-act": true },
         "expires": { "type": "string", "format": "date", "description": "When it should stop working, where it is time limited" },
         "returned": {
           "type": "object", "additionalProperties": false,

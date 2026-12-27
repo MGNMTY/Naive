@@ -480,7 +480,7 @@
         "licence_exception": { "type": "string", "description": "The exception relied on, where one is" },
         "destination_country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "The ISO 3166-1 country the goods or technology go to" },
         "end_use": { "type": "string", "description": "What the goods or technology are for, which is what the end-use controls turn on" },
-        "screened_by": { "type": "string", "description": "The people id of whoever ran the check" }
+        "screened_by": { "type": "string", "description": "The people id of whoever ran the check", "x-person-act": true }
       },
       "refs": [{ "field": "party", "to": "party" }, { "field": "screened_by", "to": "people" }],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },

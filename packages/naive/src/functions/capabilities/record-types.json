@@ -260,7 +260,7 @@
         "reason": { "type": "string", "minLength": 1, "description": "Why the business stops performing it, in plain words" },
         "effective": { "type": "string", "format": "date", "description": "The date it stops; the element is retired from the start of that day" },
         "replaced_by": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$", "description": "The element that takes its work over, when one does" },
-        "decided_by": { "type": "string", "minLength": 1, "description": "The person who approved the retirement" }
+        "decided_by": { "type": "string", "minLength": 1, "description": "The person who approved the retirement", "x-person-act": true }
       },
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },
       "why": "Work a business has chosen to stop doing must read as retired, not absent or failing, so it is not flagged as a gap and what it fed is warned"

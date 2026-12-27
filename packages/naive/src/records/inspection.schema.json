@@ -72,9 +72,9 @@
       ]
     },
     "inspected_by": {
-      "x-person-act": true,
       "type": "string",
-      "description": "The person or laboratory who performed it"
+      "description": "The person or laboratory who performed it",
+      "x-person-act": true
     },
     "certificate": {
       "type": "string",

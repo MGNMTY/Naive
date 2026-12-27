@@ -167,10 +167,10 @@
       "description": "What the facility reported as different from the manifest (item 18)"
     },
     "certified_by": {
-      "x-person-act": true,
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "The person who signed the generator's certification, by people record id. Only a person signs one"
+      "description": "The person who signed the generator's certification, by people record id. Only a person signs one",
+      "x-person-act": true
     },
     "cost": {
       "type": "object",

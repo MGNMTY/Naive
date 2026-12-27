@@ -56,7 +56,7 @@
         "business_step": { "enum": ["cycle-counting", "receiving", "shipping", "inventory-check"], "description": "The EPCIS business step the count sits in" },
         "disposition": { "enum": ["sellable", "committed", "damaged", "expired", "quarantined", "scrapped"], "description": "The state the counted units are in" },
         "method": { "enum": ["cycle", "full", "spot", "partner-report"], "description": "How it was counted; a partner's report is their figure, not the business's own" },
-        "counted_by": { "type": "string", "description": "The person or partner who counted" },
+        "counted_by": { "type": "string", "description": "The person or partner who counted", "x-person-act": true },
         "note": { "type": "string" }
       },
       "refs": [{ "field": "item", "to": "inventory-item" }, { "field": "lot", "to": "lot" }],
@@ -137,7 +137,7 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "effective_from": { "type": "string", "format": "date", "description": "The date units start being made to this revision" },
-        "approved_by": { "type": "string", "description": "The person who approved the revision" },
+        "approved_by": { "type": "string", "description": "The person who approved the revision", "x-person-act": true },
         "supersedes": { "type": "string", "description": "The bill of materials id this revision replaces" },
         "note": { "type": "string" }
       },
@@ -155,7 +155,7 @@
       "standard": "UBL 2.3 Order, as the requested order before it is placed",
       "required": ["requested_by", "purpose", "lines"],
       "properties": {
-        "requested_by": { "type": "string", "minLength": 1, "description": "The person who asked for it" },
+        "requested_by": { "type": "string", "minLength": 1, "description": "The person who asked for it", "x-person-act": true },
         "purpose": { "type": "string", "minLength": 1, "description": "What it is for, in a sentence" },
         "lines": {
           "type": "array", "minItems": 1,
@@ -177,7 +177,7 @@
         },
         "budget": { "type": "string", "description": "The budget id it spends against" },
         "suggested_supplier": { "type": "string", "description": "The supplier id proposed, when one is" },
-        "approved_by": { "type": "string", "description": "The person who approved the spend" },
+        "approved_by": { "type": "string", "description": "The person who approved the spend", "x-person-act": true },
         "purchase_order": { "type": "string", "description": "The purchase order id raised to fulfil it" },
         "note": { "type": "string" }
       },
@@ -252,7 +252,7 @@
         "lot": { "type": "string", "description": "The lot id it produced" },
         "produced": { "type": "number", "minimum": 0, "description": "Good units out" },
         "scrapped": { "type": "number", "minimum": 0, "description": "Units scrapped or reworked, so first pass yield is produced over produced plus scrapped" },
-        "run_by": { "type": "string", "description": "The person who ran it" },
+        "run_by": { "type": "string", "description": "The person who ran it", "x-person-act": true },
         "contract_manufacturer": { "type": "string", "description": "The supplier id that made it, when someone else did" },
         "note": { "type": "string" }
       },
@@ -311,7 +311,7 @@
         "sample_size": { "type": "integer", "minimum": 0, "description": "How many units were tested (ISO 2859-1 sample size)" },
         "defects": { "type": "integer", "minimum": 0, "description": "How many of the sample failed" },
         "verdict": { "enum": ["accept", "accept-with-concession", "rework", "reject"] },
-        "inspected_by": { "type": "string", "description": "The person or laboratory who performed it" },
+        "inspected_by": { "type": "string", "description": "The person or laboratory who performed it", "x-person-act": true },
         "certificate": { "type": "string", "description": "The report or calibration certificate reference, and the laboratory that issued it" },
         "next_due": { "type": "string", "format": "date", "description": "When the next calibration or periodic check is due" }
       },

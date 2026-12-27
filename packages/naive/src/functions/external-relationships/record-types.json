@@ -111,7 +111,7 @@
           "items": {
             "type": "object", "required": ["said_by", "text"], "additionalProperties": false,
             "properties": {
-              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside" },
+              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside", "x-person-act": true },
               "text": { "type": "string", "minLength": 1 }
             }
           }
@@ -178,8 +178,8 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "text": { "type": "string", "minLength": 1 },
-              "moved_by": { "type": "string" },
-              "seconded_by": { "type": "string" },
+              "moved_by": { "type": "string", "x-person-act": true },
+              "seconded_by": { "type": "string", "x-person-act": true },
               "result": { "enum": ["carried", "failed", "withdrawn", "tabled"] },
               "votes": {
                 "type": "object", "additionalProperties": false,
