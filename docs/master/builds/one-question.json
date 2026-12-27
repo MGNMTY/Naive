@@ -1,0 +1,141 @@
+{
+  "id": "one-question",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-runs-again",
+  "decisions": [
+    "EE-543",
+    "EE-583",
+    "EE-645"
+  ],
+  "no_design": "It adds one rule to the agreed design of a run (docs/master/B15-programs/one-question.md): what a run does while a question waits, which EE-645 settles. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/one-question",
+        "design_cfg": "oq-design.cfg",
+        "bug_cfgs": [
+          "oq-stops.cfg",
+          "oq-early.cfg",
+          "oq-alarm.cfg",
+          "oq-stale.cfg",
+          "oq-order.cfg",
+          "oq-loses.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/DurableDeferred.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "oq-stops.cfg",
+        "case": "work that does not need the answer is done while the question waits",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-early.cfg",
+        "case": "work that reads the type the question may change starts after the answer, and reads the answer",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-early.cfg",
+        "case": "so does what rests on it through the work between",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-alarm.cfg",
+        "case": "a check that looks at what is asked about is made again after the answer, and nobody is asked to try again",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-stale.cfg",
+        "case": "work of the same run that changes the record a question is about has the question put again, before anybody answers",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-loses.cfg",
+        "case": "two questions stand at once, the oldest first, and are answered in any order",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-loses.cfg",
+        "case": "a program killed at six moments while it takes one answer keeps that answer and the other question",
+        "test": "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"
+      },
+      {
+        "source": "oq-order.cfg",
+        "case": "two people answer at the same moment, and no answer is lost",
+        "test": "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a question about a missing record stands beside a person's question and holds up nobody",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an answer given twice is refused the second time, and the other question stands",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person who ends the run at one question ends all of it",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a stuck step asks to try again beside the other question, and the answer to one leaves the other",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an answer about one record leaves a question about another record of the type as it was put",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change from outside to one question's record puts that one again and leaves the other",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a question somebody settled at another door is dropped, and the other stands",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run that was open before goes on in the old way, one question at a time",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-stale.cfg",
+        "case": "a record that changes while two questions stand has the work that rests on it done again and asked about again, and leaves the other question",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-stale.cfg",
+        "case": "an answer to one question is taken though a record under the other changed, and the other is put again by the same run",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      },
+      {
+        "source": "oq-stale.cfg",
+        "case": "a version a person approved stays in force while its new version is asked about beside the other question",
+        "test": "packages/naive/src/engine/program/one-question-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/one-question-test.ts",
+      "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/one-question-test.ts",
+      "packages/naive/src/interfaces/tests/one-question-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD"
+  }
+}

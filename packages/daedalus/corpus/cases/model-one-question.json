@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-one-question-oq-alarm",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-alarm.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-alarm.cfg"
+    ],
+    "about": "one-question/oq-alarm.cfg breaks NoFalseAlarm, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NoFalseAlarm"
+  },
+  {
+    "id": "model-one-question-oq-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-design.cfg"
+    ],
+    "about": "one-question/oq-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-one-question-oq-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-early.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-early.cfg"
+    ],
+    "about": "one-question/oq-early.cfg breaks NeedsItWaits, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NeedsItWaits"
+  },
+  {
+    "id": "model-one-question-oq-loses",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-loses.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-loses.cfg"
+    ],
+    "about": "one-question/oq-loses.cfg breaks EachAnswerOnce, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks EachAnswerOnce"
+  },
+  {
+    "id": "model-one-question-oq-order",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-order.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-order.cfg"
+    ],
+    "about": "one-question/oq-order.cfg breaks SameOrderAgain, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks SameOrderAgain"
+  },
+  {
+    "id": "model-one-question-oq-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-stale.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-stale.cfg"
+    ],
+    "about": "one-question/oq-stale.cfg breaks NoStaleQuestion, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NoStaleQuestion"
+  },
+  {
+    "id": "model-one-question-oq-stops",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-question",
+      "cfg": "oq-stops.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-question",
+      "oq-stops.cfg"
+    ],
+    "about": "one-question/oq-stops.cfg breaks NothingReadyStands, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NothingReadyStands"
+  }
+]

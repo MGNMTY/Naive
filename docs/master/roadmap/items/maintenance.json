@@ -101,6 +101,7 @@
     "run-again",
     "version-beside",
     "redo-then-ask",
+    "one-question",
     "runs-on-postgres",
     "rules-read-the-tables",
     "runs-side-by-side",

@@ -140,6 +140,8 @@ export type RunTrace = {
   readonly lowered?: readonly string[];
   /** The wait a person answers to carry the run on, while it waits on one. */
   readonly waitsOn?: string;
+  /** The other questions the run stands at beside that one, the oldest first (EE-645). */
+  readonly alsoWaitsOn?: readonly string[];
   /** The record types a run that found its records missing waits for: what the closed entry guards read. Unset when a guard nobody has written holds it, because no record opens that. */
   readonly waitsFor?: readonly string[];
   /** The run, which an answer names: a wait has the same name in every run, and an answer is for one of them. */
