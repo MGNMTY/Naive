@@ -1,0 +1,46 @@
+{
+  "id": "stacked-pull-own-change",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "no_design": "It corrects how one reader of the open pull requests reads a pull request that stands on another. The rule it serves is unchanged: a stacked pull request holds only its own change. It adds no state and touches no layer of the platform.",
+  "decisions": [
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a pull request that merged main while the branch it stands on has not holds its own change and nothing main changed, and a file both changed is its own",
+        "test": "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pull request on a branch that holds an older main than it does holds its own change alone",
+        "test": "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pull request that puts back what the branch below it changed still changes that file",
+        "test": "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pull request that asks to join main is read against main, as before",
+        "test": "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/daedalus/scripts/open-pulls-stacked-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
+  }
+}
