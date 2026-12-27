@@ -1,0 +1,54 @@
+{
+  "id": "EE-615",
+  "date": "2026-12-26",
+  "decision": "Six more function views (Products, Customer service, Human capital, IT, Finance and External relationships) count as verified from a plain summary. Torian did not read them in full, and each view's Fold pass row says so. This holds for these six views only. The lines the summaries listed as out of date are corrected in the views: one record type, contract, holds every signed agreement with anyone outside the business and External relationships keeps it, while an employee's terms stay with Human capital; the record of the core product is dropped, and a piece of build work is kept on the project record; product registration, a warranty claim, a claim on a supplier, a contact review with its quality score, a holder of a recalled unit and a returned item each get a record of their own; a benefit claim, the help given to a leaver and each support program are recorded; every expense claim needs a person's approval, and a person commits the budget. The open points the summaries listed are answered as recommended, each in its view's gap table or Open work. None of the answers is built. In short: a correction is a new entry by a person with the reason, and the old one stays visible; work left partway stays open, with what is unfinished listed, until a person closes each item; a second opening, offer, bank report or run for the same thing is refused or joined to the first; nothing is approved, closed or run again only because time passed, and the person responsible is reminded; and what leaves the business is approved by a person until the business's limits are built.",
+  "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. The page's first lines say that accepting a view is a choice to rely on its summary and not a claim that the view was read, and that \"accept as recommended\" covers the corrections listed and the recommendations under \"Still open\". The rule this rests on is the Build readiness view's: only a person moves a build toward ready by merging verified views (docs/master/D11-build-readiness/README.md). The preflight asks for a view a person verified, and a summary is less than that, so only he could say it was enough.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-6-customer-service-apqc-6-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-9-finance-apqc-9-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-12-external-relationships-apqc-12-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view other than these six marked as verified from a summary on the strength of this decision, or one of the six described as read in full.",
+    "owner": "F-master"
+  }
+}
