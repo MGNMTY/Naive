@@ -463,6 +463,7 @@ The [shared gap table](../README.md#shared-gap-table-for-record-types) answers t
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.
 - Gap rows 7, 10 and 11.
+- Not built: calling a departure off with the other side's yes, the list of steps to undo, and asking the founder once a last day has passed (EE-663) (owner F-master).
 
 ## Folded out of this view
 

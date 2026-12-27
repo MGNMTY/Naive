@@ -56,7 +56,7 @@ APQC note (verbatim): "Managing the process of employee separation, including le
 Until the last day, either side may call the departure off if the other agrees.
 Steps already taken, such as closed accounts, become a list to undo.
 When the last day passes, nobody called it off and the person is still here, Naive asks the founder whether they still work here, and treats them as gone only once the founder says so (EE-663).
-This is not built (owner F-master): the other side's yes, the list to undo, and the question after the last day; today a person marks a departure withdrawn alone.
+Today a person marks a departure withdrawn alone; what is missing stands under [Open work](README.md#open-work).
 
 ```mermaid
 flowchart LR
