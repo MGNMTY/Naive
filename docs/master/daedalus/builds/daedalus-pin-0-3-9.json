@@ -23,7 +23,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/release-pin-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "97041330605b244b1b687db8756c0b46c0fc535d",
     "frozen": [
       "packages/daedalus/src/testing/release-pin-test.ts"
     ],
