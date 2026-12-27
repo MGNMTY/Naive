@@ -12,7 +12,7 @@
   "scope": {
     "keeps": "The rule: what an input answers when its record changes, for a finished run and for a run that is working.",
     "covered_by_pull_request_1809": "A run standing at a question to a person, and how any run is started again (https://github.com/MGNMTY/Naive/pull/1809).",
-    "asks_of_pull_request_1809": "For an input that says run-again, this build asks that pull request's mechanism for a rerun from the step that read the record: one run for one change, keyed by element, record type and version."
+    "asks_of_pull_request_1809": "For an input that says run-again, this build asks that pull request's mechanism for a rerun from the step that read the record: one run for one change, keyed by element, record type, the record's id and version."
   },
   "open_choices": [
     {

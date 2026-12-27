@@ -108,8 +108,8 @@ a change. `RecordChangedKey.tla` has two records of one type, two values and fou
 one element that has read both records. Each item is settled once, by a person's answer or by
 a run, and is found again by its key.
 
-The key names the element, the record type, the record's id, the version and the place of the
-write on the timeline. `NoneSettledByAnother` says that a raised item stays open until it is
+The key names the element, the record type, the record's id, the version and, for a version
+named by a hash, the place of the write on the timeline. `NoneSettledByAnother` says that a raised item stays open until it is
 settled itself.
 
 | Config | The key | TLC 1.7.4, 2026-12-26 |
@@ -129,20 +129,17 @@ An element that last read the value a record goes back to is owed nothing, becau
 rests on what the record holds now. An element that read anything else is owed an answer for
 each write.
 
-The frozen acceptance tests ask about a change with no write, and there the key stops at the
-version. In the code `write` may be left out for a question about a record type, where no
-record was written. Whoever starts runs or keeps a person's answers must give it.
-
-Not built (owner F-master): a type that refuses an ask for a run, or a kept answer, with no `write`.
+In the code the record's id is always named. The place of the write (`seq`) is named with a
+hash, because a hash can come back, and not with a number, because a dated version only rises.
 
 ## Where the code holds it
 
 - The three answers an input may state: [ON_CHANGE](../../../../../packages/naive/src/functions/metamodel/element.ts#L150).
 - An unstated input takes the default, the model's `unstated`: [DEFAULT_ANSWER](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L22).
-- `Answer`, what an element that read the record is owed: [settledBy and owedTo](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L89-L110).
+- `Answer`, what an element that read the record is owed: [settledBy and owedTo](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L78-L99).
 - `RunAgain` leaves an approved record standing: [ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L28).
-- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L132-L135).
-- `Key` of `RecordChangedKey.tla`, which change a run is about: [runKey](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L96-L97).
+- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L115-L118).
+- `Key` of `RecordChangedKey.tla`, which change a run is about: [runKey](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L85-L86).
 
 [record-changed-walk-test.ts](../../../../../packages/naive/src/functions/metamodel/record-changed-walk-test.ts)
 walks this model with those functions in place of `Answer` and the guard of `NextPhase`.

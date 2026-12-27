@@ -35,26 +35,15 @@ export type OnApproved = typeof ON_APPROVED;
 export type Version = number | string;
 
 /**
- * The write that made a version: the id of the record written, and the place of the write on the timeline (`seq`). A
- * version alone does not name a change. Two records of one type can hold the same version, and a record that goes A, B,
- * A holds the first hash again.
+ * Which change of a record type is meant: the id of the record that changed, and the version it holds now. Two records
+ * of one type can hold the same version, so the id is always named. A number only rises. A hash can come back (a record
+ * goes A, B, A), so a version named by a hash also names `seq`, the place of its write on the timeline.
  */
-export interface RecordWrite {
-  readonly id: string;
-  readonly seq: number;
-}
+export type Changed = { readonly record: string; readonly id: string }
+  & ({ readonly version: number; readonly seq?: never } | { readonly version: string; readonly seq: number });
 
-/**
- * A record got a new version: which record type, which version it holds now (never an older one), and who wrote it.
- * `write` names the change itself. Whoever starts runs or keeps a person's answers must give it. It is absent only when
- * the question is about a record type and no record was written, as in `naive sets-off --write <record type>`.
- */
-export interface RecordChange {
-  readonly record: string;
-  readonly version: Version;
-  readonly write?: RecordWrite;
-  readonly by: { readonly element: ElementId } | { readonly person: string };
-}
+/** A record got a new version: which change it is (never an older version than the one it holds now), and who wrote it. */
+export type RecordChange = Changed & { readonly by: { readonly element: ElementId } | { readonly person: string } };
 
 /**
  * One element's reading of a record: the input it read it through, the version its last run read (null when it has
@@ -75,15 +64,15 @@ export type LeftWhy = "declared" | "own-write" | "never-read" | "already-read";
  * in silence: a change nobody answered cannot otherwise be told from one somebody chose to leave alone.
  * - RaiseAtGate: an item for the next phase gate. `declared` is false when the input stated nothing and the default answered.
  * - RunAgain: asks the run mechanism for one run on the new version. `key` names the element, the record type, the
- *   record's id, the version and the write, so the same change asked twice is one run and no two changes share one.
+ *   record's id, the version and a hash's `seq`, so a change asked twice is one run and no two changes share one.
  *   `approved` is what that run may do to a record a person approved, or null when the last run wrote none. It holds as
  *   of the ask, and a person may approve after it, so the run mechanism asks again as it starts the run.
  * - LeftAlone: nothing is done, and `why` says which of the four reasons holds.
  */
-export type Owed =
-  | { readonly _tag: "RaiseAtGate"; readonly element: ElementId; readonly record: string; readonly version: Version; readonly write?: RecordWrite; readonly declared: boolean }
-  | { readonly _tag: "RunAgain"; readonly element: ElementId; readonly record: string; readonly version: Version; readonly write?: RecordWrite; readonly key: string; readonly approved: OnApproved | null }
-  | { readonly _tag: "LeftAlone"; readonly element: ElementId; readonly record: string; readonly version: Version; readonly write?: RecordWrite; readonly why: LeftWhy };
+export type Owed = Changed & { readonly element: ElementId } & (
+  | { readonly _tag: "RaiseAtGate"; readonly declared: boolean }
+  | { readonly _tag: "RunAgain"; readonly key: string; readonly approved: OnApproved | null }
+  | { readonly _tag: "LeftAlone"; readonly why: LeftWhy });
 
 /** Why a reading is owed nothing whatever its input says, or null when the input's answer decides. Pure. */
 const settledBy = (change: RecordChange, { element, read }: Reading): LeftWhy | null => {
@@ -92,19 +81,19 @@ const settledBy = (change: RecordChange, { element, read }: Reading): LeftWhy | 
   return read === change.version ? "already-read" : null;
 };
 
-/** The name of one run asked for. With no write there is no record to name, and the key stops at the version. Pure. */
-const runKey = (element: ElementId, { record, version, write }: RecordChange): string =>
-  [element, record, ...(write === undefined ? [version] : [write.id, version, write.seq])].join(":");
+/** The name of one run asked for. Pure. */
+const runKey = (element: ElementId, { record, id, version, seq }: Changed): string =>
+  [element, record, id, version, ...(seq === undefined ? [] : [seq])].join(":");
 
 /** What one reading is owed. Pure. */
-const owedTo = (change: RecordChange, reading: Reading): Owed => {
-  const about = { element: reading.element, record: change.record, version: change.version, ...(change.write === undefined ? {} : { write: change.write }) };
-  const why = settledBy(change, reading);
+const owedTo = ({ by, ...changed }: RecordChange, reading: Reading): Owed => {
+  const about = { ...changed, element: reading.element };
+  const why = settledBy({ ...changed, by }, reading);
   if (why !== null) return { _tag: "LeftAlone", ...about, why };
   const stated = reading.input.changed, answer = stated ?? DEFAULT_ANSWER;
   switch (answer) {
     case "raise-at-gate": return { _tag: "RaiseAtGate", ...about, declared: stated !== undefined };
-    case "run-again": return { _tag: "RunAgain", ...about, key: runKey(reading.element, change), approved: reading.approved ? ON_APPROVED : null };
+    case "run-again": return { _tag: "RunAgain", ...about, key: runKey(reading.element, changed), approved: reading.approved ? ON_APPROVED : null };
     case "leave": return { _tag: "LeftAlone", ...about, why: "declared" };
   }
 };
@@ -115,15 +104,9 @@ export const owedOnChange = (change: RecordChange, readings: readonly Reading[])
 
 /**
  * A person's answer to a raised item at a phase gate: run the element again, keep what is there, or skip. Each is
- * recorded. It carries the `write` of the item it answers, so it settles that change and no other.
+ * recorded. It names the change of the item it answers, so it settles that change and no other.
  */
-export interface GateAnswer {
-  readonly element: ElementId;
-  readonly record: string;
-  readonly version: Version;
-  readonly write?: RecordWrite;
-  readonly answer: "run-again" | "keep" | "skip";
-}
+export type GateAnswer = Changed & { readonly element: ElementId; readonly answer: "run-again" | "keep" | "skip" };
 
 /**
  * The raised items no answer covers, in the order raised. The business may leave a phase only when this is empty; a
@@ -131,5 +114,5 @@ export interface GateAnswer {
  */
 export const unanswered = (raised: readonly Owed[], answers: readonly GateAnswer[]): readonly Owed[] =>
   raised.filter((item) => item._tag === "RaiseAtGate"
-    && !answers.some((a) => a.element === item.element && a.record === item.record && a.version === item.version
-      && a.write?.id === item.write?.id && a.write?.seq === item.write?.seq));
+    && !answers.some((a) => a.element === item.element && a.record === item.record && a.id === item.id
+      && a.version === item.version && a.seq === item.seq));

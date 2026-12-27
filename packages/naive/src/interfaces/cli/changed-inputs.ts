@@ -1,5 +1,5 @@
 // What each element that reads a record type says about a new version of it (EE-582), for `naive sets-off --write`. It
-// reads the elements as written and no business's store, so each one is taken to have read an earlier version. It says
+// reads the elements as written and no business's store, so each one is taken to have read an earlier version of one record of the type. It says
 // what is owed and starts nothing: raising an item at a gate and starting the run are not built (B2).
 
 import { elementId, type ElementId } from "../../core/element-id.ts";
@@ -15,7 +15,7 @@ const readersOf = (elements: readonly Element[], record: string): readonly { rea
 /** What every element that reads this record type is owed when a person writes a new version of it. Pure. */
 export const changedInputs = (elements: readonly Element[], record: string): readonly ChangedInput[] => {
   const readers = readersOf(elements, record);
-  const owed = owedOnChange({ record, version: 2, by: { person: "a person" } }, readers.map((r) => ({ ...r, read: 1, approved: false })));
+  const owed = owedOnChange({ record, id: "a record", version: 2, by: { person: "a person" } }, readers.map((r) => ({ ...r, read: 1, approved: false })));
   return readers.map((r, i) => ({ element: r.element, states: r.input.changed ?? null, owed: owed[i]!._tag }));
 };
 

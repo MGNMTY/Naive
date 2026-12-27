@@ -8,10 +8,13 @@ import assert from "node:assert/strict";
 import { elementId } from "../../core/element-id.ts";
 import { owed as owedName } from "../../records/record-type.ts";
 import { ON_CHANGE, type Input } from "./element.ts";
-import { owedOnChange, unanswered, type GateAnswer, type Owed, type RecordChange, type Version } from "./record-changed.ts";
+import { owedOnChange, unanswered, type Changed, type GateAnswer, type Owed, type RecordChange, type Version } from "./record-changed.ts";
 
 const ME = elementId("3.5.2"), RECORD = "price-list", LAST_VERSION = 3, LAST_PHASE = 2;
 const input: Input = { record: owedName(RECORD, "record-type", "a name a test uses"), place: "inside" };
+/** One change of a record, named as the code asks: a hash also names the place of its write on the timeline. */
+const named = (id: string, version: Version, seq: number): Changed =>
+  typeof version === "number" ? { record: RECORD, id, version } : { record: RECORD, id, version, seq };
 type Rules = { readonly owed: typeof owedOnChange; readonly open: typeof unanswered };
 const REAL: Rules = { owed: owedOnChange, open: unanswered };
 
@@ -34,7 +37,7 @@ const broken = (s: State): string | null =>
 /** Walks every reachable state and returns the first broken rule, or null, with how many states it saw. */
 const walk = (rules: Rules, name: (n: number) => Version): { readonly broke: string | null; readonly states: number } => {
   const ask = (s: State): readonly Owed[] => {
-    const change: RecordChange = { record: RECORD, version: name(s.v), by: s.byMe.includes(s.v) ? { element: ME } : { person: "founder" } };
+    const change: RecordChange = { ...named("list-a", name(s.v), s.v), by: s.byMe.includes(s.v) ? { element: ME } : { person: "founder" } };
     return rules.owed(change, [{ element: ME, input: s.says === null ? input : { ...input, changed: s.says! }, read: s.read === null ? null : name(s.read), approved: s.out === "approved" }]);
   };
   const next = (s: State): State[] => {
@@ -56,7 +59,7 @@ const walk = (rules: Rules, name: (n: number) => Version): { readonly broke: str
     }
     // A person answers one raised item, and the business leaves the phase when none is open.
     const items = s.raised.map((r) => r.item);
-    for (const i of unanswered(items, s.answers)) to.push({ ...s, answers: [...s.answers, { element: i.element, record: i.record, version: i.version, answer: "keep" }] });
+    for (const i of unanswered(items, s.answers)) to.push({ ...s, answers: [...s.answers, keep(i)] });
     if (s.phase < LAST_PHASE && rules.open(items, s.answers).length === 0) to.push({ ...s, phase: s.phase + 1 });
     return to;
   };
@@ -103,17 +106,17 @@ for (const [named, name] of Object.entries(NAMES)) {
 }
 
 test("a record that goes back to the value an element read owes it nothing", () => {
-  const [got] = owedOnChange({ record: RECORD, version: "f0c1", by: { person: "founder" } }, [{ element: ME, input, read: "f0c1", approved: false }]);
-  assert.deepEqual(got, { _tag: "LeftAlone", element: ME, record: RECORD, version: "f0c1", why: "already-read" });
+  const [got] = owedOnChange(wrote("list-a", 3, "f0c1"), [{ element: ME, input, read: "f0c1", approved: false }]);
+  assert.deepEqual(got, { _tag: "LeftAlone", element: ME, record: RECORD, id: "list-a", version: "f0c1", seq: 3, why: "already-read" });
 });
 
 // Beyond the model of one record with rising versions (record-changed/RecordChangedKey.tla): a type holds many
 // records, and a version named by a hash can come back. Each write is a change of its own, by the record written and
 // its place on the timeline.
-const wrote = (id: string, seq: number, version: Version): RecordChange => ({ record: RECORD, version, by: { person: "founder" }, write: { id, seq } });
+const wrote = (id: string, seq: number, version: Version): RecordChange => ({ ...named(id, version, seq), by: { person: "founder" } });
 const owedFor = (change: RecordChange, changed: Input["changed"]): Owed => owedOnChange(change, [{ element: ME, input: { ...input, changed }, read: "before", approved: false }])[0]!;
 const keyOf = (o: Owed): string => o._tag === "RunAgain" ? o.key : assert.fail(`expected a run, got ${o._tag}`);
-const keep = (o: Owed): GateAnswer => ({ element: o.element, record: o.record, version: o.version, answer: "keep", ...(o.write === undefined ? {} : { write: o.write }) });
+const keep = (o: Owed): GateAnswer => ({ ...named(o.id, o.version, o.seq ?? 0), element: o.element, answer: "keep" });
 
 test("two records of one type at the same version are two changes: neither is answered by the other's answer or run", () => {
   for (const version of [2, "f0c1"]) {
@@ -137,9 +140,4 @@ test("a record that goes A, B, A raises all three changes, and the return to A i
     assert.deepEqual(unanswered([item], answers), [], `and its own answer settles it`);
   }
   assert.equal(new Set(writes.map((w) => keyOf(owedFor(w, "run-again")))).size, 3, "three changes are three runs");
-});
-
-test("an answer that does not name the write leaves an item that names one open", () => {
-  const item = owedFor(wrote("list-a", 7, 2), "raise-at-gate");
-  assert.deepEqual(unanswered([item], [{ element: ME, record: RECORD, version: 2, answer: "keep" }]), [item]);
 });
