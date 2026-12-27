@@ -152,7 +152,7 @@ An agent may write the first draft of a disclosure. A person approves the exact 
 
 What the contracts declare and the code does not do yet:
 
-- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers three of its four bug configs, and the NoFilter case is not built (owner F-master).
+- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers all four of its bug configs.
 - Policy, risk and corrective-action each have more than one writer process in this function. The contracts name them together. Their split into one writer each is not built (owner F-master).
 
 The re-derivation changes three rows above, none of it in code yet. `policy` and `control` are owned at the venture, because every function writes its own (Decisions); Risk and compliance writes only its own, from 11.1.1, 11.2.1, 11.2.2 and 11.3.6 for policy and 11.1.3, 11.2.1 and 11.2.2 for control. `disclosure` is split by audience role: Risk and compliance's part, the copies 11.2 sends, is owned at 11.2. `legal-matter` has a contract here, written for the External relationships view, and its writer is 11.3.4. Record types the re-derivation binds and no contract holds yet: `control-test`, and the control set, which is compiled (Open work).
@@ -270,7 +270,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Finance view | Pays filing fees (`C2.9:payment`); writes its own policies, controls and control tests (FND-1). |
 | The External relationships view | Owns the copies of the out log sent to its own roles, the regulator relationship and counsel. |
 | The venture view | Rules R1 to R10; owner of policy, control, decision rights and the publication policy. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | The needs view | The placing procedure that widens 11.3.4 before adding an element. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The lifecycle shapes the kinds use. |
 

@@ -1,0 +1,25 @@
+{
+  "id": "EE-634",
+  "date": "2026-12-27",
+  "decision": "A run may read the transcript of an interview when it does a step that the founder started, and only to find what customers need. Each read is recorded. This narrows EE-562, which lets only the founder's own AI read transcripts: that rule stands for every other reader and every other purpose. Proposed, and not agreed by Torian: the run never quotes the transcript anywhere. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 3 of a list: \"Interview transcripts: may a step you started read one to find customer needs, with each read recorded? Yes. This widens your rule that only your own AI reads them.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The question was first put at 2026-12-25 23:04Z (cmsg_01TRojivaFzywKqAKrsycdv85d53ghWqGgPJocPNunfuZg): a run acts as itself (EE-560) and is not the founder's AI, so nothing could find a need in an interview while the founder was away. The limit on quoting is from that message and was left out of the question he answered.",
+  "status": "in-force",
+  "related": [
+    "EE-560",
+    "EE-562",
+    "EE-563"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that reads a transcript in a step the founder did not start or for anything but customer needs, or a read of a transcript that is not recorded.",
+    "owner": "F-master"
+  }
+}
