@@ -10,6 +10,7 @@ import { test } from "node:test";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../../../core/effect/model.ts";
+import type { Program } from "../../../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace } from "../../../../engine/program/run.ts";
 import { fileOf, runs, type Rec, type Records } from "../../run-an-activity-for-tests.ts";
 import { program } from "./program.ts";
@@ -58,12 +59,15 @@ test("N1 a plan that planning writes again while startup is starting it is left 
   const again = system("draft", { changed: "The offer promises something else" }), n1 = whole.activities["5.3.2.N1"]!, task = n1.tasks["5.3.2.N1.N1"]!;
   assert.ok(task.kind === "compute");
   let business = "", worked = 0;
+  type Written = { readonly id: string; readonly value: Rec };
   // Planning (5.3.1.N2.N2) puts the plan back to a draft after startup read it as planned and before startup writes.
-  const crossed = { ...whole, activities: { ...whole.activities, "5.3.2.N1": { ...n1, tasks: { "5.3.2.N1.N1": { ...task, compute: (f: Parameters<typeof task.compute>[0]) => {
-    const out = task.compute(f);
+  const cross = (out: readonly Written[]) => {
     if (worked++ === 0) { assert.equal(out.length, 1, "startup means to start it"); writeFileSync(join(business, at), `${JSON.stringify(again, null, 2)}\n`); }
     return out;
-  } } } } } };
+  };
+  // A task's rule may be an Effect or a plain function (EE-542).
+  const either = (made: readonly Written[] | Effect.Effect<readonly Written[], unknown>) => Effect.isEffect(made) ? Effect.map(made, cross) : cross(made);
+  const crossed = { ...whole, activities: { ...whole.activities, "5.3.2.N1": { ...n1, tasks: { "5.3.2.N1.N1": { ...task, compute: (f: Parameters<typeof task.compute>[0]) => either(task.compute(f)) } } } } } as Program;
   const [first, agreed] = await runs(crossed, "5.3.2.N1", [{ put: given(system("planned")) }, { put: { "service-system": [system("planned")] } }], undefined, (dir) => { business = dir; });
   assert.deepEqual(first!.files.get(at), again, "nothing of what planning wrote is written over");
   assert.deepEqual(agreed!.files.get(at), system("starting", { updated: TODAY }));

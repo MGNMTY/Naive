@@ -6,6 +6,7 @@
 // Every record is practice text. It stands for no business and no person.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Effect } from "effect";
 import { create, placeOf } from "../../engine/program/acts.ts";
 import { process as processOf, task, type Activity, type Facts, type Program, type Rec, type Task } from "../../engine/program/program.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -46,7 +47,12 @@ type Asks = Extract<Task, { readonly kind: "person" }>;
 /** The same activity with some of its tasks replaced. Null takes one out. */
 const but = (swaps: Readonly<Record<string, ((_t: Task) => Task) | null>>, more: Readonly<Record<string, Task>> = {}): Activity => ({ ...RIGHT, tasks: { ...Object.fromEntries(Object.entries(RIGHT.tasks).flatMap(([id, t]) => { const s = swaps[id.slice(ID.length + 1)]; return s === null ? [] : [[id, s ? s(t) : t]]; })), ...more } });
 /** The records a task works out, each with fields put over it. */
-const over = (fields: Readonly<Record<string, unknown>>) => (t: Task): Task => ({ ...t, compute: (f: Facts) => (t as Compute).compute(f).map((r) => ({ ...r, value: { ...r.value, ...fields } })) }) as Task;
+const over = (fields: Readonly<Record<string, unknown>>) => (t: Task): Task => {
+  const each = (records: readonly Rec[]): readonly Rec[] => records.map((r) => ({ ...r, value: { ...r.value, ...fields } }));
+  // A task's rule may be an Effect or a plain function (EE-542).
+  const put = (made: readonly Rec[] | Effect.Effect<readonly Rec[], unknown>) => Effect.isEffect(made) ? Effect.map(made, each) : each(made);
+  return { ...t, compute: (f: Facts) => put((t as Compute).compute(f)) } as Task;
+};
 /** A task that writes a record again whether or not a person has answered it. */
 const always = (type: typeof Request | typeof DecisionRecord, field: string) => (t: Task): Task => ({ ...t, compute: (f: Facts) => (f.records.get(placeOf(type)) ?? []).filter((r) => /^(wants-survey|next-for)-/.test(r.id) && !String(r.value[field]).includes(String(closed(f)[0]?.value["title"]))).map((r) => ({ ...r, value: { ...r.value, [field]: `about ${String(closed(f)[0]?.value["title"])}` } })) }) as Task;
 
