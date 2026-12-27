@@ -17,6 +17,8 @@ What a worker's end takes from it, step by step: the record says ended, then its
 node packages/daedalus/scripts/tla.ts docs/master/D4-durability-cluster-and-workers/models/worker-end End.cfg
 ```
 
+The command, the sweep and a write of the record through the router all take the worker's tokens and keys. An end killed before that is finished by the next `naive workers expire` (`EndNoSweep` is the path without it). Issuing and revoking share one lock, because two that read one list drop a token from it (`EndNoLock`). The router writes the record only over the version it judged, so an older copy never brings an ended worker back (`EndNoCompare`).
+
 The model has tokens only. A worker's signing keys are taken by the same step under the identity lock.
 
 ## The code it is held to

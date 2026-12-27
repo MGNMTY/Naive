@@ -80,6 +80,7 @@
     "program-runner",
     "canary-any-count",
     "release-idle-connection",
+    "sandbox-sync-killed",
     "worker-end-settled",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
