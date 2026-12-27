@@ -7,7 +7,7 @@
   "decisions": [
     "EE-409"
   ],
-  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. The test did fail before the code, at commit 409905050f, where this record was not yet written. What Torian agreed on 2026-12-27 is the rule: that \"a shared check holds the exact total and only lets it go down\". Those words are from question 9 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, and his answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu, which agreed_by names); the recommendation was yes. So a count above its baseline fails, and a count below it fails until the baseline is lowered to it. The question spoke of the total of record types with no class. That the same rule holds the three other counts in the file is the agents' choice. The question did not say that this record came after the code, so he has not agreed to that. EE-409 covers the registered file that may only shrink.",
+  "no_design": "It adds no part of its own: the numbers a check held in its code move to a file that the registry of baselines names, as EE-409 asks of every baseline. The code was written before any plan and before this record. The merge check reads its proof from one commit that holds both this record and the failing test, and that commit was made afterwards: this record was put on commit 409905050f, which holds the test and empty rules and not the fix, and the test was run there without the fix, where four of its eight cases fail. The test itself was committed before the fix, at 409905050f, and only the record is late. Torian allowed a proof made afterwards on 2026-12-27. The question was \"the merge check wants proof that a test failed before its fix was written. For these two, may that proof be made afterwards, by running each test without its fix, with the record saying so openly? You allowed this for the document registers.\" (question 21 of cmsg_01TRojivaFzywKqAKrsycdv86D6GbrjTBiK22GZf8wAJPk). The answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw, which agreed_by names), and the recommendation was yes. EE-696 records it. The other of the two fixes, action-property-read, did not need it, because it was written again on a branch of its own with the test first. The rule this build makes is a separate agreement of the same day: that \"a shared check holds the exact total and only lets it go down\". Those words are from question 9 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, and his answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu); the recommendation was yes. So a count above its baseline fails, and a count below it fails until the baseline is lowered to it. The question spoke of the total of record types with no class. That the same rule holds the three other counts in the file is the agents' choice. EE-409 covers the registered file that may only shrink. The test is not listed as frozen, because it was not locked before the code was written.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -39,8 +39,8 @@
     "acceptance": [
       "packages/naive/src/checks/check-record-obligations-baseline-test.ts"
     ],
-    "skeleton": "eb3b51fd37061c4e731d526027d80a72b0a117a7",
+    "skeleton": "35b88c1f548d49db4d8c8f325cda0e86ad3f22d7",
     "frozen": [],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw"
   }
 }
