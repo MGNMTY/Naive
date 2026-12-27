@@ -10,5 +10,6 @@ export const SecurityAlert = recordType<Record>()({
   route: "it/security-alerts",
   paths: ["instance/**/it/security-alerts/*.json"],
   schema: "security-alert.schema.json",
+  sourceRole: "of-record",
 });
 export type SecurityAlert = Record;

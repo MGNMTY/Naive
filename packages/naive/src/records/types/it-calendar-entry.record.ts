@@ -10,5 +10,6 @@ export const ItCalendarEntry = recordType<Record>()({
   route: "it/calendar",
   paths: ["instance/**/it/calendar/*.json"],
   schema: "it-calendar-entry.schema.json",
+  sourceRole: "of-record",
 });
 export type ItCalendarEntry = Record;

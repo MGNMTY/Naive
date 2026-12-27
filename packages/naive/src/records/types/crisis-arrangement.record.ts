@@ -10,5 +10,6 @@ export const CrisisArrangement = recordType<Record>()({
   route: "it/crisis-arrangements",
   paths: ["instance/**/it/crisis-arrangements/*.json"],
   schema: "crisis-arrangement.schema.json",
+  sourceRole: "of-record",
 });
 export type CrisisArrangement = Record;

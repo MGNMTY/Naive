@@ -10,5 +10,6 @@ export const JobRun = recordType<Record>()({
   route: "it/job-runs",
   paths: ["instance/**/it/job-runs/*.json"],
   schema: "job-run.schema.json",
+  sourceRole: "of-record",
 });
 export type JobRun = Record;

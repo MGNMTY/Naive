@@ -10,5 +10,6 @@ export const PenetrationTest = recordType<Record>()({
   route: "it/penetration-tests",
   paths: ["instance/**/it/penetration-tests/*.json"],
   schema: "penetration-test.schema.json",
+  sourceRole: "of-record",
 });
 export type PenetrationTest = Record;

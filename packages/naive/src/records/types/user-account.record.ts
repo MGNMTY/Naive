@@ -10,5 +10,6 @@ export const UserAccount = recordType<Record>()({
   route: "it/user-accounts",
   paths: ["instance/**/it/user-accounts/*.json"],
   schema: "user-account.schema.json",
+  sourceRole: "of-record",
 });
 export type UserAccount = Record;

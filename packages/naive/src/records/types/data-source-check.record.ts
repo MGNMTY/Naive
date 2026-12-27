@@ -10,5 +10,6 @@ export const DataSourceCheck = recordType<Record>()({
   route: "it/data-source-checks",
   paths: ["instance/**/it/data-source-checks/*.json"],
   schema: "data-source-check.schema.json",
+  sourceRole: "of-record",
 });
 export type DataSourceCheck = Record;

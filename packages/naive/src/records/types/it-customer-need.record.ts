@@ -10,5 +10,6 @@ export const ItCustomerNeed = recordType<Record>()({
   route: "it/needs",
   paths: ["instance/**/it/needs/*.json"],
   schema: "it-customer-need.schema.json",
+  sourceRole: "of-record",
 });
 export type ItCustomerNeed = Record;

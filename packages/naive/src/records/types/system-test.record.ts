@@ -10,5 +10,6 @@ export const SystemTest = recordType<Record>()({
   route: "it/system-tests",
   paths: ["instance/**/it/system-tests/*.json"],
   schema: "system-test.schema.json",
+  sourceRole: "of-record",
 });
 export type SystemTest = Record;
