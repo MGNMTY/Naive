@@ -1,0 +1,24 @@
+{
+  "id": "EE-706",
+  "date": "2026-12-26",
+  "decision": "The thirteen document control registers share one build record, written after the work on them began. It covers the register files, packages/naive/src/functions/<function>/document-contents.json, and the check that reads them, and nothing else a pull request with a register carries. The record says openly that it came after the work. Separately, the fields that the register pull requests add to existing record types are agreed. Those fields are not part of the shared build record.",
+  "why": "The registers were researched and written before any build record existed, so the merge check refuses each of them. On 2026-12-26 at 15:50Z Torian was asked both questions in one list, each with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8EcXsHxiu4J2iq53r7YixY3). Number 2: \"**One build record for the thirteen document registers**, written after the work began, covering the register files and their check only. Recommended: yes.\" Number 3: \"**The fields the registers add.** The eleven register pull requests add 1,885 optional fields to 100 existing records. Two rules change a field that was always required into \"one of two\": the demand on a procurement plan and the targets on a service level. Recommended: yes.\" At 15:52Z Torian answered: \"I don't have a web address for Magnamity's privacy policy. Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). What the agents add, and Torian was not asked in these words: the list of what stays outside both answers. A change to a generator, a new exception in the list of things not on the graph, a change to a document's definition, a new record type and a change to what an activity writes each need an agreement of their own.",
+  "status": "in-force",
+  "related": [
+    "EE-567",
+    "EE-616"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-document-contents.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request that cites this decision for anything but a register file, the check of the registers, or an optional field that a register pull request of 2026-12-26 adds to a record type that existed; or a build record of the registers that does not say it was written after the work.",
+    "owner": "F-master"
+  }
+}
