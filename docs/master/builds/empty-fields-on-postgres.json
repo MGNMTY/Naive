@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
     ],
-    "skeleton": "47a3f5c6792be6cfa3ccf94e046d8e94a70e066d",
+    "skeleton": "52321f5bfedff894cf0a92191592893a283d535f",
     "frozen": [
       "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
     ],
