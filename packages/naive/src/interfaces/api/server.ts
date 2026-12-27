@@ -34,7 +34,7 @@
 //        x-naive-signature is a signed act (base64 of its canonical JSON) and a person holder is a person act;
 //        the role acting from x-mentura-actor (checked against the team plan's routes); a confidence
 //        score computed before the write from x-mentura-confidence; If-Match names the version the
-//        caller read (a read's source.version), and a decision record that changed since is refused
+//        caller read (a read's source.version), and a decision record or a page of prose that changed since is refused
 //   POST /ventures/<venture>/<route>/check          run its checks
 //   POST /ventures/<venture>/<route>/run            run a command route (optional JSON body {value})
 //   GET  /ventures/<venture>/runs/<run>/events      a workflow run's events as Server-Sent Events, when a harness
@@ -269,7 +269,7 @@ export async function route(method: string | undefined, url: string | undefined,
   }
   const h = (k: string): string | undefined => { const v = headers[k]; return typeof v === "string" && v ? v : undefined; };
   // Compare on write: If-Match names the version of the record the caller read (a read's source.version, quoted or
-  // not); a PUT of a decision record that moved since is refused and writes nothing.
+  // not); a PUT of a decision record or a page of prose that moved since is refused and writes nothing.
   const ifMatch = h("if-match")?.replace(/^W\//, "").replace(/^"(.*)"$/, "$1");
   // Identity hook (packages/naive/src/router/identity.ts): x-naive-signature is a signed act as base64 JSON. A person
   // holder is a person act. A header that does not parse is passed on as it is, and the router refuses it.

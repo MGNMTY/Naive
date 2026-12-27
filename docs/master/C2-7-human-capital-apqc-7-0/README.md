@@ -212,7 +212,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10; owner of the relationship and policy record types. |
 | The relationships view | One relationship kind with a role field; Human capital writes the roles candidate, employee, cofounder, advisor and labor representative. |
 | The outside boundary view | Benefits and time tools are outside systems of record. |
-| The ownership view | Master records and folders for the 21 record types. |
+| The ownership view | Where the records live for the 21 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
