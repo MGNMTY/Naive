@@ -34,7 +34,8 @@ try {
     const ran = await runRecipe(recipe, { signals: [] }, null, {});
     const reads = await runPromise(realmReads("quickjs"));
     const elsewhere = [${JSON.stringify(join(tree, "package.json"))}, ${JSON.stringify(join(tree, "node_modules/effect/package.json"))}, ${JSON.stringify(join(installed, "effect/package.json"))}, "/etc/passwd"];
-    const child = spawnSync(process.execPath, [...childArgs(64, reads), "-e", "process.stdout.write(JSON.stringify(" + JSON.stringify(elsewhere) + ".map((p) => process.permission.has('fs.read', p))))"], { encoding: "utf8" });
+    // The environment the sandbox gives its child: a preload named in NODE_OPTIONS, as main's read trace is, is a file it may not read.
+    const child = spawnSync(process.execPath, [...childArgs(64, reads), "-e", "process.stdout.write(JSON.stringify(" + JSON.stringify(elsewhere) + ".map((p) => process.permission.has('fs.read', p))))"], { env: { TZ: "UTC" }, encoding: "utf8" });
     console.log(JSON.stringify({ ran, reads, elsewhere: child.stdout }));
   `);
   const r = spawnSync(process.execPath, [join(tree, "work/run.ts")], { encoding: "utf8", cwd: tree });
