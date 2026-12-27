@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-26-eval-files",
+  "date": "2026-12-26",
+  "about": "Plans taking the last two eval files out of Naive, which keeps none (EE-402). Question: does anything open them? No program and no test does. They hold prompts for a skill this repository no longer has. Delete: both files. Simplify: the record type for an eval suite stays, because a result may name one, and it no longer points at a folder here. Accelerate: none. Automate: the test EE-402 already names as its enforcer fails when an eval file comes back.",
+  "lines": [
+    {
+      "paths": "packages/naive/test/evals/**",
+      "verdict": "delete",
+      "why": "Two files nothing opens, for a skill that is gone (EE-402)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "The eval suite type names no folder in this repository."
+    },
+    {
+      "paths": "packages/naive/src/records/eval-suite.schema.json",
+      "verdict": "keep",
+      "why": "Its description no longer points at the files."
+    },
+    {
+      "paths": "packages/naive/src/records/types/**",
+      "verdict": "keep",
+      "why": "Generated from the schemas."
+    },
+    {
+      "paths": "packages/naive/src/records/layers/evidence/tooling/integrations.json",
+      "verdict": "keep",
+      "why": "Loses the row that lists the eval files as a tool in use."
+    },
+    {
+      "paths": "packages/naive/src/terms/evals-test.ts",
+      "verdict": "keep",
+      "why": "Holds that Naive keeps no eval files."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    }
+  ]
+}
