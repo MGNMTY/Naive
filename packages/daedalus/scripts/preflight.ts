@@ -353,23 +353,46 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
 });
 
 /**
- * The frozen paths the builder edited, pure: those whose content at the head differs from the skeleton's and from what
- * main holds. `sinceSkeleton` is `git diff --name-only <skeleton> <head>` and `own` the change's own paths
- * (`git diff --name-only <base>...<head>`), which leave out a file the head holds exactly as main does. So a change
- * main made to a frozen file, merged in or inherited as AGENTS.md requires, is not the builder's edit, and the same
- * file edited on top of main's change still is.
+ * The frozen paths the builder edited, pure: those that differ from the skeleton (`sinceSkeleton`) and that the head does
+ * not hold as git merges the skeleton with main (`notMerged`). So a change main made to a frozen file, merged in or
+ * inherited as AGENTS.md requires, is not the builder's edit, and any other difference is.
  */
-export function builderEdited(sinceSkeleton: readonly string[], own: readonly string[], frozen: readonly string[]): string[] {
+export function builderEdited(sinceSkeleton: readonly string[], notMerged: readonly string[], frozen: readonly string[]): string[] {
   const globs = frozen.map(globRegExp);
-  const ours = new Set(own);
+  const ours = new Set(notMerged);
   return sinceSkeleton.filter((f) => ours.has(f) && globs.some((re) => re.test(f)));
 }
 
-/** The frozen paths the builder edited, from the diff since the skeleton and the change's own diff against main. */
+/** Each path's mode and blob in one tree, for `paths`. A path the tree does not hold is left out. */
+const blobsAt = Effect.fn("preflight.blobsAt")(function* (root: string, tree: string, paths: readonly string[]) {
+  const entries = (yield* git(root, ["ls-tree", "-r", "-z", tree, "--", ...paths])).split("\0").filter(Boolean);
+  return new Map(entries.map((entry): [string, string] => [entry.slice(entry.indexOf("\t") + 1), entry.slice(0, entry.indexOf("\t"))]));
+});
+
+/**
+ * The tree git makes by merging two commits, and the paths it could not merge without a conflict. It writes no commit
+ * and no file. Main's attributes decide how a file merges, so a builder's `.gitattributes` cannot turn a conflict into a
+ * clean merge.
+ */
+const cleanMerge = Effect.fn("preflight.cleanMerge")(function* (root: string, skeleton: string, main: string) {
+  const args = [`--attr-source=${main}`, "merge-tree", "--write-tree", "--no-messages", "--name-only", "-z", skeleton, main];
+  const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: root });
+  // Status 1 is a merge with conflicts; anything above it is git failing to merge at all.
+  if (r.status !== 0 && r.status !== 1) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  const [tree = "", ...conflicted] = r.stdout.split("\0").filter(Boolean);
+  return { tree, conflicted: new Set(conflicted) };
+});
+
+/** The frozen paths the builder edited, against the skeleton and main as the head holds it (their merge base). */
 export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, base: string, head: string, frozen: readonly string[]) {
-  const sinceSkeleton = lines(yield* git(root, ["diff", "--name-only", skeleton, head]));
-  const own = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
-  return builderEdited(sinceSkeleton, own, frozen);
+  // --no-renames: a frozen file moved away reads as gone, not as a new name no glob matches.
+  const since = lines(yield* git(root, ["diff", "--name-only", "--no-renames", skeleton, head]));
+  const sinceSkeleton = builderEdited(since, since, frozen);
+  if (sinceSkeleton.length === 0) return [];
+  const main = (yield* git(root, ["merge-base", base, head])).trim();
+  const merge = yield* cleanMerge(root, skeleton, main);
+  const [held, merged] = yield* Effect.all([blobsAt(root, head, sinceSkeleton), blobsAt(root, merge.tree, sinceSkeleton)]);
+  return builderEdited(sinceSkeleton, sinceSkeleton.filter((f) => merge.conflicted.has(f) || held.get(f) !== merged.get(f)), frozen);
 });
 
 /**
