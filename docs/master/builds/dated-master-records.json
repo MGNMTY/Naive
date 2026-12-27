@@ -7,7 +7,7 @@
   "decisions": [
     "EE-571"
   ],
-  "no_design": "Its design is the Ownership view's section 4.8 and the dated master record model beside it. This record was written after the work: the model, the code and its test were written on 2026-12-26, before this record. So the test never failed at the skeleton commit, which is only the first commit that holds this record. It covers one part of what EE-571 says master data owes, the dated versions. It does not cover the review at each phase gate, a retention period, a fact dated to the day it really started, a read of a record as it stood on an earlier date, or a record that is taken back. The model has steps for a confirmation at a phase gate and for a take-back, and no code does either yet. The test is not listed as frozen, because it was not locked before the code was written.",
+  "no_design": "Its design is the Ownership view's section 4.8 and the dated master record model beside it. This record was written after the work: the model, the code and its test were written on 2026-12-26, before this record, and the skeleton commit was made after them too, on the commit before the code. Torian agreed to that on 2026-12-27. The question was \"**Master records:** may the database keep every dated version, although that code was written before its plan and test? The record would say so.\" (question 2 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). The answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu, which agreed_by names), and the recommendation was yes. The design itself, dated versions, he had agreed on 2026-12-26 with \"Yes, your ideas look good.\" (cmsg_01TRojivaFzywKqAKrsycdv8Aih9jH4y1mt31JXMC7s6pG), which said nothing of a late plan. This record covers one part of what EE-571 says master data owes, the dated versions. It does not cover the review at each phase gate, a retention period, a fact dated to the day it really started, a read of a record as it stood on an earlier date, or a record that is taken back. The model has steps for a confirmation at a phase gate and for a take-back, and no code does either yet. The test is not listed as frozen, because it was not locked before the code was written.",
   "spec": {
     "version": 1,
     "kinds": [
@@ -60,8 +60,8 @@
     "acceptance": [
       "packages/naive/src/store/postgres/shape/dated-test.ts"
     ],
-    "skeleton": "05d2a4d94f32ca37fc9b9fe8b3b97f7214f8dc70",
+    "skeleton": "d343cede47f101a56d0468cddbae5f83656ef2fd",
     "frozen": [],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Aih9jH4y1mt31JXMC7s6pG"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu"
   }
 }
