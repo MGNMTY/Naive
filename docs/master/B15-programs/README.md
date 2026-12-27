@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 15 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+All 16 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -146,6 +146,7 @@ All 15 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
 | 15. A record appears while a run works | [last-look](models/last-look/README.md) | the run looks once more before it says done; bug paths `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` |
+| 16. Two processes ask about one field | [two-askers](models/two-askers/README.md) | the second question shows the first answer; bug paths `ta-unseen.cfg` and `ta-dropped.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -233,6 +234,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
 - models/out-of-tries: `oot-design.cfg` holds.
 - models/last-look: `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break.
+- models/two-askers: `ta-design.cfg` holds; `ta-unseen.cfg` and `ta-dropped.cfg` break.
 - models/answer-again: `aa-design.cfg` holds.
 - models/missing-records: `mr-design.cfg` holds.
 - models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
@@ -277,6 +279,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
 | EE-608 | Two programs one action starts may write one record type when every write of both names what it does and they change no field both do. | `check-programs-shared-record-test.ts` |
+| EE-618 | Two processes may each ask a person about one field, and the second question is put again by what stands now. A field a model or code changes belongs to one process. | `two-askers-test.ts`, `check-programs-two-askers-test.ts` |
 | EE-607 | The limit on runs counts new runs, not every reader; it stays 20. | `check-programs-real-starts-test.ts` |
 | EE-606 | A run looks once more for new records before it says done, and asks a person only about the new ones. | `look-again-test.ts` |
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
