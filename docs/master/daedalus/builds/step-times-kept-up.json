@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/daedalus/scripts/shard-balance-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "f8cfc5300601c89d7fa2c20d7b66319e11a4b485",
     "frozen": [
       "packages/daedalus/scripts/shard-balance-test.ts"
     ],
