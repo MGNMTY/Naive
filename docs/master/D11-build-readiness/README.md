@@ -77,7 +77,7 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
 | 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
 | 5 | build spec has `agreed_by` and skeleton commit | `agreed_by` | spec-unagreed |
-| 6 | builder changed no frozen test file relative to skeleton | `freezes` | frozen-edited |
+| 6 | every frozen test file is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | frozen-edited |
 | none fail | | | ready |
 
 #### Claim lifecycle (model checked by `Claim.tla`)
@@ -130,6 +130,7 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 
 - Base-commit reads in `packages/daedalus/scripts/preflight.ts` use `git show <base>:<path>` so head-branch edits to views, five-step files, or decisions cannot bypass gates 1 to 3.
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
+  When `main` changed a frozen file, the head must hold exactly what git makes by merging the skeleton and `main`: a conflict, a dropped test or any other difference is the builder's edit.
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
