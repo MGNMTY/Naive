@@ -21,13 +21,19 @@
       "packages/naive/src/functions/finance/new-types.ts",
       "packages/naive/src/functions/finance/new-record-types.json"
     ],
-    "agreed_by": "not agreed yet",
+    "agreed_by": "Torian, 2026-12-26T15:52:41Z, message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
     "corrections": [
       {
         "file": "packages/naive/src/functions/finance/new-record-types.json",
         "at": "bae6547cbdd15cba84ed57bdba7b7137f15e27de",
         "what": "Four types gain supersedes, the record each one replaces, and two gain answer_due, the last day to hear from the payroll system, as the seven rules of EE-633 ask. Nothing is taken out or made looser.",
         "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb"
+      },
+      {
+        "file": "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
+        "at": "746b3f60ee89769cc42c3265cf8de875b6bab679",
+        "what": "The test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. No requirement is easier.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
       }
     ]
   },
