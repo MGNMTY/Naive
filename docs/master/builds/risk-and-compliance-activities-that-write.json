@@ -31,8 +31,8 @@
       {
         "file": "packages/naive/src/checks/check-programs-triggers-test.ts",
         "at": "7e6f3cb1e68b1a7dd1bfa3e7aa048acad67ea24b",
-        "what": "The list of shipped programs that a record's state starts has a fourth, 11.3.3, which an answered decision starts. The three before it are still checked word for word.",
-        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+        "what": "The list of shipped programs that a record's state starts has a fourth, 11.3.3, which an answered decision starts. The three before it are still checked word for word. This is a shared list that gets a line for what a function built.",
+        "agreed_by": "EE-689"
       }
     ]
   }
