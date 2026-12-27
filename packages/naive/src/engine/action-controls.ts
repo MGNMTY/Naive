@@ -21,8 +21,11 @@ import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
+import type { While } from "./program/acts.ts";
 import { causeEdges, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
+/** One modify act as the check reads it (./program/acts.ts). */
+export interface WriteStep { readonly owns: readonly string[], readonly raised: boolean, readonly asked: boolean, readonly ids?: readonly string[], readonly while?: While }
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
   /** It has a step only a person takes, so it sends no edge. */
@@ -39,8 +42,8 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
-  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. */
-  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[] }>,
+  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. `steps` are its modify acts one by one. */
+  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[], readonly steps?: readonly WriteStep[] }>,
 }
 export type AsWritten = ReadonlyMap<string, ProgramAsWritten>;
 
@@ -119,22 +122,40 @@ export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stal
 /** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607). Pure. */
 export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
 
+/** Whether no name fits both of two lists of how ids begin. Pure. */
+const namedApart = (m: readonly string[] | undefined, n: readonly string[] | undefined): boolean => Boolean(m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k))));
+
+/**
+ * Whether two steps never undo each other because the record is handed on between them (EE-646): both say in which states of
+ * one field they write, and either they share none, or one of them takes the record over, which is to say that its own change leaves it in
+ * a state the other does not write in. The runner holds each to what it says at the write itself. Two steps whose
+ * names fit no record of the other are apart as well. Pure.
+ */
+const handsOn = (x: WriteStep, y: WriteStep): boolean => {
+  if (namedApart(x.ids, y.ids)) return true;
+  const v = x.while, w = y.while;
+  if (!v || !w || v.field !== w.field) return false;
+  const outOf = (states: readonly string[] | undefined, other: While): boolean => states !== undefined && !states.some((s) => other.is.includes(s));
+  return outOf(v.is, w) || outOf(v.leaves, w) || outOf(w.leaves, v);
+};
+
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or
- * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one only lists the type
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or step by step none of theirs meet in one state of the record, because one hands it on to the other (EE-646), or one only lists the type
  * and no task of it writes one (EE-617). A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
   if (a.planned?.has(record) || b.planned?.has(record)) return true;
   if (a.creates.has(record) && b.creates.has(record)) return true;
-  const m = a.ids?.get(record), n = b.ids?.get(record);
-  if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
+  if (namedApart(a.ids?.get(record), b.ids?.get(record))) return true;
   const p = a.changes?.get(record), q = b.changes?.get(record), bothAsk = (k: string, l: string) => Boolean(p?.asked?.includes(k) && q?.asked?.includes(l));
   // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
   const clash = (k: string, l: string) => overlap(k, l) && !bothAsk(k, l);
   if (p && q && !p.any.some((k) => [...q.any, ...q.raised].some((l) => clash(k, l))) && !p.raised.some((k) => q.any.some((l) => clash(k, l)))) return true;
+  // The same question step by step, for programs of which a step says in which states it writes (EE-646).
+  if (p?.steps && q?.steps && !p.steps.some((x) => q.steps!.some((y) => !(x.raised && y.raised) && !handsOn(x, y) && x.owns.some((k) => y.owns.some((l) => clash(k, l)))))) return true;
   const x = a.keys.get(record), y = b.keys.get(record);
   return Boolean(x && y && !x.some((k) => y.some((l) => overlap(k, l))));
 };
