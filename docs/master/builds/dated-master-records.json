@@ -1,0 +1,67 @@
+{
+  "id": "dated-master-records",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-26-dated-master-records",
+  "decisions": [
+    "EE-571"
+  ],
+  "no_design": "Its design is the Ownership view's section 4.8 and the dated master record model beside it. This record was written after the work: the model, the code and its test were written on 2026-12-26, before this record. So the test never failed at the skeleton commit, which is only the first commit that holds this record. It covers one part of what EE-571 says master data owes, the dated versions. It does not cover the review at each phase gate, a retention period, a fact dated to the day it really started, a read of a record as it stood on an earlier date, or a record that is taken back. The model has steps for a confirmation at a phase gate and for a take-back, and no code does either yet. The test is not listed as frozen, because it was not locked before the code was written.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "dated-master-record",
+        "model": "docs/master/B7-ownership-and-master-records/models/dated-master-record",
+        "design_cfg": "DatedMasterRecord.cfg",
+        "bug_cfgs": [
+          "DatedMasterRecordOverwrite.cfg",
+          "DatedMasterRecordTwoOpen.cfg",
+          "DatedMasterRecordGap.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-571",
+        "case": "a later version of a master record is written, and what the record said before must still be readable for the days it held",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      },
+      {
+        "source": "EE-571",
+        "case": "an event's table gets no period, because the class decides which tables are dated",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      },
+      {
+        "source": "docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md",
+        "case": "two versions are written on one day, so the day keeps the later one and no earlier day changes",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      },
+      {
+        "source": "docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md",
+        "case": "two versions of one record would hold on one day, and the database refuses the second",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      },
+      {
+        "source": "docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md",
+        "case": "a question about the record now, or a count of records, must not answer from a version that no longer holds, or count one record once for each version",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      },
+      {
+        "source": "docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md",
+        "case": "the table is emptied, and every period is made again from the history alone",
+        "test": "packages/naive/src/store/postgres/shape/dated-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/shape/dated-test.ts"
+    ],
+    "skeleton": "05d2a4d94f32ca37fc9b9fe8b3b97f7214f8dc70",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NozqhsyQ4XmVnYLb4DZXUX"
+  }
+}

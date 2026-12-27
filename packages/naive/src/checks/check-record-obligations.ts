@@ -8,15 +8,16 @@
 //
 // What it reads. Whether a record type is stored, and whether its table is dated, come from the Postgres shape,
 // which works out every type's table from its schema. Nothing in the repository holds a retention period or the
-// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted,
-// not demanded, until a field exists to hold them.
+// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted
+// and printed, and they never fail this check, until a field exists to hold them.
 //
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a
 //     contradiction in the model rather than a gap in it;
 //   - a record type that is worked out when it is read (../records/computed-on-read.ts, EE-639) has a file at its
 //     address in an example business or the template, or is not of the derived class;
-//   - any count rises above the baseline below, which may only shrink. It is 0 for a derived type with a table.
+//   - any count the baseline below names rises above it. The baseline may only shrink, and it does not name
+//     retention or a list's owner. It is 0 for a derived type with a table.
 //
 // A derived record type that still has a file and is not on that list does not fail: the money summary, whose
 // computation is owed, the venture package, and where a fact is used, which a person writes. They are printed.
@@ -47,7 +48,7 @@ export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-
   "dated-versions": 0,
   "never-dated": 0,
   "stored-nowhere": 0,
-  unclassed: 66,
+  unclassed: 58,
 };
 
 /** One record type and what its class leaves unkept. */
