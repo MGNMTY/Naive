@@ -35,7 +35,7 @@
     },
     {
       "paths": "packages/naive/src/engine/scaffold/defaults.json",
-      "verdict": "simplify",
+      "verdict": "keep",
       "why": "What a new business starts with also switched off one wait between processes. No process waits for another any more, so that list is empty."
     },
     {
