@@ -215,10 +215,7 @@ sequenceDiagram
 
 ## Models
 
-All 30 [TLA+](ref:tla-plus) configurations across the six model folders were verified with TLC (19 via `packages/daedalus/scripts/tla.ts`, 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames omit the module prefix in multi-module folders). Full table in [tlc-catalog.md](tlc-catalog.md):
-
-- Holding configs (no error): `door-entity/` (`dedupe.cfg` 45 states, `tick-key.cfg` 22 states, `send-keyed.cfg` 6 states, `send-hold.cfg` 5 states); `durable-run/` (`design.cfg` 63 states); `hosted-worker/` (`Fixed.cfg` 295 states); `sandbox-sync/` (`Sync.cfg` 636 states); `staffing/` (`Fixed.cfg` 6,640 states); `team-seat/` (`Fixed.cfg` 11 states, `FixedSeat.cfg` 11 states, `MoveFixed.cfg` 13 states, `TeamBoth.cfg` 14 states, `TeamSeat.cfg` 14 states).
-- Bug configs (each violates its named invariant, see [tlc-catalog.md](tlc-catalog.md)): `nodedupe.cfg` (`OnceOnTimeline`), `tick-nokey.cfg` (`OneTickPerSlot`), `send-plain.cfg` (`OnceOutside`), `onewait.cfg` (`RetryOnlyWhenAsked`), `memory.cfg` (`AskedOnce`), `Worker.cfg` (`EveryLiveSandboxIsLogged`), `Resume.cfg` (`EndedLeavesNoSandbox`), `SyncNoLock.cfg` (`AtMostOneRunning`), `SyncLateLog.cfg` (`EveryLiveSandboxIsLogged`), `Apply.cfg` (`AppliedMatchesChoice`), `Staffing.cfg` (`DeployedIsTrue`), `Bug.cfg` (`UniqueIds`), `BugSeat.cfg` (`StoredHoldsSeat`), `MoveBug.cfg` (`MadeFromRead`), `TeamBug.cfg` and `TeamSeatOnly.cfg` (`SeatKept`), `TeamBugRename.cfg` (`RenameKept`).
+All 30 [TLA+](ref:tla-plus) configurations across the six model folders were verified with TLC (19 via `packages/daedalus/scripts/tla.ts`, 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames omit the module prefix in multi-module folders). Each one's result is in [tlc-catalog.md](tlc-catalog.md).
 
 The durable run model (section 3.1) and the hosted worker model (section 5.2) moved word for word to [tlc-catalog.md](tlc-catalog.md#31-model).
 
