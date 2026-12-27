@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. Three points the draft left as per
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Where the writers sit in more than one process group, the owner is 12.0. An owner is never a person's choice. Computed by the checker script of 2026-12-15, which ran outside the repository. Folders are named by the owner, never numbered: 12.0 `external-relationships/`, 12.1 `investor-relationships/`, 12.4 `legal-and-ethical-issues/`.
 
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
 | meeting | 12.1.1, 12.1.2, 12.1.3, 12.2.1.6, 12.2.2.4, 12.5.1, 12.5.2 | 12.0 | 12.0 | one file per meeting |

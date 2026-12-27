@@ -62,7 +62,7 @@ APQC note (verbatim): "Performing supply chain activities include planning suppl
 
 ### 4.1 Plan for and align supply chain resources (APQC 10215)
 
-Definition: Decides how supply will meet demand: the production and materials strategy, the demand lines Finance records as the one forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan master record: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
+Definition: Decides how supply will meet demand: the production and materials strategy, the demand lines Finance records as the one forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan records: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
 
 Master record (B7): supply-chain-plan.json (sections production-strategy, quality-standards, items)
 
@@ -81,7 +81,7 @@ APQC note (verbatim): "Creating strategies for production and materials. Handle 
 
 ### 4.2 Procure materials and services (APQC 10216)
 
-Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement master record (the supplier list) and the supplier contracts, requisitions and purchase orders. (drafted, person confirms)
+Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement records (the supplier list) and the supplier contracts, requisitions and purchase orders. (drafted, person confirms)
 
 Master record (B7): procurement.json (section suppliers; folders supplier-contracts/, requisitions/, purchase-orders/)
 

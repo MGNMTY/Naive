@@ -42,7 +42,7 @@ export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-
   "dated-versions": 0,
   "never-dated": 0,
   "stored-nowhere": 0,
-  unclassed: 66,
+  unclassed: 58,
 };
 
 /** One record type and what its class leaves unkept. */

@@ -1,0 +1,24 @@
+{
+  "id": "EE-592",
+  "date": "2026-12-26",
+  "decision": "Naive's decision tables run on the open-source engine that was tested, @smarthorizon-labs/dmn 0.1.0. This settles what EE-550 left open, the DMN engine; the rest of EE-550 stands. Proposed, and not agreed by Torian: the engine stays behind one file so that it can be replaced, a test holds its answers against Apache KIE's, and Apache KIE is what we change to. Not built: nothing on main runs a decision table.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z in point B of a list (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti), was pointed to that list again at 16:20Z with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and answered at 16:24Z: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). The engine is young, first published in October 2026, with one company behind it. In a draft outside this repository it gave the same answers as Apache KIE on all 7,299 questions tried, which was told to Torian at 02:11Z (cmsg_01TRojivaFzywKqAKrsycdv8G83etwkWnKw2xro5fMNeSa). The recommendation was the agent's.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-550"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B6-decisions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A decision table of Naive run by another engine with no decision that replaces this one.",
+    "owner": "F-master"
+  }
+}
