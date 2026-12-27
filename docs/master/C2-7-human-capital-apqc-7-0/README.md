@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 7.0 Develop and Manage Human Resources, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; five points settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; five points settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
@@ -34,7 +34,7 @@ Not built; owner F-master: the re-derived contract of Human capital. The code to
 | Stakeholder | Concern |
 |---|---|
 | The founder | Knowing who holds which seat, deciding each hire, each separation and each reward, and never having an agent commit the business to a person. |
-| People who work on the business | Their record holds names, seat and status only; reviews, pay terms and cases are separate records with their own readers. |
+| People who work on the business | Their record holds their seat, status, skills and weekly hours; their name, email and phone number are in the separate table of contact details, so one deletion removes them everywhere (EE-612). Reviews, pay terms and cases are separate records. Pay, reviews, complaints and leave are each seen by that person and by the few people the business names for it ([Black box](#black-box), Authority). |
 | Candidates and cofounders | Their relationship is recorded once, with a role, and no contact detail is kept in the record (EE-563). |
 | The Human capital agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Human capital owns and what it asks of them. |
@@ -75,7 +75,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows who does its work, on what terms, and has the skills its goals need. | Goals and weights from Strategy, read as records. |
 | Function | 38 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |
+| Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). A person's pay, reviews, complaints and leave are seen by that person and by the few people the business names for each of the four. A manager sees the reviews of their own team, and never a complaint about themselves. AI agents see none of the four until the business allows it ([EE-612](../../decisions/EE-612.json)). Not built (owner F-master): these reading limits; today a role with no reading limits may read every kind of record. | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |
 | Behavior | Lifecycles of the five kinds under Build contracts, in three shapes. A requisition's states opened, approved, posted, filled, closed. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 21 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the validation team, retention themes, policy and practice gaps. Compiled: the org chart, the HR strategy, the HR report. | The money summary and the activity summary, both computed elsewhere. |
@@ -112,12 +112,12 @@ Each kind below is generated from its record schema's transitions block, so its 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`fulfil`) is a person's.
+- Every other act (`fulfil`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -212,7 +212,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10; owner of the relationship and policy record types. |
 | The relationships view | One relationship kind with a role field; Human capital writes the roles candidate, employee, cofounder, advisor and labor representative. |
 | The outside boundary view | Benefits and time tools are outside systems of record. |
-| The ownership view | Master records and folders for the 21 record types. |
+| The ownership view | Where the records live for the 21 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -220,7 +220,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves a timesheet; code drafts and submits | holds |
-| Request-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for org units and skills | holds |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for training plans and shift schedules | holds |
 
@@ -270,6 +270,8 @@ Five points the December draft left as choices are settled by rules already deci
 | | Needs N1 to N10 are accepted as design. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+| EE-612 | Pay, reviews, complaints and leave are seen by the person and by the few people the business names for each. A manager sees their own team's reviews, and never a complaint about themselves. AI agents see none of the four until the business allows it. Staff names, emails and phone numbers are in the table of contact details. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
+| EE-615 | This view counts as verified from a plain summary. The lines the summary listed as out of date are corrected, and gap rows 7, 10 and 11 are answered as recommended. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
 
 ## Gap table
 
@@ -279,20 +281,20 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
 | 2 | answered | inputs from other functions are read at the start of a step; computed outputs are computed on read ([the boundary](contract.md#5-the-level-1-boundary)) |
-| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
-| 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); a process whose required inputs are ready starts at once ([EE-542](../../decisions/EE-542.json)), not built (owner F-master) |
+| 4 | answered | Naive starts the maker of a missing record, and asks a person only for what no work can make ([EE-544](../../decisions/EE-544.json)), not built (owner F-master); work another function owns is asked of it by a request ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered request leaves the hire unsigned ([Scenario 2](#scenario-2-a-cofounder-is-hired-and-offered-equity-724), step 7) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-timesheet-a-person-moves-it), step 5) |
-| 7 | open | not built (owner F-master): a wrong entry in a person's record or a review, and who may correct it |
+| 7 | open | not built (owner F-master): a wrong entry in a person's record or a review, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible to those allowed to see it (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | not applicable | Human capital sends nothing out of the box itself; postings and messages leave through External relationships' deliveries |
-| 10 | open | not built (owner F-master): two requisitions opened for one seat, or two offers out on one requisition |
-| 11 | open | not built (owner F-master): a person who leaves while a review, a case or a training plan is part way |
+| 10 | open | not built (owner F-master): two requisitions opened for one seat, or two offers out on one requisition; decided: the second is refused until a person closes the first (EE-615) |
+| 11 | open | not built (owner F-master): a person who leaves while a review, a case or a training plan is part way; decided: the training plan ends, and the review and the case stay open until a person closes each (EE-615) |
 | 12 | answered | a person approves, signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the ten new types of the needs, account pointer and status fields on a person entry, and the role labor representative on the relationship kind.
+- Not built; owner F-master: record schemas for the ten new types of the needs and for a benefit claim, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.
 - One build contract per record type listed at the end of Build contracts, and lifecycle models for the requisition, the employee case, the employment contract and the account pointer.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.
