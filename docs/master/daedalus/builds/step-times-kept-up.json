@@ -1,0 +1,31 @@
+{
+  "id": "step-times-kept-up",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It records measured times in a list that exists and designs nothing.",
+  "decisions": [
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "the steps that joined the suite since run 51788309895 have no recorded time, and the pull requests waiting to merge bring enough new ones to pass the limit of one in ten",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
