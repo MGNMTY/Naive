@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Two points the draft left as choic
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a keyed section of its owner's master record; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
@@ -107,10 +109,10 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a section of the asset acquisition master record: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a section of the asset construction master record; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a record of its own: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a record of its own; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | construction-plan | 10.2.2 output; today 10.2.2 writes nothing | 10.2 (writers 10.2.2.1, .2, .4, .5 and 10.2.3.1) | new transactional record type, one file per build: strategy, milestones, design, resources, schedule | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | take-back-route | 10.4.4 output; today the routes are written nowhere | 10.4 (writer 10.4.4) | new reference type, a keyed section of the asset end-of-life master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | take-back-route | 10.4.4 output; today the routes are written nowhere | 10.4 (writer 10.4.4) | new reference type, a record of its own | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | part-disposition | 10.4.5 to 10.4.7 output; APQC 10.4.6 asks for an audit trail of every part | 10.4 (writers 10.4.5, 10.4.6, 10.4.7) | new transactional type, one file per part: source asset, reason, destination, evidence | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 Each need is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).

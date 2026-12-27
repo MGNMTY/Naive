@@ -13,7 +13,7 @@ Every document is a rendered view, with a layout, a template and loading states.
 | Where | in the set of its process group (level 2), produced by an activity (level 4); steps and tasks produce its parts ([EE-566](../../decisions/EE-566.json)) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
 | Title | its own; the cover of the set takes the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
 | Sections | its own parts; an activity that makes only a part of a document owns that named part | its own outline |
-| Reads | its process group's own records, including its master record ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
+| Reads | the records its process group owns ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
 | Owner | its own, with its own approver, retention and lifecycle | the function or view that declares it |
 | Purpose | what its activity has to show | an instrument activities use (a mechanism in ICOM), for one or more audiences |
 
@@ -199,7 +199,7 @@ The black-box view, under Daedalus's standard for a complete architecture ([Inte
 | Function | a set of documents per process group, and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
 | Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
-| Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
+| Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route` |
 | Effects | render a rung; deploy and read back (fails `DeployFailed`); roll back; merge chosen words | `VentureFs`, `NaiveProcess`, `Deployer`, `PublishLock` |
 | Observation | spans `document.render`, `publish`, `Deployer.deploy`, `publish.rollback`, `copy-element.*` | the timeline and the clock |
 | Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue`, `LiveWithinCap`, `EnoughApprovers` | none |
@@ -216,7 +216,7 @@ Off the graph, on the shrink-only list:
 
 - B12, the audience of each document, the visibility ladder and the door's read filter (authority): authority view prose.
 - B4, Compiled and disclosures (function): output types view, no kind.
-- B7, the route and the master record (structure): ownership view prose.
+- B7, the route (structure): ownership view prose.
 
 Requests filed against this view:
 

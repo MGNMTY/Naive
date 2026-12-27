@@ -76,8 +76,8 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 | 2 | every changed code path is covered by a five-step line | `contains` (each path) | designed |
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
 | 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
-| 5 | build spec has `agreed_by` and skeleton commit | `agreed_by` | spec-unagreed |
-| 6 | every frozen test file is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | frozen-edited |
+| 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | spec-unagreed |
+| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | frozen-edited |
 | none fail | | | ready |
 
 #### Claim lifecycle (model checked by `Claim.tla`)
@@ -131,6 +131,9 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 - Base-commit reads in `packages/daedalus/scripts/preflight.ts` use `git show <base>:<path>` so head-branch edits to views, five-step files, or decisions cannot bypass gates 1 to 3.
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
   When `main` changed a frozen file, the head must hold exactly what git makes by merging the skeleton and `main`: a conflict, a dropped test or any other difference is the builder's edit.
+- Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
+  A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
+- Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
@@ -154,7 +157,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Derivation
 
 - `packages/naive/src/engine/kinds/build.ts` computes readiness purely from `(buildRecord, views, fiveStep, decisions, diff, frozenCheck)` with zero stored status field.
-- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no modified shrink-only baseline grew relative to `origin/main`, except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
+- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no modified shrink-only baseline grew relative to `origin/main`, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
 - `packages/daedalus/src/checks/check-context-budgets.ts` derives byte sizes of living docs and enforces `context-budgets.json` shrinking. Binding: `packages/naive/src/engine/kinds/build.ts`, `packages/daedalus/scripts/preflight-baselines.ts`, `packages/daedalus/src/checks/check-context-budgets.ts`.
 
 ### Effects
