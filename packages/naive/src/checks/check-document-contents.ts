@@ -83,7 +83,15 @@ const registerOf = (fn: string): string => `${FUNCTIONS_DIR}/${fn}/document-cont
 const baselineOf = (fn: string): string => `${BASELINES_DIR}/${fn}.json`;
 
 /** What is wrong with which functions have a register: `found` is the folders that hold one, `without` the listed gaps. Pure. */
-export const registerProblems = (_found: readonly string[], _without: readonly string[]): readonly string[] => [];
+export const registerProblems = (found: readonly string[], without: readonly string[]): readonly string[] => {
+  const known: readonly string[] = FUNCTIONS;
+  return [
+    ...known.filter((f) => !found.includes(f) && !without.includes(f)).map((f) => `${f} has no register: ${registerOf(f)} is not there, and ${NO_REGISTER} does not name it`),
+    ...found.filter((f) => without.includes(f)).map((f) => `${f} has a register and ${NO_REGISTER} still says it has none: take it off the list`),
+    ...found.filter((f) => !known.includes(f)).map((f) => `${registerOf(f)} is in ${f}, which is none of the 13 functions`),
+    ...without.filter((f) => !known.includes(f)).map((f) => `${NO_REGISTER} names ${f}, which is none of the 13 functions`),
+  ];
+};
 
 /** What one register's contents count today, in the terms of its baseline. Pure. */
 export const gapOf = (items: readonly Item[]): Baseline & { readonly partly: number } => {
@@ -92,10 +100,24 @@ export const gapOf = (items: readonly Item[]): Baseline & { readonly partly: num
 };
 
 /** Every number of a register that is above what it may be. Partly held ones may be what the unheld leave beside the absent. Pure. */
-export const countProblems = (_fn: string, _register: Register, _baseline: Baseline): readonly string[] => [];
+export const countProblems = (fn: string, register: Register, baseline: Baseline): readonly string[] => {
+  const items = register.rows.flatMap((r) => r.contents), gap = gapOf(items);
+  const most = { ...baseline, partly: baseline.unheld - baseline.absent };
+  return [
+    ...(["unheld", "partly", "absent", "noHolder"] as const).filter((k) => gap[k] > most[k]).map((k) => `${k} is ${gap[k]} in ${registerOf(fn)}, above the baseline of ${most[k]} in ${baselineOf(fn)}, which may only shrink`),
+    ...(items.length > register.items ? [`${registerOf(fn)} holds ${items.length} contents and says ${register.items}: write the new number in its items`] : []),
+  ];
+};
 
 /** What a register does not cover of its function, and what it holds of another's. Pure. */
-export const coverProblems = (_fn: string, _register: Register, _elements: readonly { readonly id: string; readonly level: number }[]): readonly string[] => [];
+export const coverProblems = (fn: string, register: Register, elements: readonly { readonly id: string; readonly level: number }[]): readonly string[] => {
+  const category = String(FUNCTIONS.findIndex((f) => f === fn) + 1), has = new Set(register.rows.map((r) => r.activity));
+  const missing = unitsOf(category, elements).filter((id) => !has.has(id)), strays = [...has].filter((id) => id.split(".")[0] !== category);
+  return [
+    ...(missing.length ? [`${missing.length} activities or processes have no row in ${registerOf(fn)}: ${missing.slice(0, 5).join(", ")}`] : []),
+    ...(strays.length ? [`${registerOf(fn)} holds rows of another function: ${strays.slice(0, 5).join(", ")}`] : []),
+  ];
+};
 
 /** The record type a field names, and the path inside it: `icp-profile.jobs[].name` is icp-profile and jobs[].name. */
 export const splitField = (field: string): { readonly type: string; readonly path: string } | null => {
@@ -188,7 +210,7 @@ export const checkDocumentContents = Effect.fn("checkDocumentContents")(function
     const register = (yield* readJson(join(at, registerOf(fn)))) as Register;
     rows.push(...register.rows);
     problems.push(...coverProblems(fn, register, elements));
-    if (!(yield* fs.exists(join(at, baselineOf(fn))))) continue;
+    if (!(yield* fs.exists(join(at, baselineOf(fn))))) { problems.push(`${registerOf(fn)} has no baseline: ${baselineOf(fn)} is not there`); continue; }
     const { counts } = (yield* readJson(join(at, baselineOf(fn)))) as { readonly counts: Baseline };
     problems.push(...countProblems(fn, register, counts));
     const gap = gapOf(register.rows.flatMap((r) => r.contents));

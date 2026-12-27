@@ -7810,6 +7810,10 @@
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/document-contents/*.json",
+      "reason": "EE-409: the functions with no document register yet, and for each register how many of its contents no record can hold, numbers that may only shrink, read by packages/naive/src/checks/check-document-contents.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/record-obligations.json",
       "reason": "EE-409: how many record types leave each obligation of their class unkept and how many name no class, counts that may only shrink, read by packages/naive/src/checks/check-record-obligations.ts; repository tooling, not a record"
     },

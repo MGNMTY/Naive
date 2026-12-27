@@ -82,6 +82,8 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/checks/source-roles.json", "packages/naive/src/checks/check-source-roles.ts", [{ paths: "packages/naive/src/records/data-model.json" }, { paths: "packages/naive/src/functions/*/record-types.json" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
   b("packages/naive/src/checks/bare-tasks.json", "packages/naive/src/checks/check-programs.ts", [{ paths: "packages/naive/src/functions/**/program.ts" }]),
+  b("packages/naive/src/checks/document-contents/no-register.json", "packages/naive/src/checks/check-document-contents.ts"),
+  ...["strategy", "products"].map((fn) => b(`packages/naive/src/checks/document-contents/${fn}.json`, "packages/naive/src/checks/check-document-contents.ts", [{ paths: `packages/naive/src/functions/${fn}/document-contents.json` }])),
   b("packages/naive/src/checks/record-obligations.json", "packages/naive/src/checks/check-record-obligations.ts", [{ paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/record-placement.json", "packages/naive/src/checks/check-record-placement.ts", [{ paths: "packages/naive/lean/Naive/Generated/RecordPlacementCases.lean" }], ["no_writer", "unproved"]),
   b("packages/naive/src/engine/generators/gaps.json", "packages/naive/src/checks/check-data-model.ts"),
