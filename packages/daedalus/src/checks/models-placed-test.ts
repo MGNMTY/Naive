@@ -14,6 +14,7 @@ const WAS = `${MASTER}/models`;
 
 /** Every model this move places: its folder name, and the folder under docs/master it now sits in. */
 export const PLACED: readonly (readonly [string, string])[] = [
+  ["redo", "B15-programs"],
   ["beside", "B15-programs"],
   ["rerun", "B15-programs"],
   ["ask-first", "B15-programs"],

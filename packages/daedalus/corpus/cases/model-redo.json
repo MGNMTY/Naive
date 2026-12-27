@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-redo-rd-all",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-all.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-all.cfg"
+    ],
+    "about": "redo/rd-all.cfg breaks OnlyWhatRests, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatRests"
+  },
+  {
+    "id": "model-redo-rd-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-design.cfg"
+    ],
+    "about": "redo/rd-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-redo-rd-forgets",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-forgets.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-forgets.cfg"
+    ],
+    "about": "redo/rd-forgets.cfg breaks NothingOldIsAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NothingOldIsAsked"
+  },
+  {
+    "id": "model-redo-rd-half",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-half.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-half.cfg"
+    ],
+    "about": "redo/rd-half.cfg breaks InOrder, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks InOrder"
+  },
+  {
+    "id": "model-redo-rd-late",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-late.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-late.cfg"
+    ],
+    "about": "redo/rd-late.cfg breaks NothingOldIsAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NothingOldIsAsked"
+  },
+  {
+    "id": "model-redo-rd-stands",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-stands.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-stands.cfg"
+    ],
+    "about": "redo/rd-stands.cfg breaks NothingOldIsAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NothingOldIsAsked"
+  },
+  {
+    "id": "model-redo-rd-takes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "redo",
+      "cfg": "rd-takes.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/redo",
+      "rd-takes.cfg"
+    ],
+    "about": "redo/rd-takes.cfg breaks NoYesToOldWork, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NoYesToOldWork"
+  }
+]

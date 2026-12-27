@@ -93,6 +93,7 @@
     "refill-on-postgres",
     "run-again",
     "version-beside",
+    "redo-then-ask",
     "runs-on-postgres",
     "done-suite-plan",
     "done-suite",
