@@ -126,7 +126,7 @@ export const mergedDecisions = (dir: string): string[] => decisionFiles(dir).map
  *  run did not reach. */
 export function impact(dir: string, id: string, { via = "framework", proposeFollowUps = true } = {}): { ok: false; error: string; result?: undefined } | { ok: true; result: ImpactSummary; error?: undefined } {
   const m = mergedOf(dir, id);
-  if (!m.ok) return m;
+  if ("error" in m) return { ok: false, error: m.error };
   const version = String(m.version);
   if (markedBy(dir, id, version) === null) notify(dir, { source: LOCAL, paths: m.changed, version, decision: id, also: { files: byRefs(dir, m.changed), reads: `decision ${id} version ${version}` }, via });
   const marked = markedBy(dir, id, version) ?? [];
