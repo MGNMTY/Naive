@@ -5,7 +5,7 @@
     "source": {
       "_tag": "seed"
     },
-    "about": "No count of what a record type's class leaves unkept is above the check's baseline, and no event's table is dated.",
+    "about": "Every obligation of a record type's class that the repository can read is kept: a master record type's table is dated and an event's is not.",
     "expect": "pass"
   },
   {
@@ -24,5 +24,22 @@
     ],
     "expect": "fail",
     "says": "record types leave unclassed unkept, over the baseline of"
+  },
+  {
+    "id": "record-obligations-dated-event",
+    "check": "daedalus:record-obligations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The shape dates the table of a transactional record type as well as a master one, so an event would get later versions of itself.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/store/postgres/shape/all-tables.ts",
+        "from": "export const isDated = (type: string): boolean => dataOf(type) === \"master\";",
+        "to": "export const isDated = (type: string): boolean => dataOf(type) === \"master\" || dataOf(type) === \"transactional\";"
+      }
+    ],
+    "expect": "fail",
+    "says": "is an event and its table is dated, but an event does not get a later version of itself"
   }
 ]
