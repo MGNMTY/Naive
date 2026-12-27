@@ -51,6 +51,21 @@ Definition: Records leave, retirement and separation, closes access and settles 
 
 APQC note (verbatim): "Managing the process of employee separation, including leaves of absence, resignations, discharges, and layoffs. Inform the employee of the termination. Complete paperwork for continuation of benefits. Enter employment status change into system."
 
+#### When somebody who is leaving stays
+
+Until the last day, either side may call the departure off if the other agrees.
+Steps already taken, such as closed accounts, become a list to undo.
+When the last day passes, nobody called it off and the person is still here, Naive asks the founder whether they still work here, and treats them as gone only once the founder says so (EE-663).
+This is not built (owner F-master): the other side's yes, the list to undo, and the question after the last day; today a person marks a departure withdrawn alone.
+
+```mermaid
+flowchart LR
+  leaving[Leaving] -->|one side calls it off, the other agrees| undo[List of steps to undo] --> stays[Stays]
+  leaving -->|the last day passes| ask{{The founder is asked: do they still work here?}}
+  ask -->|no| gone[Gone]
+  ask -->|yes| stays
+```
+
 ### 7.6.3 Relocate employees and manage assignments (APQC 17055)
 
 Definition: Moves people to new places or assignments, inside the country or abroad. (drafted, person confirms)

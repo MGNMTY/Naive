@@ -375,7 +375,7 @@ The [shared gap table](../README.md#shared-gap-table-for-record-types) answers t
 | # | State | Answer |
 |---|---|---|
 | 10 | answered | rule 1, for one person who is already leaving ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 11 | open | not built (owner F-master): a person who is leaving withdraws it, or stays past the last day, and what happens to the steps already taken |
+| 11 | answered | until the last day it can be called off with the other side's yes, and afterwards the founder is asked ([when somebody who is leaving stays](processes-7-6.md#when-somebody-who-is-leaving-stays)) |
 
 ### Gap table for the `employee-certificate` kind
 
