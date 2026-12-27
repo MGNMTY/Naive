@@ -135,8 +135,9 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
   A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
 - Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
 - A build corrects its own locked test only when a person agreed something the test contradicts.
-  Its spec then holds one line in `corrections` for each file: `file`, `at` (the commit from which the file is locked again), `what` (what changed) and `agreed_by`, which is not the spec's own agreement.
-  The preflight prints the file's difference, because it reads only the form of the agreement: whether that message agrees the change is for the reviewer.
+  Its spec then holds one line in `corrections` for each file: `file`, `at` (the commit from which the file is locked again), `what` (what changed) and `agreed_by`, a decision that is in force on main and is not the spec's own agreement.
+  A message is not enough, because the reviewer cannot read it, and neither is a decision the same change adds.
+  The preflight prints what the decision says and the file's difference: whether the one agrees the other is for the reviewer.
   A corrected acceptance test must still fail without the build (`packages/daedalus/scripts/preflight-correction-test.ts`).
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.

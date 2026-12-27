@@ -77,7 +77,7 @@ export function shrinks(base: unknown, head: unknown): boolean {
 
 /**
  * One locked test the build corrected, because a person agreed something the test contradicts: the file, the commit from
- * which it is locked again, what changed, and the message or decision that agreed it.
+ * which it is locked again, what changed, and the decision on main that agreed it.
  */
 const Correction = Schema.Struct({ file: Schema.String, at: Schema.String, what: Schema.String, agreed_by: Schema.String });
 type Correction = typeof Correction.Type;
@@ -182,8 +182,8 @@ export interface SpecEvidence {
   readonly amendedUnagreed?: boolean;
   /** Frozen paths and acceptance tests that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
-  /** Each correction the spec records: whether it holds, and the file's difference from the skeleton to that commit. */
-  readonly corrections?: readonly (Correction & { readonly holds: boolean; readonly diff: string })[];
+  /** Each correction the spec records: whether it holds, the file's difference from the skeleton to that commit, and what its decision says. */
+  readonly corrections?: readonly (Correction & { readonly holds: boolean; readonly diff: string; readonly decided: string })[];
   /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
   readonly drifted?: readonly string[];
 }
@@ -484,20 +484,32 @@ export const amendedUnagreed = Effect.fn("preflight.amendedUnagreed")(function* 
   return false;
 });
 
+/** What a decision says, when it is in force at a commit; null when the id is no decision's, or main does not hold it in force. */
+const decisionInForce = Effect.fn("preflight.decisionInForce")(function* (root: string, ref: string, id: string) {
+  if (!/^EE-\d+$/.test(id)) return null;
+  const path = `docs/decisions/${id}.json`;
+  const text = yield* show(root, ref, path).pipe(Effect.option);
+  if (text._tag === "None") return null;
+  const d = yield* decode(Schema.Struct({ status: Schema.String, decision: Schema.optional(Schema.String) }), path, text.value);
+  return d.status === "in-force" ? d.decision ?? "" : null;
+});
+
 /**
- * What each correction in a spec is worth. It holds when it names a file the spec locks, says what changed, cites an
- * agreement that is not the spec's own, and names a commit between the skeleton and `target`. The form of the agreement
- * is all this reads: whether that message agrees this change is for the reviewer, who gets the difference.
+ * What each correction in a spec is worth. It holds when it names a file the spec locks, says what changed, cites a
+ * decision that is in force on the base and is not the spec's own agreement, and names a commit between the skeleton and
+ * `target`. A message is not enough, because no reviewer can read it, and neither is a decision this change adds. Whether
+ * the decision agrees this change is for the reviewer, who gets its words and the file's difference.
  */
-const readCorrections = Effect.fn("preflight.readCorrections")(function* (root: string, skeleton: string, target: string, spec: BuildSpec) {
+const readCorrections = Effect.fn("preflight.readCorrections")(function* (root: string, skeleton: string, base: string, target: string, spec: BuildSpec) {
   const locked = [...spec.frozen, ...spec.acceptance].map(globRegExp);
   const ancestor = (a: string, b: string) => runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", a, b], cwd: root }).pipe(Effect.map((r) => r.status === 0));
   return yield* Effect.forEach(spec.corrections ?? [], Effect.fnUntraced(function* (c) {
-    const said = c.what.trim() !== "" && wellFormedAgreement(c.agreed_by) && c.agreed_by !== spec.agreed_by && locked.some((re) => re.test(c.file));
+    const decided = yield* decisionInForce(root, base, c.agreed_by);
+    const said = c.what.trim() !== "" && decided !== null && c.agreed_by !== spec.agreed_by && locked.some((re) => re.test(c.file));
     const there = said && SHA_RE.test(c.at) && (yield* ancestor(skeleton, c.at)) && (yield* ancestor(c.at, target));
     const diff = there ? yield* git(root, ["diff", "--no-renames", skeleton, c.at, "--", c.file]) : "";
     // At a commit where the file has not changed yet there is no correction to agree.
-    return { ...c, holds: diff !== "", diff };
+    return { ...c, holds: diff !== "", diff, decided: decided ?? "" };
   }));
 });
 
@@ -523,7 +535,7 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen, ...spec.acceptance] } satisfies SpecEvidence;
   const then = yield* recordAt(root, resolvedSkeleton, id);
   const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${resolvedSkeleton}`, then.text)).spec;
-  const corrections = yield* readCorrections(root, resolvedSkeleton, proof ?? head, spec);
+  const corrections = yield* readCorrections(root, resolvedSkeleton, base, proof ?? head, spec);
   const corrected = corrections.filter((c) => c.holds);
   // A corrected file is locked again from the commit its correction names; every other one is, from the skeleton.
   const edited = new Set(yield* frozenChanged(root, resolvedSkeleton, base, head, [...spec.frozen, ...spec.acceptance]));
@@ -659,7 +671,7 @@ export function report(r: Readiness): string[] {
   if (r.state === "exempt") return [`pass  ${r.kind}: not a build, exempt (EE-339)`];
   const who = r.builds.length ? `build ${r.builds.join(", ")}` : "a change to code with no build record";
   const corrected = (r.corrections ?? []).filter((c) => c.holds).flatMap((c) => [
-    `note  ${c.file} is a locked test this build corrected: ${c.what} (agreed by ${c.agreed_by}). The reviewer reads whether that message agrees this:`,
+    `note  ${c.file} is a locked test this build corrected: ${c.what}. The reviewer reads whether ${c.agreed_by} agrees this: ${c.decided}`,
     ...lines(c.diff).map((l) => `  ${l}`),
   ]);
   if (r.state === "ready") return [`pass  ${who}: ready`, ...corrected];

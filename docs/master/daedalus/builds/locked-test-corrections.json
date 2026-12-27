@@ -59,7 +59,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-correction-test.ts"
     ],
-    "skeleton": "240a64a78862ab8fada8db76dd8b45493fce853a",
+    "skeleton": "5688c996ca0c4382823827bfbb2c0d4c07ffdee3",
     "frozen": [
       "packages/daedalus/scripts/preflight-correction-test.ts"
     ],
