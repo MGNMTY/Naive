@@ -1,7 +1,8 @@
 // A part of a target architecture as a node kind (EE-266, EE-300). It is the second kind on the one machine,
 // and the first one the door admits besides the worker. The rules are the ones targetWriteRefusal shipped,
 // unchanged: a person may write a part, and an agent may add or reword a part nobody has accepted, but may not
-// set, change or remove an acceptance, and may not change or remove a part a person accepted.
+// set, change or remove an acceptance, and may not change or remove a part a person accepted. One rule holds for a
+// person too: an id is used once in a target, so no part stands behind another that was judged in its place.
 //
 // Each part is its own node, `target-part/<id>`. The record claims the state the door passes in: absent when
 // the part is new, proposed when it is there and unaccepted, accepted when it names who accepted it or when.
@@ -17,7 +18,7 @@ import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type { TargetArchitecture } from "../../records/types/records.d.ts";
-import { isAccepted, partsById, samePart } from "../target-parts.ts";
+import { isAccepted, partEntries, partsById, samePart, usedTwice } from "../target-parts.ts";
 
 const id = (s: string): KindId => s as KindId;
 const f = (s: string): FieldPath => s as FieldPath;
@@ -98,7 +99,8 @@ function intentsOf(stored: Partial<TargetArchitecture> | null, input: Partial<Ta
     if (was && isAccepted(was) && !samePart(p, was))
       out.push({ s: "accepted", intent: { node: partNode(part), kind: "amend", payload: { id: part, by: was.accepted_by ?? "a person" } } });
   }
-  for (const [part, was] of before) if (isAccepted(was) && !after.has(part))
+  // A stored part that shares its id with a later one goes too, whatever this write keeps under the id.
+  for (const [part, was] of partEntries(stored)) if (isAccepted(was) && (!after.has(part) || before.get(part) !== was))
     out.push({ s: "accepted", intent: { node: partNode(part), kind: "remove", payload: { id: part, by: was.accepted_by ?? "a person" } } });
   return out;
 }
@@ -112,10 +114,15 @@ export function targetWriteRefusal({ stored, input, person }: { stored: Partial<
   return admitted.then === "pass" ? null : admitted.why;
 }
 
-/** Admits a write of a target. A pass changes nothing about who may accept a part. */
+/**
+ * Admits a write of a target. A pass changes nothing about who may accept a part. Two parts under one id are refused
+ * whoever writes them, a person too: each part is judged by its id, so only one of the two would be.
+ */
 export function targetAdmission(stored: unknown, input: unknown, actor: Actor): Admission {
   const before = stored && typeof stored === "object" ? stored as Partial<TargetArchitecture> : null;
   const after = input && typeof input === "object" ? input as Partial<TargetArchitecture> : null;
+  const twice = usedTwice(after);
+  if (twice) return { then: "refuse", rule: "target-part", why: twice, run: null };
   const built = intentsOf(before, after);
   const states = new Map(built.map((b) => [b.intent.node, { s: b.s, data: {}, causes: [] as never[] }]));
   return admit({
