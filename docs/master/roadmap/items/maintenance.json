@@ -103,6 +103,8 @@
     "redo-then-ask",
     "one-question",
     "there-but-lacks",
+    "no-is-kept",
+    "waits-past-a-person",
     "runs-on-postgres",
     "rules-read-the-tables",
     "runs-side-by-side",

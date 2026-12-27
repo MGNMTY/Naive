@@ -1,0 +1,132 @@
+{
+  "id": "no-is-kept",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-runs-again",
+  "decisions": [
+    "EE-543",
+    "EE-644"
+  ],
+  "no_design": "It adds one rule to the agreed design of a run (docs/master/B15-programs/no-is-kept.md): what becomes of a person's no after its run, which EE-644 settles. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/kept-no",
+        "design_cfg": "kn-design.cfg",
+        "bug_cfgs": [
+          "kn-forgets.cfg",
+          "kn-drops.cfg",
+          "kn-deaf.cfg",
+          "kn-words.cfg",
+          "kn-day.cfg",
+          "kn-sleeps.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Activity.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "kn-forgets.cfg",
+        "case": "the next run asks nobody the same again, and says who said no, when, why, and what it waits for",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-drops.cfg",
+        "case": "the no goes on from run to run",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-deaf.cfg",
+        "case": "it asks again once what the no rested on has changed, and says what changed and what they said before",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-words.cfg",
+        "case": "a change that leaves the question word for word as it was asks nobody",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-day.cfg",
+        "case": "a day they name brings the question back on that day, and not before",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-sleeps.cfg",
+        "case": "the loop starts it when what the no rested on is written or on the day, and not otherwise",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a day that is none, or has passed, or goes with a yes, is sent back and said, never dropped",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "while nothing changed the model is not asked to write it again",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a no to a record that is there is kept too, and a new record is asked about alone",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a draft the door held is not asked about again after a no",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a no given before the person ends the run at another question is kept",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a yes to the changed question ends the no",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person who changes their mind runs it again, and is asked",
+        "test": "packages/naive/src/engine/program/no-is-kept-test.ts"
+      },
+      {
+        "source": "kn-forgets.cfg",
+        "case": "on Postgres the next run asks nobody, and a changed supplier brings the question back with what they said",
+        "test": "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts"
+      },
+      {
+        "source": "kn-day.cfg",
+        "case": "on Postgres the day they named brings it back",
+        "test": "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program killed at five moments while it takes the no keeps it, and the next run asks nobody",
+        "test": "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a founder says no and names a day by command, and the next run tells them so and does not ask again until that day",
+        "test": "packages/naive/src/interfaces/tests/no-is-kept-by-command-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/no-is-kept-test.ts",
+      "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts",
+      "packages/naive/src/interfaces/tests/no-is-kept-by-command-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/no-is-kept-test.ts",
+      "packages/naive/src/interfaces/tests/no-is-kept-on-postgres-test.ts",
+      "packages/naive/src/interfaces/tests/no-is-kept-by-command-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD"
+  }
+}

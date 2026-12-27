@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-kept-no-kn-day",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-day.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-day.cfg"
+    ],
+    "about": "kept-no/kn-day.cfg breaks NewsIsAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NewsIsAsked"
+  },
+  {
+    "id": "model-kept-no-kn-deaf",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-deaf.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-deaf.cfg"
+    ],
+    "about": "kept-no/kn-deaf.cfg breaks NewsIsAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NewsIsAsked"
+  },
+  {
+    "id": "model-kept-no-kn-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-design.cfg"
+    ],
+    "about": "kept-no/kn-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-kept-no-kn-drops",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-drops.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-drops.cfg"
+    ],
+    "about": "kept-no/kn-drops.cfg breaks NewsStartsARun, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NewsStartsARun"
+  },
+  {
+    "id": "model-kept-no-kn-forgets",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-forgets.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-forgets.cfg"
+    ],
+    "about": "kept-no/kn-forgets.cfg breaks NewsStartsARun, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NewsStartsARun"
+  },
+  {
+    "id": "model-kept-no-kn-sleeps",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-sleeps.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-sleeps.cfg"
+    ],
+    "about": "kept-no/kn-sleeps.cfg breaks NewsStartsARun, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NewsStartsARun"
+  },
+  {
+    "id": "model-kept-no-kn-words",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-no",
+      "cfg": "kn-words.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/kept-no",
+      "kn-words.cfg"
+    ],
+    "about": "kept-no/kn-words.cfg breaks NotAskedAgain, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NotAskedAgain"
+  }
+]
