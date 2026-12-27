@@ -53,7 +53,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/people-founder-rows-test.ts"
     ],
-    "skeleton": "7b438d30d9a724a8c541004f4fd217acee3759a9",
+    "skeleton": "597744959378ba4e2610f7b089207646ef2d1ff2",
     "frozen": [
       "packages/naive/src/store/postgres/people-founder-rows-test.ts"
     ],
