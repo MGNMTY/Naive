@@ -60,7 +60,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/shape/dated-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "05d2a4d94f32ca37fc9b9fe8b3b97f7214f8dc70",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NozqhsyQ4XmVnYLb4DZXUX"
   }
