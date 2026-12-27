@@ -24,7 +24,7 @@ Definition: Proposes initiatives that would meet the objectives, each tied to a 
 | End state | candidate initiatives, each tied to a goal |
 | Primary output | strategic-initiative |
 | Outputs | strategic-initiative (Stored) |
-| Inputs | goal (function); customer-experience-strategy (function); long-term-strategy (function); money-summary (boundary); validation-plan (function) |
+| Inputs | goal (function); customer-experience-strategy (function, document); long-term-strategy (function); money-summary (boundary); validation-plan (function) |
 | Controls | none |
 | Mechanisms | strategy agent (generate, judge); founder (decide, person store) |
 | Measures | goals with at least one initiative |

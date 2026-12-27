@@ -23,7 +23,6 @@
       "metric",
       "postmortem",
       "process",
-      "project",
       "project-stakeholder-register"
     ],
     "customer-service": [
@@ -125,7 +124,6 @@
     "products": [
       "anatomy-answers",
       "anatomy-framework",
-      "anatomy-input",
       "bug",
       "lifecycle-playbook",
       "product",
@@ -227,6 +225,7 @@
       "pcf",
       "pcf-roles",
       "pillar",
+      "project",
       "provenance",
       "public-assets",
       "publication-policy",

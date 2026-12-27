@@ -57,12 +57,12 @@ const call = typed<Got>(routerCall);
 const nav = async (route: string, input: Record<string, unknown> = {}) => call({ venture: "tandem", route, action: "navigate", input });
 const cli = (...a: string[]) => spawnSync("node", [join(repo, "packages/naive/src/interfaces/cli/mentura.ts"), ...a], { encoding: "utf8", env: { ...process.env } });
 
-// The fixtures: a second product, part of the first and written by an agent; the first rewritten by a person (confirmed).
+// The fixtures: a second product, part of the first and written by Naive's own code for an agent; the first rewritten by a person (confirmed).
 const shop = JSON.parse(readFileSync(join(tandem, "products/shop-app.json"), "utf8"));
 await call({ venture: "tandem", route: "product/shop-app", action: "write", input: shop, actor: "person" });
 const lite = { ...shop, id: "shop-lite", name: "Tandem shop lite", part_of: ["shop-app"] };
-const wl = await call({ venture: "tandem", route: "product/shop-lite", action: "write", input: lite });
-expect("fixtures: a person and an agent write two products", wl.ok, wl.error);
+const wl = await call({ venture: "tandem", route: "product/shop-lite", action: "write", via: "program", input: lite });
+expect("fixtures: a person and a program write two products", wl.ok, wl.error);
 
 // O-4: header first.
 const head = await call({ venture: "tandem", route: "purpose/validation/problem", action: "head" });

@@ -10102,7 +10102,7 @@ export type ProcurementPlan = {
   updated?: string;
 };
 
-/** One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is live, building or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it. */
+/** One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is proposed, building, live or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it. */
 export type ProductCapability = {
   id: string;
   venture?: string;
@@ -10116,7 +10116,8 @@ export type ProductCapability = {
   parent: string | null;
   /** The agent role that owns it: <capability>-agent for a capability, the category agent for a category. A container in a site's containers.json names the same role as its owner */
   owner: string;
-  status: "live" | "building" | "retired";
+  /** Where it stands, in this order. Only a person marks it live or retired */
+  status: "proposed" | "building" | "live" | "retired";
   /** What it does, in one or two plain sentences */
   summary?: string;
   /**

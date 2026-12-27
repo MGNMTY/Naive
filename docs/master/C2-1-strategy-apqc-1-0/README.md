@@ -354,7 +354,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [row 7](gaps.md#topic) |
 | 8 | answered | [row 8](gaps.md#topic) |
 | 9 | not applicable | it never leaves the box |
-| 10 | answered | [row 10](gaps.md#topic) |
+| 10 | answered | rule 1, for the same topic ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [row 11](gaps.md#topic) |
 | 12 | answered | [row 12](gaps.md#topic) |
 
@@ -371,14 +371,14 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [row 7](gaps.md#model) |
 | 8 | answered | [row 8](gaps.md#model) |
 | 9 | not applicable | it never leaves the box |
-| 10 | answered | [row 10](gaps.md#model) |
+| 10 | answered | rule 1, for two models in use at once ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [row 11](gaps.md#model) |
 | 12 | answered | [row 12](gaps.md#model) |
 
 ## Open work
 
-- Resolve person choices P1 to P6 (section 11) with Torian.
-- Add schemas for `stakeholder-profile`, `customer-experience-strategy` (N1), `long-term-strategy` (N2), and retire route `strategy/mission` into `business-strategy.json`.
+- Resolve person choices P1 to P6 with Torian.
+- Add a schema for `stakeholder-profile`, and retire route `strategy/mission` into `business-strategy.json`.
 - Narrow `by: anyone` across Strategy kind schemas (EE-348) so code enforces `Goal-design.cfg`, `Document-design.cfg`, and `Program-design.cfg`.
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
 

@@ -3,6 +3,31 @@
   "$id": "product.schema.json",
   "title": "Product",
   "description": "One product of a venture, stored as a card at products/<id>.json (EE-011). It holds the product's own market, job, technology, offering and business model; Product Anatomy judges it against the venture's core and assigns its portfolio role per phase.",
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610)",
+      "default": "idea",
+      "states": {
+        "idea": { "stage": "proposed" },
+        "building": { "stage": "open" },
+        "live": { "stage": "done" },
+        "retired": { "stage": "gone", "absorbing": true }
+      },
+      "events": {
+        "propose": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person writes {id} first" },
+        "build": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's code or a person moves {id} to building" },
+        "launch": { "class": "act", "by": "person", "agent": "hold", "why": "only a person marks {id} live, because what the business offers commits it" },
+        "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person retires {id}, because what the business stops offering commits it too" }
+      },
+      "moves": [
+        { "from": "absent", "on": "propose", "to": "idea" },
+        { "from": "idea", "on": "build", "to": "building" },
+        { "from": "building", "on": "launch", "to": "live" },
+        { "from": "live", "on": "retire", "to": "retired" }
+      ]
+    }
+  ],
   "type": "object",
   "required": [
     "id",

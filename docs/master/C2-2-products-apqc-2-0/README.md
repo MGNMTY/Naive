@@ -101,10 +101,12 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `bug` | Bug | 2.3.1 | 2.3 | [bug.json](kinds/bug.json) |
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
 | `warranty-claim-code` | Register | 2.3.4.2 | 2.3 | [warranty-claim-code.json](kinds/warranty-claim-code.json) |
+| `product` | Product status | 2.1 | 2.1 | [product.json](kinds/product.json) |
+| `product-capability` | Product status | 2.1, 2.2 and 2.3 | 2.0 | [product-capability.json](kinds/product-capability.json) |
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`create`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`build` of a product or a capability, `create`, `propose`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
 - Every other act the code opens to `anyone` (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
 - An event the schema gives to a person stays a person's.
 
@@ -116,12 +118,15 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 |---|---|---|
 | [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Product status](models/product-status/ProductStatus.tla) | ProductStatus-product.cfg and ProductStatus-capability.cfg hold | ProductStatus-unheld.cfg breaks LiveOrRetiredByPerson |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+A product goes from idea to building, live and retired, and a capability from proposed to building, live and retired, one step at a time and never back. Naive's own code or a person writes either first and moves it to building. Only a person marks one live or retired (EE-610). An agent's own attempt at any of these steps is held as a draft. A record written for the first time may already be live, when a person writes it.
+
+The Bug and Register design configs also hold PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
 `ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-Kinds the re-derivation owes and no contract holds yet: `product`, `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Four of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+Kinds the re-derivation owes and no contract holds yet: `version-scope`, `requirement`, `bill-of-materials`, `anatomy-answers`, and the two new record types of the needs, `warranty-policy` and `technology-assessment`. Two of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
 
 ## Runtime view
 
@@ -182,6 +187,27 @@ sequenceDiagram
 6. Strategy never answers: the request stays open, the decision cannot be drafted, and the request's own wait rule applies (the inputs and requests view).
 7. End: the capability carries its market results, and a person's decision says continue, change or stop.
 
+### Scenario 3: an agent marks a capability live
+
+Trigger: the launch of 2.3.3 is done and an agent writes the capability as live. Where: the hosted working copy. Node: `product-capability:C`, or `product:<id>`, which moves the same way.
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant D as Door
+  participant P as Person
+  A->>D: write the capability as live
+  D-->>A: held as a draft, the capability is still building
+  P->>D: accept the draft (a signed act)
+  D-->>P: capability live
+```
+
+1. The agent writes the record with the status live. The door finds the step `launch`, which only a person may take, and holds the write as a draft. Node: building.
+2. A person accepts the draft, or writes the status. Node: building to live (`launch`, person). Retiring works the same way (`retire`, person).
+3. Failure, the bug path of ProductStatus-unheld.cfg: with nobody asked, the agent's own write makes it live. TLC's path is four states long, and the last has `by = agent`.
+4. A write that skips a step or goes back is refused, for a person too, and nothing is written.
+5. End: the capability is live because a person said so.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -193,7 +219,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10 for every function's contract, and edge case E4, which places `ip-asset` here. |
 | The Strategy view | Owner of the validation records and of 14 inputs. |
 | The needs view | Needs N1 to N5 went through its procedure. |
-| The ownership view | Master records and folders for the twelve record types. |
+| The ownership view | Master records and folders for the eleven record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -204,8 +230,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Bug-anyone.cfg | the code today: anyone, an agent included, may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for `ip-asset` | holds |
 | Register-anyone.cfg | the code today | breaks AgentNeverMoves |
-
-The capability's lifecycle (proposed, building, live, retired) has no model (Open work).
+| [Product status](models/product-status/ProductStatus.tla), ProductStatus-product.cfg and ProductStatus-capability.cfg | one order for each record, and only a person marks it live or retired | hold |
+| ProductStatus-unheld.cfg | the code before EE-610: any write sets any status | breaks LiveOrRetiredByPerson |
 
 ## Quality
 
@@ -213,7 +239,7 @@ The capability's lifecycle (proposed, building, live, retired) has no model (Ope
 |---|---|---|
 | One owner per record type | every record type of Products has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository |
 | No orphan read | every input has a writer, a computing element or a request | the same script: 17 inputs had no producer before, 0 after |
-| A person decides | no agent moves a bug or an ip-asset | Bug-design.cfg and Register-design.cfg |
+| A person decides | no agent moves a bug or an ip-asset, or marks a product or a capability live or retired | Bug-design.cfg, Register-design.cfg, ProductStatus-product.cfg and ProductStatus-capability.cfg |
 
 ### Conditions
 
@@ -224,6 +250,7 @@ The capability's lifecycle (proposed, building, live, retired) has no model (Ope
 | PR-3 | If a Supply chain element writes `bill-of-materials`, then the write is refused. | code predicate | `none: not built` |
 | PR-4 | If 2.3.3 starts for a capability, then a person has decided to continue after its market test and a version scope is committed. | person's act | `none: not built` |
 | PR-5 | If an event moves a bug, then a person sent it or it is a program's draft. | model invariant | [Bug-design.cfg](models/bug/Bug-design.cfg) |
+| PR-7 | If a product or a capability is live or retired, then a person made it so. | model invariant | [ProductStatus-capability.cfg](models/product-status/ProductStatus-capability.cfg) |
 | PR-6 | If a record type of Products has writers, then its owner is their lowest common ancestor, lifted to level 2. | code predicate | `none: not built` |
 
 ## Standards
@@ -238,7 +265,7 @@ The capability's lifecycle (proposed, building, live, retired) has no model (Ope
 | PD-1 | Products asks Strategy to record the customer tests of 2.3.2.2. Strategy keeps owning the interview and feedback records. | Torian, 2026-12-21 06:56Z, message cmsg_01TRojivaFzywKqAKrsycdv8EKjxbRPpzN4C2cxvCtLrFs |
 | PD-2 | `product-capability` is one record through its life, owned by 2.0, with a proposed state added. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8WPGbwGfcpwocHNxWxhyrAm |
 | PD-3 | Products writes and owns `bill-of-materials`. Supply chain reads it and never writes it. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8W9xdSgqXYcs2WWSM2UEmDz |
-| | Needs N1 to N5 (work item, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | Needs N1 to N5 (work item, since replaced by EE-615, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
 No decision record is written for PD-1 to PD-3 here. Each lands with the build that enforces it.
@@ -275,13 +302,47 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | A person reads the code before it is in force; a wrong one is retired and another is proposed ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 | 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
-| 10 | answered | Two acts on one record are ordered by the timeline, and the second is refused; two edits of one draft are a version conflict ([the contract](kinds/warranty-claim-code.json), time) |
+| 10 | answered | rule 1, for the same code ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | Retired is absorbing, and the retired record stays readable, so a claim that names the code can still be read ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 | 12 | answered | Code or a person proposes it, only a person puts it in force or retires it from force, and an agent's own act is held ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 
+### Gap table for the `product` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) |
+| 2 | answered | A record it points at that is missing fails `check-ventures.ts`, and a reader works its answer out again when it changes ([B15](../B15-programs/README.md) 8.2) |
+| 3 | answered | An activity drafts it or a person writes it; it starts nothing, itself included ([Build contracts](#build-contracts)) |
+| 4 | answered | A required field that is missing fails the schema and nothing is written ([the contract](kinds/product.json), write product) |
+| 5 | open | not built (owner F-master): a product that stays an idea or building, and who is reminded |
+| 6 | answered | The door admits an act id once ([the contract](kinds/product.json), write product) |
+| 7 | open | not built (owner F-master): a product a person marked live or retired by mistake, and how that is put right, since no step goes back |
+| 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
+| 9 | not applicable | the record stays in the box, and nothing sends it out |
+| 10 | open | not built (owner F-master): what makes two records the same product, and what happens to the second |
+| 11 | open | not built (owner F-master): a product dropped before it is live, because the order has no step for it, and what a retired one leaves unfinished |
+| 12 | answered | Only a person marks it live or retired, and an agent's own act is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson) |
+
+### Gap table for the `product-capability` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) |
+| 2 | answered | A record it points at that is missing fails `check-ventures.ts`, and a reader works its answer out again when it changes ([B15](../B15-programs/README.md) 8.2) |
+| 3 | answered | An activity drafts it or a person writes it; it starts nothing, itself included ([Build contracts](#build-contracts)) |
+| 4 | answered | A required field that is missing fails the schema and nothing is written ([the contract](kinds/product-capability.json), write product-capability) |
+| 5 | open | not built (owner F-master): a capability that stays proposed or building, and who is reminded |
+| 6 | answered | The door admits an act id once ([the contract](kinds/product-capability.json), write product-capability) |
+| 7 | open | not built (owner F-master): a capability a person marked live or retired by mistake, and how that is put right, since no step goes back |
+| 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
+| 9 | not applicable | the record stays in the box, and nothing sends it out |
+| 10 | open | not built (owner F-master): what makes two records the same capability, and what happens to the second |
+| 11 | open | not built (owner F-master): a capability dropped before it is live, because the order has no step for it, and what a retired one leaves unfinished |
+| 12 | answered | Only a person marks it live or retired, and an agent's own act is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson) |
+
 ## Open work
 
-- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Not built; owner F-master: record schemas for `warranty-policy` and `technology-assessment`, and transitions tables for `version-scope` and `requirement`.
 - Then one build contract and one lifecycle model per kind listed under Build contracts.
 - The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
 - The refusals of conditions PR-1 to PR-3 at the door.
@@ -291,6 +352,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The findings table (a measurement, already in the assessments file) is replaced by a link.
 - The light fold's table "The contract each process should have" is replaced by the processes page and the contract page. Its row for 2.1.3 said the process was record-less; it writes `ip-asset`.
-- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes work items (need N1).
+- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes the build work on the `project` record (need N1, replaced by EE-615).
 - The draft's list of three person choices is replaced by decisions PD-1 to PD-3.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.

@@ -1,0 +1,174 @@
+{
+  "kind": "product-capability",
+  "machine": {
+    "from_schema": "product-capability"
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "product-capability",
+      "sender": "code"
+    },
+    {
+      "kind": "build",
+      "payload": "product-capability",
+      "sender": "code"
+    },
+    {
+      "kind": "launch",
+      "payload": "product-capability",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "product-capability",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a record that is live or retired was made so by a person",
+      "tla": "LiveOrRetiredByPerson",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product-capability.schema.json: launch and retire fire only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire over the by column of packages/naive/src/records/product-capability.schema.json: false for an agent on every event"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft product-capability",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write product-capability",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "product-capability",
+      "route": "<business>/product/capabilities/<id>.json",
+      "writer": "2.2.2.4",
+      "owner": "2.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "scenario": "ProductStatus-unheld.cfg: an agent fires launch on a product-capability that is building",
+      "end_state": "building"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft product-capability",
+      "prompt": "the questions of packages/naive/src/engine/generators/product-capability.ts (describe), answered from what the person said",
+      "output": "product-capability",
+      "check": "draft in packages/naive/src/engine/generators/product-capability.ts validates the answer against packages/naive/src/records/product-capability.schema.json; it is written only when valid",
+      "fixture": "packages/naive/src/engine/generators/generators-test.ts: a product capability drafted from answers"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "product-capability",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/product-capability.schema.json",
+      "packages/naive/src/engine/generators/product-capability.ts"
+    ],
+    "non_goals": [
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start",
+      "the business's own limit within which Naive may mark one live (EE-542)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of product-capability is computed from its other fields; every field is written"
+    }
+  ]
+}

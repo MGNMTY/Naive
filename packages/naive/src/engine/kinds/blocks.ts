@@ -6190,6 +6190,154 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "product",
+    "record": "product",
+    "schema": "product.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610)",
+    "fallback": "idea",
+    "states": {
+      "idea": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first"
+      },
+      "build": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person moves {id} to building"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "idea"
+      },
+      {
+        "from": "idea",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product-capability",
+    "record": "product-capability",
+    "schema": "product-capability.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610)",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first"
+      },
+      "build": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person moves {id} to building"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "production-order",
     "record": "production-order",
     "schema": "production-order.schema.json",
