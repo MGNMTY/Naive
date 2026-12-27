@@ -1,0 +1,74 @@
+{
+  "use": "say-how-sales-are-measured",
+  "who": "a test founder on the first day, with nothing on record",
+  "wants": "A founder is asked how sales are to be measured",
+  "commit": "39067c8199c83d691ed9a990c5c4ce13eb2ef319",
+  "changed": false,
+  "at": "2026-12-27T01:15:18.582Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask for sales goals and measures, and Naive says it has no AI model to write with",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "outside-tools"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 3.4.4",
+      "exit": 5,
+      "saw": "Question epmg3. Establish sales goals and measures (3.4.4). Asked on 1 June 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Ask Strategy for the sales goal; Ask how sales are to be measured.\n\n  naive process yes epmg3 --by <you>\n  naive process no epmg3 --by <you>   to leave it for later",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I let it go on, with saved words in place of a model, and it finishes",
+      "at": [
+        "harness",
+        "runtime",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes epmg3 --by Founder --fixtures ../answers.json",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Establish sales goals and measures (3.4.4).\n  It wrote:\n  - request wants-goal-sales-2026 (operations/requests/wants-goal-sales-2026)\n  - decision record \"Which measures show how sales are doing, and at what reading does the business act?\" (decisions/sales-measures)",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "I look at what is kept: a request for a sales goal, and an open choice between two ways to measure",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select type, id, via as written_by, person as for_whom, value->>'\\''status'\\'' as status, json_array_length(value->'\\''candidates'\\'') as choices from version where via = '\\''marketing-and-sales-agent'\\'' order by type'",
+      "exit": 0,
+      "saw": "type,id,written_by,for_whom,status,choices\ndecision-record,sales-measures,marketing-and-sales-agent,Founder,open,2\nrequest,wants-goal-sales-2026,marketing-and-sales-agent,Founder,requested,",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at the decisions that wait on me, and the choice is there",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions",
+      "exit": 0,
+      "saw": "57 now      product-exists\n       why: 1 decision wait on it; fails closed: the work behind it waits; unlocks Write product cards for what exists or is planned; settles the strategy brief\n  35 now      strategy-problem\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-vision\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-mission\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-icp\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-competence\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-business-models\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-phase\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-exit-criteria\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-markets\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-channels\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-alignment\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-tagline\n       why: fails closed: the work behind it waits; settles the strategy brief\n  10 now      founding-team\n       why: unlocks Draft the founder agreement with the founding-agreement kit",
+      "missing": [
+        "the words \"sales-measures\""
+      ]
+    }
+  ]
+}
