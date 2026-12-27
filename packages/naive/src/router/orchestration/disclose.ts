@@ -14,11 +14,11 @@
 //   node packages/naive/src/router/orchestration/disclose.ts <venture dir> changed <id> [--json]
 //
 // draft renders the kind's reading copy as naive render does, written for the party by name and for its audience, so a
-// field above that audience's clearance is withheld, keeps the bytes in the blob store and records their sha256. The
-// audience is the kind's first, unless that one is cleared for internal fields: then --audience says who the party is. approve is a person's. sent renders the kind again with the same date and
-// reader, logs the disclosure only when the bytes hash to the approved sha256, and then marks it delivered; when the
-// records moved after approval it refuses, and a person withdraws it and approves a new draft. known and changed
-// write nothing.
+// field above that audience's clearance is withheld. It keeps the bytes in the blob store and records their sha256. The
+// audience is the kind's first, unless that one is cleared for internal fields: then --audience says who the party is.
+// approve is a person's. sent renders the kind again with the same date, reader and audience, logs the disclosure only
+// when the bytes hash to the approved sha256, and then marks it delivered; when the records moved after approval it
+// refuses, and a person withdraws it and approves a new draft. known and changed write nothing.
 
 import { Effect } from "effect";
 import { blobHash, hasBlobEffect, readBlobEffect, writeBlobEffect } from "../../core/blobs.ts";
