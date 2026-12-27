@@ -435,6 +435,7 @@ create function gone(kind text, rid text, at_n int) returns boolean language sql
   select i_can('read', kind) and exists (select 1 from taken_back t where t.business = here() and t.type = kind and t.id = rid and t.n = at_n)
 $$;
 -- Takes back the newest version of a record. What a person approved, or has to, only a person who may approve it takes back.
+-- An AI takes back only a record no person ever wrote in.
 create function take_back(kind text, rid text, at_n int, reason text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   declare kept version;
   begin
@@ -443,7 +444,7 @@ create function take_back(kind text, rid text, at_n int, reason text) returns vo
     perform must_have_read(jsonb_build_array(jsonb_build_object('type', kind, 'id', rid, 'n', at_n)));
     select * into kept from version v where v.business = here() and v.type = kind and v.id = rid order by v.n desc limit 1;
     if kept.n <> at_n then perform refuse('moved', format('%s %s is at version %s. Read it again.', kind, rid, kept.n)); end if;
-    if (kept.approved or exists (select 1 from gated g where g.business = here() and g.type = kind)) and (through() is not null or not i_can('approve', kind)) or through() is not null and (settled(kind, kept.value::jsonb, assistant()) or yes_first(kind, rid, kept, kept.value::jsonb)) then
+    if (kept.approved or exists (select 1 from gated g where g.business = here() and g.type = kind)) and (through() is not null or not i_can('approve', kind)) or through() is not null and (settled(kind, kept.value::jsonb, assistant()) or yes_first(kind, rid, kept, kept.value::jsonb) or exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and x.via is null)) then
       perform refuse('person-only', format('only a person who may approve %s records takes this one back', kind));
     end if;
     insert into taken_back (business, type, id, n, why, person, via) values (here(), kind, rid, at_n, reason, me(), through()) on conflict do nothing;

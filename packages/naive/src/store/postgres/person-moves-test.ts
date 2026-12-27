@@ -316,6 +316,23 @@ describe("what a record type is decides whether an AI's change to it waits", () 
     assert.ok((await change("key-founder", "contract", id, 1, { ...now, title: "Test value, three" }, PROGRAM)).waits);
   });
   test("a program does not write a payment by itself, which no lifecycle calls proposed", async () => assert.equal(await tries("purchase-order", null, { status: "draft" }, PROGRAM), "waits"));
+  // On files nothing removes a record through the door, so what a person wrote is never an AI's to make disappear, whatever
+  // kind of decision it is. What an AI wrote alone it may take back.
+  for (const [who, key, via] of [["an assistant", "key-ai", null], ["a program that speaks for the founder", "key-founder", PROGRAM]] as const)
+    test(`${who} takes back a record of a type with no decision class only where no person wrote in it`, async () => {
+      const back = (id: string, n: number): Promise<unknown> => app.runPromise(Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* sql.withTransaction(Effect.andThen(sql`select * from sign_in(${key}, ${via})`, sql`select take_back('competitor', ${id}, ${n}, 'Test value')`));
+      }));
+      const mine = `test-rival-${key}`, both = `${mine}-both`, own = `${mine}-own`;
+      assert.ok((await change("key-founder", "competitor", mine, 0, { id: mine, name: "Test rival" })).saved);
+      await refused(back(mine, 1), /only a person/);
+      assert.ok((await change("key-founder", "competitor", both, 0, { id: both, name: "Test rival" })).saved);
+      assert.ok((await change(key, "competitor", both, 1, { id: both, name: "Test rival, renamed" }, via)).saved, "as on files, new words for a rival are an AI's to write");
+      await refused(back(both, 2), /only a person/);
+      assert.ok((await change(key, "competitor", own, 0, { id: own, name: "Test rival" }, via)).saved);
+      await back(own, 1);
+    });
   test("an AI does not take back a contract", async () => {
     const id = "test-back-contract";
     assert.ok((await change("key-founder", "contract", id, 0, { id, status: "draft" })).saved);
