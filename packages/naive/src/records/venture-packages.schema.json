@@ -1,0 +1,842 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "venture-packages.schema.json",
+  "title": "Venture packages",
+  "description": "The open definition of each part of a business, offline and naming no vendor (EE-067, EE-069, EE-071). One record type holds three kinds of file: a package at packages/naive/library/packages/<name>/package.json, the catalog the packages share at packages/naive/library/packages/catalog.json, and the alias at packages/naive/src/engine/packages.json that says where the packages moved. packages/naive/src/engine/load-packages.ts loads them, packages/naive/src/engine/packages-test.ts checks them against each other, and packages/naive/src/checks/check-data-model.ts checks that each record type has one owner.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/package"
+    },
+    {
+      "$ref": "#/$defs/catalog"
+    },
+    {
+      "$ref": "#/$defs/alias"
+    }
+  ],
+  "$defs": {
+    "package": {
+      "type": "object",
+      "required": [
+        "name",
+        "title",
+        "kind",
+        "purpose",
+        "use_model"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The package's id, the name of its folder"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The package's name, as a person reads it"
+        },
+        "version": {
+          "type": "string",
+          "description": "The package's own version. Left out, it is versioned with the catalog (packages/naive/src/engine/naive-config.ts)"
+        },
+        "kind": {
+          "enum": [
+            "core",
+            "handoff",
+            "data",
+            "folder",
+            "raw"
+          ],
+          "description": "core: a function's records, each with its one home here. handoff: a snapshot of core packages for one receiver, holding no records (EE-069). data: master data and its activity, never complete. folder: a folder of the business's root. raw: immutable captures and sources (EE-070)"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the package is for"
+        },
+        "department": {
+          "$ref": "#/$defs/function",
+          "description": "The function that owns a core package. load-packages.ts reads department and function as one fact, whichever is written"
+        },
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/function"
+          },
+          "description": "The functions whose work the package covers, when it is more than one"
+        },
+        "function": {
+          "$ref": "#/$defs/function",
+          "description": "The function that owns the package, as department"
+        },
+        "layer": {
+          "enum": [
+            "system",
+            "purpose",
+            "knowledge",
+            "operations",
+            "evidence",
+            "governance",
+            "interface"
+          ],
+          "description": "The layer of the record types it owns. A package that lists records names one"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The record types this package owns, by id. check-data-model.ts holds each record type to one owner"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The record types a person must confirm for the package to be complete, by id"
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The record types that live here and are not needed for it to be complete, by id"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The record types it reads from other packages, by id. Each must be confirmed too for the package to be complete"
+        },
+        "planned": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What belongs here and is not in Naive yet, in words"
+        },
+        "for": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who a handoff package is for"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The core packages a handoff package draws on, by name"
+        },
+        "base": {
+          "$ref": "need-now.schema.json#/$defs/base",
+          "description": "The probability that a business needs the package in each phase, in the need-now form (EE-028)"
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "need-now.schema.json#/$defs/condition"
+          },
+          "description": "The facts that raise or lower that probability"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the package fits at those phases"
+        },
+        "unlocks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The work that may run once the package is complete, in words"
+        },
+        "not_modeled": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why Naive does not compute this package. A package that says so is left out unless the business adopts it early (EE-069)"
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What must hold for the package, in words: when it is complete, or how it is judged when it never is"
+        },
+        "gate_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "naive-config.schema.json#/$defs/rule"
+          },
+          "description": "Rules the business's gate imports from this package (packages/naive/src/engine/gate.ts)"
+        },
+        "schemas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The schemas of its records, as paths from the repository root"
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Its templates (EE-071). No package lists one yet"
+        },
+        "template_dir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The folder of its templates, from the repository root"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The scripts that check its records, as paths from the repository root"
+        },
+        "skill": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The skill's id"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The SKILL.md, from the repository root"
+            },
+            "move_to": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The layer or package that should own it, when it is filed in the wrong place"
+            }
+          },
+          "description": "The one skill on how to write its records, or null when it has none. A package has at most one (EE-071)"
+        },
+        "use_model": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "description": "The questions the package asks a model, empty when it asks none. packages/naive/src/router/orchestration/model-steps.ts checks and runs them"
+        },
+        "use_cache": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cache"
+          },
+          "description": "The routes whose results are kept so the work is not redone (packages/naive/src/engine/caching.ts)"
+        },
+        "listeners": {
+          "type": "array",
+          "items": {
+            "$ref": "listener.schema.json"
+          },
+          "description": "The package's signal listeners. check-data-model.ts holds each to an id of its own and to naming its consumer"
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "Whether the package can be complete. Every data package says false, because master data never is (EE-070). No code reads it"
+        },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Record types owned elsewhere that it reads, by id"
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Record types owned elsewhere that it writes, by id"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Known missing parts, in words"
+        }
+      },
+      "description": "One package: the record types that belong together, what gates them and what works on them",
+      "allOf": [
+        {
+          "description": "A core package holds records and has priors",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "core"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "required",
+              "optional",
+              "refs",
+              "planned",
+              "base",
+              "why",
+              "unlocks"
+            ]
+          }
+        },
+        {
+          "description": "A handoff package names its receiver and the core packages it draws on, and has priors",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "handoff"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "for",
+              "from",
+              "base",
+              "why",
+              "unlocks"
+            ]
+          }
+        }
+      ]
+    },
+    "function": {
+      "enum": [
+        "strategy",
+        "products",
+        "marketing-and-sales",
+        "supply-chain",
+        "service-delivery",
+        "customer-service",
+        "human-capital",
+        "it",
+        "finance",
+        "assets",
+        "risk-and-compliance",
+        "external-relationships",
+        "capabilities"
+      ],
+      "description": "One of the 13 functions, by id (packages/naive/src/functions/departments.json)"
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "step",
+        "kind",
+        "question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "The step's id, one of its own in the package"
+        },
+        "kind": {
+          "enum": [
+            "classify",
+            "noul",
+            "choice",
+            "score",
+            "draft"
+          ],
+          "description": "classify and choice pick one of options. noul answers yes, no or unknown. score answers on scale. draft writes prose, which only a model can do"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The question. It points at an input or a computed value as {name}, at an earlier step's answer as {steps.<step>}, and at a value to keep as {{name}}"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The fields the model is given, and nothing else: item.<path>, <route>#<path> or <record id>.<path>"
+        },
+        "computed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The collection route whose records are counted"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A field of a routed record, <route>#<path>"
+              },
+              "item": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A field of the item"
+              }
+            },
+            "description": "Where one value comes from: exactly one of these",
+            "minProperties": 1,
+            "maxProperties": 1
+          },
+          "description": "Values code works out before the model is asked, by name"
+        },
+        "for_each": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The collection route whose items the step is asked about, one by one. Left out, it is asked once"
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The steps of the package it waits for"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The answers a classify or choice step may give"
+        },
+        "scale": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "The lowest and the highest answer a score step may give, in that order"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The confidence below which the answer goes to a person. Left out, 0.7. A draft has none"
+        },
+        "check": {
+          "type": "object",
+          "required": [
+            "equals"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "equals": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The computed value the answer must equal"
+            }
+          },
+          "description": "The code check that overrules the model's answer when they differ"
+        },
+        "keep": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The computed values a draft must carry unchanged"
+        },
+        "when": {
+          "type": "object",
+          "required": [
+            "computed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "computed": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The computed value tested"
+            },
+            "equals": {
+              "description": "The value it must be"
+            },
+            "in": {
+              "type": "array",
+              "description": "The values it may be"
+            },
+            "gte": {
+              "type": "number",
+              "description": "The lowest value it may have"
+            },
+            "lte": {
+              "type": "number",
+              "description": "The highest value it may have"
+            }
+          },
+          "description": "When the step is asked: exactly one test of one computed value",
+          "minProperties": 2,
+          "maxProperties": 2
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most characters of state the step may be given. Left out, 2000"
+        }
+      },
+      "description": "One question a package asks a model: one judgment, or a draft"
+    },
+    "cache": {
+      "type": "object",
+      "required": [
+        "route"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The route"
+        },
+        "level": {
+          "enum": [
+            "record",
+            "judgment"
+          ],
+          "description": "What is kept: record, a derived record such as a command's result, or judgment, one answer from a judge. Left out, record"
+        },
+        "life": {
+          "oneOf": [
+            {
+              "enum": [
+                "seconds",
+                "minutes",
+                "hours",
+                "days",
+                "weeks",
+                "max",
+                "default"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "stale": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "How long a stale value may still be served"
+                },
+                "revalidate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The age from which the value is computed again"
+                },
+                "expire": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "The age at which the value is gone, or null for never"
+                }
+              },
+              "description": "A life of its own, in seconds"
+            }
+          ],
+          "description": "How long the result is kept: a named life, or one in seconds. Left out, the business's own cache setting"
+        },
+        "vary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What else the result depends on, such as the hour, the day, who is acting (actor) or an environment variable (env:<NAME>)"
+        },
+        "private": {
+          "type": "boolean",
+          "description": "Whether the result is kept for each person and shown to no one else"
+        }
+      },
+      "description": "One route whose result is kept"
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "version",
+        "fit",
+        "assumes",
+        "records",
+        "questions",
+        "enhancements",
+        "order"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "The catalog's version, and the version of a package that has none of its own"
+        },
+        "note": {
+          "type": "string",
+          "description": "How packages work, in words"
+        },
+        "note_split": {
+          "type": "string",
+          "description": "Where the package definitions live, and what stays in the catalog (EE-071)"
+        },
+        "fit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The line a package fits at: at or above it now the package is open, and at or above it in the next phase it comes next"
+        },
+        "assumes": {
+          "type": "object",
+          "required": [
+            "phases",
+            "note"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "governance": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who decides"
+            },
+            "team": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the business is made of"
+            },
+            "phases": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "discovery",
+                  "validation",
+                  "beachhead",
+                  "scale",
+                  "platform"
+                ]
+              },
+              "description": "The phases the packages are modeled for"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What follows from the model, and what is not modeled"
+            }
+          },
+          "description": "The one governance model the packages assume (EE-069)"
+        },
+        "records": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "after": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The record types it reads first, by id. It waits while one of them is not confirmed"
+              }
+            },
+            "description": "One record type's place in the order"
+          },
+          "description": "For each record type, by id, what is confirmed before it can move"
+        },
+        "versions": {
+          "type": "string",
+          "description": "When a new version of a business's package is made"
+        },
+        "enhancements": {
+          "type": "object",
+          "required": [
+            "agents"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "agents": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What an agent that works a package is"
+            }
+          },
+          "description": "What works on a package and never comes in one (EE-067)"
+        },
+        "questions": {
+          "type": "object",
+          "required": [
+            "set_at",
+            "clear_at",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "type": "string",
+              "description": "When a question is asked and how its answer is read"
+            },
+            "set_at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "At or above this an answer sets the fact"
+            },
+            "clear_at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "At or below this an answer clears the fact. Between the two it stays open for a person"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "ask",
+                  "phases",
+                  "moves"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z_]+$",
+                    "description": "The question's id and the name of the fact it sets, which a package's when tests"
+                  },
+                  "ask": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The question, answered yes or no from the business's records"
+                  },
+                  "phases": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "discovery",
+                        "validation",
+                        "beachhead",
+                        "scale",
+                        "platform"
+                      ]
+                    },
+                    "description": "The phases it is asked in"
+                  },
+                  "moves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    },
+                    "description": "The packages its answer can move, by name"
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What in the records settles the fact without asking, in words"
+                  }
+                },
+                "description": "One question. It sets one fact"
+              },
+              "description": "The questions"
+            }
+          },
+          "description": "The question matrix: what a judge is asked about the business to decide which packages fit, where its records are silent (EE-067)"
+        },
+        "order": {
+          "type": "object",
+          "required": [
+            "core",
+            "handoff"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "core": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "The core packages, by name"
+            },
+            "handoff": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "The handoff packages, by name"
+            }
+          },
+          "description": "The packages the catalog loads, by kind, in order"
+        }
+      },
+      "description": "What every package shares: the fit rule, the order records are written in, the question matrix and the governance model the packages assume"
+    },
+    "alias": {
+      "type": "object",
+      "required": [
+        "alias_of"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alias_of": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The folder the packages moved to, from the repository root"
+        },
+        "note": {
+          "type": "string",
+          "description": "Where the definitions went and what reads them"
+        }
+      },
+      "description": "The stub left where the packages used to be, for one release (EE-071). No loader reads it"
+    }
+  }
+}
