@@ -24,6 +24,7 @@
     "acceptance": [
       "packages/naive/src/engine/recipes/sandbox-traced-test.ts"
     ],
+    "skeleton": "89e88f86e208fe1a8c1c70faf1f3f661be7a40f4",
     "frozen": [
       "packages/naive/src/engine/recipes/sandbox-traced-test.ts"
     ]
