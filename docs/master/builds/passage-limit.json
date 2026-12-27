@@ -1,0 +1,77 @@
+{
+  "id": "passage-limit",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542",
+    "EE-622"
+  ],
+  "no_design": "Its design is the limit's part of the Documents and snapshots view and its TLC model: when Naive approves a passage by itself. It adds one setting a person changes, its small kind, and one rule beside a kind that is there.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "limit",
+        "model": "docs/master/B9-documents-and-snapshots/models/component",
+        "design_cfg": "PassageLimit.cfg",
+        "bug_cfgs": [
+          "PassageLimitSaysMore.cfg",
+          "PassageLimitAnybodysYes.cfg",
+          "PassageLimitAnOlderYes.cfg",
+          "PassageLimitOneRecordIsEnough.cfg",
+          "PassageLimitAMovedRecord.cfg",
+          "PassageLimitCannotBeTurnedOff.cfg",
+          "PassageLimitLimitReadBefore.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "PassageLimitSaysMore.cfg",
+        "case": "a passage says one thing more than its records",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAnybodysYes.cfg",
+        "case": "a record was written by a person who does not sign for the business",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAnOlderYes.cfg",
+        "case": "the founder approved an older version of the record",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitOneRecordIsEnough.cfg",
+        "case": "one of two records is approved",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAMovedRecord.cfg",
+        "case": "a record moved after the passage was made",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitCannotBeTurnedOff.cfg",
+        "case": "the founder turns the limit off, an agent tries to turn it on, and the settings cannot be read",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "EE-622",
+        "case": "the law leaves the passage to a person, or a person took the yes back",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/passage-limit-test.ts"
+    ],
+    "skeleton": "x",
+    "frozen": [
+      "packages/naive/src/engine/passage-limit-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+  }
+}
