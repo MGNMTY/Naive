@@ -1,0 +1,23 @@
+{
+  "id": "EE-690",
+  "date": "2026-12-26",
+  "decision": "IT's 126 activities write the records that their specification names, and IT gets nine new record types: crisis arrangement, data source check, IT calendar entry, IT customer need, job run, penetration test, security alert, system test and user account. A system's design is not a record of its own: it is read from the list of systems, planned parts included. Where two parts of a specification contradict each other, the words that say what is written hold, and the test is corrected to them. That last rule is the agents' reading. Not on main.",
+  "why": "Torian was asked on 2026-12-26 at 12:12Z, on a card: \"Agree what 126 IT activities write, and nine new record types?\" (cmsg_01TRojivaFzywKqAKrsycdv8R8eRnqRXfd51oqSXw8n6gc). At 15:45Z Torian chose the option \"Agree both\", which was recommended and reads: \"I build the nine record types and then the 126 activities, each until its test passes. A system's design is read from the list of systems, planned parts included.\" (cmsg_01TRojivaFzywKqAKrsycdv8MqFLyzFuux5aET2iPtL3qw). The agents corrected three of the specifications at 15:02Z, after the card was shown and before Torian chose, and told Torian so in that thread (cmsg_01TRojivaFzywKqAKrsycdv86Aa91FN3z9Eqnd25sDR4wb). The card named neither the nine types nor any activity. The reading was needed for 8.2.1.6: its words let the state of a move stay as it stood, while its list of sources named only a person, so its test expected a new state each time.",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An activity of IT writes something other than its agreed specification says, or a system's design is kept as a record beside the list of systems.",
+    "owner": "F-master"
+  }
+}
