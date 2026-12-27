@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 4.0 Manage Supply Chain for Physical Products, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -164,9 +164,9 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`approve`, `start`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
-The schemas still open the draft events and `start` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -308,7 +308,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves or fulfils a requisition; code drafts and submits | holds |
-| Request-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for procurement plans | holds |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla), Run-design.cfg | the same rule for production orders and shipments | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for lots and inventory items | holds |
@@ -375,10 +375,10 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a changed record schema gets a new version and a migration (item 11 of each contract in [`kinds/`](kinds/), [D11](../D11-build-readiness/README.md)) |
-| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes |
+| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes; decided: the order is marked for a second look and its approval stands until a person decides (EE-593) |
 | 3 | answered | a workflow run of the writing process starts each draft ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)), and no element runs before a person switches it on ([Scenario 2](#scenario-2-a-person-switches-supply-chain-on)); no kind starts itself |
 | 4 | answered | a missing input is a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start` |
+| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start`; decided: the approver is reminded before the date it is needed, and nothing is approved by itself (EE-593) |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves every commitment ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)) |
 | 8 | answered | one model step per draft, inside its workflow run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
