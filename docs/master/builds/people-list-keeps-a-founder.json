@@ -45,10 +45,10 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/people-founder-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a81f4371112c79f7efa901d46628f3605c449d88",
     "frozen": [
       "packages/naive/src/interfaces/tests/people-founder-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB"
   }
 }
