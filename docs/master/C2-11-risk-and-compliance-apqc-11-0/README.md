@@ -210,7 +210,7 @@ sequenceDiagram
 7. IT never answers: node `request:RO14` stays open, and the compliance position of 11.2.2.4 shows the duty unmet. The request's own wait rule applies (the inputs and requests view).
 8. End: IT's policy meets the duty, a person approved it, and IT's control set cites it.
 
-On [a page of its own](scenarios.md): [two people act on one duty, and a process dies (11.2.2)](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122).
+On [a page of its own](scenarios.md): [two people act on one duty, and a process dies (11.2.2)](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122). The last one fails when an agent acts (Obligation-anyone), nothing is compared (Obligation-norecheck) or the timeline is written first (Obligation-logfirst).
 
 ## Relationships
 

@@ -24,7 +24,7 @@ This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 121 activities, each with our definition and APQC's text word for word, and the rules of the switch. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
-- [Scenarios](scenarios.md): switching the function on, and how a supplier and a purchase order move when two people act at once.
+- [Scenarios](scenarios.md): switching it on, and how suppliers and orders move.
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
@@ -177,7 +177,7 @@ sequenceDiagram
 
 In the re-derivation the requisition is drafted by 4.2.4 from 4.1.3's materials plan, not by 4.1.3; the states and senders above do not change.
 
-On [their own page](scenarios.md): [a person switches Supply chain on](scenarios.md#scenario-2-a-person-switches-supply-chain-on), and [two people act on one purchase order, and a process dies](scenarios.md#scenario-3-two-people-act-on-one-purchase-order-and-a-process-dies-424).
+On [their own page](scenarios.md): [a person switches Supply chain on](scenarios.md#scenario-2-a-person-switches-supply-chain-on), and [two people act on one purchase order, and a process dies](scenarios.md#scenario-3-two-people-act-on-one-purchase-order-and-a-process-dies-424). The last one fails when an agent acts (Supplier-anyone, PurchaseOrder-anyone), nothing is compared (Supplier-norecheck, PurchaseOrder-norecheck) or the timeline is written first (Supplier-logfirst, PurchaseOrder-logfirst).
 
 ## Relationships
 
@@ -328,9 +328,4 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 ## Folded out of this view
 
-- The light fold's target-output table is replaced by the processes page and the contract page. Its measurement line (20 of 22 processes writing only `supplier` or `purchase-order`, measured at naive main `c45ceaf`) is kept in section 1 and as item 3 of the To re-derive list on the contract page.
-- The light fold's section on the four lifecycles is folded into Build contracts.
-- The draft's list of four person choices is replaced by the rule results and decisions SCD-1 and SCD-2 under Decisions.
-- The draft's policy requests to Risk and compliance (RO1, RO7, RO9, RO18, RQ16, RQ17) are withdrawn on the contract page: Supply chain writes its own policies.
-- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
-- Earlier folds: rules R1 and R7 link the venture view.
+What earlier folds changed is on [a page of its own](folded-out.md).

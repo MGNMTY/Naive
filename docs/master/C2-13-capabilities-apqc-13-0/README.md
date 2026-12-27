@@ -211,7 +211,7 @@ sequenceDiagram
 6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
 7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
 
-On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333).
+On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333). The last one fails when an agent acts (Process-anyone, Postmortem-anyone), nothing is compared (Process-norecheck, Postmortem-norecheck) or the timeline is written first (Process-logfirst, Postmortem-logfirst).
 
 ## Relationships
 
