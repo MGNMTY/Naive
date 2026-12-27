@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 17 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+Each scenario is walked end to end, with its Mermaid sequence diagram, on a companion page:
 
 | Scenario | Where | Summary |
 |---|---|---|
