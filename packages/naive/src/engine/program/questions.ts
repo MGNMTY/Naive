@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
 import { Keeper } from "./keeper.ts";
-import { plainOf, theirs, toolId, toolText } from "./lacks.ts";
+import { plainOf, type StateAsk, theirs, toolId, toolText } from "./lacks.ts";
 import { readProgramFacts } from "./read-facts.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
@@ -33,6 +33,13 @@ const codeOf = (parts: readonly unknown[]): string => {
 
 const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
+const checked = (s: StateAsk): readonly string[] => (s.checks ?? []).map((x) => x.field);
+/** What the waiting work wants of a missing record besides that it is there, or nothing (./looked-at.ts). */
+const goesOnOnce = (s: StateAsk): string => [
+  ...(s.until?.length ? [` The work that waits goes on once ${s.until.join(", and once ")}.`] : []),
+  ...(s.checks ?? []).flatMap((x) => (x.has ? [` Its ${x.field} has to be ${x.has.join(" or ")}.`] : [])),
+].join("");
+
 /** Every question that waits on a person, in the order of the processes, or those of one process. */
 export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
   const { programs } = yield* readProgramFacts(), keeper = (yield* Keeper)(dir), out: OpenQuestion[] = [];
@@ -53,7 +60,7 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
       };
       const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
       for (const s of q.records) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
-        { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`, type: s.type, schema: s.schema, fill: s.fill, why: false, record: { id: s.place, value: s.value, ...back(s) } });
+        { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.${goesOnOnce(s)}`, type: s.type, schema: s.schema, fill: [...s.fill, ...checked(s)], ...(s.checks ? { mayFill: checked(s) } : {}), why: false, record: { id: s.place, value: s.value, ...back(s) } });
       for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
         { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
       continue;

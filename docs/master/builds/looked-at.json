@@ -1,0 +1,20 @@
+{
+  "id": "looked-at",
+  "realizes": ["B8"],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": ["EE-544"],
+  "no_design": "It adds one rule to the agreed page on what a run lacks: the question also names the fields the waiting work checks, seen by running the work's own entry guard. It touches no other layer.",
+  "spec": {
+    "version": 1, "kinds": [], "effect": [],
+    "edge_cases": [
+      { "source": "2026-12-25-what-a-run-lacks", "case": "RL-15: the question names the field the waiting work checks, and the answer sets the work going", "test": "packages/naive/src/engine/program/looked-at-test.ts" },
+      { "source": "2026-12-25-what-a-run-lacks", "case": "RL-15: an answer that would leave the work waiting is sent back once with the reason, and nothing is written before", "test": "packages/naive/src/engine/program/looked-at-test.ts" },
+      { "source": "2026-12-25-what-a-run-lacks", "case": "RL-15: a person who says the same again is taken at their word", "test": "packages/naive/src/engine/program/looked-at-test.ts" },
+      { "source": "2026-12-25-what-a-run-lacks", "case": "RL-15: a state the first answer never set is asked for, with the state it has to be", "test": "packages/naive/src/engine/program/looked-at-test.ts" }
+    ],
+    "acceptance": ["packages/naive/src/engine/program/looked-at-test.ts"],
+    "skeleton": "91101f7427e63bdce667a215671510ed5b3e44a9",
+    "frozen": ["packages/naive/src/engine/program/looked-at-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G"
+  }
+}

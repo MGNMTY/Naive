@@ -63,7 +63,8 @@ import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Propos
 import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
 import { requestIdFor } from "./import.ts";
-import { recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
+import { checkedIn, stillWaits } from "./looked-at.ts";
+import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
@@ -191,8 +192,8 @@ const setAt = (v: unknown, [k, ...rest]: readonly (string | number)[], to: unkno
   const { [k]: old, ...others } = v as Record<string, unknown>, next = setAt(old, rest, to);
   return next === undefined ? others : { ...(v as object), [k]: next };
 };
-/** What a person answers at a person task: who they are, and what they say about each record, by its id. `answer` alone speaks for the one record that is asked about. `look` is nobody's answer: the runner sends it when the records changed while the question stood, so the question is worked out again. */
-const Confirmation = Schema.Struct({ answer: Schema.Literals(["confirm", "reject", "look"]), by: Schema.String, fill: Said.fields.fill, why: Said.fields.why, records: Schema.optional(Schema.Record(Schema.String, Said)) });
+/** What a person answers at a person task: who they are, and what they say about each record, by its id. `answer` alone speaks for the one record that is asked about. `look` is nobody's answer: the runner sends it when the records changed while the question stood, so the question is worked out again. `looked` marks an answer given since a run checks whether the work would still wait (RL-15): one from before is taken as it was then, because the run does its steps again from the start. */
+const Confirmation = Schema.Struct({ answer: Schema.Literals(["confirm", "reject", "look"]), by: Schema.String, fill: Said.fields.fill, why: Said.fields.why, records: Schema.optional(Schema.Record(Schema.String, Said)), looked: Schema.optional(Schema.Boolean) });
 /** The answer a person takes back: the task that asked, and the record it was about. */
 const AskAgain = Schema.Struct({ task: Schema.String, record: Schema.String });
 export type AskAgain = typeof AskAgain.Type;
@@ -204,7 +205,7 @@ export const confirmName = (task: string, n: number): string => `confirm/${task}
 /** A person's answer to a wait: retry at an end-or-retry wait, confirm or reject (and who) at a person task, and end at either. */
 export type WaitAnswer =
   | { readonly run: string; readonly wait: string; readonly answer: "retry" | "end" }
-  | ({ readonly run: string; readonly wait: string } & Omit<typeof Confirmation.Type, "answer"> & { readonly answer: "confirm" | "reject" });
+  | ({ readonly run: string; readonly wait: string } & Omit<typeof Confirmation.Type, "answer" | "looked"> & { readonly answer: "confirm" | "reject" });
 /** What the runner hands a run: a person's answer, or its own word to look at the records again. */
 type Handed = WaitAnswer | { readonly run: string; readonly wait: string; readonly answer: "look"; readonly by: string };
 
@@ -295,6 +296,8 @@ type Carried = {
   waits: Map<string, number>;
   /** What a person gave with a yes that was not taken, by task and record, with the record as they saw it and who gave each field. */
   given: Map<string, { readonly was: Readonly<Record<string, unknown>>; readonly fill: Readonly<Record<string, unknown>>; readonly from: Readonly<Record<string, string>> }>;
+  /** What a person said of a missing record that would leave the work waiting, by the record, so it is sent back only once. */
+  wouldWait: Map<string, string>;
   /** Why a person's last yes to a record was not taken, by task and record, until one is. */
   back: Map<string, string>;
   /** Why each generate task left a record unwritten in the last try of its activity. */
@@ -494,7 +497,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
@@ -1469,12 +1472,16 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return w.ok && !w.held ? null : w.error ?? "the door held it";
   });
 
-  /** Puts what the run lacks to a person as one question, takes what they answer of it, and goes back to look again (RL-4 to RL-6, RL-13). */
-  const askLacks = Effect.fnUntraced(function* (missing: readonly { readonly place: string; readonly waits: readonly string[] }[]) {
+  /** Puts what the run lacks to a person as one question, takes what they answer of it, and goes back to look again (RL-4 to RL-6, RL-13, RL-15). */
+  const askLacks = Effect.fnUntraced(function* (missing: readonly { readonly place: string; readonly waits: readonly string[] }[], facts: Facts) {
     const n = (c.waits.get("lacks") ?? 0) + 1, wait = confirmName("lacks", n);
     c.waits.set("lacks", n);
     const titles = (ids: Iterable<string>): string[] => [...ids].map((id) => p.activities[id]!.title), of = (id: string) => ({ ...(c.later.has(id) ? { later: c.later.get(id)! } : {}), ...(c.back.has(`lacks/${id}`) ? { back: c.back.get(`lacks/${id}`)! } : {}) });
-    const records = missing.map(({ place, waits }): StateAsk => { const s = stateOf(place); return { ...s, value: { ...s.value, ...c.given.get(`lacks/${place}`)?.fill }, waits: titles(waits), ...of(place) }; });
+    const guards = (waits: readonly string[]) => waits.map((id) => p.activities[id]!.entry), others = (place: string) => missing.map((m) => m.place).filter((x) => x !== place);
+    const records = missing.map(({ place, waits }): StateAsk => {
+      const s = stateOf(place), value = { ...s.value, ...c.given.get(`lacks/${place}`)?.fill }, { checks, until } = checkedIn(guards(waits), facts, place, others(place), value, s.fill, fieldsOf(s.schema));
+      return { ...s, value, waits: titles(waits), ...(checks.length ? { checks } : {}), ...(until.length ? { until } : {}), ...of(place) };
+    });
     const lacking = [...c.tools.values()].map(({ lack, held }): ToolAsk => ({ lack, seen: c.seenTo.get(toolId(lack.tool)) ?? 0, waits: titles(held), ...of(toolId(lack.tool)) }));
     c.lines.push({ activity: missing[0]?.waits[0] ?? [...[...c.tools.values()][0]?.held ?? []][0] ?? p.id, state: "waiting", wait, question: { kind: "lacks", records, tools: lacking }, note: `waits on a person for ${[...records.map((r) => r.place), ...lacking.map((t) => `${t.lack.tool} (${t.lack.reason})`)].join(", ")}` });
     const said = yield* DurableDeferred.await(confirmPoint(wait));
@@ -1497,12 +1504,19 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         if (tool) { c.tools.delete(tool.lack.tool); c.seenTo.set(id, tool.seen + 1); }
         continue;
       }
-      const fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => ask.fill.includes(k) && v !== null));
+      const fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || ask.checks?.some((x) => x.field === k) || k in ask.value)));
       c.given.set(key, { was: ask.value, fill, from: Object.fromEntries(Object.keys(fill).map((k) => [k, said.by])) });
       const rec = recordFrom(ask, fill, onlyIdOf(ask.place)), less = ask.fill.filter((k) => fill[k] === undefined);
       const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
       const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
       if (why !== null) { c.back.set(key, why); continue; }
+      // An answer the work would still wait on is sent back before it is written, once: the same words again are taken as they are.
+      const words = JSON.stringify(fill), no = !said.looked || c.wouldWait.get(key) === words ? null : stillWaits(guards(missing.find((m) => m.place === id)!.waits), facts, id, others(id), rec.value);
+      if (no !== null) {
+        c.wouldWait.set(key, words);
+        c.back.set(key, `with these words the work would still wait until ${no.until}${no.at === null ? "" : `, and it looks at ${no.at.field}`}. Say yes with that changed, or say yes again to leave it as it is`);
+        continue;
+      }
       const w = yield* write(p.id, "lacks", ask.place, rec, [], undefined, [], said.by);
       c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "missing", after: w.held ? "held" : w.ok ? "live" : "missing", note: w.ok ? `stated by ${said.by}, through the door as that person` : `refused by the door: ${w.error ?? "no reason given"}` });
       if (!w.ok) { c.back.set(key, w.error ?? "the door refused it"); continue; }
@@ -1551,7 +1565,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     if (!open) {
       const closed = states.filter(([, s]) => s === "waiting").map(([id]) => [id, p.activities[id]!.entry] as const);
       const missing = yield* missingRecords(closed, facts);
-      if (missing.length || c.tools.size) { yield* askLacks(missing); continue; }
+      if (missing.length || c.tools.size) { yield* askLacks(missing, facts); continue; }
       const reads = closed.some(([, g]) => g === unwritten) ? [] : [...new Set(closed.flatMap(([, g]) => g.reads))].toSorted();
       return yield* close({ outcome: "waiting", why: [...[...c.unsure].map(([id, why]) => `${id} cannot tell whether it is needed now: ${why}`), ...closed.map(([id, g]) => `${id} waits on ${lackOf(g, facts)}`)].join("; ") || "no activity is written", ...(reads.length ? { waitsFor: reads } : {}), ...gradeOf(c) });
     }
@@ -1609,7 +1623,7 @@ const LOOK = "2 millis";
 const handOver = Effect.fnUntraced(function* (workflow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, a: Handed) {
   if (a.answer === "confirm" || a.answer === "reject" || a.answer === "look") {
     const point = confirmPoint(a.wait), { run: _run, wait: _wait, ...value } = a;
-    yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow, payload }), value });
+    yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow, payload }), value: { ...value, looked: true } });
   } else {
     const point = waitPoint(a.wait);
     yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow, payload }), value: a.answer });
