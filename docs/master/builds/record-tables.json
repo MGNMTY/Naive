@@ -7,7 +7,7 @@
   "decisions": [
     "EE-546"
   ],
-  "no_design": "Written before this record was. The code and its five tests came first, on 2026-12-26, and the skeleton commit was made after them by taking the bodies out again, to show that each test fails without the code. What the tables must do is told in the page beside them, packages/naive/src/store/postgres/shape/README.md.",
+  "no_design": "Written before this record was. The code and its five tests came first, on 2026-12-26, and one more attack was added on 2026-12-27, and the skeleton commit was made after them by taking the bodies out again, to show that each test fails without the code. What the tables must do is told in the page beside them, packages/naive/src/store/postgres/shape/README.md.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -60,6 +60,11 @@
         "source": "EE-546",
         "case": "Strategy's process 1.1.1 runs on a real Postgres and each record it keeps is a row of its own table",
         "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-its-own-tables-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a session of the app sets the engine's mark by hand to read every version",
+        "test": "packages/naive/src/store/postgres/forced-test.ts"
       }
     ],
     "acceptance": [
