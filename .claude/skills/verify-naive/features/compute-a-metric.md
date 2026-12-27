@@ -4,7 +4,7 @@ A founder picks how a number is worked out, and Naive does the arithmetic from t
 
 ## Sub-features
 
-- `picked`: the metric names count, sum, average or share, and the field to read (EE-599).
+- `picked`: the metric names count, sum, average or share, and the field to read (EE-600).
 - `kept`: the figure is kept as a reading, with how many records it rests on.
 - `refused`: a metric that names no way, or bills in two currencies, get no figure and a sentence that says why.
 
