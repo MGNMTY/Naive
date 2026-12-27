@@ -103,7 +103,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],
-    "skeleton": "b7aff3b7cd799d251f7e6a8e308b70e92790864c",
+    "skeleton": "b5d8c077eac90616ef05b07a245fd405e3124ef1",
     "frozen": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],
