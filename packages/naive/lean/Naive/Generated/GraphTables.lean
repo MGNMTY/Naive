@@ -878,8 +878,8 @@ def product : Table := {
     { name := "retired", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "build", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
@@ -900,8 +900,8 @@ def product_capability : Table := {
     { name := "retired", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "build", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],

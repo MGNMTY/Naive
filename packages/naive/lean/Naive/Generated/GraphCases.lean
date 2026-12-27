@@ -4093,8 +4093,8 @@ example : step phase "discovery" "no-such-event" { principal := .system, system 
 /-! ## product: 84 cases over 5 states and 4 events -/
 
 example : step product "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .moved } := by decide
-example : step product "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
-example : step product "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step product "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .moved } := by decide
+example : step product "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "idea", verdict := .moved } := by decide
 example : step product "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .moved } := by decide
 example : step product "absent" "build" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step product "absent" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
@@ -4113,8 +4113,8 @@ example : step product "idea" "propose" { principal := .agent, system := "", par
 example : step product "idea" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "idea", verdict := .refused .noRow } := by decide
 example : step product "idea" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .refused .noRow } := by decide
 example : step product "idea" "build" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
-example : step product "idea" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .held } := by decide
-example : step product "idea" "build" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "idea", verdict := .held } := by decide
+example : step product "idea" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
+example : step product "idea" "build" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
 example : step product "idea" "build" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
 example : step product "idea" "launch" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .refused .noRow } := by decide
 example : step product "idea" "launch" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "idea", verdict := .refused .noRow } := by decide
@@ -4180,8 +4180,8 @@ example : step product "absent" "no-such-event" { principal := .system, system :
 /-! ## product-capability: 84 cases over 5 states and 4 events -/
 
 example : step product_capability "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step product_capability "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
-example : step product_capability "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step product_capability "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step product_capability "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
 example : step product_capability "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
 example : step product_capability "absent" "build" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step product_capability "absent" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
@@ -4200,8 +4200,8 @@ example : step product_capability "proposed" "propose" { principal := .agent, sy
 example : step product_capability "proposed" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
 example : step product_capability "proposed" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
 example : step product_capability "proposed" "build" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
-example : step product_capability "proposed" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step product_capability "proposed" "build" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step product_capability "proposed" "build" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
+example : step product_capability "proposed" "build" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
 example : step product_capability "proposed" "build" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "building", verdict := .moved } := by decide
 example : step product_capability "proposed" "launch" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
 example : step product_capability "proposed" "launch" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide

@@ -5982,7 +5982,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "list": null,
     "at": "status",
     "part_id": null,
-    "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610)",
+    "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
     "fallback": "idea",
     "states": {
       "idea": {
@@ -6002,15 +6002,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "propose": {
         "class": "act",
-        "by": "code-or-person",
-        "agent": "hold",
-        "why": "Naive's code or a person writes {id} first"
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
       },
       "build": {
         "class": "act",
-        "by": "code-or-person",
-        "agent": "hold",
-        "why": "Naive's code or a person moves {id} to building"
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
       },
       "launch": {
         "class": "act",
@@ -6056,7 +6054,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "list": null,
     "at": "status",
     "part_id": null,
-    "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610)",
+    "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
     "fallback": null,
     "states": {
       "proposed": {
@@ -6076,15 +6074,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "propose": {
         "class": "act",
-        "by": "code-or-person",
-        "agent": "hold",
-        "why": "Naive's code or a person writes {id} first"
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
       },
       "build": {
         "class": "act",
-        "by": "code-or-person",
-        "agent": "hold",
-        "why": "Naive's code or a person moves {id} to building"
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
       },
       "launch": {
         "class": "act",
