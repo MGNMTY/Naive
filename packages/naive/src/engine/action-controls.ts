@@ -39,8 +39,8 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
-  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. */
-  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[] }>,
+  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. */
+  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[] }>,
 }
 export type AsWritten = ReadonlyMap<string, ProgramAsWritten>;
 
@@ -122,7 +122,7 @@ export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or
- * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), or one names its records and the other only
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one names its records and the other only
  * lists the type, which is held to those names once a task writes it. A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
@@ -131,9 +131,10 @@ const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): bo
   const m = a.ids?.get(record), n = b.ids?.get(record);
   if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
   if ((m && b.planned?.has(record)) || (n && a.planned?.has(record))) return true;
-  const p = a.changes?.get(record), q = b.changes?.get(record), meet = (xs: readonly string[], ys: readonly string[]) => xs.some((k) => ys.some((l) => overlap(k, l)));
+  const p = a.changes?.get(record), q = b.changes?.get(record), bothAsk = (k: string, l: string) => Boolean(p?.asked?.includes(k) && q?.asked?.includes(l));
   // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
-  if (p && q && !meet(p.any, [...q.any, ...q.raised]) && !meet(q.any, p.raised)) return true;
+  const clash = (k: string, l: string) => overlap(k, l) && !bothAsk(k, l);
+  if (p && q && !p.any.some((k) => [...q.any, ...q.raised].some((l) => clash(k, l))) && !p.raised.some((k) => q.any.some((l) => clash(k, l)))) return true;
   const x = a.keys.get(record), y = b.keys.get(record);
   return Boolean(x && y && !x.some((k) => y.some((l) => overlap(k, l))));
 };
@@ -174,7 +175,7 @@ export const controlProblems = (programs: AsWritten, setting: FanOutSetting): st
         const key = `${record} ${a} ${b}`;
         if (seen.has(key)) return [];
         seen.add(key);
-        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have every write of both carry an act and change different fields, or have each act say how its records are named (B15 AE-3)`];
+        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have every write of both carry an act and change different fields, let only a person's answer change the field both do, or have each act say how its records are named (B15 AE-3)`];
       }),
     ];
   });

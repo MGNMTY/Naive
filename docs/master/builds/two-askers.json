@@ -81,7 +81,7 @@
       "packages/naive/src/engine/program/two-askers-test.ts",
       "packages/naive/src/checks/check-programs-two-askers-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "7354340b9cd0ddf7fe5061b5c24583ad818c8286",
     "frozen": [
       "packages/naive/src/engine/program/two-askers-test.ts",
       "packages/naive/src/checks/check-programs-two-askers-test.ts"

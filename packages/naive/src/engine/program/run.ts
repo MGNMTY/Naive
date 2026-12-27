@@ -965,15 +965,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const yes = t.confirm;
     const confirmed = (r: Rec) => !changing && hasYes(t, r);
     const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
+    /** Records somebody else gave another value while the person answered. They are asked about again though that value settled the question (EE-618). */
+    const crossed = new Set<string>();
     /** What waits for this person, by the records and the day as they are now. */
     const standing = Effect.fnUntraced(function* (now: ReadonlyMap<string, readonly Rec[]>) {
       // The person is asked about drafts, so the verdicts on them count here.
-      const facts = { ...factsOf(now, c), verdicts: c.verdicts }, mine = (r: Rec) => (t.only ? t.only(r, facts) : true) && asked(c, t.writes, t.act, r);
+      const facts = { ...factsOf(now, c), verdicts: c.verdicts }, mine = (r: Rec) => (crossed.has(r.id) || (t.only ? t.only(r, facts) : true)) && asked(c, t.writes, t.act, r);
       const waiting = (yield* readHeld(t.writes)).filter(mine);
       // One built on a draft that still waits, and that is not asked about here, is asked about once that one is live.
       const later = new Map(waiting.flatMap((r) => { const first = waitsFor(c.drafts, r.held ?? "").filter((f) => !waiting.some((w) => w.held === f)); return first.length ? [[r.id, first] as const] : []; }));
       const held = waiting.filter((r) => !later.has(r.id));
-      return { now, facts, later, open: [...held, ...(now.get(t.writes) ?? []).filter((r) => mine(r) && !confirmed(r) && !before?.has(r.id) && !held.some((h) => h.id === r.id))] };
+      return { now, facts, later, open: [...held, ...(now.get(t.writes) ?? []).filter((r) => mine(r) && (crossed.has(r.id) || !confirmed(r) && !before?.has(r.id)) && !held.some((h) => h.id === r.id))] };
     });
     let at = yield* standing(records), left: readonly Rec[] = at.open;
     if (changesAny(t)) c.shown.set(tid, idsAt(records, t.writes));
@@ -1076,6 +1078,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           });
           c.given.set(key(was), { was: was.value, fill: { ...Object.fromEntries(Object.entries(givenOf(was)).filter(([k]) => !undone.includes(k))), ...Object.fromEntries(kept) }, from: { ...c.given.get(key(was))?.from, ...Object.fromEntries(kept.map(([k]) => [k, said.by])) } });
         }
+        // What they said of a field somebody else changed meanwhile is never dropped: they see what stands now, and are asked again.
+        const stands = r ?? (at.now.get(t.writes) ?? []).find((x) => x.id === was.id);
+        const theirs = r || !stands || one.answer !== "confirm" ? [] : fill.filter(([k, v]) => !same(stands.value[k], was.value[k]) && !same(stands.value[k], v)).map(([k]) => k);
+        if (theirs.length) { crossed.add(was.id); again(`${theirs.join(" and ")} changed after it was asked about, so see what stands now and answer again`); continue; }
         if (!r) { if (one.answer === "confirm") c.back.set(key(was), "something it rests on changed before the answer came"); done.add(was.id); tell(`${was.id} no longer waits for this answer, because the records changed since it was asked, so nothing is written`); continue; }
         if (one.answer === "confirm" && JSON.stringify(r.value) !== JSON.stringify(was.value)) { again("the record changed after it was asked about"); continue; }
         if (other) { again("what it rests on changed after it was asked about, so read it again"); continue; }
