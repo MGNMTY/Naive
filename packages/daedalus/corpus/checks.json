@@ -224,7 +224,7 @@
   {
     "id": "daedalus:record-references",
     "file": "packages/naive/src/checks/check-record-references.ts",
-    "about": "Every reference a business's records make, as the data model declares them, points at a record that is there; the example businesses' older dangling values are on a shrink-only list.",
+    "about": "Every reference in the records of Naive's example businesses points at a record that is there; the ones that did not when the check started are listed and only shrink.",
     "run": {
       "_tag": "command",
       "argv": [
