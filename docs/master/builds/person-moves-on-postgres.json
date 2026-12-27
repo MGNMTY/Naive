@@ -115,7 +115,7 @@
       "packages/naive/src/store/postgres/colleague-waits-test.ts",
       "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
     ],
-    "skeleton": "b2865df98f1a132a01839c3328182e8b491d53f3",
+    "skeleton": "20f0ae154f569be0e7e7850182dcf349bb34772d",
     "frozen": [
       "packages/naive/src/store/postgres/person-moves-test.ts",
       "packages/naive/src/store/postgres/colleague-waits-test.ts",
