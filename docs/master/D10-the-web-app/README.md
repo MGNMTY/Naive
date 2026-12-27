@@ -78,7 +78,7 @@ The premise is a proposed bet: `bets/object-oriented-ux.json`, kind forecast, ri
 | Route | Shows |
 |---|---|
 | `/` | what is due now, most weighted first, each item an object link |
-| `/[function]` | the function's master documents ([B9](../B9-documents-and-snapshots/README.md)), one per process group |
+| `/[function]` | the covers of the function's sets of documents ([B9](../B9-documents-and-snapshots/README.md)), one per process group ([EE-566](../../decisions/EE-566.json)) |
 | `/[function]/[group]` | the process group's master record, its sections, and the objects it holds |
 | `/o/[kind]/[id]` | one object: its state, its allowed events as buttons, its timeline, its AI actions |
 | `/decisions` | the decision queue: what waits on a person, with the recommendation and its flip conditions ([B6](../B6-decisions/README.md)) |
