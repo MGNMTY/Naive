@@ -854,7 +854,7 @@
         "instance/**/purpose/ideas/graph.json",
         "packages/naive/src/records/examples/**/purpose/ideas/graph.json"
       ],
-      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060)"
+      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060). Worked out from the idea map when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "validation-problem",
@@ -1200,7 +1200,7 @@
           "checked_by": null
         }
       ],
-      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
+      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts). Worked out when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "design-document",
@@ -2143,7 +2143,7 @@
         "instance/**/operations/activity/_summary.json",
         "packages/naive/src/records/examples/**/operations/activity/_summary.json"
       ],
-      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge (naive activity --write)"
+      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge. Worked out from the days when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "service-offer",
@@ -4397,7 +4397,7 @@
           "checked_by": null
         }
       ],
-      "note": "What signals say about the competitive field as a whole: one record for the venture, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
+      "note": "What signals say about the competitive field as a whole: one record for the venture, folded from the signals salient for it whatever company each is about. Worked out when it is read and kept nowhere (EE-639), so nobody writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
       "settles": {
         "horizon": "90d",
         "cadence": "7d",

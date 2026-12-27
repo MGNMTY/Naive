@@ -140,8 +140,8 @@ type Draft = Omit<Partial<DecisionRecord>, "needed_in" | "layer" | "status" | "r
 type ServerWritten = "version" | "versions" | "merged" | "rolled_back_from" | "proposed";
 /** What an agent may propose: a draft, the folder beside the record it decides (at) and the file's name. */
 export type ProposeInput = Omit<Draft, ServerWritten> & { [K in ServerWritten]?: unknown } & { at?: string; name?: string };
-/** What impact.ts returns for a merged version: its map file, how many records it affects, and per function. */
-export type ImpactSummary = { file: string; affected: number; functions: { function: string; affected: number; proposed: string[] }[] };
+/** What impact.ts returns for a merged version: how many records it affects, and per function. */
+export type ImpactSummary = { affected: number; functions: { function: string; affected: number; proposed: string[] }[] };
 /** What a decision door returns: a refusal with its reason, or what it did. */
 export type DoorResult<T> = { ok: false; error: string; result?: undefined } | { ok: true; result: T; error?: undefined };
 

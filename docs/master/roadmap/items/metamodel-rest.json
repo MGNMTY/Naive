@@ -22,7 +22,10 @@
     "b8-import-request",
     "b17-metric-state",
     "ai-publication-design",
-    "draft-may-be-incomplete"
+    "draft-may-be-incomplete",
+    "document-registers",
+    "component-who",
+    "computed-on-read"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }
