@@ -1,0 +1,23 @@
+{
+  "id": "EE-587",
+  "date": "2026-12-26",
+  "decision": "The traces of a business are shown only to its founder and to the founder's own AI. A trace is the story of one run, step by step. This narrows the Observability view, which names Naive's on-call staff as readers: on the hosted platform they are not shown a business's traces. Proposed, and not agreed by Torian: Naive's staff see error codes only; a founder can let them into one trace for a day; and traces are kept 30 days, or 90 after a failure. Not built: no hosted business's traces are kept anywhere yet.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z, as point 24 of a list with a recommendation each (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26), and answered at 15:52Z: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). The recommendation was the agent's. The staff's codes, the day's access and how long traces are kept were in the longer question of 02:11Z (cmsg_01TRojivaFzywKqAKrsycdv8G83etwkWnKw2xro5fMNeSa), which he did not answer by itself, and were left out of the one he answered.",
+  "status": "in-force",
+  "related": [
+    "EE-562"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D9-observability/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A trace of a business shown to anybody but its founder or the founder's own AI, Naive's staff included.",
+    "owner": "F-master"
+  }
+}

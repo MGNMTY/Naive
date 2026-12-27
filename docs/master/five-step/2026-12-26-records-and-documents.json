@@ -74,6 +74,11 @@
       "why": "Generated from the data model: the class of those two types."
     },
     {
+      "paths": "packages/naive/src/records/storage-needs-unstated.json",
+      "verdict": "keep",
+      "why": "The list of types that state no storage need. The two types classed as events state theirs now, so they leave it, and the list gets shorter."
+    },
+    {
       "paths": "packages/naive/src/store/postgres/shape/**",
       "verdict": "add",
       "why": "Works out a record type's table from its schema, and the statements that fill and rebuild it. The text of the statements is tested. The database they run in is another build, and this one does not wait for it."
