@@ -169,7 +169,7 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 | 5 | answered | No person is waited on. A pull request left open stays on every later list, and the count per view shows the pile: [the eight aspects, Observation](#14-the-eight-aspects) |
 | 6 | answered | The gate is a function of the open pull requests and the body, so a second run gives the same answer: [the eight aspects, Derivation](#14-the-eight-aspects) |
 | 7 | answered | A wrong `independent` is not caught by this gate. The verifier reads the lines and the merge queue tests the merged tree: [the eight aspects, Authority](#14-the-eight-aspects) |
-| 8 | answered | One read per open pull request, so the cost is bounded by how many are open: [what a topic is](#12-what-a-topic-is) |
+| 8 | answered | GitHub's API is asked for one listing, a page for each hundred open pull requests, and git reads each one at its listed commit, so a run stays inside the limit every run shares: [what a topic is](#12-what-a-topic-is) |
 | 9 | not applicable | The gate reads GitHub and writes only its own check result |
 | 10 | answered | Two pull requests reaching one view at once is the case the model checks: [the model](#15-model), `cu-newer-only.cfg` |
 | 11 | answered | A pull request closed part way drops from every list, and a line that names it is ignored: [the rule](#13-the-rule) |
@@ -180,5 +180,5 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`), and the ledger entry of a page's open row (build `page-open-rows`).
 
 1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
-2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json).
+2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json). It reads the open pull requests at the commits one listing named: build `open-pulls-by-git`.
 3. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).
