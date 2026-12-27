@@ -44,6 +44,14 @@
     ],
     "skeleton": "921f8a6ca3cd839bd4243aa86c689d7c35825625",
     "frozen": [],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-document-contents.ts",
+        "at": "0f76001fccfbd019c2688e38fc8434dc471a5cfc",
+        "what": "The file was not there at the skeleton commit. It is the check this build makes, which this record also lists among its acceptance tests, so writing it counts as changing a locked file. It was written once, in the commit named here. No test of that name stood before it, so nothing is asked less. Of the kinds the decision names it is the third: a test that asks for more than before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
