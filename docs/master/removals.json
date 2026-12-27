@@ -36,7 +36,6 @@
       "pulls": [
         1770,
         1773,
-        1893,
         1894
       ],
       "note": "A rewrite, not a deletion. engine/kinds/box.ts names the Durable Object in one more line. The box contract, its kind and its test change together."
@@ -147,26 +146,6 @@
       "note": "The questions themselves are not old. They need a program each before this goes, and it goes before the old workflow runner's proof code."
     },
     {
-      "id": "hosted-box-store",
-      "group": "used",
-      "what": "What the hosted store provides, written for one Cloudflare Durable Object with its own SQLite.",
-      "replaced_by": [
-        "EE-546"
-      ],
-      "paths": [
-        "packages/naive/src/records/stores/hosted-box.store.ts"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "packages/naive/src/records/storage-needs-test.ts"
-      ],
-      "pulls": [
-        1787
-      ],
-      "note": "The storage need check stands (EE-486). Only these values change, to what Neon Postgres provides, with the row of the storage needs page they are held to."
-    },
-    {
       "id": "box-lifecycle-on-durable-objects",
       "group": "used",
       "what": "The model of a hosted business's data, which counts the copies Cloudflare kept: SQLite, its history and R2.",
@@ -213,8 +192,8 @@
       ],
       "pulls": [
         1709,
-        1807,
         1812,
+        1813,
         1830
       ],
       "note": "durable.ts already takes Postgres as a choice. The programs, signals and handoffs that run on SQLite move first, on the base in pull request 1709."
@@ -350,8 +329,7 @@
         1842,
         1854,
         1881,
-        1894,
-        1930
+        1894
       ],
       "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
     },
@@ -411,30 +389,9 @@
         1857,
         1881,
         1894,
-        1906,
-        1930
+        1906
       ],
       "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
-    },
-    {
-      "id": "eval-files",
-      "group": "used",
-      "what": "Two files of eval prompts for a skill this repository no longer has.",
-      "replaced_by": [
-        "EE-402"
-      ],
-      "paths": [
-        "packages/naive/test/evals/"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "packages/naive/src/records/data-model.json"
-      ],
-      "pulls": [
-        1790
-      ],
-      "note": "No test and no program opens them. The record type for an eval suite names this folder as where its files are, so that line changes first."
     },
     {
       "id": "master-document-per-process-group",
@@ -467,8 +424,7 @@
         1842,
         1854,
         1881,
-        1894,
-        1930
+        1894
       ],
       "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together. The other views already say a set of documents."
     },
@@ -565,8 +521,7 @@
         1845,
         1854,
         1881,
-        1894,
-        1930
+        1894
       ],
       "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
     },
