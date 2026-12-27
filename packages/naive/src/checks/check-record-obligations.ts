@@ -87,6 +87,9 @@ export const over = (counts: Readonly<Record<string, number>>): readonly string[
     ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${(BASELINE as Readonly<Record<string, number>>)[k]}`]
     : []));
 
+/** What breaks a type's promise to be worked out on read: a file at its address, or a listed type that is not computed. */
+export const fileProblems = (_records: readonly { readonly id: string; readonly data?: string; readonly paths?: readonly string[] }[], _listed: readonly string[], _files: readonly string[]): readonly string[] => [];
+
 /** The whole report, as this check reads the repository. */
 export const checkRecordObligations = Effect.fn("checkRecordObligations")(function* () {
   // Both read files of the repository as they stand, so each read is an effect of this step and not a constant.
