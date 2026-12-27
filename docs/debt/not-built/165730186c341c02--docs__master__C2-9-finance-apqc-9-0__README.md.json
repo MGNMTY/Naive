@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "165730186c341c02",
+  "owner": "F-master",
+  "text": "| 6 | open | not built (owner F-master): a rail that reports the same payment twice, and the key the sync uses to see it; decided: it is recorded once, by the bank's own reference, and the repeat is ignored (EE-613, EE-615) |"
+}
