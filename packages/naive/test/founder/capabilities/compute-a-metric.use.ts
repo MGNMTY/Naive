@@ -1,5 +1,5 @@
 // A founder says how a metric is worked out, Naive works it out from the records, and a figure it cannot work out is
-// refused in words that say why (EE-616). Every record says TEST.
+// refused in words that say why (EE-626). Every record says TEST.
 //   node packages/daedalus/src/groundwork/run-use.ts packages/naive/test/founder/capabilities/compute-a-metric.use.ts
 import { Effect } from "effect";
 
