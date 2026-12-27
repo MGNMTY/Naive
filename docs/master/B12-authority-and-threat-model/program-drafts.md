@@ -34,7 +34,9 @@ A person's no at a program's person task that writes nothing leaves no line, so 
 
 It reaches a record type whose lifecycle has a `proposed` stage. A type with no lifecycle, such as `marketing-message`, stays held from the first write, and so does one whose lifecycle starts at `open`, such as `legal-matter` or `recall`. Giving a type a lifecycle is what lets a program work on it.
 
-In 48 of the 65 the lifecycle lets code take the next step, such as a request's `draft` to `submitted`. That state is past `proposed`, so the step is held. A program can write a request and write it again, and the request waits for a person when the program puts it forward. A guard that waits for `submitted` holds until the person says yes.
+A business that wants to see every draft first, of an order for example, says so with a rule of its own (`gate.rules`), and then the draft is held from the first write.
+
+In many of these types the lifecycle lets code take the next step, such as a request's `draft` to `submitted`. That state is past `proposed`, so the step is held. A program can write a request and write it again, and the request waits for a person when the program puts it forward. A guard that waits for `submitted` holds until the person says yes.
 
 ## Statechart
 
