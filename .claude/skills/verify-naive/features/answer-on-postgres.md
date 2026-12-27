@@ -12,7 +12,7 @@ The same as [answering a question](./answer-a-question.md), for a business whose
 ## How to get to it (user POV)
 
 - Set `NAIVE_DATABASE_URL` and `NAIVE_KEY`, then type `naive process 1.1.1`.
-- `--by` takes the id of the person the key belongs to.
+- `--by` takes the person the key belongs to.
 
 ## Driving it with run-use.ts
 

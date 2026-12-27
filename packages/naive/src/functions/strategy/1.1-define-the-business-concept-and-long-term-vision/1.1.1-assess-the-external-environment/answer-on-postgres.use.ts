@@ -44,7 +44,7 @@ export const use = {
     },
     { _tag: "Type", says: "My AI tries to answer in my place", at: ["identity"], command: as(AI, "process", "yes", "{customer}", "--by", "test-founder", "--set", "who=TEST words of an AI"), sees: { exit: 2 } },
     { _tag: "Row", says: "Nothing of it was kept", at: ["records"], sql: LIVE, sees: { exit: 0, not: ["TEST words of an AI"] } },
-    { _tag: "Type", says: "I give another name than the one my key is for, and I am told which one it is", at: ["identity"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "Test Stranger", "--set", "who=TEST words of a stranger"), sees: { exit: 2, words: ["This key is test-founder's"] } },
+    { _tag: "Type", says: "Somebody else gives their own name with my key", at: ["identity"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "Test Stranger", "--set", "who=TEST words of a stranger"), sees: { exit: 2, words: ["is not who is signed in here"] } },
     {
       _tag: "Type", says: "I answer who the customer is", at: ["harness", "decisions"], command: as(FOUNDER, "process", "yes", "{customer}", "--by", "test-founder", "--set", "who=TEST customer: ten test people"),
       sees: { exit: 5, words: ["Your yes is recorded"] },
