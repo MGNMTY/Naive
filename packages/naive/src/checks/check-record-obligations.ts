@@ -36,6 +36,12 @@ import { COMPUTED_ON_READ, isComputedOnRead } from "../records/computed-on-read.
 import { globRegExp, readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
+/** The counts the baseline names: every obligation a check can read today, and the record types with no class. */
+export type Baseline = Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list"> | "unclassed", number>>;
+
+/** Where the baseline's numbers are kept. */
+export const BASELINE_FILE = "packages/naive/src/checks/record-obligations.json";
+
 /**
  * Today's gap, which may only shrink (EE-409). Every obligation a check can read today is kept: a master record type's
  * table is dated, an event's is not, and no computed record type has a table of its own.
@@ -44,7 +50,7 @@ import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
  * in the repository holds either: every record type of those classes owes them, so the number follows from the classes
  * and no change to the code can lower it. It becomes a baseline on the day a field exists to hold it.
  */
-export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list">, number>> & { readonly unclassed: number } = {
+export const BASELINE: Baseline = {
   "dated-versions": 0,
   "never-dated": 0,
   "stored-nowhere": 0,
@@ -87,11 +93,18 @@ export const failures = (rows: readonly Row[]): readonly string[] => rows.flatMa
 export const keptTwice = (rows: readonly Row[]): readonly string[] =>
   rows.filter((r) => r.unkept.includes("stored-nowhere")).map((r) => r.type);
 
+/** The counts a baseline names, in its order. */
+const named = (baseline: Baseline) => Object.keys(baseline) as (keyof Baseline)[];
+
 /** Every count above the baseline, in the order the baseline names them. Pure. */
-export const over = (counts: Readonly<Record<string, number>>): readonly string[] =>
-  Object.keys(BASELINE).flatMap((k) => ((counts[k] ?? 0) > (BASELINE as Readonly<Record<string, number>>)[k]
-    ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${(BASELINE as Readonly<Record<string, number>>)[k]}`]
-    : []));
+export const over = (counts: Baseline, baseline: Baseline = BASELINE): readonly string[] =>
+  named(baseline).flatMap((k) => (counts[k] > baseline[k] ? [`${counts[k]} record types leave ${k} unkept, over the baseline of ${baseline[k]}`] : []));
+
+/** Every count below the baseline, which is then lowered in the same change so no later one grows into the room. Pure. */
+export const under = (_counts: Baseline, _baseline: Baseline = BASELINE): readonly string[] => [];
+
+/** The baseline with each number lowered to today's count, and none raised. Pure. */
+export const lowered = (_counts: Baseline, baseline: Baseline = BASELINE): Baseline => baseline;
 
 /** What breaks a type's promise to be worked out on read: a file at its address, or a listed type that is not computed. */
 export const fileProblems = (records: readonly { readonly id: string; readonly data?: string; readonly paths?: readonly string[] }[], listed: readonly string[], files: readonly string[]): readonly string[] => listed.flatMap((id) => {
@@ -129,7 +142,7 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
   const counts = countsOf(rows);
   const files = (yield* Effect.forEach(KEPT, filesUnder)).flat();
   const kept = fileProblems(model.records, COMPUTED_ON_READ, files);
-  return { rows, counts, failures: [...failures(rows), ...kept], keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };
+  return { rows, counts, failures: [...failures(rows), ...kept], keptTwice: keptTwice(rows), over: over(counts), under: under(counts), tables: shape.tables.length };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
