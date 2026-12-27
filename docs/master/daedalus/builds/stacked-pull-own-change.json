@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/scripts/open-pulls-stacked-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "868c3924e8f03594697ebbfddebff7e82cf508ff",
     "frozen": [
       "packages/daedalus/scripts/open-pulls-stacked-test.ts"
     ],

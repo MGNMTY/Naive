@@ -56,6 +56,7 @@
     "catch-up-model-cases",
     "open-pulls-by-git",
     "branch-sweep",
+    "stacked-pull-own-change",
     "tool-lock-model-cases",
     "b1-timeline-upcasters",
     "view-sections-retired",
