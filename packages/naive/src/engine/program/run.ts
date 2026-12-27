@@ -66,7 +66,7 @@ import { lacksRight, notListedPerson, signed } from "../decisions.ts";
 import { BUILT_ON_DRAFT, draftFile, settle, sidecar, outOfDate } from "../gate-drafts.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
-import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
+import { allows, allowsHeld, misnamed, placeOf, handedOn, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
 import { suppliesOf } from "./facts.ts";
 import { importRecord, requestIdFor } from "./import.ts";
 import { recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
@@ -728,7 +728,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         if (draft) {
           const live = (yield* readType(dir, type)).find((r) => r.id === rec.id);
           const answer = allowsHeld(act, draft.value, live?.value ?? null, rec.value);
-          const elsewhere = raisedElsewhere(act, draft.value, task);
+          const elsewhere = raisedElsewhere(act, draft.value, task) ?? (answer.go === "there-already" ? null : handedOn(act, live?.value, rec.value));
           if (elsewhere) return { ok: false, error: elsewhere };
           if (answer.go === "refuse") return { ok: false, error: answer.why };
           if (answer.go === "there-already") { yield* settleHeld(dir, type, rec.id, person!); return { ok: true, there: true }; }
@@ -743,7 +743,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             // A run picked up again after a person's write stopped between two steps finds their own step, and goes on from it.
             const midway = person !== undefined && stepsBetween(type, asked, rec.value).some((step) => JSON.stringify(step) === JSON.stringify(was?.value));
             const answer: ActAnswer = midway ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
-            const elsewhere = raisedElsewhere(act, was?.value, task);
+            const elsewhere = raisedElsewhere(act, was?.value, task) ?? (midway || answer.go === "there-already" ? null : handedOn(act, (at ?? was)?.value, rec.value));
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;

@@ -28,7 +28,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
-import { controlProblems, everyAction, follows, newRuns, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
+import { controlProblems, everyAction, follows, newRuns, readFanOut, startEdges, type AsWritten, type WriteStep } from "../engine/action-controls.ts";
 import { overlap, type CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import type { Act } from "../engine/program/acts.ts";
@@ -235,6 +235,9 @@ const changesOf = (p: Program, type: string, typed: (places: readonly string[]) 
   }
   return carried.has(type) ? null : { any, raised, asked: [...any, ...raised].filter((k) => !others.some((l) => overlap(k, l))) };
 };
+/** What each modify act of a program changes of a type, one by one: its fields, how its records are named, in which states it writes, whether it changes only what its process raised, and whether only a person's answer writes it. Pure. */
+const stepsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly WriteStep[] => actsOn(p, type, typed).flatMap(({ act, answer }) => act?.act !== "modify" ? []
+  : [{ owns: act.owns, raised: act.raisedHere === true, asked: answer, ...(act.ids ? { ids: act.ids } : {}), ...(act.while ? { while: act.while } : {}) }]);
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
   const ids = actsOn(p, type, typed).map(({ act }) => act?.ids ?? null);
@@ -265,7 +268,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
-    changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, c] as const] : []; })),
+    changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, { ...c, steps: stepsOn(p, type, typed) }] as const] : []; })),
   }];
 }));
 

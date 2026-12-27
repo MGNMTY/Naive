@@ -19,10 +19,15 @@ export type FieldOf<T> = Extract<keyof T, string>;
  * changes only its own. A process that says how its records are named is refused any other, so two of them never meet on one.
  */
 type Names = { readonly ids?: readonly [string, ...string[]] };
+/** In which states a task changes a record (EE-646): only while `field` is one of `is`. With `leaves`, its change is the hand-over, and leaves the record in one of those states and no other. */
+export type While = { readonly field: string; readonly is: readonly [string, ...string[]]; readonly leaves?: readonly [string, ...string[]] };
+/** The same, held to the fields of the type and the states it has. */
+type WhileOf<T> = { [K in FieldOf<T>]: { readonly field: K; readonly is: readonly [StateOf<T, K>, ...StateOf<T, K>[]]; readonly leaves?: readonly [StateOf<T, K>, ...StateOf<T, K>[]] } }[FieldOf<T>];
+type StateOf<T, K extends keyof T> = Extract<T[K], string>;
 /** A create: the record type, the place its records are kept, and the field that says what a new record is about. */
 export type CreateAct = { readonly act: "create"; readonly record: RecordHandle; readonly place: string; readonly about: string } & Names;
 /** A modify: the record type, its place, and the only fields the task may change. With `raisedHere` it changes only records an element of its own process raised (their `from`). */
-export type ModifyAct = { readonly act: "modify"; readonly record: RecordHandle; readonly place: string; readonly owns: readonly [string, ...string[]]; readonly raisedHere?: true } & Names;
+export type ModifyAct = { readonly act: "modify"; readonly record: RecordHandle; readonly place: string; readonly owns: readonly [string, ...string[]]; readonly raisedHere?: true; readonly while?: While } & Names;
 export type Act = CreateAct | ModifyAct;
 
 /** The route table, read once: a program's tasks each name a record type, and the table does not change while a process runs. */
@@ -47,8 +52,8 @@ export const filesOf = (type: RecordHandle): readonly string[] => {
 /** Makes a record that does not exist yet. `about` is the field that names what the record is about, its own id when unset. */
 export const create = <T>(record: TypedHandle<T>, about: FieldOf<T> | "id" = "id", names: Names = {}): CreateAct => ({ act: "create", record, place: placeOf(record), about, ...names });
 
-/** Changes the named fields of a record that exists, and nothing else of it. */
-export const modify = <T>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]], names: Names = {}): ModifyAct => ({ act: "modify", record, place: placeOf(record), owns, ...names });
+/** Changes the named fields of a record that exists, and nothing else of it. A process that hands the record on says in which states it still changes it (`while`). */
+export const modify = <T>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]], says: Names & { readonly while?: WhileOf<T> } = {}): ModifyAct => ({ act: "modify", record, place: placeOf(record), owns, ...says as Names & { readonly while?: While } });
 
 /** Why an act may not write a record with this id, or null when it may. Pure. */
 export const misnamed = (a: Act | undefined, id: string): string | null =>
@@ -62,6 +67,17 @@ const processOf = (element: string): string => element.split(".").slice(0, 3).jo
 export const raisedElsewhere = (a: Act | undefined, value: Readonly<Record<string, unknown>> | null | undefined, task: string): string | null =>
   a?.act !== "modify" || !a.raisedHere || !value || (typeof value["from"] === "string" && processOf(value["from"]) === processOf(task)) ? null
     : `the task changes only a ${a.record.id} its own process raised, and ${typeof value["from"] === "string" ? `${value["from"]} raised this one` : "this one does not say who raised it"}`;
+
+/**
+ * Why a task may not change a record in the state it is in, or null when it may (EE-646). It is asked of the live record at
+ * the write itself, so a process that read the record before it was handed on is refused too. Pure.
+ */
+export const handedOn = (a: Act | undefined, live: Readonly<Record<string, unknown>> | null | undefined, next: Readonly<Record<string, unknown>>): string | null => {
+  if (a?.act !== "modify" || !a.while) return null;
+  const { field, is, leaves } = a.while, now = live?.[field], then = next[field];
+  if (live && !is.includes(String(now))) return `the task changes a ${a.record.id} only while its ${field} is ${is.join(" or ")}, and it is ${String(now)}`;
+  return leaves && !leaves.includes(String(then)) ? `the task hands a ${a.record.id} on with its ${field} at ${leaves.join(" or ")}, and it would be ${String(then)}` : null;
+};
 
 /** What an act answers about one write: go on, leave the record that is there as it stands, or refuse with the reason. */
 export type ActAnswer = { readonly go: "write" } | { readonly go: "there-already" } | { readonly go: "refuse"; readonly why: string };

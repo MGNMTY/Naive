@@ -62,7 +62,7 @@
       "packages/naive/src/checks/check-programs-handed-on-test.ts",
       "packages/naive/src/engine/program/handed-on-test.ts"
     ],
-    "skeleton": "fa5ddd16218627582b07d41d3bb0e5396814885a",
+    "skeleton": "232747edc28e1f4121397db65e327908d2e8b7f0",
     "frozen": [
       "packages/naive/src/checks/check-programs-handed-on-test.ts",
       "packages/naive/src/engine/program/handed-on-test.ts"
