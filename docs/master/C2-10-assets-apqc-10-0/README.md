@@ -318,7 +318,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | open | not built (owner F-master): a lease is not looked at again when the spend line or the signed document it names changes |
 | 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
-| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties ([the compliance position](../C2-11-risk-and-compliance-apqc-11-0/README.md)); not built (owner F-master): a reminder as such a date comes near |
+| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties; not built (owner F-master): a reminder as such a date comes near |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
 | 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
