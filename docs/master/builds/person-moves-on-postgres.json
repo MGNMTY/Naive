@@ -8,7 +8,7 @@
   "decisions": [
     "EE-546"
   ],
-  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files. Nor was he told these: what kind of decision a record type is now holds an AI's change to it here as on files, also in a business that listed nothing, and a type that no route leads to waits too, where on files an AI cannot write it at all.",
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files. Nor was he told these: what kind of decision a record type is now holds an AI's change to it here as on files, also in a business that listed nothing, and a type that no route leads to waits too, where on files an AI cannot write it at all. The code was written before this specification: Torian agreed on 2026-12-26 that it may merge so, as long as that is said openly. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -93,12 +93,17 @@
         "source": "EE-546",
         "case": "an AI takes back a record of such a type",
         "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI takes back a record that a person wrote in, of a type that is no such decision",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],
-    "skeleton": "b7aff3b7cd799d251f7e6a8e308b70e92790864c",
+    "skeleton": "b5d8c077eac90616ef05b07a245fd405e3124ef1",
     "frozen": [
       "packages/naive/src/store/postgres/person-moves-test.ts"
     ],

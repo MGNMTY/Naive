@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { lineHash } from "../core/provenance.ts";
+import { validateValue } from "../records/validate.ts";
 import { readConfig, writeConfig } from "./naive-config.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
@@ -134,6 +135,11 @@ expect("C-10: building called no model", !existsSync(join(ws, "AGENT_CALLED")));
 
 // P-25, O-7: the release card.
 const card = JSON.parse(readFileSync(join(dir, ".release/card.json"), "utf8"));
+for (const [what, value] of [["manifest", m], ["card", card]] as const) {
+  const v = validateValue("release.schema.json", value);
+  expect(`the release ${what} the build wrote meets release.schema.json`, v.status === 0, v.stdout + v.stderr);
+}
+expect("release.schema.json refuses a manifest with no route table", validateValue("release.schema.json", { ...m, routes: undefined }).status === 1);
 type Headline = { label: string, value?: unknown, unit?: string, as_of?: string };
 const price = card.headline.find((h: Headline) => h.label === "Price");
 expect("P-25, O-7: the release card holds name, phase, headline numbers with their dates, and who confirmed them", card.name === "kettle" && card.phase === "discovery" && card.release === m.release && price?.value === 49 && price.unit === "USD per month" && card.headline.every((h: Headline) => h.as_of) && card.confirmed_by.length > 0, JSON.stringify(card.headline));
