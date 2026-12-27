@@ -236,7 +236,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - models/workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
 - models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.
-- [models/recipe](models/recipe/README.md), with a killed accept walked: `Chart.cfg`, `Recipe.cfg`, `Landing.cfg` hold; five break.
+- [models/recipe](models/recipe/README.md): `Chart.cfg`, `Recipe.cfg` and `Landing.cfg` (a killed accept) hold; five break.
 - models/work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
 - models/subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold.
 - models/subject-question: `sq-design.cfg` holds.
