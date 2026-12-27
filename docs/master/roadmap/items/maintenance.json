@@ -6,6 +6,7 @@
   "after": [],
   "standing": true,
   "builds": [
+    "shared-gap-rows",
     "settled-draft",
     "shared-question-codes",
     "person-act",
