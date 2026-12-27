@@ -2,7 +2,7 @@
 // ../../engine/action-effects.ts for the shipped programs over an empty store, where no record exists and no program has
 // run, and the two controls of ../../engine/action-controls.ts over the programs as written: the most runs the action
 // starts in any store against the cap, and the started programs that write one record type with no order between them.
-// For a write it also says what each element that reads the record type is owed (./changed-inputs.ts, EE-582).
+// For a write it also says what each element that reads the record type is owed (./changed-inputs.ts, EE-620).
 //
 //   naive sets-off <function>/<process> | --write <record type> [--json]
 

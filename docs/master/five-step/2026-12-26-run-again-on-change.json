@@ -1,7 +1,7 @@
 {
   "id": "2026-12-26-run-again-on-change",
   "date": "2026-12-26",
-  "about": "Builds what an element does when a record it read gets a new version. Question: does each input need an answer of its own, or would one rule for the whole business do? Each input needs its own, because the cost of acting on a stale fact differs by input, and EE-543 already asks every input to answer for itself. Delete: the second input shape that carried the answer beside the real one, the values overwrite and refuse that no run may use, and the two lines of unread-fields.json that code reads now. Simplify: three answers and one default (EE-582), on the input itself, read by one pure function; starting a run again stays with the run mechanism and the look by a person stays with the phase gate. Accelerate: the model, the shape and the failing tests landed before the owner chose, so each choice was weighed against a path that breaks. Automate: a check counts the inputs that state nothing, and the count may only shrink.",
+  "about": "Builds what an element does when a record it read gets a new version. Question: does each input need an answer of its own, or would one rule for the whole business do? Each input needs its own, because the cost of acting on a stale fact differs by input, and EE-543 already asks every input to answer for itself. Delete: the second input shape that carried the answer beside the real one, the values overwrite and refuse that no run may use, and the two lines of unread-fields.json that code reads now. Simplify: three answers and one default (EE-620), on the input itself, read by one pure function; starting a run again stays with the run mechanism and the look by a person stays with the phase gate. Accelerate: the model, the shape and the failing tests landed before the owner chose, so each choice was weighed against a path that breaks. Automate: a check counts the inputs that state nothing, and the count may only shrink.",
   "lines": [
     {
       "paths": "packages/naive/src/functions/metamodel/element.ts",
@@ -99,7 +99,7 @@
       "why": "Canary cases for the counting check and for the model's six configs."
     },
     {
-      "paths": "docs/decisions/EE-582.json",
+      "paths": "docs/decisions/EE-620.json",
       "verdict": "add",
       "why": "Torian's yes to the six choices, a seventh answer beside EE-543's six among them."
     },

@@ -1,4 +1,4 @@
-// What the elements that read a record type say about a new version of it, as `naive sets-off --write` prints it (EE-582).
+// What the elements that read a record type say about a new version of it, as `naive sets-off --write` prints it (EE-620).
 //   node --test packages/naive/src/interfaces/tests/changed-inputs-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";

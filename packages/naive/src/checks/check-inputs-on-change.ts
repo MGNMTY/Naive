@@ -2,7 +2,7 @@
 //   node packages/naive/src/checks/check-inputs-on-change.ts [--json]
 //
 // EE-543 asks every input to say beside itself what its element does when the input is changed. It says so in
-// `changed` (../functions/metamodel/element.ts, Input, EE-582): raise it at the next phase gate, run again at once, or
+// `changed` (../functions/metamodel/element.ts, Input, EE-620): raise it at the next phase gate, run again at once, or
 // leave it alone. An input that states nothing is raised at the next phase gate. This check reads every input an
 // element's own inputs slot states, declared, proposed or verified, and counts the ones that state nothing. An input a
 // rule works out is not counted, because its element states none.

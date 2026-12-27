@@ -1,7 +1,7 @@
 # A record an element read gets a new version
 
 Torian settled the default, which inputs run again at once and what a run started again may
-do to an approved record on 2026-12-26 ([EE-582](../../../../decisions/EE-582.json)). The six
+do to an approved record on 2026-12-26 ([EE-620](../../../../decisions/EE-620.json)). The six
 choices and their options are in [the build record](../../../builds/run-again-on-change.json).
 
 A master record is kept as dated versions

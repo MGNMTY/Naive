@@ -142,7 +142,7 @@ export const computedOutputProblems = (e: Element): string[] => {
 export const Control = Schema.Struct({ ref: RecordRef, source: Schema.Union([ElementId, Schema.Literal("APQC definition")]) });
 
 /**
- * What an element does when a record it read gets a new version (EE-582). record-changed.ts beside this file reads it.
+ * What an element does when a record it read gets a new version (EE-620). record-changed.ts beside this file reads it.
  * - raise-at-gate: the change is put in front of a person at the next phase gate, beside the gate's revisit (C1 3.1);
  * - run-again: the element runs again at once, for an input where acting on a stale fact costs money or breaks a commitment;
  * - leave: nothing is done, because the read was a snapshot by design, and that is recorded as an answer.

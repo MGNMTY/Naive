@@ -1,4 +1,4 @@
-// What is owed when a record an element read gets a new version (EE-582, build run-again-on-change). The model is
+// What is owed when a record an element read gets a new version (EE-620, build run-again-on-change). The model is
 // docs/master/B2-the-element-contract-icom/models/record-changed.
 //
 // A master record is kept as dated versions (B7 4.8), so "the record this element read has a newer version" is a fact
@@ -18,12 +18,12 @@ import type { Input, OnChange } from "./element.ts";
 /** The failure the acceptance tests throw when `Input` has no `changed` field. No body here fails with it any more. */
 export const notBuilt = (): CannotRun => new CannotRun({ message: "not built (run-again-on-change)" });
 
-/** The answer of an input that states none: the change is raised at the next phase gate (EE-582). */
+/** The answer of an input that states none: the change is raised at the next phase gate (EE-620). */
 export const DEFAULT_ANSWER: OnChange = "raise-at-gate";
 
 /**
  * What a run started again may do to a record a person already approved: its result waits beside the approved one until
- * a person takes it or keeps the old one (EE-543, EE-582). It is the only value, so no caller can ask for an overwrite.
+ * a person takes it or keeps the old one (EE-543, EE-620). It is the only value, so no caller can ask for an overwrite.
  */
 export const ON_APPROVED = "wait-beside";
 export type OnApproved = typeof ON_APPROVED;

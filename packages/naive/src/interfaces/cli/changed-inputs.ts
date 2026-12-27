@@ -1,4 +1,4 @@
-// What each element that reads a record type says about a new version of it (EE-582), for `naive sets-off --write`. It
+// What each element that reads a record type says about a new version of it (EE-620), for `naive sets-off --write`. It
 // reads the elements as written and no business's store, so each one is taken to have read an earlier version of one record of the type. It says
 // what is owed and starts nothing: raising an item at a gate and starting the run are not built (B2).
 

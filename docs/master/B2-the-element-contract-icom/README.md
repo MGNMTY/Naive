@@ -204,7 +204,7 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 
 ### When a record an element read changes
 
-Each input says what its element does when its record gets a new version, as `changed` ([EE-582](../../decisions/EE-582.json)): `raise-at-gate` (a person sees it at the next phase gate, [C1 3.1](../C1-the-venture-and-the-13-functions/README.md#31-revisiting-a-record-at-a-phase-gate)), `run-again` (one run for one change, only where a person wrote it) or `leave` (a snapshot by design, recorded as an answer). An input that states nothing takes `raise-at-gate`. Built: [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts), one answer for every element that read the record and the raised items no person answered; `naive sets-off --write <record type>` prints the answers, and `check-inputs-on-change` holds the 6,276 inputs that state nothing to a count that may only shrink.
+Each input says what its element does when its record gets a new version, as `changed` ([EE-620](../../decisions/EE-620.json)): `raise-at-gate` (a person sees it at the next phase gate, [C1 3.1](../C1-the-venture-and-the-13-functions/README.md#31-revisiting-a-record-at-a-phase-gate)), `run-again` (one run for one change, only where a person wrote it) or `leave` (a snapshot by design, recorded as an answer). An input that states nothing takes `raise-at-gate`. Built: [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts), one answer for every element that read the record and the raised items no person answered; `naive sets-off --write <record type>` prints the answers, and `check-inputs-on-change` holds the 6,276 inputs that state nothing to a count that may only shrink.
 
 Not built (owner F-master): asking for the answers when a record is written, raising an item at a gate ([C1](../C1-the-venture-and-the-13-functions/gate-revisit.md)) and starting the run ([B15](../B15-programs/README.md)). A run standing at a question, and how a run starts again, are [#1809](https://github.com/MGNMTY/Naive/pull/1809)'s.
 
@@ -298,7 +298,7 @@ Second scenario ([record-changed](models/record-changed/README.md)): element b r
 | Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
 | EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | `check-pcf-elements` (the name and the definition printed from the slots, EL-3 to EL-8 but EL-6, which the types hold) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
-| EE-582 | An input says what its element does when its record changes; the default is the next phase gate. | `check-inputs-on-change` and the record-changed tests |
+| EE-620 | An input says what its element does when its record changes; the default is the next phase gate. | `check-inputs-on-change` and the record-changed tests |
 
 ## 12. Gap table
 

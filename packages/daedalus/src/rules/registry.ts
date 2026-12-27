@@ -347,7 +347,7 @@ export const RULES: readonly Rule[] = [
     lands: "required",
     severity: "error",
     before_required: [],
-    decisions: ["EE-582"],
+    decisions: ["EE-620"],
   },
   {
     id: "daedalus:layer-rules",

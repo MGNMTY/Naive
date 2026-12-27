@@ -8,7 +8,7 @@
   "decisions": [
     "EE-543"
   ],
-  "no_design": "The build is one optional field on an element's input and two pure functions beside it. Its shape is the types in packages/naive/src/functions/metamodel/record-changed.ts and its behaviour is the model docs/master/B2-the-element-contract-icom/models/record-changed, which the frozen tests replay path by path, so a design module would say the same thing a second time. Torian settled the six choices on 2026-12-26 (EE-582).",
+  "no_design": "The build is one optional field on an element's input and two pure functions beside it. Its shape is the types in packages/naive/src/functions/metamodel/record-changed.ts and its behaviour is the model docs/master/B2-the-element-contract-icom/models/record-changed, which the frozen tests replay path by path, so a design module would say the same thing a second time. Torian settled the six choices on 2026-12-26 (EE-620).",
   "scope": {
     "keeps": "The rule: what an input answers when its record changes, for a finished run and for a run that is working.",
     "covered_by_pull_request_1809": "A run standing at a question to a person, and how any run is started again (https://github.com/MGNMTY/Naive/pull/1809).",
@@ -112,7 +112,7 @@
       "chosen": "a seventh answer, added by a new decision",
       "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
       "agreed_on": "2026-12-26",
-      "decision": "EE-582"
+      "decision": "EE-620"
     }
   ],
   "spec": {
