@@ -8,7 +8,7 @@
   "decisions": [
     "EE-546"
   ],
-  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files.",
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files. Nor was he told these: what kind of decision a record type is now holds an AI's change to it here as on files, also in a business that listed nothing, and a type that no route leads to waits too, where on files an AI cannot write it at all.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -72,6 +72,26 @@
       {
         "source": "EE-546",
         "case": "a record that was taken back starts again",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI changes a record whose type is a decision for the founder, such as a contract, in a business that listed no type to hold; every record type is held to the data model and the template's decision rights",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a program keeps working on a record it put forward itself while it is only proposed, until a person writes it or a draft of it was put to one (EE-531)",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the business's own decision rights move a kind of decision, but not one the template leaves to the founder alone, and an AI cannot move them",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI takes back a record of such a type",
         "test": "packages/naive/src/store/postgres/person-moves-test.ts"
       }
     ],

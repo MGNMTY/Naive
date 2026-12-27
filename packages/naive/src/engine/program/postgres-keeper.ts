@@ -124,8 +124,11 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     }
     const { reads, builtOn } = yield* restsOn(from);
     // A change is made to the version its writer read, so one written over a newer version is refused.
-    const base = reads.find((r) => r.type === type && r.id === rec.id)?.n ?? (yield* newest(type, rec.id));
-    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task: `run:${by.run}/${by.task}`, ...(builtOn.length ? { builtOn } : {}) });
+    // One yes may take a record through more than one state, a version for each, so what this same yes wrote is no newer version.
+    const task = `run:${by.run}/${by.task}`, read = reads.find((r) => r.type === type && r.id === rec.id)?.n;
+    const others = theirs && read !== undefined ? yield* records.as(person, sql`select 1 from version where type = ${type} and id = ${rec.id} and n > ${read} and (task is distinct from ${task} or person <> ${person.person})`) : [null];
+    const base = read === undefined || !others.length ? yield* newest(type, rec.id) : read;
+    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task, ...(builtOn.length ? { builtOn } : {}) });
     return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
   }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
 
@@ -155,7 +158,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     settle: (place, id, by, withdrawn) => Effect.gen(function* () {
       for (const d of yield* waiting(place)) if (d.id === id) yield* records.withdraw(run, d.draft, withdrawn ? `taken back by ${by} for ${withdrawn.task}` : `answered by ${by}`);
     }).pipe(Effect.mapError(told)),
-    walks: false,
+    walks: true,
     hold: (record) => Effect.asVoid(lock(`record ${record}`, true)),
     text: () => Effect.fail(notYet("reading a raw source")),
     stranger: (name) => Effect.succeed(name === person.person && person.via === null ? null : `${name} is not who is signed in here`),
