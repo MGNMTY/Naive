@@ -8,8 +8,8 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B8-inputs
 
 ## Where the code stands on each action
 
-- `Ask` for a record: [what nobody can make goes to a person as one question](../../../../../packages/naive/src/engine/program/run.ts#L1769-L1770).
-- `Ask` for a tool: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1420-L1421), and joins that question.
-- `Ask` a second time, which `JOIN` decides: [a second importer joins the one request](../../../../../packages/naive/src/engine/program/import.ts#L63-L68), once a run calls it.
-- `Answer` and `GoOn`: [the person's words are written as theirs](../../../../../packages/naive/src/engine/program/run.ts#L1819-L1820), and the run looks again.
+- `Ask` for a record: [what nobody can make goes to a person as one question](../../../../../packages/naive/src/engine/program/run.ts#L1775-L1776).
+- `Ask` for a tool: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1424-L1426), and joins that question.
+- `Ask` a second time, which `JOIN` decides: [a second importer joins the one request](../../../../../packages/naive/src/engine/program/import.ts#L62-L67), once a run calls it.
+- `Answer` and `GoOn`: [the person's words are written as theirs](../../../../../packages/naive/src/engine/program/run.ts#L1825-L1826), and the run looks again.
 - `Make` and `Stop`: not built.

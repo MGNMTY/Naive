@@ -20,8 +20,8 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `SaysNo`, which `Keeps` decides: [`keepNo` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1230).
-- `Starts`, which hands `kept` to the next run: [the step `noes` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L569).
-- `StillNo`, which `Looks`, `SameWords` and `Dated` decide: [`stillNo` in kept-no.ts](../../../../../packages/naive/src/engine/program/kept-no.ts#L41) and [`dayCame`](../../../../../packages/naive/src/engine/program/kept-no.ts#L39).
-- `Holds`, which `Carries` decides: [`holdBack`](../../../../../packages/naive/src/engine/program/run.ts#L585-L589) and [`standingNoes` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L591-L595), and [the check before a step is worked again](../../../../../packages/naive/src/engine/program/run.ts#L1626-L1630).
+- `SaysNo`, which `Keeps` decides: [`keepNo` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1234).
+- `Starts`, which hands `kept` to the next run: [the step `noes` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L573).
+- `StillNo`, which `Looks`, `SameWords` and `Dated` decide: [`stillNo` in kept-no.ts](../../../../../packages/naive/src/engine/program/kept-no.ts#L47) and [`dayCame`](../../../../../packages/naive/src/engine/program/kept-no.ts#L45).
+- `Holds`, which `Carries` decides: [`holdBack`](../../../../../packages/naive/src/engine/program/run.ts#L589-L593) and [`standingNoes` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L595-L599), and [the check before a step is worked again](../../../../../packages/naive/src/engine/program/run.ts#L1632-L1636).
 - `Due`, which `Wakes` decides: [`shortOf` in due.ts](../../../../../packages/naive/src/engine/due.ts#L334-L347).

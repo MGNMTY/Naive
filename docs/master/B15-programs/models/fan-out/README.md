@@ -2,7 +2,7 @@
 
 The model of rules 2 and 3 of [what one action sets off](../../what-an-action-sets-off.md#4-the-controls) (EE-484, conditions AE-2 and AE-3): one action starts at most a fixed number of runs, and two programs it starts never write one record at once. An outside action starts a. A program starts its listeners when its run ends, and one declared to run after another waits while that one is started or running.
 
-`Count` set to `transitive` is [`newRuns`](../../../../../packages/naive/src/engine/action-controls.ts#L106-L118), and `Races` is [`unorderedWriters`](../../../../../packages/naive/src/engine/action-controls.ts#L168-L181). [`controlProblems`](../../../../../packages/naive/src/engine/action-controls.ts#L188-L205) fails `check-programs` on both. [`check-programs-fan-out-test.ts`](../../../../../packages/naive/src/checks/check-programs-fan-out-test.ts) runs the shapes as cases.
+`Count` set to `transitive` is [`newRuns`](../../../../../packages/naive/src/engine/action-controls.ts#L136-L148), and `Races` is [`unorderedWriters`](../../../../../packages/naive/src/engine/action-controls.ts#L197-L210). [`controlProblems`](../../../../../packages/naive/src/engine/action-controls.ts#L217-L234) fails `check-programs` on both. [`check-programs-fan-out-test.ts`](../../../../../packages/naive/src/checks/check-programs-fan-out-test.ts) runs the shapes as cases.
 
 The model starts a listener when the writer's run ends. The loop does the same, because [it blocks while a run it started lasts](../../../../../packages/naive/src/engine/loop.ts#L325-L337). A run a person starts by hand holds no such lock.
 
