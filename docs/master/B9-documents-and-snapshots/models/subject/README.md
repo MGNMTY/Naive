@@ -41,11 +41,11 @@ The pins below hold the signatures. [`document-selection-render-test.ts`](../../
 
 | Action | The function |
 |---|---|
-| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L80), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L63) |
-| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L221-L226) |
-| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L271) |
-| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L178) |
-| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L303) |
+| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L85), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L68) |
+| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L269-L274) |
+| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L319) |
+| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L208) |
+| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L351) |
 
 `RecordMoves`, `ReaderAsks` and `Again` are the world's and the caller's, and have no function of their own.
 
@@ -80,4 +80,4 @@ The pins below hold the signatures. [`document-selection-render-test.ts`](../../
 
 ## What the model leaves out
 
-It has one section and one record type. It does not model a field that reaches the party through a relationship record, which adds one question to the same statement. It does not model the clearance of a field, which is the render's other limit and is built. It does not model a document that was already delivered when a record changes: that is the question of a stale copy, which the component and the document rung answer.
+It has one section and one record type. It does not model the business's own copy, which names no party and shows every party's records (EE-659): `NoSubjectNoDocument` speaks for a copy that may leave the business, and `whoseOf` in the code decides which copy is the business's own. It does not model a field that reaches the party through a relationship record, which adds one question to the same statement. It does not model the clearance of a field, which is the render's other limit and is built. It does not model a document that was already delivered when a record changes: that is the question of a stale copy, which the component and the document rung answer.

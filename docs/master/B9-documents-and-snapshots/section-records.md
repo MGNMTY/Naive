@@ -29,7 +29,9 @@ Four threads met this on their own. The filter gives each what it needs. The par
 
 The check's baseline is empty, and nothing may be added to it. Before the filter, the partner program rendered for one test partner of the business Magnanimity listed the opportunity another test partner referred, which pull request 1856 showed on main. Now each partner's copy shows the sales they referred and nothing of anyone else's, and a sale that names no referring partner is in no partner's copy. [`document-selection-render-test.ts`](../../../packages/naive/src/engine/document-selection-render-test.ts) renders it for each of two test partners, [`disclose-gathered-test.ts`](../../../packages/naive/src/interfaces/tests/disclose-gathered-test.ts) is the test pull request 1856 wrote, and [`document-selection-test.ts`](../../../packages/naive/src/engine/document-selection-test.ts) holds the copy word for word to the copy of a business in which the other partner's sale was never recorded.
 
-Two things follow. A sale shows only the fields a person cleared for a partner, so a sale nobody cleared leaves nothing in the copy. And the partner program is about one partner, so `naive render partner-program` is refused as `no-subject` for the business's own people too, until the document's record names one party.
+A sale shows only the fields a person cleared for a partner, so a sale nobody cleared leaves nothing in the copy.
+
+The founder has a copy that lists every partner's sales (EE-659). `naive render partner-program --audience founder` shows each sale that names a referring partner, under that partner's name, and leaves out a sale that names none. A sale whose partner has no record is shown under the id it names. The copy records the partner and party records it took each name from, beside the sales. `naive render partner-program` with no audience is written for the partner too, so it is still refused as `no-subject` until its record names one party.
 
 ## 3. The filter
 
@@ -48,8 +50,8 @@ The store answers each with `only(who, type, match)` ([`records.ts`](../../../pa
 Privacy is a rule and not an option:
 
 1. A kind written for someone outside, with a section that gathers a record type about a party, binds that section to the subject, or states `everyone: true` with `because`. The catalog is refused otherwise, and so is a render. A render leaves the business when it is sent with `naive disclose`, when its audience is outside, or, with no audience named, when the kind is written for anyone outside.
-2. A render of a kind with a bound section and no subject is refused. It never falls back to every record.
-3. The subject is read from the document's own record, which a person of the business wrote. It is never taken from the request. In code the type `Subject` can only be made by `subjectOf`. The record is the reading copy's own artifact record (`readers`), or, for a copy that is sent, the disclosure (`party`).
+2. A render of a kind with a bound section and no subject is refused. It never falls back to every record. The one other answer is the business's own copy (EE-659), which shows every party's records, each under its party. All of these must hold for it: the render names an audience, the audience catalog clears that audience as `internal`, the copy is not sent, and the document's record names no reader.
+3. The subject is read from the document's own record, which a person of the business wrote. It is never taken from the request. In code the type `Subject` can only be made by `subjectOf`. The record is the reading copy's own artifact record (`readers`), or, for a copy that is sent, the disclosure (`party`). In the same way the type `EveryParty` can only be made by `whoseOf`. The audience is a word the caller types, so it decides nothing alone. Its clearance comes from [the audience catalog](../../../packages/naive/src/functions/audiences.json), and a copy sent with `naive disclose` is about the party the disclosure names even when it asks for the founder audience ([`disclose-refused-test.ts`](../../../packages/naive/src/interfaces/tests/disclose-refused-test.ts)). The render from the business's tables knows who is signed in and not whether they are one of the business's own people, so it refuses this copy to everyone, and a founder's copy made from the tables is not built.
 4. Selecting and reading is one statement inside one transaction.
 5. A record withheld whole from someone outside leaves nothing in the copy when its section gathers: no row, no file name in a footnote and no count. A record that is one of its kind in every business keeps its marker and its citation, which tell the reader nothing about anyone.
 
@@ -60,7 +62,10 @@ flowchart TD
   B -- yes --> C{Is a section bound to the subject?}
   C -- no --> F[Each section asks the store for its fixed conditions]
   C -- yes --> D{Does the document's record name one party?}
-  D -- no --> R2[Refused: no subject]
+  D -- no --> O{Is it the business's own copy, not sent, naming no reader?}
+  O -- no --> R2[Refused: no subject]
+  O -- yes --> P[Each record that names a party, shown under that party]
+  P --> G
   D -- yes --> E[The store selects the subject's records in one statement]
   E --> G[The render withholds each field above the audience's clearance]
   F --> G
@@ -91,10 +96,10 @@ A render killed part way writes nothing: the reading copy and its record are wri
 | 1 | open | A copy records the records it was built from and not the conditions that chose them, so a `where` that changes after a copy was made leaves the copy standing with nothing to say so. This is not built. |
 | 2 | open | A record written again about another party while a render runs is not read, because selecting and reading is one statement ([the model](models/subject/README.md), `SubjectTwoStatements.cfg`). A bound field that reaches the party through a relationship record is two questions in one transaction, and a relationship record that changes between them is not noticed. That part is not built. After delivery the copy is stale by the rule every copy follows ([the component](models/component/README.md)). |
 | 3 | answered | A person or a run asks for a render, and a render starts nothing itself ([section 5](#5-runtime-view)). |
-| 4 | answered | A bound section with no subject refuses the render and reads no record ([the model](models/subject/README.md), `NoSubjectNoDocument`). An opportunity names the partner who referred it in `referring_partner`, and one that names none is shown to no partner ([section 2](#2-the-measure)). |
+| 4 | answered | A bound section with no subject refuses the render and reads no record ([the model](models/subject/README.md), `NoSubjectNoDocument`), except in the business's own copy ([section 3](#3-the-filter), rule 2). An opportunity names the partner who referred it in `referring_partner`, and one that names none is shown to no partner ([section 2](#2-the-measure)). |
 | 5 | answered | Until a person names the subject the render stays refused, and nothing times out or guesses ([the model](models/subject/README.md), `RenderRefuses`). |
 | 6 | answered | A render is a read: the same records and the same subject give the same bytes, so a second ask changes nothing ([section 5](#5-runtime-view)). |
-| 7 | open | A copy sent with `naive disclose` is made for the party the disclosure names. A person who sends a rendered copy by hand may send it to another party than the one its record names, and nothing compares the two. This is not built. |
+| 7 | open | A copy sent with `naive disclose` is made for the party the disclosure names. A person who sends a rendered copy by hand may send it to another party than the one its record names, or send a partner the founder's copy, and nothing compares the two. This is not built. |
 | 8 | answered | A list of values is one question per value, and several lists multiply. More than 16 questions for one section is refused before any is asked ([section 3](#3-the-filter)). |
 | 9 | answered | A copy sent to an outside party cannot be taken back, which is why an unbound section is refused and not warned about ([section 3](#3-the-filter)). |
 | 10 | answered | Two renders of one document are two reads, each in its own transaction ([the model](models/subject/README.md), `Select`). |
