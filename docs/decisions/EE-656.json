@@ -1,0 +1,31 @@
+{
+  "id": "EE-656",
+  "date": "2026-12-27",
+  "decision": "The list of where a fact is used (where-used) stays a stored record, because it holds notes a person writes. The money summary (money-summary) and the venture package files (venture-package) may later stay stored records too. This narrows EE-639, which said that where-used is worked out when it is needed: the other four types it names are still no longer stored. The agents read \"later\" as when each of the two is taken up, and until then this record changes neither. Not built: the data model on main still calls where-used derived, and its class has to change to one that may be stored.",
+  "why": "The agents had told Torian that five record types could be worked out, and one could not. knowledge/where-used.json holds each fact's parent, every place that repeats it, and notes, and no code can work those out from other records. Torian was asked on 2026-12-27 as number 38 of a list: \"Computed records: I told you five could be worked out when needed, but “where used” holds notes a person writes. May it stay a stored record, and later the money summary and venture package files too?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ).",
+  "status": "in-force",
+  "related": [
+    "EE-042",
+    "EE-571",
+    "EE-639"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/where-used.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change that stops storing where-used, or that overwrites the notes a person wrote in it.",
+    "owner": "F-master"
+  }
+}

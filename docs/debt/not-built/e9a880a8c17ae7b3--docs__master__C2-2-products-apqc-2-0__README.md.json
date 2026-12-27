@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-2-products-apqc-2-0/README.md",
+  "anchor": "e9a880a8c17ae7b3",
+  "owner": "F-master",
+  "text": "- Not built; owner F-master: the hold on an agent that marks a `product` or a `product-capability` live or retired, and the order of their statuses; today any write may set any status (EE-610)."
+}

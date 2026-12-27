@@ -1,0 +1,23 @@
+{
+  "id": "EE-660",
+  "date": "2026-12-27",
+  "decision": "An AI's change to a product or a product capability waits for a person only when it marks the record live, marks it retired, or edits it once it is live. A draft, and a move to building, are written without waiting. An edit to a retired record is held as well. Not on main: the build products-record-types brings it. The two events an agent may send without waiting are propose and build of each kind, and the build that lands them adds their names to this record, because the design check on who may send an event (EE-348) looks for them here and their contract files are not on main yet.",
+  "why": "Torian was asked on 2026-12-27 at 02:15Z as number 28 of a list (cmsg_01TRojivaFzywKqAKrsycdv83NzMypZkKqk3t7Ms7KguzK): \"**Products:** should an AI's change wait for you only when a product goes live, is retired, or is edited once live? Drafts wait too in the current version.\" The recommendation beside the list was yes to each. The question was still open at 03:09Z, when a later list (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA) said that one answer covers everything still open, 25 to 39, with yes recommended to each. At 03:17Z, in reply to that list, he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Added by the agents, not said by Torian: that product capability follows the same rule as product, as EE-610 treats the two together, and that a move to building counts as a draft.",
+  "status": "in-force",
+  "related": [
+    "EE-610"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/products/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An agent's draft of a product or its move to building held for a person, or an agent's write that marks a product live or retired, or edits a live one, landing without a person's yes.",
+    "owner": "F-master"
+  }
+}

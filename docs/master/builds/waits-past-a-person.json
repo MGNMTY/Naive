@@ -12,7 +12,7 @@
       { "source": "B15", "case": "a program that waits for a record type another writes runs after it, also when a person acts between, and one that only reads it does not", "test": "packages/naive/src/checks/check-programs-fan-out-test.ts" }
     ],
     "acceptance": ["packages/naive/src/checks/check-programs-fan-out-test.ts"],
-    "skeleton": "fa41116e0637f7537d4948d6d918b43312e2a1ee",
+    "skeleton": "877e788efb3e5e73ba0f9acdca3d69f62f8340b0",
     "frozen": ["packages/naive/src/checks/check-programs-fan-out-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
   }
