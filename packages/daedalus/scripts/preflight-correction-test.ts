@@ -98,7 +98,7 @@ test("a correction with no agreement of its own, with nothing said, or at a comm
     b.correct(b.commit({ ...body("a * b"), [TEST]: asserts(6) }), over);
     const r = b.check();
     assert.equal(r.merges, false, JSON.stringify(over));
-    assert.ok(r.failing.includes(`correction/b2/${TEST}`), `${JSON.stringify(over)}: ${r.failing.join(", ")}`);
+    assert.ok(r.failing.includes(`agreed/b2/${TEST}`), `${JSON.stringify(over)}: ${r.failing.join(", ")}`);
   }
 });
 test("main changes another part of the corrected file and is merged in: the correction still holds", () => {
