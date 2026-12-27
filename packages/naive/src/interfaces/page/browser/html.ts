@@ -128,6 +128,6 @@ button { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 1px soli
 a.act { display: block; min-height: 3.25rem; padding: .8rem 1rem; border-radius: .5rem; text-align: center; font-weight: 600; text-decoration: none; }
 button.act, a.act { background: var(--act); color: var(--on-act); border-color: var(--act); } button:disabled { opacity: .55; cursor: default; }
 button.quiet { width: auto; min-height: 2.75rem; border: none; color: var(--soft); font-weight: 400; font-size: .9375rem; padding: 0 .25rem; text-decoration: underline; }
-aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button, form > button + button { margin-top: .75rem; } input + button { margin-top: 1.75rem; } #new, form + p { margin-top: 1.25rem; }
+aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button, form > button + button { margin-top: .75rem; } input + button, select + button { margin-top: 1.75rem; } #new, form + p { margin-top: 1.25rem; }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
 `;

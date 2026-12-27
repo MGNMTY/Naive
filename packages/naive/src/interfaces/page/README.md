@@ -122,7 +122,8 @@ The country is asked with the business's legal details.
 - Mailing the letters of signing up: not built, so nobody can sign up on a server where `NAIVE_MAIL` is not `terminal`.
 - A limit on how many codes one network may ask for, and a share of the day's mail kept for people with an account: not built.
   One address gets five an hour, and all of them together 900 a day.
-- Choosing where a business's records are kept, and a database of its own for each: not built.
+- A database of its own for each business, made in the region the founder chose: not built.
+  The choice is kept with the business, and every business still shares one database, so this page must not go live before that.
 - Renaming a business on the page, and a second business for the same person: not built.
 - A second passkey, and a way back when the only one is lost: not built.
 - Telling the founder that somebody else opened the link, and the email after 15 minutes: not built.
