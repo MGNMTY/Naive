@@ -159,19 +159,19 @@ A record type with a lifecycle is a node kind that one function builds from its 
 
 ### Rules for two records about the same thing
 
-Each record type answers row 10 for itself, and rows 5 and 7 where it owes them, by naming one of these seven rules (EE-633).
+Each record type answers row 10 for itself, and rows 5 and 7 where it owes them, by naming one of these seven rules (EE-633, EE-648).
 They are about two records; of two changes to one record, the one made on an older copy is refused.
-Not built: no code holds a second record back, counts it once or watches a last day by these rules yet.
+Not built: no code holds a second record back, counts it once, watches a last day or looks again at what used a wrong fact by these rules yet.
 
 | Rule | Row | What happens |
 |---|---|---|
-| 1. The same thing recorded twice | 10 | Both are kept, the first counts, and a person is asked which stands. An exact copy is dropped |
-| 2. A new version | 10 | The old one stays in force until the new one is approved |
-| 3. A new test, warning or opinion | 10 | All are kept, and the latest approved one is used |
+| 1. The same thing recorded twice | 10 | Both are kept, the first counts, and a person is asked which stands. An exact copy is dropped, and one event behind several warnings counts once |
+| 2. A new version | 10 | It names the one it replaces, and the old one stays in force until the new one is approved. Several drafts may stand side by side |
+| 3. A new test, warning or opinion | 10 | All are kept, and the latest approved one is used. Insurance reviews, credit reviews and account reconciliations count as opinions |
 | 4. One person, machine or place booked twice for one time | 10 | The second waits until somebody moves one or says both are right |
 | 5. A copy from an outside system | 10 | One record for each of that system's numbers, corrected in that system |
-| 6. Waiting on someone outside | 5 | There is always a last day, and silence is never a yes or a no |
-| 7. Done without a person's yes | 7 | It counts only with proof or a named source |
+| 6. Waiting on someone outside | 5 | There is always a last day, and silence is never a yes or a no. When it passes, Naive tells the record's owner |
+| 7. Done without a person's yes | 7 | It counts only with proof or a named source. A person can mark it wrong, and whatever used it is looked at again |
 
 ## Old section to view
 
