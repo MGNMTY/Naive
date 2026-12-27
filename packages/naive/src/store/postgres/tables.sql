@@ -202,7 +202,7 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
       perform refuse('no-type', format('these tables know no record type %s, so nothing says which of its moves are a person''s', kind)); end if;
     broke := no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb);
     if broke is not null then perform refuse('no-step', broke); end if;
-    asks := must_ask(kind, kept) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or yes_first(kind, rid, kept, v::jsonb));
+    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and persons_own(kind, kept.value::jsonb, v::jsonb, assistant());
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
     if not asks and still is null then return keep(kind, rid, from_n + 1, v, reads, false, false, null, for_task); end if;
@@ -415,14 +415,15 @@ create function is_back(v version) returns boolean language sql stable security 
 create function stands(t record_type, v jsonb) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from lifecycle l where l.type = t.type and l.list = '' and t.proposed ? coalesce(v ->> l.at, l.first))
 $$;
--- Whether an AI's change to a record of this type waits for a person because of what the type is, such as a contract or a
--- payment, also in a business that listed nothing in `gated`. The business's own decision rights may move a type's kind of
--- decision, but never what the founder alone decides. A type the tables do not know is refused before this is asked.
+-- Whether a change to a record of this type waits for a yes because of what the type is, such as a contract or a payment,
+-- also in a business that listed nothing in `gated`: an AI's, and that of a person
+-- who may write the type and not approve it. The business's own decision rights may move a type's kind of decision, but never what the founder alone decides. A type the tables do not know is refused before this is asked.
 -- A program that speaks for a person keeps working on a record that is only proposed, while nobody but a program has
 -- written it and no draft of it was ever put to a person (EE-531). An assistant with its own key does not.
 create function yes_first(kind text, rid text, kept version, v jsonb) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
-  select coalesce(case when t.level = 'escalate' then t.level else coalesce(own.level, t.level) end in ('escalate', 'recommend-approve'), false)
-    and not (not assistant() and through() like 'program:%' and stands(t, v) and (kept.n is null or stands(t, kept.value::jsonb))
+  select (through() is not null or not i_can('approve', kind))
+    and coalesce(case when t.level = 'escalate' then t.level else coalesce(own.level, t.level) end in ('escalate', 'recommend-approve'), false)
+    and not (coalesce(through() like 'program:%', false) and not assistant() and stands(t, v) and (kept.n is null or stands(t, kept.value::jsonb))
       and not exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and (x.via is null or x.via not like 'program:%' or x.approved))
       and not exists (select 1 from taken_back b where b.business = here() and b.type = kind and b.id = rid)
       and not exists (select 1 from draft d where d.business = here() and d.type = kind and d.id = rid))
@@ -443,7 +444,7 @@ create function take_back(kind text, rid text, at_n int, reason text) returns vo
     perform must_have_read(jsonb_build_array(jsonb_build_object('type', kind, 'id', rid, 'n', at_n)));
     select * into kept from version v where v.business = here() and v.type = kind and v.id = rid order by v.n desc limit 1;
     if kept.n <> at_n then perform refuse('moved', format('%s %s is at version %s. Read it again.', kind, rid, kept.n)); end if;
-    if (kept.approved or exists (select 1 from gated g where g.business = here() and g.type = kind)) and (through() is not null or not i_can('approve', kind)) or through() is not null and (settled(kind, kept.value::jsonb, assistant()) or yes_first(kind, rid, kept, kept.value::jsonb)) then
+    if (kept.approved or exists (select 1 from gated g where g.business = here() and g.type = kind)) and (through() is not null or not i_can('approve', kind)) or through() is not null and settled(kind, kept.value::jsonb, assistant()) or yes_first(kind, rid, kept, kept.value::jsonb) then
       perform refuse('person-only', format('only a person who may approve %s records takes this one back', kind));
     end if;
     insert into taken_back (business, type, id, n, why, person, via) values (here(), kind, rid, at_n, reason, me(), through()) on conflict do nothing;
