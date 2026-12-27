@@ -4,7 +4,7 @@
     "D11"
   ],
   "five_step": "2026-12-17-ci-pin",
-  "no_design": "It records measured times in a list that exists and designs nothing.",
+  "no_design": "It records measured times in a list that exists and designs nothing. The first commit was made after the change existed: the measured times were already written down when its failing cases were committed, and the two commits were made in the same second from finished work. The failing cases do fail at that commit, but their place in the history does not show that they were written first.",
   "decisions": [
     "EE-371"
   ],
