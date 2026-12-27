@@ -269,6 +269,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | Decision | What it says | Enforcer |
 |---|---|---|
 | EE-217 | A program's prerequisites (meetings walked, records live). | `prerequisites.ts` (built) |
+| EE-604 | A process starts as soon as the records it reads are there, and waits for another only where a law or a decision wants it. | `waits.ts`, `waits-test.ts` (built) |
 | EE-338 | The D group's durable runs, including the deadline raced by a durable clock. | bug paths in part 8 |
 | EE-484 | Any action can be asked what it sets off; one loop check over all causes; a fan-out cap; document completion fires once; emphasis is computed. | [what-an-action-sets-off.md](what-an-action-sets-off.md) |
 | EE-490 | What the loop check counts as a loop: not the two edges of one read, not one program feeding two others one record type, not a program's own write. | [what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls) |

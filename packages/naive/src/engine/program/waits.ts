@@ -15,6 +15,7 @@ export const waitProblems = (p: Program, decided: (_id: string) => boolean): rea
   const waits = [...meetings, ...records.map((r) => r.id)];
   if (waits.length > 0 && because === undefined) out.push(`${p.id} waits for ${waits.join(" and ")} and gives no law or decision for it. Drop the wait, so each activity opens on the records it reads, or name the reason in because`);
   if (because !== undefined && "decision" in because && !decided(because.decision)) out.push(`${p.id} waits because of ${because.decision}, which is no decision in force`);
+  if (because !== undefined && "law" in because && because.law.trim() === "") out.push(`${p.id} waits because of a law and does not name it`);
   if (because?.says.trim() === "") out.push(`${p.id} names a law or decision and does not say what it asks for`);
   for (const [id, a] of Object.entries(p.activities)) {
     const tasks = Object.values(a.tasks), made = new Set(tasks.flatMap((t) => ("writes" in t && typeof t.writes === "string" ? [t.writes] : [])));
