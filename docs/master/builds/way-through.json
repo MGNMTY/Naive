@@ -1,0 +1,79 @@
+{
+  "id": "way-through",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544",
+    "EE-651"
+  ],
+  "no_design": "It repairs how the agreed questions about what a run lacks are asked and answered, where 42 activities played by command found no way through. EE-651 settles what is asked. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-19: a second record of one type is written beside the first, never over it",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-19: the second record of any type a person may state has an id of its own",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-19: on Postgres the answer is written beside the first record, and is not sent back",
+        "test": "packages/naive/src/interfaces/tests/way-through-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-20: a state that needs more of the record names that too, and what is typed is taken in any order",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-20: the question put again lists every field its answer was sent back for",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-20: words the door refuses can be taken back, and are asked for once the record can take them",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-21: a part of a field that is there is asked for on that record, not on another one",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-21: a field that has to name another record is asked for, with the id that would do",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-22: an answer is not sent back for a record this process still writes itself",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-22: a type the work only wants to hear of is not asked for, and it still wakes the work",
+        "test": "packages/naive/src/engine/program/way-through-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/way-through-test.ts",
+      "packages/naive/src/interfaces/tests/way-through-on-postgres-test.ts"
+    ],
+    "skeleton": "SKEL",
+    "frozen": [
+      "packages/naive/src/engine/program/way-through-test.ts",
+      "packages/naive/src/interfaces/tests/way-through-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE"
+  }
+}
