@@ -480,9 +480,10 @@ export const proposal: Proposal = {
      }
     },
     "owner": {"type": "string", "minLength": 1, "description": "The person, by id, or the role that keeps the plan true"},
-    "review_due": {"type": "string", "format": "date", "description": "The day it is next read against the place as it then is"}
+    "review_due": {"type": "string", "format": "date", "description": "The day it is next read against the place as it then is"},
+    "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The plan this one replaces, by id. The old one stays in force until a person approves this one"}
    },
-   "refs": [{"field": "emergencies[].risk", "to": "risk"}, {"field": "equipment[].asset", "to": "fixed-asset"}],
+   "refs": [{"field": "emergencies[].risk", "to": "risk"}, {"field": "equipment[].asset", "to": "fixed-asset"}, {"field": "supersedes", "to": "emergency-plan"}],
    "source_role": "of-record",
    "need_now": {"discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.7},
    "why": "In an emergency nobody has time to work out who is in charge, which way is out or whether everyone got there"
