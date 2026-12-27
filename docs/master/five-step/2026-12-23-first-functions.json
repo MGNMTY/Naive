@@ -34,6 +34,11 @@
       "why": "What is due, what locks a process, the loop and the gate read the runner's runs. The old workflow runner stays until runs can restart from a step and hold child runs."
     },
     {
+      "paths": "packages/naive/src/engine/scaffold/defaults.json",
+      "verdict": "simplify",
+      "why": "What a new business starts with also switched off one wait between processes. No process waits for another any more, so that list is empty."
+    },
+    {
       "paths": "packages/naive/src/engine/agents/*",
       "verdict": "keep",
       "why": "A worker's reach and its decoders follow the runner's records."
