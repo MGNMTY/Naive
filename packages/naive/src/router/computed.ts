@@ -62,8 +62,15 @@ const live = <A>(ask: Ask, work: () => A): Work<A> => ask.past
   ? Effect.fail(new Refused({ rule: "computed-on-read", message: `the impact of a decision is worked out from marks that keep no past, so it cannot be read as of ${ask.at.toISOString()}`, hint: "read it with no reads_as_of" }))
   : Effect.sync(work);
 
+/** The competitive field as the signals observed by then tell it. The signal engine is loaded only when it is asked for. */
+const landscape = Effect.fnUntraced(function* (ask: Ask): Effect.fn.Return<unknown, NaiveError, VentureServices> {
+  const { renderedAt } = yield* Effect.promise(() => import("./orchestration/signals.ts"));
+  return yield* renderedAt(ask.dir, "competition/landscape", ask.at, ask.past);
+});
+
 const COMPUTATIONS: Readonly<Record<ComputedOnRead, Computation>> = {
   "activity-summary": one("operations/activity/_summary.json", activitySummary),
+  "competitive-landscape": one("competition/landscape.json", landscape),
   "decision-impact": {
     list: (ask) => live(ask, () => mergedDecisions(ask.dir).map((id) => `decisions/${id}.impact.json`)),
     read: (ask, path) => live(ask, () => { const id = MAP.exec(path)?.[1]; return id ? impactOf(ask.dir, id) : null; }),
