@@ -815,7 +815,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/idea-dump.schema.json",
       "form": "prose",
       "paths": [
         "instance/**/raw/dump.md",
@@ -854,7 +854,7 @@
         "instance/**/purpose/ideas/graph.json",
         "packages/naive/src/records/examples/**/purpose/ideas/graph.json"
       ],
-      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060)"
+      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060). Worked out from the idea map when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "validation-problem",
@@ -1135,7 +1135,8 @@
       "layer": "purpose",
       "function": "products",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/anatomy-framework.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/product-anatomy.json"
@@ -1148,7 +1149,7 @@
       "function": "products",
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/anatomy-answers.schema.json",
       "form": "json",
       "paths": [
         "instance/**/product/anatomy/answers*.json",
@@ -1214,7 +1215,7 @@
           "checked_by": null
         }
       ],
-      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
+      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts). Worked out when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "design-document",
@@ -1790,7 +1791,8 @@
       "layer": "system",
       "function": "strategy",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/business-models.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/records/vocab/business-models.json"
@@ -1852,7 +1854,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/scaffold.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/scaffold/defaults.json"
@@ -2157,7 +2160,7 @@
         "instance/**/operations/activity/_summary.json",
         "packages/naive/src/records/examples/**/operations/activity/_summary.json"
       ],
-      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge (naive activity --write)"
+      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge. Worked out from the days when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "service-offer",
@@ -2244,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
@@ -2290,7 +2291,8 @@
       "layer": "evidence",
       "function": "capabilities",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/design-documents-registry.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/functions/capabilities/design-documents.registry.json"
@@ -2302,7 +2304,8 @@
       "layer": "evidence",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "transactional",
+      "schema": "packages/naive/src/records/benchmark.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/test/benchmarks/*.json"
@@ -2592,7 +2595,8 @@
       "layer": "operations",
       "function": "marketing-and-sales",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/marketing-matrix.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/functions/marketing-and-sales/marketing/site/matrix.json"
@@ -2678,7 +2682,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/need-now.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/need-now.json"
@@ -2697,7 +2702,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/venture-packages.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/packages.json",
@@ -2742,7 +2748,6 @@
       "form": "json",
       "paths": [
         "instance/**/.release/venture-package.json",
-        "instance/**/.release/layout.json",
         "instance/**/package/venture-package.json"
       ],
       "note": "The venture package view (EE-067, EE-069): the open core packages and handoffs, each record confirmed, to review or to write, what moves now and what waits, with its versions; the records themselves stay in place"
@@ -2753,7 +2758,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/release.schema.json",
       "form": "json",
       "paths": [
         "instance/**/.release/release.json",
@@ -3451,7 +3456,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/raw-text.schema.json",
       "form": "markdown",
       "paths": [
         "instance/**/raw/sources/*/text.md",
@@ -3465,7 +3470,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/raw-dump.schema.json",
       "generator": "packages/naive/src/engine/generators/raw-dump.ts",
       "form": "markdown",
       "writer": "person",
@@ -4416,7 +4421,7 @@
           "checked_by": null
         }
       ],
-      "note": "What signals say about the competitive field as a whole: one record for the venture, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
+      "note": "What signals say about the competitive field as a whole: one record for the venture, folded from the signals salient for it whatever company each is about. Worked out when it is read and kept nowhere (EE-639), so nobody writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
       "settles": {
         "horizon": "90d",
         "cadence": "7d",
@@ -4518,7 +4523,7 @@
       "function": null,
       "level": "venture",
       "data": "master",
-      "schema": null,
+      "schema": "packages/naive/src/records/research-program.schema.json",
       "form": "prose",
       "writer": "person",
       "paths": [
@@ -5841,6 +5846,11 @@
           "field": "unit_of",
           "to": "org-unit",
           "checked_by": null
+        },
+        {
+          "field": "markets[]",
+          "to": "segment",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "head.person",
@@ -7789,6 +7799,10 @@
       "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/request-names.json",
+      "reason": "EE-609: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/unread-fields.json",
       "reason": "EE-483: the fields an element or a program states and no code that runs reads, by name, a list that may only shrink, read by packages/naive/src/checks/check-unread-fields.ts; repository tooling, not a record"
     },
@@ -7799,6 +7813,14 @@
     {
       "path": "packages/naive/src/checks/bare-tasks.json",
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/document-contents/*.json",
+      "reason": "EE-409: the functions with no document register yet, and for each register how many of its contents no record can hold, numbers that may only shrink, read by packages/naive/src/checks/check-document-contents.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/record-obligations.json",
+      "reason": "EE-409: how many record types leave each obligation of their class unkept and how many name no class, counts that may only shrink, read by packages/naive/src/checks/check-record-obligations.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/source-roles.json",
@@ -8223,6 +8245,11 @@
       "path": "instance/**/.naive/telemetry-salt",
       "kind": "record",
       "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"
+    },
+    {
+      "path": "instance/**/.release/layout.json",
+      "kind": "record",
+      "reason": "What the package layout migration moved and could not place, one entry per run (packages/naive/src/engine/migrations/package-layout.ts). It cannot be rebuilt"
     },
     {
       "path": "instance/**/.naive/.gitignore",

@@ -1,0 +1,97 @@
+{
+  "id": "2026-12-27-computed-on-read",
+  "date": "2026-12-27",
+  "about": "Plans the build of EE-639: record types that are worked out when somebody reads them and are kept nowhere. Question: does anyone need the file? No, each value follows from records that are already kept. Delete: the file, its writer and its write route. Simplify: one list says which types these are, and the one writer, the route table and the check read it. Accelerate: a read says what the records say now, so no program has to run first. Automate: the writer refuses to store one, and a check fails when one has a table or a file.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/records/computed-on-read.ts",
+      "verdict": "add",
+      "why": "The list of these types, in the unit every reader of it may import."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The data model keeps each type's address. Its note and the schema's words stop saying that a file is written. The example files at those addresses go."
+    },
+    {
+      "paths": "packages/naive/src/store/record-write.ts",
+      "verdict": "keep",
+      "why": "The one writer refuses to store one of them."
+    },
+    {
+      "paths": "packages/naive/src/store/README.md",
+      "verdict": "keep",
+      "why": "Says what the writer refuses."
+    },
+    {
+      "paths": "packages/naive/src/router/computed.ts",
+      "verdict": "add",
+      "why": "Works one out for a read, for each type on the list."
+    },
+    {
+      "paths": "packages/naive/src/router/computed-on-read-test.ts",
+      "verdict": "add",
+      "why": "Each type: no file, the read says what the records say now, and no write."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "Its read asks computed.ts for a type on the list instead of the store."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/signals.ts",
+      "verdict": "merge",
+      "why": "The pull stops writing the landscape and the same render answers a read of it."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "The door's READMEs say which records it works out."
+    },
+    {
+      "paths": "packages/naive/src/engine/idea-graph.ts",
+      "verdict": "add",
+      "why": "Builds the graph from the idea map. The code that did it left main with the strategy frameworks, and nothing has built a graph since."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "The activity program and a merge stop writing a file, and what a record needs now leaves these types out."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/**",
+      "verdict": "keep",
+      "why": "The test that asks whether there are ideas asks the computation."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The check of what a class obliges fails when one of these has a table or a file. The recipe check reads the landscape's receptions with no file beside them."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "The command that confirms a person's ideas confirms the map, and the tests of the landscape read it from its route."
+    },
+    {
+      "paths": "packages/naive/library/packages/competitors/**",
+      "verdict": "keep",
+      "why": "Its README and its purpose say how the landscape is read."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "The lines the docs owe an owner."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list."
+    }
+  ]
+}

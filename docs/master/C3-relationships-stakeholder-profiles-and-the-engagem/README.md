@@ -23,7 +23,7 @@ Up: [the master design](../README.md)
 | Founders and port-function leads | Tracking every outside party (investors, lenders, customers, candidates, advisors, board members) from first prospect through commitment without agents contacting or committing on their own, and running durable multi-round engagements that wait on real counterpart factors. |
 | Strategy (1.1.4.2) and onboarding | Knowing per role whether stakeholder coverage is unchecked, checked with none, or has at least one accepted party, and defining one stakeholder-profile shape per role. |
 | Builders of Naive | Clear ownership under T8 across process group 1.1, port functions (3, 7, 12), and the engagement workflow run, plus verified [TLA+](ref:tla-plus) invariants before schemas and workflows are coded. |
-| Auditors | Traceable evidence for alignment, person-only signing gates on outreach and commitment, and zero raw contact details stored in the box. |
+| Auditors | Traceable evidence for alignment, person-only signing gates on outreach and commitment, and zero raw contact details stored in a record. |
 
 ## Context
 
@@ -42,7 +42,7 @@ The entity of interest is the venture's outside-party relationship model, stakeh
 |---|---|
 | Purpose | Represent every outside party per role on one graph, derive honest role coverage and alignment from evidence, and run one durable multi-round engagement program across all counterpart types. |
 | Function | Manage `stakeholder-profile` records (one per role), `relationship/<party>/<role>` nodes, derived `role-coverage` (`unchecked`, `checked-none`, `has`), derived `alignment`, and durable engagement runs keyed by relationship or team. |
-| Authority | Only a person approves a stakeholder profile, accepts, drops, contacts, re-engages, commits, or ends a relationship, sets round goals, sets spacing, and opens or abandons an engagement round. Agents may propose relationships, draft agendas, propose round goals, and prepare materials. |
+| Authority | Only a person approves a stakeholder profile, accepts, drops, contacts, re-engages, commits, or ends a relationship, sets round goals, sets spacing, and opens or abandons an engagement round. Agents may propose relationships, draft agendas, propose round goals, and prepare materials. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | Relationships move through `proposed -> prospect -> contacted -> engaged -> committed -> ended` (with `dropped`, `declined`, `lapsed` branches; committed never lapses). Engagement rounds loop over tagged outcomes (`AllMet`, `GoalsUnmet { factors }`, `NoReply`, `Declined`), waiting on both founder spacing and durable factor completion before opening the next round. |
 | Structure | Three core concepts: `stakeholder-profile` (shared document lifecycle, owned by 1.1), `relationship/<party>/<role>` (port functions write it, party record shared), and engagement runs (one `workflow-run` per relationship or team, one meeting node per round). Contact channels stay outside the box. |
 | Derivation | Both role coverage and alignment are derived on every read ([B4](../B4-output-types-and-derivation/README.md)) and never stored, preventing stale coverage or multi-writer conflicts. |
@@ -70,7 +70,7 @@ The customer profile is the customer role's stakeholder profile: `icp-profile` m
 
 ### 4.2 Relationship (port functions write it)
 
-One node per party per role: `relationship/<party>/<role>`. A party may hold several roles, with one relationship per role (decided 03:04Z). The party record stays the one name for the person or organization (built). The role says which profile it answers. Contact channels live only in the founder's own tools; the box keeps a pointer through a connection and no contact details (decided 03:31Z).
+One node per party per role: `relationship/<party>/<role>`. A party may hold several roles, with one relationship per role (decided 03:04Z). The party record stays the one name for the person or organization (built). The role says which profile it answers. Mail and messages stay in the founder's own tools, which the box points at through a connection. A person's name, email and phone number are in one table of the business's own database, and a record names the person by a code (EE-563).
 
 | Role | Port function that finds and keeps it | Element (membership test still to run) | Commit means |
 |---|---|---|---|
@@ -156,7 +156,7 @@ Not built: the engagement program and its schedule config, round goals on the ag
 Declared graph dependencies live in [interface.json](interface.json):
 
 - **Uses (graph members):** `B5:idea-slot` (role-list membership amendments), `B8:request` (unmet counterpart factors and prospecting requests), `B9:document` (shared lifecycle for `stakeholder-profile`), `B12:permission` (person-only signing gate on outreach, commit, and round open), `B15:workflow-run` (durable engagement run), `C1:board-meeting` (venture-owned board governance under E4), `C2.1:goal` (kept distinct from round agenda goals under T8), `C4:meeting` (one meeting node per engagement round), and `C5:connection` (external contact pointer and delivery channel).
-- **Off-graph rules:** [A1](../A1-the-box-and-its-zones/README.md) (counterparts outside the box, no contact details stored inside), [B3](../B3-theorems-t1-to-t8/README.md) (T7 outside counterparts, T8 single-owner placement), and [B4](../B4-output-types-and-derivation/README.md) (computed role coverage and alignment).
+- **Off-graph rules:** [A1](../A1-the-box-and-its-zones/README.md) (counterparts outside the box, no contact details in a record, EE-563), [B3](../B3-theorems-t1-to-t8/README.md) (T7 outside counterparts, T8 single-owner placement), and [B4](../B4-output-types-and-derivation/README.md) (computed role coverage and alignment).
 - **Binding pointers:** [D1](../D1-the-levels-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md), [D9](../D9-observability/README.md), and [D13](../D13-hosted-platform/README.md).
 
 ## Runtime views
@@ -244,7 +244,7 @@ Bug paths, which are the failure scenarios below:
 | Property | Target | How enforced |
 |---|---|---|
 | Authority safety | Agents never accept, contact, commit, end a relationship, or open an engagement round | Person-only checks at the door (`B12:permission`), proven by `OnlyPersonCommits`, `OnlyPersonContacts`, `OnlyPersonOpens`. |
-| Privacy and zero contact details | No raw email addresses or phone numbers stored in the box | Contact channels remain in the founder's external tools; box holds only connection pointers ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). |
+| Privacy of contact details | No raw email address or phone number in a record | The table `contact_detail` alone holds them (EE-563); mail and messages stay in the founder's own tools, behind connection pointers ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). |
 | Durability across restarts | Counterpart factors and spacing survive process crashes | Factors stored as `B8:request` records and waited on durably (`EngagementInMemory.cfg` bug path excluded). |
 | Coverage honesty | Role coverage never contradicts accepted relationships | Derived on every read ([B4](../B4-output-types-and-derivation/README.md)), never cached (`RelationshipStaleCoverage.cfg` bug path excluded). |
 
@@ -252,8 +252,8 @@ Bug paths, which are the failure scenarios below:
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| C3-1 | Only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
-| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | the contact-details check (EE-412) |
+| C3-1 | Until the business sets limits (EE-542), only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
+| C3-2 | No record holds a raw email address or phone number; the table `contact_detail` alone holds them, by the person's code. | code predicate | the contact-details check (EE-563) |
 | C3-3 | If a counterpart names factors for the next round, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
 | C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |
 
@@ -269,6 +269,7 @@ Bug paths, which are the failure scenarios below:
 - **2026-12-14 02:49Z (Torian):** `icp-profile` merges into `stakeholder-profile` as the customer role's profile; one shape for all roles.
 - **2026-12-14 03:04Z (Torian):** A party may hold multiple roles, with one `relationship/<party>/<role>` node per role.
 - **2026-12-14 03:31Z (Torian):** Contact channels stay in the founder's own tools; the box holds only a pointer through a connection and zero contact details.
+- **2026-12-25 21:03Z (Torian, EE-563):** The business's own database keeps names, emails and phone numbers, in one table and in no record. This replaces the contact details part of 2026-12-14 03:31Z.
 - **2026-12-14 (Torian):** One durable engagement program handles every counterpart engagement (customer, investor, lender, candidate, internal team).
 - **2026-12-15 04:32Z (Torian):** Alignment is computed (not stored), and stakeholder-profile is owned by process group 1.1 (1.1.4.2 sole writer) (confirmed by Torian 04:32Z).
 - **08:37Z (Torian):** Torian added the amendments 12.1.N1 (investor) and 12.3.N1 (board member); both passed the membership test.

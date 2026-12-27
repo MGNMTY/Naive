@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a section of its owner's master record; transactional data is one file per instance in its owner's folder (B7).
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a record of its own under its owner; transactional data is one file per instance in its owner's folder (B7). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+
+The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Data | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|---|
@@ -16,10 +18,17 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | recall | transactional | 6.4.1, 6.4.2, 6.4.3, 6.4.5, 6.4.6 | 6.4 | 6.4 | one file per instance under customer-service/recalls/ |
 | survey | transactional | 6.3.4.4.3, 6.5.1.1, 6.5.2.1, 6.5.3.1, 6.5.3.2, 6.5.3.3, 6.5.4.1 | 6.0 | 6.0 | one file per instance under customer-service/ |
 | survey-response | transactional | 6.3.4.4.3, 6.5.1.1, 6.5.2.1, 6.5.3.1, 6.5.3.2, 6.5.3.3, 6.5.4.1 | 6.0 | 6.0 | one file per instance under customer-service/ |
-| help-article (schema not built) | master | 6.2.2.4, 6.2.3.4 | 6.2 | 6.2 | customer-service-contacts.json, section |
-| product-registration (dormant need) | master | 6.3.1 | 6.3.1 | none now | none: the rule (delete by default, no type until a business needs it) gives no record type now |
+| knowledge-article, the ones for customers or the public | master | 6.2.2.4, 6.2.3.4, beside Capabilities' own writers | not used | 13.6, by EE-611 and not by T8 | Capabilities' |
+| product-registration (not built) | master | 6.3.1 | 6.3.1 | 6.3 (lifted) | set with its schema |
+| warranty-claim (not built) | transactional | 6.3.2.1, 6.3.2.2, 6.3.2.3, 6.3.2.4, 6.3.2.5, 6.3.2.9, 6.3.2.10 | 6.3.2 | 6.3 (lifted) | set with its schema |
+| contact-review, the quality score (not built) | transactional | 6.2.1.4 | 6.2.1.4 | 6.2 (lifted) | set with its schema |
+| supplier-recovery-claim (not built) | transactional | 6.3.3.1, 6.3.3.2 | 6.3.3 | 6.3 (lifted) | set with its schema |
+| recall-holder (not built) | transactional | 6.4.5 | 6.4.5 | 6.4 (lifted) | set with its schema |
+| returned-item (not built) | transactional | 6.2.4.1, 6.2.4.2, 6.3.2.3 | 6.0 | 6.0 | set with its schema |
 
-Three types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5). All three are transactional, so the owner at level 1 holds a folder, not a master record. The checker test confirms the rule: if 6.5.1.2 also wrote the help article, T8 would move it to 6.0. In this draft the evolve loop decides and 6.2.2.4 writes.
+The six rows marked not built are the records agreed on 2026-12-26 (EE-615). The process tables and the contract table of section 13 follow the code, so they do not show them yet. Those tables also still say `help-article`, which means a knowledge-article marked for customers or the public (EE-611).
+
+Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so the owner at level 1 holds a folder, not a master record. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
 
 ## 5. The level 1 boundary
 
@@ -39,27 +48,27 @@ Three types land at 6.0 because their writers span process groups: support-case 
 | Input | connection | IT (8.0) | 4 | 6.1.3, 6.1.6 |
 | Input | team-plan | Human capital (7.0) | 8 | 6.2.1, 6.3.4 |
 | Input | payment | Finance (9.0) | 14 | 6.3.2 |
-| Input | knowledge-article | Capabilities (13.0) | 12 | 6.2.2 |
+| Input | knowledge-article | Capabilities (13.0) | 12 | 6.2.2, 6.2.3, 6.5.1 |
 | Input | stakeholder-profile | Strategy (1.1, writer 1.1.4.2 in the re-derived C2.1) | 1 | 6.1.1, 6.1.2, 6.1.3 |
-| Input | customer-experience-strategy | Strategy (1.2, writers 1.2.8.2 to 1.2.8.4 in the re-derived C2.1) | 3 | 6.1.1, 6.1.2 |
+| Input | customer-experience-strategy (a document, not a record) | Strategy (1.2, writers 1.2.8.2 to 1.2.8.4 in the re-derived C2.1) | 3 | 6.1.1, 6.1.2 |
 | Input | request | venture (0): the door opens it (C5 part 1) | 1 | 6.2.2, 6.2.3 |
 | Input | activity | venture (0): the door appends it (C5 part 1, E1) | 1 | 6.2.2, 6.2.3 |
 | Input | relationship | 0 | 30 | 6.2.2, 6.2.3, 6.2.4, 6.3.1, 6.3.2, 6.3.4, 6.4.3, 6.5.1, 6.5.3 |
 | Control | decision rights, publication policy, consent, the business-wide channel policy, venture phase | venture (0) | 0 for the first two | see the process contracts |
-| Output | support-policy (public part), help-article (published), survey (to customers), replies and recall notices (through channels) | Customer service | | customers, and the functions that read them |
+| Output | support-policy (public part), knowledge-article (approved, for customers or the public), survey (to customers), replies and recall notices (through channels) | Customer service | | customers, and the functions that read them |
 | Output (key documents, Compiled at 6.0) | the public support policy, the help center (FAQ and docs pages rendered from help articles), the recall notice, the warranty report | Customer service | | B9 |
 | Mechanism | customer service agent, code, a person (person-only acts) | | | |
 
 ## 6. Requests (B8), replacing every handoff
 
-Inbound: a process imports a record that does not exist yet.
+Inbound: a process imports a record that does not exist yet. Naive starts the maker of a missing record, and asks a person only for what no work can make (EE-544, not built). Each row names the owner of that work.
 
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
-| RQ1 | customer-experience-strategy | 6.1.1 | Strategy (1.2): joins Strategy's need N1 | 0 producers today |
+| RQ1 | customer-experience-strategy (a document) | 6.1.1 | Strategy (1.2): joins Strategy's need N1 | 0 producers today |
 | RQ2 | stakeholder-profile | 6.1.1 | Strategy (1.1): 1.1.4.2 writes it (C3) | 0 producers today |
 | RQ3 | segment | 6.1.1 | Marketing and sales (3.0) | 0 producers today |
-| RQ4 | customer-experience-strategy | 6.1.2 | Strategy (1.2): joins Strategy's need N1 | joins RQ1 (B8: one request per missing record) |
+| RQ4 | customer-experience-strategy (a document) | 6.1.2 | Strategy (1.2): joins Strategy's need N1 | joins RQ1 (B8: one request per missing record) |
 | RQ5 | stakeholder-profile | 6.1.2 | Strategy (1.1): 1.1.4.2 writes it (C3) | joins RQ2 (B8: one request per missing record) |
 | RQ6 | stakeholder-profile | 6.1.3 | Strategy (1.1): 1.1.4.2 writes it (C3) | joins RQ2 (B8: one request per missing record) |
 | RQ7 | segment | 6.1.5 | Marketing and sales (3.0) | joins RQ3 (B8: one request per missing record) |
@@ -95,7 +104,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO11 | 6.3.2 | pay claim | Finance (9.0), owner of payment |
 | RO12 | 6.3.2 | field service and part | Service delivery (5.0) for field service; Supply chain (4.0) for the defective part |
 | RO13 | 6.3.2 | corrective action | Products (2.0), owner of product and bug |
-| RO14 | 6.3.3 | recover cost | Supply chain (4.0), owner of supplier and its contract; Finance (9.0) for the receivable |
+| RO14 | 6.3.3 | recover cost | Supply chain (4.0), owner of supplier; Finance (9.0) for the receivable. The supplier's contract is kept by External relationships (12.0), as is every contract with anyone outside the business (EE-615) |
 | RO15 | 6.3.4 | service resources | Supply chain (4.0) for parts; Human capital (7.0) for people; Finance (9.0) to bill on completion |
 | RO16 | 6.4.1 | stop distribution | Supply chain (4.0), owner of production and stock |
 | RO17 | 6.4.2 | record risk | Risk and compliance (11.0), owner of risk |
@@ -107,9 +116,9 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | help-article | 6.2.2.4 and 6.2.3.4 output; read by 6.2.2, 6.2.3, 6.5.1 | 6.2 (writers 6.2.2.4, 6.2.3.4) | new record type, the KCS shape of knowledge-article (issue, environment, cause, resolution) with audience customer or public, on the shared document lifecycle; a keyed section of the customer service contacts master record; the element 6.2.2.4 is APQC, so no membership test | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | product-registration | 6.3.1 output; read by 6.3.2, 6.4.3 | 6.3 (writer 6.3.1) | new record type, raised only when a business sells registrable units (E5); until then 6.3.1 does not run | dormant: the rule (delete by default, no type until a business needs it) gives no record type now |
-| N3 | support-case, support-policy, return-authorisation fields | 6.1, 6.2, 6.3, 6.5 | the type's owner | widen existing types: support-case kinds warranty and service, cluster, quality score, fraud finding; support-policy sections requirements, experience, integrations, warranty terms, frequent line, targets per segment; return disposition | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | help-article | 6.2.2.4 and 6.2.3.4 output; read by 6.2.2, 6.2.3, 6.5.1 | 6.2 (writers 6.2.2.4, 6.2.3.4) | new record type, the KCS shape of knowledge-article (issue, environment, cause, resolution) with audience customer or public, on the shared document lifecycle; a record of its own; the element 6.2.2.4 is APQC, so no membership test | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-611: no new record type, the answer is a knowledge-article, which Capabilities owns |
+| N2 | product-registration | 6.3.1 output; read by 6.3.2, 6.4.3 | 6.3 (writer 6.3.1) | new record type, used only when a business sells registrable units (E5); until then 6.3.1 does not run | dormant until 2026-12-26; accepted then as a record of its own (EE-615); design only, code not built |
+| N3 | support-case, support-policy, return-authorisation fields | 6.1, 6.2, 6.3, 6.5 | the type's owner | widen existing types: support-case kind service, cluster, fraud finding (a warranty claim and a quality score are records of their own, EE-615); support-policy sections requirements, experience, integrations, warranty terms, frequent line, targets per segment; return disposition, on each returned item (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 
@@ -131,7 +140,9 @@ Outbound: what a process asks of another function's owner when its result needs 
 | support-policy (as output of 6.4.6) | 6.4.6 | ending a recall does not change the support policy |
 | handoff (every output) | 6.1.6, 6.2.2, 6.2.3, 6.3.3, 6.4.1, 6.4.2, 6.4.5, 6.5.1, 6.5.3 | replaced by B8 requests (C1 R4) |
 
-## 9. Today's workflows that are not APQC elements
+## 9. The former workflows that were not APQC elements
+
+Since 2026-12-23 the code holds no workflow of its own beside the 26 processes. The work of these three sits inside the processes they map to.
 
 | Workflow | Maps to | Status |
 |---|---|---|
@@ -145,12 +156,12 @@ The light fold had one To re-derive item (1). Items 2 to 8 settle the placements
 
 | Item | Resolution |
 |---|---|
-| 1. Route the choice | The person's decision on a frequent cluster is a Decision output of 6.5.1.2 (or 6.5.2.3). 6.5.1.3 routes it: a bug or capability becomes a B8 request to Products (2.0), a blog post a B8 request to Marketing and sales (3.0) (RO19). A help article is this function's own record, so the decision starts a 6.2.2.4 run and no request is raised. No handoff remains. APQC's wording of 6.5.1.3 stays verbatim. |
-| 2. Help article placement and the KCS loops | help-article is written by 6.2.2.4 and 6.2.3.4 (the solve loop captures it while answering), so T8 gives owner 6.2: a keyed section of the customer service contacts master record. The evolve loop is 6.5.1.2 and 6.5.2.3. knowledge-article stays with Capabilities (13.0). Each round of a cluster needs its own article (QuestionCluster.tla fix). |
+| 1. Route the choice | The person's decision on a frequent cluster is a Decision output of 6.5.1.2 (or 6.5.2.3). 6.5.1.3 routes it: a bug or capability becomes a B8 request to Products (2.0), a blog post a B8 request to Marketing and sales (3.0) (RO19). This function writes the help article itself, so the decision starts a 6.2.2.4 run and no request is raised. No handoff remains. APQC's wording of 6.5.1.3 stays verbatim. |
+| 2. Help article placement and the KCS loops | A help article is a knowledge-article marked for customers or the public (EE-611). 6.2.2.4 and 6.2.3.4 write it (the solve loop captures it while answering), a person approves it before a customer sees it, and Capabilities (13.0) owns the record type. The evolve loop is 6.5.1.2 and 6.5.2.3. Each round of a cluster needs its own article (QuestionCluster.tla fix). |
 | 3. Survey split by audience (E3) | survey and survey-response keep the customer audience only. Their writers are 6.3.4.4.3 and six 6.5 activities, so T8 gives owner 6.0 (transactional, one file per instance). Employee surveys (7.5.5, 7.7.9, 7.8.2) go to Human capital as their own types; market research stays Strategy's 1.1.2. |
 | 4. Service level split by service (E2) | The support service's targets per segment and channel are the targets section of support-policy, written by 6.1.5. service-level stays Service delivery's for delivered services. |
 | 5. Customer requests from channels (C5) | The door appends the activity and opens the request node (venture-owned, RQ to the venture since the door is not built). 6.2.2.1 or 6.2.3.1 opens a case linked to it. The request is answered only by our reply in its own conversation; the reply is a Compiled message kind and the door logs the delivery. |
-| 6. Warranty and service cases | The light fold's support-case of kind warranty is kept, with a new kind service for 6.3.4. Writers span 6.2, 6.3 and 6.5.4.5, so T8 gives owner 6.0 (transactional). |
+| 6. Warranty and service cases | A warranty claim is a record of its own beside the support case it came in as (EE-615), and support-case gains a kind service for 6.3.4. The case's writers span 6.2, 6.3 and 6.5.4.5, so T8 gives owner 6.0 (transactional). |
 | 7. Regulatory reports (6.2.5, 6.4.4, 6.4.6) | This function compiles the report; Risk and compliance (11.0) owns filing and files it (RO9). |
 | 8. Bug ownership | Customer service never writes bug: it requests one from Products (RO4). Strategy's table lists bug under Customer service; that line should say Products. |
 
@@ -238,7 +249,7 @@ Failure path (from `QuestionClusterBugStaleAnswer.cfg`): if the old round's appr
 
 - C2.1's re-derived table lists bug under Customer service (6.0). bug is Products' type (data model and placement), and Customer service only requests it (RO4).
 - C5 part 4 says the channel policy is one record per function. Under T8 one type written by every function is owned by the venture; the rule (decided 2026-12-14, each function declares its channel policy) gives the channel policy as a section of the function's own record, not a new record type; C5 part 4's wording should say so.
-- C5 part 8 lists help article and knowledge article on the shared document lifecycle, while the light-folded C2.6 gives the KCS lifecycle (draft, validated, published, archived). One of the two should change; N1 follows C5.
+- C5 part 8 lists help article and knowledge article as two kinds. They are one record type, knowledge-article, on the shared document lifecycle (EE-611); C5's wording should say so. C2.13's item 6 says help-article stays with Customer service, and should say so too.
 - B7 has no example layout for a level 1 owner of transactional types; support-case, survey and survey-response need one (a folder under customer-service/).
 - The data model's activity type (Service delivery, founder time) and C5's activity (an inbound message) share a name; E1 gives activity to the venture.
 - The code's support-case description says it holds no transcript; C5 keeps the conversation in the box as activities. The case should point to the conversation, not to a helpdesk id only.

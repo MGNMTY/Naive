@@ -13,11 +13,12 @@
 //   node packages/naive/src/router/orchestration/disclose.ts <venture dir> known <party> [--json]
 //   node packages/naive/src/router/orchestration/disclose.ts <venture dir> changed <id> [--json]
 //
-// draft renders the kind's reading copy as naive render does, written for the party by name, keeps the bytes in the
-// blob store and records their sha256. approve is a person's. sent renders the kind again with the same date and
-// reader, logs the disclosure only when the bytes hash to the approved sha256, and then marks it delivered; when the
-// records moved after approval it refuses, and a person withdraws it and approves a new draft. known and changed
-// write nothing.
+// draft renders the kind's reading copy as naive render does, written for the party by name and for its audience, so a
+// field above that audience's clearance is withheld. It keeps the bytes in the blob store and records their sha256. The
+// audience is the kind's first, unless that one is cleared for internal fields: then --audience says who the party is.
+// approve is a person's. sent renders the kind again with the same date, reader and audience, logs the disclosure only
+// when the bytes hash to the approved sha256, and then marks it delivered; when the records moved after approval it
+// refuses, and a person withdraws it and approves a new draft. known and changed write nothing.
 //
 // A document whose sections read every record about a party, without being tied to the reader or saying why everyone
 // may see it, is refused before any of those records is read, whoever drafts it (../../engine/document-selection.ts).
@@ -29,6 +30,7 @@ import type { VentureServices } from "../../core/effect/runtime.ts";
 import { runVenture } from "../../core/effect/run.ts";
 import { readIdentity } from "../../core/identity.ts";
 import { actingAgent } from "../../core/provenance.ts";
+import { readAudiences } from "../../engine/audiences.ts";
 import { catalog, kind as kindOf } from "../../engine/documents.ts";
 import { draft as draftDisclosure } from "../../engine/generators/disclosure.ts";
 import { compose } from "../../engine/render-document.ts";
@@ -78,13 +80,22 @@ const personActing = Effect.fnUntraced(function* (dir: string, by: string | unde
 });
 
 /**
- * The reading copy of the disclosure's kind, rendered with its own date and written for its party by name. A disclosure
+ * The reading copy of the disclosure's kind, rendered with its own date, written for its party by name, with every field above its audience's clearance withheld. A disclosure
  * always leaves the business, and it is the record of this copy: the party it names is the document's subject, so a
  * section tied to the reader shows that party's records and a kind that ties no such section is refused.
  */
-const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "id" | "party" | "document_kind" | "rendered_at">): Effect.fn.Return<string, NaiveError, VentureServices> {
+const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "id" | "party" | "document_kind" | "rendered_at" | "audience">): Effect.fn.Return<string, NaiveError, VentureServices> {
   const party = yield* partyOf(dir, d.party);
-  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name], sent: { path: `${route(d.id)}.json`, readers: [`parties/${d.party}.json`] } })).md;
+  return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name], audience: d.audience, sent: { path: `${route(d.id)}.json`, readers: [`parties/${d.party}.json`] } })).md;
+});
+
+/** Who the party is to the business: the audience named, else the kind's first, which may not be one cleared for internal fields. */
+const audienceFor = Effect.fnUntraced(function* (k: NonNullable<ReturnType<typeof kindOf>>, named: string | undefined): Effect.fn.Return<Disclosure["audience"], NaiveError, VentureServices> {
+  if (named !== undefined) return named as Disclosure["audience"];
+  const first = k.audience[0]!;
+  if ((yield* readAudiences()).audiences.find((a) => a.id === first)?.clearance === "internal")
+    return yield* refuse("disclosure-audience", `${k.title} is written for ${first} first, who reads internal fields an outside party does not: say who the party is`, `pass --audience with one of ${k.audience.join(", ")}`);
+  return first;
 });
 
 const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
@@ -95,15 +106,16 @@ export const draft = Effect.fn("draft")(function* (dir: string, partyId: string,
   const k = kindOf(catalog(), documentKind);
   if (!k) return yield* refuse("unknown-document-kind", `no document kind ${documentKind}`, "naive render lists the catalog");
   yield* partyOf(dir, partyId);
+  const audience = yield* audienceFor(k, o.audience);
   const at = nowIso();
   const taken = new Set((yield* disclosures(dir)).map((d) => d.id));
   let n = 1;
   while (taken.has(`${partyId}-${k.id}-${n}`)) n++;
   const id = `${partyId}-${k.id}-${n}`;
-  const md = yield* bytesNow(dir, { id, party: partyId, document_kind: k.id, rendered_at: at });
+  const md = yield* bytesNow(dir, { id, party: partyId, document_kind: k.id, rendered_at: at, audience });
   const sha256 = yield* writeBlobEffect(dir, md);
   const made = draftDisclosure({ id, party: partyId, document_kind: k.id, sha256, rendered_at: at,
-    audience: (o.audience ?? k.audience[0]) as Disclosure["audience"], ...(o.channel ? { channel: o.channel as Disclosure["channel"] } : {}) });
+    audience, ...(o.channel ? { channel: o.channel as Disclosure["channel"] } : {}) });
   if (!made.ok || !made.draft) return yield* refuse("disclosure-schema", (made.errors ?? []).join("; ") || "the disclosure does not match its schema");
   const by = o.by && !actingAgent(o.by) ? o.by : null;
   yield* write(dir, made.draft, by, `naive disclose draft: ${k.id} for ${partyId}, bytes ${sha256}`);

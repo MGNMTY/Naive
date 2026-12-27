@@ -57,7 +57,7 @@ APQC note (verbatim): "Relating to the design, construction, acquisition, and ma
 
 ### 10.1 Plan and acquire assets (APQC 10937)
 
-Definition: Works out where the business works and what the place must hold, chooses and takes on the space with the founder, and keeps people, equipment and access in step as things move. Owns the asset acquisition master record (the property strategy) and the property options. (drafted, person confirms)
+Definition: Works out where the business works and what the place must hold, chooses and takes on the space with the founder, and keeps people, equipment and access in step as things move. Owns the asset acquisition records (the property strategy) and the property options. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -70,7 +70,7 @@ APQC note (verbatim): "Building and purchasing non-productive assets for the org
 
 ### 10.2 Design and construct assets (APQC 21575)
 
-Definition: Plans and pays for the assets the business buys, builds or fits out, designs and builds them, and proves they work before they are used. Owns the asset construction master record (the capital plan), the construction plans and the permits. (drafted, person confirms)
+Definition: Plans and pays for the assets the business buys, builds or fits out, designs and builds them, and proves they work before they are used. Owns the asset construction records (the capital plan), the construction plans and the permits. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -95,7 +95,7 @@ APQC note (verbatim): "Preserving assets through the planning, managing, and per
 
 ### 10.4 Manage asset end-of-life (APQC 21576)
 
-Definition: Decides when an asset leaves and takes it out of service, then sells, returns, dismantles, recycles or abandons it, handles hazardous goods and waste, and drafts the reports a government requires. Owns the asset end-of-life master record (hazardous substances and take-back routes), the part dispositions and the waste manifests. (drafted, person confirms)
+Definition: Decides when an asset leaves and takes it out of service, then sells, returns, dismantles, recycles or abandons it, handles hazardous goods and waste, and drafts the reports a government requires. Owns the asset end-of-life records (hazardous substances and take-back routes), the part dispositions and the waste manifests. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

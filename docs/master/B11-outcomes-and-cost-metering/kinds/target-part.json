@@ -288,6 +288,11 @@
       "path": "packages/naive/src/interfaces/tests/target-test.ts",
       "scenario": "an agent changes or removes a part a person accepted",
       "end_state": "refused; the part stays accepted as the person left it"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts",
+      "scenario": "an agent writes its own value, stamped with the person's name, under the id of a part that person accepted",
+      "end_state": "refused; the part stays accepted as the person left it"
     }
   ],
   "model_steps": [
