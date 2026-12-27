@@ -59,7 +59,7 @@ import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
 import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
 import { suppliesOf } from "./facts.ts";
-import { requestIdFor } from "./import.ts";
+import { isAnsweredBy } from "./request-id.ts";
 import { recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -1296,12 +1296,18 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
       const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
       if (why !== null) { c.back.set(key, why); continue; }
+      // Another process put one there since this was asked, so the first statement stands and nothing is written over it.
+      if ((yield* readLive(ask.place)).some((r) => r.id === rec.id)) {
+        c.given.delete(key);
+        c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "live", after: "live", note: `${rec.id} was written since ${said.by} was asked, so the answer is not written over it` });
+        continue;
+      }
       const w = yield* write(p.id, "lacks", ask.place, rec, [], undefined, [], said.by);
       c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "missing", after: w.held ? "held" : w.ok ? "live" : "missing", note: w.ok ? `stated by ${said.by}, through the door as that person` : `refused by the door: ${w.error ?? "no reason given"}` });
       if (!w.ok) { c.back.set(key, w.error ?? "the door refused it"); continue; }
       c.given.delete(key);
-      const request = (yield* readLive(REQUESTS)).find((r) => r.id === requestIdFor(handleAt(ask.place)));
-      if (request?.value["status"] === "requested") yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
+      const answered = (yield* readLive(REQUESTS)).filter((r) => r.value["status"] === "requested" && isAnsweredBy(r.id, handleAt(ask.place), rec));
+      for (const request of answered) yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
     }
   });
 

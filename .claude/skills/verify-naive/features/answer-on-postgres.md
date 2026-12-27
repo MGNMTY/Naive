@@ -12,13 +12,13 @@ The same as [answering a question](./answer-a-question.md), for a business whose
 ## How to get to it (user POV)
 
 - Set `NAIVE_DATABASE_URL` and `NAIVE_KEY`, then type `naive process 1.1.1`.
-- `--by` takes the id of the person the key belongs to.
+- `--by` takes the person the key belongs to.
 
 ## Driving it with run-use.ts
 
 Preconditions: Postgres and `psql` are installed. The play starts its own Postgres and puts the business and its founder's two keys on it, because signing up on Postgres is left out of this feature.
 
-- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/answer-on-postgres.use.ts`. Exit 0.
+- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/answer-on-postgres.use.ts`. Exit 0.
 - **End state.** Two rows, one for each answer, both by the founder.
 
 ## Gotchas
