@@ -1,0 +1,24 @@
+{
+  "id": "EE-635",
+  "date": "2026-12-27",
+  "decision": "The small shared database runs on Cloudflare D1. It holds sign-ins, who belongs to which business and where each business's own database is, and none of a business's records. This settles what EE-559 left open. Each business's own database stays on Neon. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 4 of a list: \"Sign-in database: keep the small one on Cloudflare? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. Torian had agreed to D1 on 2026-12-23, before the move to Neon (cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa), and EE-559 says that it had not been chosen again. The product's name, D1, stands in the message of 2026-12-25 23:04Z that first asked it again (cmsg_01TRojivaFzywKqAKrsycdv85d53ghWqGgPJocPNunfuZg), with the reason: this database holds pointers and no business content.",
+  "status": "in-force",
+  "related": [
+    "EE-546",
+    "EE-559"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A sign-in, a membership or a business's address kept on another service than Cloudflare D1, or a business's record kept in the shared database.",
+    "owner": "F-master"
+  }
+}
