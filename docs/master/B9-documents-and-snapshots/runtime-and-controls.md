@@ -500,7 +500,7 @@ Not built (owner F-master): the door admitting a component's events, a node kind
 
 ## Runtime view: who may act on a passage
 
-The rules are EE-593: a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft. The second model of [the component](models/component/README.md), `ComponentWho.tla`, checks them over three versions of one record, a limit set and withdrawn at any moment, and a projector that dies at any moment.
+The rules are EE-622: a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft. The second model of [the component](models/component/README.md), `ComponentWho.tla`, checks them over three versions of one record, a limit set and withdrawn at any moment, and a projector that dies at any moment.
 
 | Event | Who may send it | What anyone else gets |
 |---|---|---|

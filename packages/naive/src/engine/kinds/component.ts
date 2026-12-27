@@ -20,7 +20,7 @@
 // component whose contents no record of ours can hold is `void`: nothing fills it, which is what 325 of Strategy's 420
 // content items are today (packages/naive/src/checks/check-document-contents.ts).
 //
-// Who may do what (EE-593). Naive's own code makes a passage from the records and computes a figure, and nobody types
+// Who may do what (EE-622). Naive's own code makes a passage from the records and computes a figure, and nobody types
 // either: whoever wants other words or another number writes the record. A person approves the version they read, and
 // the yes names it, so a yes to a version that was made again since is refused. Naive approves alone by an event of its
 // own, and only where a limit the business set covers the passage, the law does not leave the passage to a person and

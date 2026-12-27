@@ -189,7 +189,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## 12.1 Gap table for the `component` kind
 
-The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale. Code fills or computes it, a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage), EE-593).
+The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale. Code fills or computes it, a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage), EE-622).
 
 | # | State | Answer |
 |---|---|---|

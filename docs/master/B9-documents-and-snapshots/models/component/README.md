@@ -4,7 +4,7 @@ Up: [Documents and snapshots](../../README.md)
 
 ## What this is
 
-One document component: a named passage that binds record fields, produced by one activity and referenced by any number of documents. Two models check it. `Component.tla` is its life, for the two kinds of component the constant `Derived` picks: one made from the records that somebody approves, and one the code computes from what it reads and nobody approves. `ComponentWho.tla` is who may do each step and for which version of the records, the rules of EE-593. A config checks the model its name starts with.
+One document component: a named passage that binds record fields, produced by one activity and referenced by any number of documents. Two models check it. `Component.tla` is its life, for the two kinds of component the constant `Derived` picks: one made from the records that somebody approves, and one the code computes from what it reads and nobody approves. `ComponentWho.tla` is who may do each step and for which version of the records, the rules of EE-622. A config checks the model its name starts with.
 
 A component holds no fact of its own. The fact is written once as a record, and every component that shows it binds to it, which is why `fact` in the model is the record's own state and not the component's: `none` before anybody writes it, `set` once written, `moved` once written again under a component that was already built on it.
 
