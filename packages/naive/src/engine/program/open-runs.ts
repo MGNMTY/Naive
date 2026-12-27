@@ -24,7 +24,7 @@ export const PROGRAMS = "programs";
 export const nameOf = (process: string, subject: string): string => `${process}#${subject}`;
 
 /**
- * What a run that is out of tries saw of the records its stuck activity writes: the version of each, by place and id, of
+ * What a run that is out of tries saw of the records its stuck activity writes and reads: the version of each, by place and id, of
  * its own subject's only. A person may write by hand what the run could not, and this is how the run finds out.
  */
 export type Saw = { readonly subject?: { readonly type: string; readonly id: string }; readonly places: Readonly<Record<string, Readonly<Record<string, string>>>> };
@@ -64,8 +64,8 @@ export const newsSince = Effect.fnUntraced(function* (dir: string, waits: RunWai
 const filesOf = (place: string, id: string): readonly string[] => { try { return (resolveRoute(place).r?.files ?? []).map((f) => f.replace("*", id)); } catch { return []; } };
 
 /**
- * The record that lets a run out of tries go on without a person's "retry", or null: one its stuck activity writes, which
- * somebody wrote or changed since. A write by a program's run never counts, so two runs cannot keep waking each other,
+ * The record that lets a run out of tries go on without a person's "retry", or null: one its stuck activity writes or
+ * reads, which somebody wrote or changed since (EE-583). A write by a program's run never counts, so two runs cannot keep waking each other,
  * and a run tries again at most once for each thing a person does. A record that cannot be read frees nothing.
  */
 export const freedBy = Effect.fnUntraced(function* (dir: string, waits: RunWait): Effect.fn.Return<string | null, never, "kernel/Files"> {

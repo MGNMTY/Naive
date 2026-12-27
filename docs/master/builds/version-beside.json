@@ -1,0 +1,106 @@
+{
+  "id": "version-beside",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-runs-again",
+  "decisions": [
+    "EE-543",
+    "EE-597"
+  ],
+  "no_design": "It adds one rule to the agreed design of a rerun (packages/naive/src/engine/program/rerun.design.ts): what a step that runs again does with a record it made before, which EE-597 settles. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/beside",
+        "design_cfg": "bs-design.cfg",
+        "bug_cfgs": [
+          "bs-overwrites.cfg",
+          "bs-forgets.cfg",
+          "bs-anybodys.cfg",
+          "bs-twice.cfg",
+          "bs-nags.cfg",
+          "bs-stuck.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "bs-overwrites.cfg",
+        "case": "an approved record stays in force while its new version waits, and a yes puts the new one in its place",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-overwrites.cfg",
+        "case": "a no leaves the approved record as it was, the run still finishes, and nobody is asked twice",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-forgets.cfg",
+        "case": "what a person put into the record since is kept, unless the step now works that field out differently",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-forgets.cfg",
+        "case": "their words are kept by a second rerun too, though the version before was the run's own",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-stuck.cfg",
+        "case": "a no leaves it as it was, and the run finishes",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      },
+      {
+        "source": "bs-twice.cfg",
+        "case": "killed at eight moments, the rerun leaves one waiting version and never touches the approved one",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record nobody approved is replaced at once",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person's own version waits to be replaced though nobody approved the first one",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record changed outside the door is taken for a person's",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change to an approved record waits too, not only a record made again",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record a person completed is made again with what they filled in",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a version nobody approved is replaced at once, and one a person wrote waits",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/beside-test.ts",
+      "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+    ],
+    "skeleton": "dc2ddf304ea55a7703062011039ada3bdb0e2f2e",
+    "frozen": [
+      "packages/naive/src/engine/program/beside-test.ts",
+      "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+      "packages/naive/src/engine/program/beside-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+  }
+}

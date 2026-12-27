@@ -91,6 +91,7 @@
 //   naive process yes <question> --by <person> [--set <field>=<value>]... | no <question> --by <person> [--why "<words>"]
 //                                                   answer one, named by the code beside it. Only a person answers, and at a
 //                                                   terminal the questions are put one at a time
+//   naive process rerun <run> [--from <step>] --by <person>  run a finished run again from one of its steps, or see its steps
 //   naive process now                               only what cannot wait, such as a system that is down
 //   naive process answers [<id>] | change <answer>  the answers you gave that you may change, and one of them asked again
 //   naive process retry|end <question> --by <person>  let a run that is out of tries go on, or end a run

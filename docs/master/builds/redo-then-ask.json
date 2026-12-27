@@ -1,0 +1,116 @@
+{
+  "id": "redo-then-ask",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-runs-again",
+  "decisions": [
+    "EE-543",
+    "EE-583",
+    "EE-597"
+  ],
+  "no_design": "It adds one rule to the agreed design of a run (docs/master/B15-programs/run-again.md): what a run that stands at a question does when a record it read changes, which EE-583 settles. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/redo",
+        "design_cfg": "rd-design.cfg",
+        "bug_cfgs": [
+          "rd-stands.cfg",
+          "rd-takes.cfg",
+          "rd-half.cfg",
+          "rd-late.cfg",
+          "rd-all.cfg",
+          "rd-forgets.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "rd-stands.cfg",
+        "case": "a run that is looked at does again what rests on the changed record, and then asks about that",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "rd-takes.cfg",
+        "case": "a yes to the old work is not taken: the work is done again, and asked about again",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "rd-half.cfg",
+        "case": "what a person approved earlier in the run stays in force, its new version is put to them first, and what follows is done again too",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "rd-late.cfg",
+        "case": "a record that changes again while a step is done again is not missed",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "rd-all.cfg",
+        "case": "a step that rests on nothing that changed is not done again",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "rd-forgets.cfg",
+        "case": "a program killed at eight moments while it does the steps again leaves nothing old to say yes to",
+        "test": "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change that leaves the work as it was asks nobody twice: the yes is taken",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a no to the new version leaves everything as it was, and the question that waited is put as before",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "it changes again while it is asked again, and is done again once more",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a new version the step's own check refuses opens its activity again, and does not end as done",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the work is done again before the person is asked again, by the same run",
+        "test": "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run out of tries goes on when a person changed what its stuck step reads, and what rests on it is done again first",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program's run that changed what the stuck step reads wakes nobody",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a retry a person gives does again what rests on a record that changed, whoever changed it",
+        "test": "packages/naive/src/engine/program/redo-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/redo-test.ts",
+      "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
+    ],
+    "skeleton": "d60d2bcae6cb8fd921f5b6119c86b41e1d1315fd",
+    "frozen": [
+      "packages/naive/src/engine/program/redo-test.ts",
+      "packages/naive/src/interfaces/tests/redo-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

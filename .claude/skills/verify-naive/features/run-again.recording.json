@@ -1,0 +1,128 @@
+{
+  "use": "run-again",
+  "who": "a founder on the first day",
+  "wants": "A founder runs a finished process again from one of its steps",
+  "commit": "136a98512c6b7d76d38721a3537eceac87b7cb39",
+  "changed": true,
+  "at": "2026-12-26T09:53:51.305Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start the first process, and it asks me something",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . 1.1.1",
+      "exit": 5,
+      "saw": "Question ge62e. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes ge62e --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no ge62e --by <you>   if you do not have it yet\n\nQuestion a74qq. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The customer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends; Identify political and regulatory factors.\n\n  What it needs:\n    who (needed): Who they are, specifically enough to find ten of them\n\n  naive process yes a74qq --by <you> --set who=\"...\"\n  naive process no a74qq --by <you>   if you do not have it yet\n\nQuestion 6drta. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The industry is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze and evaluate competition; Identify economic trends; Identify political and regulatory factors; Assess new technologies; Evaluate intellectual property.\n\n  What it needs:\n    name (needed)\n\n  naive process yes 6drta --by <you> --set name=\"...\"\n  naive process no 6drta --by <you>   if you do not have it yet\n\nQuestion 5a4hw. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes 5a4hw --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no 5a4hw --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I end it there, and it says how to run it again",
+      "at": [
+        "harness",
+        "runtime",
+        "decisions"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . end ge62e --by test-founder",
+      "exit": 1,
+      "saw": "Ended: Assess the external environment (1.1.1). Start it again with naive process 1.1.1, or from one of its steps with naive process rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask which steps it has",
+      "at": [
+        "harness",
+        "work-catalogue"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e",
+      "exit": 0,
+      "saw": "Assess the external environment (1.1.1). Name the step to run it again from:\n  1.1.1.1  Identify competitors, which that run did not finish\n  1.1.1.2  Analyze and evaluate competition, which that run did not finish\n  1.1.1.3  Identify potential product or service alternatives, which that run did not finish\n  1.1.1.4  Identify economic trends, which that run did not finish\n  1.1.1.5  Identify political and regulatory factors, which that run did not finish\n  1.1.1.6  Identify environmental factors, which that run did not finish\n  1.1.1.7  Identify social and cultural changes, which that run did not finish\n  1.1.1.8  Assess new technologies, which that run did not finish\n  1.1.1.9  Analyze demographics, which that run did not finish\n  1.1.1.10  Evaluate intellectual property, which that run did not finish\n\n  naive process rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e --from <step> --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My assistant tries to run it again in my name",
+      "at": [
+        "identity"
+      ],
+      "did": "env NAIVE_KEY=test-key-founders-ai node packages/naive/src/interfaces/cli/process.ts . rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e --from 1.1.1.2 --by test-founder",
+      "exit": 2,
+      "saw": "Not run again: only a person runs one again: an assistant is signed in here for test-founder.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I name a step it has not",
+      "at": [
+        "harness"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e --from 1.1.1.99 --by test-founder",
+      "exit": 2,
+      "saw": "1.1.1 has no step 1.1.1.99. Its steps are 1.1.1.1 (Identify competitors), 1.1.1.2 (Analyze and evaluate competition), 1.1.1.3 (Identify potential product or service alternatives), 1.1.1.4 (Identify economic trends), 1.1.1.5 (Identify political and regulatory factors), 1.1.1.6 (Identify environmental factors), 1.1.1.7 (Identify social and cultural changes), 1.1.1.8 (Assess new technologies), 1.1.1.9 (Analyze demographics), 1.1.1.10 (Evaluate intellectual property).",
+      "missing": []
+    },
+    {
+      "step": "Kill",
+      "says": "I run it again from one of its steps, and my computer dies on the way",
+      "at": [
+        "runtime",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e --from 1.1.1.2 --by test-founder   # killed once a row was there for: select 1 from run where rerun is not null",
+      "exit": null,
+      "saw": "",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "What is left is an open run that says it is a rerun",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select name, rerun ->> '\\''step'\\'' as step, rerun ->> '\\''by'\\'' as by, closed is null as open from run where rerun is not null'",
+      "exit": 0,
+      "saw": "name,step,by,open\n1.1.1#,1.1.1.2,test-founder,t",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start the process as I always do, and it goes on and asks me again",
+      "at": [
+        "harness",
+        "runtime"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . 1.1.1",
+      "exit": 5,
+      "saw": "Question ncd3d. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes ncd3d --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no ncd3d --by <you>   if you do not have it yet\n\nQuestion t7ebw. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The customer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends; Identify political and regulatory factors.\n\n  What it needs:\n    who (needed): Who they are, specifically enough to find ten of them\n\n  naive process yes t7ebw --by <you> --set who=\"...\"\n  naive process no t7ebw --by <you>   if you do not have it yet\n\nQuestion hh9ay. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  The industry is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze and evaluate competition; Identify economic trends; Identify political and regulatory factors; Assess new technologies; Evaluate intellectual property.\n\n  What it needs:\n    name (needed)\n\n  naive process yes hh9ay --by <you> --set name=\"...\"\n  naive process no hh9ay --by <you>   if you do not have it yet\n\nQuestion fxncu. Assess the external environment (1.1.1). Asked on 26 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes fxncu --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no fxncu --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask for the same once more while that one is open",
+      "at": [
+        "runtime"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/process.ts . rerun 6f707f83-c855-4b18-9a30-005a44f2dc3e --from 1.1.1.2 --by test-founder",
+      "exit": 2,
+      "saw": "1.1.1 is under way already, so nothing was run again. Answer or end what it asks first.",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "There are two runs: the first is over as it was, and the second is the rerun",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select closed is null as open, ended ->> '\\''outcome'\\'' as ended, rerun ->> '\\''from'\\'' = '\\''6f707f83-c855-4b18-9a30-005a44f2dc3e'\\'' as runs_the_first_again from run order by opened'",
+      "exit": 0,
+      "saw": "open,ended,runs_the_first_again\nf,failed,\nt,,t",
+      "missing": []
+    }
+  ]
+}

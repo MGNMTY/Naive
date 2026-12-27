@@ -155,6 +155,8 @@ With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` w
 - `--by` takes a first name where only one person of the business has it.
 - `naive process answers [<id>]` lists the answers you gave that you may change, and `naive process change <answer>` asks one of them again. The old answer stands until you give a new one.
 
+- `naive process rerun <run> [--from <step>] --by <you>` runs a finished run again from one of its steps ([the rules](../../../../docs/master/B15-programs/run-again.md#rules)). Ending a run prints its id. With no `--from` it lists the steps, and says which ones that run did not finish.
+
 At a terminal the questions are put one at a time and typed at; with `--json`, with no terminal or with an agent acting, only the flags answer.
 The code comes from what the question asks, so a second answer, or one to a question that has changed, is refused and never lands on the question after it.
 Only a person answers: `--by` or `MENTURA_PERSON` passes the same check a decision's approval does (`refusedPerson` in [`../engine/decisions.ts`](../engine/decisions.ts)), so an acting agent and a name the business does not list are refused.
