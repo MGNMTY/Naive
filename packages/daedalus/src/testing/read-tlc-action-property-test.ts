@@ -1,5 +1,5 @@
-// TLC names a broken action property, one of the form `[][A]_vars`, with a small p. The dated master record's
-// model breaks one (PastKept), and the canary must read it as that rule rather than as a run that could not start.
+// TLC names a broken action property, one of the form `[][A]_vars`, with a small p. The canary must read such a run as
+// the rule it broke, not as a run that could not start. The first line below is TLC 1.7.4's own, with its exit code 13.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readTlc } from "./case.ts";

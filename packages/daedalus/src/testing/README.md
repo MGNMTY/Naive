@@ -37,6 +37,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/read-tlc-action-property-test.ts` tests that a broken action property, which TLC reports with a small p, reads as the rule it broke; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/runner-at-once-test.ts` tests what cases running at once share and what they do not, with a stand-in process; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/canary-says-why-test.ts` tests that a case that cannot run says what ended it, still fails and runs once, with real processes that are killed; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/moved-files-test.ts` tests a case whose file moved; `node test.ts` runs it.

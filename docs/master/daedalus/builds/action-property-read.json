@@ -7,7 +7,7 @@
   "decisions": [
     "EE-359"
   ],
-  "no_design": "A bug fix with no design choice: one pattern that reads TLC's output also takes the small p TLC writes for a broken action property, so a model's bug config that breaks one can be a known-bad case. This record was written after the work, so the test never failed at the skeleton commit, which is only the first commit that holds this record, and the test is not listed as frozen. No message of Torian's asked for this fix. agreed_by names EE-359, the decision that makes the TLA+ bug paths cases of the canary, which the reader failed to serve.",
+  "no_design": "A bug fix with no design choice: one pattern that reads TLC's output also takes the small p TLC writes for a broken action property, so a model's bug config that breaks one can be a known-bad case. The same fix and test case were first written on 2026-12-26 on the branch of pull request 1749, before any plan or build record existed. This branch does them again in the right order: the test first, failing at the skeleton commit, and then the fix. No message of Torian's asked for this fix. agreed_by names EE-359, the standing decision that makes the TLA+ bug paths cases of the canary, which the reader failed to serve.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -27,8 +27,10 @@
     "acceptance": [
       "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
     ],
-    "skeleton": "eb3b51fd37061c4e731d526027d80a72b0a117a7",
-    "frozen": [],
+    "skeleton": "5cfc00ba33608a0d1eb05830981cd645f3bfa8d6",
+    "frozen": [
+      "packages/daedalus/src/testing/read-tlc-action-property-test.ts"
+    ],
     "agreed_by": "EE-359"
   }
 }
