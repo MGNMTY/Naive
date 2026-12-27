@@ -27,7 +27,7 @@ Up: [the master design](../README.md)
 
 Inside a business box on the hosted Naive platform, every fact lives in a record type declared on the venture graph ([B1](../B1-levels-0-to-6/README.md)). This view owns the rules that decide who owns each record type, where its stored data lives, how concurrent edits and agent drafts share a master record without colliding, how an owner change migrates stored state in one act, how write routes derive their lock and hold state from graph edges, and how of-record facts stay separate from mirrored outside facts.
 
-This view does not define the six element levels ([B1](../B1-levels-0-to-6/README.md)), the proofs of theorems T5 and T8 ([B3](../B3-theorems-t1-to-t8/README.md)), how derived values are computed ([B4](../B4-output-types-and-derivation/README.md)), how missing-record requests are deduplicated ([B8](../B8-inputs-import-fail-request/README.md)), how master documents render and snapshot master records ([B9](../B9-documents-and-snapshots/README.md)), or how Effect modules realize these rules ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md)).
+This view does not define the six element levels ([B1](../B1-levels-0-to-6/README.md)), the proofs of theorems T5 and T8 ([B3](../B3-theorems-t1-to-t8/README.md)), how derived values are computed ([B4](../B4-output-types-and-derivation/README.md)), how missing-record requests are deduplicated ([B8](../B8-inputs-import-fail-request/README.md)), how documents render and snapshot master records ([B9](../B9-documents-and-snapshots/README.md)), or how Effect modules realize these rules ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md)).
 
 ## 4. Black box
 
@@ -48,8 +48,8 @@ Each record type has one owner, and any step of the owner may write it (T5, deci
 
 ### 4.2 Where a record lives: one master record per process group
 
-- The only folder is the function. Inside it, each process group (level 2) is a view, its master document ([B9](../B9-documents-and-snapshots/README.md)), and has one master record behind it. The master record is a single JSON file.
-- Folders and files are named, never numbered. The name is the head-noun title of the process group, also used as the master document's title. APQC ids stay inside the modules.
+- The only folder is the function. Inside it, each process group (level 2) is a view, the cover of its set of documents ([B9](../B9-documents-and-snapshots/README.md), [EE-566](../../decisions/EE-566.json)), and has one master record behind it. The master record is a single JSON file.
+- Folders and files are named, never numbered. The name is the head-noun title of the process group, also used as the title of its set's cover. APQC ids stay inside the modules.
 - Names are unique within a function (decided 12-14 15:15Z). The check that enforces it is not built (owner F-master).
 - Each top-level key of a master record is a section, such as mission, values or vision. The section, not the file, is the unit that has state. Each section has its own lifecycle, owner check, gate hold, hash, lock and history line.
 - Where a record type lives follows its `data` category, already declared on every record type (EE-184, the master data management terms; "golden record" is MDM's name for a master record reconciled from two or more sources):
@@ -152,7 +152,7 @@ Built or not: the route node kind and its rule are built, and propagation derive
 
 Declared in [interface.json](interface.json):
 
-- **Uses:** [B1](../B1-levels-0-to-6/README.md) (element kind: levels and schema version pinning); [B8](../B8-inputs-import-fail-request/README.md) (request kind: record-type-addressed requests); [B9](../B9-documents-and-snapshots/README.md) (document kind: master documents and snapshots); [B12](../B12-authority-and-threat-model/README.md) (permission kind: door admission and mirrored observations); [B15](../B15-programs/README.md) (workflow-run kind: version pinning, person waits, retire); [C1](../C1-the-venture-and-the-13-functions/README.md) (start kind: rule R3 writer liveness).
+- **Uses:** [B1](../B1-levels-0-to-6/README.md) (element kind: levels and schema version pinning); [B8](../B8-inputs-import-fail-request/README.md) (request kind: record-type-addressed requests); [B9](../B9-documents-and-snapshots/README.md) (document kind: the documents of a set and snapshots); [B12](../B12-authority-and-threat-model/README.md) (permission kind: door admission and mirrored observations); [B15](../B15-programs/README.md) (workflow-run kind: version pinning, person waits, retire); [C1](../C1-the-venture-and-the-13-functions/README.md) (start kind: rule R3 writer liveness).
 - **Off-graph:** [B3](../B3-theorems-t1-to-t8/README.md) (T5, T8, R4); [B4](../B4-output-types-and-derivation/README.md) (derived records and snapshots); [B11](../B11-outcomes-and-cost-metering/README.md) (run bounds); [B18](../B18-the-business-folder/README.md) (business folder layout); [D2](../D2-element-and-record-type-modules-in-effect/README.md) (Effect record modules); [D4](../D4-durability-cluster-and-workers/README.md) (durable DoorEntity).
 - **Incoming requests:** R1 raised by A1 for the of-record or mirrored role and reconciliation item (EE-390).
 
