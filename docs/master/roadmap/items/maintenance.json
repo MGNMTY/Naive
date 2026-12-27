@@ -90,6 +90,7 @@
     "harness-and-email-design",
     "on-postgres-plan",
     "runs-on-postgres",
+    "rules-read-the-tables",
     "done-suite-plan",
     "done-suite",
     "done-rows-design",
