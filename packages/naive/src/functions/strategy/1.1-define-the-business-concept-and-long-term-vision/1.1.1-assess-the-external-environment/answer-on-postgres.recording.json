@@ -1,0 +1,127 @@
+{
+  "use": "answer-on-postgres",
+  "who": "a test founder whose business is kept on Postgres",
+  "wants": "A founder answers what a process asks, and Postgres keeps it",
+  "commit": "b10691641ab5f5b577e8675f0277af364638f5b4",
+  "changed": false,
+  "at": "2026-12-27T05:45:24.234Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start the first process, and Naive asks me for what it lacks",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.1",
+      "exit": 5,
+      "saw": "Question a9rn4. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes a9rn4 --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no a9rn4 --by <you>   if you do not have it yet\n\nQuestion gruxv. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The customer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends; Identify political and regulatory factors.\n\n  What it needs:\n    who (needed): Who they are, specifically enough to find ten of them\n\n  naive process yes gruxv --by <you> --set who=\"...\"\n  naive process no gruxv --by <you>   if you do not have it yet\n\nQuestion fr2yx. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The industry is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze and evaluate competition; Identify economic trends; Identify political and regulatory factors; Assess new technologies; Evaluate intellectual property.\n\n  What it needs:\n    name (needed)\n\n  naive process yes fr2yx --by <you> --set name=\"...\"\n  naive process no fr2yx --by <you>   if you do not have it yet\n\nQuestion uvtcb. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes uvtcb --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no uvtcb --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My AI tries to answer in my place",
+      "at": [
+        "identity"
+      ],
+      "did": "env NAIVE_KEY=test-key-founders-ai node packages/naive/src/interfaces/cli/naive.ts process yes gruxv --by test-founder --set 'who=TEST words of an AI'",
+      "exit": 2,
+      "saw": "Not answered: only a person answers a process: an assistant is signed in here for test-founder.",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "Nothing of it was kept",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select type, id, person, coalesce(via, '\\''nobody'\\'') as spoken_for_by, n, value->>'\\''who'\\'' as who, value->>'\\''statement'\\'' as statement from version where type <> '\\''request'\\'' order by type, n'",
+      "exit": 0,
+      "saw": "type,id,person,spoken_for_by,n,who,statement",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I give another name than the one my key is for, and I am told which one it is",
+      "at": [
+        "identity"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes gruxv --by 'Test Stranger' --set 'who=TEST words of a stranger'",
+      "exit": 2,
+      "saw": "Not answered: only a person answers a process: Test Stranger is not who is signed in here. This key is test-founder's: answer with --by test-founder.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I answer who the customer is",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes gruxv --by test-founder --set 'who=TEST customer: ten test people'",
+      "exit": 5,
+      "saw": "Your yes is recorded, test-founder.\n\n3 questions you have seen still wait: a9rn4, fr2yx, uvtcb. naive process shows them.",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "Postgres holds my answer in my name, once",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select type, id, person, coalesce(via, '\\''nobody'\\'') as spoken_for_by, n, value->>'\\''who'\\'' as who, value->>'\\''statement'\\'' as statement from version where type <> '\\''request'\\'' order by type, n'",
+      "exit": 0,
+      "saw": "type,id,person,spoken_for_by,n,who,statement\nicp,test-customer-ten-test-people,test-founder,nobody,1,TEST customer: ten test people,",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at what is still open",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "3 questions wait on you.\n\nQuestion a9rn4. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes a9rn4 --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no a9rn4 --by <you>   if you do not have it yet\n\nQuestion fr2yx. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The industry is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze and evaluate competition; Identify economic trends; Identify political and regulatory factors; Assess new technologies; Evaluate intellectual property.\n\n  What it needs:\n    name (needed)\n\n  naive process yes fr2yx --by <you> --set name=\"...\"\n  naive process no fr2yx --by <you>   if you do not have it yet\n\nQuestion uvtcb. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes uvtcb --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no uvtcb --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Kill",
+      "says": "I answer what the problem is, and the program dies once my answer is saved",
+      "at": [
+        "harness",
+        "records",
+        "runs"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process yes a9rn4 --by test-founder --set 'statement=TEST problem: test people lose a day a week' --set 'segment=TEST people with one test task'   # killed once a row was there for: select 1 from version where value->>'statement' like 'TEST problem%'",
+      "exit": null,
+      "saw": "",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I carry the process on, and it does not ask me again",
+      "at": [
+        "harness",
+        "runs"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.1",
+      "exit": 5,
+      "saw": "Question fr2yx. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  The industry is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze and evaluate competition; Identify economic trends; Identify political and regulatory factors; Assess new technologies; Evaluate intellectual property.\n\n  What it needs:\n    name (needed)\n\n  naive process yes fr2yx --by <you> --set name=\"...\"\n  naive process no fr2yx --by <you>   if you do not have it yet\n\nQuestion uvtcb. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes uvtcb --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no uvtcb --by <you>   if you do not have it yet\n\nQuestion vswbu. Assess the external environment (1.1.1). Asked on 27 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Identify competitors.\n\n  naive process yes vswbu --by <you>\n  naive process no vswbu --by <you>   to leave it for later",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "Both answers are there, each saved once",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select type, id, person, coalesce(via, '\\''nobody'\\'') as spoken_for_by, n, value->>'\\''who'\\'' as who, value->>'\\''statement'\\'' as statement from version where type <> '\\''request'\\'' order by type, n'",
+      "exit": 0,
+      "saw": "type,id,person,spoken_for_by,n,who,statement\nicp,test-customer-ten-test-people,test-founder,nobody,1,TEST customer: ten test people,\nvalidation-problem,problem,test-founder,nobody,1,,TEST problem: test people lose a day a week",
+      "missing": []
+    }
+  ]
+}
