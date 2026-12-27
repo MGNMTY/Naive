@@ -17,8 +17,9 @@ export type FieldOf<T> = Extract<keyof T, string>;
 /**
  * How the ids of the records an act may write begin. Several processes write one record type, such as a decision, and each
  * changes only its own. A process that says how its records are named is refused any other, so two of them never meet on one.
+ * One that can't list the names of its own says with `notIds` which records it leaves alone.
  */
-type Names = { readonly ids?: readonly [string, ...string[]] };
+type Names = { readonly ids?: readonly [string, ...string[]]; readonly notIds?: readonly [string, ...string[]] };
 /** In which states a task changes a record (EE-646): only while `field` is one of `is`. With `leaves`, its change is the hand-over, and leaves the record in one of those states and no other. */
 export type While = { readonly field: string; readonly is: readonly [string, ...string[]]; readonly leaves?: readonly [string, ...string[]] };
 /** The same, held to the fields of the type and the states it has. */
@@ -56,8 +57,11 @@ export const create = <T>(record: TypedHandle<T>, about: FieldOf<T> | "id" = "id
 export const modify = <T>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]], says: Names & { readonly while?: WhileOf<T> } = {}): ModifyAct => ({ act: "modify", record, place: placeOf(record), owns, ...says as Names & { readonly while?: While } });
 
 /** Why an act may not write a record with this id, or null when it may. Pure. */
-export const misnamed = (a: Act | undefined, id: string): string | null =>
-  !a?.ids || a.ids.some((start) => id.startsWith(start)) ? null : `the task writes only a ${a.record.id} whose id begins with ${a.ids.join(" or ")}, and ${id} does not`;
+export const misnamed = (a: Act | undefined, id: string): string | null => {
+  const begins = (starts: readonly string[]): boolean => starts.some((start) => id.startsWith(start));
+  if (a?.ids && !begins(a.ids)) return `the task writes only a ${a.record.id} whose id begins with ${a.ids.join(" or ")}, and ${id} does not`;
+  return a?.notIds && begins(a.notIds) ? `the task leaves alone a ${a.record.id} whose id begins with ${a.notIds.join(" or ")}, and ${id} does` : null;
+};
 
 /** Changes the named fields of a record an element of the task's own process raised, so two processes that each correct what they asked for never meet on one record. */
 export const modifyRaised = <T extends { readonly from?: unknown }>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]]): ModifyAct => ({ ...modify(record, owns), raisedHere: true });

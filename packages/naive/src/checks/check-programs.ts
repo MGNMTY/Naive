@@ -237,7 +237,7 @@ const changesOf = (p: Program, type: string, typed: (places: readonly string[]) 
 };
 /** What each modify act of a program changes of a type, one by one: its fields, how its records are named, in which states it writes, whether it changes only what its process raised, and whether only a person's answer writes it. Pure. */
 const stepsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly WriteStep[] => actsOn(p, type, typed).flatMap(({ act, answer }) => act?.act !== "modify" ? []
-  : [{ owns: act.owns, raised: act.raisedHere === true, asked: answer, ...(act.ids ? { ids: act.ids } : {}), ...(act.while ? { while: act.while } : {}) }]);
+  : [{ owns: act.owns, raised: act.raisedHere === true, asked: answer, ...(act.ids ? { ids: act.ids } : {}), ...(act.notIds ? { notIds: act.notIds } : {}), ...(act.while ? { while: act.while } : {}) }]);
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
   const ids = actsOn(p, type, typed).map(({ act }) => act?.ids ?? null);

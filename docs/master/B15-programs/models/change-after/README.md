@@ -16,7 +16,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 ## Where the code holds each action
 
 - `Raise` and `Reword`: [the two tasks of the process that made the record](../../../../../packages/naive/src/engine/program/change-after.ts#L57).
-- `Read` and `Close`: [the later process closes only what the task that did the work had read, as it read it](../../../../../packages/naive/src/engine/program/change-after.ts#L87), and [the door refuses the close when the words changed since](../../../../../packages/naive/src/engine/program/acts.ts#L98).
+- `Read` and `Close`: [the later process closes only what the task that did the work had read, as it read it](../../../../../packages/naive/src/engine/program/change-after.ts#L87), and [the door refuses the close when the words changed since](../../../../../packages/naive/src/engine/program/acts.ts#L102).
 - `Closer`: [the check on programs refuses a type nobody closes](../../../../../packages/naive/src/checks/check-programs.ts#L299).
 
 ## Runtime view: a requirement changes after its cost estimate was handed on

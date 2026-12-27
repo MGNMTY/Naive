@@ -26,7 +26,7 @@ import type { ProgramTrigger } from "./program/program.ts";
 import { causeEdges, namedApart, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
 /** One modify act as the check reads it (./program/acts.ts). */
-export interface WriteStep { readonly owns: readonly string[], readonly raised: boolean, readonly asked: boolean, readonly ids?: readonly string[], readonly while?: While }
+export interface WriteStep { readonly owns: readonly string[], readonly raised: boolean, readonly asked: boolean, readonly ids?: readonly string[], readonly notIds?: readonly string[], readonly while?: While }
 /** One record-state trigger as the controls read it (./program/program.ts): it waits for a state, or for one of its fields to change. */
 export type Wait = Pick<Extract<ProgramTrigger, { readonly kind: "record-state" }>, "state" | "fields" | "where" | "ids">;
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
@@ -156,10 +156,11 @@ export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]), tr
  * Whether two steps never undo each other because the record is handed on between them (EE-646): both say in which states of
  * one field they write, and either they share none, or one of them takes the record over, which is to say that its own change leaves it in
  * a state the other does not write in. The runner holds each to what it says at the write itself. Two steps whose
- * names fit no record of the other are apart as well. Pure.
+ * names fit no record of the other are apart as well, and so are two of which one changes only records the other leaves alone. Pure.
  */
 const handsOn = (x: WriteStep, y: WriteStep): boolean => {
-  if (namedApart(x.ids, y.ids)) return true;
+  const spares = (one: WriteStep, other: WriteStep): boolean => other.ids !== undefined && other.ids.every((id) => one.notIds?.some((start) => id.startsWith(start)));
+  if (namedApart(x.ids, y.ids) || spares(x, y) || spares(y, x)) return true;
   const v = x.while, w = y.while;
   if (!v || !w || v.field !== w.field) return false;
   const outOf = (states: readonly string[] | undefined, other: While): boolean => states !== undefined && !states.some((s) => other.is.includes(s));
