@@ -33,7 +33,7 @@ export const prompts = {
   },
   draftRegistration: {
     id: "draftRegistration",
-    text: "Read the validation plan and the pre-registrations that exist. For each open assumption that no pre-registration covers, write one pre-registration of status draft: the claim written so it can fail and what would show it false, who is studied and how they are found, what is asked or observed, each measure with the line it must pass and the date it is judged by, what does not count as evidence, and what the business does on a pass and on a fail. Leave registered_at and registered_by out, because only a person registers one. Never answer with a pre-registration that exists. If every open assumption is covered, answer with an empty array.",
+    text: "Read the validation plan and the pre-registrations that exist. For each open assumption that no pre-registration covers, write one pre-registration whose id begins with needs- and whose status is draft: the claim written so it can fail and what would show it false, who is studied and how they are found, what is asked or observed, each measure with the line it must pass and the date it is judged by, what does not count as evidence, and what the business does on a pass and on a fail. Leave registered_at and registered_by out, because only a person registers one. Never answer with a pre-registration that exists. If every open assumption is covered, answer with an empty array.",
   },
   captureNeeds: {
     id: "captureNeeds",
@@ -86,8 +86,9 @@ const needsCaptured: Check = {
 const REGISTRATION_FIELDS = ["id", "title", "status", "thesis", "assumptions", "method", "measures", "exclusions", "on_pass", "on_fail"] as const;
 /** What the model writes of the synthesis it drafts. */
 const SYNTHESIS_FIELDS = ["id", "status", "question", "population", "interviews", "findings", "conclusion", "limitations"] as const;
-/** How this process names the research syntheses it writes, so it never changes one another process wrote. */
+/** How this process names the pre-registrations and the research syntheses it writes, so it never changes one another process wrote. */
 const OURS = { ids: ["needs-"] } as const;
+const DRAFT_REGISTRATION = create(PreRegistration, "id", OURS);
 const DRAFT_SYNTHESIS = create(ResearchSynthesis, "id", OURS), APPROVE_SYNTHESIS = modify(ResearchSynthesis, ["status"], OURS);
 
 /** A synthesis of the customer's needs, whoever wrote it: every one but the record of a search that found no competitor, which is 1.1.1.1's. */
@@ -130,7 +131,7 @@ export const program = process(e1_1_2, {
       ),
       tasks: {
         "1.1.2.1.N1": task.worker.generate({ title: "Draft the validation plan", reads: ["strategy/problem", "strategy/icp", "product"], writes: "validation/plan", schema: "validation-plan.schema.json", prompt: prompts.planResearch }),
-        "1.1.2.1.N2": task.worker.generate({ title: "Draft a pre-registration for each assumption without one", reads: [ValidationPlan, Icp], mayRead: [PreRegistration], act: create(PreRegistration), fills: REGISTRATION_FIELDS, prompt: prompts.draftRegistration }),
+        "1.1.2.1.N2": task.worker.generate({ title: "Draft a pre-registration for each assumption without one", reads: [ValidationPlan, Icp], mayRead: [PreRegistration], act: DRAFT_REGISTRATION, fills: REGISTRATION_FIELDS, prompt: prompts.draftRegistration, refuse: (d) => misnamed(DRAFT_REGISTRATION, d.id) }),
         "1.1.2.1.N3": task.hole("Register each pre-registration", "a person task writes fixed fields, so it cannot write who registered it and when; a person registers it with naive prereg register"),
         "1.1.2.1.N4": task.hole("Hold the interviews and collect the feedback", "no task kind lets a person write a new record; a person writes each interview and feedback entry through the door"),
         "1.1.2.1.N5": task.hole("Write the pricing and the solution that were tested", "the view gives 1.1.2.1 both records for now and does not say what it writes in them (item P5)"),
