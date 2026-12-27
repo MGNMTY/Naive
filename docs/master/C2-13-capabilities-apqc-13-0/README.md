@@ -247,7 +247,7 @@ The points the December draft left open are settled on [the contract page](contr
 |---|---|---|
 | | Needs N1 to N8 are accepted as design. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
-| EE-585 | An improvement is a record type of its own, with the states EE-346 names. It replaces item 4 of EE-346. | Torian, 2026-12-23 05:51Z and 2026-12-26 15:52Z |
+| EE-621 | An improvement is a record type of its own, with the states EE-346 names. It replaces item 4 of EE-346. | Torian, 2026-12-23 05:51Z and 2026-12-26 15:52Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
 ## Gap table
@@ -282,7 +282,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#organizational-change) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second change is opened for one `project` while the first is still running |
+| 10 | answered | rule 1, for a second change opened for one `project` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#organizational-change) |
 | 12 | answered | [the events](kinds.md#organizational-change) |
 
@@ -299,7 +299,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#project-step) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second step of one `project` says the same `what` |
+| 10 | answered | rule 1, for a second step of one `project` that says the same `what` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#project-step) |
 | 12 | answered | [the events](kinds.md#project-step) |
 
@@ -316,7 +316,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#quality-characteristic) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second entry names the same `trait` of the same `of` |
+| 10 | answered | rule 1, for a second entry for the same `trait` of the same `of` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#quality-characteristic) |
 | 12 | answered | [the events](kinds.md#quality-characteristic) |
 
@@ -333,7 +333,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#content-group) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second group takes a `name`, or a word in `also_called`, that another group already has |
+| 10 | answered | rule 1, for the same group under another `name`, or under a word in `also_called` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#content-group) |
 | 12 | answered | [the events](kinds.md#content-group) |
 
@@ -350,7 +350,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#data-set) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second set covers the same `covers` and `period`, which may be a new gathering or the same one twice |
+| 10 | answered | rule 1, for the same subject over the same dates, by `covers` and `period` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#data-set) |
 | 12 | answered | [the events](kinds.md#data-set) |
 
@@ -367,7 +367,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#environmental-aspect) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second entry names the same `source` and the same effect |
+| 10 | answered | rule 1, for the same effect of the same `source` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#environmental-aspect) |
 | 12 | answered | [the events](kinds.md#environmental-aspect) |
 
@@ -384,7 +384,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#sustainability-topic) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second topic has the same `name`, or is part of another |
+| 10 | answered | rule 1, for the same subject under another `name` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#sustainability-topic) |
 | 12 | answered | [the events](kinds.md#sustainability-topic) |
 
@@ -401,7 +401,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#emergency-plan) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: a check for a second approved plan of one `place` |
+| 10 | answered | rule 1 and rule 2, for two plans of one `place`. A new version names the plan it replaces ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#emergency-plan) |
 | 12 | answered | [the events](kinds.md#emergency-plan) |
 
@@ -418,7 +418,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#ehs-event) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | answered | [no act of this kind](kinds.md#ehs-event) |
-| 10 | open | not built (owner F-master): what happens when two people report one event, by its `happened_on`, `time` and `place` |
+| 10 | answered | rule 1, for one event reported twice, by its `happened_on`, `time` and `place` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#ehs-event) |
 | 12 | open | not built: hiding the people on one event from other readers |
 
@@ -435,7 +435,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#process-improvement) |
 | 8 | open | not built: a deadline on `judge_on` |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built (owner F-master): what happens when a second improvement is opened for one `process` and one problem while the first is still being tried |
+| 10 | answered | rule 1, for a second improvement of one `process` for the same problem ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 | 11 | answered | [a person ends it](kinds.md#process-improvement) |
 | 12 | answered | [the events](kinds.md#process-improvement) |
 

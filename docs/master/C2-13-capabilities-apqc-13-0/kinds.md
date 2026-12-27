@@ -49,9 +49,9 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 The table's owner column for two kinds is older than this re-derivation. The placement rule gives the venture for `project`, because 13.2.3 and IT's 8.2.2 both write it, and 13.6 for `knowledge-article`, whose writers all sit in 13.6. The two contracts change with the build that declares those writers ([Open work](README.md#open-work)).
 
-## Improvement (EE-346, EE-585)
+## Improvement (EE-346, EE-621)
 
-An improvement of a process is a record of its own, a [`process-improvement`](kinds/process-improvement.json), and no longer a kind of project (EE-585).
+An improvement of a process is a record of its own, a [`process-improvement`](kinds/process-improvement.json), and no longer a kind of project (EE-621).
 Its states are the ones EE-346 names.
 When the work is too big for daily work, a project holds the work and the money, and the improvement names it.
 
@@ -189,7 +189,7 @@ It holds what people do at one place when something puts them in danger: who tak
 | 4 | answered | Every write needs `place`, `emergencies`, `in_charge` and `steps`, a first draft's too. The door refuses one without them and names what is missing ([the schema](../../../packages/naive/src/records/emergency-plan.schema.json)). When nobody is named to take charge, no plan is put forward and the person who runs the place is asked ([the input rules](../../../packages/naive/src/functions/capabilities/new-types.ts)) |
 | 5 | answered | A plan in review waits for a person to approve it. It stays in review and is not the plan in force ([Document.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)) |
 | 7 | answered | A wrong draft goes back from review with `revise`. An agent's change to an approved plan is held, and a person replaces the plan with `supersede` ([Document.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), [the rule on approved records](../../../packages/naive/src/engine/kinds/approved-edit.ts)) |
-| 10 | open | There is one plan for each place, and the door does not look for another approved plan for the same `place`: not built (owner F-master). Two writers of one plan are the same case as for the other nine kinds ([the router](../../../packages/naive/src/router/router.ts)) |
+| 10 | answered | Rules 1 and 2, for two plans of one `place`: both are kept, the first counts and a person is asked which stands. A new version names the plan it replaces, and the old one stays in force until the new one is approved ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)). Two writers of one plan are the same case as for the other nine kinds ([the router](../../../packages/naive/src/router/router.ts)) |
 | 11 | answered | A person retires a draft or an approved plan. A plan in review goes back to draft first ([Document.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)) |
 | 12 | answered | Only a person fires `approve`, `supersede` and `retire`. Code or a person fires `create`, `submit` and `revise`, and an agent's try is held ([Document.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)) |
 
