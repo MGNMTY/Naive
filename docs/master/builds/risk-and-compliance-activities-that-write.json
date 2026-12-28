@@ -10,7 +10,7 @@
     "EE-651",
     "EE-698"
   ],
-  "no_design": "Eleven activities the view already describes get the rule that writes their record. The view gains only the record types those outputs are.",
+  "no_design": "Eleven activities the view already describes get the rule that writes their record. The view gains only the record types those outputs are. The tests were first pushed on 2026-12-26 at a1c275b85, before the rules were written. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the rules were written. It shows that the tests fail without the rules, and not that they came first (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -21,7 +21,7 @@
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
     ],
-    "skeleton": "a1c275b85856f660637bae3770a33f08da0f04b1",
+    "skeleton": "03c2422a26b8b402e88d273445510aa5f03046fe",
     "frozen": [
       "packages/naive/src/functions/risk-and-compliance/what-an-activity-writes.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-values.ts",
