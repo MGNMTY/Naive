@@ -32,7 +32,7 @@ type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
   /** Every live record of a type. */
-  readonly read: (_type: string) => Does<readonly Rec[]>;
+  readonly read: (_type: string) => Effect.Effect<readonly Rec[], NaiveError, "kernel/Files">;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */

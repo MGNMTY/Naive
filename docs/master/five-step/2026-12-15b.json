@@ -494,6 +494,11 @@
       "why": "The owed names count (EE-483): record-type.ts said every owed name is on a list a check holds, and none was. The check reads the values the element and program modules export and groups the owed names by kind and function. Nothing on main reads them: a search of packages/ for isOwed finds the element metamodel, the prose printer and the importer, and no check."
     },
     {
+      "paths": "packages/naive/src/store/postgres/person-moves-test.ts",
+      "verdict": "keep",
+      "why": "One case needs an example of a record type with no lifecycle. When that type gets one, the example changes to another type and the assertion stays."
+    },
+    {
       "paths": "packages/naive/src/checks/owed-names.json",
       "verdict": "add",
       "why": "The committed report of check-owed-names.ts: how many names each function owes, per kind. The counts grow as element holes fill, so it is a report the check compares with the code and not a list that only goes down."
