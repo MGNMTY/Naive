@@ -23,6 +23,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
+| [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
 | [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. It refuses any version but 18. |
 | [`postgres-version-test.ts`](./postgres-version-test.ts) | Proves that refusal, and that a machine with several versions runs the tests on 18. |
 
