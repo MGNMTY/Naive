@@ -154,7 +154,7 @@
      "item": "The trend against earlier periods",
      "state": "partly",
      "fix": "other-record",
-     "note": "readings are appended and never edited, so the trend is computed from them in date order",
+     "note": "readings are appended and never edited, so the trend is computed from them in date order. Not in the source cited: it comes from the yearly supplier performance report template of Lincolnshire County Council, which asks for key trends.",
      "fields": [
       "metric-reading.value",
       "metric-reading.period_start"
@@ -165,7 +165,7 @@
      "item": "What delivering each service cost against what it was sold for",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-engagement.budget holds the price, and outside help is reached through assignments[].requisition and its purchase order. timesheet.entries[] names a customer and not the job, so it gains engagement, a service-engagement id; the drafted time-entry names the engagement, but only for employees, and the founder's and contractors' hours stay on the timesheet. spend-register names the function that uses a charge and no job, so other spend is left out of the margin",
+     "note": "service-engagement.budget holds the price, and outside help is reached through assignments[].requisition and its purchase order. timesheet.entries[] names a customer and not the job, so it gains engagement, a service-engagement id; the drafted time-entry names the engagement, but only for employees, and the founder's and contractors' hours stay on the timesheet. spend-register names the function that uses a charge and no job, so other spend is left out of the margin. Not in the source cited: it comes from our own element, which computes engagement margin.",
      "fields": [
       "service-engagement.budget",
       "service-engagement.assignments[].requisition",
@@ -180,7 +180,7 @@
      "item": "Why each missed target was missed",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-run holds it in shortfall.cause, shortfall.caused_by, shortfall.service_level and shortfall.target, which 5.3.3 and 5.3.4 write",
+     "note": "service-run holds it in shortfall.cause, shortfall.caused_by, shortfall.service_level and shortfall.target, which 5.3.3 and 5.3.4 write. Not in the source cited: it comes from our own element, which reads the service run.",
      "fields": [
       "service-run.shortfall.cause",
       "service-run.shortfall.caused_by",
@@ -228,7 +228,7 @@
      "item": "How well each service met what was promised",
      "state": "partly",
      "fix": "other-record",
-     "note": "computed from the readings of the metric each target names, set beside the target; service-level.offer says which service the promise covers",
+     "note": "computed from the readings of the metric each target names, set beside the target; service-level.offer says which service the promise covers. Not in the source cited: it comes from our own element, which weighs service performance.",
      "fields": [
       "service-level.offer",
       "service-level.targets[].metric",
@@ -241,7 +241,7 @@
      "item": "What each service earns after the cost of delivering it",
      "state": "partly",
      "fix": "add-field",
-     "note": "computed from the price of its jobs less the hours and spend on them; service-engagement.offer says which service a job is, but the hours name a customer and not a job, so timesheet.entries[] gains engagement, a service-engagement id. The drafted time-entry names the engagement for employees only",
+     "note": "computed from the price of its jobs less the hours and spend on them; service-engagement.offer says which service a job is, but the hours name a customer and not a job, so timesheet.entries[] gains engagement, a service-engagement id. The drafted time-entry names the engagement for employees only. Not in the source cited: it comes from our own element, which weighs engagement margin.",
      "fields": [
       "service-engagement.offer",
       "service-engagement.budget",
@@ -253,7 +253,7 @@
      "item": "What customers say about each service",
      "state": "partly",
      "fix": "add-field",
-     "note": "a response names its survey, customer and support case but not the job it is about, so an answer cannot be traced to a service; survey-response gains engagement, a service-engagement id",
+     "note": "a response names its survey, customer and support case but not the job it is about, so an answer cannot be traced to a service; survey-response gains engagement, a service-engagement id. Not in the source cited: it comes from our own element, which weighs survey responses.",
      "fields": [
       "survey-response.answers[].score",
       "survey-response.answers[].text"
@@ -287,7 +287,7 @@
      "item": "The work each decision starts, who leads it and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "an initiative holds the owner, the end date and the goals it serves",
+     "note": "an initiative holds the owner, the end date and the goals it serves. Not in the source cited: it comes from our own element, which starts the work a decision asks for.",
      "fields": [
       "strategic-initiative.name",
       "strategic-initiative.owner",
@@ -299,7 +299,7 @@
      "item": "When each service is reviewed next",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.review_due holds the date; this activity writes no offer",
+     "note": "service-offer.review_due holds the date; this activity writes no offer. Not in the source cited: it comes from the process page HIFIS publishes with the checklist.",
      "fields": [
       "service-offer.review_due"
      ],
@@ -332,7 +332,7 @@
      "item": "Who is asked, and when the survey opens and closes",
      "state": "partly",
      "fix": "other-record",
-     "note": "audience says who it goes to in a sentence, with an open and a close date",
+     "note": "audience says who it goes to in a sentence, with an open and a close date. Not in the source cited: it comes from APQC's definition of the activity, which asks the customer for feedback.",
      "fields": [
       "survey.audience",
       "survey.opens",
@@ -386,7 +386,7 @@
      "item": "Who reads the answers and acts on a poor one",
      "state": "partly",
      "fix": "other-record",
-     "note": "owner answers for the survey; what is then done about a poor answer is a corrective action with trigger complaint",
+     "note": "owner answers for the survey; what is then done about a poor answer is a corrective action with trigger complaint. Not in the source cited: it comes from our own element, which acts on a poor answer.",
      "fields": [
       "survey.owner"
      ],
@@ -453,7 +453,7 @@
      "item": "When the targets hold and what does not count against them",
      "state": "held",
      "fix": null,
-     "note": "service_hours carries the time zone, and exclusions lists what is left out",
+     "note": "service_hours carries the time zone, and exclusions lists what is left out. Not in the source cited: it comes from service level agreements in general, such as the template of the US Centers for Medicare and Medicaid Services, which has exceptions.",
      "fields": [
       "service-level.service_hours",
       "service-level.exclusions[]"
@@ -475,7 +475,7 @@
      "item": "The business goal each target serves",
      "state": "partly",
      "fix": "other-record",
-     "note": "metric.goal names the goal a figure serves; service-level names none, and reads it through the metric its target points at",
+     "note": "metric.goal names the goal a figure serves; service-level names none, and reads it through the metric its target points at. Not in the source cited: it comes from our own element, which links a target to a goal.",
      "fields": [
       "metric.goal"
      ],
@@ -485,7 +485,7 @@
      "item": "Who answers for the targets and from what date they apply",
      "state": "held",
      "fix": null,
-     "note": "owner and effective_from, with effective_to when they lapse",
+     "note": "owner and effective_from, with effective_to when they lapse. Not in the source cited: it comes from our own element, which names an owner and a date.",
      "fields": [
       "service-level.owner",
       "service-level.effective_from"
@@ -598,7 +598,7 @@
      "item": "The skills one delivery of each service takes, and the hours of each",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[] holds each skill one sale takes, with its level and hours; duration_days is elapsed time and not work. This activity writes no offer",
+     "note": "service-offer.skills[] holds each skill one sale takes, with its level and hours; duration_days is elapsed time and not work. This activity writes no offer. Not in the source cited: it comes from our service offer, which holds the hours of each skill; the source counts posts by role.",
      "fields": [
       "service-offer.skills[].skill",
       "service-offer.skills[].level",
@@ -610,7 +610,7 @@
      "item": "How many deliveries are expected over the period",
      "state": "partly",
      "fix": "add-field",
-     "note": "a demand forecast has lines by period and product, and one product may have several services; forecast.lines[] gains offer, a service-offer id",
+     "note": "a demand forecast has lines by period and product, and one product may have several services; forecast.lines[] gains offer, a service-offer id. Not in the source cited: it comes from our forecast of demand; the source counts posts by role.",
      "fields": [
       "forecast.lines[].period",
       "forecast.lines[].quantity",
@@ -635,7 +635,7 @@
      "item": "What each person is able to do, and how well",
      "state": "partly",
      "fix": "other-record",
-     "note": "held_by[] names who holds a skill, at which level and on what evidence",
+     "note": "held_by[] names who holds a skill, at which level and on what evidence. Not in the source cited: it comes from our skill record; the source describes roles and not people.",
      "fields": [
       "skill.held_by[].person",
       "skill.held_by[].level"
@@ -740,7 +740,7 @@
      "item": "How much each supplier can provide, and how soon",
      "state": "partly",
      "fix": "add-field",
-     "note": "the drafted supplier-capacity holds how much in average, highest, lowest and promised. supplier.lead_time_days already holds how soon and moq the smallest order, but not the most it can provide",
+     "note": "the drafted supplier-capacity holds how much in average, highest, lowest and promised. supplier.lead_time_days already holds how soon and moq the smallest order, but not the most it can provide. Not in the source cited: it comes from our own element, which reads the supplier.",
      "fields": [
       "supplier.lead_time_days",
       "supplier.moq"
@@ -751,7 +751,7 @@
      "item": "Which suppliers have no stand-in",
      "state": "partly",
      "fix": "other-record",
-     "note": "single_source is true when nobody else is approved to supply the same thing",
+     "note": "single_source is true when nobody else is approved to supply the same thing. Not in the source cited: it comes from our own element, which reads the supplier.",
      "fields": [
       "supplier.single_source"
      ],
@@ -761,7 +761,7 @@
      "item": "What a supplier contract forbids or caps",
      "state": "partly",
      "fix": "other-record",
-     "note": "terms[] holds each prohibition or obligation with the side it binds; the contract finds its supplier by counterparty",
+     "note": "terms[] holds each prohibition or obligation with the side it binds; the contract finds its supplier by counterparty. Not in the source cited: it comes from our own element, which reads the supplier contract.",
      "fields": [
       "contract.terms[].kind",
       "contract.terms[].text"
@@ -772,7 +772,7 @@
      "item": "What is done when a supplier fails",
      "state": "partly",
      "fix": "other-record",
-     "note": "dependencies[] marks a single way in and steps[] is what to do on the day",
+     "note": "dependencies[] marks a single way in and steps[] is what to do on the day. Not in the source cited: it comes from our own element, which reads the supplier.",
      "fields": [
       "continuity-plan.dependencies[].single_point",
       "continuity-plan.steps[].step"
@@ -822,7 +822,7 @@
      "item": "What sets a delivery going",
      "state": "partly",
      "fix": "other-record",
-     "note": "trigger is the event that starts a run, such as a signed contract",
+     "note": "trigger is the event that starts a run, such as a signed contract. Not in the source cited: it comes from our own element, whose start condition it is.",
      "fields": [
       "process.trigger"
      ],
@@ -832,7 +832,7 @@
      "item": "What must be in hand before work starts",
      "state": "held",
      "fix": null,
-     "note": "what the client must provide first",
+     "note": "what the client must provide first. Not in the source cited: it comes from our own element, whose inputs it is.",
      "fields": [
       "service-offer.prerequisites[]"
      ]
@@ -909,7 +909,7 @@
      "item": "How the procedure did against its targets",
      "state": "partly",
      "fix": "other-record",
-     "note": "a metric can measure one process by id, and its readings are kept in order; process.measures holds only the latest figures",
+     "note": "a metric can measure one process by id, and its readings are kept in order; process.measures holds only the latest figures. Not in the source cited: it comes from our own element, which reads the figures of the procedure.",
      "fields": [
       "metric-reading.value",
       "metric-reading.as_of"
@@ -941,7 +941,7 @@
      "item": "What could go wrong with the change, and how the old way is put back",
      "state": "partly",
      "fix": "other-record",
-     "note": "risk_level is what could go wrong, judged before approval, and rollback says how it is undone and the point after which it cannot be",
+     "note": "risk_level is what could go wrong, judged before approval, and rollback says how it is undone and the point after which it cannot be. Not in the source cited: it comes from our own element, whose change template asks for it.",
      "fields": [
       "change-request.risk_level",
       "change-request.rollback"
@@ -952,7 +952,7 @@
      "item": "That the changed procedure was tried and worked",
      "state": "partly",
      "fix": "other-record",
-     "note": "outcome is how it went, reviewed after it was applied",
+     "note": "outcome is how it went, reviewed after it was applied. Not in the source cited: it comes from guidance QA/G-6 of the US Environmental Protection Agency, section 2.2.",
      "fields": [
       "change-request.outcome"
      ],
@@ -1026,7 +1026,7 @@
      "item": "The equipment and software the service needs",
      "state": "held",
      "fix": null,
-     "note": "equipment[] lists each thing the service needs and how many, as a need; the thing the business has that fills it is not part of a requirement",
+     "note": "equipment[] lists each thing the service needs and how many, as a need; the thing the business has that fills it is not part of a requirement. Not in the source cited: it comes from the program requirements exhibit of the Minnesota Department of Commerce.",
      "fields": [
       "service-offer.equipment[].what",
       "service-offer.equipment[].quantity"
@@ -1036,7 +1036,7 @@
      "item": "The network and systems that must be working there",
      "state": "partly",
      "fix": "other-record",
-     "note": "an IT service lists the systems it runs on and the hours it is kept up; kind internal covers one the business runs for its own work",
+     "note": "an IT service lists the systems it runs on and the hours it is kept up; kind internal covers one the business runs for its own work. Not in the source cited: it comes from the program requirements exhibit of the Minnesota Department of Commerce.",
      "fields": [
       "service.name",
       "service.configuration_items[]",
@@ -1048,7 +1048,7 @@
      "item": "Who may enter each place or area",
      "state": "partly",
      "fix": "other-record",
-     "note": "a grant names the holder, the site and the areas it opens",
+     "note": "a grant names the holder, the site and the areas it opens. Not in the source cited: it comes from the program requirements exhibit of the Minnesota Department of Commerce.",
      "fields": [
       "access-grant.holder",
       "access-grant.site",
@@ -1060,7 +1060,7 @@
      "item": "What it costs to make the place usable",
      "state": "partly",
      "fix": "other-record",
-     "note": "fit_out is the cost of making a place usable, beside the rent and other costs",
+     "note": "fit_out is the cost of making a place usable, beside the rent and other costs. Not in the source cited: it comes from our own element, which weighs the cost.",
      "fields": [
       "property-option.fit_out.value",
       "property-option.other_costs[].amount.value"
@@ -1071,7 +1071,7 @@
      "item": "The places weighed and why this one was chosen",
      "state": "partly",
      "fix": "other-record",
-     "note": "each option is scored against the written requirement line by line, staying remote included, and the one taken points at its lease",
+     "note": "each option is scored against the written requirement line by line, staying remote included, and the one taken points at its lease. Not in the source cited: it comes from our own element, which says why a place was chosen.",
      "fields": [
       "property-option.requirements_met[].met",
       "property-option.requirements_met[].note"
@@ -1144,7 +1144,7 @@
      "item": "The hours of delivery work each deal would bring",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed.",
+     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed. Not in the source cited: it comes from our own element, which plans delivery hours from the deals.",
      "fields": [
       "service-offer.skills[].hours",
       "service-solution.opportunity",
@@ -1204,7 +1204,7 @@
      "item": "The work already promised on open jobs, by due date",
      "state": "partly",
      "fix": "other-record",
-     "note": "deliverables[] holds what is due, when, and in effort[] the planned hours per skill where they differ from the offer's; this activity writes no engagement",
+     "note": "deliverables[] holds what is due, when, and in effort[] the planned hours per skill where they differ from the offer's; this activity writes no engagement. Not in the source cited: it comes from our own element, which splits demand into open jobs and open deals.",
      "fields": [
       "service-engagement.deliverables[].due",
       "service-engagement.deliverables[].status",
@@ -1217,7 +1217,7 @@
      "item": "The new work expected from open deals",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. The sum also needs the chance and which service the deal is for, and neither is held. Marketing and Sales proposes opportunity.win_probability and opportunity.service (a service-offer id), not agreed yet.",
+     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. The sum also needs the chance and which service the deal is for, and neither is held. Marketing and Sales proposes opportunity.win_probability and opportunity.service (a service-offer id), not agreed yet. Not in the source cited: it comes from our own element, which splits demand into open jobs and open deals.",
      "fields": [
       "opportunity.pipeline_stage",
       "opportunity.expected_close"
@@ -1250,7 +1250,7 @@
      "item": "How sure the figures are, as a low and a high",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.scenario names a case such as base or downside, and a line has one quantity. forecast.lines[] gains low and high (two numbers in the line's own measure).",
+     "note": "forecast.scenario names a case such as base or downside, and a line has one quantity. forecast.lines[] gains low and high (two numbers in the line's own measure). Not in the source cited: it comes from our own element, which says how sure a figure is.",
      "fields": [],
      "holder": "forecast"
     }
@@ -1340,7 +1340,7 @@
      "item": "The solution discussed and what was agreed",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction.outcome holds what was said or agreed in the customer's own words, and interaction.opportunity ties it to the deal whose next_step carries on from it.",
+     "note": "interaction.outcome holds what was said or agreed in the customer's own words, and interaction.opportunity ties it to the deal whose next_step carries on from it. Not in the source cited: it comes from APQC's definition of the activity.",
      "fields": [
       "interaction.outcome",
       "interaction.opportunity"
@@ -1375,7 +1375,7 @@
      "item": "Why the agreed figure moves away from the baseline",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.reasons[] holds the claims for and against with citations, and candidates[].why the case for each view.",
+     "note": "decision-record.reasons[] holds the claims for and against with citations, and candidates[].why the case for each view. Not in the source cited: it comes from our own element, which asks why the figure moves.",
      "fields": [
       "decision-record.reasons[]",
       "decision-record.candidates[].why"
@@ -1398,7 +1398,7 @@
      "item": "What was agreed to be taken for granted",
      "state": "partly",
      "fix": "other-record",
-     "note": "forecast.assumptions[] holds it on the forecast that is approved.",
+     "note": "forecast.assumptions[] holds it on the forecast that is approved. Not in the source cited: it comes from our own element, which asks what was assumed.",
      "fields": [
       "forecast.assumptions[]"
      ],
@@ -1418,7 +1418,7 @@
      "item": "Who agreed it and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.provenance.approved_by and decided_at hold it, and decides.path names the forecast it settles. forecast.status approved says that it was agreed, not by whom.",
+     "note": "decision-record.provenance.approved_by and decided_at hold it, and decides.path names the forecast it settles. forecast.status approved says that it was agreed, not by whom. Not in the source cited: it comes from our own element, which asks who agreed.",
      "fields": [
       "decision-record.provenance.approved_by",
       "decision-record.decided_at",
@@ -1442,7 +1442,7 @@
      "item": "The skills each service takes and the hours of each",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[] ties a service to each skill with its level and hours; this activity writes no offer",
+     "note": "service-offer.skills[] ties a service to each skill with its level and hours; this activity writes no offer. Not in the source cited: it comes from our service offer, which holds the hours of each skill; the source counts people and competencies.",
      "fields": [
       "service-offer.skills[].skill",
       "service-offer.skills[].level",
@@ -1454,7 +1454,7 @@
      "item": "The skills and hours that current jobs still need, and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "deliverables[].effort[] holds the planned hours per skill, beside due and status; this activity writes no engagement",
+     "note": "deliverables[].effort[] holds the planned hours per skill, beside due and status; this activity writes no engagement. Not in the source cited: it comes from our jobs, which hold the hours promised; the source counts people and competencies.",
      "fields": [
       "service-engagement.deliverables[].effort[].skill",
       "service-engagement.deliverables[].effort[].hours",
@@ -1479,7 +1479,7 @@
      "item": "The hours each person has free for delivery work",
      "state": "partly",
      "fix": "add-field",
-     "note": "people.people[].hours_per_week is all the time a person gives the business, selling and running it included. people.people[] gains overhead_hours_per_week (a number), the field the capacity review also needs; delivery hours are what is left, less service-engagement.assignments[].hours_per_week already promised, and are never stored.",
+     "note": "people.people[].hours_per_week is all the time a person gives the business, selling and running it included. people.people[] gains overhead_hours_per_week (a number), the field the capacity review also needs; delivery hours are what is left, less service-engagement.assignments[].hours_per_week already promised, and are never stored. Not in the source cited: it comes from our people list and jobs; the source counts people and competencies.",
      "fields": [
       "people.people[].hours_per_week"
      ],
@@ -1676,7 +1676,7 @@
      "item": "How the change will be judged to have worked",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.outcomes[] holds the outcome expected, how it is checked and by when.",
+     "note": "decision-record.outcomes[] holds the outcome expected, how it is checked and by when. Not in the source cited: it comes from our own element, which asks how a change will be judged.",
      "fields": [
       "decision-record.outcomes[].projected",
       "decision-record.outcomes[].measure",
@@ -1769,7 +1769,7 @@
      "item": "The error that is acceptable and what happens past it",
      "state": "partly",
      "fix": "other-record",
-     "note": "metric.target, bands and decision_criteria hold the line and what the business would do differently.",
+     "note": "metric.target, bands and decision_criteria hold the line and what the business would do differently. Not in the source cited: it comes from our own element, which sets the error that is acceptable.",
      "fields": [
       "metric.target.value",
       "metric.bands.warning",
@@ -1794,7 +1794,7 @@
      "item": "Each skill by one name, with the other names people use for it",
      "state": "partly",
      "fix": "other-record",
-     "note": "skill.name and skill.alt_names hold both; Human Capital writes the skill register and this activity only asks it for a change",
+     "note": "skill.name and skill.alt_names hold both; Human Capital writes the skill register and this activity only asks it for a change. Not in the source cited: it comes from our skill record, which holds the other names; the source has the one name.",
      "fields": [
       "skill.name",
       "skill.alt_names[]"
@@ -1825,7 +1825,7 @@
      "item": "Which services call for the skill, and at which level",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[] names each skill with the level; skill.needed_by names a role and never a service, and which services call for a skill is read back from the offers",
+     "note": "service-offer.skills[] names each skill with the level; skill.needed_by names a role and never a service, and which services call for a skill is read back from the offers. Not in the source cited: it comes from APQC's definition of the activity, the skills needed to perform services.",
      "fields": [
       "service-offer.skills[].skill",
       "service-offer.skills[].level"
@@ -1836,7 +1836,7 @@
      "item": "Whether the skill is proposed, in use or retired, and when it last changed",
      "state": "partly",
      "fix": "other-record",
-     "note": "skill.status and skill.updated hold both; the activity does not write the record",
+     "note": "skill.status and skill.updated hold both; the activity does not write the record. Not in the source cited: it comes from the word manage in the activity's name.",
      "fields": [
       "skill.status",
       "skill.updated"
@@ -1859,7 +1859,7 @@
      "item": "The jobs the plan covers, with what each owes and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "title, start and end name the job and its dates, and deliverables[] holds what is owed in description and by when in due; the activity reads that record and does not write it",
+     "note": "title, start and end name the job and its dates, and deliverables[] holds what is owed in description and by when in due; the activity reads that record and does not write it. Not in the source cited: it comes from APQC's definition of the activity, services for the customer.",
      "fields": [
       "service-engagement.title",
       "service-engagement.start",
@@ -1909,7 +1909,7 @@
      "item": "The equipment set aside for the job",
      "state": "partly",
      "fix": "other-record",
-     "note": "an assignment whose holder is a fixed-asset keeps the item for the job over its dates; fixed-asset.custodian only says who has it",
+     "note": "an assignment whose holder is a fixed-asset keeps the item for the job over its dates; fixed-asset.custodian only says who has it. Not in the source cited: it comes from APQC's definition of the activity, physical resources.",
      "fields": [
       "service-engagement.assignments[].holder.kind",
       "service-engagement.assignments[].holder.id"
@@ -1936,7 +1936,7 @@
    "document": "Capacity plan with a decision on each gap",
    "alternative": "Gap decision paper, one page per gap",
    "basis": "sourced",
-   "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Capacity_Plan",
+   "source": "https://doa.alaska.gov/dop/fileadmin/StatewidePlanning/pdf/WorkforcePlanningStepIIIClosetheGap.pdf",
    "writes": [],
    "contents": [
     {
@@ -1954,7 +1954,7 @@
      "item": "The usual hours of each skill that one sale of a service takes",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[] holds the hours of each skill one sale takes; this activity writes no offer",
+     "note": "service-offer.skills[] holds the hours of each skill one sale takes; this activity writes no offer. Not in the source cited: it comes from our service offer, which holds the hours of each skill.",
      "fields": [
       "service-offer.skills[].skill",
       "service-offer.skills[].hours"
@@ -2000,7 +2000,7 @@
      "item": "What each way costs and how soon it would help",
      "state": "partly",
      "fix": "add-field",
-     "note": "candidates[].evidence can cite a requisition or a training plan that has a cost, but putting off or turning down has no such record. The drafted ranking weighs the ways on one list for a decision and holds what each costs in items[].cost; it lacks items[].ready_by, the day each would start to help.",
+     "note": "candidates[].evidence can cite a requisition or a training plan that has a cost, but putting off or turning down has no such record. The drafted ranking weighs the ways on one list for a decision and holds what each costs in items[].cost; it lacks items[].ready_by, the day each would start to help. Not in the source cited: it comes from our decision record for the cost; the source has only the completion date.",
      "fields": [
       "decision-record.candidates[].why",
       "decision-record.candidates[].evidence[]"
@@ -2081,7 +2081,7 @@
      "item": "How much help is wanted and what it should cost",
      "state": "partly",
      "fix": "other-record",
-     "note": "quantity with unit holds the hours or days and estimated_total the cost; Supply Chain owns the requisition and this activity does not declare the write",
+     "note": "quantity with unit holds the hours or days and estimated_total the cost; Supply Chain owns the requisition and this activity does not declare the write. Not in the source cited: it comes from APQC's definition of the activity and an ordinary purchase request.",
      "fields": [
       "requisition.lines[].quantity",
       "requisition.lines[].unit",
@@ -2094,7 +2094,7 @@
      "item": "Which supplier or partner is asked",
      "state": "partly",
      "fix": "other-record",
-     "note": "suggested_supplier holds a supplier id, and a partner who does paid work is a supplier too, since partner and supplier both point to one party; the activity does not write it",
+     "note": "suggested_supplier holds a supplier id, and a partner who does paid work is a supplier too, since partner and supplier both point to one party; the activity does not write it. Not in the source cited: it comes from APQC's definition of the activity.",
      "fields": [
       "requisition.suggested_supplier"
      ],
@@ -2140,7 +2140,7 @@
      "item": "Which services stop without it",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-system holds it in offer and parts[], which 5.3.1 and 5.3.2 write",
+     "note": "service-system holds it in offer and parts[], which 5.3.1 and 5.3.2 write. Not in the source cited: it comes from the point of the activity, which is to say what is critical.",
      "fields": [
       "service-system.offer",
       "service-system.parts[]"
@@ -2195,7 +2195,7 @@
      "item": "The most the supplier can take on, and how soon",
      "state": "partly",
      "fix": "other-record",
-     "note": "supplier.lead_time_days holds how soon, and moq is the least they accept, not the most. The drafted supplier-capacity holds the most in highest, with unit, per and the day it was stated, and in promised how much of it is kept for the business",
+     "note": "supplier.lead_time_days holds how soon, and moq is the least they accept, not the most. The drafted supplier-capacity holds the most in highest, with unit, per and the day it was stated, and in promised how much of it is kept for the business. Not in the source cited: it comes from APQC's definition of the activity, the supplier threshold.",
      "fields": [
       "supplier.lead_time_days"
      ],
@@ -2260,7 +2260,7 @@
      "item": "The hours really worked on each job, next to the hours planned",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-engagement.assignments[].hours_per_week holds the hours planned; timesheet.entries[] names the customer and not the job, so two jobs for one customer run together. The drafted time-entry holds the engagement for employees' hours, but by its own definition not the founder's or a contractor's, which stay on the timesheet, so timesheet.entries[] gains engagement, a service-engagement id",
+     "note": "service-engagement.assignments[].hours_per_week holds the hours planned; timesheet.entries[] names the customer and not the job, so two jobs for one customer run together. The drafted time-entry holds the engagement for employees' hours, but by its own definition not the founder's or a contractor's, which stay on the timesheet, so timesheet.entries[] gains engagement, a service-engagement id. Not in the source cited: it comes from the word monitor in the activity's name.",
      "fields": [
       "timesheet.entries[].hours",
       "timesheet.entries[].customer",
@@ -2297,7 +2297,7 @@
      "item": "What is asked for when a week is overfull, and the answer",
      "state": "partly",
      "fix": "other-record",
-     "note": "the overfull weeks are computed; request can ask Human Capital for a shift-schedule change with wants, about and status, and this activity's element names only a request kind that has no module yet",
+     "note": "the overfull weeks are computed; request can ask Human Capital for a shift-schedule change with wants, about and status, and this activity's element names only a request kind that has no module yet. Not in the source cited: it comes from our own element, which raises an overfull week.",
      "fields": [
       "request.wants",
       "request.about",
@@ -2389,7 +2389,7 @@
      "item": "The money and working hours it may use",
      "state": "partly",
      "fix": "other-record",
-     "note": "training-plan holds a cost per action, the budget and hours_allowed for the period; the total planned is added up from the actions.",
+     "note": "training-plan holds a cost per action, the budget and hours_allowed for the period; the total planned is added up from the actions. Not in the source cited: it comes from our training plan, which holds a budget and the hours allowed.",
      "fields": [
       "training-plan.actions[].cost",
       "training-plan.budget",
@@ -2406,7 +2406,7 @@
    "document": "Training guide for a service, with the trainee's exercise",
    "alternative": "Recorded walkthrough of the service with a short written exercise",
    "basis": "sourced",
-   "source": "https://mwc.umn.edu/wp-content/uploads/2023/08/Develop-an-Exercise-Developer-Guide.pdf",
+   "source": "https://attcnetwork.org/wp-content/uploads/2020/06/MI-for-Support-Staff-Facilitator-Guide-5.1.20.pdf",
    "writes": [],
    "contents": [
     {
@@ -2476,7 +2476,7 @@
      "item": "Where the guide is kept, and what it was built from so it is redone when the service changes",
      "state": "partly",
      "fix": "other-record",
-     "note": "artifact holds the format, the place and each source record with its hash, so a guide whose service or procedure has moved is flagged stale; knowledge-article.review_due covers one answer, not the guide.",
+     "note": "artifact holds the format, the place and each source record with its hash, so a guide whose service or procedure has moved is flagged stale; knowledge-article.review_due covers one answer, not the guide. Not in the source cited: it comes from our artifact record, which holds what a file was built from.",
      "fields": [
       "artifact.url",
       "artifact.format",
@@ -2564,7 +2564,7 @@
      "item": "What gives way when training and customer work fall in the same hours",
      "state": "partly",
      "fix": "other-record",
-     "note": "It is a rule the business sets for itself, which policy.rules[].text holds under topic service-delivery; shift-schedule.rules[] is for labour rules that each cite an obligation. The clash itself is worked out from the session times and the shift times.",
+     "note": "It is a rule the business sets for itself, which policy.rules[].text holds under topic service-delivery; shift-schedule.rules[] is for labour rules that each cite an obligation. The clash itself is worked out from the session times and the shift times. Not in the source cited: it comes from our own element, which weighs training against customer work.",
      "fields": [
       "policy.rules[].text",
       "policy.topic"
@@ -2695,7 +2695,7 @@
      "item": "The limits on using AI and other advanced tools that were taught",
      "state": "partly",
      "fix": "other-record",
-     "note": "policy.rules[].text holds each limit and scope says who it binds, but nothing there says that this person was taught it. The drafted internal-message names the policy it explains in about.policy, and the drafted message-receipt holds the person it reached and in known[] what shows that they know it.",
+     "note": "policy.rules[].text holds each limit and scope says who it binds, but nothing there says that this person was taught it. The drafted internal-message names the policy it explains in about.policy, and the drafted message-receipt holds the person it reached and in known[] what shows that they know it. Not in the source cited: it comes from APQC's definition of the activity and the European Commission's questions and answers on AI literacy.",
      "fields": [
       "policy.rules[].text",
       "policy.scope"
@@ -2771,7 +2771,7 @@
      "item": "The level the service needs them to reach",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[].level names the level and skill.levels[] says what it means; this activity writes neither",
+     "note": "service-offer.skills[].level names the level and skill.levels[] says what it means; this activity writes neither. Not in the source cited: it comes from the World Health Organization's quality management system training, module 12-3.",
      "fields": [
       "service-offer.skills[].level",
       "skill.levels[].description"
@@ -2782,7 +2782,7 @@
      "item": "The task or test used, and what counts as a pass",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-record.result has a score, a maximum and a pass flag but not the line a pass is drawn at, and skill.levels[] has no test. The drafted skill-check holds the task in test.what or work.what, and what counts as good enough, set before the check began, in enough.",
+     "note": "training-record.result has a score, a maximum and a pass flag but not the line a pass is drawn at, and skill.levels[] has no test. The drafted skill-check holds the task in test.what or work.what, and what counts as good enough, set before the check began, in enough. Not in the source cited: it comes from the World Health Organization's quality management system training, module 12-3.",
      "fields": [],
      "holder": null
     },
@@ -2930,10 +2930,10 @@
    "activity": "5.3.1",
    "pcf": 21635,
    "name": "Perform service delivery system planning",
-   "document": "Service design package",
-   "alternative": "Service delivery plan, one per service, in the plainer form charities write for funders",
+   "document": "Service delivery plan for one service",
+   "alternative": "Service design package, the longer form IT departments use",
    "basis": "sourced",
-   "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Design_Package_SDP",
+   "source": "https://thcvs.org.uk/wp-content/uploads/2023/05/Service-Delivery-Plan.pdf",
    "writes": [
     "service-system"
    ],
@@ -2992,7 +2992,7 @@
      "item": "How much work it can carry, set beside the demand expected",
      "state": "held",
      "fix": null,
-     "note": "service-system holds it in capacity.amount, capacity.unit and capacity.per",
+     "note": "service-system holds it in capacity.amount, capacity.unit and capacity.per. Not in the source cited: it comes from APQC's definition of the activity, which names capacity.",
      "fields": [
       "service-system.capacity.amount",
       "service-system.capacity.unit",
@@ -3025,7 +3025,7 @@
      "item": "Why these parts were chosen, and who approved the plan",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.candidates[].why holds the reasoning for each way considered and provenance.approved_by the person who approved; this process writes no decision",
+     "note": "decision-record.candidates[].why holds the reasoning for each way considered and provenance.approved_by the person who approved; this process writes no decision. Not in the source cited: it comes from our own element, which weighs the ways and asks for a yes.",
      "fields": [
       "decision-record.candidates[].why",
       "decision-record.provenance.approved_by"
@@ -3170,7 +3170,7 @@
      "item": "When it was due, and when it started and ended",
      "state": "held",
      "fix": null,
-     "note": "service-run holds it in due, due_end, started_at and ended_at",
+     "note": "service-run holds it in due, due_end, started_at and ended_at. Not in the source cited: it comes from what the element is for, as a planned visit falls due; the source has only when it started and ended.",
      "fields": [
       "service-run.due",
       "service-run.due_end",
@@ -3212,7 +3212,7 @@
      "item": "Whether it was done, missed or broken off, and why",
      "state": "held",
      "fix": null,
-     "note": "service-run holds it in ended_at, interruptions[].what, shortfall.what and shortfall.cause",
+     "note": "service-run holds it in ended_at, interruptions[].what, shortfall.what and shortfall.cause. Not in the source cited: it comes from the ruling on the cause of a failed delivery; the source has a line drawn through a visit that did not happen.",
      "fields": [
       "service-run.ended_at",
       "service-run.interruptions[].what",
@@ -3278,7 +3278,7 @@
      "item": "How many visits, sessions or hours of service were delivered as promised",
      "state": "held",
      "fix": null,
-     "note": "service-run holds it in due, ended_at and shortfall",
+     "note": "service-run holds it in due, ended_at and shortfall. Not in the source cited: it comes from our own element, which counts the runs delivered.",
      "fields": [
       "service-run.due",
       "service-run.ended_at",
@@ -3440,7 +3440,7 @@
      "item": "Any change the review leads to, with its effect on price and date",
      "state": "held",
      "fix": null,
-     "note": "changes[] holds the change, price_impact, days_impact and whether it is approved, so the review itself never alters the contract",
+     "note": "changes[] holds the change, price_impact, days_impact and whether it is approved, so the review itself never alters the contract. Not in the source cited: it comes from our own element and its service-engagement record; the source says the meeting explains the contract and does not change it.",
      "fields": [
       "service-engagement.changes[].change",
       "service-engagement.changes[].price_impact",
@@ -3526,7 +3526,7 @@
      "item": "The approach for this customer, and where it departs from the standard one",
      "state": "held",
      "fix": null,
-     "note": "approach says how this job is done and where it departs from the offer's own procedure, which service-offer.process names",
+     "note": "approach says how this job is done and where it departs from the offer's own procedure, which service-offer.process names. Not in the source cited: it comes from APQC's definition of the activity.",
      "fields": [
       "service-engagement.approach"
      ]
@@ -3697,7 +3697,7 @@
      "item": "Which part of the job serves each result",
      "state": "absent",
      "fix": "other-record",
-     "note": "objectives[] and deliverables[] do not name each other; the drafted goal-fit holds each part of the work and the goals it serves in parts[] (name, goals), but it lacks the engagement and the id of the customer's objective",
+     "note": "objectives[] and deliverables[] do not name each other; the drafted goal-fit holds each part of the work and the goals it serves in parts[] (name, goals), but it lacks the engagement and the id of the customer's objective. Not in the source cited: it comes from our own element, which links each part of the job to a result.",
      "fields": [],
      "holder": null
     },
@@ -3874,7 +3874,7 @@
      "item": "What each person is meant to achieve, how it is judged and by when",
      "state": "held",
      "fix": null,
-     "note": "deliverables[].owner names the assignment that answers for it, so a person's objectives are the deliverables they own, judged by acceptance and due",
+     "note": "deliverables[].owner names the assignment that answers for it, so a person's objectives are the deliverables they own, judged by acceptance and due. Not in the source cited: it comes from the team charter template of Boston University, which asks for goals in measurable terms.",
      "fields": [
       "service-engagement.deliverables[].owner",
       "service-engagement.deliverables[].acceptance",
@@ -3885,7 +3885,7 @@
      "item": "The rules for dealing with this customer",
      "state": "held",
      "fix": null,
-     "note": "engagement_rules[] holds only what this client needs beyond the standing policy, which policy.rules[] holds",
+     "note": "engagement_rules[] holds only what this client needs beyond the standing policy, which policy.rules[] holds. Not in the source cited: it comes from the team charter template of Boston University, which asks for policies, rules or norms.",
      "fields": [
       "service-engagement.engagement_rules[]"
      ]
@@ -3919,7 +3919,7 @@
      "item": "The pieces of work under each deliverable, in order, with dates",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-solution holds it in steps[].deliverable, steps[].after and steps[].due, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write",
+     "note": "service-solution holds it in steps[].deliverable, steps[].after and steps[].due, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write. Not in the source cited: it comes from the PM2 project management guide, section 6.4, the project work plan.",
      "fields": [
       "service-solution.steps[].deliverable",
       "service-solution.steps[].after",
@@ -4043,7 +4043,7 @@
      "item": "What each need costs the client today, or what meeting it is worth",
      "state": "held",
      "fix": null,
-     "note": "customer-requirement holds it in worth.statement and worth.amount",
+     "note": "customer-requirement holds it in worth.statement and worth.amount. Not in the source cited: it comes from our own element, which asks what each need is worth.",
      "fields": [
       "customer-requirement.worth.statement",
       "customer-requirement.worth.amount"
@@ -4053,7 +4053,7 @@
      "item": "Where each need was heard",
      "state": "held",
      "fix": null,
-     "note": "customer-requirement holds it in source.interaction, source.from and source.on",
+     "note": "customer-requirement holds it in source.interaction, source.from and source.on. Not in the source cited: it comes from the requirements document template of the US Centers for Medicare and Medicaid Services, which has a requirement source.",
      "fields": [
       "customer-requirement.source.interaction",
       "customer-requirement.source.from",
@@ -4064,7 +4064,7 @@
      "item": "How we will know each need is met",
      "state": "held",
      "fix": null,
-     "note": "customer-requirement holds it in met_when",
+     "note": "customer-requirement holds it in met_when. Not in the source cited: it comes from the requirements document template of the US Centers for Medicare and Medicaid Services, which has measures of success.",
      "fields": [
       "customer-requirement.met_when"
      ]
@@ -4742,7 +4742,7 @@
      "item": "Anything credited, refunded or disputed, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). The drafted customer-contract holds a dispute in disputes[], but no credit or refund",
+     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). The drafted customer-contract holds a dispute in disputes[], but no credit or refund. Not in the source cited: it comes from the closeout checklist of the US Department of Energy, which asks for disputes, refunds and credits.",
      "fields": [
       "invoice.status",
       "payment.kind"
@@ -4851,7 +4851,7 @@
      "item": "Whether the terms that are not deliverables were met",
      "state": "partly",
      "fix": "other-record",
-     "note": "contract.terms[] states each duty and links the obligations opened from it, and obligation.status and evidence say whether each was met; the activity writes neither",
+     "note": "contract.terms[] states each duty and links the obligations opened from it, and obligation.status and evidence say whether each was met; the activity writes neither. Not in the source cited: it comes from APQC's definition of the activity, all terms of the contract.",
      "fields": [
       "contract.terms[].text",
       "contract.obligations[]",
@@ -4899,7 +4899,7 @@
      "item": "How much time each gives back for other work",
      "state": "held",
      "fix": null,
-     "note": "assignments[].hours_per_week is what the job took and so what is given back; the free time is computed across jobs",
+     "note": "assignments[].hours_per_week is what the job took and so what is given back; the free time is computed across jobs. Not in the source cited: it comes from APQC's definition of the activity, returning resources to the pool.",
      "fields": [
       "service-engagement.assignments[].hours_per_week"
      ]
@@ -4921,7 +4921,7 @@
      "item": "Which subcontract orders are closed",
      "state": "partly",
      "fix": "other-record",
-     "note": "assignments[].requisition leads to the requisition and requisition.purchase_order to the order, whose status says closed; the activity writes neither, and the list is computed",
+     "note": "assignments[].requisition leads to the requisition and requisition.purchase_order to the order, whose status says closed; the activity writes neither, and the list is computed. Not in the source cited: it comes from the closeout checklist of the US Department of Energy, which asks for settled subcontracts.",
      "fields": [
       "service-engagement.assignments[].requisition",
       "requisition.purchase_order",
@@ -4934,7 +4934,7 @@
      "item": "That access to the client's systems and places has ended",
      "state": "partly",
      "fix": "other-record",
-     "note": "access-grant.returned says how a key, badge or code came back; the drafted user-account holds a sign-in and the day it ended in closed_on, but it lacks the engagement and a client's system, since opens[] takes only our own configuration items",
+     "note": "access-grant.returned says how a key, badge or code came back; the drafted user-account holds a sign-in and the day it ended in closed_on, but it lacks the engagement and a client's system, since opens[] takes only our own configuration items. Not in the source cited: it comes from the contractor off-boarding checklist of the US Federal Aviation Administration, form 4400-47.",
      "fields": [
       "access-grant.holder",
       "access-grant.contractor",
@@ -4947,7 +4947,7 @@
      "item": "That the client's equipment has gone back",
      "state": "partly",
      "fix": "add-field",
-     "note": "ownership borrowed and disposal.method returned record a loaned device going back, but not whose it is; fixed-asset gains owner, the party id it belongs to when it is not ours",
+     "note": "ownership borrowed and disposal.method returned record a loaned device going back, but not whose it is; fixed-asset gains owner, the party id it belongs to when it is not ours. Not in the source cited: it comes from the contractor off-boarding checklist of the US Federal Aviation Administration, form 4400-47.",
      "fields": [
       "fixed-asset.ownership",
       "fixed-asset.custodian",
@@ -4974,7 +4974,7 @@
      "item": "That every deliverable has been accepted",
      "state": "held",
      "fix": null,
-     "note": "the line is ticked by reading deliverables[].status, so the answer is computed and never typed",
+     "note": "the line is ticked by reading deliverables[].status, so the answer is computed and never typed. Not in the source cited: it comes from the closeout checklist of the Washington Department of Enterprise Services.",
      "fields": [
       "service-engagement.deliverables[].status"
      ]
@@ -4983,7 +4983,7 @@
      "item": "That no change request is left undecided",
      "state": "held",
      "fix": null,
-     "note": "changes[].status is requested until somebody approves or rejects it, so an open one is found by reading it",
+     "note": "changes[].status is requested until somebody approves or rejects it, so an open one is found by reading it. Not in the source cited: it comes from our own element, which won't close a job with a change undecided.",
      "fields": [
       "service-engagement.changes[].status"
      ]
@@ -5028,7 +5028,7 @@
      "item": "What is still open, who has it and by when",
      "state": "held",
      "fix": null,
-     "note": "open_items[], the one list the closeout report also reads; an item is open while it has neither done_on nor dropped_because",
+     "note": "open_items[], the one list the closeout report also reads; an item is open while it has neither done_on nor dropped_because. Not in the source cited: it comes from the closeout checklist of the University of Houston, which has a punch list.",
      "fields": [
       "service-engagement.open_items[].item",
       "service-engagement.open_items[].owner",
@@ -5108,7 +5108,7 @@
      "item": "What the client said about the work",
      "state": "partly",
      "fix": "add-field",
-     "note": "review holds our summary, and deliverables[].reviews[].reason why the client judged one deliverable as it did; the client's own answers are a survey-response, which names a customer or a support case and not a job, so survey-response gains engagement",
+     "note": "review holds our summary, and deliverables[].reviews[].reason why the client judged one deliverable as it did; the client's own answers are a survey-response, which names a customer or a support case and not a job, so survey-response gains engagement. Not in the source cited: it comes from APQC's definition of the activity, feedback from all avenues.",
      "fields": [
       "service-engagement.review",
       "service-engagement.deliverables[].reviews[].reason",
@@ -5135,7 +5135,7 @@
      "item": "When the lesson applies",
      "state": "partly",
      "fix": "other-record",
-     "note": "knowledge-article.environment says where the answer applies and keywords[] let it be found; the activity does not write the article, it only asks for one",
+     "note": "knowledge-article.environment says where the answer applies and keywords[] let it be found; the activity does not write the article, it only asks for one. Not in the source cited: it comes from our knowledge article, which says when an answer applies.",
      "fields": [
       "knowledge-article.environment",
       "knowledge-article.keywords[]"
@@ -5243,7 +5243,7 @@
      "item": "That the client's own data was returned or deleted, with proof",
      "state": "partly",
      "fix": "other-record",
-     "note": "the duty to return or destroy it is a contract term, and the obligation opened from it holds the clause, whether it was met, when, and the proof; the activity does not write it",
+     "note": "the duty to return or destroy it is a contract term, and the obligation opened from it holds the clause, whether it was met, when, and the proof; the activity does not write it. Not in the source cited: it comes from the closeout checklist of the Washington Department of Enterprise Services.",
      "fields": [
       "obligation.basis",
       "obligation.status",
@@ -5256,7 +5256,7 @@
      "item": "Where the client now stands with us",
      "state": "partly",
      "fix": "other-record",
-     "note": "account.status and closed say whether the relationship is active, paused or ended; the activity only asks for the update. The jobs done are computed from service-engagement.client and need no copy",
+     "note": "account.status and closed say whether the relationship is active, paused or ended; the activity only asks for the update. The jobs done are computed from service-engagement.client and need no copy. Not in the source cited: it comes from APQC's definition of the activity, update all necessary systems.",
      "fields": [
       "account.status",
       "account.closed",
