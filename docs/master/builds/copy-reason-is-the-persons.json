@@ -6,9 +6,10 @@
   "five_step": "2026-12-15b",
   "decisions": [
     "EE-216",
-    "EE-031"
+    "EE-031",
+    "EE-698"
   ],
-  "no_design": "a fix: the report on a site's words shows the person's own reason for skipping approval (EE-216), and it took the first reason on the decision, an agent's too",
+  "no_design": "a fix: the report on a site's words shows the person's own reason for skipping approval (EE-216), and it took the first reason on the decision, an agent's too. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -40,6 +41,6 @@
     "frozen": [
       "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
