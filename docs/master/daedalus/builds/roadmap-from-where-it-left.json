@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/daedalus/scripts/roadmap-state-behind-test.ts"
     ],
-    "skeleton": "HERE",
+    "skeleton": "2c8e36c5206f87a4134e047d6facf56bf998657a",
     "frozen": [
       "packages/daedalus/scripts/roadmap-state-behind-test.ts"
     ],
