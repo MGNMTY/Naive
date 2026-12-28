@@ -176,11 +176,14 @@
     "ask-before-a-record-exists",
     "processes-start-on-their-records",
     "done-report",
+    "essence-states",
+    "essence-build-things",
     "record-obligations-baseline",
     "people-list-keeps-a-founder",
     "people-founder-on-postgres",
     "removals-inventory",
     "document-sources",
+    "document-sources-asked-again",
     "records-and-documents"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
