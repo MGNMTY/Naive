@@ -136,6 +136,7 @@
     "loop-loses-no-start",
     "loop-never-runs-twice",
     "done-rows-design",
+    "ask-to-let-through",
     "ask-before-a-record-exists",
     "processes-start-on-their-records",
     "done-report",
