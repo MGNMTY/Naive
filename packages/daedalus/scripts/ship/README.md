@@ -21,7 +21,7 @@ The verifier agent gives no verdict of its own. An `evidence` job with no secret
 The verifier cannot read the chat in which Torian decides, so it leaves the quotes of a decision record to a check of their own (EE-661). A second Claude, in a session that wrote none of the change's commits, does this on the pull request's head:
 
 1. `node packages/daedalus/scripts/ship/quotes.ts ids --base origin/main` prints the messages to open, and none of the quotes.
-2. It opens each one whole with the project's tools and saves them as `{ "messages": [{ "id", "author", "body" }] }`, with `author` as the tool gives it.
+2. It opens each one whole with the project's tools and saves them as `{ "messages": [{ "id", "author", "body" }] }`, with `author` as the tool gives it. A decision card and the choice made on it are messages too, and their `body` is the JSON the tool gives.
 3. `node packages/daedalus/scripts/ship/quotes.ts compare --base origin/main --messages <file> --session <its session id>` compares the words and prints the comment to post on the pull request.
 
 ```mermaid
@@ -39,5 +39,7 @@ sequenceDiagram
 ```
 
 `settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
+
+Where the person chose an option on a card and wrote nothing, the record cites the card and the message of the choice, and quotes the whole label of the chosen option. The script reads the choice: another option, another card, or a card that a Claude closed does not count. `node packages/daedalus/scripts/ship/quotes-card-test.ts` tests it.
 
 What it does not prove: every Claude posts from one GitHub account, so the comment says which session compared the words and cannot prove it. The script refuses a session named in the change's own commits. The project's tools show a message and cannot save it, so the second Claude types the file, and a slip there shows as a failed quote. Nothing asks the second Claude by itself: the thread that owns the pull request has to. `node packages/daedalus/scripts/ship/quotes-test.ts` tests the comparing and runs both workflows' shell against a `gh` that keeps the statuses in a file, never GitHub.

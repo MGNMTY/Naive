@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/quotes-card-test.ts"
     ],
-    "skeleton": "8ba5fc3f7dec005eecb9151e59452e42a12194ec",
+    "skeleton": "055dd1a97e582c4bf53f08c814c2feae6d69c10e",
     "frozen": [
       "packages/daedalus/scripts/ship/quotes-card-test.ts"
     ],
