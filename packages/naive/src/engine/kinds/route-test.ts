@@ -90,9 +90,12 @@ const locked = (dir: string, table: string): boolean => blockedWrite(dir, { rout
 
 test("NoDeadlock: a route stays open while one of its declared writers can run, and is locked when every one waits", () => {
   const dir = business();
-  assert.equal(locked(dir, "strategy/goals/[id]"), false, "1.1.1 writes the first goal, though every other writer of it waits on 1.1.1");
-  const waits = blockedWrite(dir, { route: "product/kettle", table: "product/[id]" });
-  assert.ok(waits?.workflows.includes("products/2.1.1") && waits.missing.some((m) => m.ref === "strategy/1.1.1"));
+  assert.equal(locked(dir, "strategy/goals/[id]"), false, "a program that writes goals waits for nothing");
+  const waits = blockedWrite(dir, { route: "strategy/vision", table: "strategy/vision" });
+  assert.deepEqual(waits?.workflows, ["strategy/1.1.4"], "its only writer waits");
+  assert.deepEqual(waits?.missing.map((m) => [m.kind, m.ref]), [["record", "strategy/pre-registration"]], "and the lock names the record it waits for");
+  write(dir, "strategy/pre-registration");
+  assert.equal(locked(dir, "strategy/vision"), false, "once that record is there, the route is open");
 });
 
 /** Puts one live record at a route, registered, which is the one status a shipped program asks for. */
