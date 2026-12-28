@@ -1,0 +1,27 @@
+{
+  "id": "EE-710",
+  "date": "2026-12-28",
+  "decision": "The business keeps one record of a sustainability topic and not two. The record of Strategy, material-topic, stays. Capabilities adds its part to it, and its own sustainability-topic is not made.\n\nWhat the agents add, and the question did not say. (1) The part of Capabilities is six fields, all optional: effect, which says what the business does to people or the environment, reason, obligations, policies, processes and projects. Strategy keeps name, pillar, value_chain and impact. (2) The yes-or-no field material of the dropped record goes, because the state says the same: proposed is not judged yet, active is material, and retired is not or no longer material, with the reason. (3) The topic belongs to the business and no longer to Strategy once activities of both functions write it, because the check on where a record type stands refuses a record as Strategy's when Capabilities writes it too. (4) A second activity that meets the same topic proposes a change to its record and does not make another.\n\nNot built: neither record type is on main.",
+  "why": "On 2026-12-27 at 21:12Z Torian was asked, as number 32 of a list under the heading \"Can wait, and I recommend yes to all\", about Strategy's 'material topic' and Capabilities' 'sustainability topic'. The message said that the two \"describe the same thing, such as energy use. You agreed to both without being told that. May Strategy's stay, with Capabilities adding its part?\" (cmsg_01TRojivaFzywKqAKrsycdv8ShTCpHu4TCBqX5fSbtwPca). The question was put again on 2026-12-28 at 05:51Z: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a third message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/strategy/1.2-develop-business-strategy/1.2.2-define-and-evaluate-strategic-options-to-achieve-the-mission",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/capabilities/13.10-manage-sustainability/13.10.1-develop-sustainability-capability",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Two record types that both say what the business does to people or the environment on one topic, or a second record made for a topic that already has one.",
+    "owner": "F-master"
+  }
+}
