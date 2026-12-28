@@ -2,7 +2,7 @@
 import { recordType } from "../record-type.ts";
 import type { ActivitySummary as Record } from "./records.d.ts";
 
-/** Days since last touch and the streak, for the docket; a long silence is a gentle nudge (naive activity --write) */
+/** Days since last touch and the streak, for the docket; a long silence is a gentle nudge. Worked out from the days when it is read and kept nowhere (EE-639) */
 export const ActivitySummary = recordType<Record>()({
   id: "activity-summary",
   function: "service-delivery",
