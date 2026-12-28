@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/page/README.md",
+  "anchor": "d51c4f079bded526",
+  "owner": "F-identity",
+  "text": "- Whoever holds a person's own key before they have a passkey can add the first one: not built is a code to their email that proves it is them, as the hosted sign-up does."
+}

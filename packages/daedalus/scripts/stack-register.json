@@ -382,6 +382,46 @@
       "decision": null
     },
     {
+      "name": "better-auth",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Signing in to Naive's page, with its sessions kept in Postgres (packages/naive/src/interfaces/page).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@better-auth/passkey",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Better Auth's passkeys, for signing in to Naive's page.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@effect/platform-node",
+      "kind": "library",
+      "version": "4.2.1",
+      "purpose": "Effect's HTTP server on Node, which serves Naive's page.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "esbuild",
+      "kind": "library",
+      "version": "0.28.2",
+      "purpose": "Puts the script of Naive's page in one file when its server starts.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
       "name": "playwright-core",
       "kind": "library",
       "version": "^1.66.1",
