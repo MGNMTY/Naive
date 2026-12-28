@@ -1,0 +1,207 @@
+{
+  "id": "2026-12-28-task-inputs",
+  "date": "2026-12-28",
+  "about": "A task states its inputs beside itself, and the one runner carries them out (EE-705): each input says what it is for and what the task does when it is missing, not good enough, changed or taken back. Shown first on one activity, Identify competitors (1.1.1.1), as Torian agreed on 2026-12-27. Built: a missing input and one that is not good enough hold the task or let it go on, a search is made from the stated fields, and a model is shown only the fields an input names. Not built: nothing acts on an input that changed or was taken back. How 'not good enough' is told is still under discussion, and a later decision may replace the check that stands beside the input.",
+  "lines": [
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned lines of run.ts moved."
+    },
+    {
+      "paths": "docs/debt/not-built/7685a563d82ed46a--packages__naive__src__engine__program__README.md.json",
+      "verdict": "keep",
+      "why": "A pinned claim's lines in run.ts moved."
+    },
+    {
+      "paths": "docs/debt/not-built/8a2f78cbff71af5e--docs__master__B15-programs__models__staleness__README.md.json",
+      "verdict": "keep",
+      "why": "A pinned claim's lines in run.ts moved."
+    },
+    {
+      "paths": "docs/master/B8-inputs-import-fail-request/models/import-request/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/README.md",
+      "verdict": "keep",
+      "why": "Says what an input is and where it is carried out, and that nothing acts on changed or taken back yet (not built)."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/input.ts",
+      "verdict": "add",
+      "why": "One input of a task: the record type, what it is for, the fields a search is made from, the fields a model is shown, and what the task does when it is missing, not good enough, changed or taken back. Pure."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/program.ts",
+      "verdict": "keep",
+      "why": "A generate task may carry `inputs`; nothing changes for a task that carries none."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run.ts",
+      "verdict": "keep",
+      "why": "What a generate task reads, searches from, asks a person for and shows a model follows from its inputs when it has them."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/our-definitions.ts",
+      "verdict": "keep",
+      "why": "The printed definition of Identify competitors follows its element's inputs."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/element.ts",
+      "verdict": "keep",
+      "why": "The element's inputs name the same five record types its task reads."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/inputs-run-test.ts",
+      "verdict": "add",
+      "why": "Identify competitors on the real runner: it searches and asks from its stated inputs, and a model is shown of an interview only the fields the input names. Committed before the code."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/inputs-test.ts",
+      "verdict": "add",
+      "why": "What the five inputs come to: the guard, what is read, what a search is made from, what a model is shown. Committed before the code."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/inputs.ts",
+      "verdict": "add",
+      "why": "The five inputs of Identify competitors: customer, problem, what the business sells, what interviews said customers use today, and the competitors already on record."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts",
+      "verdict": "keep",
+      "why": "Identify competitors opens on its stated inputs and its generate task takes them; no other activity changes."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list gains inputs-test.ts and inputs-run-test.ts."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/answer-again/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/ask-first/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/beside/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/held-chain/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/kept-no/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/last-look/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/look-kept/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/missing-records/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/new-line/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/one-question/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/one-task-call/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/out-of-tries/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/redo/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/rerun/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/run-lifecycle/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/split-intake/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/staleness/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/subject-runs/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/trigger-cycle/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/two-askers/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/web-search/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/work-instruction/README.md",
+      "verdict": "keep",
+      "why": "The lines of run.ts this model's page points at moved; its words do not change."
+    },
+    {
+      "paths": "docs/master/builds/task-inputs.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The roadmap item lists the build record."
+    },
+    {
+      "paths": "docs/master/roadmap/README.md",
+      "verdict": "keep",
+      "why": "Generated from the roadmap items."
+    }
+  ]
+}

@@ -209,7 +209,7 @@
         "decision": { "type": "string", "description": "The decision id a person took to start it" }
       },
       "refs": [
-        { "field": "initiative", "to": "strategic-initiative" },
+        { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "benefits[].metric", "to": "metric" },
         { "field": "decision", "to": "decision-record" }
       ],

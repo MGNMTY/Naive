@@ -1,0 +1,15 @@
+{
+  "says": "References of Naive's own example businesses that point at no record, each as record, field and value. The list only shrinks: add the missing record or correct the value, then `node packages/naive/src/checks/check-record-references.ts --lower` prints this file lowered to today. A check of a business by name never reads it.",
+  "dangling": [
+    "coaching/ventures/steadfast/validation/interviews/r-03.json transcript.source raw/sources/interview-r-03",
+    "coaching/ventures/steadfast/validation/interviews/r-03.json follow_up.evidence deposits",
+    "coaching/ventures/steadfast/validation/interviews/r-07.json transcript.source raw/sources/interview-r-07",
+    "coaching/ventures/steadfast/validation/interviews/r-07.json follow_up.evidence quit-programs",
+    "coaching/ventures/steadfast/validation/interviews/r-12.json transcript.source raw/sources/interview-r-12",
+    "coaching/ventures/steadfast/validation/interviews/r-12.json follow_up.evidence paid-unused",
+    "coaching/ventures/steadfast/validation/interviews/r-18.json transcript.source raw/sources/interview-r-18",
+    "coaching/ventures/steadfast/validation/interviews/r-18.json follow_up.evidence deposits",
+    "coaching/ventures/steadfast/validation/interviews/r-22.json transcript.source raw/sources/interview-r-22",
+    "coaching/ventures/steadfast/validation/interviews/r-22.json follow_up.evidence missed-week"
+  ]
+}
