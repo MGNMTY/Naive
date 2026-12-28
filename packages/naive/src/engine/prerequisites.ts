@@ -52,6 +52,8 @@ import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
+import { liveWaitOf, PRE_REGISTRATION } from "./live-after.ts";
+import type { LiveWait } from "./live-after.ts";
 import { NEXT as PRE_REGISTRATION_NEXT } from "./pre-registration.ts";
 import { notJudged, toolLocksOf, workerRefusal } from "./tool-lock.ts";
 import type { ToolLock } from "./tool-lock.ts";
@@ -563,8 +565,7 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
 // ---------------------------------------------------------------------------------------------------------------
 // The check the function modules are held to (packages/naive/src/checks/check-functions.ts calls this).
 
-/** The test plan: a pre-registration (EE-220). The strategy documents wait for it when they go live (live-after.ts). */
-export const PRE_REGISTRATION = "strategy/pre-registration";
+export { PRE_REGISTRATION };
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a
@@ -672,4 +673,26 @@ export const foreignLinksEffect = Effect.fn("foreignLinksEffect")(function* (dir
   const fs = yield* VentureFs, at = ventureFile(dir, file);
   const held = (yield* fs.exists(at)) ? citedUrls(yield* readJson(at)) : [];
   return cited.every((u) => held.includes(u)) ? null : `Naive only uses its own search. Ask it to search instead. mentura_process with process ${filledBy.process} does.`;
+});
+
+/** A wait that is not over: what is waited for, what is missing, and the sentence a person reads. */
+export type NotLiveYet = { readonly wait: LiveWait; readonly missing: readonly Missing[]; readonly why: string };
+
+/**
+ * Whether a record of this type may go live in this business now: null when it may. It waits only where Strategy is
+ * switched on, and not where a person of the business took the wait off a process that writes it, under `prerequisites`
+ * in naive.config.json (EE-217). It fails closed, as the prerequisites do.
+ */
+export const notLiveYet = Effect.fn("notLiveYet")(function* (dir: string, { record, body, route, table }: { readonly record: string; readonly body: unknown; readonly route: string; readonly table?: string | undefined }): Effect.fn.Return<NotLiveYet | null, NaiveError, "kernel/Files"> {
+  const wait = liveWaitOf(record);
+  if (!wait || !functionsOf(dir).includes("strategy")) return null;
+  if (wait.open_at !== undefined && [undefined, null, wait.open_at].includes((body as { status?: string | null } | null)?.status)) return null;
+  const writers = writersOf(route, table);
+  // A settings file may still name an old workflow key, read as the program it became.
+  const own = Object.entries((yield* prerequisiteConfig(dir))?.workflows ?? {}).filter(([id]) => writers.includes(programKeyOf(programFacts(), id)));
+  const off = new Set(own.flatMap(([, e]) => e.off ?? []));
+  const needs: readonly Requirement[] = [{ kind: "record", ref: wait.after }];
+  const { met, missing } = judge(needs, yield* gatherFacts(dir, needs), off);
+  if (met) return null;
+  return { wait, missing, why: `${route} may be drafted at any time, but it goes live only once there is a test plan, and the test plan is missing: ${missing.map((m) => m.why).join("; ")} (${wait.decision})` };
 });
