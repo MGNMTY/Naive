@@ -72,6 +72,46 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The new tests run with the others."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/keeper.ts",
+      "verdict": "keep",
+      "why": "One new question a keeper answers: which records that a text names this reader may not see."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/folder-keeper.ts",
+      "verdict": "keep",
+      "why": "Answers it for a business in a folder, from the rule it has already."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/told-to.ts",
+      "verdict": "keep",
+      "why": "What a run says and the open questions ask the keeper, so a business in a database is held to the same rule as one in a folder."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/told-to-test.ts",
+      "verdict": "keep",
+      "why": "Its calls name the text they ask about."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/questions.ts",
+      "verdict": "keep",
+      "why": "The list of open questions asks the keeper which of them this reader may be told of."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/process.ts",
+      "verdict": "keep",
+      "why": "The terminal asks the keeper the same before it tells what a run did."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/README.md",
+      "verdict": "keep",
+      "why": "Its row for told-to.ts says it holds in a database too."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "keep",
+      "why": "The line that said this was not built goes."
     }
   ]
 }

@@ -12,6 +12,6 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 - `CannotRun`: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1198-L1199), and [a search is ready when its service is one Naive knows](../../../../../packages/naive/src/engine/program/run.ts#L1193).
 - `Search` and `Finds`: [a run makes each search once and keeps what came back](../../../../../packages/naive/src/engine/program/run.ts#L805-L814).
 - `Switches`: [a person's answer writes their service into the settings](../../../../../packages/naive/src/engine/program/run.ts#L1383-L1388).
-- `HarnessHands`: [an agent's own links are refused](../../../../../packages/naive/src/engine/prerequisites.ts#L684-L691).
+- `HarnessHands`: [an agent's own links are refused](../../../../../packages/naive/src/engine/prerequisites.ts#L679-L686).
 - `Settles`: [a run that waits on our own search tries it again](../../../../../packages/naive/src/engine/program/run.ts#L1503-L1506).
 - `Lapses` and the month's limit: not built.

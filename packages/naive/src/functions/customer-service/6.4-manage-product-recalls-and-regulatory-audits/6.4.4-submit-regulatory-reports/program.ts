@@ -3,13 +3,11 @@
 
 import { e6_4_4 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e6_4_4, {
   title: "Submit regulatory reports",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord],
 });
