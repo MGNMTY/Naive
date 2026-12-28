@@ -4,7 +4,6 @@
 import { e13_5_1 } from "./element.ts";
 import { defineCoreAndUnitRolesRule } from "./13.5.1.2-define-roles-and-accountability-of-core-group-versus-operating-units/three-or-more-functions.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -69,6 +68,5 @@ export const program = process(e13_5_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E13_1_1] },
   writes: [Process, DecisionRecord, Handoff],
 });
