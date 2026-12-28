@@ -1,0 +1,304 @@
+// Whether the documents a function's register cites hold the headings that were noted from them.
+//   node packages/naive/src/checks/check-document-sources.ts                opens what this change touches
+//   node packages/naive/src/checks/check-document-sources.ts --none         opens nothing
+//   node packages/naive/src/checks/check-document-sources.ts --all [<function>]   opens every source that a program can open
+//   node packages/naive/src/checks/check-document-sources.ts --open <address>     says whether a program can open one address
+//
+// Where the machine has a proxy it is used: the check starts itself again with Node told to, and never goes past it.
+//
+// A register (`document-contents.json`, one per function) cites a published document per row. Beside it stands
+// `document-sources.json`: for each of those rows the address, the day it was opened, and at least three headings or field
+// labels found there, word for word. Headings only: no passage of a source is copied here.
+//
+// test.ts names the functions' folder after the script. The script reads that folder anyway; the name is what makes the
+// quick check run this step when only a register or its sources changed.
+//
+// It fails when:
+//   - a sourced row has no entry, an entry is for another address than its row cites, or shows too little to look for;
+//   - a source this change touches does not hold a heading noted from it, is not there, or does not answer;
+//   - a source refuses programs, or is a picture with no text, and is not marked `by_hand`. Such a source is not got round:
+//     a person has to open it, and nothing here proves what it says. It is asked for once
+//     all the same, and if it does open its headings have to be there. Those entries may only shrink once a register is on main;
+//   - a register has no sources and is not named in registers-without-sources.json, which may only shrink.
+//
+// A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
+// merge queue and main open nothing, so a site that goes down turns no other change red.
+//
+// What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
+// follow from it. It shows that the document is there and holds the headings the contents were taken from.
+
+import { join } from "node:path";
+import { Context, type Duration, Effect, Layer, Schedule } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { CannotRun } from "../core/effect/errors.ts";
+import { Files, readJson } from "../core/effect/fs.ts";
+import { runProcess } from "../core/effect/process.ts";
+import { runMain } from "../core/effect/run.ts";
+import { notRead, urlProblem } from "../engine/program/sources.ts";
+import { localDate, now } from "../platform/clock.ts";
+import { type Register, registersIn } from "./check-document-contents.ts";
+import without from "./registers-without-sources.json" with { type: "json" };
+import { plain, sourceText } from "./source-text.ts";
+
+const root = new URL("../../../..", import.meta.url).pathname;
+
+/** Why no program opened a source, so that a person has to. A heading that was not found is never a reason. */
+export const BY_HAND = ["refuses programs", "a picture, with no text in it"] as const;
+export type ByHand = (typeof BY_HAND)[number];
+
+/** What was read for one row: where, on which day, and the headings or field labels found there, word for word. */
+export type Entry = {
+  readonly activity: string;
+  readonly url: string;
+  /** The day it was opened, YYYY-MM-DD. */
+  readonly opened: string;
+  readonly headings: readonly string[];
+  /** Set when its site refuses programs or it is a picture, so a person has to open it. Nothing here proves what it says. */
+  readonly by_hand?: ByHand;
+};
+/** `document-sources.json`, beside the register it belongs to. */
+export type Sources = { readonly version: string; readonly note: string; readonly function: string; readonly entries: readonly Entry[] };
+
+/** What came of asking for one address. */
+export type Opened =
+  | { readonly _tag: "Open"; readonly bytes: Uint8Array }
+  /** The site answered that it does not let a program read this. It is not asked again and not got round. */
+  | { readonly _tag: "Refuses"; readonly why: string }
+  /** Nothing to read there. `silent` when the site gave no answer at all, which may be different a moment later. */
+  | { readonly _tag: "Missing"; readonly why: string; readonly silent?: boolean };
+export type OpenerShape = { readonly open: (url: string) => Effect.Effect<Opened> };
+export const Opener = Context.Service<"naive/checks/Opener", OpenerShape>("naive/checks/Opener");
+
+/** Who asks: a plain name of its own, with nothing in it that a browser says of itself. */
+const ASKS = "DocumentHeadingCheck/1.0";
+/** The variables that name a machine's proxy. */
+const PROXIES = ["http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY"] as const;
+/** The switch that makes Node's own fetch use them. Without it Node goes past the proxy and says nothing. */
+const USE_PROXY = "NODE_USE_ENV_PROXY";
+/** How to get out: `go`, `restart` with Node told to use the machine's proxy, or `cannot`, when this Node has no such switch. Pure. */
+export const wayOut = (env: Readonly<Record<string, string | undefined>>, knowsProxy: boolean): "go" | "restart" | "cannot" =>
+  !PROXIES.some((name) => env[name]) ? "go" : !knowsProxy ? "cannot" : env[USE_PROXY] === "1" ? "go" : "restart";
+
+/** The statuses with which a site says that programs may not read a page. */
+const REFUSED: ReadonlySet<number> = new Set([401, 403, 429, 451]);
+/** The headers with which Amazon's and Cloudflare's guards say that they answered with a challenge for a person, not with the page. */
+const CHALLENGED = ["x-amzn-waf-action", "cf-mitigated"] as const;
+const CHALLENGE = { _tag: "Refuses", why: "is there, and the site answers a program with a challenge that only a person can pass, so a person has to open it" } as const satisfies Opened;
+
+/** Opens over the network. An address that does not answer is asked three times, a refusal once. */
+export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = Layer.effect(Opener, Effect.gen(function* () {
+  const client = (yield* HttpClient.HttpClient).pipe(HttpClient.mapRequest(HttpClientRequest.setHeader("user-agent", ASKS)));
+  const once = Effect.fn("Opener.once")(function* (url: string) {
+    const r = yield* client.get(url);
+    if (REFUSED.has(r.status)) return { _tag: "Refuses", why: notRead(r.status) ?? "" } satisfies Opened;
+    if (CHALLENGED.some((header) => r.headers[header] !== undefined)) return CHALLENGE;
+    if (r.status >= 500) return yield* new CannotRun({ message: `it answered with status ${r.status}` });
+    const no = notRead(r.status);
+    if (no !== null) return { _tag: "Missing", why: no } satisfies Opened;
+    const bytes = new Uint8Array(yield* r.arrayBuffer);
+    return (r.status === 202 && bytes.length === 0 ? CHALLENGE : { _tag: "Open", bytes }) satisfies Opened;
+  });
+  return {
+    open: (url) => once(url).pipe(
+      Effect.timeout("40 seconds"),
+      Effect.retry({ times: 2, schedule: Schedule.exponential("300 millis") }),
+      Effect.catch((e) => Effect.succeed<Opened>({ _tag: "Missing", why: `does not answer, asked three times: ${e.message}`, silent: true })),
+    ),
+  };
+})).pipe(Layer.provide(FetchHttpClient.layer));
+
+/** The list of registers with no `document-sources.json` yet. */
+type Without = { readonly says: string; readonly functions: readonly string[] };
+const WITHOUT_AT = "packages/naive/src/checks/registers-without-sources.json";
+/** Registers with no `document-sources.json` yet. It may only shrink. */
+export const WITHOUT: Without["functions"] = without.functions;
+
+/** The functions that joined the list since the base. A base that has no such list is from before the check. Pure. */
+const joined = (before: Without | null, now: readonly string[]): readonly string[] =>
+  before === null ? [] : now.filter((f) => !before.functions.includes(f)).map((f) => `${f} joined ${WITHOUT_AT}, which may only shrink: note the headings found in the documents its register cites`);
+
+/** The functions whose register has no sources and is not on the list, and the ones on the list that have them by now. Pure. */
+export const unnoted = (registers: readonly { readonly function: string; readonly sources: Sources | null }[], without: readonly string[]): readonly string[] =>
+  registers.flatMap((r) => {
+    const listed = without.includes(r.function);
+    if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each row what was read in the document it cites`];
+    if (r.sources !== null && listed) return [`${r.function} has its document-sources.json by now: take it out of ${WITHOUT_AT}`];
+    return [];
+  });
+
+/** The longest a heading or a field label is. Anything longer is a passage of the source. */
+const LONGEST = 120;
+const FEWEST = 3;
+
+/** What is wrong with one entry by itself. Pure. */
+const entryFindings = (e: Entry, now: string): string[] => {
+  const out: string[] = [];
+  const at = `${e.activity}: `;
+  if (new Set(e.headings.map(plain).filter(Boolean)).size < FEWEST) out.push(`${at}notes fewer than three different headings`);
+  for (const h of e.headings) {
+    if (plain(h) === "") out.push(`${at}"${h}" holds no letter or digit, so every document has it`);
+    if (h.length > LONGEST) out.push(`${at}"${h.slice(0, 40)}..." is longer than ${LONGEST} characters, so it is a passage and not a heading`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.opened) || Number.isNaN(Date.parse(e.opened))) out.push(`${at}"${e.opened}" is not a day it was opened on`);
+  else if (e.opened > now) out.push(`${at}it was opened on ${e.opened}, which has not come yet`);
+  const not = urlProblem(e.url);
+  if (not !== null) out.push(`${at}${not}, so it is not on the public web`);
+  if (e.by_hand !== undefined && !BY_HAND.includes(e.by_hand)) out.push(`${at}"${e.by_hand}" is no reason to leave a source to a person: only ${BY_HAND.map((b) => `"${b}"`).join(" and ")} are`);
+  return out;
+};
+
+/** What is wrong with a register's sources without opening any of them. Pure. */
+export const sourceFindings = (register: Register, sources: Sources, now: string): readonly string[] => {
+  const cites = new Map(register.rows.filter((r) => r.basis === "sourced").map((r) => [r.activity, r.source]));
+  const has = new Set<string>();
+  const out: string[] = [];
+  for (const e of sources.entries) {
+    if (has.has(e.activity)) out.push(`${e.activity} is noted twice`);
+    has.add(e.activity);
+    if (!cites.has(e.activity)) out.push(`${e.activity} has headings and no row of the register that cites a published document`);
+    else if (cites.get(e.activity) !== e.url) out.push(`${e.activity} has headings from ${e.url}, and its row cites ${cites.get(e.activity) ?? "nothing"}`);
+    out.push(...entryFindings(e, now));
+  }
+  for (const activity of cites.keys()) if (!has.has(activity)) out.push(`${activity} cites a published document and has no headings noted from it`);
+  return out;
+};
+
+/** The entries by hand that the base did not have: that list may only shrink once a register is on main. Pure. */
+export const newByHand = (before: Sources | null, after: Sources): readonly string[] => {
+  if (before === null) return [];
+  const had = new Set(before.entries.filter((e) => e.by_hand !== undefined).map((e) => `${e.activity} ${e.url}`));
+  return after.entries.filter((e) => e.by_hand !== undefined && !had.has(`${e.activity} ${e.url}`))
+    .map((e) => `${e.activity} is left to a person now and was not on main: cite a document a program can open`);
+};
+
+export type Noted = { readonly register: Register; readonly sources: Sources };
+/** The entries a change touches: new ones, and ones whose address, headings, mark or register row is not the base's. Pure. */
+const touched = (before: Noted | null, after: Noted): readonly Entry[] => {
+  const stateOf = (n: Noted | null) => {
+    const rows = new Map(n?.register.rows.map((r) => [r.activity, JSON.stringify(r)]));
+    return new Map(n?.sources.entries.map((e) => [e.activity, JSON.stringify([e.url, e.headings, e.by_hand ?? null, rows.get(e.activity) ?? null])]));
+  };
+  const was = stateOf(before), is = stateOf(after);
+  return after.sources.entries.filter((e) => was.get(e.activity) !== is.get(e.activity));
+};
+/** The touched entries a program has to open. Pure. */
+export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand === undefined);
+/** The touched entries left to a person. They are asked for once all the same. Pure. */
+export const toAsk = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand !== undefined);
+
+export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly by_hand?: boolean };
+/** Opens one entry's source and looks for each heading. */
+export const readEntry = Effect.fn("readEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
+  const came = (found: number, problem: string | null): Read => ({ activity: e.activity, url: e.url, found, of: e.headings.length, problem });
+  const answer = yield* (yield* Opener).open(e.url);
+  if (answer._tag === "Refuses") return came(0, `the source ${answer.why}. Cite one a program can open, or mark it by_hand: "${BY_HAND[0]}"`);
+  if (answer._tag === "Missing") return { ...came(0, `the source ${answer.why}`), silent: answer.silent === true };
+  const text = yield* sourceText(answer.bytes).pipe(Effect.map((t) => ({ text: plain(t), why: "" })), Effect.catch((err) => Effect.succeed({ text: null, why: String(err.cause) })));
+  if (text.text === null) return came(0, `the source is damaged: ${text.why}`);
+  const { text: held } = text;
+  if (held === "") return came(0, `the source is a picture, or a page with no text in it. Cite one with text, or mark it by_hand: "${BY_HAND[1]}"`);
+  const lacks = e.headings.filter((h) => !held.includes(plain(h)));
+  return came(e.headings.length - lacks.length, lacks.length ? `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}` : null);
+});
+
+/**
+ * Asks for a source that is left to a person. The mark excuses a refusal, a picture and silence, and nothing else: when the
+ * source does open, its headings have to be there. A site may refuse one machine and not another, so opening is no fault.
+ */
+export const askEntry = Effect.fn("askEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
+  const r = yield* readEntry(e);
+  const excused = r.silent === true || BY_HAND.some((reason) => r.problem?.includes(`by_hand: "${reason}"`));
+  return excused ? { ...r, by_hand: true, problem: null } : r;
+});
+
+/** Opens every entry's source, eight at a time. The ones whose site gave no answer are asked for once more after a pause. */
+export const readEntries = Effect.fn("readEntries")(function* (entries: readonly Entry[], pause: Duration.Input = "25 seconds"): Effect.fn.Return<readonly Read[], never, "naive/checks/Opener"> {
+  const first = yield* Effect.forEach(entries, readEntry, { concurrency: 8 });
+  const silent = entries.filter((_, i) => first[i]?.silent === true);
+  if (!silent.length) return first;
+  yield* Effect.sleep(pause);
+  const second = new Map((yield* Effect.forEach(silent, readEntry, { concurrency: 2 })).map((r) => [r.activity, r]));
+  return first.map((r) => second.get(r.activity) ?? r);
+});
+
+/** A file as it stood where this branch left main, or null when it was not there. */
+const onBase = Effect.fn("onBase")(function* (at: string, base: string, file: string) {
+  const r = yield* runProcess({ feature: "check-document-sources", command: "git", args: ["show", `${base}:${file}`], cwd: at });
+  return r.status === 0 ? JSON.parse(r.stdout) as unknown : null;
+});
+
+export type Mode = "changed" | "none" | "all";
+/** Every finding, and what was opened. `only` keeps `all` to one function. */
+export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* (at: string, mode: Mode, now: string, only?: string) {
+  const fs = yield* Files;
+  const git = yield* runProcess({ feature: "check-document-sources", command: "git", args: ["merge-base", "origin/main", "HEAD"], cwd: at });
+  const base = git.status === 0 ? git.stdout.trim() : null;
+  if (base === null && mode === "changed") return yield* new CannotRun({ message: "check-document-sources: git cannot say where this branch left origin/main, so it cannot tell which sources changed. Fetch main, or say --none or --all" });
+  const findings: string[] = [], open: Entry[] = [], ask: Entry[] = [];
+  const registers: { function: string; sources: Sources | null }[] = [];
+  let entries = 0, byHand = 0;
+  for (const file of yield* registersIn(at)) {
+    const register = (yield* readJson(join(at, file))) as Register;
+    const beside = file.replace(/contents\.json$/, "sources.json");
+    const sources = (yield* fs.exists(join(at, beside))) ? (yield* readJson(join(at, beside))) as Sources : null;
+    registers.push({ function: register.function, sources });
+    if (sources === null) continue;
+    findings.push(...sourceFindings(register, sources, now).map((f) => `${beside}: ${f}`));
+    entries += sources.entries.length;
+    byHand += sources.entries.filter((e) => e.by_hand !== undefined).length;
+    const was = base === null ? null : { register: (yield* onBase(at, base, file)) as Register | null, sources: (yield* onBase(at, base, beside)) as Sources | null };
+    if (was !== null) findings.push(...newByHand(was.sources, sources).map((f) => `${beside}: ${f}`));
+    const before = was?.register && was.sources ? { register: was.register, sources: was.sources } : null;
+    if (mode === "none" || (mode === "all" && only !== undefined && only !== register.function)) continue;
+    const from = mode === "all" ? null : before, to = { register, sources };
+    open.push(...toOpen(from, to));
+    ask.push(...toAsk(from, to));
+  }
+  findings.push(...unnoted(registers, WITHOUT));
+  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, WITHOUT));
+  const reads = [...yield* readEntries(open), ...yield* Effect.forEach(ask, askEntry, { concurrency: 2 })];
+  return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
+});
+
+/** Says of one address whether a program can open it, and how much text it holds. */
+const openOne = Effect.fn("openOne")(function* (url: string) {
+  const came = yield* (yield* Opener).open(url);
+  if (came._tag !== "Open") return { ok: false, line: `FAIL  ${url} ${came.why}` };
+  const text = yield* sourceText(came.bytes).pipe(Effect.map(plain), Effect.catch(() => Effect.succeed("")));
+  return { ok: text !== "", line: text === "" ? `FAIL  ${url} opens, and no text can be read in it` : `pass  ${url} opens and holds ${text.length} letters and digits` };
+});
+
+/** This same command again, with Node told to use the machine's proxy. What it prints goes straight out. */
+const again = runProcess({ feature: "check-document-sources", command: process.execPath, args: process.argv.slice(1), env: { [USE_PROXY]: "1" }, stdout: "inherit", stderr: "inherit" });
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const way = wayOut(process.env, process.allowedNodeEnvironmentFlags.has("--use-env-proxy"));
+  if (way === "restart") process.exit((await runMain(again))?.status ?? 1);
+  if (way === "cannot") {
+    console.error("cannot run: this machine has a proxy, and this Node goes past it. Use Node 22.21 or later");
+    process.exit(2);
+  }
+  const one = process.argv.indexOf("--open");
+  if (one >= 0) {
+    const said = await runMain(openOne(process.argv[one + 1] ?? "").pipe(Effect.provide(OpenerLive)));
+    if (said) console.log(said.line);
+    process.exit(said?.ok ? 0 : 1);
+  }
+  // The merge queue and main open nothing: a pull request opened its own sources before it got there.
+  const landing = process.env.GITHUB_EVENT_NAME !== undefined && process.env.GITHUB_EVENT_NAME !== "pull_request";
+  const all = process.argv.indexOf("--all");
+  const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
+  const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
+  if (r) {
+    for (const x of r.reads) console.log(x.problem === null && x.by_hand ? `pass  ${x.activity} is left to a person: ${x.url} did not open here` : x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
+    for (const f of r.findings) console.log(`FAIL  ${f}`);
+    const bad = r.reads.filter((x) => x.problem !== null).length;
+    if (!bad && !r.findings.length) {
+      console.log(`pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`);
+      console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`);
+      console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
+    }
+    process.exit(bad || r.findings.length ? 1 : 0);
+  }
+  process.exit(1);
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "document-sources-hold",
+    "check": "daedalus:document-sources",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every register names the headings its rows rest on, or is on the list of those that don't yet.",
+    "expect": "pass"
+  },
+  {
+    "id": "document-sources-unlisted",
+    "check": "daedalus:document-sources",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Strategy's register is taken off the list of registers without headings although it has none, so it cites documents that nobody can see were read.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/check-document-sources.ts",
+        "from": "[\"products\", \"strategy\"]",
+        "to": "[\"products\"]"
+      }
+    ],
+    "expect": "fail",
+    "says": "strategy has a register and no document-sources.json"
+  }
+]
