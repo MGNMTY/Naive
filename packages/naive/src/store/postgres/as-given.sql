@@ -1,8 +1,8 @@
--- What a worker, a signing key, a raw source and a time box keep, for a person too, and what is never made active here because
+-- What a worker, a signing key, a raw source, a hand-off's brief and a time box keep, for a person too, and what is never made active here because
 -- these tables cannot judge it: a signing key and a role's permissions. The other rules are those of a business folder, in
--- ../../engine/agents/workers.ts, ../../engine/kinds/signing-key.ts, ../../router/raw-source.ts and
+-- ../../engine/agents/workers.ts, ../../engine/kinds/signing-key.ts, ../../router/raw-source.ts, ../../router/router.ts and
 -- ../../engine/time-box-span.ts, in their words or close to them.
--- as-given-test.ts holds the two to one answer. `change` and `decide` ask `not_as_given`.
+-- as-given-test.ts holds the two to one answer, and handoff-brief-test.ts the brief. `change` and `decide` ask `not_as_given`.
 
 -- Whether a pattern of routes lies within another: `*` is one step of a route, `**` any number of them.
 create function lies_within(child text, parent text) returns boolean language sql immutable set search_path = public, pg_temp as $$
@@ -27,7 +27,10 @@ create function not_as_given(kind text, rid text, was jsonb, now jsonb) returns 
   begin
     if kind = 'time-box' then return case when not now ?| '{starts,ends}' or moment(now ->> 'starts') < moment(now ->> 'ends') then null
       else format('a time box must end after it starts: %s is not after %s', case when now ? 'ends' then coalesce(now ->> 'ends', 'null') else 'undefined' end, case when now ? 'starts' then coalesce(now ->> 'starts', 'null') else 'undefined' end) end; end if;
+    if kind = 'handoff' and now ? 'brief_text' and (jsonb_typeof(now -> 'brief_text') <> 'string' or now ->> 'brief_text' !~ '\S') then return 'brief_text is the handoff''s Markdown brief as a string, with text'; end if;
     if was is null then return null; end if;
+    if kind = 'handoff' and coalesce(was ->> 'claimed_by', '') <> '' and was -> 'brief_text' is distinct from now -> 'brief_text' then
+      return format('%s is claimed by %s, so its brief stays as it was claimed', rid, was ->> 'claimed_by'); end if;
     if kind in ('raw-source', 'raw-text', 'raw-dump', 'idea-dump', 'triage') and was <> now then return format('%s is raw and immutable: add a new capture, do not edit this one', rid); end if;
     if kind = 'worker' then
       if was ->> 'status' = 'ended' then return format('%s has ended and stays as it ended: deploy a new worker', rid); end if;
