@@ -4,6 +4,7 @@
   "D11"
  ],
  "five_step": "2026-12-28-sarif-located-findings",
+ "no_design": "It lets the dispatch's report carry findings one by one and has the one mapping write a result for each, and it gives the manifest checker's findings their line. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
  "decisions": [
   "EE-730",
   "EE-734",
@@ -42,11 +43,15 @@
    }
   ],
   "acceptance": [
-   "packages/daedalus/src/rules/sarif-findings-test.ts"
+   "packages/daedalus/src/rules/sarif-findings-test.ts",
+   "packages/daedalus/src/rules/sarif-validator-findings-test.ts",
+   "packages/daedalus/src/checks/manifest-lines-test.ts"
   ],
   "skeleton": "9b87ee99ca2fdcd6a121330b6fe25f98f936bedf",
   "frozen": [
-   "packages/daedalus/src/rules/sarif-findings-test.ts"
+   "packages/daedalus/src/rules/sarif-findings-test.ts",
+   "packages/daedalus/src/rules/sarif-validator-findings-test.ts",
+   "packages/daedalus/src/checks/manifest-lines-test.ts"
   ],
   "agreed_by": "EE-730"
  }
