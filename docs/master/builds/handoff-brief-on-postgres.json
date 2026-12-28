@@ -1,0 +1,63 @@
+{
+  "id": "handoff-brief-on-postgres",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-671",
+    "EE-707"
+  ],
+  "no_design": "It adds no state and no new record: the hand-off gets one optional field, `brief_text`, the name the router already takes the brief under. In a folder nothing changes, because the router takes the words out and writes them to the Markdown file the hand-off names. On Postgres they stay on the hand-off.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-707",
+        "case": "a hand-off's brief is refused, is lost, or is kept anywhere but in the same version as the hand-off",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "somebody who may not read the hand-off reads its brief, or somebody who may cannot",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "a brief with no words is kept",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "a hand-off that has no brief yet is refused",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "the brief is reworded or left out after the hand-off is claimed, by a person or an agent, or cannot be reworded before",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "a hand-off that was sent back for another try cannot take a new brief",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      },
+      {
+        "source": "EE-707",
+        "case": "words erased from the records stay in the brief",
+        "test": "packages/naive/src/store/postgres/handoff-brief-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/handoff-brief-test.ts"
+    ],
+    "skeleton": "37bb1821552bbbe7de5b93e462c69b488b344bc9",
+    "frozen": [
+      "packages/naive/src/store/postgres/handoff-brief-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}

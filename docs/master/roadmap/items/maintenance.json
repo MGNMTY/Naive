@@ -131,6 +131,7 @@
     "person-moves-on-postgres",
     "signed-on-postgres",
     "rules-kept-on-postgres",
+    "handoff-brief-on-postgres",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
