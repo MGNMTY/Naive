@@ -93,6 +93,17 @@ jobs:
           name: verifier-evidence
           path: .verifier-evidence
 
+      # The branch of a merged build is gone, so a record that says which commit came first could never be checked (EE-743).
+      # The script is main's and runs here, not in the evidence job, so the change can write neither it nor its file.
+      - name: Save the commits of the merged builds a changed record names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          rm -rf .verifier-evidence/builds-history.txt
+          base=$(git merge-base "origin/$BASE_REF" "$HEAD")
+          git show origin/main:packages/daedalus/scripts/ship/builds-history.sh | bash -s "$base" "$HEAD" > .verifier-evidence/builds-history.txt
+
       - name: Mark the verifier pending on this head
         env:
           GH_TOKEN: ${{ github.token }}
