@@ -48,7 +48,7 @@ const takeUp = (id: string, about: string = TAKE_UP, more: Json = {}): Files => 
 const RENEW = "Renew Test licence or let it end on 2027-03-20", TAKE_UP = "Take up Test licence or let it lapse, by 2027-03-15";
 const nothing = (id: string): string => `Do nothing: ${CONTRACTS}/${id} no longer calls for this`;
 const question = (id: string, claim = "It could cost 9000 USD"): Files => ({ [decisionAt(`resolve-${id}`)]: {
-  id: `resolve-${id}`, question: "How is Test dispute resolved?", options: ["settle", "defend", "do nothing"], reasons: [{ kind: "context", claim, citations: [{ ref: `${MATTERS}/${id}` }] }], status: "open",
+  id: `resolve-${id}`, question: "How is Test dispute resolved?", options: ["settle", "defend", "do nothing"], reasons: [{ kind: "context", claim, citations: [{ ref: `${MATTERS}/${id}` }], given_by: { kind: "agent", id: "external-relationships-agent" } }], status: "open",
 } });
 
 /** Two activities of one process that may both want a contract for one subject: one for a contract whose title says one, the other for one that says two. */

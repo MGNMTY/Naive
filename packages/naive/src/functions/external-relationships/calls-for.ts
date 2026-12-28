@@ -131,15 +131,17 @@ export const asksFor = (form: Form<Asked>): Activity => built(form, {
   handedOn: (r) => waiting(r) && processOf(String(r.value["from"])) === processOf(form.activity) && r.value["about"] === doNothing(r),
 });
 
-type Said = { readonly claim: string; readonly citations?: readonly { readonly ref: string }[] };
+type Said = { readonly claim: string; readonly citations?: readonly { readonly ref: string }[]; readonly given_by?: unknown };
 const reasonsOf = (value: Value): readonly Said[] => (value["reasons"] as readonly Said[] | undefined) ?? [];
 /** The record a decision's first reason cites. */
 const citedBy = (r: Rec): string | undefined => reasonsOf(r.value)[0]?.citations?.[0]?.ref;
 /** An open decision's new words, with the options and the reasons a person added to it after them. The activity's own reasons all cite the record that raised it. */
 const withTheirs = (r: Rec, next: Value): Value => {
   const ours = citedBy(r), options = next["options"] as readonly string[] | undefined;
+  // The router writes on each reason who gave it (EE-683), so a claim that stands keeps its giver, or it would look worded anew at every run.
+  const givers = new Map(reasonsOf(r.value).flatMap((x) => x.given_by === undefined ? [] : [[x.claim, x.given_by]]));
   return {
-    ...next, reasons: [...reasonsOf(next), ...reasonsOf(r.value).filter((x) => x.citations?.[0]?.ref !== ours)],
+    ...next, reasons: [...reasonsOf(next).map((x) => givers.has(x.claim) ? { ...x, given_by: givers.get(x.claim) } : x), ...reasonsOf(r.value).filter((x) => x.citations?.[0]?.ref !== ours)],
     ...(options ? { options: [...options, ...(r.value["options"] as readonly string[]).filter((o) => !options.includes(o))] } : {}),
   };
 };
