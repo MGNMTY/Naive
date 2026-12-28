@@ -6,9 +6,12 @@
 //
 // It runs the preflight for the six gates, reads each build record the change carries at the head, and with --pr asks
 // GitHub whether the build is taken, tested, verified and landed. Without --pr those count as not there, and it says so.
+// With --pr it also records each change of state since the build was last seen (./watch.ts).
 // It works out each build's rank from the views it realizes (./rank.ts) and prints it. A record has no field for buy
 // or build or for outside systems yet.
-import { Effect, Schema } from "effect";
+import { DateTime, Effect, Schema } from "effect";
+import { BEFORE } from "../../../statechart/src/alpha.ts";
+import { statesLog, watch } from "./watch.ts";
 import { rankOf } from "./rank.ts";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
@@ -74,7 +77,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const github = pr === undefined ? null : yield* onGitHub(root, repo, Number(pr), id);
       const facts = factsOf({ record, planLine, readiness: ready.state, firstRecorded: first === "" ? null : first, rank: rankOf(record.realizes, viewRank), github });
       console.log(`${id}: rank ${rankOf(record.realizes, viewRank)}, the most views that depend on a view it realizes (${record.realizes.join(", ")})`);
-      for (const line of linesOf(id, thingsOf(facts), github !== null)) console.log(line);
+      const things = thingsOf(facts);
+      for (const line of linesOf(id, things, github !== null)) console.log(line);
+      // Only a sight that asked GitHub is recorded: without it, taken, tested and landed count as not there, and the
+      // log would show a build going back that never did.
+      if (github !== null) {
+        const moved = yield* watch(yield* statesLog(root), id, { "Requirement Item": things.requirement ?? BEFORE, "Software System Element": things.element ?? BEFORE, Task: things.task ?? BEFORE }, DateTime.formatIso(yield* DateTime.now));
+        for (const c of moved) console.log(`  recorded: ${c.thing} ${c.from} -> ${c.to}`);
+      }
     }
   }));
 }
