@@ -22,6 +22,8 @@ await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts
 
 const ORDERS = placeOf(PurchaseOrder);
 const order = { id: "po-1", supplier: "sup-1", currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" };
+/** This business holds every order for a person, by a rule of its own. A program would otherwise keep its own draft of one live (EE-531). */
+const HOLDS = { gate: { rules: [{ id: "all-orders", routes: [`${ORDERS}/**`], actors: ["agent"], then: "draft", why: "Ana reads every order" }] } };
 const buy = program({ id: "4.2.4", level: 3 }, {
   maxTries: 1,
   activities: {
@@ -43,6 +45,7 @@ const business = (layout?: "structured" | "hidden") => {
   const raw = (at: string, v: unknown) => { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify(v)); };
   raw(join(dir, layout === "hidden" ? ".naive/business.json" : "venture.json"), { id: "acme", name: "Acme", parent: null, phase: "beachhead", owner: "self", status: "active", ...(layout ? { layout } : {}), layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
   raw(ventureFile(dir, `${placeOf(Supplier)}/sup-1.json`), { id: "sup-1", name: "Boxes Ltd", status: "approved" });
+  raw(ventureFile(dir, "naive.config.json"), HOLDS);
   const rt = ManagedRuntime.make(programLayer(buy, dir, {}, layerMemory));
   const at = (day: string) => { process.env.NAIVE_NOW = `${day}T09:00:00Z`; };
   return {
