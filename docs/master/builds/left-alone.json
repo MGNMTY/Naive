@@ -1,0 +1,66 @@
+{
+  "id": "left-alone",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-646",
+    "EE-698"
+  ],
+  "no_design": "It adds the reverse of something a step may say already. A step can name the records it changes by how their ids begin; one that can't list them all may now name the ones it leaves alone. The door holds the step to it, and an existing check reads it. No record, screen, question or lifecycle is added. It serves the rule Torian agreed in EE-646, that two processes never change one record in the same state, for the case where a process works on every record of a type but those another process holds, such as IT's teams and Human Capital's committees. The way of saying it is the agents' own, and Torian was not asked about it apart. The code came before this record. On 2026-12-27 the test was committed at 04:13Z and the code at 04:15Z, on a branch nobody else could see, so nothing on record shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "the door refuses a step the records it leaves alone, new ones too, and lets it change every other",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "only how an id begins counts",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a step that says both which it changes and which it leaves alone is held to both",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "it is no clash with a step that changes only those records, also under a longer name",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "it is a clash with a step that names nothing, a shorter name or one name outside",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two steps that leave the same records alone meet on the rest",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "every step of the other process counts, one by one",
+        "test": "packages/naive/src/checks/check-programs-left-alone-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-left-alone-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-left-alone-test.ts"
+    ],
+    "agreed_by": "EE-646",
+    "models": []
+  }
+}
