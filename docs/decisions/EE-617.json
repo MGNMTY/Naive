@@ -2,7 +2,7 @@
   "id": "EE-617",
   "date": "2026-12-26",
   "decision": "A process counts as writing a record type beside another process only where one of its steps writes it. A type it only lists clashes with nothing. What a listed type may start still counts toward the limit on runs and toward loops.",
-  "why": "Where a process only lists a type and no step of it writes it, nothing can be lost. The clash is named as soon as such a step is written. Torian was asked on 2026-12-26 at 19:44Z, as number 15 of a list that says \"I recommend yes to all of them\": \"May a process count as writing a record only when one of its steps really writes it? This clears 675 of 1,045 warnings about processes clashing.\" (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z Torian answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "why": "Where a process only lists a type and no step of it writes it, nothing can be lost. The clash is named as soon as such a step is written. Torian was asked on 2026-12-26 at 19:44Z, as number 15 of a list that says \"I recommend yes to all of them\": \"May a process count as writing a record only when one of its steps really writes it? This clears 675 of 1,045 warnings about processes clashing.\" (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z Torian answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). What the agents added: that what a listed type may start still counts toward the limit on runs and toward loops.",
   "status": "in-force",
   "related": [
     "EE-484",

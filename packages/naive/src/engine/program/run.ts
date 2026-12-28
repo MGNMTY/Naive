@@ -931,9 +931,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** A label task: one request per record through the judge seam, the pure decision over its answers, and the owned fields through the door. */
-  const label = Effect.fnUntraced(function* (aid: string, tid: string, t: LabelTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
+  const label = Effect.fnUntraced(function* (aid: string, tid: string, t: LabelTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, before?: ReadonlySet<string>) {
     const facts = factsOf(records, c);
-    const all = records.get(t.writes) ?? [], picked = all.filter((r) => t.only(r, facts) && asked(c, t.writes, t.act, r));
+    const all = records.get(t.writes) ?? [], picked = all.filter((r) => t.only(r, facts) && asked(c, t.writes, t.act, r) && !(before?.has(r.id) && r.held === undefined));
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}, ${picked.length} to label`));
     // What an earlier try of this run settled stands, so a person is not asked the same thing twice.
     const verdicts = new Map(c.verdicts.get(tid) ?? []);
@@ -1273,7 +1273,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     switch (t.kind) {
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before); break;
       case "judge": yield* judge(aid, tid, t, records); break;
-      case "label": yield* label(aid, tid, t, records, builtFrom(all, t)); break;
+      case "label": yield* label(aid, tid, t, records, builtFrom(all, t), before); break;
       case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
       case "rule": {
         const r = yield* Activity.make({

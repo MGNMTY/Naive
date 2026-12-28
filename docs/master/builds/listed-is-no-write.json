@@ -9,7 +9,7 @@
     "EE-484",
     "EE-698"
   ],
-  "no_design": "It narrows what an existing check counts, over the programs as they are already written. No record, step, screen or lifecycle is added, so there is nothing to walk or play. The same answer corrects one case of the listed-writes build's test, which said a listed type clashes: its three lines now expect no clash. Six cases of the fan-out and real-starts tests stood on a listed type and now have a step that writes it, and expect what they expected before. The code came before this record: both were split from finished work, after Torian had agreed the change on 2026-12-26 (EE-617, and EE-681 on the same answer), so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "no_design": "It narrows what an existing check counts, over the programs as they are already written. No record, step, screen or lifecycle is added, so there is nothing to walk or play. The same answer corrects one case of the listed-writes build's test, which said a listed type clashes: its three lines now expect no clash. The cases of the fan-out and real-starts tests that stood on a listed type now have a step that writes it, and expect what they expected before. The code came before this record: both were split from finished work, after Torian had agreed the change on 2026-12-26 (EE-617, and EE-681 on the same answer), so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
   "spec": {
     "version": 2,
     "kinds": [],
