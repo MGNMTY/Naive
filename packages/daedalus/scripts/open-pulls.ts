@@ -60,7 +60,11 @@ export const changesOf = Effect.fn("openPulls.changesOf")(function* (root: strin
   const main = tips.get("main");
   // A shallow clone, as a cloud machine makes, does not hold where a pull request left its base: fetch the rest once.
   const shallow = (yield* ok(root, "git", ["rev-parse", "--is-shallow-repository"])).trim() === "true";
-  yield* ok(root, "git", ["-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "-q", "--no-tags", "--no-write-fetch-head", ...(shallow ? ["--unshallow"] : []), "origin", ...new Set([...(main === undefined ? [] : [main]), ...pairs.flatMap(({ p, tip }) => [tip, p.sha])])]);
+  // What this clone holds is not asked for: a head that is not pushed yet, which ship/before-push.ts asks about, is not on origin.
+  const wanted = [...new Set([...(main === undefined ? [] : [main]), ...pairs.flatMap(({ p, tip }) => [tip, p.sha])])];
+  const probe = yield* Process;
+  const absent = yield* Effect.filter(wanted, (sha) => Effect.map(probe.run({ feature: "open pull requests", command: "git", args: ["cat-file", "-e", `${sha}^{commit}`], cwd: root }), (r) => r.status !== 0), { concurrency: 8 });
+  if (shallow || absent.length > 0) yield* ok(root, "git", ["-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "-q", "--no-tags", "--no-write-fetch-head", ...(shallow ? ["--unshallow"] : []), "origin", ...(absent.length > 0 ? absent : [main ?? "HEAD"])]);
   const changed = (from: string, to: string) =>
     ok(root, "git", ["diff", "--name-status", "--no-renames", "-z", `${from}...${to}`]).pipe(Effect.map(changesIn));
   return new Map(yield* Effect.forEach(pairs, Effect.fnUntraced(function* ({ p, tip }) {

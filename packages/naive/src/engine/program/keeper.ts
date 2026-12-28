@@ -23,7 +23,7 @@ export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
-export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null };
+export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null; readonly corrects?: true };
 
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
