@@ -158,6 +158,20 @@ create function still_approved() returns trigger language plpgsql security defin
 $$;
 create constraint trigger stays after update or delete on member deferrable initially deferred for each row execute function still_approved();
 create constraint trigger stays after update or delete on role_right deferrable initially deferred for each row execute function still_approved();
+-- A business that has a founder keeps one on its list of people (a `people` record), a draft's too. The roles are the founding
+-- ones of the role library, and people-founder-rows-test.ts holds the two together.
+create function founding(role text) returns boolean language sql immutable as $$ select role in ('founder', 'co-founder', 'general-partner') $$;
+create function names_a_founder() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    if exists (select 1 from member m where m.business = new.business and m.until is null and founding(m.role))
+      and not exists (select 1 from jsonb_path_query(new.value::jsonb, '$.people[*].role') r where founding(r #>> '{}')) then
+      perform refuse('last-approver', 'nobody on this list could approve everything, because it names no founder, so nothing was written: name at least one founder on it, with the role founder');
+    end if;
+    return new;
+  end
+$$;
+create trigger keeps_a_founder before insert on version for each row when (new.type = 'people') execute function names_a_founder();
+create trigger keeps_a_founder before insert on draft for each row when (new.type = 'people') execute function names_a_founder();
 
 -- Refuses a claim to have read a version this person may not see, in the same words whether or not it exists.
 create function must_have_read(reads jsonb) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
