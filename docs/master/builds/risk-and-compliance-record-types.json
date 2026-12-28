@@ -10,7 +10,7 @@
     "EE-698",
     "EE-740"
   ],
-  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet. Two cases that need a type of another function are in record-types-that-wait-test.ts, word for word, and land with those types (EE-740). The tests were first pushed on 2026-12-26 at a246b23e4, before the types were written, and without this record. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the types were written. It shows that the test fails without the types, and not that it came first (EE-698).",
+  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet. Two cases that need a type of another function are in record-types-that-wait-test.ts, word for word, and land with those types (EE-740). The tests were first pushed on 2026-12-26 at a246b23e4, before the types were written, and without this record. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the types were written. It shows that the test fails without the types, and not that it came first (EE-698). One test that another build locks, program-draft-test.ts, takes a recall written by 6.4.2 as its example of a type with no proposed stage, where it took a legal matter written by 12.4.2, because a legal matter now belongs to the business. What it asks for is unchanged (EE-679).",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -27,14 +27,6 @@
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts",
       "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
-    "corrections": [
-      {
-        "file": "packages/naive/src/engine/program/program-draft-test.ts",
-        "at": "0fa413906560b17d54e218412601bdfa357f9416",
-        "what": "The example of a type with no proposed stage is a recall written by 6.4.2 and no longer a legal matter written by 12.4.2, because a legal matter now belongs to the business. What the test asks for is unchanged.",
-        "agreed_by": "EE-679"
-      }
-    ]
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
   }
 }
