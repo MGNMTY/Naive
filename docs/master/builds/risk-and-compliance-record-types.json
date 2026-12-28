@@ -1,0 +1,32 @@
+{
+  "id": "risk-and-compliance-record-types",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-662",
+    "EE-679",
+    "EE-698",
+    "EE-740"
+  ],
+  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet. Two cases that need a type of another function are in record-types-that-wait-test.ts, word for word, and land with those types (EE-740). The tests were first pushed on 2026-12-26 at a246b23e4, before the types were written, and without this record. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the types were written. It shows that the test fails without the types, and not that it came first (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-values.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
