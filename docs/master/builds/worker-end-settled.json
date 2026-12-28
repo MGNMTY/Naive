@@ -7,9 +7,10 @@
   "five_step": "2026-12-15b",
   "decisions": [
     "EE-300",
-    "EE-305"
+    "EE-305",
+    "EE-698"
   ],
-  "no_design": "a fix: the token rule is on main for the worker kind (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla), whose model took the end and the revocation as one step and one process at a time",
+  "no_design": "a fix: the token rule is on main for the worker kind (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla), whose model took the end and the revocation as one step and one process at a time. The commit named as `skeleton` was cut out of finished work on 2026-12-26: the code existed when it was made. It shows that the acceptance test fails without the code, and not that the test was written first. It merges under EE-698, which Torian agreed on 2026-12-28: work that was finished before that rule may merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [
