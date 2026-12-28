@@ -1,0 +1,56 @@
+{
+  "id": "pins-left-alone",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-pins-left-alone",
+  "decisions": [
+    "EE-771"
+  ],
+  "no_design": "It splits one flag of a command of the build kit in two and touches no layer of a business. It has no state and no lifecycle: it rewrites links and one lock file.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-771",
+        "case": "--fix-pins leaves a moved pin alone, in the link and in the lock, and still says that it moved",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--fix-pins records a new pin beside a moved one and moves neither",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins repins the link and the lock, and who confirmed the claim stays",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins without --by writes nothing",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins records no new pin and drops no retracted one",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "neither flag confirms a claim whose lines changed: it stays stale and fails",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+    ],
+    "skeleton": "4926569d931b5e75b60a24041cf0c865f840cc21",
+    "frozen": [
+      "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+    ],
+    "agreed_by": "EE-771"
+  }
+}
