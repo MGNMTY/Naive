@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each activity of External Relationships must produce, and each process with no activity under it, and whether a record it writes can hold it. The contents were taken from published templates and filled examples, named per row in source. Every content was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists, whose field the note names), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder means no record type on main holds it; its note names the type drafted for it on 2026-12-23.",
+ "note": "What each activity of External Relationships must produce, and each process with no activity under it, and whether a record it writes can hold it. The contents were taken from published templates and filled examples, named per row in source. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists, whose field the note names), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder means no record type on main holds it; its note names the type drafted for it on 2026-12-23.",
  "function": "external-relationships",
  "baseline": {
   "items": 302,
@@ -60,7 +60,7 @@
      "item": "Projected revenue, spending and cash for the years ahead, with the assumptions behind them",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.lines[].amount and assumptions hold sales, cost and cash; forecast.kind has no value for a projected balance sheet, which the source also asks for. Part of this is not in the source of this row: for projected cash see https://www.sba.gov/counseling/plan-your-business/, and the assumptions are asked for there as an explanation of the projections.",
+     "note": "forecast.lines[].amount and assumptions hold sales, cost and cash; forecast.kind has no value for a projected balance sheet, which the source also asks for. Part of this is not in the source of this row (a forecast of the cash coming in and going out): see https://www.sba.gov/counseling/plan-your-business/.",
      "fields": [],
      "holder": "forecast"
     },
@@ -123,7 +123,7 @@
      "item": "Named examples of customers using it and what they gained",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer has only name, summary and party; it gains reference (how they use it, the result, whether they agreed to be named); its schema is shared with investor and money-account, so customer needs its own first. Part of this is not in the source of this row (that the customers are named, and what each gained): our own addition.",
+     "note": "customer has only name, summary and party; it gains reference (how they use it, the result, whether they agreed to be named); its schema is shared with investor and money-account, so customer needs its own first. Part of this is not in the source of this row (the names of the customers, and the gain tied to each one): our own addition.",
      "fields": [],
      "holder": "customer"
     },
@@ -1561,7 +1561,7 @@
      "item": "Who sits on the board or advises, and the matters only the board may decide",
      "state": "absent",
      "fix": "other-record",
-     "note": "board.boards[].seats and board.boards[].reserved_matters hold both, and board.boards[].kind tells a formal board from an advisory one. Part of this is not in the source of this row (which matters only the board may decide): our own addition.",
+     "note": "board.boards[].seats and board.boards[].reserved_matters hold both, and board.boards[].kind tells a formal board from an advisory one. Part of this is not in the source of this row (a statement that certain matters belong to the board alone): our own addition.",
      "fields": [],
      "holder": "board"
     },
@@ -1569,7 +1569,7 @@
      "item": "Every deal with a related party, how they are related and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty names the other side and not the connection; interest-declaration, drafted and not yet on main, holds the insider, the interest, the deal in matter and what was done about it. Part of this is not in the source of this row (how the parties are related, and who approved each deal): our own addition.",
+     "note": "contract.counterparty names the other side and not the connection; interest-declaration, drafted and not yet on main, holds the insider, the interest, the deal in matter and what was done about it. Part of this is not in the source of this row (how the two parties to each deal are related): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1593,7 +1593,7 @@
      "item": "What follows when somebody decides or signs without the right to",
      "state": "absent",
      "fix": "add-field",
-     "note": "decision-rights.classes and delegation.grants give the right and say nothing of a breach, and policy.rules states no consequence; policy gains breach, a sentence on what follows and who decides it. Not in the source of this row: our own addition.",
+     "note": "decision-rights.classes and delegation.grants give the right and say nothing of a breach, and policy.rules states no consequence; policy gains breach, a sentence on what follows and who decides it. Part of this is not in the source of this row (what happens to whoever decides or signs without the right to): our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -1629,7 +1629,7 @@
      "item": "The founding papers held, such as the articles and the bylaws, and where each one sits",
      "state": "absent",
      "fix": "add-field",
-     "note": "venture.form.legal_form says what kind of company it is and no type says where its articles, bylaws or tax number letter sit; venture.form gains documents (kind, date, where it is kept). Part of this is not in the source of this row (where each paper sits): our own addition.",
+     "note": "venture.form.legal_form says what kind of company it is and no type says where its articles, bylaws or tax number letter sit; venture.form gains documents (kind, date, where it is kept). Part of this is not in the source of this row (the place where the corporate record book itself is kept): our own addition.",
      "fields": [],
      "holder": "venture"
     },
@@ -1789,7 +1789,7 @@
      "item": "What is being done about each breach, by whom and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps holds each step with its owner, due date and the evidence that closes it",
+     "note": "corrective-action.steps holds each step with its owner, due date and the evidence that closes it. Part of this is not in the source of this row (a person and a day for each breach; the source sets them only for high risks): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -1818,14 +1818,14 @@
    "document": "Request for outside counsel",
    "alternative": "Legal work requirements memo",
    "basis": "sourced",
-   "source": "https://counsel.unm.edu/assets/docs/roca-2024.pdf",
+   "source": "https://legacy.myfloridalegal.com/library.nsf/70a64bbae5cc60228525651400742b6d/871a8fc7937cc15985256513006c62c0/$FILE/PrivateAttorneyRequestFormandWaiver.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Why an outside lawyer is needed: a lawsuit, expertise, workload or a conflict",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons holds the claims for and against hiring, on the decision to engage counsel",
+     "note": "decision-record.reasons holds the claims for and against hiring, on the decision to engage counsel. Part of this is not in the source of this row (a lawsuit as a reason): see https://counsel.unm.edu/assets/docs/roca-2024.pdf.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -1857,7 +1857,7 @@
      "item": "The budget approved for the work",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.budget is the fee cap or budget a person approved",
+     "note": "legal-matter.budget is the fee cap or budget a person approved. Part of this is not in the source of this row (the budget as approved on a first request, where only an estimate is asked for): see https://counsel.unm.edu/assets/docs/roca-2024.pdf.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -1873,7 +1873,7 @@
      "item": "Who asked for it and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.provenance.drafted_by and decision-record.provenance.approved_by hold both",
+     "note": "decision-record.provenance.drafted_by and decision-record.provenance.approved_by hold both. Part of this is not in the source of this row (who approved it): see https://counsel.unm.edu/assets/docs/roca-2024.pdf.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1993,7 +1993,7 @@
      "item": "The total proposed, and the cap a person approved",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.budget holds the approved figure and its currency. Part of this is not in the source of this row (the cap a person approved): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
+     "note": "legal-matter.budget holds the approved figure and its currency. Part of this is not in the source of this row (an approved cap on the total; only hourly rates have a maximum): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -2265,7 +2265,7 @@
      "item": "Whether it is licensed out, and to whom",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.ip_assets names the right, on a contract whose contract.contract_type is licence and contract.our_role licensor; contract.counterparty says to whom",
+     "note": "contract.ip_assets names the right, on a contract whose contract.contract_type is licence and contract.our_role licensor; contract.counterparty says to whom. Part of this is not in the source of this row (to whom it is licensed; the source asks for details only): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -2317,7 +2317,7 @@
      "item": "The notice that must appear beside each name, mark or work",
      "state": "absent",
      "fix": "other-record",
-     "note": "ip-asset.notice holds the exact ownership line; a credit in public-assets is what the business owes others",
+     "note": "ip-asset.notice holds the exact ownership line; a credit in public-assets is what the business owes others. Part of this is not in the source of this row (a notice for a copyright work; the source has them for names and marks): our own addition.",
      "fields": [],
      "holder": "ip-asset"
     },
@@ -2497,7 +2497,7 @@
      "item": "The facts, and the evidence for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.facts holds each fact with the routes of the records that show it. Part of this is not in the source of this row (evidence set against each fact): our own addition.",
+     "note": "legal-matter.facts holds each fact with the routes of the records that show it. Part of this is not in the source of this row (evidence for each fact, apart from the damages and the shared fault): our own addition.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -2521,7 +2521,7 @@
      "item": "How strong each side's case is, and how likely the business is to lose",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.outcome is read against a prediction nothing holds; counsel-work, drafted and not yet on main, holds it in likely_end and could_cost. Part of this is not in the source of this row (how likely the business is to lose): our own addition.",
+     "note": "legal-matter.outcome is read against a prediction nothing holds; counsel-work, drafted and not yet on main, holds it in likely_end and could_cost. Part of this is not in the source of this row (the chance of losing, given as a number or in words): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3017,7 +3017,7 @@
      "item": "The approval it had before it left",
      "state": "held",
      "fix": null,
-     "note": "both are set by a person before the disclosure is logged. Not in the source of this row: our own addition.",
+     "note": "both are set by a person before the disclosure is logged. Part of this is not in the source of this row (a record of who approved the release and when): our own addition.",
      "fields": [
       "disclosure.approved_by",
       "disclosure.approved_at"
