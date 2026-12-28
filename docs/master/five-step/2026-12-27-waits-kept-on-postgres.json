@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-27-waits-kept-on-postgres",
+  "date": "2026-12-27",
+  "about": "Plans one build, waits-kept-on-postgres: a business kept in a database refuses the same writes and starts as one in a folder while a process waits for a record (EE-217, EE-604, EE-671). The work came before this plan. Question: is a second rule needed? No: the programs say what they wait for, and the tables are given that list. Delete: nothing on main held such a rule in the database. Simplify: the tables know one kind of wait, a record that has to be there, and the generator fails on any other. Accelerate: the tables are held to a folder's answer for every record type in one test. Automate: a program that gains or loses its wait changes the list through the generator.",
+  "lines": [
+    {
+      "paths": "packages/naive/importers/waits-on-postgres.ts",
+      "verdict": "add",
+      "why": "Writes the list of what each process waits for from the programs, so nobody types a second one by hand."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.4-establish-strategic-vision/blocked-on-postgres-test.ts",
+      "verdict": "add",
+      "why": "The test that a real process does not start in a database before the record it waits for is there, and starts after."
+    },
+    {
+      "paths": "packages/naive/src/functions/start-on-postgres.*",
+      "verdict": "add",
+      "why": "A founder starts anywhere with the records in a database, played for real, and its recording."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/**",
+      "verdict": "keep",
+      "why": "The rule stands in the tables themselves, so a write sent past Naive meets it too."
+    },
+    {
+      "paths": ".claude/skills/verify-naive/features/README.md",
+      "verdict": "keep",
+      "why": "Names the new play."
+    }
+  ]
+}

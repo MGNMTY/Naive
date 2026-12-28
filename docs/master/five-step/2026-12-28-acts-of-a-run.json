@@ -1,0 +1,142 @@
+{
+  "id": "2026-12-28-acts-of-a-run",
+  "date": "2026-12-28",
+  "about": "What a run did becomes acts on record, so that everything the durable engine keeps about a run can be deleted without loss (EE-723). Torian agreed on 2026-12-27 that the engine's journal is a disposable cache and that everything that matters is an act with a key naming the run and the step (cmsg_01TRojivaFzywKqAKrsycdv85M34HnFXL6qoiMGHh7nGvB). On 2026-12-28 the agent reported a trial to Torian in which the search and the model calls were made a second time once the open run was deleted (cmsg_01TRojivaFzywKqAKrsycdv8GW2RzGwj74GryvCfSHjcKn). Torian said yes to building it (cmsg_01TRojivaFzywKqAKrsycdv8SKnNKJb82MB5QwsE3nPu22). Question: does it need a part of its own? Yes, one file for the acts of a run, because the runner is already long and the acts are read by the folder keeper and the Postgres keeper alike. Delete: nothing is deleted; the step journal and the open run stay as the cache. Simplify: one shape of act for all kinds, and the timeline's own append in a folder, which already answers a key it has. The build commits its failing tests before any code.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/journal-is-a-cache-test.ts",
+      "verdict": "add",
+      "why": "In a folder: the engine's store is deleted for a waiting run, and nothing outside is asked again, a day later too; a new run after an ended one does ask again."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.1-identify-competitors/journal-is-a-cache-on-postgres-test.ts",
+      "verdict": "add",
+      "why": "On Postgres: the engine's tables and the run row are deleted, and nothing outside is asked again and nothing is written twice."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run-acts.ts",
+      "verdict": "add",
+      "why": "The acts of a run: their shape, their keys, and reading a run back from them."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run.ts",
+      "verdict": "keep",
+      "why": "A search, a model's answer, a draft, a question and the tries are written as acts and looked up by key before anything outside is asked."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/keeper.ts",
+      "verdict": "keep",
+      "why": "The keeper offers writing and reading a run's acts."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/folder-keeper.ts",
+      "verdict": "keep",
+      "why": "In a folder the acts go through the timeline's append, one ledger for each process and subject."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/postgres-keeper.ts",
+      "verdict": "keep",
+      "why": "On Postgres the acts go into their own table, and a start with no run row rebuilds the run from them."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/open-runs.ts",
+      "verdict": "keep",
+      "why": "An open run that is gone is found again from its opening act."
+    },
+    {
+      "paths": "packages/naive/src/core/timeline-port.ts",
+      "verdict": "keep",
+      "why": "The port names the ledger of a run's acts."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/timeline.ts",
+      "verdict": "keep",
+      "why": "The timeline keeps the new ledger and answers a key it has with the line already written."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-timeline.ts",
+      "verdict": "keep",
+      "why": "The timeline check knows the new ledger."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/tables.sql",
+      "verdict": "keep",
+      "why": "The table of acts: insert and select only, seen by whoever may see the run."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/erase.sql",
+      "verdict": "keep",
+      "why": "Erasing a person reaches what an act holds of them."
+    },
+    {
+      "paths": "docs/master/B15-programs/README.md",
+      "verdict": "keep",
+      "why": "The Programs view says what of a run is an act and what is a cache."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/journal-is-a-cache-answers-test.ts",
+      "verdict": "add",
+      "why": "What a person said survives the loss of the engine's store: a retry, a yes, a yes to a record changed since, and a no."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run-acts-test.ts",
+      "verdict": "add",
+      "why": "The runner keeper's own tests of the parts, written after the code; they are not frozen and not acceptance."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/program-draft-test.ts",
+      "verdict": "keep",
+      "why": "Its helper acts at the first read after the run has read the record, as its own comment says; the first read of the log is now the opening act. It is frozen, so the build carries a recorded correction (EE-689)."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "One line for the new model."
+    },
+    {
+      "paths": "docs/master/B15-programs/what-a-run-did.md",
+      "verdict": "add",
+      "why": "The design page of the acts of a run."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/acts-of-a-run/**",
+      "verdict": "add",
+      "why": "The model of the acts of a run."
+    },
+    {
+      "paths": "docs/master/B15-programs/run-lifecycle.md",
+      "verdict": "keep",
+      "why": "The life of a run says what is an act and what is a cache."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-acts-of-a-run.json",
+      "verdict": "add",
+      "why": "The model's canary case."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/journal-is-a-cache-answers-on-postgres-test.ts",
+      "verdict": "add",
+      "why": "On Postgres: a retry, a yes and a no survive the loss of the engine's tables."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The build's five test files run with the others."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/master/roadmap/README.md",
+      "verdict": "keep",
+      "why": "The page is made from the roadmap items and shows the build."
+    }
+  ]
+}

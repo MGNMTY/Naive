@@ -79,7 +79,7 @@ How each of the eight aspects above is met inside this view.
 | FD4 | The business's work is organised by [APQC PCF](ref:apqc-pcf) in levels 0 to 6, each with a contract; Naive extends activities and tasks before processes, after a membership test. | 12-14 01:08Z; levels verified 12-15 02:48Z; B1, B2, B5 |
 | FD5 | Records are derived, compiled or stored by type; documents are compiled views of records, never their own facts. | 12-14 06:02Z, 13:35Z; 12-15 00:26Z; B4, B9 |
 | FD6 | Decisions are framed, scored, ranked and recommended by code and calibrated against outcomes, then decided within the business's limits (EE-542). | 12-15 00:32Z to 01:28Z; B6 |
-| FD7 | Outside systems, people and models are reached through connections, channels and harnesses; the box holds pointers, never credentials or contact details. | 12-14 01:41Z to 03:31Z, 10:43Z; A3, A4, C5 |
+| FD7 | Outside systems, people and models are reached through connections, channels and harnesses; the box holds pointers, never credentials. A person's contact details are in one table of the business's own database and in no record (EE-563). | 12-14 01:41Z to 03:31Z, 10:43Z; A3, A4, C5 |
 
 ### 5.2 Quality attributes: the utility tree
 
@@ -90,7 +90,7 @@ Ranking is (business value, technical risk), each H, M or L. Both proposed, conf
 | Functional suitability: functional correctness | A rule a model could misjudge (arithmetic, dates, counts, checks) is settled by code; a model only answers at a line a detector sets. Measure: zero model-settled rule steps in the step table. | H, M | Code decides (project instructions); B1 step table |
 | Reliability: recoverability, fault tolerance | A crash between any two steps of a run or of the door loses no act and writes none twice. Measure: model checks pass (door-entity, wiring, scope); replay tests. | H, H | 12-15 03:21Z; D4 |
 | Security: integrity, non-repudiation, accountability | Every fact on the timeline traces to a signed act or a code step, in one order, by one writer. Measure: hash chain verifies; no write outside the door. | H, M | 12-14 10:21Z; T5, T8; B3 |
-| Security: confidentiality | No credential, contact detail or other business's record enters a box; research shares only abstract suggestions after redaction. | H, M | 12-14 03:31Z, 10:43Z; 12-15 02:51Z |
+| Security: confidentiality | No credential or other business's record enters a box, and no contact detail enters a record: one table holds them (EE-563); research shares only abstract suggestions after redaction. | H, M | 12-14 03:31Z, 10:43Z; 12-15 02:51Z |
 | Compatibility: interoperability | A harness and model we do not control see only the moves a node's state allows and get typed results; a stale call is refused with the current moves. Measure: conformance suite per harness and model pair above Torian's line. | H, H | 12-15 03:10Z, 03:21Z; D3, D7 |
 | Performance efficiency: resource utilization | Cost per verified outcome is lower than a general harness doing the same work. Measure: the bet cheaper-verified-outcomes (line his). | H, H | Bet (12-07); hosted first revised (EE-307) |
 | Maintainability: modularity, analysability, modifiability | Levels are sealed; every Effect module sits behind our port with the version pinned; a change to an unstable module lands in one place. Measure: layer, stack and dependency checks; B to D coverage check (not built). | H, M | 12-14 01:48Z, 02:02Z; 12-15 03:30Z |
@@ -111,7 +111,7 @@ flowchart LR
   FS --> fs1["Code settles every rule step (H,M)"]
   R --> r1["Crash loses no act, writes none twice (H,H)"]
   S --> s1["Every fact traces to a signed act, one writer (H,M)"]
-  S --> s2["No credentials or contact details in a box (H,M)"]
+  S --> s2["No credentials in a box, no contact details in a record (H,M)"]
   C --> c1["Uncontrolled harness and model see only allowed moves (H,H)"]
   P --> p1["Cost per verified outcome below a general harness (H,H)"]
   M --> m1["Sealed levels; Effect behind ports, pinned (H,M)"]
@@ -258,7 +258,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010), the quality promises of this driver 
 | A0-2 | Only a person may add, retire, or re-rank a functional driver, quality scenario, constraint, or foundation-versus-enhancement boundary. | person's act | `B6:decision` (person records decision) |
 | A0-3 | If a proposed feature is mandatory across every business, then it belongs to the foundation and must serve at least one `H` driver in section 5.2 before building. | person's act | `B6:decision` (person approves foundation feature) |
 | A0-4 | If a crash occurs between any two steps of a run or of the door, then no act is lost and none is written twice. | model invariant | `docs/master/D4-durability-cluster-and-workers/models/door-entity/dedupe.cfg` (`OnceOnTimeline`), `send-keyed.cfg` (`OnceOutside`), `tick-key.cfg` (`OneTickPerSlot`) |
-| A0-5 | High-trust work is integrated behind a port rather than rebuilt, and no credential or contact detail enters a box. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
+| A0-5 | High-trust work is integrated behind a port rather than rebuilt, no credential enters a box, and no contact detail enters a record (EE-563). | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
 
 ## 10. Standards
 

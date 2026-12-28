@@ -1,0 +1,35 @@
+{
+  "id": "EE-614",
+  "date": "2026-12-26",
+  "decision": "IT gets no record type for its service levels and none for the setting of which system holds each kind of record. A promised service level is a service-level record that names the IT service it is about. Which system holds a kind of record, and who keeps it right, is a line of the business's map of its sources (knowledge-sources). The rule stays that only a person moves that line. This replaces needs N1 and N2 of the IT view, accepted as design on 2026-12-15. The fields the two records gain are not built.",
+  "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. Each of the two would have given one fact two homes: a promise about a service in service-level and in it-service-level, and a source in knowledge-sources and in system-of-record. The states of the setting and the rule on who moves it are the Outside boundary view's, and they do not change.",
+  "status": "in-force",
+  "related": [
+    "EE-615"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/service-level.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/knowledge-sources.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type named it-service-level or system-of-record, or a change of which system holds a kind of record that no person made.",
+    "owner": "F-master"
+  }
+}
