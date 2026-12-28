@@ -129,11 +129,11 @@ export const watchOnce = Effect.fn("watchOnce")(function* (dir: string, { list =
     }, { agentId: DRAFTER, via, framework: true }));
     if (!filed.ok) return yield* new Refused({ rule: "unattributed", message: filed.error });
     if (now) {
-      const a = yield* Effect.sync(() => addCandidate(dir, id, { id: "adopt", label: `Adopt the change to ${u.file} as my edit`.slice(0, 200), why: "The change is one a person made or stands behind, so it is kept and recorded in their name.", body: now, file: u.file }, { agentId: DRAFTER, via }));
+      const a = yield* Effect.sync(() => addCandidate(dir, id, { id: "adopt", label: `Adopt the change to ${u.file} as my edit`.slice(0, 200), why: "The change is one a person made or stands behind, so it is kept and recorded in their name.", body: now, file: u.file }, { agentId: DRAFTER, via, framework: true }));
       if (!a.ok) return yield* new Refused({ rule: "unattributed", message: a.error });
     }
     if (before && u.last) {
-      const r = yield* Effect.sync(() => addCandidate(dir, id, { id: "restore", label: `Restore ${u.file} to its ${u.last?.activity} of ${u.last?.at}`.slice(0, 200), why: `Nobody stands behind the change, so the version ${u.last?.by} last recorded is written back.`, body: before, file: u.file }, { agentId: DRAFTER, via }));
+      const r = yield* Effect.sync(() => addCandidate(dir, id, { id: "restore", label: `Restore ${u.file} to its ${u.last?.activity} of ${u.last?.at}`.slice(0, 200), why: `Nobody stands behind the change, so the version ${u.last?.by} last recorded is written back.`, body: before, file: u.file }, { agentId: DRAFTER, via, framework: true }));
       if (!r.ok) return yield* new Refused({ rule: "unattributed", message: r.error });
     }
     out.push({ ...u, decision: id, filed: true, note: `filed ${id}${now ? "" : " (restore only: its bytes are not a JSON object)"}${before ? "" : " (adopt only: no recorded version to restore)"}` });
