@@ -20,7 +20,7 @@ import { registerTimelineAppend } from "./timeline-registry.ts";
 import { ventureFile } from "./venture-paths.ts";
 
 /** The journals the counter numbers, in rank order. */
-export const JOURNALS = ["provenance", "workspace", "runs", "judge", "detection", "experiments", "definitions", "costs"] as const;
+export const JOURNALS = ["provenance", "workspace", "runs", "judge", "detection", "experiments", "definitions"] as const;
 export type JournalId = (typeof JOURNALS)[number];
 /** The journals kept as one file per ledger. */
 export const LEDGERS = ["detection", "experiments"] as const;
@@ -63,7 +63,6 @@ const FILE: Partial<Record<JournalId, string>> = {
   provenance: "provenance.jsonl",
   runs: ".naive/workflow-runs.jsonl",
   judge: ".naive/judge-answers.jsonl",
-  costs: ".naive/costs.jsonl",
 };
 
 /** A detector id, as detector-trial.schema.json has it. */
