@@ -53,6 +53,11 @@
    "verdict": "add",
    "why": "The case of each new model."
   },
+    {
+   "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+   "verdict": "keep",
+   "why": "Its list of the state models gains each new model."
+  },
   {
    "paths": "test.ts",
    "verdict": "keep",
