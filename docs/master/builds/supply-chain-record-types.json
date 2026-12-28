@@ -25,7 +25,7 @@
       "packages/naive/src/functions/supply-chain/new-record-types-spec-test.ts",
       "packages/naive/src/functions/supply-chain/new-record-types-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1d609e6684be3a2a8525fbe7f42d12cf8a5ffb30",
     "frozen": [
       "packages/naive/src/functions/supply-chain/new-record-type-shapes.ts",
       "packages/naive/src/functions/supply-chain/new-record-types-cases.ts",

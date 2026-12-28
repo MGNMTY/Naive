@@ -54,7 +54,7 @@ Definition: Makes the product to the schedule: issues materials, runs the order,
 | Trigger | a production order is released |
 | End state | the order finished with units produced and scrapped recorded, and its lot updated |
 | Primary output | production-order |
-| Outputs | production-order (Stored); lot (Stored); production-performance (Computed); request: maintenance (Request) |
+| Outputs | plant-event (Stored); plant-alarm (Stored); production-order (Stored); lot (Stored); production-performance (Computed); request: maintenance (Request) |
 | Inputs | production-order (function); lot (own); bill-of-materials (boundary); inventory-item (function); quality-standard (function); fixed-asset (boundary) |
 | Controls | the switch-on decision (a person signed this element on): the business makes, in house or by contract |
 | Mechanisms | person on the floor (make, count, inspect, pick, pack, deliver), declaring writes like any step; partner feed (contract manufacturer, warehouse, carrier), imported through the door; code (rules, store, compute, compile) |

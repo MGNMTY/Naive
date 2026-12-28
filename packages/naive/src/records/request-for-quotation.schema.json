@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "request-for-quotation.schema.json",
+  "title": "Request for quotation",
+  "description": "One round of asking for prices: what is wanted, which suppliers are asked and why, what each quote must say, the last day to answer, how the quotes are judged, and the questions and answers sent to all of them. A person approves it before it goes out, and each answer is a quote. At <business>/supply-chain/requests-for-quotation/<id>.json (UBL 2.3 Request For Quotation; ISO 9001:2015 clause 8.4.3).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "lines",
+    "suppliers",
+    "answer_by",
+    "judged_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "fulfilled",
+        "cancelled"
+      ],
+      "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is asked for, in a few words"
+    },
+    "requisitions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The requisition ids it is asked for"
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What is to be bought",
+      "items": {
+        "type": "object",
+        "required": [
+          "description",
+          "quantity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string",
+            "description": "The inventory item id, when the business holds the item"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is wanted"
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "description": "What the quantity is counted in"
+          },
+          "needed_by": {
+            "type": "string",
+            "format": "date",
+            "description": "When it is needed"
+          },
+          "quality_standard": {
+            "type": "string",
+            "description": "The quality standard id it must meet"
+          }
+        }
+      }
+    },
+    "suppliers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Who is asked",
+      "items": {
+        "type": "object",
+        "required": [
+          "supplier",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The supplier id"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this one"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was sent to them"
+          },
+          "declined_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When they said no"
+          }
+        }
+      }
+    },
+    "quote_must_give": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "price",
+          "price-breaks",
+          "tooling",
+          "delivery-terms",
+          "lead-time",
+          "payment-terms",
+          "minimum-order",
+          "valid-until",
+          "warranty"
+        ]
+      },
+      "description": "What each quote must give"
+    },
+    "answer_by": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The last moment an answer counts"
+    },
+    "answer_to": {
+      "type": "string",
+      "description": "How they answer"
+    },
+    "judged_on": {
+      "type": "array",
+      "minItems": 1,
+      "description": "How the quotes are judged, settled before any comes in",
+      "items": {
+        "type": "object",
+        "required": [
+          "measure",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is judged"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "description": "Its share of the judgment; the shares add up to 1"
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "What was asked by a supplier and answered to all of them. It never says who asked",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "sent_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The question"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The answer"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was sent to every supplier asked"
+          }
+        }
+      }
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "The person who approved sending it"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Request for quotation follows the request lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "submitted": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "fulfilled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "reject": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns {id} down."
+        },
+        "fulfil": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that an approved {id} was carried out."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        },
+        "cancel-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "on": "reject",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "on": "fulfil",
+          "to": "fulfilled"
+        },
+        {
+          "from": "approved",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "draft",
+          "on": "cancel-draft",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

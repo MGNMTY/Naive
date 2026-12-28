@@ -2,13 +2,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_2_1 } from "../../../handles.ts";
 import { ControlTest } from "../../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../../records/types/control.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 

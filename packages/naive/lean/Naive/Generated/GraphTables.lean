@@ -460,6 +460,8 @@ def disclosure : Table := {
     { src := "approved", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The distribution-limit kind's table, as describe in machine.ts gives it. -/
+def distribution_limit : Table := access_grant
 /-- The document kind's table, as describe in machine.ts gives it. -/
 def document : Table := {
   states := [
@@ -858,6 +860,10 @@ def phase : Table := {
     { src := "platform", event := "recycle", to := some "scale", guards := ["fresh", "to-scale", "reason", "named", "items", "decided"] }
   ]
 }
+/-- The plant-alarm kind's table, as describe in machine.ts gives it. -/
+def plant_alarm : Table := access_grant
+/-- The plant-event kind's table, as describe in machine.ts gives it. -/
+def plant_event : Table := audit_finding
 /-- The policy kind's table, as describe in machine.ts gives it. -/
 def policy : Table := advocacy_position
 /-- The policy-exception kind's table, as describe in machine.ts gives it. -/
@@ -870,6 +876,8 @@ def price_list : Table := advocacy_position
 def procurement_plan : Table := advocacy_position
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
+/-- The production-strategy kind's table, as describe in machine.ts gives it. -/
+def production_strategy : Table := advocacy_position
 /-- The project kind's table, as describe in machine.ts gives it. -/
 def project : Table := audit
 /-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
@@ -912,6 +920,8 @@ def publication : Table := {
     { src := "requested", event := "dropped", to := some "unpublished", guards := [] }
   ]
 }
+/-- The quality-standard kind's table, as describe in machine.ts gives it. -/
+def quality_standard : Table := advocacy_position
 /-- The quote kind's table, as describe in machine.ts gives it. -/
 def quote : Table := contract
 /-- The reasoning-loop kind's table, as describe in machine.ts gives it. -/
@@ -1002,6 +1012,8 @@ def request : Table := {
     { src := "requested", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The request-for-quotation kind's table, as describe in machine.ts gives it. -/
+def request_for_quotation : Table := change_request
 /-- The requisition kind's table, as describe in machine.ts gives it. -/
 def requisition : Table := change_request
 /-- The research-synthesis kind's table, as describe in machine.ts gives it. -/

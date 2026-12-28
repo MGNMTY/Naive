@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plant-alarm.schema.json",
+  "title": "Plant alarm",
+  "description": "One alarm of the plant: what it warns of, the level that sets it off and why that level, its words, look and sound, what the operator does and in how long, and who switched it off and until when. Each time it goes off is a plant event. At <business>/supply-chain/plant-alarms/<id>.json (ANSI/ISA-18.2 management of alarm systems for the process industries).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "asset",
+    "warns_of",
+    "says",
+    "operator_does",
+    "minutes_to_act",
+    "priority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Its name on the panel"
+    },
+    "asset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The fixed asset id of the machine or line it watches"
+    },
+    "warns_of": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What happens if nobody acts, which is why it earns an alarm"
+    },
+    "sets_off": {
+      "type": "object",
+      "required": [
+        "when",
+        "level",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "The level that sets it off, for an alarm on a reading",
+      "properties": {
+        "when": {
+          "enum": [
+            "above",
+            "below"
+          ]
+        },
+        "level": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the level is counted in"
+        },
+        "for_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How long it must last first, so that a flicker does not ring"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this level"
+        }
+      }
+    },
+    "says": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it tells the operator, in clear words"
+    },
+    "looks": {
+      "type": "string",
+      "description": "How it looks, not by color alone"
+    },
+    "sounds": {
+      "type": "string",
+      "description": "How it sounds"
+    },
+    "operator_does": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the operator does"
+    },
+    "minutes_to_act": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "How long they have"
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "changed_only_by": {
+      "type": "string",
+      "description": "The role that may change it"
+    },
+    "tested_on": {
+      "type": "string",
+      "format": "date",
+      "description": "When it was last tested"
+    },
+    "silenced": {
+      "type": "object",
+      "required": [
+        "by",
+        "since",
+        "until",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "Left out unless it is switched off now",
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person who switched it off"
+        },
+        "since": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Since when"
+        },
+        "until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it comes back on, which is never left open"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Plant alarm follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
