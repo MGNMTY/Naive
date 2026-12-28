@@ -84,6 +84,14 @@
     "frozen": [
       "packages/daedalus/scripts/preflight-first-commit-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/preflight-first-commit-test.ts",
+        "at": "38257255320665436610898c48f1a686c7b380d1",
+        "what": "One case said that main has no list, and its set-up made one all the same, so it asked nothing. It now makes none. No case asks for less than before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
