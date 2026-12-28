@@ -189,21 +189,46 @@ const verdictRule = Effect.fn("beforePush.verdictRule")(function* (root: string)
   return { rule, shape };
 });
 
+/** What is said of an answer that covers nothing. */
+const NO_READING = ["the reader gave no answer the verifier's rule can read", "the reader checked nothing"];
 /** What a reader found wrong, in the words the workflow would post. Empty when the change passes. */
 const readerProblems = Effect.fn("beforePush.readerProblems")(function* (root: string, base: string, answer: string) {
   const { rule } = yield* verdictRule(root);
   const judged = yield* run(root, ["jq", "-r", rule], { input: answer });
   const word = judged.status === 0 ? judged.stdout.trim() : "";
-  if (word === "") return ["the reader gave no answer the verifier's rule can read"];
+  if (word === "") return NO_READING.slice(0, 1);
   if (word === "FAIL") {
     const why = yield* ask(root, ["jq", "-r", '(.defects[] | "Defect, \\(.where): \\(.problem)"), (.unsettled[] | select(.settled_by as $by | ["test", "docs-required", "preflight"] | index($by) | not) | "Nothing settles: \\(.claim) Needs: \\(.needs)")'], answer);
-    return why === "" ? ["the reader checked nothing"] : lines(why);
+    return why === "" ? NO_READING.slice(1) : lines(why);
   }
   // main's script reads the answer from OUT, as the workflow gives it.
   const left = yield* run(root, ["bash", "-s", base, "HEAD", word], { input: yield* onMain(root, `${SHIP}/quotes-left.sh`), env: { OUT: answer } });
   if (left.status !== 0 || left.stderr.trim() !== "") return yield* new CannotRun({ message: `${SHIP}/quotes-left.sh: ${left.stderr.trim() || left.stdout.trim()}` });
   if (lines(left.stdout)[0] !== "FAIL") return [];
   return ["words are quoted outside a decision record this change adds or edits, where nothing compares them:", ...lines(yield* ask(root, ["jq", "-r", '.quoted[] | "  \\(.record) quotes \\(.message)"'], answer))];
+});
+
+/** The last reading of a branch: the commit and the text it covered, main's instructions it followed, and what it found wrong. */
+const Reading = Schema.Struct({ head: Schema.String, base: Schema.String, instructions: Schema.String, text: Schema.String, wrong: Schema.Array(Schema.String) });
+const readingAt = (kept: string, branch: string): string => join(kept, `last-reading-${sha(branch).slice(0, 16)}.json`);
+
+/** What a reading has to cover when an earlier one covered the rest, or nothing when it has to be full: the first of a branch, a rewritten branch, another base, or other instructions. */
+const sinceLastReading = Effect.fn("beforePush.sinceLastReading")(function* (c: Change, kept: string, text: string, instructions: string, evidence: string) {
+  const fs = yield* Files, last = yield* readJson(readingAt(kept, c.branch)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Reading)), Effect.orElseSucceed(() => null));
+  if (last === null || last.base !== c.base || last.instructions !== sha(instructions)) return [];
+  if ((yield* run(c.root, ["git", "merge-base", "--is-ancestor", last.head, "HEAD"])).status !== 0) return [];
+  const before = join(evidence, "last-text.md"), now = join(evidence, "pull-request-body.md");
+  yield* fs.writeText(before, last.text); yield* fs.writeText(now, text);
+  const words = yield* run(c.root, ["git", "diff", "--no-index", before, now]);
+  if (words.status !== 0 && words.status !== 1) return yield* new CannotRun({ message: `git diff --no-index: ${words.stderr.trim()}` });
+  // The branch's own commits, with what a join of main settled by hand. What main itself brought is not this change.
+  yield* fs.writeText(join(evidence, "since-last-reading.diff"), `${yield* git(c.root, "log", "-p", "--remerge-diff", "--format=%h %s", `${last.head}..HEAD`, "--not", c.base)}\n${words.stdout}`);
+  yield* fs.writeText(join(evidence, "last-findings.txt"), `${last.wrong.join("\n") || "It found nothing wrong."}\n`);
+  return ["", `An earlier reading covered this change up to ${last.head}. This one covers only three things, and the rest of the change was read:`,
+    `- what changed since, in the commits and in the text: ${evidence}/since-last-reading.diff`,
+    "- every statement, in the change or in the text, that rests on what changed",
+    `- whether each finding of that reading is repaired: ${evidence}/last-findings.txt`,
+    "Judge those by the instructions above, every one of them. Report a fault you meet elsewhere too."];
 });
 
 /** Writes what the verifier on GitHub would be given, and the file that tells a reader what to do. */
@@ -220,10 +245,10 @@ const askReader = Effect.fn("beforePush.askReader")(function* (c: Change, kept: 
   yield* fs.writeText(join(evidence, "builds-history.txt"), history.stdout);
   yield* fs.writeText(join(evidence, "pull-request-body.md"), text);
   const { shape } = yield* verdictRule(c.root);
-  const instructions = (yield* onMain(c.root, `${SHIP}/verifier.md`)).replaceAll(".verifier-evidence/", `${evidence}/`);
+  const asMain = yield* onMain(c.root, `${SHIP}/verifier.md`), instructions = asMain.replaceAll(".verifier-evidence/", `${evidence}/`);
   yield* fs.writeText(prompt, [
     `You are the independent verifier for ${c.pr === null ? `the branch ${c.branch}` : `pull request #${c.pr}`} in ${c.repo}, head ${c.head}, checked out at ${c.root}.`,
-    instructions, "",
+    instructions, ...(yield* sinceLastReading(c, kept, text, asMain, evidence)), "",
     `Your structured output is one JSON object of the shape below. Write it to ${answer}, and write nothing else anywhere.`,
     "Use only file reading, searching, and git diff, log, show, status and ls-files, as the verifier on GitHub does.", "", shape, ""].join("\n"));
 });
@@ -246,20 +271,22 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
 
   const names = (filter: string) => git(root, "diff", "--name-only", "--no-renames", `--diff-filter=${filter}`, `${base}...HEAD`).pipe(Effect.map(lines));
   const changed = yield* names("ACDMRT"), labels = pull?.labels ?? [];
+  // Who put the docs-only label on, as the workflow asks: the bot's says nothing once a file is code.
+  const actor = pull === null || !labels.includes("docs-only") ? "" : lines(yield* ask(root, ["gh", "api", "--paginate", `repos/${repo}/issues/${pull.number}/events`, "--jq", '.[] | select(.event=="labeled" and .label.name=="docs-only") | .actor.login'])).at(-1) ?? "";
   const change: Change = {
     root, repo, base, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
-    docsOnly: gateFor(changed, labels, "").docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
+    docsOnly: gateFor(changed, labels, actor).docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
   };
   // One folder for each commit, so a reader never gets what a gate said of another.
   const evidence = join(kept, "evidence", head), main = yield* git(root, "rev-parse", base);
   const results = yield* Effect.forEach(gates.filter((g) => !passedBefore.includes(keptAs(g, main) ?? "")), Effect.fnUntraced(function* (g: Gate) {
     const argv = g.command(change);
-    if (argv === null) return { gate: g, ok: true, said: "" };
+    if (argv === null) return { gate: g, ok: true, owed: false, said: "" };
     const r = yield* run(root, argv), said = `${r.stdout}${r.stderr}`.trim();
     if (g.evidence !== undefined) yield* fs.writeText(join(evidence, `${g.evidence}.txt`), `$ ${argv.join(" ")}\n${said}\nexit ${r.status}\n`);
-    return { gate: g, ok: r.status === 0, said };
+    return { gate: g, ok: r.status === 0, owed: true, said };
   }), { concurrency: 4 });
-  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.flatMap((r) => (r.ok ? keptAs(r.gate, main) ?? [] : []))])]);
+  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.flatMap((r) => (r.ok && r.owed ? keptAs(r.gate, main) ?? [] : []))])]);
   const red = results.filter((r) => !r.ok);
   if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${failedLines(r.said, 100).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
 
@@ -272,6 +299,7 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
     return { state: "needs a reader", prompt, answer } satisfies Outcome;
   }
   const wrong = yield* readerProblems(root, base, yield* fs.readText(answer));
+  if (!wrong.some((w) => NO_READING.includes(w))) yield* writeJson(readingAt(kept, branch), { head, base, instructions: sha(yield* onMain(root, `${SHIP}/verifier.md`)), text, wrong } satisfies typeof Reading.Type);
   if (wrong.length > 0) return { state: "refused", by: "reader", why: wrong } satisfies Outcome;
 
   yield* writeJson(join(kept, `pass-${head}.json`), { head, text: textHash(text), at: new Date(yield* Clock.currentTimeMillis).toISOString() } satisfies Pass);

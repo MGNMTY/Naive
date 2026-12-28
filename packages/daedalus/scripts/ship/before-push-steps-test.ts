@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runPromise } from "../../../effect-base/src/run.ts";
+import { DOCS_LABEL_BOT } from "../ci-paths.ts";
 import { beforePush, GATES, installHook, keptAs, shortSteps, type Change, type Gate } from "./before-push.ts";
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
@@ -170,4 +171,51 @@ test("a conflict that was committed and never settled is refused before anything
   d.commit("a.md", `${"<".repeat(7)} HEAD\nours\n${"=".repeat(7)}\ntheirs\n${">".repeat(7)} main\n`);
   const r = await runPromise(beforePush(d.repo, { body: d.body }, []));
   assert.equal(r.state === "refused" && r.by, "tree"); assert.match(JSON.stringify(r), /a\.md:1/);
+});
+test("the first reading of a branch is full, and the next covers what changed, the text and the last findings", async (t) => {
+  const d = desk(t), SHIP = "packages/daedalus/scripts/ship"; d.git("checkout", "-q", "main");
+  for (const path of [`${SHIP}/verifier.md`, `${SHIP}/builds-history.sh`, `${SHIP}/quotes-left.sh`, ".github/workflows/verifier-agent.yml"]) d.commit(path, readFileSync(join(root, path), "utf8"));
+  d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "-B", "work"); d.commit("a.txt", "first work\n"); d.asGitHub();
+  const gates: Gate[] = [{ name: "suite", settles: "test", live: false, command: () => ["true"] }];
+  const go = (text: string) => { writeFileSync(d.body, text); return runPromise(beforePush(d.repo, { body: d.body }, gates)); };
+  const asked = async (text: string) => { const r = await go(text); if (r.state !== "needs a reader") return assert.fail(JSON.stringify(r)); return { ...r, words: readFileSync(r.prompt, "utf8") }; };
+  const answer = (at: string, defects: object[], checked: object[] = [{ claim: "c", evidence: "e" }]) => writeFileSync(at, JSON.stringify({ checked, defects, unsettled: [], quoted: [] }));
+  const kept = join(d.repo, d.git("rev-parse", "--git-path", "daedalus/before-push")), since = () => readFileSync(join(kept, "evidence", d.git("rev-parse", "HEAD"), "since-last-reading.diff"), "utf8");
+  const PART = /This one covers only three things/;
+
+  const empty = await asked("Nothing read.\n"); assert.doesNotMatch(empty.words, PART);
+  answer(empty.answer, [], []); assert.equal((await go("Nothing read.\n")).state, "refused");
+  const first = await asked("One.\n"); assert.doesNotMatch(first.words, PART, "an answer that checked nothing is no reading");
+  answer(first.answer, [{ where: "a.txt", problem: "it is wrong" }]); assert.equal((await go("One.\n")).state, "refused");
+
+  d.git("checkout", "-q", "main"); d.commit("main.txt", "from main\n"); d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "work"); d.commit("b.txt", "the repair\n"); d.git("merge", "-q", "--no-edit", "main");
+  const second = await asked("Two.\n"); assert.match(second.words, PART);
+  assert.match(since(), /the repair/); assert.match(since(), /\+Two\./); assert.doesNotMatch(since(), /first work|from main/);
+  assert.match(readFileSync(join(kept, "evidence", d.git("rev-parse", "HEAD"), "last-findings.txt"), "utf8"), /it is wrong/);
+
+  d.git("commit", "-q", "--amend", "-m", "written again"); d.git("reset", "-q", "--soft", "main"); d.git("commit", "-q", "-m", "one commit");
+  d.commit("c.txt", "more\n"); assert.doesNotMatch((await asked("Two.\n")).words, PART, "a branch that was rewritten is read whole");
+});
+test("other instructions on main make the next reading full", async (t) => {
+  const d = desk(t), SHIP = "packages/daedalus/scripts/ship"; d.git("checkout", "-q", "main");
+  for (const path of [`${SHIP}/verifier.md`, `${SHIP}/builds-history.sh`, `${SHIP}/quotes-left.sh`, ".github/workflows/verifier-agent.yml"]) d.commit(path, readFileSync(join(root, path), "utf8"));
+  d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "-B", "work"); d.commit("a.txt", "work\n"); d.asGitHub(); writeFileSync(d.body, "One.\n");
+  const go = () => runPromise(beforePush(d.repo, { body: d.body }, [])), one = await go(); assert.ok(one.state === "needs a reader");
+  writeFileSync(one.answer, JSON.stringify({ checked: [{ claim: "c", evidence: "e" }], defects: [{ where: "a", problem: "p" }], unsettled: [], quoted: [] })); await go();
+  d.git("checkout", "-q", "main"); d.commit(`${SHIP}/verifier.md`, "Read more.\n"); d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "work"); d.git("merge", "-q", "--no-edit", "main");
+  const two = await go(); assert.ok(two.state === "needs a reader"); assert.doesNotMatch(readFileSync(two.prompt, "utf8"), /covers only/);
+});
+test("a docs-only label the bot put on does not make code a change of documents, and a person's does", async (t) => {
+  const d = desk(t); d.asGitHub(); d.commit("a.ts", "export {};\n"); writeFileSync(d.body, "The work.\n");
+  const seen = async (actor: string) => {
+    writeFileSync(join(d.dir, "gh"), `#!/bin/sh\ncase "$*" in */events*) echo tchjhnsn; echo '${actor}';; *) echo '${JSON.stringify({ number: 8, base: "main", draft: true, body: "", labels: ["docs-only"] })}';; esac\n`);
+    const got: boolean[] = []; await runPromise(beforePush(d.repo, { body: d.body }, [{ name: "suite", settles: "test", live: true, command: (c) => { got.push(c.docsOnly); return ["false"]; } }]));
+    return got;
+  };
+  assert.deepEqual(await seen(DOCS_LABEL_BOT), [false]); assert.deepEqual(await seen("someone"), [true]);
+});
+test("a gate the change did not owe has not passed, so it runs once the change owes it", async (t) => {
+  const d = desk(t); d.asGitHub(); writeFileSync(d.body, "The work.\n"); let owed = false;
+  const go = () => runPromise(beforePush(d.repo, { body: d.body }, [{ name: "suite", settles: "test", live: false, command: () => (owed ? ["false"] : null) }, { name: "other", settles: "test", live: true, command: () => ["false"] }]));
+  assert.doesNotMatch(JSON.stringify(await go()), /suite/); owed = true; assert.match(JSON.stringify(await go()), /suite/);
 });
