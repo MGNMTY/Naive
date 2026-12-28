@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "09d272cc1cf0185589838d3f92e00a642a1c53ac",
     "frozen": [
       "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
     ],
