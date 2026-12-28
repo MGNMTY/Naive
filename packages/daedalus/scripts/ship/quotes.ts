@@ -5,12 +5,15 @@
 //   node packages/daedalus/scripts/ship/quotes.ts ids --base <ref>       the messages the changed records cite, one id per line, and no quote
 //   node packages/daedalus/scripts/ship/quotes.ts compare --base <ref> --messages <file.json> --session <session id>
 //
+// Where a person chose an option on a decision card and wrote no words, the record cites the card and the choice, and quotes
+// the option's whole label. Both messages are saved with the body the tool gives, which is JSON.
+//
 // The second Claude asks for `ids` first, saves those messages as `{ "messages": [{ "id", "author", "body" }] }` and
 // only then runs `compare`, so it never copies a quote out of the record it checks. `compare` prints the comment to post
 // on the pull request. Its first line is `QUOTES PASS <sha>` or `QUOTES FAIL <sha>`, which .github/workflows/verifier.yml
 // turns into the `quotes` status. The comment holds ids and verdicts, and no text of the chat.
 
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
@@ -48,16 +51,44 @@ export function asRead(text: string): string {
     .trim();
 }
 
+/** A decision card, as the body of the message that asked it. */
+const Card = Schema.fromJsonString(Schema.Struct({ tool: Schema.Literal("ask_decision"), decision: Schema.Struct({
+  question: Schema.String,
+  options: Schema.Array(Schema.Struct({ label: Schema.String, consequence: Schema.String })),
+  reason: Schema.optional(Schema.String),
+}) }));
+/** What a person chose on a card. A card that a Claude closed has `closed_by`, and nobody chose there. */
+const Choice = Schema.fromJsonString(Schema.Struct({
+  tool: Schema.Literal("decide"), decision_id: Schema.String, option_index: Schema.Number, chosen_by: Schema.String.check(Schema.isPattern(/^user_/)), closed_by: Schema.optional(Schema.Never),
+}));
+const asCard = Schema.decodeUnknownOption(Card), asChoice = Schema.decodeUnknownOption(Choice);
+
+/** The texts a reader of a message sees: its body, or the question, options and reason of a card. Pure. */
+function textsOf(m: Message): readonly string[] {
+  return Option.match(asCard(m.body), {
+    onNone: () => [m.body],
+    onSome: ({ decision }) => [decision.question, ...decision.options.flatMap((o) => [o.label, o.consequence]), ...(decision.reason === undefined ? [] : [decision.reason])],
+  });
+}
+
+/** The label of each option a person chose, where both the card and the choice are among the messages. Pure. */
+function chosen(messages: readonly Message[]): string[] {
+  return messages.flatMap((m) => Option.toArray(asChoice(m.body)).flatMap((choice) =>
+    messages.filter((card) => card.id === choice.decision_id).flatMap((card) =>
+      Option.toArray(asCard(card.body)).flatMap(({ decision }) => decision.options[choice.option_index]?.label ?? []))));
+}
+
 /** Holds one record's quotes against the messages it cites. Pure. */
 export function compare(record: QuotingRecord, messages: ReadonlyMap<string, Message>): Compared {
   const ids = cited(record), quotes = quotesOf(record);
   const opened = ids.flatMap((id) => messages.get(id) ?? []);
-  const holds = (m: Message, quote: string): boolean => asRead(quote) !== "" && asRead(m.body).includes(asRead(quote));
+  const holds = (m: Message, quote: string): boolean => asRead(quote) !== "" && textsOf(m).some((text) => asRead(text).includes(asRead(quote)));
+  const choices = new Set(chosen(opened).map(asRead));
   const wrong = [
     ...(quotes.some((q) => /^[\s,.;:?!]|\s$/.test(q)) ? ["a quote holds double quotes of its own, so part of it was not compared: write those as single ones"] : []),
     ...ids.filter((id) => !messages.has(id)).map((id) => `${id} was not opened`),
     ...quotes.filter((q) => !opened.some((m) => holds(m, q))).map((q) => `no message it cites holds the words "${q}"`),
-    ...(opened.some((m) => m.author === "user" && quotes.some((q) => holds(m, q))) ? [] : ["it quotes no words a person wrote"]),
+    ...(opened.some((m) => m.author === "user" && quotes.some((q) => holds(m, q))) || quotes.some((q) => asRead(q) !== "" && choices.has(asRead(q))) ? [] : ["it quotes no words a person wrote"]),
   ];
   const quoted = ids.filter((id) => opened.some((m) => m.id === id && quotes.some((q) => holds(m, q))));
   return { record: record.id, quotes: quotes.length, messages: quoted, unquoted: ids.filter((id) => messages.has(id) && !quoted.includes(id)), wrong };

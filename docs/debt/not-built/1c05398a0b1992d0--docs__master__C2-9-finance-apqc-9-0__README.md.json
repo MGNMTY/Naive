@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "1c05398a0b1992d0",
+  "owner": "F-master",
+  "text": "- On Postgres, the guard that a bill is never overpaid and the check that an entry balances are not built (owner F-master). A business kept in a folder has both."
+}
