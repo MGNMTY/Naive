@@ -5,7 +5,6 @@ import { e8_7_5 } from "./element.ts";
 import { supportLearningRule } from "./8.7.5.4-maintain-service-support-learning/any-case-since-last-run.ts";
 import { externalProvidersRule } from "./8.7.5.8-coordinate-with-external-support-providers/pays-or-depends-on-a-provider.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E8_1_1 } from "../../handles.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -77,6 +76,5 @@ export const program = process(e8_7_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E8_1_1] },
   writes: [DecisionRecord, Connection, Handoff],
 });

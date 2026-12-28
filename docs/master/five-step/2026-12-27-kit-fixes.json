@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-27-kit-fixes",
+  "date": "2026-12-27",
+  "about": "The work came before the plan: both fixes and their tests were first written on 2026-12-26 and 2026-12-27, before this entry and before the build records that name it. No message of Torian's asked for the work. One: the canary reads a broken action property as the rule TLC names (EE-359, build action-property-read). It was first written on the branch of pull request 1749 before any plan, and has been written again on a branch of its own, the test first and the fix after it. Two: the baseline of the record obligations check moves out of its code into a registered file (EE-409, build record-obligations-baseline), and the check also fails when a count is below its number. Its record came after the code, so the commit that holds the record beside the failing test was made afterwards, by running the test without the fix. Torian allowed that on 2026-12-27. The question was \"the merge check wants proof that a test failed before its fix was written. For these two, may that proof be made afterwards, by running each test without its fix, with the record saying so openly? You allowed this for the document registers.\" (question 21 of cmsg_01TRojivaFzywKqAKrsycdv86D6GbrjTBiK22GZf8wAJPk), and the answer was \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw); the recommendation was yes. Torian agreed to the rule itself apart from that, the same day, for the total of record types with no class: \"a shared check holds the exact total and only lets it go down\" (question 9 of cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm, answered \"Go with your recommendations\" in cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Question: does either need a part of its own? No, one is a pattern in a function that exists and the other is a list beside its check. Delete: the baseline numbers written in the check's code. Simplify: one file holds the numbers and the one registry of baselines names it. Accelerate: --fix lowers the numbers. Automate: preflight refuses a baseline that grows, and the check refuses room left under it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/testing/case.ts",
+      "verdict": "keep",
+      "why": "The reader of TLC's output also takes the small p TLC writes in the line Action property X is violated."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/read-tlc-action-property-test.ts",
+      "verdict": "add",
+      "why": "Holds TLC's own line for a broken action property. It is a file of its own because testing-test.ts is locked by merged builds."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-record-obligations.ts",
+      "verdict": "keep",
+      "why": "Reads its baseline from the file, fails on a count below its number as well as above, and lowers the file with --fix."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-record-obligations-baseline-test.ts",
+      "verdict": "add",
+      "why": "Each rule of the exact baseline on made-up counts, then the real data model."
+    },
+    {
+      "paths": "packages/naive/src/checks/record-obligations.json",
+      "verdict": "add",
+      "why": "The baseline: one number for each obligation a check can read, and one for the record types with no class."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The registry of shrink-only baselines gains the file, its check and what a fix may touch."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The rule's entry names the list it reads and says what fails."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "The check's entry in the canary corpus follows what the check prints."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the baseline as a JSON file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/records/obligations.ts",
+      "verdict": "keep",
+      "why": "Its header says what the code gives each class."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Its register of files gains the new test."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list gains the two tests and the check itself."
+    }
+  ]
+}
