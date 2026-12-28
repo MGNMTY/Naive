@@ -1,0 +1,23 @@
+{
+  "id": "EE-630",
+  "date": "2026-12-27",
+  "decision": "When the process that handles warranty claims waits until a customer is told what was decided, the terminal shows the command that writes down that they were told. The person sends the message to the customer; the command only records it. Not built on main.",
+  "why": "Torian, 2026-12-27 01:31Z, \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), to question 1 of the list of 00:58Z (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw): \"Warranty claims: when a customer still has to be told the answer, may the terminal show the command that records you told them? Yes.\" That Naive sends nothing itself here is what the agents built, and not part of the question.",
+  "status": "in-force",
+  "related": [
+    "EE-390"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/customer-service/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A warranty claim that waits for a customer to be told while the terminal shows no command to record it, or a command that itself sends the message.",
+    "owner": "F-master"
+  }
+}

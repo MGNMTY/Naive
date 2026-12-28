@@ -42,7 +42,7 @@ import { fileURLToPath } from "node:url";
 import { type EntryAgent } from "../core/provenance.ts";
 import { authorFromProcess } from "../terms/authorship.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
-import { writeRecord, writeRecordEffect } from "../store/record-write.ts";
+import { changeRecordEffect, writeRecord, writeRecordEffect } from "../store/record-write.ts";
 import { changePhase, type PhaseChanged } from "./freshness.ts";
 import { Effect } from "effect";
 import { IoError, Refused, type NaiveError, type NotFound, type ParseError } from "../core/effect/errors.ts";
@@ -174,7 +174,7 @@ export const withCriterion = (criteria: readonly Criterion[], words: string): { 
 /**
  * A person states one thing that must be true to leave a phase, the current one unless another is named. It joins
  * the phase's exit criteria, which the gate reads, and `meet` later marks it met. The same statement said twice is
- * one criterion. A business whose criteria still stand in its telos is told to move them first.
+ * one criterion, and one stated by somebody else at the same moment is kept. A business whose criteria still stand in its telos is told to move them first.
  */
 export const requireToLeave = Effect.fn("requireToLeave")(function* (dir: string, statement: string, { by, phase: named }: { by?: Agent; phase?: PhaseId } = {}):
   Effect.fn.Return<{ phase: string; criterion: string }, NaiveError, VentureServices> {
@@ -183,6 +183,12 @@ export const requireToLeave = Effect.fn("requireToLeave")(function* (dir: string
   const words = statement.trim();
   if (!words) return yield* refusal("statement", "say what must be true to leave the phase: naive phase --require \"<what must be true>\"");
   const phase = named ?? ((yield* readJson(ventureFile(dir, "venture.json"))) as { phase: PhaseId }).phase;
+  return yield* changeRecordEffect(dir, exitCriteriaFile(phase), (base) => addCriterion(dir, phase, words, resolved.agent, base));
+});
+
+/** requireToLeave's write: the phase's criteria as they stand, with one more, over the version `base` names. */
+const addCriterion = Effect.fnUntraced(function* (dir: string, phase: PhaseId, words: string, agent: Agent, base: string | null):
+  Effect.fn.Return<{ phase: string; criterion: string }, NaiveError, VentureServices> {
   const ec = yield* Effect.try({ try: () => exitCriteria(dir, phase), catch: (cause) => new IoError({ path: dir, op: `read the ${phase} exit criteria of`, cause }) });
   const { id: criterion, criteria } = withCriterion(ec.criteria, words);
   if (criteria.length === ec.criteria.length) return { phase, criterion };
@@ -190,12 +196,15 @@ export const requireToLeave = Effect.fn("requireToLeave")(function* (dir: string
   const record = { ...(ec.record ?? { phase }), criteria };
   const ok = validateValue("exit-criteria.schema.json", record);
   if (ok.status !== 0) return yield* refusal("schema", `the record would not match its schema:\n${(ok.stdout + ok.stderr).trim()}`);
-  yield* writeRecordEffect(dir, exitCriteriaFile(phase), record, { route: `strategy/exit-criteria/${phase}`, activity: "write", agent: resolved.agent, note: `to leave ${phase}: ${words}` });
+  yield* writeRecordEffect(dir, exitCriteriaFile(phase), record, { base, route: `strategy/exit-criteria/${phase}`, activity: "write", agent, note: `to leave ${phase}: ${words}` });
   return { phase, criterion };
 });
 
+const refuseMissing = (message: string): never => { throw new Refused({ rule: "exit-criterion", message }); };
+
 /**
- * A person marks one of the current phase's exit criteria met, with the evidence for it.
+ * A person marks one of the current phase's exit criteria met, with the evidence for it. One marked by somebody else
+ * at the same moment stays met.
  *
  * Still sync, and debt: meet is the exit criterion's flow, not the phase kind's. It reads the criteria through
  * canonical.ts's exitCriteria, which has no Effect path, and writes through the sync writeRecord. Converting it to
@@ -208,16 +217,24 @@ export function meet(dir: string, id: string, { evidence, by }: { evidence?: str
   const v: { phase: string } = load(ventureFile(dir, "venture.json"));
   const ec = exitCriteria(dir, v.phase);
   if (!ec.file) return { ok: false, error: `the venture has no exit criteria for ${v.phase} yet, so none to meet` };
-  const rec: unknown = ec.record;
-  const list: Criterion[] | undefined = ec.source === "telos" ? (rec as Telos).phases?.find((p) => p.phase === v.phase)?.exit_criteria : (rec as ExitCriteria).criteria;
-  const c = list?.find((x) => x.id === id);
-  if (!c) return { ok: false, error: `${v.phase} has no exit criterion ${id}` };
-  c.met = { at: clockNow().toISOString(), by: String(agent.id ?? "person"), ...(evidence ? { evidence } : {}) };
+  const met = { at: clockNow().toISOString(), by: String(agent.id ?? "person"), ...(evidence ? { evidence } : {}) };
+  /** The record with this criterion marked met, or null when it has none by that id. */
+  const marked = (rec: unknown): unknown => {
+    const list: Criterion[] | undefined = ec.source === "telos" ? (rec as Telos).phases?.find((p) => p.phase === v.phase)?.exit_criteria : (rec as ExitCriteria).criteria;
+    const c = list?.find((x) => x.id === id);
+    if (!c) return null;
+    c.met = met;
+    return rec;
+  };
+  const missing = `${v.phase} has no exit criterion ${id}`;
+  const rec = marked(ec.record);
+  if (rec === null) return { ok: false, error: missing };
   // Checked against its schema first, so a bad record never lands.
   const ok = validateValue(ec.source === "telos" ? "telos.schema.json" : "exit-criteria.schema.json", rec);
   if (ok.status !== 0) return { ok: false, error: `the record would not match its schema:\n${(ok.stdout + ok.stderr).trim()}` };
-  writeRecord(dir, ec.file, rec, { route: ec.source === "telos" ? "strategy/telos" : `strategy/exit-criteria/${v.phase}`, activity: "confirm", agent, note: `exit criterion ${v.phase}/${id} met${evidence ? `: ${evidence}` : ""}` });
-  return { ok: true, result: { phase: v.phase, criterion: id, met: c.met } };
+  // Marked on the record as it is stored when it is written, so one marked by somebody else meanwhile stays met.
+  writeRecord(dir, ec.file, (stored: unknown) => marked(stored) ?? refuseMissing(missing), { route: ec.source === "telos" ? "strategy/telos" : `strategy/exit-criteria/${v.phase}`, activity: "confirm", agent, note: `exit criterion ${v.phase}/${id} met${evidence ? `: ${evidence}` : ""}` });
+  return { ok: true, result: { phase: v.phase, criterion: id, met } };
 }
 
 const listed = (): string => PHASES.map((p) => p.id).join(", ");

@@ -3,7 +3,6 @@
 
 import { e6_4_5 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -11,6 +10,5 @@ export const program = process(e6_4_5, {
   title: "Monitor and audit recall effectiveness",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, Handoff],
 });
