@@ -55,8 +55,8 @@
       {
         "file": "packages/naive/src/engine/idea-race-test.ts",
         "at": "24d737306d81cfe401bff1c8ec0352ffbb0d8254",
-        "what": "A wrong example (EE-689): it confirmed a slot without naming the words the person was shown, which EE-749 does not allow. It now names the reading the slot holds. Every case and every assertion stays, so the test asks for as much as before.",
-        "agreed_by": "EE-749"
+        "what": "A wrong example (EE-689): it confirmed a slot without naming the words the person was shown. It now names the reading the slot holds, because a person confirms an idea in exactly the words shown (EE-749). Every case and every assertion stays, so the test asks for as much as before.",
+        "agreed_by": "EE-689"
       }
     ]
   }
