@@ -177,6 +177,7 @@
     "answered-run-carries-on",
     "ask-before-a-record-exists",
     "processes-start-on-their-records",
+    "document-registers",
     "done-report",
     "essence-states",
     "essence-build-things",
