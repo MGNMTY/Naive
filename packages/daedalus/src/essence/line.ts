@@ -6,7 +6,8 @@
 //
 // The ready go first (EE-744): a pull request whose base is main and whose decisions and plan lines are on main. Each
 // other one says what it waits on. One that waits on none of those is asked for its head's required checks and the
-// verifier's verdict, so ready means ready to merge. It gives no turn and does not read merge conflicts.
+// verifier's verdict, so ready means ready to merge. A hold label and a merge conflict with main are named too, and a
+// pull request already set to merge by itself says so. It gives no turn.
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
@@ -15,7 +16,7 @@ import { BuildRecord, FIVE_STEP } from "../../scripts/preflight.ts";
 import { buildIdOf } from "../builds.ts";
 import { inTurn } from "./rank.ts";
 
-const Pulls = Schema.Array(Schema.Struct({ number: Schema.Number, title: Schema.String, draft: Schema.Boolean, head: Schema.Struct({ sha: Schema.String }), base: Schema.optional(Schema.Struct({ ref: Schema.String })) }));
+const Pulls = Schema.Array(Schema.Struct({ number: Schema.Number, title: Schema.String, draft: Schema.Boolean, head: Schema.Struct({ sha: Schema.String }), base: Schema.optional(Schema.Struct({ ref: Schema.String })), labels: Schema.optional(Schema.Array(Schema.Struct({ name: Schema.String }))) }));
 const Files = Schema.Array(Schema.Struct({ filename: Schema.String }));
 const Content = Schema.Struct({ content: Schema.String });
 const PAGE = 100;
@@ -38,12 +39,12 @@ const pages = Effect.fn("essence.line.pages")(function* <A>(root: string, schema
   }
 });
 
-export interface Waiting { readonly pr: number; readonly title: string; readonly draft: boolean; readonly builds: readonly string[]; readonly realizes: readonly string[]; readonly rank: number; readonly head?: string; readonly base?: string; readonly decisions: readonly string[]; readonly planLines: readonly string[]; readonly waits?: readonly string[] }
+export interface Waiting { readonly pr: number; readonly title: string; readonly draft: boolean; readonly builds: readonly string[]; readonly realizes: readonly string[]; readonly rank: number; readonly head?: string; readonly base?: string; readonly decisions: readonly string[]; readonly planLines: readonly string[]; readonly waits?: readonly string[]; readonly held?: boolean; readonly note?: string }
 export interface Line { readonly waiting: readonly Waiting[]; readonly noRecord: readonly number[] }
 
 /** The open pull requests of `repo` that carry a build record, in turn, and the numbers of those that carry none. */
 export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
-  const found: { pr: number; title: string; draft: boolean; builds: string[]; realizes: string[]; head: string; base?: string; decisions: string[]; planLines: string[] }[] = [], noRecord: number[] = [];
+  const found: { pr: number; title: string; draft: boolean; builds: string[]; realizes: string[]; head: string; base?: string; decisions: string[]; planLines: string[]; held: boolean }[] = [], noRecord: number[] = [];
   for (const pull of yield* pages(root, Pulls, `repos/${repo}/pulls?state=open`)) {
     const records = (yield* pages(root, Files, `repos/${repo}/pulls/${pull.number}/files`)).map((f) => f.filename).filter((f) => buildIdOf(f) !== undefined);
     if (records.length === 0) { noRecord.push(pull.number); continue; }
@@ -57,7 +58,7 @@ export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: str
       for (const d of record.decisions) if (!decisions.includes(d)) decisions.push(d);
       if (!planLines.includes(record.five_step)) planLines.push(record.five_step);
     }
-    found.push({ pr: pull.number, title: pull.title, draft: pull.draft, builds, realizes, head: pull.head.sha, ...(pull.base ? { base: pull.base.ref } : {}), decisions, planLines });
+    found.push({ pr: pull.number, title: pull.title, draft: pull.draft, builds, realizes, head: pull.head.sha, ...(pull.base ? { base: pull.base.ref } : {}), decisions, planLines, held: (pull.labels ?? []).some((l) => l.name === HOLD) });
   }
   return { waiting: inTurn(found, rank), noRecord } satisfies Line;
 });
@@ -119,9 +120,30 @@ export const mergeLine = Effect.fn("essence.mergeLine")(function* (root: string,
   return { waiting: readyFirst(waiting), noRecord: line.noRecord } satisfies Line;
 });
 
+/** The label that makes a pull request wait for whoever set it. */
+export const HOLD = "hold";
+const Own = Schema.Struct({ mergeable_state: Schema.optional(Schema.NullOr(Schema.String)), auto_merge: Schema.optional(Schema.NullOr(Schema.Unknown)) });
+
+/**
+ * The waiting line with what else keeps a green pull request out of main (EE-744): its hold label, named first, and for
+ * one that waits on nothing else a merge conflict with main. One already set to merge by itself stays ready and says so.
+ */
+export const heldLine = Effect.fn("essence.heldLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
+  const line = yield* mergeLine(root, repo, rank);
+  const waiting: (Waiting & { readonly waits: readonly string[] })[] = [];
+  for (const w of line.waiting) {
+    if (w.held === true) { waiting.push({ ...w, waits: ["its hold label", ...w.waits] }); continue; }
+    if (w.waits.length > 0) { waiting.push(w); continue; }
+    const own = yield* api(root, Own, `repos/${repo}/pulls/${w.pr}`);
+    if (own.mergeable_state === "dirty") waiting.push({ ...w, waits: ["a merge conflict with main"] });
+    else waiting.push(own.auto_merge != null ? { ...w, note: "set to merge by itself" } : w);
+  }
+  return { waiting: readyFirst(waiting), noRecord: line.noRecord } satisfies Line;
+});
+
 /** What the command prints. Pure. */
 export const linesOfLine = (line: Line): string[] => [
-  ...line.waiting.map((w, i) => `${i + 1}. #${w.pr}${w.draft ? " (draft)" : ""} rank ${w.rank}: ${w.builds.join(", ")}, realizes ${w.realizes.join(", ")}${w.waits?.length ? `, waits on ${w.waits.join(", ")}` : ""}`),
+  ...line.waiting.map((w, i) => `${i + 1}. #${w.pr}${w.draft ? " (draft)" : ""} rank ${w.rank}: ${w.builds.join(", ")}, realizes ${w.realizes.join(", ")}${w.waits?.length ? `, waits on ${w.waits.join(", ")}` : ""}${w.note ? `, ${w.note}` : ""}`),
   ...(line.noRecord.length ? [`Left out, no build record: ${line.noRecord.map((n) => `#${n}`).join(", ")}`] : []),
 ];
 
@@ -134,6 +156,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (repo === "") return yield* new CannotRun({ message: "no repository: pass --repo <owner/name>" });
     const { checkViewInterfaces } = yield* Effect.promise(() => import("../checks/check-view-interfaces.ts"));
     const { rankViews } = yield* Effect.promise(() => import("../../scripts/claims.ts"));
-    for (const l of linesOfLine(yield* mergeLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
+    for (const l of linesOfLine(yield* heldLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
   }));
 }
