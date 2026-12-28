@@ -1,7 +1,7 @@
 {
   "id": "2026-12-28-pins-left-alone",
   "date": "2026-12-28",
-  "about": "Recording one pinned line number leaves every other pin alone, and renumbering the moved ones is a flag of its own (EE-771). Question: must a moved pin be renumbered at all? No: the lock keeps a hash of the pinned lines, so the check finds them where they moved to and passes with a warning. Delete: the renumbering out of --fix-pins. Simplify: one flag, one job. Accelerate: two pull requests that each record a pin stop rewriting the same lines of the lock. Automate: nothing new. A step that renumbers after every merge was not chosen, because a moved pin already passes. Not built: all of it.",
+  "about": "Recording one pinned line number leaves every other pin alone, and renumbering the moved ones is a flag of its own (EE-771). Question: must a moved pin be renumbered at all? No: the lock keeps a hash of the pinned lines, so the check finds them where they moved to and passes with a warning. Delete: the renumbering out of --fix-pins. Simplify: one flag, one job. Accelerate: two pull requests that each record a pin stop rewriting the same lines of the lock. Automate: nothing new. A step that renumbers after every merge was not chosen, because a moved pin already passes. Not built: all of it; the lines say where the build is allowed to work.",
   "lines": [
     {
       "paths": "packages/daedalus/src/checks/check-docs-claims.ts",
