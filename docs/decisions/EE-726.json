@@ -1,0 +1,23 @@
+{
+  "id": "EE-726",
+  "date": "2026-12-28",
+  "decision": "The merge work that Torian stopped on 2026-12-27 may go on.\n\nWhat Torian agreed: the work may go on that the question put in plain words, which is how documents are composed, dated master records, and three shared specifications.\n\nWhat the agents added, and Torian has not answered by itself: (1) The question gave no numbers. The agents read it as pull requests 1745 (how documents are composed), 1747 (dated master records), and 1845, 1857 and 1858 (the three shared specifications). (2) The question also named \"records with their own tables for each kind\". The thread that asked has since said that this was a wrong description: that work belongs to another thread and was never stopped, so the answer releases nothing there. (3) Pull request 1749, the revisit of a master record at a phase gate, was not described to Torian in the question. This decision does not cover it, and it goes by its own agreements. EE-698 names it among the stopped work, and that was the agents' mistake.\n\nWhat stays as it was: the answer agrees to nothing new inside these pull requests. What each one still needs, such as a build record, a decision or a corrected test, it still needs, and every check for a merge holds.",
+  "why": "On 2026-12-28 at 04:39Z the agent asked again: \"On December 27 you stopped me while I was bringing main into six pull requests of mine: how documents are composed, dated master records, records with their own tables for each kind, and three shared specifications. I have not touched them since. Most of the functions wait behind one of them. May that work go on? My recommendation is yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8758Ddb2yGBnxtMUB3Du5FB). At 04:42Z Torian answered \"yes.\" and went on to ask that the other threads get the context they need (cmsg_01TRojivaFzywKqAKrsycdv8MCjRyuLbkDjhXUuuh9Vy1M).\n\nThe same message told Torian how the answer behind EE-698 is read: \"as your answer for\" all the finished work that waits on that question, \"not only the runner's nine pull requests, because it is the same question everywhere. If you meant only the nine, say so.\" Torian's answer did not object. The agents take that as support for the wider reading in EE-698, and not as an answer of its own.\n\nEE-698 says that whether the stopped merge work may go on is a question of its own. This is that answer.",
+  "status": "in-force",
+  "related": [
+    "EE-698"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-698.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "This decision is cited for pull request 1749, for something new inside one of the pull requests it names, or to pass over a check, a decision or a corrected test that one of them still needs.",
+    "owner": "F-master"
+  }
+}
