@@ -55,7 +55,8 @@ export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", Kit
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
-export type Result = { ok: boolean, output: string, ms: number };
+/** `ended` says how a step that failed came to its end, when that isn't plain from what it printed. */
+export type Result = { ok: boolean, output: string, ms: number, ended?: string };
 
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
@@ -229,6 +230,7 @@ export const steps: Step[] = [
   ["before a push: the short steps that read what changed run here and the longer ones are counted, and the overlaps and lost sentences are asked for from a text GitHub does not hold yet (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-steps-test.ts"]],
   ["what is shown of a failed check: what it says is wrong, in its own words, and not what passed", "node", ["packages/daedalus/scripts/failed-lines-test.ts"]],
   ["the history of merged builds the verifier gets: every commit of the pull request a changed record names, read only, and a record's text never reaches a shell command", "node", ["packages/daedalus/scripts/ship/builds-history-test.ts"]],
+  ["the check on quoted messages reads a choice on a card: only the option the person chose counts, and a card a Claude closed never does (EE-661)", "node", ["packages/daedalus/scripts/ship/quotes-card-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
@@ -901,6 +903,7 @@ export const steps: Step[] = [
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
   ["shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)", "node", ["packages/daedalus/scripts/shard-wide-test.ts"]],
+  ["a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)", "node", ["packages/daedalus/scripts/step-ended-test.ts"]],
   ["speed tests: a step whose test holds real time to a limit runs alone", "node", ["packages/daedalus/scripts/speed-tests-alone-test.ts"]],
   ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
 ];
@@ -1038,30 +1041,49 @@ const traced = (name: string, trace: string) => ({
   NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import ${readTrace}`.trim(),
   DAEDALUS_TRACE_FILE: trace, DAEDALUS_TRACE_STEP: name, DAEDALUS_TRACE_ROOT: root,
 });
-export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string) => new Promise<Result>((resolve) => {
+// A step that runs longer than this has hung. It is stopped and fails, inside the shard's own limit (.github/workflows/test.yml),
+// so the log names the step (EE-515).
+export const STEP_LIMIT_MINUTES = 30;
+export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string, limitMs = STEP_LIMIT_MINUTES * 60_000) => new Promise<Result>((resolve) => {
   const started = Date.now();
   const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", ...(trace ? traced(name, trace) : {}) } });
   let stdout = "", stderr = "";
   child.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
   child.stderr.setEncoding("utf8").on("data", (d) => { stderr += d; });
-  const finish = (ok: boolean, output: string) => resolve({ ok, output, ms: Date.now() - started });
-  child.on("error", (e) => finish(false, e.message));
-  child.on("close", (code) => finish(matches ? matches(stdout) : code === 0, stdout + stderr));
+  const finish = (ok: boolean, output: string, ended: string) => {
+    clearTimeout(limit);
+    resolve({ ok, output, ms: Date.now() - started, ...(ok ? {} : { ended }) });
+  };
+  // It doesn't wait for the output to close: a program the step started may hold it open.
+  const limit = setTimeout(() => {
+    child.kill("SIGKILL");
+    child.stdout.destroy();
+    child.stderr.destroy();
+    finish(false, stdout + stderr, `it was stopped at its limit of ${(limitMs / 60_000).toFixed(1)} minutes`);
+  }, limitMs);
+  child.on("error", (e) => finish(false, e.message, "it could not start"));
+  child.on("close", (code, signal) => {
+    const how = signal === null ? `it ended with exit code ${code}` : `${signal} ended it`;
+    finish(matches ? matches(stdout) : code === 0, stdout + stderr, stdout + stderr === "" ? `${how} and printed nothing` : how);
+  });
 });
+
+/** Why a step failed: how it ended (EE-359), then the lines that say what failed, because a passing line may hold the word "not" and fill the eight. */
+export const whyLines = ({ output, ended }: Result): string[] => {
+  const lines = output.trim().split("\n"), failed = lines.filter((l) => /^\s*(FAIL|✗|not ok)/.test(l));
+  const said = [...failed, ...lines.filter((l) => !failed.includes(l) && !/^\s*(pass|ok) /.test(l) && /FAIL|✗|error|Error|not /.test(l))].slice(0, 8);
+  return ended === undefined ? said : [ended, ...said];
+};
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const workers = Math.max(1, Math.floor(Number(process.env.TEST_WORKERS) || availableParallelism()));
   let failed = 0;
 
-  // The lines that say what failed come first, because a passing line may hold the word "not" and fill the eight.
-  const whyLines = (output: string): string[] => {
-    const lines = output.trim().split("\n"), failed = lines.filter((l) => /^\s*(FAIL|✗|not ok)/.test(l));
-    return [...failed, ...lines.filter((l) => !failed.includes(l) && !/^\s*(pass|ok) /.test(l) && /FAIL|✗|error|Error|not /.test(l))].slice(0, 8);
-  };
-  const report = ([name]: Step, { ok, output, ms }: Result) => {
+  const report = ([name]: Step, result: Result) => {
+    const { ok, ms } = result;
     if (!ok) failed++;
     console.log(`${ok ? "pass" : "FAIL"}  ${name}  ${(ms / 1000).toFixed(1)}s`);
-    if (!ok) console.log(whyLines(output).map((l) => `      ${l}`).join("\n"));
+    if (!ok) console.log(whyLines(result).map((l) => `      ${l}`).join("\n"));
   };
 
   const runAll = async (list: Step[], size: number) => {
