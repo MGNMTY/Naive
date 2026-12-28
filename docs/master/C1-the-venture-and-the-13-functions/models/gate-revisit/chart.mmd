@@ -1,0 +1,17 @@
+stateDiagram-v2
+    [*] --> not_asked
+    not_asked --> presented : the gate presents the record, with the version it is showing
+    presented --> confirmed : looked at it, still true
+    presented --> superseded : a new version, from today
+    presented --> skipped : not now
+    not_asked --> skipped : not now, without opening it
+    confirmed --> [*]
+    superseded --> [*]
+    skipped --> [*]
+
+    note right of presented
+        a run may write the record while
+        the founder reads it, so a confirm
+        names the version they had open,
+        never whatever is current
+    end note
