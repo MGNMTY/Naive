@@ -46,7 +46,7 @@
   },
   "scripts": {
     "build": "node packages/daedalus/scripts/build.ts",
-    "prepare": "node packages/daedalus/scripts/build.ts",
+    "prepare": "node packages/daedalus/scripts/build.ts && node packages/daedalus/scripts/ship/before-push.ts install",
     "test": "node test.ts",
     "lint": "eslint .",
     "typecheck": "node packages/naive/src/checks/check-types.ts"

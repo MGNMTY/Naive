@@ -107,9 +107,8 @@ The checks still enforce three older schemes, and none of them names a zone yet 
 - Node 22.19 or later (EE-158).
   `npm install` at the root, one `package-lock.json`.
   It runs `node packages/daedalus/scripts/build.ts`, which writes `dist/` (EE-159).
-- Before a push, run `node scripts/quick-check.ts`: only the tests and checks a change touches.
-  `--list` prints what it would run.
-  Do not run the whole `node test.ts` for a small change.
+- `node scripts/quick-check.ts` runs what a change touches.
+- Push with `node packages/daedalus/scripts/ship/before-push.ts --body <file>`; git refuses a ready one that did not pass.
 - `node test.ts` runs every test and check.
   CI runs it (`.github/workflows/test.yml`) in the merge queue and on main, and on a pull request only what it touches (EE-515).
   A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs tests, because the roadmap and preflight tests read it.
