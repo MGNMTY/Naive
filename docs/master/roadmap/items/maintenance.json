@@ -133,6 +133,7 @@
     "hung-step-says-so",
     "watchdog-counts-running",
     "quick-check-prints-whole",
+    "preflight-lets-the-validator-start",
     "request-due-day",
     "request-second-ask-joins",
     "levels-shown",

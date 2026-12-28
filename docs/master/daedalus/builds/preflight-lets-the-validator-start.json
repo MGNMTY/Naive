@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-install-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "80d7f6c27672f871ceb37a3cebb6976028047935",
     "frozen": [
       "packages/daedalus/scripts/preflight-install-test.ts"
     ],
