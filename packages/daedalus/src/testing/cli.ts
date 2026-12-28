@@ -13,10 +13,11 @@ import { Effect } from "effect";
 import { resolve } from "node:path";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { lineOf } from "./case.ts";
 import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
 import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";
-import { coverageCorpus, loadCorpus, readTree, runCorpus, type Result } from "./runner.ts";
+import { coverageCorpus, loadCorpus, readTree, runCorpus } from "./runner.ts";
 
 /** The checkout this kit lives in. */
 const KIT = new URL("../../../../", import.meta.url).pathname;
@@ -25,9 +26,6 @@ const args = process.argv.slice(3);
 const arg = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const root = resolve(arg("--root") ?? ".");
 
-const line = (r: Result): string =>
-  `${r.outcome === "ok" ? "pass " : "FAIL "} ${r.case.id} (${r.case.check}, expects ${r.case.expect}): ${r.outcome}${r.outcome === "ok" ? "" : `. It printed: ${r.observed.text.split("\n").slice(-3).join(" | ").slice(0, 400)}`}`;
-
 /** Runs the corpus and coverage, prints one line per case and per gap, and returns the results. */
 const runAll = Effect.fn("daedalus.runAll")(function* () {
   const corpus = yield* loadCorpus(KIT);
@@ -35,7 +33,7 @@ const runAll = Effect.fn("daedalus.runAll")(function* () {
   const mine = yield* coverageCorpus(root, corpus);
   const gaps = coverage(yield* readTree(root), mine.entries, mine.cases, mine.baseline);
   const results = yield* runCorpus(root, corpus);
-  for (const r of results) console.log(line(r));
+  for (const r of results) console.log(lineOf(r));
   for (const g of gaps) console.log(`FAIL  coverage: ${g.about} ${g.problem}`);
   const missed = results.filter((r) => r.outcome !== "ok").length;
   console.log(`${missed + gaps.length === 0 ? "pass " : "FAIL "} ${results.length} cases on ${root}, ${missed} missed their verdict, ${gaps.length} coverage gaps`);
@@ -49,7 +47,7 @@ const health = Effect.fn("daedalus.health")(function* () {
   if (repo === undefined) return;
   const byCheck: CheckResult[] = corpus.entries.map((e) => ({
     check: e.id,
-    outcomes: results.filter((r) => r.case.check === e.id).map((r) => ({ case: r.case.id, outcome: r.outcome, text: r.observed.text })),
+    outcomes: results.filter((r) => r.case.check === e.id).map((r) => ({ case: r.case.id, outcome: r.outcome, text: r.observed.why === undefined ? r.observed.text : `${r.observed.text}\n${r.observed.why}` })),
   }));
   const actions = issuePlan(byCheck, yield* openIssues(repo), arg("--run") ?? "a health run");
   yield* carryOut(repo, actions);

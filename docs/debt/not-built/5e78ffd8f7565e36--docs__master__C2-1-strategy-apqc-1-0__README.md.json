@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+  "anchor": "5e78ffd8f7565e36",
+  "owner": "F-master",
+  "text": "- Not built (owner F-master): the records market-anatomy and market-analysis become one, called market analysis ([EE-640](../../decisions/EE-640.json)). A migration joins them, and until then both stay as they are. Not decided: which function owns the joined record, and how a business with several markets keeps one for each."
+}

@@ -74,6 +74,7 @@ import { eventBetween, fieldRules, transition, worker, REGISTERED as WORKER_KIND
 import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
+import { artifactAdmission } from "../kinds/document.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { PAYMENTS_LOCK, paymentAdmission, readBill } from "../kinds/payment.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
@@ -925,8 +926,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 export const defaultSponsor = (dir: string): string => founderName(dir);
 
 /**
- * Registers with the door the decoders of the worker, the target part, the connection, the role and the permission
- * configuration. The router already imports this module, so a
+ * Registers with the door the decoders of the worker, the target part, the connection, the role, the document and the
+ * permission configuration. The router already imports this module, so a
  * write finds the decoders without a new import from the router into the engine. Called once.
  *
  * The permission decoder measures the ceiling against the business the write lands in, which the door hands it as
@@ -961,6 +962,8 @@ export function loadAuthority(): void {
     registerReader("payment", readBill, PAYMENTS_LOCK);
     registerBlockDecoder("payment", (before, after, actor, where) => paymentAdmission(payments, before, after, actor, where.facts));
   }
+  // An artifact has no status field, so its door reads who approved it and whether it is published (EE-312).
+  registerBlockDecoder("artifact", (before, after, actor) => artifactAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/records/README.md",
+  "anchor": "4f0370ed873e358d",
+  "owner": "F-master",
+  "text": "- The money summary's class is `derived`: its figures come from the money accounts and the budget, so it has no table of its own ([`../store/postgres/shape/all-tables.ts`](../store/postgres/shape/README.md)). Activity 9.7.2.1 names the computation that works it out, `MoneySummaryComputation` in [`../functions/shared/owed.ts`](../functions/shared/owed.ts), and the function behind that name is not built, so a reader still reads the file the money source's sync or a finance program wrote."
+}
