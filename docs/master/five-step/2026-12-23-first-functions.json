@@ -171,7 +171,7 @@
     {
       "paths": "packages/naive/src/store/postgres/person-moves.json",
       "verdict": "keep",
-      "why": "The list of moves only a person makes is generated from the record types, so a slice that adds a type or a field with such a move writes it again. Added on 2026-12-28, when the list first came to main with #1709."
+      "why": "The list of moves only a person makes is generated from the record types, so a slice that adds a type or a field with such a move writes it again."
     },
     {
       "paths": "doc-claims.lock.json",
