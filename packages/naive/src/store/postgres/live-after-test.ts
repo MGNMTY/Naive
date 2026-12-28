@@ -21,6 +21,15 @@ type Value = Readonly<Record<string, unknown>>;
 type Did = { readonly saved?: object; readonly waits?: string };
 const PLAN = "pre-registration", WHY = "Test value: we tried it before";
 const WAITS = /goes live only once there is a test plan, and the test plan is missing: no record is live at strategy\/pre-registration/;
+const REGISTERED = {
+  status: "registered", registered_by: "Test founder", registered_at: "2026-12-28T00:00:00Z",
+  thesis: { statement: "Test value: teams pay", falsified_if: "Test value: fewer than three pay" },
+  assumptions: [{ id: "a", statement: "Test value", criticality: "high", uncertainty: "high", measures: ["m"] }],
+  method: { who: "Test value", how_many: 1, recruitment: "Test value", asked_or_observed: "Test value" },
+  measures: [{ id: "m", statement: "Test value", threshold: { operator: ">=", value: 1, unit: "Test value", set_by: "Test founder" }, judged_by: "2027-01-31" }],
+  exclusions: [{ statement: "Test value", why: "Test value" }],
+  on_pass: { action: "persevere", what: "Test value" }, on_fail: { action: "pivot", what: "Test value" },
+};
 const vision = { statement: "Test value: every team" };
 const VENTURE = { id: "test-business", name: "Test business", parent: null, phase: "discovery", owner: "test-founder", status: "active", layers: { purpose: false, knowledge: false, operations: false, evidence: false } };
 
@@ -52,7 +61,7 @@ const business = async () => {
     sql`select decide(${draft ?? null}::uuid, true, null, ${words && JSON.stringify(words)}::text::json, null, null, ${despite})`);
   const kept = (type: string) => as("key-founder", null, (sql) => sql<{ person: string; despite: Value | null }>`select person, despite from version where type = ${type} order by id, n`);
   const drafts = (type: string) => as("key-founder", null, (sql) => Effect.map(sql`select draft from draft where type = ${type} and verdict is null`, (rows) => rows.length));
-  const plan = async (status = "draft") => { assert.ok((await change("key-founder", PLAN, "t", 0, { status })).saved); };
+  const plan = async (value: Value = { status: "draft" }) => { assert.ok((await change("key-founder", PLAN, "t", 0, value)).saved); };
   return { as, change, yes, kept, drafts, plan };
 };
 /** Whether an act was refused in these words. The driver keeps Postgres's own words under the error it gives. */
@@ -131,10 +140,10 @@ describe("what counts as live, and as a test plan", () => {
   });
 
   test("a plan counts whatever its status, a draft of one does not, and one that is taken back counts no more", async () => {
-    for (const status of ["draft", "registered"]) {
+    for (const value of [{ status: "draft" }, REGISTERED]) {
       const b = await business();
-      await b.plan(status);
-      assert.ok((await b.change("key-founder", "vision", "v", 0, vision)).saved, status);
+      await b.plan(value);
+      assert.ok((await b.change("key-founder", "vision", "v", 0, vision)).saved, value.status);
     }
     const b = await business();
     assert.ok((await b.change("key-ai", PLAN, "t", 0, { status: "draft" })).waits);
