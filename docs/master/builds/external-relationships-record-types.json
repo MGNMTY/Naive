@@ -27,25 +27,25 @@
       {
         "file": "packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts",
         "at": "823034abed0cd60387b11f2010177eb8ea444ae6",
-        "what": "The test also reads an activity's outputs where its author declares them outright. It read only outputs that are still proposed, so an agreed writer declared outright counted as no writer. Clashed with the agreed specification in new-types.json, which names who writes each type.",
+        "what": "The test also reads an activity's outputs where its author declares them outright. It read only outputs that are still proposed, so an agreed writer declared outright counted as no writer. Clashed with the agreed specification in new-types.json, which names who writes each type",
         "agreed_by": "EE-678"
       },
       {
         "file": "packages/naive/src/functions/external-relationships/new-types-for-tests.ts",
         "at": "4438fd6898a1a9197d51698f1060293f331fc53e",
-        "what": "The comparison leaves out the name of the check that follows a reference, which the importer fills in. The field and the type it points to are still compared. Clashed with EE-680, one shared check follows the references of every record type.",
+        "what": "The comparison leaves out the name of the check that follows a reference, which the importer fills in. The field and the type it points to are still compared. Clashed with EE-680, one shared check follows the references of every record type",
         "agreed_by": "EE-678"
       },
       {
         "file": "packages/naive/src/functions/external-relationships/new-types-test.ts",
         "at": "d133c1686738f4b192fc9b22eda1fad9c969cf7e",
-        "what": "Two test records name the version they replace, so the schema's new field is tried. Clashed with EE-648, a new version names the one it replaces.",
+        "what": "Two test records name the version they replace, so the schema's new field is tried. Clashed with EE-648, a new version names the one it replaces",
         "agreed_by": "EE-678"
       },
       {
         "file": "packages/naive/src/functions/external-relationships/new-types.json",
         "at": "d133c1686738f4b192fc9b22eda1fad9c969cf7e",
-        "what": "engagement-program and matter-budget gain the field `replaces`. Clashed with EE-648, a new version names the one it replaces.",
+        "what": "engagement-program and matter-budget gain the field `replaces`. Clashed with EE-648, a new version names the one it replaces",
         "agreed_by": "EE-678"
       }
     ]

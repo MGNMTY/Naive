@@ -25,13 +25,13 @@
       {
         "file": "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
         "at": "a4c153e278c7cef84a6499a678d5e1acb4a78e3e",
-        "what": "The names of the requests, and nothing else asked of a request. Clashed with EE-609, a request is named after the record wanted and what it is about, and with EE-600, a request for what falls due again carries its due day, so a day that moves is a request of its own.",
+        "what": "The names of the requests, and nothing else asked of a request. Clashed with EE-609, a request is named after the record wanted and what it is about, and with EE-600, a request for what falls due again carries its due day, so a day that moves is a request of its own",
         "agreed_by": "EE-678"
       },
       {
         "file": "packages/naive/src/functions/external-relationships/silent-activities-for-tests.ts",
         "at": "a4c153e278c7cef84a6499a678d5e1acb4a78e3e",
-        "what": "After a person answered, a request for a day that moved may stand beside the answered one. Clashed with EE-600, a day that moves is a request of its own.",
+        "what": "After a person answered, a request for a day that moved may stand beside the answered one. Clashed with EE-600, a day that moves is a request of its own",
         "agreed_by": "EE-678"
       }
     ]
