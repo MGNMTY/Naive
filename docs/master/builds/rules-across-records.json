@@ -5,9 +5,11 @@
   ],
   "five_step": "2026-12-26-order-and-rules",
   "decisions": [
-    "EE-550"
+    "EE-550",
+    "EE-698"
   ],
   "design": "packages/naive/src/engine/rules/rules.design.ts",
+  "code_came_first": "The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. It may merge under EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],
