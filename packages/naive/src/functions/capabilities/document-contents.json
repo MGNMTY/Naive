@@ -710,7 +710,7 @@
      "item": "The limit that must be met before work goes on",
      "state": "held",
      "fix": null,
-     "note": "steps[].passes_when is what must be true before work goes on.",
+     "note": "steps[].passes_when is what must be true before work goes on. Part of this is not in the source of this row (that work is held until the limit is met): from APQC's definition of the activity.",
      "fields": [
       "process.steps[].passes_when"
      ],
@@ -1889,7 +1889,7 @@
      "item": "What each one stands to gain or lose",
      "state": "held",
      "fix": null,
-     "note": "interest is defined as what they stand to gain or lose, in their own terms.",
+     "note": "interest is defined as what they stand to gain or lose, in their own terms. Part of this is not in the source of this row (what each stakeholder stands to lose): our own addition.",
      "fields": [
       "project-stakeholder-register.interest"
      ],
@@ -2368,7 +2368,7 @@
      "item": "The training people need before they can do or use the work",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.needs[] and actions[] hold the gap, the people and how it is closed.",
+     "note": "training-plan.needs[] and actions[] hold the gap, the people and how it is closed. Part of this is not in the source of this row (which training each group of people needs): from APQC's definition of the activity.",
      "fields": [],
      "holder": "training-plan"
     },
@@ -3653,7 +3653,7 @@
      "item": "What the people doing the work must be able to do",
      "state": "absent",
      "fix": "other-record",
-     "note": "skill.needed_by[].role, level and why name the competency each role needs.",
+     "note": "skill.needed_by[].role, level and why name the competency each role needs. Part of this is not in the source of this row (the abilities themselves that the people doing the work must have): our own addition.",
      "fields": [],
      "holder": "skill"
     }
@@ -3893,7 +3893,7 @@
      "item": "How each quality measure and process stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value with as_of and entity holds each reading; the distance to target is computed from it and metric.target.",
+     "note": "metric-reading.value with as_of and entity holds each reading; the distance to target is computed from it and metric.target. Part of this is not in the source of this row (how each quality measure stands): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -6461,7 +6461,7 @@
      "item": "Who pays under the chosen option, and how each share is worked out",
      "state": "absent",
      "fix": "add-field",
-     "note": "budget gains lines[].funded_from (the fund, function or customer charge that pays the line, and how the share is worked out); lines[].source is what the figure rests on, not whose money it is.",
+     "note": "budget gains lines[].funded_from (the fund, function or customer charge that pays the line, and how the share is worked out); lines[].source is what the figure rests on, not whose money it is. Part of this is not in the source of this row (a chosen option, with its payers and shares settled): from APQC's definition of the activity.",
      "fields": [],
      "holder": "budget"
     },
@@ -6922,7 +6922,7 @@
      "item": "The goal of the knowledge strategy it serves",
      "state": "held",
      "fix": null,
-     "note": "metric.goal holds the goal id, or the goal and its measure.",
+     "note": "metric.goal holds the goal id, or the goal and its measure. Part of this is not in the source of this row (the goal of the knowledge strategy named for each indicator): our own addition.",
      "fields": [
       "metric.goal"
      ],
@@ -7967,7 +7967,7 @@
      "item": "What the business gets for the money, each benefit with its measure",
      "state": "absent",
      "fix": "other-record",
-     "note": "project.benefits[].what, metric and target hold each benefit against a measure",
+     "note": "project.benefits[].what, metric and target hold each benefit against a measure. Part of this is not in the source of this row (the measure by which each benefit will be judged): our own addition.",
      "fields": [],
      "holder": "project"
     },
@@ -9105,7 +9105,7 @@
      "item": "What to do with each piece: keep, edit, merge or remove, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: content-review is drafted and content-review.advice and reason hold whether to use, change or retire a piece, and why. Merging two pieces is still missing there",
+     "note": "No record type can hold it: content-review is drafted and content-review.advice and reason hold whether to use, change or retire a piece, and why. Merging two pieces is still missing there. Part of this is not in the source of this row (the reason for a decision to keep, merge or remove a piece): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9325,7 +9325,7 @@
      "item": "Who must review and approve it before use",
      "state": "partly",
      "fix": "other-record",
-     "note": "status has in-review and approved but no field says whose approval counts. decision-rights.classes[].owner and level hold who may decide",
+     "note": "status has in-review and approved but no field says whose approval counts. decision-rights.classes[].owner and level hold who may decide. Part of this is not in the source of this row (who must review the document before it is approved): our own addition.",
      "fields": [
       "knowledge-article.status"
      ],
@@ -9683,7 +9683,7 @@
      "item": "The core message that every version must keep",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: content-version is drafted and content-version.kept holds what had to stay the same, and that it did",
+     "note": "No record type can hold it: content-version is drafted and content-version.kept holds what had to stay the same, and that it did. Part of this is not in the source of this row (a written statement of what the core message is): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -10077,7 +10077,7 @@
      "item": "Who owns each repository and who looks after it technically",
      "state": "absent",
      "fix": "other-record",
-     "note": "knowledge-article.owner answers for one article, not the place it sits in. configuration-item.owner and supplier hold both for a data store.",
+     "note": "knowledge-article.owner answers for one article, not the place it sits in. configuration-item.owner and supplier hold both for a data store. Part of this is not in the source of this row (the owner of each repository): our own addition.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -10208,7 +10208,7 @@
      "item": "The decision to keep, edit, merge or remove it, with the reason",
      "state": "partly",
      "fix": "other-record",
-     "note": "knowledge-article.status can end as superseded or retired but gives no reason. decision-record.answer and reasons[].claim hold the choice and why.",
+     "note": "knowledge-article.status can end as superseded or retired but gives no reason. decision-record.answer and reasons[].claim hold the choice and why. Part of this is not in the source of this row (the reason for a decision to keep, merge or remove a piece): our own addition.",
      "fields": [
       "knowledge-article.status"
      ],
@@ -10276,7 +10276,7 @@
      "item": "The dates between which it was in use",
      "state": "held",
      "fix": null,
-     "note": "publications.entries[].at is the day a version went live. The day it stopped being current is read from the period each version of the article held, when knowledge-article.status became superseded or retired.",
+     "note": "publications.entries[].at is the day a version went live. The day it stopped being current is read from the period each version of the article held, when knowledge-article.status became superseded or retired. Part of this is not in the source of this row (the dates when the content was in active use): our own addition.",
      "fields": [
       "publications.entries[].at",
       "knowledge-article.status"
@@ -10694,7 +10694,7 @@
      "item": "The outside organizations it shares or trades figures with",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.kind, purpose, owner and agreement hold a standing relationship, such as with a trade group.",
+     "note": "partner.kind, purpose, owner and agreement hold a standing relationship, such as with a trade group. Part of this is not in the source of this row (naming the outside organizations that benchmarking figures are shared or traded with): from APQC's definition of the activity.",
      "fields": [],
      "holder": "partner"
     },
@@ -10887,7 +10887,7 @@
      "item": "The improvements suggested, in order of priority",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: process-improvement is drafted, with ideas[].what for each suggestion and seen_in[] for the benchmark that showed it. The rank is still missing there.",
+     "note": "No record type can hold it: process-improvement is drafted, with ideas[].what for each suggestion and seen_in[] for the benchmark that showed it. The rank is still missing there. Part of this is not in the source of this row (the order of priority of the suggested improvements): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -11668,7 +11668,7 @@
      "item": "The decision or action the answer will serve",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.question holds the choice that is waiting, and request.basis can point to it by type and id.",
+     "note": "decision-record.question holds the choice that is waiting, and request.basis can point to it by type and id. Part of this is not in the source of this row (the decision or action itself, as the form asks only for the purpose of the request): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -11904,7 +11904,7 @@
      "item": "How each set was gathered, by whom and on what day",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: analysis-data-set is owed. connection.external_id.last_synced is the last sync of a whole system, and process.steps is a repeating procedure and not one collection.",
+     "note": "No record type can hold it: analysis-data-set is owed. connection.external_id.last_synced is the last sync of a whole system, and process.steps is a repeating procedure and not one collection. Part of this is not in the source of this row (the actual day each set of data was gathered): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -12444,7 +12444,7 @@
      "item": "Who checked that it worked, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.verified_by and verified_on hold them, and the checker may not be the person who did the work.",
+     "note": "corrective-action.verified_by and verified_on hold them, and the checker may not be the person who did the work. Part of this is not in the source of this row (the date on which somebody checked that it worked): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -12760,7 +12760,7 @@
      "item": "The written procedures that carry the rules out",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do and process.steps[].by hold a procedure and who does each step.",
+     "note": "process.steps[].do and process.steps[].by hold a procedure and who does each step. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "process"
     },
@@ -12904,7 +12904,7 @@
      "item": "Whether the benefits outweigh the cost, and how long the money takes to come back",
      "state": "absent",
      "fix": "other-record",
-     "note": "No new field: payback is computed from project.cost_to_date and the metric-reading.value of each metric named in project.benefits[].metric.",
+     "note": "No new field: payback is computed from project.cost_to_date and the metric-reading.value of each metric named in project.benefits[].metric. Part of this is not in the source of this row (a statement whether the benefits outweigh the cost): from APQC's definition of the activity.",
      "fields": [],
      "holder": "project"
     },
@@ -13068,7 +13068,7 @@
      "item": "When it was last reviewed",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: emergency-plan is drafted: review_due holds the next look and practised_on the last practice. The day it was last reviewed is still missing there.",
+     "note": "No record type can hold it: emergency-plan is drafted: review_due holds the next look and practised_on the last practice. The day it was last reviewed is still missing there. Part of this is not in the source of this row (the date of the last review): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -13542,7 +13542,7 @@
      "item": "How often it is read, and who answers for it",
      "state": "held",
      "fix": null,
-     "note": "metric.frequency holds how often it is read and metric.owner names who answers for the definition and the reading.",
+     "note": "metric.frequency holds how often it is read and metric.owner names who answers for the definition and the reading. Part of this is not in the source of this row (how often the measure is read): our own addition.",
      "fields": [
       "metric.frequency",
       "metric.owner"
