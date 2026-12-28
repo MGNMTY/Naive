@@ -17,6 +17,7 @@
     "daedalus:docs-claims",
     "daedalus:document-contents",
     "daedalus:document-fetching",
+    "daedalus:document-sources",
     "daedalus:done",
     "daedalus:draft",
     "daedalus:effect-foundation",
