@@ -1,0 +1,40 @@
+{
+  "id": "strategy-and-products-contents",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-26-records-and-documents",
+  "decisions": [
+    "EE-703",
+    "EE-746",
+    "EE-764"
+  ],
+  "no_design": "It changes words in two registers that are on main, and no field, state, step or record type. Two documents of Strategy get the names EE-764 agreed. Where a content, or a part of it, is not in the document its row cites, the note of that content says so and says where it comes from.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-764",
+        "case": "one of the two renamed documents keeps its old name",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-746",
+        "case": "a note says that a content is not in the source of a row that cites none",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/registers-with-headings-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/registers-with-headings-test.ts"
+    ],
+    "agreed_by": "EE-764"
+  }
+}
