@@ -44,6 +44,11 @@
       "why": "Its list of models gains the dated master record under the Ownership view."
     },
     {
+      "paths": "packages/daedalus/corpus/cases/*.json",
+      "verdict": "keep",
+      "why": "The canary's cases gain one for each config of the dated master record's model, and one that dates an event's table."
+    },
+    {
       "paths": "doc-claims.lock.json",
       "verdict": "keep",
       "why": "The lines the docs are pinned to."

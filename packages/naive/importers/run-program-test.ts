@@ -2,7 +2,7 @@
 // line it writes for each way a run ends, and two real runs on a copy of the coaching example, read back by due.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -80,6 +80,9 @@ test("real runs on a copy of the coaching example record themselves, and due rea
 test("a process that is blocked is refused before anything runs, is asked or is recorded, and the refusal says what is missing", () => {
   const dir = join(mkdtempSync(join(tmpdir(), "naive-run-blocked-")), "steadfast");
   cpSync(join(ROOT, "packages/naive/src/records/examples/coaching/ventures/steadfast"), dir, { recursive: true });
+  // This business makes 3.1.2 wait for 3.1.1. Naive ships no such wait (EE-604).
+  const config = join(dir, "naive.config.json"), own = existsSync(config) ? JSON.parse(readFileSync(config, "utf8")) as object : {};
+  writeFileSync(config, JSON.stringify({ ...own, prerequisites: { set_by: { person: "ada", at: "2026-01-01T00:00:00Z" }, workflows: { "marketing-and-sales/3.1.2": { meetings: ["marketing-and-sales/3.1.1"] } } } }));
   const blocked = run(dir, "3.1.2");
   assert.equal(blocked.status, 2, blocked.stdout);
   assert.match(blocked.stdout + blocked.stderr, /marketing-and-sales\/3\.1\.2 is blocked, so it was not run: marketing-and-sales\/3\.1\.1 has not been worked through/);
