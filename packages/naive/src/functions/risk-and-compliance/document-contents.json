@@ -64,7 +64,7 @@
      "item": "What the business expects to gain for the risk it takes, and what it gives up by taking less",
      "state": "absent",
      "fix": "other-record",
-     "note": "limits[].basis names what a figure rests on and not the trade made. decision-record.reasons and outcomes[].projected hold it, on the decision that policy.decision names.",
+     "note": "limits[].basis names what a figure rests on and not the trade made. decision-record.reasons and outcomes[].projected hold it, on the decision that policy.decision names. Not in the source of this row: see https://www.calpers.ca.gov/documents/202211-risk-item4e-00-a/download",
      "fields": [],
      "holder": "decision-record"
     },
@@ -709,7 +709,7 @@
      "item": "Proof that the plan really works, seen by somebody who checked",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.tested_on, method, evidence and result hold it, for each control that names the risk.",
+     "note": "control-test.tested_on, method, evidence and result hold it, for each control that names the risk. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "control-test"
     },
@@ -793,7 +793,7 @@
      "item": "Which risks are due for a look, and which are late",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from risk.review_date and risk.status against today, so it is not a field.",
+     "note": "Computed from risk.review_date and risk.status against today, so it is not a field. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     }
@@ -965,7 +965,7 @@
      "item": "Which function each incomplete risk belongs to",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.functions says where each risk sits; the count per function is computed from it.",
+     "note": "risk.functions says where each risk sits; the count per function is computed from it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -1132,7 +1132,7 @@
      "item": "What kind of risk it is: money, running the work, the law or systems",
      "state": "held",
      "fix": null,
-     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself.",
+     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
      "fields": [
       "risk.category"
      ]
@@ -1601,7 +1601,7 @@
      "item": "The risks that could hurt somebody, shown on their own",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.safety says how a risk could hurt someone, so the risks that have it are listed on their own.",
+     "note": "risk.safety says how a risk could hurt someone, so the risks that have it are listed on their own. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -2482,7 +2482,7 @@
      "item": "What must change, who does it and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "audit-finding.owner and audit-finding.due hold the person and date for the answer; the change itself is corrective-action.steps[].step.",
+     "note": "audit-finding.owner and audit-finding.due hold the person and date for the answer; the change itself is corrective-action.steps[].step. Not in the source of this row: our own addition.",
      "fields": [
       "audit-finding.owner",
       "audit-finding.due"
@@ -2493,7 +2493,7 @@
      "item": "Which duties fall due next and which were missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test and audit-finding hold no calendar; the list is computed from obligation.due_date, obligation.status and obligation.last_met.",
+     "note": "control-test and audit-finding hold no calendar; the list is computed from obligation.due_date, obligation.status and obligation.last_met. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "obligation"
     }
@@ -2659,7 +2659,7 @@
      "item": "For people inside, which reports are coming and which are late",
      "state": "absent",
      "fix": "other-record",
-     "note": "filing.due covers only filings already opened; the list ahead is computed from obligation.due_date, obligation.kind and obligation.status.",
+     "note": "filing.due covers only filings already opened; the list ahead is computed from obligation.due_date, obligation.kind and obligation.status. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "obligation"
     }
@@ -3653,7 +3653,7 @@
      "item": "How the work carries on if it happens anyway",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.treatment_plan stops at prevention; continuity-plan.activity, steps[] and risks[] hold the recovery and the risk it answers",
+     "note": "risk.treatment_plan stops at prevention; continuity-plan.activity, steps[] and risks[] hold the recovery and the risk it answers. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
