@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/reason-giver-test.ts"
     ],
-    "skeleton": "HERE",
+    "skeleton": "c58a1bcf02b568acda3d9940266911ad6c1edd41",
     "frozen": [
       "packages/naive/src/interfaces/tests/reason-giver-test.ts"
     ],
