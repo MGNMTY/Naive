@@ -405,3 +405,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try { process.exitCode = main(process.argv.slice(2)); }
   catch (e) { process.stderr.write(`${e instanceof Error ? e.stack : String(e)}\n`); process.exitCode = 2; }
 }
+
+/** Whether a schema requires its record to name the business it belongs to, which the door then fills in. Pure. */
+export const asksForVenture = (schema: unknown): boolean => {
+  const s = schema as { readonly required?: readonly string[]; readonly properties?: Readonly<Record<string, { readonly type?: unknown; readonly pattern?: string }>> };
+  const field = s.properties?.["venture"];
+  return s.required?.includes("venture") === true && field?.type === "string" && field.pattern === undefined;
+};
