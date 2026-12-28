@@ -50,7 +50,6 @@ import { useRouter } from "../core/effect/router-port.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import { IDENTITY_LOCK } from "../core/identity.ts";
 import { actingAgent, agentFromEnv, entries as provEntries, lockFile, withoutVersion } from "../core/provenance.ts";
 import { BUILT_ON_DRAFT, draftBase, draftFile, outOfDate } from "../engine/gate-drafts.ts";
 import { readItem, reasonGiversEffect, schemaFailureEffect, writeItem } from "./write-effects.ts";
@@ -67,7 +66,7 @@ import { versionScopeCommits } from "../engine/version-scopes.ts";
 // Loading the workers module registers the worker and the target part with the door (EE-300). The
 // router already imported it, so the kinds load with no new edge from this file into the kinds.
 import "../engine/agents/workers.ts";
-import { admitWrite, blockDoor, inProposedStage, leaveDraftRefusal, readerFor } from "../platform/graph/admit.ts";
+import { admitWrite, blockDoor, inProposedStage, leaveDraftRefusal, readerFor, writeLockOf } from "../platform/graph/admit.ts";
 import { timeBoxSpan } from "../engine/time-box-span.ts";
 import { configOf, hold } from "../engine/gate.ts";
 // The one write past a decision class (EE-531): a program's run keeps working on a record that is only proposed.
@@ -686,12 +685,13 @@ export type WriteContext = {
  * It is exported as an Effect, so a caller already in Effect writes one record without a second runtime; callInAction
  * yields it through the runner callEffect or call gave the pipeline.
  */
-export const writeRecordEffect = (ctx: WriteContext): Effect.Effect<Answer, NaiveError, VentureServices> =>
-  // A key write holds the identity lock from its re-read of the keys until it has written (the Lock guard of
-  // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla): two people revoking each other's last key never both pass.
-  ctx.r.record === "signing-key" && !ctx.remote
-    ? Effect.scoped(Effect.andThen(lockFile(ventureFile(ctx.dir, IDENTITY_LOCK)), writeRecordInner(ctx)))
-    : writeRecordInner(ctx);
+export const writeRecordEffect = (ctx: WriteContext): Effect.Effect<Answer, NaiveError, VentureServices> => {
+  // A kind whose rule reads other records names the lock its writes hold from that read until they have written: two
+  // people revoking each other's last key never both pass (the Lock guard of
+  // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla), nor do two approvals against one bill.
+  const lock = ctx.remote ? null : writeLockOf(ctx.r.record);
+  return lock === null ? writeRecordInner(ctx) : Effect.scoped(Effect.andThen(lockFile(ventureFile(ctx.dir, lock)), writeRecordInner(ctx)));
+};
 
 const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested, params, input, actor, actor_id, via, provenance, venture, workspace, store, src, attrs, remote, projector, programRun = null, deprecated, base: callerBase }: WriteContext): Effect.fn.Return<Answer, NaiveError, VentureServices> {
   const fs = yield* VentureFs;
@@ -781,7 +781,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     // What else the rule is measured against (the role's declared tools and the business's connections, EE-311) is
     // read by the reader the kind registered, here, so the door does no I/O; one that does not read refuses.
     const reader = readerFor("permission");
-    const facts = reader ? yield* Effect.result(reader(dir, storedPermission, inp)) : null;
+    const facts = reader ? yield* Effect.result(reader(dir, storedPermission, inp, file)) : null;
     if (facts?._tag === "Failure") return { ok: false, error: facts.failure.message, gate_rule: "permission-lifecycle", refused_by: "permission configuration", ...deprecated };
     const admission = admitWrite("permission", storedPermission, inp, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null, dir, delegation: ceiling.success, facts: facts?.success ?? null });
     if (!admission) return { ok: false, error: "the permission kind is not loaded, so a permission write is refused", gate_rule: "permission-lifecycle", refused_by: "permission configuration", ...deprecated };
@@ -794,7 +794,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if (r.record === "signing-key" && inp && !remote) {
     const storedKey = (yield* fs.exists(ventureFile(dir, file))) ? yield* readJson(ventureFile(dir, file)) : null;
     const reader = readerFor("signing-key");
-    const facts = reader ? yield* Effect.result(reader(dir, storedKey, inp)) : null;
+    const facts = reader ? yield* Effect.result(reader(dir, storedKey, inp, file)) : null;
     if (!facts) return { ok: false, error: "the signing-key kind is not loaded, so a key write is refused", gate_rule: "signing-key-lifecycle", refused_by: "signed identity", ...deprecated };
     if (facts._tag === "Failure") return { ok: false, error: facts.failure.message, gate_rule: "signing-key-lifecycle", refused_by: "signed identity", ...deprecated };
     const admission = admitWrite("signing-key", storedKey, inp, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor === "person" ? provenance.agent?.id ?? actor_id ?? null : actor_id ?? provenance.agent?.id ?? null, dir, delegation: null, facts: facts.success });
@@ -935,8 +935,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     let stored: unknown = null;
     try { stored = judged === null ? null : JSON.parse(judged) as unknown; }
     catch { return { ok: false, error: `${file} does not parse, so the state it claims cannot be read: fix the file before writing it`, gate_rule: "record-lifecycle", ...deprecated }; }
+    // What the kind's rule reads beside the record, as the payment's reads the other payments of its bill.
+    const reader = readerFor(r.record);
+    const facts = reader ? yield* Effect.result(reader(dir, stored, rec, file)) : null;
+    if (facts?._tag === "Failure") return { ok: false, error: facts.failure.message, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     // The signal projector is Naive's own code too (./acting.ts), so it may put a record forward as proposed and is held where a person said yes.
-    const admission = admitWrite(r.record, stored, rec, { program: via === "program" || projector, actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
+    const admission = admitWrite(r.record, stored, rec, { program: via === "program" || projector, actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null, dir, facts: facts?.success ?? null });
     if (!admission) return { ok: false, error: `the ${r.record} kind is not loaded, so a ${r.record} write is refused`, gate_rule: "record-lifecycle", ...deprecated };
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     recordHeld = admission.then === "hold";
