@@ -169,6 +169,11 @@
       "why": "The rules a check enforces. The check that a record names records the business holds joins it, as every check in the corpus must."
     },
     {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "keep",
+      "why": "The list of moves only a person makes is generated from the record types, so a slice that adds a type or a field with such a move writes it again. Added on 2026-12-28, when the list first came to main with #1709."
+    },
+    {
       "paths": "doc-claims.lock.json",
       "verdict": "keep",
       "why": "The pins of the documents a slice changes follow the code they point at."
