@@ -95,6 +95,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["port-contract", "daedalus"],
   ["prereq-lock", "B7-ownership-and-master-records"],
   ["publish", "B9-documents-and-snapshots"],
+  ["quotes", "daedalus"],
   ["realizes", "daedalus"],
   ["readiness", "daedalus"],
   ["recipe", "B15-programs"],
