@@ -28,11 +28,8 @@
 // claimed state passes when some path of moves reaches it. The import replays the same records through the door,
 // guards and all, so this checker is a preview of import and never a second judge.
 //
-// That every reference names a record of the folder is not checked (not built). The data model declares 522
-// references (`refs`: a field and the record type it names), but not how a value names its target: by the target's
-// `id`, its file name, an item inside a list record, or an entry of a catalog the Naive platform ships rather than the
-// folder. Tried on the examples, reading every value as an `id` or file name of a folder record gives false findings
-// on all five, so the rule waits for that to be declared.
+// That every reference names a record of the folder is not checked here (not built).
+// packages/naive/src/checks/check-record-references.ts checks it on a business, and `naive check` runs that.
 //
 // It prints each finding with its file and line and exits 1 on any, 2 when it cannot run. A warning or a field still to fill
 // never changes the exit.
