@@ -5,9 +5,11 @@
   ],
   "five_step": "2026-12-25-what-a-run-lacks",
   "decisions": [
-    "EE-544"
+    "EE-544",
+    "EE-698"
   ],
   "no_design": "It repairs three faults in one adapter that EE-544 already designed: which reason a failed call gives, an answer cut off half way, and a call that left no span. It adds no kind, port, table or screen.",
+  "code_came_first": "Whether the test came before the code can't be shown. The commit named as `skeleton` was made 82 seconds before the commit with the code, too short a time to write it in, so the code may already have existed. It may merge under EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],
