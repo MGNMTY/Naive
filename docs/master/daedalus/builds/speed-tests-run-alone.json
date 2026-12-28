@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/speed-tests-alone-test.ts"
     ],
-    "skeleton": "HERE",
+    "skeleton": "a4e12b5384d1c60d93494e5494e89daf9535b1cb",
     "frozen": [
       "packages/daedalus/scripts/speed-tests-alone-test.ts"
     ],
