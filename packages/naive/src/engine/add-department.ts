@@ -10,7 +10,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { catalog, foldersOf } from "./departments.ts";
+import { foldersOf } from "./departments.ts";
+import { functionList } from "./function-list.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { writeRecord, writerFromEnv } from "../store/record-write.ts";
 import type { Venture } from "../records/types/records.d.ts";
@@ -20,7 +21,7 @@ const group = args.includes("--group");
 const [dir, id] = args.filter((a) => !a.startsWith("--"));
 if (!dir || !id) { console.error("usage: node packages/naive/src/engine/add-department.ts <venture dir> <department id> [--group]"); process.exit(2); }
 if (!isVentureDir(dir)) { console.error(`${dir} is not a venture: it holds no venture record`); process.exit(2); }
-const all = catalog();
+const all = functionList();
 const d = all.find((x) => x.id === id);
 if (!d) { console.error(`unknown department ${id}: one of ${all.map((x) => x.id).join(", ")}`); process.exit(2); }
 
