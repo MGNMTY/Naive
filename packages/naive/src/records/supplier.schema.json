@@ -23,5 +23,125 @@
     "lead_time_days": { "type": "integer", "minimum": 0, "description": "Quoted lead time from order to ship, in days" },
     "moq": { "type": "integer", "minimum": 0, "description": "Minimum order quantity in its quoted unit" },
     "note": { "type": "string" }
-  }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Where an approved supplier list entry stands. Every change of standing is a person's decision (4.2.5.2).",
+      "default": "candidate",
+      "states": {
+        "candidate": {
+          "stage": "proposed"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "conditional": {
+          "stage": "open"
+        },
+        "suspended": {
+          "stage": "open"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "add": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} on the list first as a candidate."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because an approved supplier may be sent the business's orders."
+        },
+        "approve-with-findings": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person says {id} may supply the business while findings are open."
+        },
+        "suspend": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person stops new orders to {id}."
+        },
+        "reinstate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person lets {id} supply the business again."
+        },
+        "reinstate-with-findings": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person lets {id} supply the business again while findings are open."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} off the approved supplier list."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "candidate"
+        },
+        {
+          "from": [
+            "candidate",
+            "conditional"
+          ],
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": [
+            "candidate",
+            "approved"
+          ],
+          "on": "approve-with-findings",
+          "to": "conditional"
+        },
+        {
+          "from": [
+            "approved",
+            "conditional"
+          ],
+          "on": "suspend",
+          "to": "suspended"
+        },
+        {
+          "from": "suspended",
+          "on": "reinstate",
+          "to": "approved"
+        },
+        {
+          "from": "suspended",
+          "on": "reinstate-with-findings",
+          "to": "conditional"
+        },
+        {
+          "from": [
+            "candidate",
+            "approved",
+            "conditional",
+            "suspended"
+          ],
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
 }

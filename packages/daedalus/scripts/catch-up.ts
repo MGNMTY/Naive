@@ -241,11 +241,13 @@ export const readWorks = Effect.fn("catchUp.readWorks")(function* (root: string,
   }));
 });
 
-/** One run of the gate for pull request `pr`: reads GitHub and the excused list, and derives the overlap list and the
- *  verdict. The body is read from GitHub at the run, so a run started by a body edit reads the edited body. */
-export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, pr: number) {
+/** One run of the gate: reads GitHub and the excused list, and derives the overlap list and the verdict. Given a number, it
+ *  reads that pull request's body from GitHub at the run, so a run started by a body edit reads the edited body. Given the
+ *  pull request itself, it judges the body and the commit it holds, which GitHub may not have yet; its number is 0 while it has none. */
+export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, work: number | Pull) {
   const pulls = yield* readPulls(root, repo);
-  const own = pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr));
+  const pr = typeof work === "number" ? work : work.number;
+  const own = typeof work === "number" ? pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr)) : work;
   const text = yield* (yield* Files).readText(join(root, EXCUSED)).pipe(Effect.mapError((e) => new CannotRun({ message: `${EXCUSED}: ${e.message}` })));
   const excused = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Excused))(text).pipe(
     Effect.mapError((e) => new CannotRun({ message: `${EXCUSED} is not a list of pull request numbers: ${e.message}` })));
