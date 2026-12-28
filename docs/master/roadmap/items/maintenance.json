@@ -122,6 +122,7 @@
     "request-names",
     "step-times-kept-up",
     "canary-own-machine",
+    "hung-step-says-so",
     "request-due-day",
     "request-second-ask-joins",
     "levels-shown",
