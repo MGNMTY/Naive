@@ -42,7 +42,7 @@
       "packages/daedalus/src/essence/watch-test.ts",
       "packages/daedalus/src/essence/watch-log-test.ts"
     ],
-    "skeleton": "dbb50d8ca3cac564c8df7bcce6653fb490147df4",
+    "skeleton": "0b6a875a69a14c9aaf7a3e7eebd41208ca2725eb",
     "frozen": [
       "packages/daedalus/src/essence/watch-test.ts",
       "packages/daedalus/src/essence/watch-log-test.ts"
