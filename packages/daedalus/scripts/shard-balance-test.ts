@@ -1,5 +1,4 @@
-// The suite is packed onto eight shards by the seconds each step took on a runner, two workers a shard.
-// Four shards of two workers cannot finish 201 minutes of steps in 20 minutes.
+// The suite is packed onto eight shards by the seconds each step took on a runner, four workers a shard.
 import { exclusive, planShards, SHARD_SECONDS, stepSeconds, steps } from "../../../test.ts";
 
 let failed = 0;
