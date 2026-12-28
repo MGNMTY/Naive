@@ -1,0 +1,1087 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "supply-chain",
+ "entries": [
+  {
+   "activity": "4.1.1.2",
+   "url": "https://asiasociety.org/sites/default/files/inline-files/World%20Bank_ESFLaborManagementProceduresTemplate_0.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ASSESSMENT OF KEY POTENTIAL LABOR RISKS",
+    "AGE OF EMPLOYMENT",
+    "TERMS AND CONDITIONS",
+    "GRIEVANCE MECHANISM"
+   ]
+  },
+  {
+   "activity": "4.1.1.4",
+   "url": "https://www.decal.ga.gov/documents/attachments/Capitalizationpolicy.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Capital Asset Definition",
+    "Capitalization Thresholds",
+    "Recordkeeping",
+    "Depreciation and Amortization"
+   ]
+  },
+  {
+   "activity": "4.1.1.5",
+   "url": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81889A.055798.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Manufacturing Methods, Process and Flow",
+    "Tooling and Facilities Assessment",
+    "Manpower Plan",
+    "Make-or-Buy Criteria",
+    "Strategic and Critical Materials"
+   ]
+  },
+  {
+   "activity": "4.1.1.7",
+   "url": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81889A.055798.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Manufacturing Methods, Process and Flow",
+    "Tooling and Facilities Assessment",
+    "Manpower Plan",
+    "Make-or-Buy Criteria",
+    "Strategic and Critical Materials"
+   ]
+  },
+  {
+   "activity": "4.1.1.8",
+   "url": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scope and Applicability",
+    "Personnel Qualifications",
+    "Equipment and Supplies",
+    "Data and Records Management"
+   ]
+  },
+  {
+   "activity": "4.1.1.9",
+   "url": "https://pods.okstate.edu/fact-sheets/FAPC-104pod.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Site selection",
+    "Permit requirements",
+    "Utilities availability",
+    "Process organization and flow",
+    "Personnel flow"
+   ]
+  },
+  {
+   "activity": "4.1.2.1",
+   "url": "https://sc4ccm.jsi.com/wp-content/uploads/2016/07/Quantification-of-HealthCommodities.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SELECT THE FORECASTING METHOD(S)",
+    "BUILD THE FORECASTING ASSUMPTIONS",
+    "Quality of Data"
+   ]
+  },
+  {
+   "activity": "4.1.2.3",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2019-07/ContForeHand.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Average the acceptable forecasts",
+    "Alternate Forecasts of Contraceptive Needs: 2000",
+    "Final Forecast"
+   ]
+  },
+  {
+   "activity": "4.1.2.4",
+   "url": "https://en.wikiversity.org/wiki/Master_Production_Schedule",
+   "opened": "2026-12-28",
+   "headings": [
+    "Projected Available Balance (PAB)",
+    "Available to promise (ATP)",
+    "Firm Planned Order",
+    "Available to Promise time fence",
+    "Rough Cut Capacity Planning"
+   ]
+  },
+  {
+   "activity": "4.1.2.7",
+   "url": "https://scm.ncsu.edu/scm-articles/article/measuring-forecast-accuracy-approaches-to-forecasting-a-tutorial",
+   "opened": "2026-12-28",
+   "headings": [
+    "Mean Forecast Error (MFE)",
+    "Mean Absolute Deviation (MAD)",
+    "Tracking Signal",
+    "Absolute Error"
+   ]
+  },
+  {
+   "activity": "4.1.3.1",
+   "url": "https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/4eec617bb52d64f4ea1bed6d9905bc00_MIT2_854F16_MatrialRequire.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Gross requirements",
+    "Projected on-hand",
+    "Net requirements",
+    "Planned order releases"
+   ]
+  },
+  {
+   "activity": "4.1.3.3",
+   "url": "https://www.odette.org/uploads/resources/document/LG11_Production_Capacity_Assessment-Tool.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Capacity Mapping spreadsheet",
+    "Planned Load Rate",
+    "Customer Capacity Demand"
+   ]
+  },
+  {
+   "activity": "4.1.3.4",
+   "url": "https://www.perennia.ca/wp-content/uploads/2021/09/Incoming-Materials-and-Finished-Product-Specificationsweb.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Shipping and storage conditions",
+    "Handling instructions",
+    "Physical dimensions",
+    "Reviewing Specifications"
+   ]
+  },
+  {
+   "activity": "4.1.3.5",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2019-07/ContForeHand.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Final Forecast",
+    "Procurement and Pipeline, Directorate of Family Planning",
+    "Desired end of year stock"
+   ]
+  },
+  {
+   "activity": "4.1.3.6",
+   "url": "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/sustainability/value-chain-competitiveness/5-vcc-how-to-production-plan-and-control.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "LOAD PROFILE",
+    "ARREARS LIST",
+    "Asset planning at the bottleneck",
+    "First-In, First-out (FIFO)"
+   ]
+  },
+  {
+   "activity": "4.1.4.2",
+   "url": "https://en.wikiversity.org/wiki/Master_Production_Schedule",
+   "opened": "2026-12-28",
+   "headings": [
+    "Projected Available Balance (PAB)",
+    "Available to promise (ATP)",
+    "Firm Planned Order",
+    "Available to Promise time fence",
+    "Rough Cut Capacity Planning"
+   ]
+  },
+  {
+   "activity": "4.1.4.3",
+   "url": "https://docs.oracle.com/cd/E59116_01/doc.94/e58769/ch_under_time_fence.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Freeze Fence (F)",
+    "Order and Expedite",
+    "Decrease Order Quantity To",
+    "Past Due Order"
+   ]
+  },
+  {
+   "activity": "4.1.5.1",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2021-02/2021_Master%20Data%20Collection%20Guidance%20and%20Template_FINAL.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "TRADE_ITEM_UNIT_DESCRIPTOR",
+    "GROSS_WEIGHT_UOM",
+    "SHELF_LIFE_DAYS",
+    "STORAGE_INSTRUCTIONS",
+    "BASE_UNIT_MULT"
+   ]
+  },
+  {
+   "activity": "4.1.5.2",
+   "url": "https://www.health.go.ke/sites/default/files/2023-05/F-CDRR-MOH-734-5-Nutrition-1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Quantity required for Re-supply (H)",
+    "Beginning Balance (A)",
+    "Physical Count (G)",
+    "Report prepared by",
+    "FACILITY CONSUMPTION DATA REPORT AND REQUEST"
+   ]
+  },
+  {
+   "activity": "4.1.5.3",
+   "url": "https://ghsupplychain.org/sites/default/files/2019-07/GuidelinesWarehousingHealthComm.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sample Worksheet for Estimating Bulk Storage",
+    "Space Requirements Based on Complete Data",
+    "Storage Methods by Commodity Type"
+   ]
+  },
+  {
+   "activity": "4.1.5.4",
+   "url": "https://webarchive.library.unt.edu/web/20130217014447id_/http:/www.fns.usda.gov/fdd/programs/csfp/CSFP_Inv_Calc3.0_Instructions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Units On Hand As Of:",
+    "Completing the CSFP Inventory Calculator 3.0",
+    "INVENTORY & FOOD ORDERS",
+    "Optional Case Adjustment for",
+    "NOTES FIELD"
+   ]
+  },
+  {
+   "activity": "4.1.5.5",
+   "url": "https://armytransportation.tpub.com/Tr1022/Tr10220047.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Total Packs",
+    "Total Weight",
+    "Total Cube",
+    "Supply Pack"
+   ]
+  },
+  {
+   "activity": "4.1.5.7",
+   "url": "https://medbox.org/index.php/dl/61964c82c42e942ef96f86f2",
+   "opened": "2026-12-28",
+   "headings": [
+    "Planning Format 12: Vaccine transportation plan",
+    "Time of delivery",
+    "Staff to deliver",
+    "Listing of available vehicles for vaccine transportation"
+   ]
+  },
+  {
+   "activity": "4.1.5.8",
+   "url": "https://ghsupplychain.org/sites/default/files/2021-10/GHSC-PSM_Q3Report_final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measure Definition",
+    "Achievement",
+    "Percentage of Shipments Delivered On Time",
+    "% Shipments Delivered On-Time, In Full",
+    "% Shipments Delivered NOT On-time, NOT In Full"
+   ]
+  },
+  {
+   "activity": "4.1.5.9",
+   "url": "https://www.mainroads.wa.gov.au/globalassets/heavy-vehicles/permits-orders-schemes/amms/loading-plan-template-rigid-truck.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "LOADING PLAN TEMPLATE",
+    "Total Payload Allowed (t)",
+    "Truck Rego #",
+    "Axle Group"
+   ]
+  },
+  {
+   "activity": "4.1.5.10",
+   "url": "https://www.ams.usda.gov/sites/default/files/media/MSCP-D_07-23-2025.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Advance Shipment Notice (ASN) and Unloading Appointment",
+    "Loading, Blocking, and Bracing for Multiple Delivery Points (drops)",
+    "Seals on Transportation Conveyances",
+    "Unitization Requirements"
+   ]
+  },
+  {
+   "activity": "4.1.5.11",
+   "url": "https://www.cochise.edu/_resources/pdfs/sbdc/Export-Business-Plan-Step-4-Enter-the-Market1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Calculate Your Landed Costs",
+    "Total CIF Price (cost, insurance, freight)",
+    "Total Landing Charges",
+    "Custom Brokerage Fees",
+    "Port Costs"
+   ]
+  },
+  {
+   "activity": "4.1.5.12",
+   "url": "https://public.websites.umich.edu/~shapiro/data/SPC/10_mqc2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "QUARTERLY SURVEY OF PLANT CAPACITY UTILIZATION",
+    "FULL PRODUCTION CAPABILITY",
+    "WORK PATTERNS FOR THE QUARTER",
+    "ACTUAL PRODUCTION"
+   ]
+  },
+  {
+   "activity": "4.1.6.1",
+   "url": "https://ghsupplychain.org/sites/default/files/2019-07/GuidelinesWarehousingHealthComm.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sample Worksheet for Estimating Bulk Storage",
+    "TRUCK DOCKING REQUIREMENTS",
+    "Storage Methods by Commodity Type"
+   ]
+  },
+  {
+   "activity": "4.1.6.2",
+   "url": "https://www.childhealthtaskforce.org/sites/default/files/2019-06/Logistics%20for%20Supply%20Chain%20Management%20in%20Family%20Planning%20and%20Health%20Guide%28USAID%2C%202009%29.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "MAXIMUM STOCK LEVEL/MAXIMUM QUANTITY",
+    "SAFETY STOCK LEVEL",
+    "EMERGENCY ORDER POINT"
+   ]
+  },
+  {
+   "activity": "4.1.6.3",
+   "url": "https://log.logcluster.org/sites/default/files/2022-12/TEMPLATE%20-%20Road%20Assessment%20Tool.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Total Distance (kms)",
+    "Is there an alternate route?",
+    "What type of vehicles can travel this route?",
+    "Nature of bottleneck"
+   ]
+  },
+  {
+   "activity": "4.1.6.4",
+   "url": "https://log.logcluster.org/sites/default/files/2022-12/TEMPLATE%20-%20Warehouse%20Assessment%20Tool.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Storage systems in place",
+    "Handling equipment in place",
+    "Type of floor",
+    "Risk of flooding"
+   ]
+  },
+  {
+   "activity": "4.1.7.1",
+   "url": "https://ghsupplychain.org/sites/default/files/2020-08/Ethiopia_tech_brief_network_optimization_20200611.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Collection of necessary data",
+    "Consensus on assumptions",
+    "RECOMMENDATIONS",
+    "Annex A: Sample scenarios"
+   ]
+  },
+  {
+   "activity": "4.1.7.2",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Tender%20Report.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Tender Evaluation Committee",
+    "Administrative compliance",
+    "Technical compliance",
+    "Tenderer name"
+   ]
+  },
+  {
+   "activity": "4.1.7.3",
+   "url": "https://jms.co.ug/wp-content/uploads/2026/05/9.-PROCEDURE-FOR-REDISTRIBUTION-OF-COMMODITIES.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "TRIGGERS FOR REDISTRIBUTION",
+    "IDENTIFICATION OF RECIPIENT HEALTH FACILITY",
+    "AUTHORIZATION AND STOCK ADJUSTMENTS"
+   ]
+  },
+  {
+   "activity": "4.1.8.1",
+   "url": "https://www.icrc.org/en/download/file/252616/annex_1_-_icrc_-_glo-_ins-_aql-_tarpaulin.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "AQL- Tarpaulin",
+    "Nonconformities classification",
+    "Critical nonconformity",
+    "Determination of lot acceptability"
+   ]
+  },
+  {
+   "activity": "4.1.8.2",
+   "url": "https://dotd.la.gov/media/k2lnmwzi/tr-format-guidelines-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "GUIDELINES FOR STANDARD FORMAT",
+    "Apparatus (Required)",
+    "Calculation and Interpretation of Results (Required)",
+    "Normal Test Reporting Time (Required)"
+   ]
+  },
+  {
+   "activity": "4.1.8.3",
+   "url": "https://www.ams.usda.gov/sites/default/files/media/CID%20Salisbury%20Steak%20with%20Gravy%2C%20Frozen.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "COMMERCIAL ITEM DESCRIPTION",
+    "SALIENT CHARACTERISTICS",
+    "Product verification sampling",
+    "REGULATORY REQUIREMENTS"
+   ]
+  },
+  {
+   "activity": "4.2.1.1",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/template-procurement-plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Procurement plan",
+    "What we are buying and why",
+    "Evaluation criteria and weightings",
+    "Indicative timeline",
+    "Estimated costs",
+    "Approval of the budget"
+   ]
+  },
+  {
+   "activity": "4.2.1.2",
+   "url": "https://www.buying4.sa.gov.au/__data/assets/pdf_file/0004/1437799/Part-B-ITS-and-EOI-Specification-Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.3 Mandatory Requirements",
+    "Quality requirements",
+    "2.7 Contract Sites/Delivery Locations"
+   ]
+  },
+  {
+   "activity": "4.2.1.3",
+   "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/780085/20190220_SupplierFailureContingencyPlanningTemplate.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Supplier Failure Contingency Planning",
+    "Contractual rights to enact contingency plans",
+    "Recommended strategy",
+    "Funding strategy",
+    "Risk register"
+   ]
+  },
+  {
+   "activity": "4.2.1.4",
+   "url": "https://www.gsa.gov/system/files/2026-12/SF1405-14g.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SECTION III - PRODUCTION EQUIPMENT",
+    "SECTION IV - MATERIALS, PURCHASED PARTS, AND SUBCONTRACTS",
+    "SECTION VI - DELIVERY PERFORMANCE RECORD",
+    "MONTHLY SCHEDULE OF CONCURRENT DELIVERIES"
+   ]
+  },
+  {
+   "activity": "4.2.1.5",
+   "url": "https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.2.1)%20SPF%20GPG%20-%20Spend%20Analysis.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contracted and non-contracted spend",
+    "Spend by supplier",
+    "Standardise supplier names and codes",
+    "Example of Sourcing and Price History",
+    "Item price discrepancies between suppliers and specifications"
+   ]
+  },
+  {
+   "activity": "4.2.1.6",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/innovation-identification-and-tracking-template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Innovation tracking template",
+    "Factors to consider",
+    "Decision (proceed, reject, or further investigate)",
+    "Targeted outcomes",
+    "Implementation plan"
+   ]
+  },
+  {
+   "activity": "4.2.1.7",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/joint-business-planning-template-may-2025.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "JOINT BUSINESS PLAN REPRESENTATIVES",
+    "Risk action plan",
+    "Value opportunities",
+    "Contract/s summary",
+    "Spend summary"
+   ]
+  },
+  {
+   "activity": "4.2.2.1",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/category-segmentation-tool.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Category segmentation toolkit",
+    "Operational criticality",
+    "Market characteristics",
+    "Impact on service delivery",
+    "Spend data"
+   ]
+  },
+  {
+   "activity": "4.2.3.1",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/template-recommendation-panel-evaluation.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary of strengths and weaknesses",
+    "Suppliers shortlisted for evaluation",
+    "Recommended supplier",
+    "Evaluation criteria and weightings",
+    "Whole-of-life costs"
+   ]
+  },
+  {
+   "activity": "4.2.3.2",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/due-diligence-checklist.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Analysis of ownership",
+    "Analysis of finances",
+    "Referee checks",
+    "Site visit",
+    "Security checks"
+   ]
+  },
+  {
+   "activity": "4.2.3.3",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/goods-template-contract-form-1-government-model.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Schedule 1",
+    "Description of Goods",
+    "Addresses for Notices",
+    "Performance standards",
+    "Unit cost (exc GST)"
+   ]
+  },
+  {
+   "activity": "4.2.3.4",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/contract-management-plan-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contract basics",
+    "Key Contract Deliverables",
+    "Underperformance",
+    "Exit strategy",
+    "Amendments"
+   ]
+  },
+  {
+   "activity": "4.2.4.1",
+   "url": "https://www.state.wv.us/admin/purchase/Documents/RequisitionSubmissionChecklist.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "COMPLIANCE VERIFICATION CHECKLIST",
+    "Compliance Check Type",
+    "Maximum budgeted amount",
+    "Suggested vendors"
+   ]
+  },
+  {
+   "activity": "4.2.4.2",
+   "url": "https://www.bia.gov/sites/default/files/dup/assets/as-ia/raca/pdf/BIA%204314%20Micro%20Purchase%20Form%206-17-17.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "TOTAL ESTIMATED COST",
+    "APPROVING OFFICIAL CERTIFICATION",
+    "Requested Delivery Date",
+    "PROPERTY MANAGEMENT CERTIFICATION"
+   ]
+  },
+  {
+   "activity": "4.2.4.3",
+   "url": "https://www.noedhjaelp.dk/wp-content/uploads/sites/2/2021/11/sup-2-rfq-for-supplies-july2021.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Required delivery date",
+    "Closing date",
+    "Award of Contract and Criteria",
+    "Technical Specifications",
+    "General Terms and Conditions for supply contracts"
+   ]
+  },
+  {
+   "activity": "4.2.4.4",
+   "url": "https://www.cpsc.gov/s3fs-public/pdfs/CPSC-N-10-0141.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ORDER FOR SUPPLIES OR SERVICES",
+    "DISCOUNT TERMS",
+    "NAME OF CONSIGNEE",
+    "ACCOUNTING AND APPROPRIATION DATA"
+   ]
+  },
+  {
+   "activity": "4.2.4.5",
+   "url": "https://docs.oracle.com/cd/F38747_01/oroms/pdf/211/cws_help/master/forms_and_reports/POR0464_Print_Open_POs_by_Vendor.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Print Open PO's By Vendor",
+    "Due Dates Selected From",
+    "Promise/Due",
+    "Days From Entry"
+   ]
+  },
+  {
+   "activity": "4.2.4.7",
+   "url": "https://www.gsa.gov/cdnstatic/SF-364.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "REPORT OF DISCREPANCY (ROD)",
+    "DISCREPANCY DATA",
+    "SHORTAGE OF MATERIAL",
+    "Replacement shipment requested"
+   ]
+  },
+  {
+   "activity": "4.2.5.1",
+   "url": "https://www.texasattorneygeneral.gov/sites/default/files/files/divisions/procurement/VendorPerformanceEvaluationProcedures.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "VENDOR SCORING GUIDE",
+    "Enter Delay Justification",
+    "Enter Vendor Information",
+    "Vendor Grade"
+   ]
+  },
+  {
+   "activity": "4.2.5.2",
+   "url": "https://www.pcb.com/contentstore/mktgcontent/linkeddocuments/pcb/supplier/PD2048-Supplier-Scorecard-Guidelines.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "On Time Delivery",
+    "Accepted Material",
+    "CAR Responsiveness",
+    "Supplier Blended Score"
+   ]
+  },
+  {
+   "activity": "4.2.5.3",
+   "url": "https://ch-delivery.lincolnelectric.com/api/public/content/44f20ab335634f6b9073a321671d7e9f",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section Flexibility (15 points)",
+    "Section Delivery and Quality Rejection Data",
+    "Section Delivery (35 points)",
+    "Section Supplier Performance Levels"
+   ]
+  },
+  {
+   "activity": "4.2.5.4",
+   "url": "https://gsp.sbdinc.com/Documents/Public/Department%20Information/HealthCare/Stanley_Healthcare_Supplier_Performance_Scorecards.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Defective Parts Per Million (DPPM)",
+    "Supplier Nonconformance Reports",
+    "SCAR Priority Level"
+   ]
+  },
+  {
+   "activity": "4.3.1.2",
+   "url": "https://www.onlineclothingstudy.com/2012/02/how-to-make-line-loading-plan-for.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Available capacity calculation",
+    "Required capacity calculation",
+    "Loaded to Line No.",
+    "Order loading date"
+   ]
+  },
+  {
+   "activity": "4.3.1.3",
+   "url": "https://docs.oracle.com/cd/E13228_01/fscm9pbr0/eng/psbooks/smfg/htm/smfg32.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Operation Start",
+    "Run Start",
+    "Operation Due"
+   ]
+  },
+  {
+   "activity": "4.3.1.5",
+   "url": "https://www.alberta.ca/system/files/agi-v-preventative-maintenance-procedure-example.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Equipment Requiring Preventative Maintenance (Equipment List)",
+    "Maintenance Activity",
+    "Deviation and Corrective Action Procedures"
+   ]
+  },
+  {
+   "activity": "4.3.1.6",
+   "url": "https://www.mangoapps.com/templates/forms/maintenance-work-order-request-form",
+   "opened": "2026-12-28",
+   "headings": [
+    "Asset ID / Equipment Tag Number",
+    "Problem Description",
+    "When Did the Issue Start?",
+    "Is the Asset Currently Operational?",
+    "Production / Operations Impact",
+    "Requested Priority"
+   ]
+  },
+  {
+   "activity": "4.3.2.1",
+   "url": "https://log.logcluster.org/print-preview/128",
+   "opened": "2026-12-28",
+   "headings": [
+    "Running total balance",
+    "Reorder threshold",
+    "Example Stock Card",
+    "Dates and quantities of cargo items received",
+    "Dates and quantities of cargo items released"
+   ]
+  },
+  {
+   "activity": "4.3.2.3",
+   "url": "https://www.projectmanager.com/blog/downtime-report",
+   "opened": "2026-12-28",
+   "headings": [
+    "Department/machine/workstation ID",
+    "Cause of downtime",
+    "End time and duration",
+    "Impact on production",
+    "Corrective actions taken",
+    "Preventive measures recommended"
+   ]
+  },
+  {
+   "activity": "4.3.2.4",
+   "url": "https://www.mangoapps.com/templates/forms/rework-authorization-and-tracking-log",
+   "opened": "2026-12-28",
+   "headings": [
+    "Unit / Lot Number",
+    "Quantity Affected",
+    "Reason for Rework",
+    "Authorization Status",
+    "Rework Steps Performed",
+    "Re-Inspection Result",
+    "Final Disposition"
+   ]
+  },
+  {
+   "activity": "4.3.2.5",
+   "url": "https://www.docsie.io/assets/templates/semiconductor-electronics/process-control-plan/template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Critical Parameters",
+    "Sampling Plan",
+    "Reaction Plan",
+    "Control Methods"
+   ]
+  },
+  {
+   "activity": "4.3.2.6",
+   "url": "https://tmep.cis.tennessee.edu/oee-implementation-guide",
+   "opened": "2026-12-28",
+   "headings": [
+    "The Six Big Losses",
+    "Planned Production Time",
+    "Good Pieces",
+    "Changeover"
+   ]
+  },
+  {
+   "activity": "4.3.3.1",
+   "url": "https://www.nist.gov/document/sop-1-calibration-certificate-sample-app-20190506pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CALIBRATION CERTIFICATE",
+    "Traceability Statement",
+    "Calibration Performed by",
+    "Environmental Conditions at Time of Calibration"
+   ]
+  },
+  {
+   "activity": "4.3.3.3",
+   "url": "https://www.gmp-navigator.com/files/guidemgr/trs929-annex4-guidelinessamplingpharmproducts.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sample collection form",
+    "Names of people who took samples",
+    "Batch/lot number",
+    "Number of sample unit taken"
+   ]
+  },
+  {
+   "activity": "4.3.3.4",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/quality-control/who-model-certificate-of-analysis.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Model certificate of analysis",
+    "Specifications for testing",
+    "Batch number"
+   ]
+  },
+  {
+   "activity": "4.3.3.5",
+   "url": "https://www.nrc.gov/docs/ML0315/ML031560248.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "QUALITY ASSURANCE PROGRAM TREND REPORT",
+    "Deficiency Causes",
+    "Control of Purchased Items (Supplier Defects)",
+    "Issuance of Deficiencies"
+   ]
+  },
+  {
+   "activity": "4.3.3.6",
+   "url": "https://www.osti.gov/servlets/purl/914500",
+   "opened": "2026-12-28",
+   "headings": [
+    "Root Cause Analysis Report Preparation Guidelines",
+    "Immediate Actions Taken, if applicable",
+    "Similarity with Other Events or Incidents",
+    "Extent of Condition"
+   ]
+  },
+  {
+   "activity": "4.3.4.1",
+   "url": "https://www.fda.gov/media/188100/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Traceability Plan Example for",
+    "Assigning Traceability Lot Codes",
+    "Point of Contact",
+    "Procedures to Maintain the Records"
+   ]
+  },
+  {
+   "activity": "4.4.1.1",
+   "url": "https://webarchive.library.unt.edu/web/20161101131656id_/https://dap.dau.mil/mdid/Documents/Life-Cycle%20Sustainment%20Plan%20LCSP%20Outline.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sustainment Performance Requirements",
+    "Lower Level Metric",
+    "Standard or Level"
+   ]
+  },
+  {
+   "activity": "4.4.1.2",
+   "url": "https://des.mt.gov/Preparedness/Distribution/Distribution-Management-Plan-Guide-2.0.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Define Requirements",
+    "Distribution Methods",
+    "Modes of Transportation",
+    "Types of Staging Areas",
+    "Inventory Management"
+   ]
+  },
+  {
+   "activity": "4.4.1.3",
+   "url": "https://moh.gov.lr/wp-content/uploads/RFP-for-Hiring-of-3PL-Logistical-Firm-for-CMS-Last-Mile-1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SERVICE DESCRIPTION",
+    "COSTING PARAMETER",
+    "Truck capacity required",
+    "IMPLEMENTATION OF SERVICE"
+   ]
+  },
+  {
+   "activity": "4.4.1.4",
+   "url": "https://seqlegal.com/free-legal-documents/delivery-policy/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Delivery methods",
+    "Delivery timeframes",
+    "Failed deliveries",
+    "Damaged or missing items"
+   ]
+  },
+  {
+   "activity": "4.4.1.6",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2019-07/Measuring%20SC%20Perf.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "On-Time Arrivals",
+    "Data Requirements",
+    "Purpose and Issues",
+    "Total Transportation Cost"
+   ]
+  },
+  {
+   "activity": "4.4.1.7",
+   "url": "https://assets.publishing.service.gov.uk/media/5a814f90e5274a2e8ab53492/20161002-LEGACY_JSP886-V3P13-Returns-FINAL-O.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "REQUEST FOR RETURN AUTHORITY / INSTRUCTION",
+    "MATERIEL CONDITION",
+    "CONSIGNMENT TRACKING",
+    "SPECIAL HANDLING"
+   ]
+  },
+  {
+   "activity": "4.4.2.2",
+   "url": "https://www.moh.gov.bh/Content/Files/IHR/documents/forms/Vaccine%20arrival%20report%20form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ETA as per notification",
+    "Actual time of arrival",
+    "Name of clearing agent",
+    "DOCUMENTS ACCOMPANYING THE SHIPMENT"
+   ]
+  },
+  {
+   "activity": "4.4.2.4",
+   "url": "https://roc.noaa.gov/public-documents/NWSh-14b.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Primary Reason for Return",
+    "Incorrect Item Received",
+    "Date Returned to Stock",
+    "Replacement Requisition No"
+   ]
+  },
+  {
+   "activity": "4.4.2.5",
+   "url": "https://www.pnnl.gov/sites/default/files/acquisitions/Contractor%20Nonconformance%20Report%20%28CNCR%29%20and%20instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Recommended Disposition",
+    "Final Disposition",
+    "Technical Justification",
+    "Reason for nonconforming item(s):"
+   ]
+  },
+  {
+   "activity": "4.4.3.1",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Stock%20Report.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "MONTHLY STOCK REPORT",
+    "Balance Previous Month",
+    "LOSS quantity",
+    "LOCATION/PROJECT:"
+   ]
+  },
+  {
+   "activity": "4.4.3.2",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Goods%20Received.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "GOODS RECEIVED NOTE",
+    "Number of Units Received",
+    "Number Received Damaged",
+    "Name of Person Delivering"
+   ]
+  },
+  {
+   "activity": "4.4.3.3",
+   "url": "https://medbox.org/index.php/dl/5e148832db60a2044c2d3f47",
+   "opened": "2026-12-28",
+   "headings": [
+    "STOCK STATUS REPORT AS AT 1st October 2017",
+    "Months of Stock at the end of the month",
+    "Min 3MOS, Max 6MOS"
+   ]
+  },
+  {
+   "activity": "4.4.3.4",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Packing%20List.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "PACKING LIST",
+    "Dimensions (cm)",
+    "Unit Weight (kg)",
+    "Waybill Reference No.:"
+   ]
+  },
+  {
+   "activity": "4.4.3.5",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Physical%20Inventory%20Form.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Qty in Ledger",
+    "Qty Counted",
+    "Name of Counter",
+    "Qty on Stock/Bin Card"
+   ]
+  },
+  {
+   "activity": "4.4.3.7",
+   "url": "https://log.logcluster.org/sites/default/files/2022-07/TEMPLATE%20-%20Stock%20Card.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "STOCK CARD",
+    "SKU OR PRODUCT CODE",
+    "BATCH #",
+    "ITEM DESCRIPTION"
+   ]
+  },
+  {
+   "activity": "4.4.3.8",
+   "url": "https://www.cde.ca.gov/ls/nu/fd/documents/usdafoodstransfer.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Foods Transfer Form",
+    "Sending Agency",
+    "Receiving Agency",
+    "Authorization Number"
+   ]
+  },
+  {
+   "activity": "4.4.4.2",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2019-07/LogiOutsContMana.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Example of a Supplier Scorecard",
+    "% proofs of delivery returned",
+    "Performance Area"
+   ]
+  },
+  {
+   "activity": "4.4.4.3",
+   "url": "https://comptroller.texas.gov/purchasing/docs/ovfm/state-fleet-plan-2025.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Vehicle Maintenance and Repair",
+    "Driver Eligibility",
+    "License Plate Number",
+    "Planned Disposal Date"
+   ]
+  },
+  {
+   "activity": "4.4.5.1",
+   "url": "https://bso.hscni.net/wp-content/uploads/wpfd/preview_files/Home-Oxygen-Order-Form-A-for-non-specialist(bd85282513da4089c441926e1975898c).pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Delivery Details",
+    "Permanent Address",
+    "Interpreter needed?",
+    "Carer Details (if applicable)"
+   ]
+  },
+  {
+   "activity": "4.4.5.2",
+   "url": "https://docs.google.com/spreadsheets/d/1iKEvecwuQbqrAdF4e87DSBH3s7KybUdI/export?format=csv",
+   "opened": "2026-12-28",
+   "headings": [
+    "Stop Number",
+    "Time window start",
+    "Driver Name",
+    "Extra Instructions"
+   ]
+  },
+  {
+   "activity": "4.4.5.3",
+   "url": "https://www.ghsupplychain.org/sites/default/files/2021-06/Contracting_for_transportation_of_public_health_commodities_to_the_private_sector_final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Consignee name and physical address, delivery location",
+    "Name and signature of driver and recipient at",
+    "Date and time of delivery"
+   ]
+  },
+  {
+   "activity": "4.4.5.4",
+   "url": "https://aging.georgia.gov/document/publication/report-ccsp-hdm-client-satisfaction-survey-2008finaldoc/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Delivery time",
+    "Friendly respectful staff",
+    "Recommendations"
+   ]
+  }
+ ]
+}
