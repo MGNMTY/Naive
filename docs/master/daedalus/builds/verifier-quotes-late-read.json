@@ -1,0 +1,46 @@
+{
+  "id": "verifier-quotes-late-read",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-661"
+  ],
+  "no_design": "It lets the script that settles a waiting verdict look for longer and touches no layer of a business. The order of events is the one modeled in docs/master/daedalus/models/quotes, where lateread.cfg shows the fault.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-661",
+        "case": "the comparison's own status shows late in GitHub's list, and the verdict that waits is still settled",
+        "test": "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "the verifier's own status shows late, and a comparison that came first is still found",
+        "test": "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a second comparison that shows late replaces the first, so a refused quote never keeps a pass",
+        "test": "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a verdict whose quotes nobody compared goes on waiting, and nothing is written over it",
+        "test": "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+    ],
+    "skeleton": "c8352af518762ab8c1a15fb1ad2c1a62f14e44b2",
+    "frozen": [
+      "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
+    ],
+    "agreed_by": "EE-661"
+  }
+}
