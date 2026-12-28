@@ -28,7 +28,7 @@ import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Pars
 import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Where } from "../../platform/graph/admit.ts";
 import { admit, registerDecoder, registerReader } from "../../platform/graph/admit.ts";
-import { activePersonKeys, currentSigned, KEY_STATUSES, readIdentity, type IdentityFacts, type KeyStatus } from "../../core/identity.ts";
+import { activePersonKeys, currentSigned, IDENTITY_LOCK, KEY_STATUSES, readIdentity, type IdentityFacts, type KeyStatus } from "../../core/identity.ts";
 import type { SignedAct } from "../../core/signing.ts";
 import { nowIso } from "../../platform/clock.ts";
 
@@ -200,6 +200,6 @@ export function signingKeyAdmission(stored: unknown, input: unknown, actor: Acto
 }
 
 // The door's registry: the router reads the facts with this reader under the identity lock, then decodes the write.
-registerReader("signing-key", (dir) => readIdentity(dir));
+registerReader("signing-key", (dir) => readIdentity(dir), IDENTITY_LOCK);
 registerDecoder("signing-key", (before, after, actor, where: Where) =>
   signingKeyAdmission(before, after, actor, { identity: where.facts as IdentityFacts, signed: currentSigned() }));
