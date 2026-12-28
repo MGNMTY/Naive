@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/line-ready-test.ts"
     ],
-    "skeleton": "c1757e1dfc31b51a6f87265117e2d9480f86dfcd",
+    "skeleton": "c0da27d132e9729f00785c7bc03970b137b96488",
     "frozen": [
       "packages/daedalus/src/essence/line-ready-test.ts"
     ],
