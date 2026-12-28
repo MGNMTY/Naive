@@ -2,14 +2,17 @@
 // Every capability call opens one Effect span so CLI, MCP, and HTTP bindings are observed identically.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
+import type { Log } from "sarif";
 import { CannotRun, type Refused } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type RuleRunReport } from "../rules/dispatch.ts";
-import { listRules, type RuleFilter } from "../rules/registry.ts";
+import { listRules, RULES, type RuleFilter } from "../rules/registry.ts";
+import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
+import pkg from "../../package.json" with { type: "json" };
 import { GitRepoPort } from "./driven.ts";
 import { executeGraphQuery, type GraphQuery, type GraphQueryResult, loadArchitectureGraph, queryDecisionChecks } from "./query.ts";
 
@@ -32,6 +35,8 @@ export type DaedalusKitShape = {
   readonly checkConfigManifest: (root: string) => Effect.Effect<ConfigManifestReport, CannotRun>;
   readonly listRules: (filter?: RuleFilter) => Effect.Effect<readonly Rule[]>;
   readonly checkRule: (root: string, idOrLocal: string) => Effect.Effect<RuleRunReport, CannotRun | Refused>;
+  /** Runs every rule in force, in the registry's order, and gives the SARIF log of the run (EE-730). A rule that cannot run is written into the log as such and the others still run. */
+  readonly checkAll: (root: string) => Effect.Effect<Log, Refused>;
   readonly inspectWorktree: (root: string, ref?: string) => Effect.Effect<WorktreeInspectReport, CannotRun | Refused>;
   readonly queryGraph: (root: string, query: GraphQuery, ref?: string) => Effect.Effect<GraphQueryResult, CannotRun | Refused>;
 };
@@ -113,6 +118,22 @@ export const DaedalusKitLive: Layer.Layer<
         Effect.withSpan("daedalus.kit.check.run", { attributes: { root, rule: idOrLocal } }),
       );
 
+    const checkAllAt = Effect.fn("daedalus.kit.check.all")(function* (root: string) {
+      const reports: RuleRunReport[] = [];
+      const couldNotRun: CouldNotRun[] = [];
+      // One after another: the rules read and write the same working tree.
+      for (const rule of RULES.filter((r) => !r.retired)) {
+        yield* checkRuleAt(root, rule.id).pipe(
+          Effect.match({
+            onSuccess: (report) => { reports.push(report); },
+            onFailure: (e) => { couldNotRun.push({ id: rule.id, message: e.message }); },
+          }),
+        );
+      }
+      // The mapping refuses a finding that points outside the repository.
+      return yield* Effect.try({ try: () => sarifOf(reports, RULES, { version: pkg.version, couldNotRun }), catch: (e) => e as Refused });
+    });
+
     const inspectDir = Effect.fnUntraced(function* (dir: string) {
       const head = yield* git.headCommit(dir);
       const tracked = yield* git.listTrackedFiles(dir);
@@ -156,6 +177,7 @@ export const DaedalusKitLive: Layer.Layer<
       checkConfigManifest: checkManifestAt,
       listRules: listRulesFiltered,
       checkRule: checkRuleAt,
+      checkAll: checkAllAt,
       inspectWorktree: inspectAt,
       queryGraph: queryGraphAt,
     };

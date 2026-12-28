@@ -171,6 +171,13 @@ export const handleHttpRequest = Effect.fnUntraced(function* (
     return { status: 200, body: { count: rules.length, rules } };
   }
 
+  if (pathname === "/v1/check/all") {
+    return yield* kit.checkAll(root).pipe(
+      Effect.map((body) => ({ status: 200, body })),
+      Effect.catch((e) => Effect.succeed({ status: 500, body: { error: e._tag, message: e.message } })),
+    );
+  }
+
   if (pathname === "/v1/check/config-manifest") {
     return yield* kit.checkConfigManifest(root).pipe(
       Effect.map((body) => ({ status: 200, body })),

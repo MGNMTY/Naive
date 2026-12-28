@@ -86,7 +86,7 @@
   "acceptance": [
    "packages/daedalus/src/ports/check-all-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "c84f99cab448f784e5ec702d72c89fe47274f850",
   "frozen": [
    "packages/daedalus/src/ports/check-all-test.ts"
   ],

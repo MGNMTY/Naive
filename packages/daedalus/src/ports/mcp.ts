@@ -149,6 +149,10 @@ const callTool = (
         Effect.mapError((e) => ({ code: e._tag === "Refused" ? -32602 : -32000, message: e.message })),
       );
     }
+    case "daedalus_check_all":
+      return kit.checkAll(root).pipe(
+        Effect.mapError((e) => ({ code: -32000, message: e.message })),
+      );
     case "daedalus_check_config_manifest":
       return kit.checkConfigManifest(root).pipe(
         Effect.mapError((e) => ({ code: -32000, message: e.message })),

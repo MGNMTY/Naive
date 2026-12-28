@@ -79,6 +79,13 @@ const MCP_INPUT_SCHEMAS: Readonly<Record<string, JsonSchemaObject>> = {
     required: ["id"],
     additionalProperties: false,
   },
+  "check.all": {
+    type: "object",
+    properties: {
+      root: { type: "string", description: "Repository root directory (defaults to server cwd)." },
+    },
+    additionalProperties: false,
+  },
   "check.config-manifest": {
     type: "object",
     properties: {
