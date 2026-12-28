@@ -1,7 +1,7 @@
 {
   "id": "2026-12-28-build-record-asks",
   "date": "2026-12-28",
-  "about": "A new build's record says what was looked at before writing our own and who decided, and names every system outside Naive it talks to with the test that proves it (EE-736, EE-742). The Build readiness view gains the two fields, the states a build has after ready, the rule that rank is worked out and never written, and that a build that is only a plan is done when it is merged; its three state names are made the same as the build kind's. Question: can a build reach main without anyone having looked for something to adopt? Delete: nothing. Simplify: the rule sits beside the design field's rule and uses the same set of records main does not hold. Accelerate: none. Automate: the preflight asks. Not built: the turn order printed from rank, and the watcher.",
+  "about": "A new build's record says what was looked at before writing our own and who decided, and names every system outside Naive it talks to with the test that proves it (EE-736, EE-742). The Build readiness view gains the two fields, the states a build has after ready, the rule that rank is worked out and never written, and that a build that is only a plan is done when it is merged; its three state names are made the same as the build kind's. Question: can a build reach main without anyone having looked for something to adopt? Delete: nothing. Simplify: the rule sits beside the design field's rule and uses the same set of records main does not hold. Accelerate: none. Automate: the preflight asks. The module that says what state a build is in reads the two fields and asks from the same day; today it says a record has no such field, so nobody is asked. Not built: all of it, and the turn order printed from rank and the watcher, which have plans of their own.",
   "lines": [
     {
       "paths": "packages/daedalus/scripts/preflight.ts",
@@ -12,6 +12,26 @@
       "paths": "packages/daedalus/scripts/preflight-asks-test.ts",
       "verdict": "add",
       "why": "The acceptance test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-asks-date-test.ts",
+      "verdict": "add",
+      "why": "The second acceptance test: from which day a build is asked."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "keep",
+      "why": "Reads the two fields from the record. The test that says a record has no field for them is corrected, because EE-742 gives it both."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "keep",
+      "why": "Its opening note no longer says a record has no field for them."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Says what a new build's record must answer."
     },
     {
       "paths": "test.ts",
@@ -27,6 +47,11 @@
       "paths": "docs/master/daedalus/builds/build-record-asks.json",
       "verdict": "add",
       "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/**",
+      "verdict": "keep",
+      "why": "Names the build."
     }
   ]
 }
