@@ -1,0 +1,10 @@
+{
+  "says": "The notes Microsoft's SARIF validator gives on the log of Daedalus's rule runs that we accept, by the validator's rule id, each with its reason. The list may only shrink (EE-409): sarif-validator-test.ts fails on a note that is not here and on an entry the validator no longer gives.",
+  "notes": {
+    "SARIF2002": "A result's message is plain text. Message ids with arguments come with a result for each single finding, which is a later build.",
+    "SARIF2003": "The log names no commit. The mapping is pure and is given no commit; the command that writes a log, a later build, will give it one.",
+    "SARIF2009": "A rule's id is its permanent name in the rule registry (EE-392), not a tool prefix with a number. We keep the registry's ids.",
+    "SARIF2012": "A rule has no help address and no name beside its id yet. The registry holds neither today.",
+    "SARIF2013": "The log embeds no file content. No result names a file yet, and embedding files is not planned."
+  }
+}

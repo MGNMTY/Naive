@@ -3,7 +3,8 @@
 //   node packages/daedalus/src/ports/cli.ts plan [--json]
 //   node packages/daedalus/src/ports/cli.ts pin [--root <dir>] [--json]
 //   node packages/daedalus/src/ports/cli.ts rules list [--subject <subject>] [--lands <lands>] [--severity <severity>] [--json]
-//   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--json]
+//   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]
+//   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>]
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts contract [--json]
@@ -16,8 +17,9 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { NodeFs } from "../../../effect-base/src/fs.ts";
 import { NodeProcessLive } from "../../../effect-base/src/process.ts";
 import { runCliEffect } from "../../../effect-base/src/run.ts";
+import { rangeOf } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
-import { formatRulesHuman, formatRulesJson } from "../rules/registry.ts";
+import { formatRulesHuman, formatRulesJson, RULES } from "../rules/registry.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, renderOpenApiDocument, validateTable } from "./contract.ts";
@@ -180,12 +182,23 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
     return 0;
   }
 
+  if (cmd === "check" && argv[1] === "all") {
+    const log = yield* kit.checkAll(root, yield* rangeOf(flagValue(argv, "--base"), flagValue(argv, "--head")));
+    // The log is the whole answer, so nothing else is printed: it can be piped into a file.
+    console.log(JSON.stringify(log, null, 2));
+    const mustPass = new Set(RULES.filter((r) => !r.retired && r.lands === "required").map((r) => r.id));
+    const run = log.runs[0];
+    const failed = (run?.results ?? []).some((r) => r.kind === "fail" && mustPass.has(r.ruleId ?? ""));
+    const notRun = (run?.invocations ?? []).flatMap((i) => i.toolExecutionNotifications ?? []).some((n) => mustPass.has(n.associatedRule?.id ?? ""));
+    return failed || notRun ? 1 : 0;
+  }
+
   if (cmd === "check") {
     const ruleId = argv[1];
     if (!ruleId || ruleId.startsWith("--")) {
-      return yield* Effect.fail(new CannotRun({ message: "usage: daedalus check <rule-id> [--root <dir>] [--json]" }));
+      return yield* Effect.fail(new CannotRun({ message: "usage: daedalus check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]" }));
     }
-    const report = yield* kit.checkRule(root, ruleId);
+    const report = yield* kit.checkRule(root, ruleId, yield* rangeOf(flagValue(argv, "--base"), flagValue(argv, "--head")));
     if (json) console.log(JSON.stringify(report, null, 2));
     else {
       console.log(report.summary);

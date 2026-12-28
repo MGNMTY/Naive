@@ -171,6 +171,18 @@ export const handleHttpRequest = Effect.fnUntraced(function* (
     return { status: 200, body: { count: rules.length, rules } };
   }
 
+  if (pathname === "/v1/check/all") {
+    const base = queryParam(params, "base");
+    const head = queryParam(params, "head");
+    if ((base === undefined) !== (head === undefined)) {
+      return { status: 400, body: { error: "BadRequest", message: "the two commits go together: give both base and head, or neither" } };
+    }
+    return yield* kit.checkAll(root, base === undefined || head === undefined ? undefined : { base, head }).pipe(
+      Effect.map((body) => ({ status: 200, body })),
+      Effect.catch((e) => Effect.succeed({ status: e._tag === "Refused" ? 400 : 500, body: { error: e._tag, message: e.message } })),
+    );
+  }
+
   if (pathname === "/v1/check/config-manifest") {
     return yield* kit.checkConfigManifest(root).pipe(
       Effect.map((body) => ({ status: 200, body })),
@@ -186,7 +198,12 @@ export const handleHttpRequest = Effect.fnUntraced(function* (
     if (!ruleId) {
       return { status: 400, body: { error: "BadRequest", message: "missing rule id" } };
     }
-    return yield* kit.checkRule(root, ruleId).pipe(
+    const base = queryParam(params, "base");
+    const head = queryParam(params, "head");
+    if ((base === undefined) !== (head === undefined)) {
+      return { status: 400, body: { error: "BadRequest", message: "the two commits go together: give both base and head, or neither" } };
+    }
+    return yield* kit.checkRule(root, ruleId, base === undefined || head === undefined ? undefined : { base, head }).pipe(
       Effect.map((body) => ({ status: 200, body })),
       Effect.catch((e) =>
         Effect.succeed({

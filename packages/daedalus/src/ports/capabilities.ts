@@ -57,6 +57,12 @@ export const RuleCheckOutput = Schema.Struct({
   summary: Schema.String,
 });
 
+/** A SARIF 2.1.0 log. Its shape is held by OASIS's schema in the rules' tests, not restated here. */
+export const SarifLogOutput = Schema.Struct({
+  version: Schema.Literal("2.1.0"),
+  runs: Schema.Array(Schema.Unknown),
+});
+
 export const WorktreeInspectInput = Schema.Struct({
   root: Schema.String,
   ref: Schema.optional(Schema.String),
@@ -145,6 +151,16 @@ export const CAPABILITIES: readonly Capability[] = [
     longRunning: false,
     inputSchema: RootInput,
     outputSchema: ConfigManifestOutput,
+  },
+  {
+    id: "check.all",
+    resource: "check",
+    summary: "Run every rule in force, in the registry's order, and give the SARIF 2.1.0 log of the run. A rule that cannot run is written into the log as such.",
+    actor: "agent",
+    writes: false,
+    longRunning: true,
+    inputSchema: RootInput,
+    outputSchema: SarifLogOutput,
   },
   {
     id: "worktree.inspect",

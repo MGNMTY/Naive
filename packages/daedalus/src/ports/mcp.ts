@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
 import { NodeFs } from "../../../effect-base/src/fs.ts";
 import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { rangeOf } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";
@@ -145,10 +146,16 @@ const callTool = (
     case "daedalus_check_run": {
       const id = asString(args.id);
       if (!id) return Effect.fail({ code: -32602, message: "daedalus_check_run requires argument: id" });
-      return kit.checkRule(root, id).pipe(
+      return rangeOf(asString(args.base), asString(args.head)).pipe(
+        Effect.flatMap((range) => kit.checkRule(root, id, range)),
         Effect.mapError((e) => ({ code: e._tag === "Refused" ? -32602 : -32000, message: e.message })),
       );
     }
+    case "daedalus_check_all":
+      return rangeOf(asString(args.base), asString(args.head)).pipe(
+        Effect.flatMap((range) => kit.checkAll(root, range)),
+        Effect.mapError((e) => ({ code: e._tag === "Refused" ? -32602 : -32000, message: e.message })),
+      );
     case "daedalus_check_config_manifest":
       return kit.checkConfigManifest(root).pipe(
         Effect.mapError((e) => ({ code: -32000, message: e.message })),

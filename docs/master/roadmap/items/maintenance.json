@@ -187,7 +187,14 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
-    "records-and-documents"
+    "records-and-documents",
+    "sarif-rule-runs",
+    "sarif-validator-check",
+    "sarif-located-findings",
+    "sarif-schema-check",
+    "assurance-claims",
+    "check-all",
+    "rule-range"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

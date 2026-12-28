@@ -6,6 +6,17 @@ import { runProcess } from "../../../effect-base/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
 
+/** One thing a rule found, said where it is: a message, the file it is in as a path inside the repository, and its line. */
+export interface Located {
+  readonly message: string;
+  readonly file?: string;
+  readonly line?: number;
+  /** The text of that line (SARIF 3.30.13). */
+  readonly snippet?: string;
+  /** The line with the lines around it, a proper superset of the line (SARIF 3.29.5). */
+  readonly context?: { readonly startLine: number; readonly endLine: number; readonly snippet: string };
+}
+
 export interface RuleRunReport {
   readonly id: string;
   readonly ok: boolean;
@@ -17,6 +28,8 @@ export interface RuleRunReport {
   readonly summary: string;
   readonly output: string;
   readonly daedalusVersion?: string | null;
+  /** The findings one by one, when the rule's runner hands them over. Absent for a rule that only says pass or fail. */
+  readonly findings?: readonly Located[];
 }
 
 export interface InProcessResult {
@@ -25,12 +38,37 @@ export interface InProcessResult {
   readonly summary: string;
   readonly output: string;
   readonly daedalusVersion?: string | null;
+  readonly findings?: readonly Located[];
 }
 
 export type InProcessRuleRunner = (root: string) => Effect.Effect<InProcessResult, CannotRun | Refused>;
 
+/** The two commits a comparing rule reads, as git names them. */
+export interface Range {
+  readonly base: string;
+  readonly head: string;
+}
+
+/** The names a rule's command may hold where a commit goes, written in braces in the registry. */
+const NAMES = ["base", "head"] as const;
+const named = (arg: string): string | undefined => /^\{([a-z]+)\}$/.exec(arg)?.[1];
+
+/** Why a pair of commits is not usable: one is empty, or would be read by git as an option. Undefined when usable. */
+export const rangeProblem = (range: Range): string | undefined =>
+  NAMES.map((n) => (range[n].trim() === "" ? `${n} is empty` : range[n].startsWith("-") ? `${n} begins with "-", which git would read as an option` : undefined)).find((p) => p !== undefined);
+
+/** Both commits or neither: a port that was handed one of the two cannot run. */
+export const rangeOf = (base: string | undefined, head: string | undefined): Effect.Effect<Range | undefined, CannotRun> =>
+  base === undefined && head === undefined
+    ? Effect.succeed(undefined)
+    : base === undefined || head === undefined
+      ? Effect.fail(new CannotRun({ message: `the two commits go together: ${base === undefined ? "base" : "head"} is missing` }))
+      : Effect.succeed({ base, head });
+
 export interface DispatchOptions {
   readonly root: string;
+  /** The commits to compare. A rule whose command names them is not started without them. */
+  readonly range?: Range;
   readonly rules?: readonly Rule[];
   readonly inProcess?: Readonly<Record<string, InProcessRuleRunner>>;
   readonly args?: readonly string[];
@@ -59,6 +97,11 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     );
   }
 
+  const problem = options.range === undefined ? undefined : rangeProblem(options.range);
+  if (problem !== undefined) {
+    return yield* Effect.fail(new Refused({ rule: rule.id, message: `the commits to compare are refused: ${problem}` }));
+  }
+
   const localRunner = options.inProcess?.[rule.id];
   if (localRunner) {
     const res = yield* localRunner(options.root);
@@ -75,6 +118,7 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
       summary: res.summary,
       output: res.output,
       ...(res.daedalusVersion !== undefined ? { daedalusVersion: res.daedalusVersion } : {}),
+      ...(res.findings !== undefined ? { findings: res.findings } : {}),
     };
   }
 
@@ -91,7 +135,15 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     return yield* Effect.fail(new CannotRun({ message: `rule ${rule.id} has an empty command argv` }));
   }
 
-  const args = [...baseArgs, ...(options.args ?? [])];
+  const needs = baseArgs.map(named).filter((n) => n !== undefined);
+  const range: Readonly<Record<string, string>> = { ...options.range };
+  const missing = needs.filter((n) => range[n] === undefined);
+  if (missing.length > 0) {
+    return yield* Effect.fail(
+      new CannotRun({ message: `rule ${rule.id} compares two commits and was given none: it needs ${NAMES.join(" and ")} (${missing.map((n) => `{${n}}`).join(", ")} not filled in)` }),
+    );
+  }
+  const args = [...baseArgs.map((a) => range[named(a) ?? ""] ?? a), ...(options.args ?? [])];
   const proc = yield* runProcess({
     feature: "daedalus.rules.dispatch",
     command,
