@@ -147,6 +147,7 @@
     "decision-names-a-person",
     "target-part-by-merge",
     "held-request-joins",
+    "own-request-corrected",
     "other-source-hold",
     "on-postgres-plan",
     "refill-on-postgres",
