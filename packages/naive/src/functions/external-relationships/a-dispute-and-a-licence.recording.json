@@ -2,9 +2,9 @@
   "use": "a-dispute-and-a-licence",
   "who": "a test founder with one dispute and one licence",
   "wants": "A founder is asked what a dispute and an ending licence call for, once, and in the founder's own words after that",
-  "commit": "1c992b157521f652063dab24bd3cad476eaec9df",
-  "changed": true,
-  "at": "2026-12-26T19:04:10.107Z",
+  "commit": "4569948130fe5a02134d8676201da595024a90d1",
+  "changed": false,
+  "at": "2026-12-28T09:23:20.647Z",
   "steps": [
     {
       "step": "Type",
@@ -51,7 +51,7 @@
       ],
       "did": "sh -c 'printf %s \"$1\" > input.json; shift; exec \"$@\"' sh '{\"id\":\"matter-1\",\"name\":\"Test dispute\",\"matter_type\":\"dispute\",\"exposure\":{\"value\":9000,\"currency\":\"USD\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts relationships/matters/matter-1 write --input ../input.json --as person --by Founder",
       "exit": 0,
-      "saw": "{\n  \"written\": \"relationships/matters/matter-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"7b97417cb9c02f0ad77f0a1cd8024796164ebee1c1ec1206a90f41c5e4ab8daf\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"legal-matter\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"legal-matter\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"relationships/matters/matter-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"60b75a8d41bb691d33cace3dfd2ed1f8ab7d4d15558f2a46cd4738edaecb5fea\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"legal-matter\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"legal-matter\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -63,7 +63,7 @@
       ],
       "did": "sh -c 'printf %s \"$1\" > input.json; shift; exec \"$@\"' sh '{\"id\":\"licence-1\",\"title\":\"Test licence\",\"counterparty\":\"test-party\",\"contract_type\":\"licence\",\"our_role\":\"licensor\",\"ends\":\"2027-03-31\",\"status\":\"draft\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts relationships/contracts/licence-1 write --input ../input.json --as person --by Founder",
       "exit": 0,
-      "saw": "{\n  \"written\": \"relationships/contracts/licence-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"b7240ec9ba530a7ca4e2e1747be480af3e0d4bcbbbd4b94fcebf9c634689e5f3\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"contract\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"contract\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"relationships/contracts/licence-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"1b929a6b1dc2381e2078d4d8ceed4748d59671df4d1b2bf43e2b0d3d915bb93c\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"contract\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"contract\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -75,7 +75,7 @@
       ],
       "did": "sh -c 'printf %s \"$1\" > input.json; shift; exec \"$@\"' sh '{\"id\":\"licence-1\",\"title\":\"Test licence\",\"counterparty\":\"test-party\",\"contract_type\":\"licence\",\"our_role\":\"licensor\",\"ends\":\"2027-03-31\",\"status\":\"issued\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts relationships/contracts/licence-1 write --input ../input.json --as person --by Founder",
       "exit": 0,
-      "saw": "{\n  \"written\": \"relationships/contracts/licence-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"c26824faaa2b3a7483f78299e3dd1c8c8d934992942f102bb073be9efd05641d\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"contract\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"relationships/contracts/licence-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"65c696a85b70e054eca015dec7b7aa4102f104e203357fa7619b8126fc98cf4b\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"contract\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -122,7 +122,7 @@
       ],
       "did": "sh -c 'printf %s \"$1\" > input.json; shift; exec \"$@\"' sh '{\"id\":\"resolve-matter-1\",\"question\":\"How is Test dispute resolved?\",\"options\":[\"settle\",\"defend\",\"do nothing\",\"sell the name\"],\"status\":\"open\",\"reasons\":[{\"kind\":\"context\",\"claim\":\"It could cost 9000 USD\",\"citations\":[{\"ref\":\"relationships/matters/matter-1\"}]}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions/resolve-matter-1 write --input ../input.json --as person --by Founder",
       "exit": 0,
-      "saw": "{\n  \"written\": \"decisions/resolve-matter-1.decision.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"112bb7e0fcbc89128d315f3bf400ed718649a109a5c9ba46bfc84254d6552a93\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"decision-record\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"decisions/resolve-matter-1.decision.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"8742d76ab63a8faa64c7f487f5d1cea13f7ba96a6f71e4caded8bece7cf8428f\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"decision-record\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -133,7 +133,7 @@
       ],
       "did": "sh -c 'printf %s \"$1\" > input.json; shift; exec \"$@\"' sh '{\"id\":\"matter-1\",\"name\":\"Test dispute\",\"matter_type\":\"dispute\",\"exposure\":{\"value\":12000,\"currency\":\"USD\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts relationships/matters/matter-1 write --input ../input.json --as person --by Founder",
       "exit": 0,
-      "saw": "{\n  \"written\": \"relationships/matters/matter-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"bd50921eb0243f5c8aa018b9017c8f06dd05b62d12d271d34fb1ddc3a54e624a\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"legal-matter\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"relationships/matters/matter-1.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"defd4306e33852cd93ce1199a8a5572f7cbca5ca585d58cae14dab016936c3d5\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"legal-matter\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"relationships\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -167,7 +167,7 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide resolve-matter-1 --answer settle --by Founder --confirm resolve-matter-1 --why 'Test reason'",
       "exit": 0,
-      "saw": "{\n  \"decided\": \"resolve-matter-1\",\n  \"wording\": \"own\",\n  \"phase\": \"discovery\",\n  \"provenance\": \"5611cc1e0694e02e3a021dc0185be001c2b100ee3c1937f8da792f28d9affbcd\",\n  \"unlocks\": [],\n  \"reasons\": 1,\n  \"cites\": [\n    \"relationships/matters/matter-1\"\n  ]\n}",
+      "saw": "{\n  \"decided\": \"resolve-matter-1\",\n  \"wording\": \"own\",\n  \"phase\": \"discovery\",\n  \"provenance\": \"f4467b331ee281a8a3cbaf9e71cc05ea27b5adbec85096f8fd4d675d5383e310\",\n  \"unlocks\": [],\n  \"reasons\": 1,\n  \"cites\": [\n    \"relationships/matters/matter-1\"\n  ]\n}",
       "missing": []
     },
     {
