@@ -1,0 +1,30 @@
+{
+  "id": "EE-733",
+  "date": "2026-12-28",
+  "decision": "Daedalus claims no conformance to ISO/IEC/IEEE 15288 or 42010 until their texts are bought. Both stay cited sources.\n\nWhat Torian agreed: (1) 15288 and 42010 stay cited until we buy them. (2) 15288 stays the list of processes Daedalus must cover, cited and unproven, and Essence is named beside it as the standard for how work progresses. Neither replaces the other.\n\nWhat Torian was told before answering: both are indexed from free material, with coverage marked unproven, and no conformance is claimed until they are bought. Tailored conformance to 15288 stays the aim. It may be claimed only after the company has bought the text, a person has checked every indexed element against it, and the index is signed off.\n\nThis narrows EE-403. Its point (3), that Daedalus claims tailored conformance to 15288, no longer holds as a claim and stays as an aim. Everything else in EE-403 stands: the index, the homes, the fixed reasons for leaving a process out, the rule that nothing counts as covered until a person has checked it against the text, and no purchase before the company has capital.\n\nWhat the agents added, and Torian has not answered by itself: the edition of Essence is 1.2, as in EE-727, no level of conformance to it is claimed, and the view says of it that it is decided and not built. The new wording of the Standards coverage view was shown to Torian, who answered the card below it and said nothing about the wording. The agent also recommended that OMG's Unified Architecture Framework not stand in for 42010, and Torian has not answered on that.\n\nThe Standards coverage view still says on main that Daedalus claims tailored conformance. Its wording follows this record in a change of its own.",
+  "why": "On 2026-12-28 at 07:31Z Torian wrote: \"ISO is too expensive to purchase, so let's see if OMG has standards that could be used instead.\" (cmsg_01TRojivaFzywKqAKrsycdv86jv5gjmxXaatT5FZzDjNdv). At 07:36Z the agent reported that it had found nothing at OMG that stands in for 42010 or 15288, and proposed: \"Keep both as cited sources built from free material, marked unproven, and claim no conformance until they're bought.\" (cmsg_01TRojivaFzywKqAKrsycdv8CwwU1cTDUWCHMyMnP8E9z5). At 07:41Z Torian answered: \"Yes, they stay cited until we buy them.\" (cmsg_01TRojivaFzywKqAKrsycdv8KVFTSKx6RDZftmwymkeH7U).\n\nThe agent then showed Torian the new wording of the view, with the conditions for claiming conformance later (cmsg_01TRojivaFzywKqAKrsycdv86wuE3XjbFW4k4MsvPCoLVT), and asked on a decision card: \"Name Essence as Daedalus's backbone, or keep 15288 in that row?\" (cmsg_01TRojivaFzywKqAKrsycdv8PWaQJ635xo1wQDYRPzY33q). At 07:42Z Torian chose the first option, \"Both, each for its own job\", whose consequence reads: \"15288 stays the list of processes Daedalus must cover, cited and unproven. Essence is added as the standard for how work progresses.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv8TmQyZtzZ9c65tYrBedr3xH. The reason the card gave: Essence says how work progresses, not which processes exist, so without 15288 that list would have no standard behind it.",
+  "status": "in-force",
+  "related": [
+    "EE-403",
+    "EE-727"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-403.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/standards-coverage/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view, a release or a page that claims conformance to 15288 or 42010 before their texts are bought and every indexed element has been checked and signed off, or that drops the 15288 process index because Essence is named.",
+    "owner": "F-master"
+  }
+}

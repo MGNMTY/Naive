@@ -1,0 +1,36 @@
+{
+  "id": "EE-735",
+  "date": "2026-12-28",
+  "decision": "Daedalus writes its findings in SARIF with four existing libraries, not with code of its own.\n\nWhat Torian agreed: (1) `@types/sarif`, the TypeScript types of the format. (2) `node-sarif-builder`, which builds the file inside our own checkers. (3) `@microsoft/eslint-formatter-sarif`, through which ESLint writes its findings as SARIF. (4) `@microsoft/sarif-multitool`, Microsoft's validator, run as one extra check beside our own conformance tests. This serves EE-730 and EE-734 and changes neither.\n\nTold to Torian before the answers: `@microsoft/sarif-builder` is left, because it is an old beta. The validator can't replace our own tests, because in the agent's trial it caught one of three planted faults.\n\nWhat the agents added, and Torian has not answered by itself: (i) A checker's claim of conformance rests on its own tests (EE-734). A pass by the validator alone claims nothing. (ii) Each library is pinned to a version in package.json and gets its line in the stack register in the change that first uses it. (iii) Its source, the licences of what it depends on and how its program is delivered on each system are read before that change.\n\nNot built: none of the four is in package.json or in the stack register, and no checker of Daedalus uses one. The agents report that they ran the builder, the formatter and the validator in a scratch folder and did not compile the types against our code. Those trials are not in this repository, and this record vouches for none of their results.",
+  "why": "EE-730 makes SARIF the format of every finding and named no library. On 2026-12-28 at 07:49Z Torian asked whether a library with an MIT license had not already been chosen (cmsg_01TRojivaFzywKqAKrsycdv8YDnjQ9BEEhy2YiBzTQM7gM). The agent answered that none had been (cmsg_01TRojivaFzywKqAKrsycdv8Nqe9QtEtfswhNozx2n2pxd), and at 07:50Z recommended the builder with the types and said Microsoft's formatter and validator were still to be tried (cmsg_01TRojivaFzywKqAKrsycdv817Tvr3wsrp7UPA61Yfn1m3). At 07:51Z Torian answered: \"Continue as you recommend.\" (cmsg_01TRojivaFzywKqAKrsycdv8MSf97MPQC2fG6d9z3J7jUC). That is read as adopting the types and the builder only.\n\nAt 08:10Z, after trying the other two, the agent asked on a decision card: \"Use Microsoft's ESLint formatter and its validator in Daedalus?\" (cmsg_01TRojivaFzywKqAKrsycdv8VwAs4eyfMcFhBnqaQietyC). At 08:11Z Torian chose the first option, \"Use both\", whose consequence reads: \"ESLint writes its findings as SARIF through Microsoft's formatter, and Microsoft's validator runs as one extra check beside our own conformance tests.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv8FzR5YWMQoMmnupp2gL41o2. The options not taken were \"Formatter only\" and \"Neither\".",
+  "status": "in-force",
+  "related": [
+    "EE-730",
+    "EE-734"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-730.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/stack-register.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Code of our own that builds a SARIF file by hand, one of the four libraries used without a pinned version and a line in the stack register, or a claim of conformance that rests on the validator alone.",
+    "owner": "F-master"
+  }
+}
