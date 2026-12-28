@@ -73,7 +73,7 @@ const doNothing = (from: string, wants: string, id: string, ...basis: readonly s
   request(from, wants, id, `Do nothing: ${basis[0]} no longer calls for this`, ...basis);
 type Reason = { readonly kind: "for" | "against" | "context"; readonly claim: string };
 const decision = (id: string, question: string, options: readonly string[], cites: string, ...reasons: readonly Reason[]): Files =>
-  ({ [`decisions/${id}.decision.json`]: { id, question, options, reasons: reasons.map((r) => ({ ...r, citations: [{ ref: cites }] })), status: "open" } });
+  ({ [`decisions/${id}.decision.json`]: { id, question, options, reasons: reasons.map((r) => ({ ...r, citations: [{ ref: cites }], given_by: { kind: "agent", id: "external-relationships-agent" } })), status: "open" } });
 const gone = (cites: string): Reason => ({ kind: "context", claim: `The ground for this question is gone: ${cites} no longer raises it. Withdraw it` });
 
 const DUTY = "legal/obligations/duty-1", GROUP = "relationships/partners/group-1", JOINED = "decisions/join-group-1", VALUES = "strategy/values", DELEGATION = "governance/delegation";
