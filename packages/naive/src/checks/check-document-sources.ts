@@ -69,6 +69,9 @@ export const Opener = Context.Service<"naive/checks/Opener", OpenerShape>("naive
 const ASKS = "DocumentHeadingCheck/1.0";
 /** The statuses with which a site says that programs may not read a page. */
 const REFUSED: ReadonlySet<number> = new Set([401, 403, 429, 451]);
+/** The headers with which Amazon's and Cloudflare's guards say that they answered with a challenge for a person, not with the page. */
+const CHALLENGED = ["x-amzn-waf-action", "cf-mitigated"] as const;
+const CHALLENGE = { _tag: "Refuses", why: "is there, and the site answers a program with a challenge that only a person can pass, so a person has to open it" } as const satisfies Opened;
 
 /** Opens over the network. An address that does not answer is asked three times, a refusal once. */
 export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = Layer.effect(Opener, Effect.gen(function* () {
@@ -76,10 +79,12 @@ export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = Layer.effect(Opene
   const once = Effect.fn("Opener.once")(function* (url: string) {
     const r = yield* client.get(url);
     if (REFUSED.has(r.status)) return { _tag: "Refuses", why: notRead(r.status) ?? "" } satisfies Opened;
+    if (CHALLENGED.some((header) => r.headers[header] !== undefined)) return CHALLENGE;
     if (r.status >= 500) return yield* new CannotRun({ message: `it answered with status ${r.status}` });
     const no = notRead(r.status);
     if (no !== null) return { _tag: "Missing", why: no } satisfies Opened;
-    return { _tag: "Open", bytes: new Uint8Array(yield* r.arrayBuffer) } satisfies Opened;
+    const bytes = new Uint8Array(yield* r.arrayBuffer);
+    return (r.status === 202 && bytes.length === 0 ? CHALLENGE : { _tag: "Open", bytes }) satisfies Opened;
   });
   return {
     open: (url) => once(url).pipe(
