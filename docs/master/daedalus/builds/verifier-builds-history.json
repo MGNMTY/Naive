@@ -1,0 +1,51 @@
+{
+  "id": "verifier-builds-history",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-743"
+  ],
+  "no_design": "It gives the verifier one more file to read and touches no layer of a business. It has no lifecycle or loop: one step runs once for each head.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-743",
+        "case": "a changed record brings every commit of the merged pull request that holds its skeleton, with both times",
+        "test": "packages/daedalus/scripts/ship/builds-history-test.ts"
+      },
+      {
+        "source": "EE-743",
+        "case": "a skeleton that is no whole commit id is never used, and nothing in a record reaches a shell command",
+        "test": "packages/daedalus/scripts/ship/builds-history-test.ts"
+      },
+      {
+        "source": "EE-743",
+        "case": "every call only reads, and only this repository",
+        "test": "packages/daedalus/scripts/ship/builds-history-test.ts"
+      },
+      {
+        "source": "EE-743",
+        "case": "a script or a file the branch wrote itself is not what the verifier gets",
+        "test": "packages/daedalus/scripts/ship/builds-history-test.ts"
+      },
+      {
+        "source": "EE-743",
+        "case": "when GitHub does not answer, the file says so and the verifier still runs",
+        "test": "packages/daedalus/scripts/ship/builds-history-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/builds-history-test.ts"
+    ],
+    "skeleton": "682b52393d8335d6052bdc2117aefa08475b41af",
+    "frozen": [
+      "packages/daedalus/scripts/ship/builds-history-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Cu49YffDQEFi4fUgkd5bJb"
+  }
+}
