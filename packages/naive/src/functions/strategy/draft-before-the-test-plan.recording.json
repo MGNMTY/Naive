@@ -1,0 +1,131 @@
+{
+  "use": "draft-before-the-test-plan",
+  "who": "a founder with an idea and no test plan yet",
+  "wants": "Strategy documents are drafted at any time, and they go live once it is written down what would prove the idea wrong",
+  "commit": "c90c401d5dca33dc46214851cae17a63fc385f5a",
+  "changed": true,
+  "at": "2026-12-28T08:58:33.166Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I switch Strategy on",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity sed -i '1s/{/{ \"departments\": [\"strategy\"],/' venture.json",
+      "exit": 0,
+      "saw": "",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My agent drafts the vision, and the draft waits",
+      "at": [
+        "harness",
+        "records",
+        "rules"
+      ],
+      "did": "env -C magnanimity sh -c 'printf %s \"$1\" > record.json; shift; \"$@\"' sh '{\"statement\":\"TEST vision\"}' node packages/naive/src/interfaces/cli/naive.ts strategy/vision write --input record.json",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"_drafts/strategy__vision.json.draft\",\n  \"draft\": true,\n  \"gate\": \"strategy-or-constitution\",\n  \"provenance\": \"95941455bbd9a947d744a4c3691eb6934685bfe5dc946c06b5432d0187c740b4\",\n  \"note\": \"vision is a strategy-or-constitution decision (escalate, owner founder): written as a draft for a person to accept\",\n  \"gate_rule\": \"live-after\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"vision\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"strategy/vision\",\n    \"action\": \"accept\",\n    \"who\": \"a person\",\n    \"command\": \"mentura accept strategy/vision --venture magnanimity\",\n    \"why\": \"the write is held as a draft until a person accepts it\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say yes, and it tells me the test plan is missing",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts accept strategy/vision --by founder --confirm strategy/vision",
+      "exit": 1,
+      "saw": "not accepted: strategy/vision may be drafted at any time, but it goes live only once there is a test plan, and the test plan is missing: no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft (EE-700). Write the test plan first with naive prereg draft, or make it live anyway and say why: --override --by <you> --why <text>.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I plan how to test the idea, and nothing holds me",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity sh -c 'printf %s \"$1\" > record.json; shift; \"$@\"' sh '{\"venture\":\"magnanimity\",\"assumptions\":[]}' node packages/naive/src/interfaces/cli/naive.ts validation/plan write --input record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"validation/plan.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"bbde60c61720e976c0f9362092dfc9a69dbdcfc1e9aa88a490609bf6a6a5fb33\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"validation-plan\",\n      \"from\": \"missing\",\n      \"to\": \"confirmed\",\n      \"package\": \"validation\"\n    },\n    \"packages\": [\n      {\n        \"package\": \"validation\",\n        \"title\": \"Validation\",\n        \"progress\": {\n          \"from\": 0,\n          \"to\": 0.07\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"investor\",\n        \"title\": \"Investor\",\n        \"progress\": {\n          \"from\": 0.01,\n          \"to\": 0.03\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      }\n    ],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"validation-plan\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"evidence/[id]\",\n    \"action\": \"write\",\n    \"command\": \"mentura evidence/<id> write --venture magnanimity --input <file>\",\n    \"why\": \"the next optional record in Validation that moves now\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I make the vision live anyway, and say why",
+      "at": [
+        "harness",
+        "rules",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts accept strategy/vision --by founder --confirm strategy/vision --override --why 'TEST reason'",
+      "exit": 0,
+      "saw": "accepted: strategy/vision.json",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My reason is kept",
+      "at": [
+        "records"
+      ],
+      "did": "sh -c 'grep -rh '\\''TEST reason'\\'' magnanimity --include=provenance.jsonl'",
+      "exit": 0,
+      "saw": "{\"at\":\"2026-12-28T08:58:26.112Z\",\"entity\":\"strategy/vision.json\",\"route\":\"strategy/vision\",\"activity\":\"accept\",\"agent\":{\"kind\":\"person\",\"via\":\"cli\",\"id\":\"founder\"},\"derived_from\":[\"_drafts/strategy__vision.json.draft\"],\"decision\":\"strategy-or-constitution\",\"override\":{\"rule\":\"live-after\",\"by\":\"founder\",\"why\":\"TEST reason\",\"missing\":[\"record strategy/pre-registration\"]},\"sha256\":\"aea8cf9455040dc568d2163a997abd8eca8aed3e14e60e3bc40358374fa6e3ce\",\"seq\":12,\"timeline_key\":\"554611a825977bd02d86c6fe4ed91209b0e40e22964e185fc2e4ef1768399fc8\",\"events\":[{\"node\":\"record/strategy/vision.json\",\"kind\":\"accept\",\"payload\":{\"entity\":\"strategy/vision.json\",\"sha256\":\"aea8cf9455040dc568d2163a997abd8eca8aed3e14e60e3bc40358374fa6e3ce\",\"event_version\":1}}],\"prev\":\"bbde60c61720e976c0f9362092dfc9a69dbdcfc1e9aa88a490609bf6a6a5fb33\",\"hash\":\"d2fad4f8a17ea9f3db932cf5f87b7c69d750766a1d4d2beffe598ae7028ba433\"}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My agent drafts the mission too",
+      "at": [
+        "harness",
+        "records",
+        "rules"
+      ],
+      "did": "env -C magnanimity sh -c 'printf %s \"$1\" > record.json; shift; \"$@\"' sh '{\"statement\":\"TEST mission\"}' node packages/naive/src/interfaces/cli/naive.ts strategy/mission write --input record.json",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"_drafts/strategy__mission.json.draft\",\n  \"draft\": true,\n  \"gate\": \"strategy-or-constitution\",\n  \"provenance\": \"b7d3496f461698277293227c994ecff29008f218e6e5da0a66db0733bc993b66\",\n  \"note\": \"mission is a strategy-or-constitution decision (escalate, owner founder): written as a draft for a person to accept\",\n  \"gate_rule\": \"live-after\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"mission\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"strategy/mission\",\n    \"action\": \"accept\",\n    \"who\": \"a person\",\n    \"command\": \"mentura accept strategy/mission --venture magnanimity\",\n    \"why\": \"the write is held as a draft until a person accepts it\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write the test plan",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts prereg draft first --experiment customer-interview --by founder",
+      "exit": 0,
+      "saw": "drafted strategy/pre-registration/first from the customer-interview experiment: its measures are raised-unprompted, interviews-coded, each with no line and no date, which a person sets before registering it",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Now my yes to the mission is enough",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts accept strategy/mission --by founder --confirm strategy/mission",
+      "exit": 0,
+      "saw": "accepted: strategy/mission.json",
+      "missing": []
+    }
+  ]
+}
