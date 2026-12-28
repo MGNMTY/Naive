@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/README.md",
+  "anchor": "f428eb3a5ae9537b",
+  "owner": "F-master",
+  "text": "- **101 of 190 stateful things are on the graph.** The other 89 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 52 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`)."
+}
