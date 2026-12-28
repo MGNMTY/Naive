@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/rules/README.md",
-  "anchor": "9ee0c7b1ef33cd21",
-  "owner": "F-master",
-  "text": "- Baselines and waivers as SARIF `baselineState` and `suppressions`, and ESLint's findings through Microsoft's formatter, are not built."
-}

@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/rules/README.md",
-  "anchor": "e658c61f7b52c0b5",
-  "owner": "F-master",
-  "text": "- No command writes the log yet: calling `sarifOf` from the `daedalus` command line and from CI is not built."
-}
