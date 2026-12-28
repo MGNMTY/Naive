@@ -1,0 +1,43 @@
+{
+  "id": "EE-675",
+  "date": "2026-12-27",
+  "decision": "Neither a function nor the business as a whole has a master record of its own. Each fact they hold is a record of its own type. This settles what EE-641 left open, so now no level has one. A function still owns the records written across its process groups, and the business still owns those written across functions: only the one file for the whole goes, and no owner changes. A master record in the sense of EE-184, one record of one core thing such as a customer, is not touched. Not decided: the names of the files once the sections are apart. Not built: the Ownership view still calls this undecided, and function views still name such a master record, among them Marketing and Sales, Supply Chain and IT.",
+  "why": "Torian was asked on 2026-12-27 at 17:23Z as number 13 of a list: \"process groups no longer keep one of their own. Should each function, and the business as a whole, still keep one? I recommend no, because each fact is already a record of its own.\" (cmsg_01TRojivaFzywKqAKrsycdv87WFNxGkGHPcYrJZqz7N8HF). At 17:28Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8WPbFGhs5ejr43fYU2RAnRS), so that yes means that neither keeps one. The question did not name owners or the master records of EE-184. That both stay as they are is the agent's reading, and it is what EE-641 says for a process group's owners.",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-566",
+    "EE-641"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-3-marketing-and-sales-apqc-3-0/contract.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-4-supply-chain-apqc-4-0/processes.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/contract.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view or a code path that keeps the records of a function, or of the business as a whole, as sections of one file.",
+    "owner": "F-master"
+  }
+}

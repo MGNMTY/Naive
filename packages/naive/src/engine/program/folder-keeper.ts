@@ -10,10 +10,8 @@ import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
-import { blobSha } from "../../store/connectors/contract.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
 import { knownKeys, recordRun } from "../due.ts";
-import { isVentureView } from "../venture-views.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
@@ -22,6 +20,8 @@ import type { KeeperShape, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt, typeAt } from "./records.ts";
+import { isVentureView } from "../venture-views.ts";
+import { blobSha } from "../../store/connectors/contract.ts";
 
 /** The provenance log's lines, as the runner reads them: what was written, from what, and under which session. */
 const logged = Effect.fnUntraced(function* (dir: string) {
@@ -90,7 +90,7 @@ const liveVersion = Effect.fnUntraced(function* (dir: string, type: string, id: 
 });
 
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[], base?: string | null) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
   const by = { run, task };
@@ -128,10 +128,10 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   read: (type) => readType(dir, type),
   held: (type, run) => heldOf(dir, type, run),
   moved: (type, id) => movedSince(dir, type, id),
+  version: (type, id) => liveVersion(dir, type, id),
   answers: (type, id) => Effect.filter(draftsOf(type, id), (f) => VentureFs.pipe(Effect.flatMap((fs) => fs.exists(ventureFile(dir, f))))),
   rivalled: (draft) => (sidecar(dir, draft)?.variants.length ?? 1) >= 2,
-  version: (type, id) => liveVersion(dir, type, id),
-  write: (by, type, rec, from, answers, base) => through(dir, by, type, rec, from, answers, base),
+  write: (by, type, rec, from, answers) => through(dir, by, type, rec, from, answers),
   settle: (type, id, by, withdrawn) => settleHeld(dir, type, id, by, withdrawn && { session: runSession(withdrawn) }),
   walks: true,
   hold: (record) => Effect.asVoid(lockFile(claimFile(dir, "records", record))),

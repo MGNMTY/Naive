@@ -24,22 +24,5 @@
     ],
     "expect": "fail",
     "says": "names competitor.no_such_field, which the competitor schema does not define"
-  },
-  {
-    "id": "document-contents-function-with-no-register",
-    "check": "daedalus:document-contents",
-    "source": {
-      "_tag": "seed"
-    },
-    "about": "Finance leaves the list of functions with no register while it has none, which is what a register that is gone looks like to the check.",
-    "edits": [
-      {
-        "replace": "packages/naive/src/checks/document-contents/no-register.json",
-        "from": "    \"finance\",\n",
-        "to": ""
-      }
-    ],
-    "expect": "fail",
-    "says": "finance has no register"
   }
 ]
