@@ -7,7 +7,7 @@
   "decisions": [
     "EE-125"
   ],
-  "no_design": "a repair of a test: what the recipe sandbox does is unchanged. On main every test runs under a read trace named in NODE_OPTIONS, and sandbox-linked-packages-test.ts starts a child that inherits it and may not read it, so the child dies before it answers. The sandbox starts its own child with a clean environment (SANDBOX_ENV in packages/naive/src/engine/recipes/sandbox.ts), and the test now does the same.",
+  "no_design": "a repair of a test: what the recipe sandbox does is unchanged. On main every test runs under a read trace named in NODE_OPTIONS, and sandbox-linked-packages-test.ts starts a child that inherits it and may not read it, so the child dies before it answers. The sandbox starts its own child with a clean environment (SANDBOX_ENV in packages/naive/src/engine/recipes/sandbox.ts), and the test now does the same. The repair was written and tried on 2026-12-27 before its acceptance test and before Torian agreed it at 18:13Z. The commit named as `skeleton` was made afterwards by taking the finished repair out again, so it shows that the acceptance test fails without the repair, and not that the test was written first. It merges under EE-698, which Torian agreed on 2026-12-28: work that was finished before that rule may merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [],
