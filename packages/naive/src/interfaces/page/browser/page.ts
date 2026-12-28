@@ -92,6 +92,7 @@ const signedOut = (): void => {
   open = null;
   for (const id of ["lines", "fields", "buttons", "asks", "where"]) at(id).replaceChildren();
   drawMore([], null); at("sign-out").hidden = true;
+  at("to-accounts").hidden = true; at("slots").replaceChildren(); at("to-google").hidden = true; at("google").removeAttribute("href"); at("joining-says").textContent = "";
   show("sign-in");
 };
 const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Effect.gen(function* () {
@@ -150,7 +151,7 @@ const signIn = Effect.gen(function* () {
   if (location.pathname === "/first") location.replace("/"); else yield* begin;
 });
 /** What stands at this address, once somebody is signed in. */
-const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
+const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") signedOut(); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
   const options = yield* ask<PublicKeyCredentialCreationOptionsJSON>("/api/first", { secret });
   const response = yield* passkey(() => navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) }), "No passkey was made, so nothing was added.");

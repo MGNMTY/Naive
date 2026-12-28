@@ -100,7 +100,7 @@ describe("a person connects their Gmail on Naive's page", { concurrency: 1 }, ()
     assert.equal(nango.signIns.length, 1, "the founder's is still there");
     const other = await context.newPage(); await other.goto(origin); await other.getByRole("button", { name: "Sign out" }).click(); await other.getByRole("heading", { name: "Naive needs you" }).waitFor();
     await press(page, "Connect my Gmail");
-    await page.getByRole("alert").filter({ hasText: "Use your passkey" }).waitFor();
+    await page.getByRole("alert").filter({ hasText: "You are signed out" }).waitFor(); assert.doesNotMatch(await page.locator("body").innerText(), /Magnanimity|example.com|Sign out/i, "nothing of the business is left on the page");
     assert.equal(links(), before);
   });
 

@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/connections/README.md",
-  "anchor": "787fb244a3aadd71",
-  "owner": "F-master",
-  "text": "- Not built: replies and every other incoming event, so Naive does not notice an answer, a reminder that is due, or a guest who said no."
-}
