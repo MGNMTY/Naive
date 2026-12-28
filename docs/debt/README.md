@@ -31,8 +31,8 @@ The ledger only shrinks by itself. Three ways an entry leaves:
   with the line.
 
 No change adds an entry for a new line (EE-699): `node packages/daedalus/src/checks/check-only-shrinks.ts --base origin/main`
-fails one that does. Three entries are not new and are written by hand, with their owner: a line that moved word for word
-to another file, an open gap question reworded where it stands, and what a branch held before 2026-12-28 at 08:19Z.
+fails one that does. Four entries are not new and are written by hand, with their owner: a line that moved word for word
+to another file, a line whose links only follow the code to other line numbers, an open gap question reworded where it stands, and what a branch held before 2026-12-28 at 08:19Z.
 
 ## The owners
 
