@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runPromise } from "../../../effect-base/src/run.ts";
-import { beforePush, GATES, keptAs, shortSteps, type Change, type Gate } from "./before-push.ts";
+import { beforePush, GATES, installHook, keptAs, shortSteps, type Change, type Gate } from "./before-push.ts";
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
 
@@ -119,4 +119,33 @@ test("words quoted where nothing compares them stop the push, and a decision rec
   const wrong = await says("One.\n", "README.md");
   assert.equal(wrong.state === "refused" && wrong.by, "reader"); assert.match(JSON.stringify(wrong), /README\.md quotes cmsg_1/);
   assert.equal((await says("Two.\n", "EE-900")).state, "up");
+});
+const verb = (repo: string, ...args: string[]) => {
+  const r = spawnSync(process.execPath, [join(root, "packages/daedalus/scripts/ship/before-push.ts"), ...args, "--root", repo], { encoding: "utf8" });
+  return { status: r.status, said: `${r.stdout}${r.stderr}` };
+};
+test("the steps that read what changed: the short ones run, the longer ones are counted, and one that fails fails them all", (t) => {
+  const d = desk(t);
+  d.commit("packages/daedalus/scripts/quick-check.ts", 'console.log(JSON.stringify({ steps: process.argv.includes("--reads") ? ["named", "short", "long"] : ["named"] }));\n');
+  const suite = (exit: number) => d.commit("test.ts", `import { readFileSync } from "node:fs";
+export const cheap = [["named"]], steps = [["short"], ["long"], ["untouched"]], stepSeconds = ([name]) => (name === "long" ? 60 : 1);
+if (process.argv[2] === "--plan") { console.log("ran " + JSON.parse(readFileSync(process.argv[3], "utf8")).steps.join()); process.exitCode = ${exit}; }
+`);
+  suite(0); const green = verb(d.repo, "also-read");
+  assert.equal(green.status, 0, green.said); assert.match(green.said, /^ran short$/m); assert.match(green.said, /^1 longer steps/m);
+  suite(1); assert.equal(verb(d.repo, "also-read").status, 1);
+});
+test("the documents check runs the workflow's own shell on the text that is not on GitHub yet", (t) => {
+  const d = desk(t), workflow = ".github/workflows/docs-required.yml"; d.git("checkout", "-q", "main");
+  d.commit(workflow, readFileSync(join(root, workflow), "utf8")); d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "-B", "work");
+  d.commit("packages/daedalus/src/checks/check-docs-claims.ts", 'if (process.argv[2] === "--code") console.log("a.ts");\n');
+  writeFileSync(d.body, "The work.\n"); const owed = verb(d.repo, "docs-required", "--body", d.body);
+  assert.equal(owed.status, 1, owed.said); assert.match(owed.said, /changes code but no docs/);
+  writeFileSync(d.body, "No docs change: a local name.\n"); assert.equal(verb(d.repo, "docs-required", "--body", d.body).status, 0);
+});
+test("installing leaves hooks in git's own folder on", async (t) => {
+  const d = desk(t), hook = join(d.repo, ".git/hooks/commit-msg"), set = () => spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: d.repo, encoding: "utf8" }).stdout.trim();
+  mkdirSync(dirname(hook), { recursive: true }); writeFileSync(hook, "#!/bin/sh\n");
+  await runPromise(installHook(d.repo)); assert.equal(set(), "");
+  rmSync(hook); await runPromise(installHook(d.repo)); assert.equal(set(), "packages/daedalus/scripts/ship/hooks");
 });

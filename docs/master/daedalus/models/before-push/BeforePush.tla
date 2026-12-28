@@ -29,7 +29,7 @@ Push == /\ (draft \/ ~HOOK \/ Holds)
 
 Next == EditCommit \/ EditText \/ AnotherOpens \/ Pass \/ Push
 
-\* A ready pull request holds only what passed. A draft is judged by nobody, so it may hold unfinished work.
+\* A ready pull request holds only what passed. The suite and the verifier skip a draft, so it may hold unfinished work.
 OnlyWhatPassed == [][(up' # up /\ ~draft) => passed = up']_vars
 Spec == Init /\ [][Next]_vars
 ====

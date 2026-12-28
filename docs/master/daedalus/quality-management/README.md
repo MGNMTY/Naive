@@ -145,7 +145,7 @@ The local station is one command, [`before-push.ts`](../../../../packages/daedal
 1. The author edits a commit of a ready pull request and pushes it by hand. Git's hook finds no pass for that commit and refuses the push. In `before-push/nohook.cfg` there is no hook, and `OnlyWhatPassed` breaks.
 2. In `before-push/anycommit.cfg` a pass counts for a later commit, and in `before-push/anytext.cfg` for a later text. What goes up is then what nobody checked.
 3. In `before-push/oldanswer.cfg` another pull request opens after the pass, and the question it asks goes up unanswered. The command asks GitHub again right before it pushes.
-4. End state: a ready pull request holds what passed. A draft may hold unfinished work, and nobody judges it.
+4. End state: a ready pull request holds what passed. A draft may hold unfinished work: GitHub's test suite, documents check and verifier skip it.
 
 ## Models
 

@@ -10,7 +10,7 @@
 //   exit 0  it passed and went up. An open pull request got its new text first, because the verifier reads the text at the push.
 //
 // Git runs `guard` before every push (hooks/pre-push), and it refuses one to a ready pull request that did not pass. A
-// draft, or a branch with no pull request, may hold unfinished work: GitHub's checks and the verifier skip those.
+// draft, or a branch with no pull request, may hold unfinished work: GitHub's suite, documents check and verifier skip those.
 // `install` points git at the hook, and npm runs it on every install.
 //
 // It takes nothing from GitHub's own checks, and it writes one thing there, the text of the pull request. The verifier's
@@ -293,11 +293,14 @@ const guard = Effect.fn("beforePush.guard")(function* (root: string, remote: str
   return found.flat();
 });
 
-/** Points git at the hook, for every checkout of this repository. A hook somebody else set, or a folder that is no checkout, is left alone. */
+/** Points git at the hook, for every checkout of this repository. Hooks somebody else set, in git's own folder too, or a folder that is no checkout, are left alone. */
 export const installHook = Effect.fn("beforePush.installHook")(function* (root: string) {
   const top = yield* run(root, ["git", "rev-parse", "--show-prefix"]);
   if (top.status !== 0 || top.stdout.trim() !== "") return;
   if ((yield* run(root, ["git", "config", "--get", "core.hooksPath"])).stdout.trim() !== "") return;
+  const own = resolve(root, yield* git(root, "rev-parse", "--git-path", "hooks")), fs = yield* Files;
+  const theirs = (yield* fs.isDirectory(own)) ? (yield* fs.list(own)).filter((f) => !f.endsWith(".sample")) : [];
+  if (theirs.length > 0) return console.error(`before-push: git's hook is not installed, because it would switch off ${theirs.join(", ")} in ${own}`);
   yield* git(root, "config", "core.hooksPath", `${SHIP}/hooks`);
 });
 
@@ -309,7 +312,7 @@ export function shortSteps<S extends readonly [string, ...unknown[]]>(all: reado
 }
 /** The short steps of GitHub's plan that the quick check does not pick by name (EE-504). Exits as `node test.ts` does. */
 const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base: string) {
-  const { cheap, steps, stepSeconds } = yield* Effect.promise(() => import("../../../../test.ts"));
+  const { cheap, steps, stepSeconds } = yield* Effect.promise((): Promise<typeof import("../../../../test.ts")> => import(join(root, "test.ts")));
   const [read = new Set<string>(), named = new Set<string>()] = yield* Effect.forEach([["--reads"], []], (more) => ask(root, node("packages/daedalus/scripts/quick-check.ts", "--base", base, ...more, "--plan")).pipe(
     Effect.flatMap(Schema.decodeUnknownEffect(Plan)), Effect.map((p) => new Set(p.steps)),
     Effect.mapError((e) => new CannotRun({ message: `the quick check's plan: ${e.message}` }))), { concurrency: 2 });
@@ -321,9 +324,9 @@ const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base:
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
   const [verb = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const all = [verb, ...args], i = all.indexOf(name); return i >= 0 ? all[i + 1] : undefined; };
+  const root = flag("--root") ?? new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     if (verb === "install") return yield* installHook(root);
     if (verb === "guard") {
