@@ -49,6 +49,14 @@
     "frozen": [
       "packages/naive/src/checks/check-programs-real-starts-test.ts"
     ],
-    "agreed_by": "EE-607"
+    "agreed_by": "EE-607",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-programs-real-starts-test.ts",
+        "at": "ca12cbdedae7b7015f01d376bf437be32e09424d",
+        "what": "Two made-up processes in one case only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the case expects is the same.",
+        "agreed_by": "EE-681"
+      }
+    ]
   }
 }

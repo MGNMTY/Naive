@@ -56,6 +56,14 @@
       "packages/naive/src/checks/check-programs-shared-record-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "agreed_by": "EE-608"
+    "agreed_by": "EE-608",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-programs-fan-out-test.ts",
+        "at": "acb97435466e6f587768ae8f1e3140b79c081b56",
+        "what": "The made-up processes of the cases on two writers only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the cases expect is the same. The file also holds a case main added since, on a process that starts once its own records are there.",
+        "agreed_by": "EE-681"
+      }
+    ]
   }
 }
