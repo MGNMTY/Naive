@@ -12,7 +12,7 @@
     "EE-654",
     "EE-698"
   ],
-  "no_design": "It adds one state to a request, answered, and three tasks a program may use, on the shape EE-654 agreed. The loop it makes, a change asked for, looked at and asked for again, has a checked model, change-after, and a run walked from start to end on its page. The code came before this record. It was written on 2026-12-27: the name of such a request from 03:15Z, two minutes before Torian agreed the change at 03:17Z, and the rest from 04:18Z. The tests were kept apart from the code and committed four minutes before it, but on a branch nobody else could see, so nothing on record shows that they failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "no_design": "It adds one state to a request, answered, and three tasks a program may use, on the shape EE-654 agreed. The loop it makes, a change asked for, looked at and asked for again, has a checked model, change-after, and a run walked from start to end on its page. The code came before this record. The name of such a request was begun shortly before Torian agreed the change (EE-654), and the rest after. The tests were written apart from the code, on a branch nobody else could see, so nothing on record shows that they failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
   "spec": {
     "version": 2,
     "kinds": [],
