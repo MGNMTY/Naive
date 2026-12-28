@@ -16,10 +16,11 @@ import { Model } from "../../core/effect/model.ts";
 import { runPromise } from "../../core/effect/run.ts";
 import { VentureLayer } from "../../core/effect/runtime.ts";
 import { theRouter, type RouterArgs } from "../../core/effect/router-port.ts";
+import { BoardMeeting } from "../../records/types/board-meeting.record.ts";
 import { Project } from "../../records/types/project.record.ts";
 import { blobSha } from "../../store/connectors/contract.ts";
 import { create, placeOf } from "./acts.ts";
-import { activity, every, process as programOf, task, type Program } from "./program.ts";
+import { activity, every, has, process as programOf, task, type Program } from "./program.ts";
 import { programLayer, runProgram } from "./run.ts";
 
 // The router is reached by path, as door-migration-test.ts reaches it, so engine does not import router.
@@ -113,4 +114,24 @@ test("a write through the router that names the version it read is refused once 
     assert.ok(again.ok, again.error);
     assert.deepEqual([b.stored()["manager"], b.stored()["portfolio"]], ["from the first", "from the second"]);
   } finally { b.end(); }
+});
+
+test("two people's first statements of a record with no name of its own: the second is not written over the first", async () => {
+  const b = business(), place = placeOf(BoardMeeting);
+  /** A process that waits for a board meeting, which only a person can state. */
+  const waiter = (id: string): Program => programOf({ id, level: 3 } as never, {
+    activities: { [`${id}.1`]: activity({ title: "Work", entry: has(place), exit: every(PROJECTS, "is there", () => null),
+      tasks: { [`${id}.1.N1`]: task.code.compute({ title: "Make it", act: create(Project), reads: [], compute: () => [{ id: "p-1", value: project }] }) } }) },
+  } as never);
+  const waiting = await Promise.all(["13.2.1", "13.2.2"].map(async (id) => {
+    const p = waiter(id), rt = ManagedRuntime.make(programLayer(p, b.dir, {}, layerMemory)), asked = await rt.runPromise(runProgram(p, b.dir));
+    assert.equal(asked.outcome, "waiting", asked.why);
+    return { rt, says: (held_on: string) => rt.runPromise(runProgram(p, b.dir, { answer: { run: asked.run!, wait: String(asked.waitsOn), by: "ana", answer: "confirm", records: { [place]: { answer: "confirm", fill: { held_on } } } } } as never)) };
+  }));
+  try {
+    await waiting[0]!.says("2026-01-01");
+    const second = await waiting[1]!.says("2026-02-02");
+    assert.equal((JSON.parse(readFileSync(join(b.dir, `${place}/board-meeting-1.json`), "utf8")) as Value)["held_on"], "2026-01-01");
+    assert.match(second.lines.map((l) => l.note).join(" | "), /board-meeting-1 was written since ana was asked/);
+  } finally { for (const w of waiting) await w.rt.dispose(); b.end(); }
 });
