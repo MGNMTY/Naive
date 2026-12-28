@@ -105,6 +105,14 @@ ok("a site that never answers fails", lost[0]?.problem !== null && never.asked.l
 const lacking = scripted({ [A]: [page("Goals")] });
 const short = await runPromise(readEntries([entry("7.1", A)], 1).pipe(Effect.provide(lacking.layer)));
 ok("a source that lacks a heading is not asked again in the hope of a better answer", short[0]?.found === 1 && lacking.asked.length === 1, [short, lacking.asked]);
+// A guard may answer with status 200 and a page of its own. That page holds none of the headings.
+const notice: Opened = { _tag: "Open", bytes: new TextEncoder().encode("<html><title>Request rejected</title>The requested address was rejected. Your number is 4711.</html>") };
+const guarded = scripted({ [A]: [notice, page(...HEADINGS)] });
+const through = await runPromise(readEntries([entry("7.1", A)], 1).pipe(Effect.provide(guarded.layer)));
+ok("an answer that holds none of the headings is asked for once more, because a site may send something else once", through[0]?.problem === null && guarded.asked.length === 2, [through, guarded.asked]);
+const other = scripted({ [A]: [notice] });
+const wrong = await runPromise(readEntries([entry("7.1", A)], 1).pipe(Effect.provide(other.layer)));
+ok("one that holds none of them twice fails, and the failure says how what came begins", other.asked.length === 2 && wrong[0]?.found === 0 && wrong[0].problem?.includes("Goals") === true && wrong[0].problem.includes("Request rejected"), [wrong, other.asked]);
 
 // A site that stops programs with a challenge answers with status 202 and no document.
 const server = createServer((q, r) => { r.writeHead(202, q.url === "/amazon" ? { "x-amzn-waf-action": "challenge" } : q.url === "/cloudflare" ? { "cf-mitigated": "challenge" } : {}); r.end(q.url === "/words" ? "<p>Goals</p>" : ""); });
