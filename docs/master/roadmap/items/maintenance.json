@@ -129,6 +129,7 @@
     "runs-on-postgres",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "lock-lost-twice",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
