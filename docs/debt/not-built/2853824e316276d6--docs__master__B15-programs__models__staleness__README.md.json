@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/models/staleness/README.md",
-  "anchor": "2853824e316276d6",
-  "owner": "F-master",
-  "text": "The code follows the model: a write records `derived_from`, the versions of the records its record was worked out from, through the door ([the write's provenance in packages/naive/src/engine/program/run.ts](../../../../../packages/naive/src/engine/program/run.ts#L626)), and the versions come from what the task read ([`basedOnOf`](../../../../../packages/naive/src/engine/program/run.ts#L715-L717)). The freshness display and the raising of the re-run request are not built yet."
-}
