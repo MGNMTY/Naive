@@ -13,10 +13,10 @@ import { beforePush, GATES, installHook, keptAs, shortSteps, type Change, type G
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
 
-test("of the steps that read what changed, those of 15 seconds or less run here, and the longer ones are counted", () => {
-  const seconds = { named: 1, short: 15, long: 16, untouched: 1 };
+test("of the steps that read what changed, those of 15 seconds or less run here, and the others GitHub plans are counted", () => {
+  const seconds = { named: 1, short: 15, long: 16, unread: 1, untouched: 1 };
   const all = (Object.keys(seconds) as (keyof typeof seconds)[]).map((name) => [name] as const);
-  assert.deepEqual(shortSteps(all, new Set(["named", "short", "long"]), new Set(["named"]), ([name]) => seconds[name]), { run: ["short"], left: 1 });
+  assert.deepEqual(shortSteps(all, new Set(["named", "short", "long", "unread"]), new Set(["named", "short", "long"]), new Set(["named"]), ([name]) => seconds[name]), { run: ["short"], left: 2 });
 });
 
 test("an open build on hold is asked for its claim the way the workflow asks", () => {
@@ -126,13 +126,17 @@ const verb = (repo: string, ...args: string[]) => {
 };
 test("the steps that read what changed: the short ones run, the longer ones are counted, and one that fails fails them all", (t) => {
   const d = desk(t);
-  d.commit("packages/daedalus/scripts/quick-check.ts", 'console.log(JSON.stringify({ steps: process.argv.includes("--reads") ? ["named", "short", "long"] : ["named"] }));\n');
+  // As the quick check answers when package.json changes: the plan holds every step, and the list only what it runs.
+  d.commit("packages/daedalus/scripts/quick-check.ts", `const has = (f) => process.argv.includes(f), list = has("--reads") ? ["named", "short", "long"] : ["named"];
+console.log(has("--plan") ? JSON.stringify({ steps: ["named", "short", "long", "unread", "reworded"] }) : ["quick check:", ...list.map((s) => "  " + s)].join("\\n"));
+`);
+  d.git("checkout", "-q", "main"); d.commit("test.ts", '"named" "short" "long" "unread" "untouched" "changed words"\n'); d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "work"); d.git("merge", "-q", "--no-edit", "main");
   const suite = (exit: number) => d.commit("test.ts", `import { readFileSync } from "node:fs";
-export const cheap = [["named"]], steps = [["short"], ["long"], ["untouched"]], stepSeconds = ([name]) => (name === "long" ? 60 : 1);
+export const cheap = [["named"]], steps = [["short"], ["long"], ["unread"], ["reworded"], ["untouched"]], stepSeconds = ([name]) => (name === "long" ? 60 : 1);
 if (process.argv[2] === "--plan") { console.log("ran " + JSON.parse(readFileSync(process.argv[3], "utf8")).steps.join()); process.exitCode = ${exit}; }
 `);
   suite(0); const green = verb(d.repo, "also-read");
-  assert.equal(green.status, 0, green.said); assert.match(green.said, /^ran short$/m); assert.match(green.said, /^1 longer steps/m);
+  assert.equal(green.status, 0, green.said); assert.match(green.said, /^ran short,reworded$/m); assert.match(green.said, /^2 other steps/m);
   suite(1); assert.equal(verb(d.repo, "also-read").status, 1);
 });
 test("the documents check runs the workflow's own shell on the text that is not on GitHub yet", (t) => {

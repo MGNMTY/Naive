@@ -310,18 +310,22 @@ export const installHook = Effect.fn("beforePush.installHook")(function* (root: 
 });
 
 const Plan = Schema.fromJsonString(Schema.Struct({ steps: Schema.Array(Schema.String) }));
-/** The steps the change reaches only through what they read: those short enough to run here, and how many are left to GitHub. Pure. */
-export function shortSteps<S extends readonly [string, ...unknown[]]>(all: readonly S[], read: ReadonlySet<string>, named: ReadonlySet<string>, seconds: (_step: S) => number): { readonly run: readonly string[]; readonly left: number } {
-  const rest = all.filter(([name]) => read.has(name) && !named.has(name)), run = rest.filter((s) => seconds(s) <= SHORT_SECONDS).map(([name]) => name);
+/** Of GitHub's plan, less what the quick check runs: the steps that read a changed file, or are new, and are short enough to run here, and how many others are left to GitHub. Pure. */
+export function shortSteps<S extends readonly [string, ...unknown[]]>(all: readonly S[], planned: ReadonlySet<string>, read: ReadonlySet<string>, named: ReadonlySet<string>, seconds: (_step: S) => number): { readonly run: readonly string[]; readonly left: number } {
+  const rest = all.filter(([name]) => (planned.has(name) || read.has(name)) && !named.has(name)), run = rest.filter((s) => read.has(s[0]) && seconds(s) <= SHORT_SECONDS).map(([name]) => name);
   return { run, left: rest.length - run.length };
 }
 /** The short steps of GitHub's plan that the quick check does not pick by name (EE-504). Exits as `node test.ts` does. */
 const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base: string) {
   const { cheap, steps, stepSeconds } = yield* Effect.promise((): Promise<typeof import("../../../../test.ts")> => import(join(root, "test.ts")));
-  const [read = new Set<string>(), named = new Set<string>()] = yield* Effect.forEach([["--reads"], []], (more) => ask(root, node("packages/daedalus/scripts/quick-check.ts", "--base", base, ...more, "--plan")).pipe(
-    Effect.flatMap(Schema.decodeUnknownEffect(Plan)), Effect.map((p) => new Set(p.steps)),
-    Effect.mapError((e) => new CannotRun({ message: `the quick check's plan: ${e.message}` }))), { concurrency: 2 });
-  const short = shortSteps([...cheap, ...steps], read, named, stepSeconds);
+  const quick = (...more: string[]) => ask(root, node("packages/daedalus/scripts/quick-check.ts", "--base", base, ...more)).pipe(Effect.mapError((e) => new CannotRun({ message: `the quick check's plan: ${e.message}` })));
+  // `--plan` holds every step when package.json changes, though the quick check runs only what `--list` prints.
+  const listed = (said: string) => new Set(said.split("\n").filter((l) => l.startsWith("  ")).map((l) => (l.startsWith("  eslint on ") ? "eslint (npm run lint)" : l.slice(2))));
+  const [plan, read, named] = yield* Effect.all([quick("--reads", "--plan"), quick("--reads", "--list"), quick("--list")], { concurrency: 3 });
+  const planned = yield* Schema.decodeUnknownEffect(Plan)(plan).pipe(Effect.mapError((e) => new CannotRun({ message: `the quick check's plan: ${e.message}` })));
+  const all = [...cheap, ...steps], before = (yield* run(root, ["git", "show", `${base}:test.ts`])).stdout;
+  const added = all.filter(([name]) => !before.includes(name)).map(([name]) => name);
+  const short = shortSteps(all, new Set(planned.steps), new Set([...listed(read), ...added]), listed(named), stepSeconds);
   const file = join(yield* keptIn(root), "plan.json");
   yield* writeJson(file, { steps: short.run });
   const r = yield* run(root, node("test.ts", "--plan", file));
@@ -344,7 +348,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     if (verb === "also-read") {
       const r = yield* alsoRead(root, flag("--base") ?? MAIN);
-      console.log(`${r.said}\n${r.left} longer steps are left to GitHub`);
+      console.log(`${r.said}\n${r.left} other steps are left to GitHub`);
       if (!r.ok) process.exitCode = 1;
       return;
     }
