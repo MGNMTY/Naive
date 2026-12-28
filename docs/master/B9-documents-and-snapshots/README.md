@@ -83,17 +83,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 | Effects | a refused publish or deploy failure raises a request ([B8](../B8-inputs-import-fail-request/README.md)); I/O errors retry; deploy read-back verifies served bytes before marking live ([Publish](models/publish/Publish.tla)) |
 | Observation | ordering by the sha256 of each bound record against built_from, target sha256 and earlier manifest versions, copy-element read order, and two AI-share spans per publish check ([publication](kinds/publication.json), [AiShare](models/ai-share/AiShare.tla)) |
 
-Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
-
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
-
-Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
-
-Not built (owner F-master): a rule for two publishes of one channel at once, because both write the manifest and nothing serializes them; and a deploy host hook for a hosted run.
-
-The publication policy has no node kind, so which version is in force and which is superseded is not built as a statechart; until it is, a policy version is the latest person's act on the record.
-
-The AI policy fields, the AI share, the request guard, the deploy recheck, the publish card's share line and the detector step are not built.
+What is built and what is not: [on its own page](working-copies-and-design.md#built-and-not-built).
 
 ## 6. Relationships
 
@@ -162,11 +152,8 @@ Cross-view rung model: [Document.cfg](../C5-channels-activities-conversations-id
 
 ## 11. Decisions
 
-- **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
 - **A set of documents, not one master document (2026-12-26, [EE-566](../../decisions/EE-566.json)):** each process group has a set of documents and a one-page cover that lists them. This replaces the one master document per process group of 2026-12-15. The group keeps no master record behind the set ([EE-641](../../decisions/EE-641.json)). Key documents are Compiled outputs and may be declared by a function or by the view owning a bound node kind (EE-380).
-- **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
-- **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
-- **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
+- The working copy, AI publication controls, renderings and exports, and outside design tools: [four more decisions](working-copies-and-design.md#decisions-on-copies-publishing-exports-and-design-tools).
 
 ## 12. Gap table
 
@@ -208,31 +195,26 @@ The component node kind ([the component](models/component/README.md), [its table
 
 ## 12.2 Gap table for the `limit` kind
 
-The limit node kind ([its table](../../../packages/naive/src/engine/kinds/limit.ts), [its contract](kinds/limit.json)) is one thing Naive may decide by itself, in force or off. The one there is lets Naive approve a passage that only repeats approved records ([Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records), EE-643).
+A limit ([its table](../../../packages/naive/src/engine/kinds/limit.ts), [its contract](kinds/limit.json)) is one thing Naive may decide by itself, in force or off ([scenario](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records), EE-643).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | not applicable | A limit holds no fact that can move under it: it is one setting, in force or off. |
-| 2 | answered | A change of the setting changes the next answer and no earlier one: what Naive approved stays approved, and a person may take each yes back ([the component](models/component/README.md), `TurningOffKeepsAYes`). |
-| 3 | answered | A person turns it, and Naive's door reads it when a passage waits ([Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records)). Nothing starts itself. |
-| 4 | answered | A business that says nothing about it has it in force, as Naive ships it. Settings that cannot be read count as off ([its table](../../../packages/naive/src/engine/kinds/limit.ts), `limitAt`). |
-| 5 | not applicable | A limit waits on nothing. |
-| 6 | answered | Turning off what is off, or on what is on, has no row and changes nothing ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
-| 7 | answered | A limit turned the wrong way is turned back by a person. A yes given meanwhile is taken back passage by passage ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage)). |
+| 1 | not applicable | It is one setting and holds no fact that can move under it. |
+| 2 | answered | A change alters the next answer and no earlier one; a person may take each yes back ([the component](models/component/README.md), `TurningOffKeepsAYes`). |
+| 3 | answered | A person turns it, and Naive's door reads it when a passage waits ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
+| 4 | answered | Settings that say nothing leave it on; settings that cannot be read count as off ([its table](../../../packages/naive/src/engine/kinds/limit.ts), `limitAt`). |
+| 5 | not applicable | It waits on nothing. |
+| 6 | answered | Turning off what is off has no row and changes nothing ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
+| 7 | answered | A person turns it back, and takes back a yes given meanwhile ([who may act](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage)). |
 | 8 | not applicable | Reading it is code, with no model call. |
-| 9 | not applicable | A limit never leaves the business. |
-| 10 | answered | One node per limit and business. A limit turned off between Naive's read and its approval is the bug path `PassageLimitLimitReadBefore.cfg`: whoever stores the approval reads the limit under the same lock ([the component](models/component/README.md)). |
-| 11 | not applicable | A limit is never deleted: one Naive stops shipping leaves the settings' schema. |
-| 12 | answered | Only a person turns it. An agent's write of the settings is a draft, and a function's agent is refused ([the test](../../../packages/naive/src/engine/passage-limit-test.ts)). |
+| 9 | not applicable | It never leaves the business. |
+| 10 | answered | Whoever stores the approval reads it under the same lock; `PassageLimitLimitReadBefore.cfg` is the bug path ([the component](models/component/README.md)). |
+| 11 | not applicable | It is never deleted; one Naive stops shipping leaves the settings' schema. |
+| 12 | answered | Only a person turns it. An agent's write is a draft, a function agent's is refused ([the test](../../../packages/naive/src/engine/passage-limit-test.ts)). |
 
 ## 13. Open work
 
-All tracked unbuilt items belong to owner F-master:
-
-1. **The documents of a set, key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
-2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
-3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
-4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
+All tracked unbuilt items belong to owner F-master: [the four items](working-copies-and-design.md#open-work).
 
 ## Folded out of this view
 

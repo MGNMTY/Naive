@@ -6,9 +6,11 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-542",
-    "EE-622"
+    "EE-622",
+    "EE-698",
+    "EE-643"
   ],
-  "no_design": "Its design is the limit's part of the Documents and snapshots view and its TLC model: when Naive approves a passage by itself. It adds one setting a person changes, its small kind, and one rule beside a kind that is there.",
+  "no_design": "Its design is the limit's part of the Documents and snapshots view and its TLC model: when Naive approves a passage by itself. It adds one setting a person changes, its small kind, and one rule beside a kind that is there. The code came first: the acceptance test was committed as the failing first commit only after the code was finished, by splitting finished work into two commits, and both were later brought onto main. Without the code the test fails. Torian agreed on 2026-12-28 that such work may still merge if its record says so (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [
@@ -68,10 +70,10 @@
     "acceptance": [
       "packages/naive/src/engine/passage-limit-test.ts"
     ],
-    "skeleton": "f58d73f615ff1fb3d3669cf3caa560c3261c79c9",
+    "skeleton": "ed37567a4fe2d17dc6986c11fc8f910a0d0f2da0",
     "frozen": [
       "packages/naive/src/engine/passage-limit-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+    "agreed_by": "EE-643"
   }
 }
