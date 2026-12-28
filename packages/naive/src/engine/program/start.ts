@@ -34,7 +34,7 @@ export const fixtureModel = (p: Program, answers: Readonly<Record<string, readon
     const n = used.get(prompt.id) ?? 0;
     used.set(prompt.id, n + 1);
     const text = list[Math.min(n, list.length - 1)];
-    return text === undefined ? `no saved answer for ${prompt.id}` : { text, calls: [], usage: null, model: "fixtures" };
+    return text === undefined ? `no saved answer for ${prompt.id}` : { text, calls: [], usage: { input: 0, output: 0 }, model: "fixtures" };
   });
 };
 

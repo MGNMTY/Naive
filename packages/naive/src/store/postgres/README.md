@@ -10,7 +10,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 
 | Path | Holds |
 |---|---|
-| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
+| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs with what they wait on and what their model answers used. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
 | [`registered.sql`](./registered.sql) | What a registered test and a registered bet keep. `change` and `decide` ask it before they keep a version or a draft. |
 | [`whose-work.sql`](./whose-work.sql) | Who may write a hand-off, the words of a goal and the pages a record cites. `change` asks it before it keeps an agent's version or draft. |
 | [`as-given.sql`](./as-given.sql) | What a worker, a signing key, a raw source and a time box keep. `change` and `decide` ask it. |
