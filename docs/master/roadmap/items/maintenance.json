@@ -142,6 +142,8 @@
     "on-postgres-plan",
     "no-held-call",
     "runs-on-postgres",
+    "business-record-on-postgres",
+    "rules-read-the-tables",
     "empty-fields-on-postgres",
     "record-tables",
     "person-moves-on-postgres",
