@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
     ],
-    "skeleton": "b839dffb75ed9ba2949d30655c44830df2bce62f",
+    "skeleton": "456540b283de5545c82b8bc3ee6daae4aa0ec785",
     "frozen": [
       "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
     ],
