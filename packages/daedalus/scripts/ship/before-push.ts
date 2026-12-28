@@ -47,7 +47,7 @@ export interface Change {
   readonly body: string;
   /** Its open pull request, or null while it has none. */
   readonly pr: number | null;
-  readonly docsOnly: boolean; readonly openBuild: boolean; readonly builds: readonly string[];
+  readonly docsOnly: boolean; readonly openBuild: boolean; readonly hold?: boolean; readonly builds: readonly string[];
 }
 
 /** One gate: the required check on GitHub that it stands for, and its command, or null when the change does not owe it. */
@@ -79,12 +79,12 @@ export const GATES: readonly Gate[] = [
   { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
   { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c), "--base", c.base) },
   { name: "lists that only shrink", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
-  { name: "the open build's claim", settles: "preflight", live: true, command: (c) => (c.openBuild ? node("packages/daedalus/scripts/preflight.ts", ...range(c), "--claims") : null) },
+  { name: "the open build's claim", settles: "preflight", live: true, command: (c) => (c.openBuild ? node("packages/daedalus/scripts/preflight.ts", ...range(c), "--claims", ...(c.hold === true ? ["--hold"] : [])) : null) },
   { name: "the open build can be claimed", settles: "preflight", live: true,
     command: (c) => (c.openBuild && c.builds.length > 0 ? ["bash", "-c", CLAIMABLE, "_", "packages/daedalus/scripts/claims.ts", c.branch, "--dry-run", ...c.builds] : null) },
   { name: "decision ids", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/decisions-ids.ts", "--check", ...range(c), ...(c.pr === null ? [] : ["--pr", String(c.pr)]), "--repo", c.repo) },
   { name: "the roadmap's plan", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/roadmap-state.ts", "--check-plan", ...range(c)) },
-  { name: "documents beside the code", settles: "docs-required", live: false, command: (c) => node(SELF, "docs-required", "--body", c.body) },
+  { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body) },
   { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body) },
   { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly ? null : node(SELF, "also-read", "--base", c.base)) },
   { name: "what is not built has an owner", settles: "test", live: false, evidence: "not-built", command: () => node("packages/daedalus/src/checks/check-not-built.ts") },
@@ -230,7 +230,7 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   const names = (filter: string) => git(root, "diff", "--name-only", "--no-renames", `--diff-filter=${filter}`, `${MAIN}...HEAD`).pipe(Effect.map(lines));
   const changed = yield* names("ACDMRT"), labels = pull?.labels ?? [];
   const change: Change = {
-    root, repo, base: MAIN, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"),
+    root, repo, base: MAIN, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
     docsOnly: gateFor(changed, labels, "").docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
   };
   const evidence = join(kept, "evidence");
@@ -289,18 +289,22 @@ export const installHook = Effect.fn("beforePush.installHook")(function* (root: 
 });
 
 const Plan = Schema.fromJsonString(Schema.Struct({ steps: Schema.Array(Schema.String) }));
+/** The steps the change reaches only through what they read: those short enough to run here, and how many are left to GitHub. Pure. */
+export function shortSteps<S extends readonly [string, ...unknown[]]>(all: readonly S[], read: ReadonlySet<string>, named: ReadonlySet<string>, seconds: (_step: S) => number): { readonly run: readonly string[]; readonly left: number } {
+  const rest = all.filter(([name]) => read.has(name) && !named.has(name)), run = rest.filter((s) => seconds(s) <= SHORT_SECONDS).map(([name]) => name);
+  return { run, left: rest.length - run.length };
+}
 /** The short steps of GitHub's plan that the quick check does not pick by name (EE-504). Exits as `node test.ts` does. */
 const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base: string) {
   const { cheap, steps, stepSeconds } = yield* Effect.promise(() => import("../../../../test.ts"));
-  const [all, named] = yield* Effect.forEach([["--reads"], []], (more) => ask(root, node("packages/daedalus/scripts/quick-check.ts", "--base", base, ...more, "--plan")).pipe(
+  const [read = new Set<string>(), named = new Set<string>()] = yield* Effect.forEach([["--reads"], []], (more) => ask(root, node("packages/daedalus/scripts/quick-check.ts", "--base", base, ...more, "--plan")).pipe(
     Effect.flatMap(Schema.decodeUnknownEffect(Plan)), Effect.map((p) => new Set(p.steps)),
     Effect.mapError((e) => new CannotRun({ message: `the quick check's plan: ${e.message}` }))), { concurrency: 2 });
-  const rest = [...cheap, ...steps].filter(([name]) => all?.has(name) && !named?.has(name));
-  const short = rest.filter((s) => stepSeconds(s) <= SHORT_SECONDS).map(([name]) => name);
+  const short = shortSteps([...cheap, ...steps], read, named, stepSeconds);
   const file = join(yield* keptIn(root), "plan.json");
-  yield* writeJson(file, { steps: short });
+  yield* writeJson(file, { steps: short.run });
   const r = yield* run(root, node("test.ts", "--plan", file));
-  return { ok: r.status === 0, said: `${r.stdout}${r.stderr}`.trim(), left: rest.length - short.length };
+  return { ok: r.status === 0, said: `${r.stdout}${r.stderr}`.trim(), left: short.left };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

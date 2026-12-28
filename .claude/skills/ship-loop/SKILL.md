@@ -27,10 +27,10 @@ Nothing else is a quality gate. Running the full suite locally, or again after a
 6. **Do not wait on CI.** `gh pr merge <number> --auto --squash` arms a squash merge for when every required check on that head is green. `gh pr checks --watch` is the failure this replaces: the run ends while checks are pending and nothing starts it again. If it is refused because the repository has auto-merge turned off, stop and name Settings, General, Allow auto-merge. Do not sit on the checks instead.
 7. **The verifier posts the comment and stops.** The first line is the verdict from step 5, for the current head. `.github/workflows/verifier.yml` posts commit status context `verifier` from that comment: success for PASS, failure for FAIL. The author does not comment PASS on their own pull request. A push drops the status until a new comment names the new head.
 
-## What the command does not check
+## Pre-push list (the command misses these)
 
 - Registries a new file must join when no test of that registry names it: `test.ts`, `platform/direct-writes.json` (any `writeFileSync`), the EE-095 bypass guard REGISTRY (`check-*` and gate files), and the naive-cli-test `notVenture` set.
-- A step longer than 15 seconds that the change reaches only through what it reads. The command says how many it left.
+- A step over 15 seconds that only reads what changed. `before-push.ts also-read` counts them.
 
 When one item causes a second failure, make it a gate of the command or a check (pstack: Encode Lessons in Structure) and remove it from this list.
 
