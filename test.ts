@@ -244,7 +244,7 @@ export const steps: Step[] = [
   ["the lost sentences gate reads every partition's views, the kernel's included (EE-497)", "node", ["packages/daedalus/src/checks/lost-sentences-partitions-test.ts"]],
   ["the catch-up gate reads every partition's views (EE-497)", "node", ["packages/daedalus/scripts/catch-up-partitions-test.ts"]],
   ["the only-shrinks check: a pull request brings no new open question and no new not-built line, clearing one makes no room for another, and a branch keeps what it held before the answer (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-test.ts"]],
-  ["the only-shrinks check: a not-built line whose links only follow the code to other line numbers is not new, and one with other words is (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-links-test.ts"]],
+  ["a moved line number is not a new line (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-links-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
   ["the preflight: a change takes back nothing main holds without saying so, on a pull request and in the merge queue: a decision in force goes only with a successor, and a commit written from an old working tree fails (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-lost-test.ts"]],
