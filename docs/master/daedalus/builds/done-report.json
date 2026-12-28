@@ -1,0 +1,20 @@
+{
+  "id": "done-report",
+  "realizes": ["D11"],
+  "five_step": "2026-12-25-done-suite",
+  "decisions": ["EE-409"],
+  "no_design": "It corrects two lines of a report that is already built, and touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": ["tools/repos/effect/packages/effect/src/Effect.ts"],
+    "edge_cases": [
+      { "source": "D11", "case": "on a checkout with no change, a check that judges a change is reported as having nothing to judge, and not as failing or passing", "test": "packages/daedalus/src/done/report-test.ts" },
+      { "source": "D11", "case": "a check that fails is quoted by the line that failed, also when a passing line comes after it", "test": "packages/daedalus/src/done/report-test.ts" }
+    ],
+    "acceptance": ["packages/daedalus/src/done/report-test.ts"],
+    "skeleton": "c49aebf101040435eba34642c46ffc86e985e14a",
+    "frozen": ["packages/daedalus/src/done/report-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

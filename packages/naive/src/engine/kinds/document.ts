@@ -10,6 +10,7 @@
 //   claimedStatus(artifact)                        what one artifact's own bytes claim: missing, drafted, approved, published
 //   rungEdges(catalog, "product-roadmap", read)    the binds and requires edges its rungs hang on
 //   boundViews(catalog, "product-roadmap", read)   the records those edges depend on, with the hash each has now
+//   artifactAdmission(stored, input, actor)        whether the door admits, holds or refuses one artifact write
 //   unmetStatus(section, bound)                    the records a section binds that its requires.status does not allow
 //
 // Five states, after the TLC-checked model of the plugin setup thread (docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/
@@ -43,20 +44,22 @@
 // still answered from the rungs pass one already read, because a rung's own status is the first stratum and
 // propagation is the third.
 //
-// Not built. The door does not admit an artifact write through this kind yet, so `stored.intents` is not built and
-// `check-documents.ts` still holds the ladder at rest. A `superseded` state, for a rung a newer document replaces,
-// is not built. Nothing reads `requires.status` at a write: `unmetStatus` is the rule, written once, and a
+// The door asks `artifactAdmission` about every artifact write through the router. It judges what an
+// agent or a program writes, and passes a person's. Not built: the two guards at a write, so `check-documents.ts` still
+// holds the ladder at rest. A `superseded` state, for a rung a newer document replaces, is not built. Nothing reads `requires.status` at a write: `unmetStatus` is the rule, written once, and a
 // venture's section requirements are checked at rest by `check-documents.ts`.
 
 import type {
   Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
 import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
-import { propagate, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
+import { propagate, type Edge, type OwnView } from "../../../../statechart/src/propagate.ts";
 import { climbTo, kind as documentKind, type Kind, type Section } from "../documents.ts";
 import { artifactPath } from "../documents.ts";
+import { admit, type Admission } from "../../platform/graph/admit.ts";
+import { approvedEdit, personStates } from "./approved-edit.ts";
 import type { DocumentCatalog } from "../../records/types/records.d.ts";
 
 const id = (s: string): KindId => s as KindId;
@@ -216,6 +219,31 @@ export type ArtifactFacts = {
 export function claimedStatus(artifact: ArtifactFacts | null): RungStatus {
   if (artifact === null) return "missing";
   return document.stored?.read(artifact)?.s ?? "drafted";
+}
+
+const froms = (from: RungStatus | readonly RungStatus[]): readonly RungStatus[] => (typeof from === "string" ? [from] : from);
+/** The states only a person's approving leads to, by the table above. */
+const PERSON_STATES = personStates(
+  document.moves.map((m) => ({ from: froms(m.from), to: m.to, anyone: document.events[m.on].by.who === "anyone" })), "missing",
+  Object.fromEntries(Object.entries(document.states).map(([name, s]) => [name, s.stage])));
+
+/**
+ * Admits one write of an artifact record, from what its bytes claimed to what the write claims. An agent or a program
+ * drafts freely. Its approval waits for a person and so does its change to what a person approved, and it may not
+ * publish. A person's write passes, because no rung or decision is read here: `check-documents.ts` holds those two rules at rest.
+ */
+export function artifactAdmission(stored: unknown, input: unknown, actor: Actor): Admission {
+  const from = claimedStatus((stored ?? null) as ArtifactFacts | null);
+  const to = claimedStatus((input ?? null) as ArtifactFacts | null);
+  const named: unknown = input !== null && typeof input === "object" ? (input as Record<string, unknown>)["id"] : null;
+  const name = typeof named === "string" && named ? named : "the document";
+  const ask = (at: RungStatus, event: "approve" | "publish"): Admission => {
+    const node = nodeId(KIND, name);
+    return admit({ intents: [{ node, kind: event, payload: {} }], states: new Map([[node, { s: at, data: document.initial.data, causes: [] }]]), actor, at: NO_CLOCK, override: null, unverified_counts: true }, new Map([[KIND, described]]));
+  };
+  if (to === "published" && from !== "published") return ask("approved", "publish");
+  if (to === "approved" && !PERSON_STATES.has(from)) return ask("drafted", "approve");
+  return approvedEdit({ past: PERSON_STATES, from, to, before: stored, after: input, name, except: [], actor }) ?? { then: "pass", events: [] };
 }
 
 /** What one rung of a document kind looks like now, as a caller that reads the business folder gathers it. */

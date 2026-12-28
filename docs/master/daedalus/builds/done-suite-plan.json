@@ -1,0 +1,22 @@
+{
+  "id": "done-suite-plan",
+  "plan": true,
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-359",
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "211631953620e624f0837bb4525b66317a0252c9",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

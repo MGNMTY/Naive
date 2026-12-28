@@ -19,6 +19,9 @@ All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 w
 | [Worker.tla](models/hosted-worker/Worker.tla) | [Fixed.cfg](models/hosted-worker/Fixed.cfg) | holds (295 distinct states) |
 | | [Worker.cfg](models/hosted-worker/Worker.cfg) | breaks `EveryLiveSandboxIsLogged` (9 states) |
 | | [Resume.cfg](models/hosted-worker/Resume.cfg) | breaks `EndedLeavesNoSandbox` (51 states) |
+| [Sync.tla](models/sandbox-sync/Sync.tla) | [Sync.cfg](models/sandbox-sync/Sync.cfg) | holds (636 distinct states) |
+| | [SyncNoLock.cfg](models/sandbox-sync/SyncNoLock.cfg) | breaks `AtMostOneRunning` (50 states) |
+| | [SyncLateLog.cfg](models/sandbox-sync/SyncLateLog.cfg) | breaks `EveryLiveSandboxIsLogged` (30 states) |
 | [Staffing.tla](models/staffing/Staffing.tla) | [Fixed.cfg](models/staffing/Fixed.cfg) | holds (6,640 distinct states) |
 | | [Apply.cfg](models/staffing/Apply.cfg) | breaks `AppliedMatchesChoice` (161 states) |
 | | [Staffing.cfg](models/staffing/Staffing.cfg) | breaks `DeployedIsTrue` (36 states) |
@@ -74,3 +77,11 @@ The onewait bug path replayed on main's runner before this change: after one ret
 | [Fixed](models/hosted-worker/Fixed.cfg) (resume deletes the stopped sandbox it replaces, and a create that fails part way deletes its own sandbox) | no error, 295 distinct states |
 | [Worker](models/hosted-worker/Worker.cfg) (the code before the fix) | `EveryLiveSandboxIsLogged` breaks in 3 steps: propose, activate, and the create makes a sandbox and then fails, so the sandbox runs and is not logged |
 | [Resume](models/hosted-worker/Resume.cfg) (the code before the fix, no failed create) | `EndedLeavesNoSandbox` breaks in 9 steps: propose, activate, suspend, resume, end, then sync creates, stops, creates generation 2 and deletes only generation 2, so the stopped generation 1 sandbox outlives the ended worker |
+
+`Worker.tla` takes a create and its log line as one step and runs one sync at a time. [`Sync.tla`](models/sandbox-sync/Sync.tla) takes them apart, with two syncs at once and a kill between steps:
+
+| Config | Result |
+|---|---|
+| [Sync](models/sandbox-sync/Sync.cfg) (the bridge as it is) | no error, 636 distinct states |
+| [SyncNoLock](models/sandbox-sync/SyncNoLock.cfg) (no lock) | `AtMostOneRunning` breaks in 4 steps: both syncs read the same pending create, and both make a sandbox |
+| [SyncLateLog](models/sandbox-sync/SyncLateLog.cfg) (the id is logged only when the create is finished) | `EveryLiveSandboxIsLogged` breaks in 4 steps: the sandbox is made, and the sync is killed while its policy is applied |

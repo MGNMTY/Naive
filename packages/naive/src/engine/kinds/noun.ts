@@ -1,5 +1,5 @@
 // The noun as a node kind (the Nouns view section 6b, EE-382, EE-404): one node per noun, `noun/<slug>`, on the one
-// machine every node kind runs (packages/kernel/src/machine/machine.ts). The table is the statechart TLC checked
+// machine every node kind runs (packages/statechart/src/machine.ts). The table is the statechart TLC checked
 // in docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla, whose rules are OnlyPersonAdmits, AdmittedPassedEngine, CodeUsesAdmitted,
 // DesignUsesLive and ReplacementLive. Its build contract is docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json.
 //
@@ -28,8 +28,8 @@
 // calling `transition` are a later build (not built).
 
 import { createHash } from "node:crypto";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
-import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../statechart/src/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "noun" as KindId;

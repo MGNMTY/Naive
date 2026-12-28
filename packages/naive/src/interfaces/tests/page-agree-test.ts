@@ -14,7 +14,7 @@ import { NodeFs } from "../../core/effect/fs.ts";
 import { VentureLayer } from "../../core/effect/runtime.ts";
 import { makeInterviewTables } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { ServerLive } from "../page/server.ts";
 import { makePageTables } from "../page/tables.ts";
 
@@ -42,7 +42,7 @@ const as = async (key: string, ...statements: readonly (readonly [string, (reado
 };
 const done = (r: Record<string, unknown>[] | string) => { assert.ok(typeof r !== "string", String(r)); return r; };
 const change = (type: string, id: string, from: number, v: object) => ["select change($1, $2, $3, $4::text::json, '[]', null)", [type, id, from, JSON.stringify(v)]] as const;
-done(await as("founder", ["select agree_wording(id, 'https://example.com/privacy') from consent_wording"]));
+done(await as("founder", ["select agree_wording(id) from consent_wording"]));
 let made = 0;
 /** What a test guest finds in their mail, for a talk that begins this many seconds from now. */
 const invited = async (seconds = 86_400) => {
@@ -69,7 +69,9 @@ describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
     assert.doesNotMatch(`${await page.title()} ${await page.locator("body").innerText()}`, /naive/i, "a guest is not told of Naive");
     assert.match(await page.locator("#agree").innerText(), /Magnanimity has invited you/); assert.doesNotMatch(await page.locator("#agree").innerText(), /\{business\}/);
     assert.equal(await keeps(g.talk), "no-consent", "opening the page is no answer");
-    assert.equal(await page.getByRole("link", { name: "Magnanimity's privacy policy" }).getAttribute("href"), "https://example.com/privacy");
+    const parts = page.locator("#agree-parts"); assert.equal(await parts.isVisible(), false);
+    await page.getByText("Magnanimity's privacy policy for interviews").click(); assert.match(await parts.innerText(), /part of Magnanimity's business records/); await picture(page, "1b-policy");
+    assert.doesNotMatch(await parts.innerText(), /naive|\{/i); await page.getByText("Magnanimity's privacy policy for interviews").click();
     await box(page).check(); await picture(page, "2-ticked"); await save(page);
     await says(page, "I agree. The talk is recorded"); await picture(page, "3-answered");
     done(await keeps(g.talk));

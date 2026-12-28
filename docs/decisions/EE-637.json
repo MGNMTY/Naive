@@ -1,0 +1,24 @@
+{
+  "id": "EE-637",
+  "date": "2026-12-27",
+  "decision": "Discovery cannot finish while it still rests on guesses. A guess is something the business believes and marks as not proven, as EE-577 does for a competitor. A process may go on with a guess, and the phase may not end on one. The agents read this as the main customer and the main problem at the least, because the question was first asked about those two. Not decided: whether any other guess stops the phase, such as one unproven competitor, and whether a person may pass this gate with a reason as they may pass others today. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 6 of a list: \"Guesses: may Discovery finish while it still rests on them? No.\" The recommendation beside it was no, so his yes means that Discovery may not (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. It was first proposed on 2026-12-25 at 20:40Z (cmsg_01TRojivaFzywKqAKrsycdv8GJYMbnrBKJUVkTBWoVUejb), so that two processes need not wait on each other: the first finishes on what the web shows and marks what it believes about customers as a guess, and an interview confirms or overturns it. The risk named there is that a founder takes a guess for a fact.",
+  "status": "in-force",
+  "related": [
+    "EE-156",
+    "EE-577"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A business that leaves Discovery while its main customer or its main problem is marked as a guess.",
+    "owner": "F-master"
+  }
+}

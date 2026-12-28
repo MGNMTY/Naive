@@ -1,0 +1,51 @@
+{
+  "id": "verifier-quotes-left",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-661"
+  ],
+  "no_design": "It repairs which quotes the verifier leaves to the check on quotes and touches no layer of a business. The order of events stays the one modeled in docs/master/daedalus/models/quotes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-661",
+        "case": "a build record that names the message it was agreed in never waits for a comparison nobody can make",
+        "test": "packages/daedalus/scripts/ship/quotes-left-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a changed decision record that quotes a person waits for the comparison, also when the verifier did not list it",
+        "test": "packages/daedalus/scripts/ship/quotes-left-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "words quoted outside a decision record fail, because nothing compares them",
+        "test": "packages/daedalus/scripts/ship/quotes-left-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "where git cannot say what changed, what the verifier listed still waits",
+        "test": "packages/daedalus/scripts/ship/quotes-left-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "the script that decides is main's, never the branch's",
+        "test": "packages/daedalus/scripts/ship/quotes-left-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/quotes-left-test.ts"
+    ],
+    "skeleton": "a98e2a0116d591bbec15dded2698920d2c0b68c2",
+    "frozen": [
+      "packages/daedalus/scripts/ship/quotes-left-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "live-designs-plan",
+  "plan": true,
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-360",
+    "EE-558"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "d75ca719e3fda51d5611172c43dc4cdfdd3ae461",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

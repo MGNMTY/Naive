@@ -1,0 +1,94 @@
+{
+  "id": "ask-before-a-record-exists",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "no_design": "What it must do is EE-582, the page asking-before-a-record-exists.md and the model ask-first. They were written on 2026-12-26 as a page and a model, and not as a design module.",
+  "decisions": [
+    "EE-582"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/ask-first",
+        "design_cfg": "af-design.cfg",
+        "bug_cfgs": [
+          "af-gap.cfg",
+          "af-stale.cfg",
+          "af-over.cfg",
+          "af-afterno.cfg",
+          "af-forgets.cfg",
+          "af-twice.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/unstable/workflow/DurableDeferred.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "af-design.cfg",
+        "case": "a person is asked for the fields a step left, sees what is worked out, and nothing is written, live or as a draft, until they answer",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-gap.cfg",
+        "case": "no task of the run takes what is worked out for a record while it waits",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-forgets.cfg",
+        "case": "a yes that leaves a field out is asked again, and what was given is kept",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-afterno.cfg",
+        "case": "a no leaves no record, also of one that lacked nothing",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-stale.cfg",
+        "case": "an input changed while the question stood, so it is worked out again and asked again, and their words are kept",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-over.cfg",
+        "case": "somebody made the record while the question stood, so a yes writes nothing over it and says so",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "af-twice.cfg",
+        "case": "the model writes its part once however many programs carry the run, and what it says of a field left to a person is dropped",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "after a no the same words are not put to the person again; the run asks whether to try again",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a call for the record asks the person too, and the caller gets the whole record",
+        "test": "packages/naive/src/engine/program/ask-first-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a field left to a person that no later person task of the activity asks for fails the programs check",
+        "test": "packages/naive/src/checks/check-programs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/ask-first-test.ts",
+      "packages/naive/src/checks/check-programs-test.ts"
+    ],
+    "skeleton": "31f4754259667689d1d22edeaa27dc332fd78fbe",
+    "frozen": [
+      "packages/naive/src/engine/program/ask-first-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

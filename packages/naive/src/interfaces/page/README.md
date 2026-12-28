@@ -9,17 +9,26 @@ A harness shows its link, `/q/<question>` ([`ask-person.ts`](../mcp/ask-person.t
 Everything is kept in Postgres.
 
 The link carries no right of its own.
-Signing in lets a person read what waits for them, in all their businesses, and nothing of anybody else.
-Each answer asks for the passkey again, and the passkey signs that exact answer to that exact sight of the question, so an assistant that holds a signed-in browser answers nothing.
+Signing in lets a person read what waits for them, in all their businesses, and answer it, and nothing of anybody else.
+
+An answer counts as a person's when it comes from this page, in their own live sign-in, and their role in that business allows it.
+The page keeps it with the sign-in it came from and the question as the server showed it.
+These are refused:
+
+- an answer after signing out, after the sign-in's 12 hours, after an hour without use, or after the person's role ended, also when the page was open before;
+- an answer sent from another site;
+- an assistant's own key;
+- an answer to a question that changed since it was shown.
+
+An assistant that drives the person's own signed-in browser can press yes, and nothing here stops it.
+What to do about that is an open question for a person to decide.
 
 ```mermaid
 stateDiagram-v2
     [*] --> open: a run asks
-    open --> asked: a button is pressed
-    asked --> open: no touch in 5 minutes
-    asked --> signed: the passkey signs this answer
-    signed --> taken: the run records it as the person
-    signed --> not_taken: it changed, was answered elsewhere, or was sent back
+    open --> kept: a button is pressed in a live sign-in
+    kept --> taken: the run records it as the person
+    kept --> not_taken: it changed, was answered elsewhere, or was sent back
     not_taken --> open: it still waits
     taken --> [*]
 ```
@@ -29,9 +38,9 @@ stateDiagram-v2
 The guest was invited by the business, so nothing they see on this page names Naive. The page's script still does.
 
 `/agree#<secret>` is for somebody invited to a talk.
-It has one box, that the talk is recorded and the recording and transcript kept, and it is never ticked beforehand. It links to the privacy policy of the business.
+It has one box, that the talk is recorded and the recording and transcript kept, and it is never ticked beforehand. The business's privacy policy opens under it, from the same words the guest answers to, so a business needs no website and an answer always leads back to the policy that was read.
 The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript or a quote of a guest who did not agree before the talk began. The founder's own findings from the talk need no yes.
-The words are in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them and names its privacy policy.
+The words are in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them, the policy included. Torian agreed the policy's words on 2026-12-26, for Magnanimity's interviews (EE-563).
 
 ```mermaid
 stateDiagram-v2
@@ -49,14 +58,14 @@ What was kept stays after a no and after the guest's name and address are delete
 
 | Path | Holds |
 |---|---|
-| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of what was signed, the role `naive_page`, and the two functions that give a first link and a person's keys. |
+| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of the answers, the role `naive_page`, and the two functions that give a first link and a person's keys. |
 | [`sign-in.ts`](./sign-in.ts) | Better Auth and its passkeys on Postgres (EE-363). |
-| [`statement.ts`](./statement.ts) | The words a passkey signs, and what the browser and the server say to each other. |
+| [`statement.ts`](./statement.ts) | What the browser and the server say to each other, and what is kept of an answer. |
 | [`view.ts`](./view.ts) | A question in plain words. |
-| [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
+| [`answers.ts`](./answers.ts) | Look, answer, and what came of an answer. |
+| [`who.ts`](./who.ts) | Who is signed in, and the short keys that open their businesses. |
 | [`accounts.ts`](./accounts.ts) | `/accounts/gmail`: a person connects their own Gmail, sees which mailbox it is, and disconnects it. |
 | [`guest.ts`](./guest.ts) | `/agree`: a guest with no account says whether a talk may be recorded and kept. |
-| [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer and for an account. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
 | [`browser/`](./browser) | The one HTML page, its style and its script. |
@@ -71,15 +80,16 @@ What was kept stays after a no and after the guest's name and address are delete
 - `node packages/naive/src/interfaces/tests/page-test.ts` runs the real MCP server, the real process 1.1.1 and the page on a local Postgres, and opens it in Chromium with a virtual passkey.
   With `--pictures <folder>` it keeps a picture of each screen.
 - `node packages/naive/src/interfaces/tests/page-gmail-test.ts` connects a Gmail on the page, with [a stand-in for Nango and Google](../../engine/connections/nango-for-tests.ts).
-  No real account has signed in here yet.
+  No real account has signed in through this page yet.
 - `node packages/naive/src/interfaces/tests/page-agree-test.ts` answers as a guest in Chromium and looks in the database. It takes `--pictures <folder>` too.
-- `node test.ts` runs none of them, because CI has no Postgres.
+- All three need [Postgres 18](../../store/postgres/README.md) and Chromium or Chrome.
 
 ## How it connects
 
 - Calls: [`signed-in.ts`](../signed-in.ts) with a short key of the signed-in person, so the tables decide what they see and change, and [`handOver`](../cli/process.ts), which the terminal uses too.
-- Connects accounts through [the connection port](../../engine/connections/README.md). The link to Google holds a secret, so it goes to the browser that signed for it and is not kept.
-- An answer goes on by itself once it is signed.
+- Connects accounts through [the connection port](../../engine/connections/README.md), as the person who is signed in.
+  The link to Google holds a secret, so it goes to the browser that asked for it and is not kept.
+- An answer goes on by itself once it is kept.
   The person may close the page, and `sign_in.answer` keeps what came of it.
 
 ## Not built

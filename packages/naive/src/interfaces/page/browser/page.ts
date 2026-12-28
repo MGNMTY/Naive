@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
-// The page in the browser: sign in with a passkey, read the question, and answer it with the passkey again.
+// The page in the browser: sign in with a passkey, read the question, and answer it.
 // Everything that came from a business is put in as text, never as HTML.
 import { Data, Effect } from "effect";
 import type { Agreement } from "../../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
-import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
+import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, Waiting, Word } from "../statement.ts";
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
 const at = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -99,26 +99,19 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
 })), Effect.catch((e) => Effect.sync(() => {
   if (e.why === "signed-out") show("sign-in"); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
 })));
-/** What the server is sent of a passkey's answer. */
-const signedBy = Effect.fnUntraced(function* ({ id, publicKey }: ToTouch) {
-  const { id: used, rawId, type, response } = yield* touch(publicKey);
-  return { id, credential: { id: used, rawId, type, clientExtensionResults: {}, response: { clientDataJSON: response["clientDataJSON"], authenticatorData: response["authenticatorData"], signature: response["signature"] } } };
-});
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
   const why = at<HTMLTextAreaElement>("why").value.trim();
-  const signed = yield* signedBy(yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen }));
-  drawTold({ is: "working" }); drawMore([], null); scrollTo(0, 0);
-  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, signed);
+  const pressed = { id: crypto.randomUUID(), answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen };
+  drawTold({ is: "working" }); at("more").hidden = true; scrollTo(0, 0);
+  // An answer that was not taken in brings the question back, with what they wrote still in it.
+  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, pressed).pipe(Effect.tapError(() => Effect.sync(() => { show("question"); at("more").hidden = at("more").querySelector("li") === null; })));
   if (got.told.is === "working") return yield* follow(got.id);
   drawTold(got.told);
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
 });
 const GMAIL = "/api/accounts/gmail", SAYS: Readonly<Record<Account["is"], string>> = { none: "No Gmail is connected.", connected: "Connected as", broken: "Google does not take this sign-in any more. Sign in again, to the same account.", unknown: "A Gmail is connected, and Google could not be asked just now." };
-/** Signs a wish with the passkey and has it done. */
-const wish = Effect.fnUntraced(function* (does: "connect" | "disconnect", a: Pick<Account, "business" | "connection">) {
-  return yield* ask<GoSignIn | null>(`${GMAIL}/do`, yield* signedBy(yield* ask<ToTouch>(`${GMAIL}/ask`, { does, business: a.business, connection: a.connection })));
-});
+const wish = (does: "connect" | "disconnect", a: Pick<Account, "business" | "connection">) => ask<GoSignIn | null>(GMAIL, { does, business: a.business, connection: a.connection });
 const connect = Effect.fnUntraced(function* (a: Account) {
   const go = yield* wish("connect", a);
   if (go === null) return;
@@ -152,12 +145,12 @@ const signIn = Effect.gen(function* () {
 });
 /** The box is always drawn empty, also for a guest who ticked it before. Once the talk began it cannot be ticked. */
 const drawAgreement = (a: Agreement, asks: boolean): void => {
-  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box"), policy = at<HTMLAnchorElement>("agree-policy");
+  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box");
   at("agree-title").textContent = says.title; at("agree-opens").textContent = says.opens;
   put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so you can no longer agree to it." : `The talk is on ${when(a.starts)}.`);
   put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${last.agreed ? "I agree. The talk is recorded, and the recording and transcript are kept." : "I don't agree. Nothing is recorded."}`);
   at("agree-says").textContent = says.agree; at("agree-free").textContent = says.free; box.checked = false; box.disabled = a.began;
-  policy.textContent = says.policy; policy.href = a.policy;
+  at("agree-policy").textContent = says.policy.title; at("agree-parts").replaceChildren(...says.policy.parts.flatMap((p) => [made("h2", p.title), made("p", p.text)]));
   at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.agreed);
   show("agree");
 };
@@ -187,7 +180,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "signed-out", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };

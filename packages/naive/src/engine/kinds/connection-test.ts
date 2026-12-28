@@ -5,7 +5,7 @@
 //   node packages/naive/src/engine/kinds/connection-test.ts
 
 import { kindProblems } from "../../platform/graph/naive-words.ts";
-import type { Instant, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import type { Instant, StepCtx } from "../../../../statechart/src/machine.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import {
   EVENTS, REGISTERED, STATES, STATUSES, connection, connectionAdmission, connectionRefusal, eventBetween, isConnected, statusOf,

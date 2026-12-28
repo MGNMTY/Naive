@@ -10,7 +10,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import pg from "pg";
 import { NodeFs } from "../../../../core/effect/fs.ts";
 import { found, makeTables } from "../../../../store/postgres/tables.ts";
-import { startPostgres } from "../../../../store/postgres/test-server.ts";
+import { startPostgres } from "../../../../store/postgres/postgres-for-tests.ts";
 import { makeInterviewTables } from "./consent.ts";
 
 type Row = Record<string, unknown>;
@@ -61,10 +61,11 @@ describe("what a guest agreed to before a talk", { concurrency: 1 }, () => {
     const setUp = [change("contact", "p-0", 0, { customer_type: "test", found_through: "introduced" }), change("outreach", "o-0", 0, { contact: "p-0", channel: "email", direction: "out", purpose: "invite", status: "waiting-for-yes" })];
     good(await as("founder", setUp));
     assert.equal(await as("founder", [["select consent_link('o-0')"]]), "words-not-agreed");
-    const agree = ["select agree_wording(id, $1) from consent_wording", "https://example.com/privacy"] as const;
+    const agree = ["select agree_wording(id) from consent_wording"] as const;
     assert.equal(await as("their-ai", [agree]), "person-only");
     assert.equal(await as("investor", [agree]), "no-right");
-    for (const none of [null, "", "http://example.com/privacy", "javascript:alert(1)"]) assert.equal(await as("founder", [[agree[0], none]]), "no-policy", `a privacy policy at ${String(none)}`);
+    for (const policy of [undefined, "https://example.com/privacy", { title: "TEST", parts: [] }, { title: "TEST", parts: [{ title: "TEST", text: " " }] }])
+      await assert.rejects(owner.query("insert into consent_wording (id, says) select encode(sha256(convert_to(w::text, 'UTF8')), 'hex'), w from (select $1::text::jsonb) x(w)", [JSON.stringify({ title: "TEST", policy })]), /has_a_policy/, `words with the policy ${JSON.stringify(policy)}`);
     good(await as("founder", [agree])); good(await as("founder", [["select consent_link('o-0')"]]));
   });
 
@@ -155,6 +156,13 @@ describe("what a guest agreed to before a talk", { concurrency: 1 }, () => {
     assert.deepEqual((await owner.query("select (select count(*)::int from contact_detail where contact = $1) as details, (select count(*)::int from consent where outreach = $2) as answers", [g.contact, g.out])).rows[0], { details: 0, answers: 1 });
     assert.equal((await kept(g.talk))["transcripts"], 1);
     good(await guest(g.secret, false)); assert.equal((await kept(g.talk))["transcripts"], 1, "and a no afterwards does not take it out");
+  });
+
+  test("an assistant cannot take back that somebody asked not to be contacted again, and a person can", async () => {
+    const g = await invited(), asked = { customer_type: "test", found_through: "introduced" };
+    good(await as("their-ai", [change("contact", g.contact, 1, { ...asked, said_no_at: await now() })]));
+    for (const said_no_at of [undefined, null, "2099-01-01T00:00:00Z"]) assert.equal(await as("their-ai", [change("contact", g.contact, 2, { ...asked, said_no_at })]), "said-no", `the no made into ${String(said_no_at)}`);
+    good(await as("founder", [change("contact", g.contact, 2, asked)]));
   });
 
   test("every answer leads back to the exact words that were read, and what 1.1.2 asks of its data still runs", async () => {

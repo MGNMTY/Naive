@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Effect } from "effect";
-import { KERNEL_WORDS } from "../../kernel/src/vocabulary/kernel-words.ts";
-import { merge, unknownWords } from "../../kernel/src/vocabulary/vocabulary.ts";
+import { KERNEL_WORDS } from "../../statechart/src/kernel-words.ts";
+import { merge, unknownWords } from "../../statechart/src/vocabulary.ts";
 import { DAEDALUS_WORDS } from "./words.ts";
 
 test("the kernel's words and Daedalus's merge with no clash, and need no other product", () => {
