@@ -3,7 +3,6 @@
 
 import { e6_1_3 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { costEachChannel } from "./cost-each-channel.ts";
@@ -13,6 +12,5 @@ export const program = process(e6_1_3, {
   activities: {},
   unplaced: [costEachChannel],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, SupportPolicy],
 });
