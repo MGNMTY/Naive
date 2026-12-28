@@ -1,0 +1,33 @@
+{
+  "id": "daedalus-release-0-3-8",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It moves one version number so that a release can be tagged, and designs nothing.",
+  "decisions": [
+    "EE-359",
+    "EE-371",
+    "EE-565"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-565",
+        "case": "if a check waits for a release newer than the kit in this repository, then the test fails and names the check, because nothing could end its run from the branch",
+        "test": "packages/daedalus/src/testing/kit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/kit-test.ts"
+    ],
+    "skeleton": "8b8a9559d50f1aadccaaf72e449dd42b30080d08",
+    "frozen": [
+      "packages/daedalus/src/testing/kit-test.ts"
+    ],
+    "agreed_by": "EE-565"
+  }
+}

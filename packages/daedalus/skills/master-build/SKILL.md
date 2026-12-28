@@ -7,9 +7,9 @@ description: "Use before and during any build in Naive (or a project on its grap
 
 Extends pstack's `principle-sequence-verifiable-units`.
 
-master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. Design comes first, then build. They are used together: a build realizes one or more master design views, and ends by updating their status.
+master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. A build realizes one or more master design views, and ends by updating their status.
 
-Start every build by loading pstack's poteto-mode and reading its harness adapter (project instruction). The gates below name the pstack skill or principle that runs each one.
+Start every build by loading pstack's poteto-mode and reading its harness adapter. The gates below name the pstack skill or principle that runs each one.
 
 ## Gate 0: is this a build at all?
 
@@ -38,12 +38,12 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 - First find what already exists. Search code import-aware (cite file:line), the decision ledger, memory and older designs. A miss is "not found by this search", never "none".
 - List every existing artifact the build touches (old workflows, scaffolds, earlier modules, generated files, checks) with one line each: keep, merge or delete, and why.
 - Name duplicates outright: two artifacts that describe one thing will drift. Prefer one source and generate the rest.
-- Keep machinery that matches the design (runners, node kinds, durable waits, proofs); replace content written before the design.
+- Keep machinery that matches the design (runners, node kinds, durable waits, proofs); replace what was written before it.
 
 ## Gate 3: open decisions are settled
 
 - Every decision the pass raised goes on a card, one at a time, with a recommendation and real pushback. Record each (decision-record skill, one EE file per decision).
-- Code decides, and models only answer. Naive decides within limits the business sets, and stops for a person only where the law or the business asks for one. Name which steps are code, judge or person before building.
+- Code decides, and models only answer. Naive decides within limits the business sets, and stops for a person only where the law or the business asks for one. Every decision records who or what made it, on which inputs, and under which limit. Name which steps are code, judge or person before building.
 
 ## Gate 4: state and runs are checked
 
@@ -63,6 +63,7 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 - A new file must join every registry that lists files, in the same pull request. In Naive today: `direct-writes.json` (any file write), the EE-095 bypass guard registry (`terms/bypass-guard-test.ts`, every check and gate), `naive check`'s not-a-venture list (`interfaces/tests/naive-cli-test.ts`, checks of Naive's own files), `test.ts` steps, `RULE_MAP.md`, `data-model.json` (non-record JSON), `scripts/layers.json` (new folders), graph coverage, the not-built ledger (every `not built` line gets an owner) and `doc-claims.lock.json`. Grep for a sibling file's name to find the lists it is on.
 - Never overwrite a file you have not read; check a name is free before using it.
 - Run only the checks a change touches (`node scripts/quick-check.ts`), never the full suite for a small change. After a failure, rerun only what failed.
+- A clean check never means done. Say what was run and what it showed.
 - Docs change in the same pull request: the README beside the code, AGENTS.md and the view's status header (Encoded, Implemented, Evidence).
 - Never block on helpers while Torian is active: work in short steps between replies; long runs go in the background.
 

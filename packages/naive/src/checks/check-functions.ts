@@ -21,7 +21,7 @@
 //     since a venture's decision ids are its own (EE-217); a program that writes a strategy record requires the
 //     pre-registration or writes it itself (EE-220); and no cycle between the programs' requires;
 //   - the maker start's loosening (packages/naive/src/engine/scaffold/defaults.json) names only its own functions'
-//     programs and only entries they ship (EE-274).
+//     programs and only entries they ship (EE-604).
 // With --complete, a module must also have every piece: function.json, decisions.json, and at least one
 // venture-level record type in data-model.json whose function is its id, and its function must sit in exactly one
 // lead's portfolio.
@@ -161,7 +161,7 @@ export const checkFunctions = Effect.gen(function* () {
     recordRoute: (ref) => resolve(ref).r?.kind === "record",
     hasWorkflow: (id) => programs.has(id),
   })) fail(p.workflow.split("/")[0], PROGRAMS, `${p.workflow}: ${p.error}`);
-  // The maker start's loosening (EE-274) names only entries its own functions' programs ship (B15 section 9).
+  // The maker start's loosening (EE-604) names only entries its own functions' programs ship (B15 section 9).
   for (const p of startOffProblems(makerStart(), programs)) fail(p.workflow.split("/")[0], "packages/naive/src/engine/scaffold/defaults.json", p.error);
 
   return { departments, findings };

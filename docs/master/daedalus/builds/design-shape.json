@@ -1,0 +1,25 @@
+{
+  "id": "design-shape",
+  "realizes": ["D11"],
+  "five_step": "2026-12-25-design-grid",
+  "decisions": ["EE-556", "EE-394"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": ["tools/repos/effect/packages/effect/src/Schema.ts"],
+    "edge_cases": [
+      { "source": "EE-556", "case": "SH-1: if a requirement names a layer, an aspect or a question nobody decided on, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-2: if a requirement has no plumbing, or a reason has no words or no question, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-3: if a connection does not say what passes over it, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-4: if a design leaves out one aspect's own test, then it is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-5: a design owes one answer for each place it touches, each aspect and each question, and a place named twice is asked about once", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-6: a proof says what it ran against, so if it has a field nobody decided on, or claims both a stand-in and the real service, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-7: if a proof says it reaches the real service and names no receipt, or the receipt holds no id the service gave out, then it is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-8: a design says what each outside service still needs and who gives it", "test": "packages/daedalus/src/standard/shape-test.ts" }
+    ],
+    "acceptance": ["packages/daedalus/src/standard/shape-test.ts"],
+    "skeleton": "021c776dd050f35632619c5edc35910303861025",
+    "frozen": ["packages/daedalus/src/standard/shape-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

@@ -41,6 +41,7 @@
     "packages/naive/src/checks/check-types.ts": "repository tooling"
   },
   "paths": {
+    ".claude/skills": "C",
     "company/agents": "D",
     "company/site": "C",
     "packages/create-venture": "C",
@@ -64,6 +65,8 @@
     "packages/naive/src/records/research-methods.ts": "B",
     "packages/naive/src/engine": "B",
     "packages/naive/src/engine/anatomy": "B",
+    "packages/naive/src/engine/rules": "B",
+    "packages/naive/src/engine/order": "B",
     "packages/naive/src/engine/agents": "D",
     "packages/naive/src/engine/agents/openshell-bridge.ts": "D",
     "packages/naive/src/engine/agents/loop.ts": "B",
@@ -122,7 +125,8 @@
     "packages/naive/src/phases": "B",
     "packages/naive/src/roles": "B",
     "packages/naive/src/terms": "B",
-    "packages/kernel": "A",
+    "packages/effect-base": "A",
+    "packages/statechart": "A",
     "packages/daedalus/src/ports": "C"
   }
 }

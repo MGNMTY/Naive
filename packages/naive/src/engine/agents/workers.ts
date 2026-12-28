@@ -74,16 +74,17 @@ import { eventBetween, fieldRules, transition, worker, REGISTERED as WORKER_KIND
 import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
+import { artifactAdmission } from "../kinds/document.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
 import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
 import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.ts";
-import { nodeId } from "../../../../kernel/src/machine/machine.ts";
+import { nodeId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { atProposed, recordDoors } from "../kinds/record-kind.ts";
 import { draftStates, leaveDraftProblem } from "../record-draft.ts";
-import type { Instant } from "../../../../kernel/src/machine/machine.ts";
+import type { Instant } from "../../../../statechart/src/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
 import { frameworkCells } from "../anatomy/framework.ts";
 import { elementOf, shippedGraph, type ElementGraph } from "../element-graph.ts";
@@ -924,8 +925,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 export const defaultSponsor = (dir: string): string => founderName(dir);
 
 /**
- * Registers with the door the decoders of the worker, the target part, the connection, the role and the permission
- * configuration. The router already imports this module, so a
+ * Registers with the door the decoders of the worker, the target part, the connection, the role, the document and the
+ * permission configuration. The router already imports this module, so a
  * write finds the decoders without a new import from the router into the engine. Called once.
  *
  * The permission decoder measures the ceiling against the business the write lands in, which the door hands it as
@@ -953,6 +954,8 @@ export function loadAuthority(): void {
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
   for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  // An artifact has no status field, so its door reads who approved it and whether it is published (EE-312).
+  registerBlockDecoder("artifact", (before, after, actor) => artifactAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {

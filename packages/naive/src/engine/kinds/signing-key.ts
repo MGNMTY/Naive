@@ -1,6 +1,6 @@
 // A signing key as a node kind (EE-300): one public key a person or a
 // digital worker signs its acts with, on the one machine every node kind runs
-// (packages/kernel/src/machine/machine.ts). The table is the statechart TLC checked in
+// (packages/statechart/src/machine.ts). The table is the statechart TLC checked in
 // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla, whose rules are BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens
 // and ActsSignedByHolder.
 //
@@ -24,8 +24,8 @@
 // The fields a key is (its id, holder, algorithm, public key and when it was proposed) never change once written: a
 // new key is a new record.
 
-import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Where } from "../../platform/graph/admit.ts";
 import { admit, registerDecoder, registerReader } from "../../platform/graph/admit.ts";
 import { activePersonKeys, currentSigned, KEY_STATUSES, readIdentity, type IdentityFacts, type KeyStatus } from "../../core/identity.ts";

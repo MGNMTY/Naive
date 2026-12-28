@@ -1,5 +1,5 @@
 // The role as a node kind (EE-229, EE-235, EE-300): a role is a stateful node of the venture graph, on the one
-// machine of packages/kernel/src/machine/machine.ts, beside the worker that is an instance of it.
+// machine of packages/statechart/src/machine.ts, beside the worker that is an instance of it.
 //
 //   transition("temporary", "promote", "person")   // { to: "durable", refused: null }
 //   transition("temporary", "promote", "agent")    // { to: "temporary", refused: "only a person makes a role durable: ..." }
@@ -26,8 +26,8 @@
 import type {
   Actor as GraphActor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
   RegisteredKind, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { admit } from "../../platform/graph/admit.ts";
 
