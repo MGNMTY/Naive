@@ -636,6 +636,8 @@ export const steps: Step[] = [
   ["ready means ready to merge (EE-744): the waiting line also waits on each required check, the verifier and a draft", "node", ["packages/daedalus/src/essence/line-checks-test.ts"]],
   ["what else keeps a green pull request out of main (EE-744): the waiting line reads the hold label, a merge conflict and the merge queue", "node", ["packages/daedalus/src/essence/line-held-test.ts"]],
   ["the merge queue in the waiting line (EE-744): a pull request the queue is testing says so", "node", ["packages/daedalus/src/essence/line-queued-test.ts"]],
+  ["the watcher (EE-727): each change of a build's state is recorded once, a move back like a move on", "node", ["packages/daedalus/src/essence/watch-test.ts"]],
+  ["the watcher's log (EE-727): the same sight twice adds nothing, and an unreadable line is counted and passed over", "node", ["packages/daedalus/src/essence/watch-log-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],
   ["every statechart feature the machine view lists runs on the conformance kind with nested states, its case fails on the kind without it, and a Lean case takes each row (EE-499)", "node", ["packages/statechart/src/conformance-features-test.ts"]],
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],
