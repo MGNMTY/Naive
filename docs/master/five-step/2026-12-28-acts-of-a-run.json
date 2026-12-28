@@ -72,6 +72,51 @@
       "paths": "docs/master/B15-programs/README.md",
       "verdict": "keep",
       "why": "The Programs view says what of a run is an act and what is a cache."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/journal-is-a-cache-answers-test.ts",
+      "verdict": "add",
+      "why": "What a person said survives the loss of the engine's store: a retry, a yes, a yes to a record changed since, and a no."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run-acts-test.ts",
+      "verdict": "add",
+      "why": "The runner keeper's own tests of the parts, written after the code; they are not frozen and not acceptance."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/program-draft-test.ts",
+      "verdict": "keep",
+      "why": "Its helper acts at the first read after the run has read the record, as its own comment says; the first read of the log is now the opening act. It is frozen, so the build carries a recorded correction (EE-689)."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "One line for the new model."
+    },
+    {
+      "paths": "docs/master/B15-programs/what-a-run-did.md",
+      "verdict": "add",
+      "why": "The design page of the acts of a run."
+    },
+    {
+      "paths": "docs/master/B15-programs/models/acts-of-a-run/**",
+      "verdict": "add",
+      "why": "The model of the acts of a run."
+    },
+    {
+      "paths": "docs/master/B15-programs/run-lifecycle.md",
+      "verdict": "keep",
+      "why": "The life of a run says what is an act and what is a cache."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-acts-of-a-run.json",
+      "verdict": "add",
+      "why": "The model's canary case."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
     }
   ]
 }
