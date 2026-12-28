@@ -83,7 +83,6 @@ describe("a yes that is a person's stays a person's", () => {
     ["a business moved to its next phase", "venture", { name: "Test business", phase: "discovery" }, { name: "Test business", phase: "validation" }],
     ["a worker switched on", "worker", { status: "proposed" }, { status: "active" }],
     ["a role made lasting", "role", { status: "temporary" }, { status: "durable" }],
-    ["a permission put in force", "permission", { status: "drafted" }, { status: "active" }],
     ["a connection called connected", "connection", { status: "declared" }, { status: "connected" }],
     ["a document that names who approved it", "artifact", { title: "Test value" }, { title: "Test value", approved_by: "test-founder" }],
   ] as const) test(`${what} waits for a person`, async () => {
@@ -128,12 +127,17 @@ describe("a yes that is a person's stays a person's", () => {
     const policy = BLOCKS.find((b) => b.record === "policy")!, first = policy.moves.find((m) => [m.from].flat().includes("absent"))!.to;
     assert.ok((await change("key-ai", "policy", "test-policy-1", 0, { id: "test-policy-1", [policy.at]: first }, "program:13.1.1")).waits);
   });
-  for (const via of [undefined, "program:4.2.4"]) test(`a signing key switched on waits for a person${via ? ", from a program too" : ""}`, async () =>
-    assert.equal(await tries("signing-key", { status: "proposed", holder: "test-founder" }, { status: "active", holder: "test-founder" }, via), "waits"));
-  test("an active permission given more reach waits for a person", async () => {
+  // Nobody makes these active here, so there is no yes to wait for (as-given.sql).
+  const NOT_HERE = /not made active here/;
+  for (const via of [undefined, "program:4.2.4"]) test(`a signing key switched on and a permission put in force are refused${via ? ", from a program too" : ""}`, async () => {
+    await refused(tries("signing-key", { status: "proposed", holder: "test-founder" }, { status: "active", holder: "test-founder" }, via), NOT_HERE);
+    await refused(tries("permission", { status: "drafted" }, { status: "active" }, via), NOT_HERE);
+  });
+  test("a permission is not made active by the founder either, so none is ever given more reach", async () => {
     const id = "test-reach", was = { id, writes: ["finance/*"] };
-    for (const [n, status] of ["drafted", "active"].entries()) assert.ok((await change("key-founder", "permission", id, n, { ...was, status })).saved);
-    assert.ok((await change("key-ai", "permission", id, 2, { id, status: "active", writes: ["*"] })).waits);
+    assert.ok((await change("key-founder", "permission", id, 0, { ...was, status: "drafted" })).saved);
+    await refused(change("key-founder", "permission", id, 1, { ...was, status: "active" }), NOT_HERE);
+    await refused(change("key-ai", "permission", id, 1, { id, status: "active", writes: ["*"] }), NOT_HERE);
   });
   test("a record type the tables have no list for is refused, from an assistant and from a program", async () => {
     await refused(change("key-ai", "test-new-type", "test-1", 0, { id: "test-1", status: "approved" }), /know no record type test-new-type/);
