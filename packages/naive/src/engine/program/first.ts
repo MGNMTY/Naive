@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { now, zoneOf } from "../../platform/clock.ts";
 import { placeOf } from "./acts.ts";
 import { type Program, type Rec } from "./program.ts";
-import { readType } from "./records.ts";
+import { Keeper } from "./keeper.ts";
 
 /** What one place gave: its records, or why they could not be read. */
 type Read = { readonly place: string; readonly rs: readonly Rec[]; readonly lost: readonly string[] };
@@ -13,8 +13,8 @@ type Read = { readonly place: string; readonly rs: readonly Rec[]; readonly lost
 export const firstLines = Effect.fnUntraced(function* (dir: string, p: Program) {
   const first = p.first;
   if (!first) return [];
-  const at = now();
-  return yield* Effect.forEach(first.reads.map(placeOf), (place) => readType(dir, place).pipe(
+  const at = now(), keeper = (yield* Keeper)(dir);
+  return yield* Effect.forEach(first.reads.map(placeOf), (place) => keeper.read(place).pipe(
     Effect.map((rs): Read => ({ place, rs, lost: [] })),
     Effect.catch((e) => Effect.succeed<Read>({ place, rs: [], lost: [`Naive cannot read ${place}, so what it says here may leave something out: ${e.message}`] })))).pipe(
     Effect.map((all) => [...all.flatMap((r) => r.lost), ...first.says({ today: at.toISOString().slice(0, 10), records: new Map(all.map((r) => [r.place, r.rs])), met: new Set(), verdicts: new Map() }, { at: at.getTime(), zone: zoneOf(dir) })]));
