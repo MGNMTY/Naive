@@ -4,10 +4,11 @@
     "D14"
   ],
   "five_step": "2026-12-17-build-method",
-  "no_design": "It moves one version number to a tagged release and designs nothing.",
+  "no_design": "It moves one version number to a tagged release and designs nothing. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "decisions": [
     "EE-359",
-    "EE-478"
+    "EE-478",
+    "EE-698"
   ],
   "spec": {
     "version": 1,
