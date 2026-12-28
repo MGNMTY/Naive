@@ -101,9 +101,10 @@ ok("a source that lacks a heading is not asked again in the hope of a better ans
 const server = createServer((q, r) => { r.writeHead(202, q.url === "/amazon" ? { "x-amzn-waf-action": "challenge" } : q.url === "/cloudflare" ? { "cf-mitigated": "challenge" } : {}); r.end(q.url === "/words" ? "<p>Goals</p>" : ""); });
 await new Promise<void>((done) => { server.listen(0, "127.0.0.1", done); });
 const at = server.address(), site = `http://127.0.0.1:${typeof at === "object" && at ? at.port : 0}`;
-const answers = await runPromise(Effect.forEach(["/amazon", "/cloudflare", "/words"], (path) => Effect.flatMap(Opener, (o) => o.open(site + path))).pipe(Effect.provide(OpenerLive)));
+const answers = await runPromise(Effect.forEach(["/amazon", "/cloudflare", "/words", "/empty"], (path) => Effect.flatMap(Opener, (o) => o.open(site + path))).pipe(Effect.provide(OpenerLive)));
 server.close();
 ok("a site that answers a program with a challenge refuses programs", answers[0]?._tag === "Refuses" && answers[1]?._tag === "Refuses", answers);
+ok("status 202 with nothing in it refuses programs too", answers[3]?._tag === "Refuses", answers[3]);
 ok("status 202 with a document and no challenge is a document", answers[2]?._tag === "Open", answers[2]);
 
 // An OpenDocument file, and a publisher's zip with Office files in it.
@@ -127,6 +128,16 @@ ok("an OpenDocument file is read by its content, and not by its properties", pla
 const docx = zip({ "word/document.xml": "<w:t>Signature</w:t>" }), table = zip({ "content.xml": "<text:p>Strengths</text:p>" });
 const packed = await words(zip({ "templates/form.docx": docx, "templates/table.ods": table, "readme.txt": "Not a document" }));
 ok("a zip of Office files is read file by file", plain(packed).includes("signature") && plain(packed).includes("strengths") && !plain(packed).includes("notadocument"), packed);
+/** A PDF whose page is empty: its labels are the values of its form fields. */
+const form = (labels: readonly string[]): Uint8Array => {
+  const fields = labels.map((l, i) => `<</Type/Annot/Subtype/Widget/FT/Tx/T(f${i})/V(${l})/Rect[0 0 100 20]>>`).join("");
+  const objects = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>", `<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Annots[${fields}]>>`];
+  let out = "%PDF-1.4\n"; const at: number[] = [];
+  objects.forEach((o, i) => { at.push(out.length); out += `${i + 1} 0 obj${o}endobj\n`; });
+  return new TextEncoder().encode(`${out}xref\n0 4\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size 4/Root 1 0 R>>\nstartxref\n${out.length}\n%%EOF`);
+};
+const filled = await words(form(HEADINGS));
+ok("the labels a PDF keeps in its form fields are found", HEADINGS.every((h) => plain(filled).includes(plain(h))), filled);
 const deep = await words(zip({ "inner.zip": zip({ "form.docx": docx }) }));
 ok("a zip inside a zip is left closed", !plain(deep).includes("signature"), deep);
 
