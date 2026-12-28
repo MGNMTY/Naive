@@ -49,14 +49,26 @@
         "source": "EE-031",
         "case": "a version a person goes back to keeps who gave each reason",
         "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-058",
+        "case": "on Postgres a run that says a person gave its reason is written down as the one who gave it, and it cannot take a person's reason for its own",
+        "test": "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "on Postgres a person's reason is theirs and in nobody else's name, and the run's beside it stays the run's",
+        "test": "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      "packages/naive/src/interfaces/tests/reason-giver-test.ts",
+      "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
     ],
     "skeleton": "6a1adc7d5b60c74f7598ca92c7a6dbe39b52b7ee",
     "frozen": [
-      "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      "packages/naive/src/interfaces/tests/reason-giver-test.ts",
+      "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
   }
