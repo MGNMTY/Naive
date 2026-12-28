@@ -68,6 +68,8 @@ A competitor or an industry is filled from Naive's own web search. An assistant 
 
 A worker keeps what it was deployed as, its reach never widens, and one that ended stays ended. A signing key keeps its holder and its public key. A raw source stays as it came, and one text is kept once. A time box ends after it starts. All four hold for a person too ([as-given.sql](./as-given.sql), held to a folder's rules by [as-given-test.ts](./as-given-test.ts)).
 
+The short brief of a hand-off stands on the hand-off itself, in `brief_text`, where a folder keeps a Markdown file beside it (EE-707). It is a part of the same version, so only somebody who may read the hand-off reads it, and erasing reaches it. Once the hand-off is claimed it stays as it was claimed ([handoff-brief-test.ts](./handoff-brief-test.ts)).
+
 ## Not built
 
 - Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too.
