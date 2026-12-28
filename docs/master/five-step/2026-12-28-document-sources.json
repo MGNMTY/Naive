@@ -69,6 +69,16 @@
       "why": "Names the build."
     },
     {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Says that the check and its tests settle nothing symbolic."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Says that the check reads this repository and not a business."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Three lines register the check and its tests."

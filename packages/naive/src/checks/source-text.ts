@@ -46,12 +46,9 @@ const officeWords = (bytes: Uint8Array): string => {
   return out.join("\n");
 };
 
-const pdfWords = async (bytes: Uint8Array): Promise<string> => {
-  const { extractText, getDocumentProxy } = await import("unpdf");
-  // PDF.js takes the bytes over, so it gets a copy.
-  const pdf = await getDocumentProxy(bytes.slice(), { verbosity: 0 });
-  return (await extractText(pdf, { mergePages: true })).text;
-};
+/** PDF.js takes the bytes over, so it gets a copy. It is loaded only when a PDF is opened. */
+const pdfWords = (bytes: Uint8Array): Promise<string> =>
+  import("unpdf").then(({ extractText, getDocumentProxy }) => getDocumentProxy(bytes.slice(), { verbosity: 0 }).then((pdf) => extractText(pdf, { mergePages: true })).then((r) => r.text));
 
 /** The text of one file. A file whose text cannot be taken out fails with why. */
 export const sourceText = Effect.fn("sourceText")(function* (bytes: Uint8Array): Effect.fn.Return<string, ParseError> {
