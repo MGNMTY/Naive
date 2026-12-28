@@ -67,7 +67,7 @@ const asFiles = (records: readonly Rec[]) => Object.fromEntries(records.map((r) 
 
 const pg = await startPostgres();
 after(() => { pg.stop(); });
-const KEYS = { owner: "test-key-owner", ai: "test-key-assistant", clerk: "test-key-clerk", other: "test-key-other" } as const;
+const KEYS = { owner: "test-key-owner", ai: "test-key-assistant", clerk: "test-key-clerk", buyer: "test-key-buyer", other: "test-key-other" } as const;
 type Key = keyof typeof KEYS;
 /** What a test does as one signed-in connection: writes records in turn, and takes some back. */
 type Does = { readonly as?: Key; readonly write: readonly Rec[]; readonly takeBack?: readonly Rec[] };
@@ -77,8 +77,8 @@ const inDatabase = async (...does: readonly Does[]) => {
   const everything = { founder: { "*": ["read", "write", "approve"] } } as const;
   await pg.sql(db, makeTables.pipe(
     Effect.andThen(found({ business: { id: NAME, name: "Test Shop" }, gated: ["supplier"],
-      rights: { ...everything, clerk: { invoice: ["read"], supplier: ["read"], metric: ["read"] } },
-      people: [{ id: "test-owner", name: "Test Owner", role: "founder", key: KEYS.owner, aiKey: KEYS.ai }, { id: "test-clerk", name: "Test Clerk", role: "clerk", key: KEYS.clerk }] })),
+      rights: { ...everything, clerk: { invoice: ["read"], supplier: ["read"], metric: ["read"] }, buyer: { invoice: ["read"], supplier: ["read"], "knowledge-sources": ["read"] } },
+      people: [{ id: "test-owner", name: "Test Owner", role: "founder", key: KEYS.owner, aiKey: KEYS.ai }, { id: "test-clerk", name: "Test Clerk", role: "clerk", key: KEYS.clerk }, { id: "test-buyer", name: "Test Buyer", role: "buyer", key: KEYS.buyer }] })),
     Effect.andThen(found({ business: { id: "test-neighbour", name: "Test Neighbour" }, gated: [], rights: everything, people: [{ id: "test-other", name: "Test Other", role: "founder", key: KEYS.other }] })),
     Effect.provide(NodeFs)));
   const app = RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", db)), maxConnections: 1 })));
@@ -149,10 +149,22 @@ test("a record the signed-in person may not read is said to be unseen, whether i
   assert.deepEqual(lines(await check(), "FAIL").map((l) => /"([^"]*)"/.exec(l)?.[1]), ["no-such-goal", "no-such-customer", "no-such-person"], "whoever may read everything is told");
 });
 
-test("a person who may read a type is still told of a value there that points at nothing", async () => {
-  const said = await (await inDatabase({ write: [invoice("one", { customer: "cafe", supplier: "no-such-supplier" })] }))(KEYS.clerk);
+test("a person who may read a type, and the list of what is kept in another system, is still told of a value that points at nothing", async () => {
+  const said = await (await inDatabase({ write: [invoice("one", { customer: "cafe", supplier: "no-such-supplier" })] }))(KEYS.buyer);
   assert.equal(said.status, 1);
   assert.deepEqual(lines(said, "FAIL"), [`FAIL  ${NAME}/finance/invoices/one.json: supplier names "no-such-supplier", which is no record of type supplier`]);
+});
+
+test("whoever may not read the list of what is kept in another system is never told that a record is missing, and hears the same whether it is there or not", async () => {
+  const kept = rec("knowledge-sources", "sources", "knowledge", { sources: [{ id: "crm", connector: "github" }], records: { supplier: "crm" } });
+  const write = [supplier("mill"), invoice("one", { supplier: "mill" }), invoice("two", { supplier: "no-such-supplier" })];
+  const inCrm = await inDatabase({ write: [...write, kept] }), nowhere = await inDatabase({ write });
+  const clerk = await nowhere(KEYS.clerk);
+  assert.equal(clerk.status, 0, clerk.out + clerk.err);
+  assert.deepEqual(lines(clerk, `note  ${NAME}/`), [`note  ${NAME}/finance/invoices/two.json: supplier names "no-such-supplier", a record of type supplier that is not here. It may be kept in another system: knowledge-sources says so, and test-clerk may not read that, so whether it is there is not known`]);
+  assert.match(clerk.out, /^pass {2}1 references/m);
+  assert.deepEqual(await inCrm(KEYS.clerk), clerk, "nothing tells the clerk what the list holds");
+  assert.deepEqual([(await inCrm()).status, (await nowhere()).status], [0, 1], "whoever may read the list is told which it is");
 });
 
 test("a type with two places is named by its route at either, because a database keeps no place", async () => {
