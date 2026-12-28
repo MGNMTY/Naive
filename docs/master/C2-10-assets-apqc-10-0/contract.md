@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. Two points the draft left as choic
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under the owner's name.
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
@@ -27,18 +27,14 @@ The file named for a process group in the table is gone ([EE-641](../../decision
 | take-back-route (schema not built) | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/asset-end-of-life.json, section |
 | part-disposition (schema not built) | 10.4.5, 10.4.6, 10.4.7 | 10.4 | 10.4 | assets/asset-end-of-life/part-dispositions/, one file per entry |
 
-The layout this gives (B7), named, never numbered:
+The folders this gives (B7), named, never numbered. The register, the leases, the access grants, the property strategy, the capital plan, the hazardous substances and the take-back routes are each a record of their own as well (EE-641, EE-675), and their files' names are not decided.
 
 ```
 assets/
-  assets.json                 # function-owned sections: register (fixed-asset), leases, access grants
   work-orders/                # one file per work order (function-owned, transactional)
-  asset-acquisition.json      # property strategy
   asset-acquisition/property-options/
-  asset-construction.json     # capital plan
   asset-construction/construction-plans/  asset-construction/permits/
   asset-maintenance/maintenance-plans/
-  asset-end-of-life.json      # hazardous substances, take-back routes
   asset-end-of-life/part-dispositions/  asset-end-of-life/waste-manifests/
 ```
 
@@ -151,7 +147,7 @@ Each need is a new record type written by APQC elements, so no element is amende
 |---|---|
 | 1. ICOM is not authored | Each of the 22 processes now has a trigger, an end state, a primary output among typed outputs, inputs with a source, controls, mechanisms, measures and done conditions ([the processes page](processes.md#3-level-3-the-processes)). Levels 1 and 2 are computed from them ([the processes page](processes.md) and section 5). |
 | 2. Every boundary row was a handoff | Each is now a B8 request to the owner of the record type (section 6): Finance for financing, proceeds and spend (RO3, RO11, RO12), Supply Chain for shipments, orders and returns (RO2, RO4, RO13, RO14), Risk and Compliance for filings, obligations and hazards (RO6, RO8, RO15 to RO17), IT for connections (RO10). Supply Chain's inventory-item is not read: track parts is Assets' own audit trail (N5). |
-| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a section of assets/assets.json. |
+| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a record of its own (EE-675). |
 
 ## 13. Generated contract table
 

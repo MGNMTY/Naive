@@ -1,0 +1,29 @@
+{
+  "id": "EE-683",
+  "date": "2026-12-26",
+  "decision": "One check stops any agent's change from being recorded as a person's. The agents added how it is done: each field that says what a person did is marked once in the schema of its record type, and an agent's write that fills or changes a marked field waits for a person, or is refused where nothing can wait. Every other field that looks like one is listed with the reason it is not. Not built on main.",
+  "why": "Torian was given a list of questions on 2026-12-26 at 16:00Z that opens with \"I recommend yes to every question here.\" One of them reads: \"Build one check that stops any agent's change being recorded as yours.\" (cmsg_01TRojivaFzywKqAKrsycdv86n2255Kcj7tu2G1F9AXjQQ). At 16:20Z a list of five asked, as number 3, \"do you agree to the questions in\" that post (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and at 16:24Z Torian answered: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). Until then each record type had a rule of its own, so a field that nobody wrote a rule for took an agent's word.",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/router/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An agent's write says that a person did something, and it stands with no yes of a person.",
+    "owner": "F-master"
+  }
+}
