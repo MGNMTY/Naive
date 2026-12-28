@@ -4168,7 +4168,7 @@
    "document": "Replacement business case",
    "alternative": "Repair or replace worksheet for one item",
    "basis": "sourced",
-   "source": "https://fyi.org.nz/request/28071/response/108498/attach/8/Laurie%20Gibbons%20Memorial%20Park%20replace%20boilers%20Business%20case.pdf",
+   "source": "https://www.sjshire.wa.gov.au/council-meetings/ordinary-council-meeting/ordinary-council-meeting-9-december-2024/600/documents/1051-attachment-1-purchase-of-new-tractor-for-darling-downs-residents-association-business-case.pdf",
    "writes": [],
    "contents": [
     {
@@ -4199,7 +4199,7 @@
      "item": "What each choice costs over the same years: to start, to run and to dispose of",
      "state": "absent",
      "fix": "add-field",
-     "note": "decision-record.candidates[] has label, why and evidence but no figures; the total and its present value are computed from these lines and not stored",
+     "note": "decision-record.candidates[] has label, why and evidence but no figures; the total and its present value are computed from these lines and not stored. Part of this is not in the source of this row (the running cost and the disposal cost of every choice, over the same years): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4207,7 +4207,7 @@
      "item": "What the old item would fetch today",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.cost is what was paid and fixed-asset.disposal.proceeds what it fetched once gone, so nothing holds its value while still owned. Not in the source of this row: our own addition. The drafted asset-book-record holds it in market_worth.amount, market_worth.as_of; candidate: asset-book-record",
+     "note": "fixed-asset.cost is what was paid and fixed-asset.disposal.proceeds what it fetched once gone, so nothing holds its value while still owned. The drafted asset-book-record holds it in market_worth.amount, market_worth.as_of; candidate: asset-book-record",
      "fields": [],
      "holder": null
     },
@@ -4223,7 +4223,7 @@
      "item": "The choice recommended, the reason and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; decision-record.answer holds the choice, reasons[].claim why, and provenance.approved_by the person",
+     "note": "the activity writes no record; decision-record.answer holds the choice, reasons[].claim why, and provenance.approved_by the person. Part of this is not in the source of this row (the person who approved it): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4231,7 +4231,7 @@
      "item": "How the replacement is paid for and when it is needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces",
+     "note": "the activity writes no record; maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces. Part of this is not in the source of this row (the date it is needed by): our own addition.",
      "fields": [],
      "holder": "maintenance-plan"
     }
