@@ -1,0 +1,32 @@
+{
+  "id": "read-back-test-waits",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-25-done-suite",
+  "decisions": [
+    "EE-371",
+    "EE-703"
+  ],
+  "no_design": "A repair of one test. naive watch prints its line once every page of the business folder is drawn again. folders-read-test.ts stopped listening after 10 seconds, and on a busy machine the line came later, so a pull request that had nothing to do with it failed. Nothing promises those 10 seconds: the test asks what the watch says and that no decision is filed, and it goes on asking both. No record, state or event of a business changes. The writer first tried a longer wait, to learn whether it was the cause, and dropped it; this test was written and pushed before the change that makes it pass. No person was asked.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "the watch's line comes 15 seconds late, and the read-back test still passes",
+        "test": "packages/naive/src/interfaces/folders-read-late-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/folders-read-late-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/folders-read-late-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

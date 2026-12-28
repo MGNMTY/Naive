@@ -137,6 +137,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "read-back-test-waits",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
