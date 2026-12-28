@@ -3,7 +3,7 @@
   "realizes": ["B15"],
   "five_step": "2026-12-23-first-functions",
   "decisions": ["EE-490", "EE-217"],
-  "no_design": "The view already states the rule (what-an-action-sets-off.md, part 4 rule 3): a program is declared to run after another when its record-state trigger names a record type the other writes. The check left the pair out when a person acts between. This record came after the code: the fix was written on 2026-12-26 at 18:10Z, before Torian agreed the rule at 18:43Z, was taken out in the skeleton commit, and was put back after this record, as he allowed at 17:59Z (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "no_design": "The view already states the rule (what-an-action-sets-off.md, part 4 rule 3): a program is declared to run after another when its record-state trigger names a record type the other writes. The check left the pair out when a person acts between. This record came after the code. The fix was written on 2026-12-26 at 18:08Z, after Torian's yes of 17:59Z to late records (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE) and before Torian agreed the rule at 18:43Z. It was taken out in the skeleton commit and put back after this record. Torian allowed the waiting work to merge this way on 2026-12-28 (EE-698, cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ).",
   "spec": {
     "version": 1,
     "kinds": [],
