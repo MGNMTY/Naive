@@ -9,6 +9,7 @@
     "EE-736"
   ],
   "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "history": "The first failing test of this build was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z). Before the first push the unpushed commits were made again twice, so that one commit of tests stands before one commit of code; the pushed test commit is therefore dated 08:25Z, and the tests and the code went up in one push. The tests did fail before the code existed, but the dates of the pushed commits do not show when the build began.",
   "spec": {
     "version": 1,
     "kinds": [],
