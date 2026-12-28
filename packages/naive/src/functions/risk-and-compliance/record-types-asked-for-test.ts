@@ -3,7 +3,8 @@
 //
 // A type has to have the whole
 // schema the specification writes out, so one whose fields are there by name but take anything does not pass.
-// Two cases fail until another function's type is written: a drill of an emergency plan, and who may declare a crisis.
+// Two cases need another function's type: a drill of an emergency plan, and who may declare a crisis. They are in
+// record-types-that-wait-test.ts, and land with those types (EE-740).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,8 +16,8 @@ import { ROOT } from "../../records/index.ts";
 import { blockOf, statesOf, type SchemaFragment, type Shapes } from "../../records/record-catalog.ts";
 import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
-import { ASKED_FOR, CHANGES, CHOICES, type Change } from "./record-types-asked-for.ts";
-import { itemOf, named, plain, pointsAt, readRegister, recordOf, typeOf, wholeSchema, wrongOf } from "./record-types-asked-for-values.ts";
+import { ASKED_FOR, CHANGES, CHOICES } from "./record-types-asked-for.ts";
+import { adds, itemOf, named, plain, pointsAt, readRegister, recordOf, typeOf, WAITS_FOR, wholeSchema, wrongOf } from "./record-types-asked-for-values.ts";
 
 const register = runSync(readRegister);
 const { shapes } = runSync(readJson(join(ROOT, "packages/naive/src/records/lifecycle-shapes.json"))) as { readonly shapes: Shapes };
@@ -84,26 +85,6 @@ for (const t of ASKED_FOR) {
   });
 }
 
-/** Holds the fields a change adds to the schema the specification writes out, and the rest of the type to what it requires today. */
-const adds = (change: Change, requiredToday: readonly string[]): void => {
-  const asked = wholeSchema(change)["properties"] as Readonly<Record<string, unknown>>;
-  const built = schemaOf(change.type);
-  for (const [name, schema] of Object.entries(asked)) assert.deepEqual(plain(built.properties[name]), plain(schema), `${change.type}.${name}`);
-  assert.deepEqual([...(built.required ?? [])].toSorted(), [...requiredToday].toSorted(), `${change.type} asks for what it asks for today`);
-};
-
-/** An exercise as its schema asks for it today, with no plan yet. Test values. */
-const exercise = { id: "test-a", objective: "Test words", kind: "full" };
-test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_emergency_plan.change}`, () => {
-  assert.deepEqual(validate("exercise", { ...exercise, plan: "test-plan" }).errors, [], "a drill of a continuity plan is taken, as today");
-  assert.equal(validate("exercise", exercise).ok, false, "a drill of no plan is refused, as today");
-  adds(CHANGES.drills_of_an_emergency_plan, ["id", "kind", "objective"]);
-  assert.deepEqual(validate("exercise", { ...exercise, emergency_plan: "test-plan" }).errors, [], "a drill of an emergency plan is taken");
-  assert.equal(validate("exercise", { ...exercise, emergency_plan: "Not an id" }).ok, false, "a plan that is not an id is refused");
-  const refs = (typeOf("exercise")?.refs ?? []).map((r) => `${r.field} ${r.to}`);
-  for (const ref of ["plan continuity-plan", "emergency_plan emergency-plan"]) assert.ok(refs.includes(ref), `the pointer is declared: ${ref}`);
-});
-
 /** The topics a policy can be filed under today. */
 const TOPICS_TODAY = ["treasury", "accounting", "budget", "pricing", "risk", "security", "privacy", "ethics", "labour", "partner", "service-delivery", "maintenance", "knowledge", "compliance", "it", "other"];
 test(`policy has to take the topic quality: ${CHANGES.a_policy_on_quality.change}`, () => {
@@ -135,7 +116,7 @@ for (const c of Object.values(CHANGES)) for (const at of c.closes) {
     for (const f of Object.keys(c.fields)) assert.ok(item.fields.includes(`${c.type}.${f}`), `it names ${c.type}.${f}`);
   });
 }
-for (const c of CHOICES) if (c.holder !== null) {
+for (const c of CHOICES) if (c.holder !== null && c.holder !== WAITS_FOR) {
   test(`${c.holder} has to hold what this choice gives it: ${c.question}`, () => {
     assert.ok(typeOf(c.holder!), `${c.holder} is a record type`);
     for (const at of c.contents) assert.equal(itemOf(register, at).holder, c.holder, `${named(at)}: ${itemOf(register, at).item}`);

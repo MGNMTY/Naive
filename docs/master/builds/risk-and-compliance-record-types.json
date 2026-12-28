@@ -4,43 +4,36 @@
     "C2.11"
   ],
   "five_step": "2026-12-23-first-functions",
-  "decisions": [],
-  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet.",
+  "decisions": [
+    "EE-662",
+    "EE-679",
+    "EE-698",
+    "EE-740"
+  ],
+  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet. Two cases that need a type of another function are in record-types-that-wait-test.ts, word for word, and land with those types (EE-740).",
   "spec": {
     "version": 1,
     "kinds": [],
     "effect": [],
     "edge_cases": [],
     "acceptance": [
-      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
-      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts"
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts"
     ],
     "skeleton": "a246b23e4a02d2ca015846a57d2748581504d9c1",
     "frozen": [
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-values.ts",
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
-      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts"
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
     "corrections": [
-      {
-        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
-        "at": "8a276e34cd23adebffb816f50761b301395929cc",
-        "what": "The cases 'has to be written by' read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type.",
-        "agreed_by": "EE-679"
-      },
       {
         "file": "packages/naive/src/engine/program/program-draft-test.ts",
         "at": "0fa413906560b17d54e218412601bdfa357f9416",
         "what": "The example of a type with no proposed stage is a recall written by 6.4.2 and no longer a legal matter written by 12.4.2, because a legal matter now belongs to the business. What the test asks for is unchanged.",
         "agreed_by": "EE-679"
-      },
-      {
-        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
-        "at": "0304281d8b98f5a7ce44af3a182e8e826903e969",
-        "what": "The kinds of risk a limit can be for gain political, because a risk may now be political (EE-662). The case still asks that a limit's kinds are exactly the kinds a risk has.",
-        "agreed_by": "EE-662"
       }
     ]
   }
