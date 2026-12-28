@@ -29,6 +29,14 @@
       "packages/naive/src/functions/human-capital/new-types.ts",
       "packages/naive/src/functions/human-capital/new-record-types.json"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/human-capital/new-record-types.json",
+        "at": "926c00a9d69daf1cfb215875a58de264d16c8184",
+        "what": "One field more. Rule 6 says that waiting on somebody outside always has a last day, and the choice of a benefit waits on its provider. So benefit-enrollment has confirm_by, the last day the provider has to confirm it. No test asks for less.",
+        "agreed_by": "EE-633"
+      }
+    ]
   }
 }
