@@ -1,0 +1,78 @@
+{
+  "id": "essence-build-things",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-essence-build-things",
+  "decisions": [
+    "EE-731",
+    "EE-736",
+    "EE-750"
+  ],
+  "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "history": "This build's commits were made in the order tests, code, record. The first failing test was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z); before the first push the unpushed commits were made again twice, so the pushed test commit is dated 08:25Z, and the tests and the code went up in one push. The commit this record names as its skeleton was made afterwards, on 2026-12-28 after 16:50Z: it puts this record beside the tests on the tests' own commit, where nothing is built, and was merged into the branch with no code taken out. Nothing outside the author's word shows that the tests came before the code. EE-750 lets this count.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-731",
+        "case": "each of the six gates holds a build back at the state it belongs to, and what is checked after ready has a state",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "a new build must say where it ranks, that buy or build was explored and decided, and that it works with each outside system; the items left out are named with their reasons",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "no build is asked the three new facts until a record can hold them, and from that day one recorded earlier is still not asked",
+        "test": "packages/daedalus/src/essence/facts-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "only the first gate that fails is named as failing, and a landed build takes the preflight that passed on its pushed head",
+        "test": "packages/daedalus/src/essence/facts-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the last run of a check on the pushed head counts, and a GitHub read that fails gives no fact",
+        "test": "packages/daedalus/src/essence/state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/build-things-test.ts",
+      "packages/daedalus/src/essence/facts-test.ts",
+      "packages/daedalus/src/essence/state-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/essence/build-things-test.ts",
+      "packages/daedalus/src/essence/facts-test.ts",
+      "packages/daedalus/src/essence/state-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "written_after": [
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "what": "It asks that a build is read as Essence's Requirement Item, Software System Element, Task and Bug, with Daedalus's gates as their checklist items. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "what": "It asks that a build's facts are gathered from its record and the checks, and that nobody is asked for a fact its record has no field for. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/state-test.ts",
+        "what": "It asks that the command prints each thing's state for a real pull request from what GitHub answers. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      }
+    ]
+  }
+}
