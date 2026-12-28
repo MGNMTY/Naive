@@ -1,0 +1,42 @@
+{
+  "id": "roadmap-from-where-it-left",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-roadmap",
+  "decisions": [
+    "EE-360",
+    "EE-703"
+  ],
+  "no_design": "A repair of what is built. EE-360 asks that a change to the plan is judged against its base. The check read the tip of main as the base, so a build that main listed after the branch had left it looked like one the branch took away, and every waiting pull request went red until it joined main. The base is now the commit where the branch left main. Nothing gets past it: the merge queue runs the same check on the joined result, where that commit is the tip of main, and a branch that joined main and lost its line is still refused. No record, state or event changes. No person was asked: what the check is for stays as EE-360 agreed it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-360",
+        "case": "main gained a listed build since the branch left it: the branch passes",
+        "test": "packages/daedalus/scripts/roadmap-state-behind-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "a branch that itself drops a listed build is refused, and only for that build",
+        "test": "packages/daedalus/scripts/roadmap-state-behind-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "a branch that joined main and lost main's line on the way is refused",
+        "test": "packages/daedalus/scripts/roadmap-state-behind-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-state-behind-test.ts"
+    ],
+    "skeleton": "HERE",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-state-behind-test.ts"
+    ],
+    "agreed_by": "EE-360"
+  }
+}

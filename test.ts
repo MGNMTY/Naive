@@ -155,6 +155,7 @@ export const steps: Step[] = [
   ["the state of a design's own requirements (EE-558): a stand-in never reads as real, a real service that gave nothing back proves nothing, and a receipt comes only from the run", "node", ["packages/daedalus/scripts/design-requirements-test.ts"]],
   ["the state of every requirement (EE-558): break the code and it changes by itself, put it back and it goes back, and a state written by hand is refused", "node", ["packages/daedalus/scripts/requirement-state-test.ts"]],
   ["the roadmap plan (EE-360): every bug path of docs/master/daedalus/models/roadmap-plan against the code, a seeded bad input per plan check, and the night of 2026-12-17 replayed with today's plan", "node", ["packages/daedalus/scripts/roadmap-state-plan-test.ts"]],
+  ["the roadmap plan check judges what a branch changed, not what main gained since the branch left it (EE-360), on real git histories", "node", ["packages/daedalus/scripts/roadmap-state-behind-test.ts"]],
   ["the master roadmap's products, phases per product and exit rows (EE-418)", "node", ["packages/daedalus/scripts/roadmap-state-products-test.ts"]],
   ["master roadmap coverage: every view in one item and every build record listed, shrink-only (EE-418)", "node", ["packages/daedalus/scripts/roadmap-coverage-test.ts"]],
   ["master roadmap coverage check: the plan's misses only shrink (EE-418, EE-409)", "node", ["packages/daedalus/scripts/roadmap-coverage.ts"]],
