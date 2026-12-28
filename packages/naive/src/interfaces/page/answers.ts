@@ -1,9 +1,10 @@
-// A person reads the questions that wait for them on Naive's page, and answers one with a touch of their passkey.
+// A person reads the questions that wait for them on Naive's page, and answers one.
 //
-//   open -> asked (a button is pressed) -> signed by the passkey -> handed to the run -> taken, or not taken and why
+//   open -> a button is pressed -> kept, with the sign-in it came from -> handed to the run -> taken, or not taken and why
 //
-// What they see and what is written goes through their own key (`sign_in.keys` in ./page.sql), so the tables hold every right.
-// The passkey signs the exact answer (./statement.ts). A browser that is signed in, held by an assistant, still answers nothing.
+// An answer is a person's when it comes from this page in their own live sign-in, and their role allows it. What they see and
+// what is written goes through their own key (./who.ts), so the tables hold every right. What they were shown is worked out
+// again here when they answer, and never taken from the browser. An assistant's own key opens nothing here.
 // An answer is handed over by itself: the run it wakes may work for long, and closing the page does not stop it.
 import { Context, Effect, Fiber, Layer, Option, Redacted, Schema } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -11,17 +12,18 @@ import type { SqlError } from "effect/sql/SqlError";
 import { isNaiveError, type NaiveError, Refused } from "../../core/effect/errors.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { openQuestions, type OpenQuestion } from "../../engine/program/questions.ts";
+import { nowMs } from "../../platform/clock.ts";
 import { handOver, type Outcome, saidOf, subjectsOf } from "../cli/process.ts";
-import { signedInWith } from "../signed-in.ts";
-import { type Key, signing, type Who } from "./signing.ts";
-import { Came, type Look, type Pressed, type Site, Statement, type Told, type Touched, type ToTouch, type Waiting } from "./statement.ts";
+import { signedInWith, signOut } from "../signed-in.ts";
+import { Came, type Look, type Pressed, type Statement, type Told, type Waiting } from "./statement.ts";
 import { aboutOf, seenOf, shownOf, textOf } from "./view.ts";
+import { type Key, keysOf, type Who } from "./who.ts";
 
 type Failure = NaiveError | SqlError;
 export type AnswersShape = {
   readonly look: (_who: Who, _code: string | null) => Effect.Effect<Look, Failure>;
-  readonly ask: (_who: Who, _code: string, _pressed: Pressed) => Effect.Effect<ToTouch, Failure>;
-  readonly answer: (_who: Who, _code: string, _touched: Touched) => Effect.Effect<{ readonly id: string; readonly told: Told }, Failure>;
+  /** Takes one press of a button. The same press sent twice counts once. */
+  readonly answer: (_who: Who, _code: string, _pressed: Pressed) => Effect.Effect<{ readonly id: string; readonly told: Told }, Failure>;
   /** What became of an answer this person gave. */
   readonly came: (_who: Who, _id: string) => Effect.Effect<Told, Failure>;
 };
@@ -30,13 +32,14 @@ export const Answers = Context.Service<"naive/PageAnswers", AnswersShape>("naive
 const refuse = (rule: string, message: string) => new Refused({ rule, message });
 const NOTHING = refuse("nothing", "Nothing waits for you at this address.");
 const CHANGED = "This question changed while you were reading it, so your answer was not used. Read it again before you answer.";
+const SIGNED_OUT = refuse("signed-out", "You are not signed in any more, so your answer was not used. Sign in and answer again.");
 /** How long the page waits for the run before it says that Naive is working on it. */
 const PATIENCE = "15 seconds";
 /** How long a question that is still open after it was answered counts as being worked on, when this server does not hold the work. */
 const LOST_AFTER_MINUTES = 3;
 
 type Found = { readonly q: OpenQuestion; readonly key: Key; readonly subject: Readonly<Record<string, unknown>> | undefined };
-type Kept = { readonly statement: string; readonly came: unknown; readonly minutes: number };
+type Kept = { readonly came: unknown; readonly minutes: number };
 
 /** Whether this person may answer it. The run is hidden from whoever may not read it, and the tables refuse what is not theirs. */
 const mine = (k: Key, q: OpenQuestion): boolean => { const a = q.asks; return a.kind === "retry" || q.lacks?.tool === true || [...k.writes, ...k.approves].some((t) => t === "*" || t === a.type); };
@@ -53,10 +56,13 @@ const cameOf = (o: Outcome, answer: Statement["answer"], q: OpenQuestion): Came 
   return { is: "taken", says: `${said} ${then}`.trim() };
 };
 
-export const AnswersLive = (site: Site): Layer.Layer<"naive/PageAnswers", never, SqlClient.SqlClient | VentureServices> => Layer.effect(Answers, Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient, { keys, ask: toSign, signed } = yield* signing(site), services = yield* Effect.context<VentureServices>(), scope = yield* Effect.scope;
+export const AnswersLive: Layer.Layer<"naive/PageAnswers", never, SqlClient.SqlClient | VentureServices> = Layer.effect(Answers, Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient, services = yield* Effect.context<VentureServices>(), scope = yield* Effect.scope;
+  // The connections the answers go through end with the page's server.
+  yield* Effect.addFinalizer(() => Effect.promise(signOut));
   const under = new Map<string, Fiber.Fiber<Came>>();
   const as = <A>(k: Key, work: (_dir: string) => Effect.Effect<A, NaiveError, VentureServices>) => signedInWith(Redacted.make(k.key), work).pipe(Effect.provideContext(services));
+  const keys = (who: Who, stays: string) => keysOf(who, stays).pipe(Effect.provideService(SqlClient.SqlClient, sql));
 
   /** Everything that waits for this person, in all their businesses. */
   const waiting = Effect.fnUntraced(function* (held: readonly Key[]) {
@@ -78,10 +84,10 @@ export const AnswersLive = (site: Site): Layer.Layer<"naive/PageAnswers", never,
     if (answer === "yes" && empty.length) return yield* refuse("incomplete", `Fill in ${empty.map((x) => x.label).join(" and ")} first.`);
     if (answer === "no" && question.why === "must" && !why?.trim()) return yield* refuse("incomplete", "Say why first, because it is written again from what you say.");
     const got = saidOf(f.q, answer, changes, answer === "no" && question.why !== "none" ? why ?? "" : undefined);
-    return "why" in got ? yield* refuse("incomplete", `That cannot be taken: ${got.why}.`) : { ...f, said: got.said };
+    return "why" in got ? yield* refuse("incomplete", `That cannot be taken: ${got.why}.`) : { ...f, question, said: got.said };
   });
 
-  /** Hands a signed answer to its run, and keeps what came of it. */
+  /** Hands a kept answer to its run, and keeps what came of it. */
   const hand = Effect.fn("page.hand")(function* (who: Who, s: Statement) {
     // The run goes on as this person, and it may work for hours before it asks again.
     const held = (yield* keys(who, "12 hours")).filter((k) => k.business === s.business), f = yield* stands(held, s.code, s);
@@ -103,31 +109,33 @@ export const AnswersLive = (site: Site): Layer.Layer<"naive/PageAnswers", never,
     const open = (yield* waiting(yield* keys(who, "5 minutes"))).some((f) => f.q.code === code);
     return open ? { is: "not-taken" as const, says: "Naive stopped before it could take your answer. The question still waits, so answer it again." } : { is: "taken" as const, says: "Your answer is recorded." };
   });
-  const minutes = sql.literal("(extract(epoch from clock_timestamp() - signed_at) / 60)::float8 as minutes");
+  const minutes = sql.literal("(extract(epoch from clock_timestamp() - at) / 60)::float8 as minutes");
 
   const look: AnswersShape["look"] = Effect.fn("page.look")(function* (who, code) {
     const all = yield* waiting(yield* keys(who, "5 minutes")), here = all.find((f) => f.q.code === code);
     const more = all.filter((f) => f !== here && !f.q.freed && !f.q.lacks?.told && !f.q.lacks?.later).map(waitingOf);
-    const last = code === null ? undefined : (yield* sql<Kept & { id: string }>`select id::text as id, statement, came, ${minutes} from sign_in.answer where person = ${who.person} and code = ${code} and signed_at is not null order by signed_at desc limit 1`)[0];
+    const last = code === null ? undefined : (yield* sql<Kept & { id: string }>`select id::text as id, came, ${minutes} from sign_in.answer where person = ${who.person} and code = ${code} order by at desc limit 1`)[0];
     if (here && !(last && under.has(last.id))) return { is: "open", ...shown(here), more };
     return last ? { is: "answered", id: last.id, told: yield* told(who, last.id, code!, last), more } : { is: "nothing", more };
   });
-  const ask: AnswersShape["ask"] = Effect.fn("page.ask")(function* (who, code, pressed) {
-    const f = yield* stands(yield* keys(who, "5 minutes"), code, pressed);
-    return yield* toSign(who, { business: f.key.business, code }, pressed);
+  const came: AnswersShape["came"] = Effect.fn("page.came")(function* (who, id) {
+    const [row] = yield* sql<Kept & { code: string }>`select code, came, ${minutes} from sign_in.answer where id = ${id}::uuid and person = ${who.person}`;
+    return row ? yield* told(who, id, row.code, row) : yield* NOTHING;
   });
-  const answer: AnswersShape["answer"] = Effect.fn("page.answer")(function* (who, code, touched) {
-    const { id } = touched, statement = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Statement))(yield* signed(who, code, touched)).pipe(Effect.catchTag("SchemaError", Effect.orDie));
+  const answer: AnswersShape["answer"] = Effect.fn("page.answer")(function* (who, code, pressed) {
+    const { id } = pressed, again = came(who, id).pipe(Effect.map((t) => ({ id, told: t })));
+    if ((yield* sql`select 1 from sign_in.answer where id = ${id}::uuid`).length) return yield* again;
+    const f = yield* stands(yield* keys(who, "5 minutes"), code, pressed);
+    const statement: Statement = { v: 2, business: f.key.business, code, person: who.person, shown: f.question, ...pressed, at: new Date(nowMs()).toISOString() };
+    // The person and the sign-in are the session's own, read as it is kept. One that ended since keeps nothing.
+    const kept = yield* sql`insert into sign_in.answer (id, business, person, session, code, statement) select ${id}::uuid, ${f.key.business}, s."userId", s."id", ${code}, ${JSON.stringify(statement)}::text::jsonb from sign_in."session" s where s."token" = ${who.token} and sign_in.live(s."expiresAt", s."updatedAt") on conflict (id) do nothing returning id`;
+    if (!kept.length) return yield* again.pipe(Effect.catchIf((e) => e === NOTHING, () => Effect.fail(SIGNED_OUT)));
     const work = yield* hand(who, statement).pipe(
       Effect.tap((came) => sql`update sign_in.answer set came = ${JSON.stringify(came)}::text::jsonb where id = ${id}::uuid and came is null`.pipe(Effect.catch((e) => Effect.logError("what came of an answer was not kept", e)))),
       Effect.ensuring(Effect.sync(() => { under.delete(id); })), Effect.forkIn(scope));
     if (work.pollUnsafe() === undefined) under.set(id, work);
-    const came = yield* Fiber.join(work).pipe(Effect.timeoutOption(PATIENCE));
-    return { id, told: Option.getOrElse(came, () => ({ is: "working" as const })) };
+    const done = yield* Fiber.join(work).pipe(Effect.timeoutOption(PATIENCE));
+    return { id, told: Option.getOrElse(done, () => ({ is: "working" as const })) };
   });
-  const came: AnswersShape["came"] = Effect.fn("page.came")(function* (who, id) {
-    const [row] = yield* sql<Kept & { code: string }>`select code, statement, came, ${minutes} from sign_in.answer where id = ${id}::uuid and person = ${who.person} and signed_at is not null`;
-    return row ? yield* told(who, id, row.code, row) : yield* NOTHING;
-  });
-  return { look, ask, answer, came };
+  return { look, answer, came };
 }));

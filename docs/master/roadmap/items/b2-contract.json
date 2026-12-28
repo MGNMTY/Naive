@@ -18,6 +18,10 @@
     "computed-output-function",
     "printed-definition",
     "owed-names-count",
-    "process-contracts"
+    "process-contracts",
+    "record-references",
+    "record-schemas",
+    "strategy-document-fields",
+    "initiative-and-projects"
   ]
 }

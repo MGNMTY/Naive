@@ -1,5 +1,6 @@
-// Signing in to Naive's page with Better Auth and a passkey (EE-363), on Postgres. Signing in only lets a person read what
-// waits for them. Each answer asks the passkey again (./answers.ts), so a stolen sign-in answers nothing.
+// Signing in to Naive's page with Better Auth and a passkey (EE-363), on Postgres. A person who is signed in reads
+// what waits for them and answers it. The sign-in ends after 12 hours, after
+// an hour without use (./page.sql, `live`), and when they sign out.
 //
 // A person's first passkey is added with a link that their own key asked for (./first-passkey.ts), once, within 15 minutes.
 //
@@ -59,7 +60,9 @@ export const SignInLive = (site: Site, secret: Redacted.Redacted, url: Redacted.
   const pool = yield* Effect.acquireRelease(Effect.sync(() => new pg.Pool({ connectionString: Redacted.value(url), options: "-c search_path=sign_in", max: 4 })), (p) => Effect.promise(() => p.end()));
   const auth = betterAuth(settings(site, secret, pool));
   return {
-    who: (cookie) => Effect.tryPromise({ try: () => auth.api.getSession({ headers: new Headers({ cookie }) }), catch: down }).pipe(Effect.map((s) => s && { person: s.user.id, token: s.session.token })),
+    who: (cookie) => Effect.tryPromise({ try: () => auth.api.getSession({ headers: new Headers({ cookie }) }), catch: down }).pipe(
+      Effect.flatMap((s) => s === null ? Effect.succeed(null) : Effect.tryPromise({ try: () => pool.query<{ used: boolean | null }>("select used($1) as used", [s.session.token]), catch: down }).pipe(
+        Effect.map(({ rows: [row] }) => row?.used ? { person: s.user.id, token: s.session.token } : null)))),
     first: (context) => Effect.tryPromise({ try: () => auth.api.generatePasskeyRegistrationOptions({ query: { context }, headers: new Headers(), returnHeaders: true }), catch: (e) => e instanceof APIError && e.body?.code === "LINK_ENDED" ? ended : down(e) }).pipe(
       Effect.map((made) => ({ options: made.response, cookies: made.headers.getSetCookie() }))),
     handle: (request) => Effect.tryPromise({ try: () => auth.handler(request), catch: down }),

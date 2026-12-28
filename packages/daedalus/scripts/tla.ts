@@ -12,10 +12,10 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { CannotRun, type IoError, type NotFound } from "../../kernel/src/ports/errors.ts";
-import { Files, NodeFs } from "../../kernel/src/ports/fs.ts";
-import { NodeProcessLive, runProcess } from "../../kernel/src/ports/process.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, type IoError, type NotFound } from "../../effect-base/src/errors.ts";
+import { Files, NodeFs } from "../../effect-base/src/fs.ts";
+import { NodeProcessLive, runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { tlcArgs } from "../src/testing/case.ts";
 
 export { tlcArgs };

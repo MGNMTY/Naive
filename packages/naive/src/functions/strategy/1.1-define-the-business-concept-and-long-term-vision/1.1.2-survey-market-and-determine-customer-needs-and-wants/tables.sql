@@ -61,6 +61,10 @@ create table said (
   primary key (business, interview, about), foreign key (business, interview) references interview
 );
 
+-- The five record types of this process. No schema describes them yet, so they are not in store/postgres/person-moves.json,
+-- and an assistant may not write a type the tables do not know. Which of their moves are a person's stands in the triggers below.
+insert into record_type (type, proposed) select t, '[]' from unnest(array['contact', 'outreach', 'interview', 'need', 'interview_need']) t;
+
 -- Puts the newest version of a record in its table. A word the table has no column for is refused, never dropped in silence.
 create function as_columns() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
   declare v jsonb; cols text; odd text; hit int; broke text; more text;
@@ -115,6 +119,15 @@ create function still_welcome() returns trigger language plpgsql security define
   end
 $$;
 create trigger welcome before insert or update on outreach for each row execute function still_welcome();
+-- Only a person takes back that somebody asked not to be contacted again.
+create function no_stays() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    if through() is not null and old.said_no_at is not null and new.said_no_at is distinct from old.said_no_at then
+      perform refuse('said-no', format('%s asked on %s not to be contacted again, and only a person takes that back', new.id, old.said_no_at::date)); end if;
+    return new;
+  end
+$$;
+create trigger no_stays before update on contact for each row execute function no_stays();
 -- What a tool did is known from its `call` and from nothing else, so nobody writes it here. An AI may not say a message left;
 -- a person may, for one they sent themselves.
 create function truly_sent() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$

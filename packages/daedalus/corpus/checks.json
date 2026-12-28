@@ -40,6 +40,24 @@
     }
   },
   {
+    "id": "daedalus:groundwork",
+    "file": "packages/daedalus/src/checks/check-groundwork.ts",
+    "about": "A design has running code, a finish line that failed before it, every layer it reaches, an answer to each earlier decision near it, and a recorded run as the person it is for (EE-557).",
+    "run": { "_tag": "command", "argv": ["node", "packages/daedalus/src/checks/check-groundwork.ts"] }
+    },
+    {
+    "id": "daedalus:design-grid",
+    "file": "packages/daedalus/src/checks/check-design-grid.ts",
+    "about": "A design answers all five questions in all eight aspects of every place it touches, and every part and proof it names is in the code (EE-556).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-grid.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:tlc",
     "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in a view's models folder, read as the rule it broke.",
@@ -156,6 +174,18 @@
     }
   },
   {
+    "id": "daedalus:request-names",
+    "file": "packages/naive/src/checks/check-request-names.ts",
+    "about": "A request is named after the record wanted and what it is about, by requestIdFor, never after the activity that asks and never by a model; the other names on main are listed by process and only shrink (EE-609).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-request-names.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:unread-fields",
     "file": "packages/naive/src/checks/check-unread-fields.ts",
     "about": "Every field an element or a program states is read by code that runs, so no module claims what no code does; the fields nothing read when the check started are listed by name and only shrink (EE-483).",
@@ -188,6 +218,18 @@
       "argv": [
         "node",
         "packages/naive/src/checks/check-record-placement.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:record-references",
+    "file": "packages/naive/src/checks/check-record-references.ts",
+    "about": "Every reference in the records of Naive's example businesses points at a record that is there; the ones that did not when the check started are listed and only shrink.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-references.ts"
       ]
     }
   },
@@ -228,6 +270,67 @@
         "{base}",
         "--head",
         "{head}"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:done",
+    "file": "packages/daedalus/src/done/cli.ts",
+    "about": "Each agreed item that is done still is, and no new test or check is run by nothing (EE-409).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/done/cli.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:record-obligations",
+    "file": "packages/naive/src/checks/check-record-obligations.ts",
+    "about": "What each record type's class obliges is kept: no transactional record type has a dated table, and no count of unkept obligations rises above a baseline that only shrinks.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-obligations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:document-fetching",
+    "file": "packages/naive/src/checks/check-document-fetching.ts",
+    "about": "Every section of every document names where it fetches from, each path resolves to a record type in the data model, and each field taken is one its schema defines.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-document-fetching.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:document-contents",
+    "file": "packages/naive/src/checks/check-document-contents.ts",
+    "about": "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, and no register's unheld count rises above its own baseline.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-document-contents.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:removals",
+    "file": "packages/daedalus/src/checks/check-removals.ts",
+    "about": "The old designs and code in docs/master/removals.json are still there, and each one's users are the ones it names (EE-580, EE-581).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-removals.ts"
       ]
     }
   }

@@ -14,7 +14,7 @@ import { NodeFs } from "../../core/effect/fs.ts";
 import { VentureLayer } from "../../core/effect/runtime.ts";
 import { makeInterviewTables } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { ServerLive } from "../page/server.ts";
 import { makePageTables } from "../page/tables.ts";
 

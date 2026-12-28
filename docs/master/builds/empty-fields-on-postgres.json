@@ -1,0 +1,55 @@
+{
+  "id": "empty-fields-on-postgres",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-698"
+  ],
+  "no_design": "A fault in what is built: a table refused an empty value its record's schema allows. No record, state or event changes. Torian agreed that a required field may be kept empty when that is a real answer. He was not told this detail: only tables made from now on follow the rule, so an existing database needs its tables changed. The code was written before this specification. On 2026-12-26 Torian was asked whether three repairs to Postgres may merge although their specifications were written after the code, each saying so openly, and his answer was yes (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). That covers specifications written after their code. It says nothing of tests written after their code. On 2026-12-28 Torian agreed that work whose code came before its failing test may merge when its record says so (cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ, EE-698). This is such work. A first line of the code was tried in a commit that was thrown away, eight minutes before the test was committed, and the rest of the code was committed after the test. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a business with no parent is kept",
+        "test": "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record leaves the field out, at the door and past it",
+        "test": "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a field that may not be empty is empty",
+        "test": "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "every record type with a required field that may be empty",
+        "test": "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+    ],
+    "skeleton": "52321f5bfedff894cf0a92191592893a283d535f",
+    "frozen": [
+      "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy",
+    "corrections": [
+      {
+        "file": "packages/naive/src/store/postgres/shape/empty-fields-test.ts",
+        "at": "25e0071bf4c2b31f20c8ac81800c297af1227455",
+        "what": "A wrong example. The test writes one example of every record type, and its list of people named no founder, which the tables now refuse (build people-founder-on-postgres). The example names one. Every assertion is as it was.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

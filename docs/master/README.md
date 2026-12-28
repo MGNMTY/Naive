@@ -32,9 +32,9 @@ These decisions are newer than the views beside them. Where a view disagrees wit
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
 
-## The shared kernel
+## The state rules
 
-The runtime every product runs on, separate from Daedalus (EE-491): the statechart machine, the door, the timeline, edges and propagation, durable work, the hosts and the proofs. Its part of the master design is [kernel/](kernel/README.md) (EE-497 to EE-502).
+What every node kind runs on: the statechart machine, the words it is typed in, edges and propagation, and the proofs. Their part of the master design is [kernel/](kernel/README.md), a name the folder keeps. Naive runs on Postgres and Effect ([EE-546](../decisions/EE-546.json)), so the kernel's own door, timeline, durable work and hosts are not on main ([EE-539](../decisions/EE-539.json)).
 
 ## A. Context
 
@@ -132,11 +132,46 @@ Every view and every node kind answers the same 12 questions (Torian 2026-12-15 
 | 11 | It is ended, cancelled or retired part way | PART OF |
 | 12 | Who may act on it, and who decides | OTHER THAN |
 
-A table sits in a view's README under a heading that holds "Gap table". When the heading names a kind in backticks the table is that kind's, otherwise it is the view's own. It has the columns `| # | State | Answer |` and the rows 1 to 12 in order. State is `answered` (the answer links the section or model), `not applicable` (the answer is the reason) or `open` (the row says `not built` in plain text, so the not-built ledger gives it an owner).
+A table sits in a view's README under a heading that holds "Gap table". When the heading names a kind in backticks the table is that kind's, otherwise it is the view's own. It has the columns `| # | State | Answer |` and the rows 1 to 12 in order. A record type with a lifecycle holds only [its own rows](#shared-gap-table-for-record-types). State is `answered` (the answer links the section or model), `not applicable` (the answer is the reason) or `open` (the row says `not built` in plain text, so the not-built ledger gives it an owner).
 
 The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/daedalus/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/daedalus/src/checks/gap-table/), which may only shrink (EE-341).
 
 A page under a view answers the same questions (EE-485, [two gates before work starts, part 2](D11-build-readiness/gates-before-work.md#2-the-twelve-questions-on-every-page)). It has its own table under a heading that holds "Gap table" and names no kind, or the one line `Gap table: covered by [the view's table](README.md#gap-table)`. The check refuses that line on a page that describes behavior: one with a sequence diagram, a state diagram, a link to a model file or a conditions table. An open row of a page's own table has a not-built ledger entry, as in a README; the ledger check reads no other line of a page. The pages that meet neither are listed in [`gap-table-pages`](../../packages/daedalus/src/checks/gap-table-pages/), which may only shrink.
+
+### Shared gap table for record types
+
+A record type with a lifecycle is a node kind that one function builds from its schema ([`record-kind.ts`](../../packages/naive/src/engine/kinds/record-kind.ts)), so the machine and the door already answer most questions the same way for all of them. Those answers are written here once. Rows 3, 5, 7 and 11 count for a type only while the rule named in the row holds for its lifecycle ([`shared-gap-rows.ts`](../../packages/daedalus/src/checks/shared-gap-rows.ts)). Where the rule does not hold, the type answers that row itself, in a table for its kind that holds only its own rows. Every type answers row 10 itself. A type may also answer a row the shared table covers, when its answer differs.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A changed schema is a migration: records are written again as new lines, and the door migrates a write from a run pinned to the old version ([the levels view, versions](B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5-and-upcasters-ee-391)). A record whose status the new lifecycle lacks is refused at its next write ([`record-kind.ts`](../../packages/naive/src/engine/kinds/record-kind.ts)) |
+| 2 | answered | A record holds what its writer read when it was written. What is computed from other records is computed again on read, and never stored in it ([the derivation view](B4-output-types-and-derivation/README.md#what-an-output-is)) |
+| 3 | answered | The first row of its lifecycle, from absent, by whoever that row names. It cannot start itself: this holds while the type has no timer and raises no event ([`lifecycles.json`](../../packages/naive/src/records/lifecycles.json)) |
+| 4 | answered | The door refuses a record without a field its schema requires. A record that is needed and not there raises a request to its owner ([the inputs view](B8-inputs-import-fail-request/README.md#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z)) |
+| 5 | answered | Every wait is for one of our own people, so it is a person step with a deadline and an escalation ([the programs view](B15-programs/run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step)). This holds while no state still being worked waits for a system or a party outside |
+| 6 | answered | A second event finds the record already moved. Its lifecycle has no row for that, so the door refuses it, and a write of the status it already has moves nothing ([`record-kind.ts`](../../packages/naive/src/engine/kinds/record-kind.ts)) |
+| 7 | answered | A person says yes before it is done, and an agent's later change to what they approved waits for a person ([`approved-edit.ts`](../../packages/naive/src/engine/kinds/approved-edit.ts)). A person corrects its fields in place. A final state set by mistake stays, and a new record replaces it. This holds while no row makes it done without a person |
+| 8 | answered | A write is one bounded act and calls no model. The run that makes it has the budget ([the cost view](B11-outcomes-and-cost-metering/README.md#52-cost-attribution)) |
+| 9 | answered | The record stays in the box. What leaves is a snapshot, sent by a step of its own and kept as sent ([the derivation view](B4-output-types-and-derivation/README.md#black-box)) |
+| 10 | answered | Of two writes to one record, the one that read an older copy is refused ([the ownership view](B7-ownership-and-master-records/README.md#43-why-sections-carry-the-state)). When two records are about the same thing, and what happens to the second, is every type's own row |
+| 11 | answered | It ends in one of its lifecycle's end states, by whoever that row names, and nothing another record points at is deleted ([the programs view](B15-programs/run-lifecycle.md#87-one-retire-act-for-everything-that-ends)). This holds while every state leads to an end |
+| 12 | answered | Each event of its lifecycle names who may send it, and the door holds or refuses anyone else ([the authority view](B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
+
+### Rules for two records about the same thing
+
+Each record type answers row 10 for itself, and rows 5 and 7 where it owes them, by naming one of these seven rules (EE-633, EE-648).
+They are about two records; of two changes to one record, the one made on an older copy is refused.
+Not built: no code holds a second record back, counts it once, watches a last day or looks again at what used a wrong fact by these rules yet.
+
+| Rule | Row | What happens |
+|---|---|---|
+| 1. The same thing recorded twice | 10 | Both are kept, the first counts, and a person is asked which stands. An exact copy is dropped, and one event behind several warnings counts once |
+| 2. A new version | 10 | It names the one it replaces, and the old one stays in force until the new one is approved. Several drafts may stand side by side |
+| 3. A new test, warning or opinion | 10 | All are kept, and the latest approved one is used. Insurance reviews, credit reviews and account reconciliations count as opinions |
+| 4. One person, machine or place booked twice for one time | 10 | The second waits until somebody moves one or says both are right |
+| 5. A copy from an outside system | 10 | One record for each of that system's numbers, corrected in that system |
+| 6. Waiting on someone outside | 5 | There is always a last day, and silence is never a yes or a no. When it passes, Naive tells the record's owner |
+| 7. Done without a person's yes | 7 | It counts only with proof or a named source. A person can mark it wrong, and whatever used it is looked at again |
 
 ## Old section to view
 

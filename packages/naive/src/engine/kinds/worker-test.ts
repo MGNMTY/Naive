@@ -4,7 +4,7 @@
 //
 //   node packages/naive/src/engine/kinds/worker-test.ts
 
-import type { FieldPath, Instant } from "../../../../kernel/src/machine/machine.ts";
+import type { FieldPath, Instant } from "../../../../statechart/src/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { ACTORS, EVENTS, PHASES, REGISTERED, eventBetween, fieldRules, reachOf, transition, worker } from "./worker.ts";
 

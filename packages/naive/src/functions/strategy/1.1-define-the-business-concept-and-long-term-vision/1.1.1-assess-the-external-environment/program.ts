@@ -12,8 +12,9 @@ import { predictNextMoveRule } from "./1.1.1.2-analyze-and-evaluate-competition/
 import { identifySocialAndCulturalChangesRule } from "./1.1.1.7-identify-social-and-cultural-changes/identify-social-and-cultural-changes.ts";
 import { identifySocialAndCulturalChangesCheckCitationsRule } from "./heard-since-last-run.ts";
 import type { Search } from "../../../../engine/program/search.ts";
-import { modify, placeOf } from "../../../../engine/program/acts.ts";
+import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
+import { askedBy } from "../../../../records/request-join.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { ExitCriteria } from "../../../../records/types/exit-criteria.record.ts";
@@ -21,6 +22,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 import {
   activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
@@ -185,14 +187,14 @@ const valuesOf = (f: Facts, type: string): readonly unknown[] => (f.records.get(
 
 /**
  * A named finding is never silent (E5, E7): wherever the judge task answered yes for a record, a request this activity
- * raised for the owner's record type must exist. The model only answers whether the cell names one; code decides.
+ * raised or joined for the owner's record type must exist. The model only answers whether the cell names one; code decides.
  */
 const requested = (judge: string, from: string, wants: string, what: string): Check => ({
   says: `every industry the judge says names ${what} has a request for ${wants} from ${from}`,
   reads: ["operations/requests"],
   check: (f) => {
     const named = [...(f.verdicts.get(judge) ?? [])].filter(([, a]) => a === "yes").map(([id]) => id);
-    const ours = (f.records.get("operations/requests") ?? []).filter((r) => r.value.from === from && r.value.wants === wants);
+    const ours = (f.records.get("operations/requests") ?? []).filter((r) => askedBy(r.value, from) && r.value.wants === wants);
     const silent = named.filter((id) => !ours.some((r) => Array.isArray(r.value.basis) ? (r.value.basis as unknown[]).includes(`industries/${id}`) : false));
     return silent.length
       ? { ok: false, why: `${silent.join(", ")} name${silent.length === 1 ? "s" : ""} ${what} and no request for ${wants} from ${from} has it as its basis` }
@@ -252,6 +254,9 @@ const LAST_CHANCE = 2;
 const computeRefused = (f: Facts): readonly Rec[] => (f.tried?.get("1.1.1.1") ?? 1) < LAST_CHANCE ? [] : competitorsOf(f)
   .filter((r) => !isGuess(r) && r.value.basis !== "interview" && f.verdicts.get("1.1.1.1.N2")?.get(r.id) === "uncited")
   .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
+
+/** What the model writes of a request it raises. */
+const REQUEST_FIELDS = ["id", "wants", "about", "from", "basis", "raised", "status"] as const;
 
 export const program = process(e1_1_1, {
   title: "Assess the external environment",
@@ -325,7 +330,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: [ICPS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation, search: (f) => aim(f, "laws, licences and standards for selling software", toOneCell) }),
         "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: [INDUSTRIES] }),
-        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
+        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: [IndustryAnatomy], act: create(Request), fills: REQUEST_FIELDS, prompt: prompts.raiseObligations }),
         "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: INDUSTRIES, question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
     }),
@@ -371,7 +376,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: [COMPETITORS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty, search: (f) => aim(f, "patents and trademarks on software", toOneCell) }),
         "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: [INDUSTRIES] }),
-        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
+        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: [IndustryAnatomy], act: create(Request), fills: REQUEST_FIELDS, prompt: prompts.raiseInfringements }),
         "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: INDUSTRIES, question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),

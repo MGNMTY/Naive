@@ -1,0 +1,46 @@
+{
+  "use": "start-a-business",
+  "who": "a founder on the first day",
+  "wants": "A founder starts a business and sees where it stands",
+  "commit": "8c59dcfc004551d5ab30a0291a5dfcff8dea72c5",
+  "changed": true,
+  "at": "2026-12-25T22:14:12.007Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at where it stands",
+      "at": [
+        "harness",
+        "state"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts position",
+      "exit": 0,
+      "saw": "magnanimity: Discovery (phase 1 of 5). Does a real problem exist, and who has it?\n  ● d1-frame           Frame the idea               active (in order)\n      exit checkpoint, unmet, and it unlocks strategy-intake, interviews\n        ○ record strategy/goals: no record is live at strategy/goals: write it, and a person accepts it if the gate holds the draft (run strategy/1.1.1 or strategy/1.2.6 or strategy/1.3.1 or strategy/1.3.2 or strategy/1.3.3 or strategy/1.3.4 or strategy/1.3.6 or strategy/1.3.7)\n        ○ record strategy/pre-registration#registered+: no pre-registration is registered yet, and a draft does not count: naive prereg show lists what there is, and naive prereg register <id> --by <you> registers one (run strategy/1.1.1 or strategy/1.1.2)\n        note: Who is building it, the first goals and a registered pre-registration for the first test. The idea itself is kept in its person's own space, and this exit does not check it. The pre-registration sets the standard of proof before the evidence arrives (EE-220).\n  ○ d2-customer        Customer                     not-started (in parallel, d2-understand)\n  ○ d2-problem         Problem                      not-started (in parallel, d2-understand)\n  ○ d2-alternatives    Alternatives                 not-started (in parallel, d2-understand)\n  ○ d3-talk            Talk to customers            not-started (in order)\n  ○ d4-test-interest   Test interest                not-started (in parallel, d4-experiments)\n  ○ d5-decide          Decide                       not-started (the Problem-solution fit gate)\n\nRunning now: d1-frame.\nNext: d1-frame exit (2 to go, unlocks strategy-intake, interviews).\nUnlocked so far: nothing.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I try to start it again, and nothing I have is written over",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 1,
+      "saw": "<folder>/magnanimity already exists and is not empty. create-venture only creates new ventures; to bring an existing project in, create one here and run naive port or naive migrate.",
+      "missing": []
+    }
+  ]
+}
