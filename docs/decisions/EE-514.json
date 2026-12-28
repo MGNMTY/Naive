@@ -1,0 +1,41 @@
+{
+  "id": "EE-514",
+  "date": "2026-12-22",
+  "decision": "What a program does with a record in draft.\n\nWhat Torian agreed, first in answer to five questions: (1) A program that finds only a draft of an input raises no request. It waits, and names the draft and its empty fields. (2) A program sees the drafts of the record types its own tasks write, and no others. (3) An activity that was met reopens when its record goes back to draft. (4) A record file that cannot be read, of a type that can be a draft, does not meet a prerequisite, and the reason names the file. (5) A business whose goals are all still proposed finds the programs that wait on them locked from the day this lands, and the reason says which goal to finish and move out of draft. The same holds for every program that waits on another function's record. Then, by the number of the question in the list of sixteen: (Q1) When the record comes back out of draft unchanged, the activity is met again and does no work twice. (Q2) When it comes back changed, the activity does its work again. (Q3) A later activity that did not read the record stays met. (Q4) A run that waits goes on only when a person says try again. (Q5) A run that has finished does not reopen, and the next run finds the draft. (Q15) A request just raised and a planned meeting are not drafts, because they are complete and only wait. The other ten of the sixteen are EE-516.\n\nWhat the agents added, and Torian has not answered by itself: a declared connection is a draft.\n\nHow the agents read it beside later decisions. This is a reading and not Torian's answer: (a) EE-727 has an input name the state it needs. Once inputs do, that a draft does not count follows from the state asked for, and needs no rule of its own. (b) EE-651 has Naive ask a person for just the part a record lacks. Answer 1 is about a request to the program that writes the record, so both can hold: no request is raised, and a person may still be asked for the empty field. (c) EE-705 has each input say what happens when its record is taken back or changed, and by EE-620 a run that is still working finishes on the version it read. Answers 3, Q1 and Q2 have the activity reopen instead. The two meet only where a record that counted can go back to draft. In the tables of the record kinds a record goes back to draft from review only, never from approved or active, and by EE-516 (Q7) a record in review does not count. So the two do not meet once Q7 is built. The kind for the documents Naive draws goes from stale back to drafted, but it reads drafted from the lack of an approval, and the design page doesn't count that as a record in draft. If a case is found where they meet, it is put to Torian.\n\nNot built. On main a program and a prerequisite count a record in draft as there.",
+  "why": "EE-496 says what a draft may lack and left who reads a draft to the design page. On 2026-12-22 the agent asked five questions about it. The first was a card: \"Should a program that finds only a draft raise a request?\" (cmsg_01TRojivaFzywKqAKrsycdv8VFvJe1guF4jRzfb9KNDiEX). At 08:21:20Z Torian chose \"No request, point at the draft\" (cmsg_01TRojivaFzywKqAKrsycdv8EhBw19G6V2de9HpgemkYMZ). The second was a card: \"Should a program see its own unfinished drafts?\" (cmsg_01TRojivaFzywKqAKrsycdv81nu3jnyWVMmAGQuuchhpkq). At 08:21:52Z Torian chose \"Yes, its own drafts only\" (cmsg_01TRojivaFzywKqAKrsycdv8NTwVZv5YUSMsmZyjAfyMza). The last three were on one page (cmsg_01TRojivaFzywKqAKrsycdv8Koqth9dgfFVs9VyTcECPw8), each with the answer the agent recommended. The third: \"An activity was met, then its record goes back to draft. Does the activity reopen?\", with \"No, it stays met.\" recommended. The fourth: \"A record file that cannot be read, of a type that can be a draft. Does it meet a prerequisite?\", with \"No, it does not count, and the reason names the file.\" recommended. The fifth: \"A business whose goals are all still proposed will find programs such as Products 2.1.1 locked the day this lands. Is that wanted?\", with \"Yes, lock them, and the reason says which goal to finish and move out of draft.\" recommended. At 08:24:13Z Torian answered: \"For number 3, it should reopen. For number 4, go to your recommendations. For number 5, the answer is yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8UsDXRX6uurGLaxjoJu2L3R). The third answer is the opposite of what was recommended. The agent then explained the fifth and added: \"The same applies to every program that waits on another function's record.\" (cmsg_01TRojivaFzywKqAKrsycdv8UpW6UkrxdRkUnsoK3g5LRj). At 08:24:56Z Torian answered: \"Let's go with your recommendation and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv87KhHexDRwfZx3waGUFDHn2). Torian then asked \"what kind of effect or behavior does a draft have?\" (cmsg_01TRojivaFzywKqAKrsycdv8RZ8MqimMdcdx92CoRLj9kP). At 09:32Z the agent put sixteen questions with a recommendation each and asked for one reply to all of them (cmsg_01TRojivaFzywKqAKrsycdv8HTa6Ai1gnFfB6QWfzdCiZp). At 09:38Z Torian answered: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8PEPPaQXnbEpMpV8FNK6joX).",
+  "status": "in-force",
+  "related": [
+    "EE-496",
+    "EE-217",
+    "EE-516",
+    "EE-620",
+    "EE-651",
+    "EE-705",
+    "EE-727"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/record-draft.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/prerequisites.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/record-draft.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A program that starts on another program's draft, a request raised for a record that exists as a draft, or an activity that stays met after its record went back to draft.",
+    "owner": "F-master"
+  }
+}
