@@ -269,7 +269,7 @@
     {
       "name": "budgets hold",
       "tla": "BudgetsHold",
-      "predicate": "the eval plan's dev and holdout budgets in packages/naive/src/router/recipes.ts"
+      "predicate": "the eval plan's dev and holdout budgets in packages/naive/src/router/recipes.ts, counted from the log, which holds a line for every recipe that landed because packages/naive/src/router/recipe-landing.ts finishes a landing a killed process left (Landing.tla)"
     },
     {
       "name": "held is not live",
@@ -296,6 +296,11 @@
           "failure": "the recipe file changed since it was read",
           "error": "VersionConflict",
           "recovery": "retry"
+        },
+        {
+          "failure": "the process is killed halfway through a landing, and the next call on the pattern finishes it",
+          "error": "IoError",
+          "recovery": "retry"
         }
       ],
       "idempotency_key": "the pattern and the candidate's sha",
@@ -315,6 +320,11 @@
           "failure": "an agent accepts, or the holdout failed with no override",
           "error": "Refused",
           "recovery": "request"
+        },
+        {
+          "failure": "the process is killed halfway through a landing, and the next call on the pattern finishes it",
+          "error": "IoError",
+          "recovery": "retry"
         }
       ],
       "idempotency_key": "the pattern and the held sha",
@@ -423,7 +433,8 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/recipe.ts",
-      "packages/naive/src/router/recipes.ts"
+      "packages/naive/src/router/recipes.ts",
+      "packages/naive/src/router/recipe-landing.ts"
     ],
     "non_goals": [
       "decide-rollback fired by the decision door (not built)",
