@@ -132,7 +132,9 @@ A record inside the box is state, not an output. The venture's outputs are only 
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
 
-- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now. The golden records are reviewed at the gate, lightly in Discovery and strictly from Beachhead on, and Discovery may not finish while it rests on a guess ([Open work](#open-work)).
+  Signing up starts it in Discovery, in a record the founder signs ([EE-623](../../decisions/EE-623.json)): not built.
+  Each offering keeps a phase of its own beside this one ([EE-624](../../decisions/EE-624.json)): not built.
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
@@ -142,7 +144,7 @@ Not built (owner F-master): the founder as the only sender of the start's `claim
 
 ### 3.1 Revisiting a record at a phase gate
 
-What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md), where this section's words moved. [The gate revisit](models/gate-revisit/README.md) is its model.
+What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md).
 
 The revisit is not built: the gate scores items from the venture folder today and
 records no revisit at all.
@@ -201,7 +203,7 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 [Walked on the gate revisit page](gate-revisit.md#2-runtime-view-the-founder-confirms-the-problem-statement-at-the-discovery-gate-while-a-run-rewrites-it), from TLC's traces. The revisit in this scenario is not built, and each of its steps says so.
 
-Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current version, not the one shown: `ConfirmRecordsWhatWasOpen` breaks); `GateRevisitSilence.cfg` (a phase is left with nothing recorded: `EveryPhaseLeftIsAnswered` breaks); `GateRevisitBlocking.cfg` (a skip refuses the phase change: `NotStuckOnASkip` breaks).
+Failure paths, each in [the model table](#models): `GateRevisitStaleConfirm.cfg`, `GateRevisitSilence.cfg`, `GateRevisitBlocking.cfg`.
 
 ## Relationships
 
@@ -224,7 +226,7 @@ Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current vers
 
 Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
 
-A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day. Its rows come first in the table.
+A third, [the gate revisit](models/gate-revisit/README.md), was checked on TLC 1.7.4 on 2026-12-26. Its four rows come first.
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
@@ -318,6 +320,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
 - Not built (owner F-master): restrict `start`'s `claim` sender to the founder or align the intake contract with offline local scaffolding.
 - Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
+- Not built (owner F-master): the review of the golden records at a phase gate, light in Discovery and strict from Beachhead on ([EE-636](../../decisions/EE-636.json)). A skip is recorded and never stops the move (EE-572). Not decided: what light and strict ask, and which of them Validation gets.
+- Not built (owner F-master): Discovery may not finish on a guess, at the least about the main customer and the main problem ([EE-637](../../decisions/EE-637.json)). Not decided: whether any other guess stops it, and whether a person may pass with a reason.
 
 ## Folded out of this view
 

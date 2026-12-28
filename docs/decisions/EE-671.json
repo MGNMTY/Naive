@@ -1,0 +1,31 @@
+{
+  "id": "EE-671",
+  "date": "2026-12-27",
+  "decision": "On Postgres the database refuses the same writes a business folder refuses, for a person as well as for the AI. The agents added how it is done: the database's own functions judge the write, so the runner, the terminal and a direct write with a key all meet the same rule. The rules are those the router keeps for one kind of record, such as a pre-registration, a bet, a hand-off, a goal, a worker, a time box and a raw source. The agents also concluded that where the tables cannot judge what a folder judges, they refuse: a signing key and a role's permissions are not made active on Postgres for now, because the tables check no signature and hold no limit to measure a permission by. Not built on main.",
+  "why": "A folder's rules are kept by the router, and a write on Postgres does not pass it. Tried on a local Postgres, a test's results were saved though nobody had registered the test, which a folder refuses under EE-220. Torian was asked on 2026-12-27 as number 10 of a list: \"New, Postgres rules: may the database refuse the same writes a business folder refuses, for you as well as the AI? For example, nobody could add results to a test before it's registered.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Torian was not told that no signing key and no role's permissions can be made active on Postgres until the tables can judge them. Keeping the rules only in the code that calls the database was turned down, because a direct write with a key would pass them by.",
+  "status": "in-force",
+  "related": [
+    "EE-220",
+    "EE-221",
+    "EE-546"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/router/router.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/pre-registration.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A write the router refuses in a business folder that goes live on Postgres, by the runner, the terminal or a direct write with a key.",
+    "owner": "L4"
+  }
+}

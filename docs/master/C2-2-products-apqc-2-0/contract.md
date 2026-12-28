@@ -7,6 +7,8 @@ A page of the Products view. It holds where each record type of Products is owne
 ## 4. Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by a checker script that ran outside the repository on 2026-12-15; that check in the repository is not built.
+In a business folder each record is a file, placed as the last column says; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -14,16 +16,18 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | product | 2.1.1.3, 2.1.1.4, 2.1.1.6, 2.1.2.2, 2.1.2.3, 2.1.2.4, 2.1.3.4, 2.1.4.4, 2.1.4.5, 2.1.4.6, 2.1.4.7 | 2.1 | 2.1 | product-development-program.json, keyed section |
 | version-scope | 2.1.1.5, 2.1.2.1, 2.1.2.2 | 2.1 | 2.1 | product-development-program.json, keyed section |
 | ip-asset (moved from External relationships (decided)) | 2.1.3.1, 2.1.3.3 | 2.1.3 | 2.1 (lifted) | product-development-program.json, keyed section |
-| anatomy-input | 2.1.1.2 | 2.1.1.2 | 2.1 (lifted) | product-development-program.json, keyed section |
+| anatomy-input (dropped: it mostly repeats facts kept elsewhere, EE-615; the code still names it) | 2.1.1.2 | 2.1.1.2 | 2.1 (lifted) | product-development-program.json, keyed section |
 | anatomy-answers | 2.1.1.1 | 2.1.1.1 | 2.1 (lifted) | product-development-program/anatomy-answers/, one file per entry |
 | bill-of-materials (today the data model says supply chain; a person placed it with Products, decision PD-3) | 2.1.4.1, 2.1.4.2 | 2.1.4 | 2.1 (lifted) | product-development-program.json, keyed section |
 | requirement (moved from Strategy (decided); route foundation/requirements retired in the design) | 2.2.3.1, 2.2.3.2 | 2.2.3 | 2.2 (lifted) | product-ideas.json, keyed section |
 | technology-assessment (schema not built) | 2.2.1.1, 2.2.1.2, 2.2.1.3 | 2.2.1 | 2.2 (lifted) | product-ideas.json, keyed section |
 | bug (data model says products; C2.1's boundary table named Customer service) | 2.3.1.11, 2.3.1.12 | 2.3.1 | 2.3 (lifted) | product-development/bugs/, one file per entry |
-| work-item (schema not built) | 2.3.1.1, 2.3.1.8, 2.3.1.9, 2.3.1.12 | 2.3.1 | 2.3 (lifted) | product-development/work-items/, one file per entry |
+| work-item (dropped: build work is kept on the project record, and a new type is added only if something does not fit, EE-615; the code still names it) | 2.3.1.1, 2.3.1.8, 2.3.1.9, 2.3.1.12 | 2.3.1 | 2.3 (lifted) | product-development/work-items/, one file per entry |
 | warranty-policy (schema not built) | 2.3.1.5, 2.3.4.1, 2.3.4.2, 2.3.4.4 | 2.3 | 2.3 | product-development.json, keyed section |
 
 The checker test confirms that if 2.3.2.4 also wrote requirement, T8 would put its owner at 2.0. In this draft 2.3.2.4 finalizes criteria on the capability instead.
+
+Only a person marks a product or a capability live or retired, or Naive within a limit the business has set. An agent may propose the step, and its attempt is held (EE-610). The code does not hold this yet: any write may set either status.
 
 ## 5. The level 1 boundary
 
@@ -67,7 +71,7 @@ The checker test confirms that if 2.3.2.4 also wrote requirement, T8 would put i
 | Input | team-plan | Human capital (7.0) | 8 | 2.3.1 |
 | Input | relationship | 0 | 30 | 2.1.2, 2.3.2, 2.3.5 |
 | Control | decision rights, publication policy, venture phase, the term engine (EE-095), obligations | venture (0) and Risk and compliance | | see the process contracts |
-| Output | product, product-capability, requirement, version-scope, ip-asset, bill-of-materials, bug, warranty-policy, work-item | Products | | read by Strategy, Marketing and Sales, Customer service, IT, Supply chain, Finance, Capabilities, External relationships |
+| Output | product, product-capability, requirement, version-scope, ip-asset, bill-of-materials, bug, warranty-policy | Products | | read by Strategy, Marketing and Sales, Customer service, IT, Supply chain, Finance, Capabilities, External relationships |
 | Output (key documents, Compiled) | product roadmap (from capabilities and version scopes), product specification, market study | Products | | B9 |
 | Mechanism | products agent, code, the founder (person-only acts) | | | |
 
@@ -108,7 +112,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO14 | 2.3.3 | materials, equipment and systems | Supply chain (4.0), owner of purchase-order; Assets (10.0), owner of fixed-asset; IT (8.0), owner of connection |
 | RO15 | 2.3.3 | engineering or process change | IT (8.0), owner of change-request (8.6.3 writes it); Capabilities (13.0), owner of process |
 | RO16 | 2.3.3 | install and validate delivery | IT (8.0), software-release (8.6.4, 8.6.5); Service delivery (5.0) |
-| RO17 | 2.3.4 | supplier warranty terms | Supply chain (4.0), owner of supplier contracts (contracts split by counterparty role) |
+| RO17 | 2.3.4 | supplier warranty terms | Supply chain (4.0), owner of supplier; the terms go on the contract, one record type for everyone outside the business, kept by External relationships (12.0) (EE-615) |
 | RO18 | 2.3.4 | communicate the warranty | Marketing and Sales (3.0), owner of marketing-message; Customer service (6.0), owner of support-policy |
 | RO19 | 2.3.5 | recall procedure and hazards | Capabilities (13.0), owner of process; Risk and compliance (11.0), owner of risk; Customer service (6.0) runs a recall (6.4) |
 
@@ -118,9 +122,9 @@ Requests from other functions that Products answers are listed in each asking fu
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | work-item | decided: a work item is a need and 2.3.1 writes it; read by 2.1.2, 2.3.3 and Capabilities 13.2.3 | 2.3 (writers 2.3.1.1, .8, .9, .12) | new record type, transactional, one file per item in product-development/work-items/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | warranty-policy | 2.3.4 output; read by Customer service 6.3.2 and 6.5.4 | 2.3 (writers 2.3.1.5, 2.3.4.1, .2, .4) | new record type, a keyed map per product in the product-development master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | technology-assessment | 2.2.1 output; read by 2.2.2 | 2.2 (writers 2.2.1.1 to 2.2.1.3) | new record type, a keyed map per technology in the product-ideas master record; replaces the unowned knowledge-sources read | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | work-item | decided: a work item is a need and 2.3.1 writes it; read by 2.1.2, 2.3.3 and Capabilities 13.2.3 | 2.3 (writers 2.3.1.1, .8, .9, .12) | new record type, transactional, one file per item in product-development/work-items/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms); replaced 2026-12-26: reuse the project record, and add a new type only if something does not fit (EE-615) |
+| N2 | warranty-policy | 2.3.4 output; read by Customer service 6.3.2 and 6.5.4 | 2.3 (writers 2.3.1.5, 2.3.4.1, .2, .4) | new record type, a record of its own, a keyed map per product | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | technology-assessment | 2.2.1 output; read by 2.2.2 | 2.2 (writers 2.2.1.1 to 2.2.1.3) | new record type, a record of its own, a keyed map per technology; replaces the unowned knowledge-sources read | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | product-capability | read 25 times across Naive, produced 0 times | 2.0 (17 writers in all three groups) | B5 step 5 quick path: the activities that create, design, finalize, launch and retire a capability declare the write; status needs a proposed value (schema change, not built) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | version-scope | record type with no writer and no reader today | 2.1 (writers 2.1.1.5, 2.1.2.1, 2.1.2.2) | B5 step 5 quick path: launch planning declares the write; 2.3.3 and IT's software-release read it | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
@@ -160,7 +164,7 @@ The light fold had one To re-derive item (row 1). Rows 2 to 7 settle its table o
 | 2. 2.1.1 should declare version-scope (light fold 2.2) | 2.1.1.5 writes target dates on the version scope; 2.1.2.1 writes the scope and the founder commits it; 2.1.2.2 marks it shipped. Owner 2.1 by T8 (need N5). (drafted, person confirms) |
 | 3. 2.1.3 has no output of its own (light fold 2.2) | ip-asset moves to Products (decided): 2.1.3.1 and 2.1.3.3 write it, owner 2.1. Regulatory duties go to Risk and compliance as requests RO5 and RO6. (drafted, person confirms) |
 | 4. 2.2.1 research findings as evidence on Strategy's records (light fold 2.2) | Writing Strategy's records from Products would move their owner to the venture by T8. 2.2.1 writes its own technology-assessment (N3) and feasibility on proposed capabilities. (drafted, person confirms) |
-| 5. 2.2.3 writes requirement (decided); 2.3.1 writes product-capability and anatomy-answers (light fold 2.2) | requirement: writers 2.2.3.1 and 2.2.3.2, owner 2.2; 2.3.2.4 finalizes criteria on the capability, not on the requirement, so the owner stays 2.2. anatomy-answers is written by 2.1.1.1, because Product Anatomy judges the portfolio; 2.3.1 writes product-capability, work items and bugs. (drafted, person confirms) |
+| 5. 2.2.3 writes requirement (decided); 2.3.1 writes product-capability and anatomy-answers (light fold 2.2) | requirement: writers 2.2.3.1 and 2.2.3.2, owner 2.2; 2.3.2.4 finalizes criteria on the capability, not on the requirement, so the owner stays 2.2. anatomy-answers is written by 2.1.1.1, because Product Anatomy judges the portfolio; 2.3.1 writes product-capability and bugs, and its build work is kept on the project record (EE-615). (drafted, person confirms) |
 | 6. 2.3.3 should commit version-scope as a person's act (light fold 2.2) | The commit moves to 2.1.2.1, which plans the launch; 2.3.3 ends in the person's decision that launch procedures are valid. This keeps version-scope inside 2.1. (drafted, person confirms) |
 | 7. 2.3.5 has no output of its own (light fold 2.2) | 2.3.5 ends in the founder's decision on the recall strategy, with requests for the procedure (a process record, Capabilities) and the hazards (risk, Risk and compliance). Reusing existing types comes before adding one (B5 part 3 step 7); recall itself stays with Customer service. (drafted, person confirms) |
 
@@ -187,6 +191,6 @@ The light fold had one To re-derive item (row 1). Rows 2 to 7 settle its table o
 - APQC 2.1.3.3 says patents and copyrights "are managed by Manage copyrights and patents [11062]", which is 12.4.6.1 in External relationships. With ip-asset decided for Products, 12.4.6.1 reads ip-asset and raises requests to 2.1; if it writes ip-asset, T8 moves it to the venture.
 - product-capability's status has no proposed value (live, building, retired). 2.2.2 writes proposals, so the schema needs a proposed state (not built).
 - requirement is read by IT (8.1.2, 8.1.4, 8.4.1, 8.5.1, 8.5.3 to 8.5.5) and Capabilities (13.2.3, 13.3.1). If 13.3.1 (establish quality requirements) writes requirement when C2.13 is re-derived, T8 moves requirement to the venture.
-- work-item: if IT (8.5.4) or Capabilities (13.2.3) also writes work items, T8 moves work-item to the venture. The decided line says only 2.3.1 writes it.
-- B7 names one folder per function; transactional types here sit in product-development/bugs/, product-development/work-items/ and product-development-program/anatomy-answers/. Today's routes are product/bugs and product/anatomy (a code change, not built).
+- work-item: no longer a record type of its own. Build work is kept on the project record, which Capabilities (13.2.3) writes, and a new type is added only if something does not fit (EE-615).
+- B7 names one folder per function; transactional types here sit in product-development/bugs/ and product-development-program/anatomy-answers/. Today's routes are product/bugs and product/anatomy (a code change, not built).
 - Strategy's RO6 (refine unit) and RQ1 and RQ2 (product-capability) are answered: RO6 is a trigger of 2.1.1, and product-capability has 17 declared writers.

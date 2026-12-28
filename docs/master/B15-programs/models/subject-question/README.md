@@ -17,8 +17,8 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `FallDue`, one occurrence each time: [`askId` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L162-L165) names a subject with the run it follows.
-- `Ask`, one question at a time: [`plan` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L207-L208) waits while a question of the program is open and does not name the subject.
-- The names a question is fixed with: [`questionId` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L172-L173) is made from the occurrences it names.
-- `Answer` and `Act`: [`askedAbout` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L176-L179) finds the question that names this occurrence and no other.
-- `End`: [`occurrenceRuns` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L234-L237) reads from the run log that an occurrence is settled, so its answer does not act again.
+- `FallDue`, one occurrence each time: [`askId` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L169-L172) names a subject with the run it follows.
+- `Ask`, one question at a time: [`plan` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L214-L215) waits while a question of the program is open and does not name the subject.
+- The names a question is fixed with: [`questionId` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L179-L180) is made from the occurrences it names.
+- `Answer` and `Act`: [`askedAbout` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L183-L186) finds the question that names this occurrence and no other.
+- `End`: [`occurrenceRuns` in loop.ts](../../../../../packages/naive/src/engine/loop.ts#L241-L244) reads from the run log that an occurrence is settled, so its answer does not act again.
