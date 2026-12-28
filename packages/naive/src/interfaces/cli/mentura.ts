@@ -19,7 +19,9 @@
 //                                                   one holding a strategy statement asks you to type the route;
 //                                                   [--pick <letter>] [--by <name>] accepts one of drafts kept side by side;
 //                                                   refused when the live record changed after the draft was made, until
-//                                                   [--over <version>] names the version you read
+//                                                   [--over <version>] names the version you read;
+//                                                   [--override --why <text>] makes a strategy document live before there
+//                                                   is a test plan, and keeps your reason (EE-700)
 //   mentura accept recipes/<pattern> --venture <id> [--by <name>] [--over-holdout]
 //                                                   a person accepts the held recipe tip: the one-bit holdout check runs,
 //                                                   and the tip goes live on a pass, or over a failed check with --over-holdout
@@ -306,7 +308,7 @@ if (cmd === "accept") {
   const by = opt("by") ?? process.env.MENTURA_PERSON;
   const w = await call({ venture, route: d.route, action: "write", input: page ? { text } : JSON.parse(text), actor: "person", ...(page && by ? { actor_id: by } : {}), workspace, via: "cli",
     ...(opt("over") === undefined ? {} : { base: opt("over") === "none" ? null : opt("over") }),
-    provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}) } });
+    provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}), ...(flag("override") ? { override: { by, why: opt("why") } } : {}) } });
   if (!w.ok) {
     console.error(`not accepted: ${w.error}`);
     // The live record moved on after the draft was made, so the person reads both before they say yes again.
