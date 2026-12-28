@@ -136,6 +136,7 @@
     "decision-names-a-person",
     "held-request-joins",
     "on-postgres-plan",
+    "no-held-call",
     "runs-on-postgres",
     "empty-fields-on-postgres",
     "record-tables",
