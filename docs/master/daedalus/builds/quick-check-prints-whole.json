@@ -1,0 +1,37 @@
+{
+  "id": "quick-check-prints-whole",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-515",
+    "EE-703"
+  ],
+  "no_design": "It corrects how the quick check ends. It stopped its own process before a pipe had taken everything it printed, so a program that read a long plan or list got it cut off. What it selects and prints does not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-515",
+        "case": "a plan longer than a pipe holds reaches the program that reads it whole",
+        "test": "packages/daedalus/scripts/quick-check-pipe-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "a list longer than a pipe holds reaches the program that reads it whole",
+        "test": "packages/daedalus/scripts/quick-check-pipe-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/quick-check-pipe-test.ts"
+    ],
+    "skeleton": "f16c134c74b36e0a693a220d15cc2badaf79e3ca",
+    "frozen": [
+      "packages/daedalus/scripts/quick-check-pipe-test.ts"
+    ],
+    "agreed_by": "EE-515"
+  }
+}
