@@ -193,6 +193,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-programs-named-waits-test.ts": plain("builds programs that wait for named records and counts which one change starts; it compares ids and field values and reads no term"),
   "packages/naive/src/checks/check-programs-one-write-test.ts": plain("counts the runs one write starts, over programs it builds; it compares ids and reads no term"),
   "packages/naive/src/checks/check-programs-handed-on-test.ts": plain("builds programs that change one field in states they name and reads back which clash; it compares ids and state names and reads no term"),
+  "packages/naive/src/checks/check-programs-change-after-test.ts": plain("builds programs that ask for a change to a record and close the request, and reads back which are refused; it compares ids and reads no term"),
+  "packages/naive/src/engine/program/change-after-test.ts": plain("runs a process that asks for a change to a record it handed on, and one that answers; it compares states and texts and reads no term"),
   "packages/naive/src/engine/program/handed-on-test.ts": plain("runs one process whose record is handed on while its answer is on the way; it compares states and texts and reads no term"),
   "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts": plain("builds programs that list a type or write it and reads back which clash; it compares ids and reads no term"),
   "packages/naive/src/checks/check-programs-listed-writes-test.ts": plain("builds programs that list a type, write it or wait for one of its fields and reads back which clash and which start each other; it compares ids and field names and reads no term"),

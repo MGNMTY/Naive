@@ -1,0 +1,89 @@
+{
+  "id": "change-answered",
+  "realizes": [
+    "B15",
+    "B8"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-609",
+    "EE-646",
+    "EE-654",
+    "EE-698"
+  ],
+  "no_design": "It adds one state to a request, answered, and three tasks a program may use, on the shape EE-654 agreed. The loop it makes, a change asked for, looked at and asked for again, has a checked model, change-after, and a run walked from start to end on its page. The code came before this record. It was written on 2026-12-27: the name of such a request from 03:15Z, two minutes before Torian agreed the change at 03:17Z, and the rest from 04:18Z. The tests were kept apart from the code and committed four minutes before it, but on a branch nobody else could see, so nothing on record shows that they failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Activity.ts",
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a change is asked for once, and a second one while the request is open is said in the same request",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a request worded again while the work was under way is not closed on the older words",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a request stays open while its work was refused, and the next run does it",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change after an answer is asked for again under the next number",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "where no later process changes the record, its owner is asked, and their yes closes the request",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "only a request for a change may be answered by Naive's own code; a person still settles every other one",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an agent that is not Naive's own code can't close one",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a type nobody closes is refused, and so is one two processes close",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a process that closes what nobody asks for is refused",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two processes may each close for records of their own",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-change-after-test.ts",
+      "packages/naive/src/engine/program/change-after-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-change-after-test.ts",
+      "packages/naive/src/engine/program/change-after-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ",
+    "models": [
+      "change-after"
+    ]
+  }
+}
