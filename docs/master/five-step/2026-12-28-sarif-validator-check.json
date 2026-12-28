@@ -1,0 +1,62 @@
+{
+  "id": "2026-12-28-sarif-validator-check",
+  "date": "2026-12-28",
+  "about": "Microsoft's validator runs on the SARIF log of Daedalus's rule runs as one extra check beside our own tests (EE-735, EE-734). It follows the build sarif-rule-runs and stands on it. Question: does an outside validator accept the log our mapping writes? Delete: nothing. Simplify: one test builds the log for the real registry, hands it to @microsoft/sarif-multitool's validate command through the process service, and reads the validator's own SARIF output; it refuses any result at error or warning, and holds the notes it accepts on a list by rule id, each with its reason, that may only shrink. To pass, the log gains the tool's informationUri, which the validator asks for at warning. Accelerate: none. Automate: the test is a step of node test.ts. It does not replace our own tests: in the agent's trial the validator caught one of three planted faults. For later builds, to be named on the roadmap: the check against the OASIS schema file, a result for each single finding, ESLint's findings, baselines and waivers, and the claim of conformance.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "Gains the test that runs the validator, the list of accepted notes, and the tool's informationUri in the mapping."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "One dependency, @microsoft/sarif-multitool (EE-735)."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock follows the dependency."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Every technology Naive uses is registered with its version (EE-355)."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The list of accepted notes is a baseline that may only shrink and is registered there (EE-409)."
+    },
+    {
+      "paths": "docs/master/A2-terms/models/baseline/README.md",
+      "verdict": "keep",
+      "why": "Two pinned line numbers into preflight-baselines.ts move by one, numbers only."
+    },
+    {
+      "paths": "docs/master/kernel/models/node-test/README.md",
+      "verdict": "keep",
+      "why": "One pinned line number into preflight-baselines.ts moves by one, numbers only."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "A line registers the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/sarif-validator-check.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The standing item lists the build."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    }
+  ]
+}
