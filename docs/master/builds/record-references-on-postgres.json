@@ -1,0 +1,61 @@
+{
+  "id": "record-references-on-postgres",
+  "realizes": [
+    "B2",
+    "B18"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-546",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: the check on references that is on main since #1874 reads a business from its folder, and this lets it read the same records from the database the person signs in to. Its test and its code were made together on 2026-12-26 in one commit, b2b093b9aa, so nothing shows that the failing test came first. The two commits here were cut from it later. EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B18",
+        "case": "a business whose references all find their records passes in a database in the words it passes with in a folder",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a value that points at nothing, a type kept in another system and a reference nothing resolves are said in the same words",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record taken back, a draft that waits and a record of another business in the same database are not held",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record the signed-in person may not read is said to be unseen, whether it is there or not, and never called missing",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "without a key, a database or an answer it cannot run, and it prints neither the key nor the address",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a child business inside its parent's folder neither holds a record for its parent nor is judged as its parent",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-references-places-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/check-record-references-places-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
