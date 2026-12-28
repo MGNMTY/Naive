@@ -51,6 +51,6 @@
     "frozen": [
       "packages/naive/src/checks/check-document-sources-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh"
+    "agreed_by": "EE-746"
   }
 }
