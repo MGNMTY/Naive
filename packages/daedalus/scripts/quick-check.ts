@@ -23,6 +23,7 @@ import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
 import { cheap, exclusive, run, shardsFor, steps, type Step } from "../../../test.ts";
+import { failedLines } from "./failed-lines.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
@@ -306,7 +307,7 @@ const workers = Math.max(1, Math.floor(Number(process.env.TEST_WORKERS) || avail
 const report = (name: string, { ok, output }: { ok: boolean, output: string }) => {
   if (!ok) failed++;
   console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
-  if (!ok) console.log(output.trim().split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l)).slice(0, 12).map((l) => `      ${l}`).join("\n"));
+  if (!ok) console.log(failedLines(output, 12).map((l) => `      ${l}`).join("\n"));
 };
 const runAll = async (list: typeof plan, size: number) => {
   let next = 0;
