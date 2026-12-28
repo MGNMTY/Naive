@@ -51,14 +51,6 @@
     "frozen": [
       "packages/naive/src/engine/program/door-migration-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6",
-    "corrections": [
-      {
-        "file": "packages/naive/src/engine/program/door-migration-test.ts",
-        "at": "418f3465051732ab2f80565b5a410852df3d540c",
-        "what": "A wrong example. Two cases wrote a budget as Finance's agent and expected it live at once, and an agent's change to a budget now waits for a person (build budget-held). The cases write it as the founder, as the case before them does. Every assertion is as it was.",
-        "agreed_by": "EE-689"
-      }
-    ]
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6"
   }
 }
