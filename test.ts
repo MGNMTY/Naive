@@ -965,7 +965,7 @@ for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Er
 // so its time is the longest of its four workers, not the sum.
 export const WORKERS_PER_SHARD = 4;
 
-/** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps a canary took 14 to 21 minutes, alone 8 or 9 (EE-371). */
+/** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps it slows them and itself (EE-371). */
 export const wide: ReadonlySet<string> = new Set([
   "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
   "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)"

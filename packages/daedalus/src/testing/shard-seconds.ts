@@ -1,8 +1,8 @@
-// Seconds each step took on a GitHub runner: the shortest of five runs of the merge queue on December 28, 2026
-// (52335733949, 52339987494, 52341429648, 52344626459 and 52335729132), from the pass lines in their shard logs. The
-// shortest, because a step beside a canary takes up to three times as long, and a canary now has a machine to itself.
-// The two canaries hold the time they take alone on four cores, measured the same day. The logs aren't kept here, so
-// nothing holds a weight to its line; a wrong one only makes the shards less even, and shard-balance-test.ts limits that.
+// Planning weights: about how many seconds each step takes on a GitHub runner, taken from the pass lines of five runs of the
+// merge queue on December 28, 2026 (52335733949, 52339987494, 52341429648, 52344626459 and 52335729132). Each is the
+// shortest of the five, because a step beside a canary takes longer, and a canary now has a machine to itself.
+// The two canaries hold about what one takes alone on four cores. The logs aren't kept here, so nothing holds a weight to
+// its line; a wrong one changes no result and only makes the shards less even, and shard-balance-test.ts limits that.
 // A step with no entry is a short one.
 export const SHARD_SECONDS = {
   "sourceRun": "52335733949",
