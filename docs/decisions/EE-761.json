@@ -1,0 +1,21 @@
+{
+  "id": "EE-761",
+  "date": "2026-12-28",
+  "decision": "The Capabilities function shows nine more documents, all filled from the business's records.\n\nWhat Torian agreed: the nine are the project charter, the status report, the closeout report, the stakeholder register, measure definitions, measure readings, the benchmarking report, knowledge articles and the root cause analysis. The procedures document also shows a process's new details.\n\nNot built on main: the nine documents and the addition to the procedures document.",
+  "why": "On 2026-12-28 at 16:36Z the agent asked, as number 69 of a list that says \"I recommend yes to all\": \"show nine more documents, all filled from the records? They are the project charter, status report and closeout report, the stakeholder register, measure definitions, measure readings, the benchmarking report, knowledge articles and the root cause analysis. The procedures document would also show a process's new details.\" (cmsg_01TRojivaFzywKqAKrsycdv88ArByCs4EqMu4znynz8cAu). At 18:03Z the agent named the open numbers again and wrote: \"I recommend yes to each.\" (cmsg_01TRojivaFzywKqAKrsycdv8BTEnxQKbLKb8xkGoVj7KLV). At 18:16Z Torian answered: \"Go to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NKAGMyCKthmz2JZdKnckUz).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "One of the nine documents holds something no record holds, or a tenth document is added on the strength of this decision.",
+    "owner": "F-master"
+  }
+}
