@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/src/essence/README.md",
+  "anchor": "ed66d21061f61f98",
+  "owner": "F-standards",
+  "text": "- A build record has no field for buy or build, for the outside systems it talks to, or anything that ranks it (not built)."
+}

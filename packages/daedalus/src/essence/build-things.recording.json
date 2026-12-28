@@ -1,0 +1,43 @@
+{
+  "use": "essence-build-things",
+  "who": "a builder who wants to know where a change stands",
+  "wants": "A builder reads the state of each build of a change, and what is still in the way",
+  "commit": "a66ff8aab19a7b92ad43621d9adb1bbf7eb3840e",
+  "changed": false,
+  "at": "2026-12-28T08:23:46.786Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I ask where a change with no code stands, and it says it is not a build",
+      "at": [
+        "state"
+      ],
+      "did": "node packages/daedalus/src/essence/state.ts --base HEAD --head HEAD",
+      "exit": 0,
+      "saw": "not a build (nothing changed): it has none of the four things",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask where this change stands without naming its pull request",
+      "at": [
+        "state"
+      ],
+      "did": "node packages/daedalus/src/essence/state.ts --base origin/main --head HEAD",
+      "exit": 0,
+      "saw": "essence-states\n  Requirement Item: (no state)   Software System Element: (no state)   Task: Identified\n  GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there\n  Requirement Item::Identified: its value is clear: the plan line its record names is not on main\n  Requirement Item::Described: it is described clearly and consistently: a view it realizes is not on main and verified\n  Requirement Item::Described: it is justified as necessary: not judged yet, because an earlier gate fails\n  Requirement Item::Described: its impact is understood: not judged yet, because an earlier gate fails\n  Requirement Item::Described: it can be tested: not judged yet, because an earlier gate fails\n  Requirement Item::Implemented: it is developed and tested as agreed: not judged yet, because an earlier gate fails\n  Requirement Item::Implemented: a version with it is available: the tests have not passed on its pushed head\n  Requirement Item::Verified: tests of acceptable quality were run: the independent verifier has not passed its head\n  Requirement Item::Verified: the report is kept: it is not on main\n  Software System Element::Identified: its place in the system is clear: no plan line on main names its files\n  Software System Element::Interfaces Agreed: its interfaces are defined and agreed: not judged yet, because an earlier gate fails\n  Software System Element::Developed: it conforms to its interfaces: not judged yet, because an earlier gate fails\n  Software System Element::Developed: it passes its tests: the tests have not passed on its pushed head\n  Software System Element::Ready: all the required testing is complete: the independent verifier has not passed its head\n  Software System Element::Ready: it is available for use: it is not on main\n  Task::In Progress: a builder has accepted it: nobody holds its claim\n  Task::Done: its finish condition is met as agreed: it is not on main with its acceptance tests passing",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I mistype the pull request number",
+      "at": [
+        "state"
+      ],
+      "did": "node packages/daedalus/src/essence/state.ts --pr abc",
+      "exit": 1,
+      "saw": "refused (usage): --pr is a pull request number: got \"abc\"",
+      "missing": []
+    }
+  ]
+}
