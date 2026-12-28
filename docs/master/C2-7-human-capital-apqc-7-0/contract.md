@@ -227,3 +227,10 @@ Outbound: what a process asks of another function's owner when its result needs 
 - F8. The brief says function 12 owns relationships; T8 over one relationship kind written by 3, 7 and 12 gives the venture. The brief's statement is the one that changes.
 - F9. meeting-obligation is one type in C4 and in the decided split; the owners decided per counterparty hold under T8 only if each part is its own record type, as drafted here. Contracts are not split: one record type, contract, holds every agreement with anyone outside the business, and External relationships keeps it. An employee's terms stay in Human capital's employment-contract (EE-615).
 
+## Folded out of this view
+
+- The light fold's target-output table is replaced by the processes page and the contract page. Its row sending 7.7.2 to an IT service request is corrected: an employee's inquiry is an employee case.
+- The "To re-derive" list is closed. Its four items are resolved on the contract page, section 10.
+- The draft's list of four person choices is replaced by the table of rule results under Decisions. The draft had Risk and compliance hold every HR policy; 7.1.2.10 writes them, and requests RQ4 to RQ8 and RO4 are withdrawn.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
+- Earlier folds: old section links were renamed to view links, and the confirmed owner of one-on-one obligations was added.

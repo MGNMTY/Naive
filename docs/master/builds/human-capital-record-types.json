@@ -4,7 +4,15 @@
     "C2.7"
   ],
   "five_step": "2026-12-23-first-functions",
-  "decisions": [],
+  "decisions": [
+    "EE-483",
+    "EE-633",
+    "EE-648",
+    "EE-663",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "The record types are data that already existing generators turn into schemas, modules, node kinds and routes. They add two lifecycles, opening and mirror, whose charts and models stand in the Human Capital view. The first failing tests were committed before the types, but they were changed several times since, the last time after the types were built, and the commit named here as the skeleton is that last one. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],

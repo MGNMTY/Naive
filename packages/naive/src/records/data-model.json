@@ -7834,7 +7834,7 @@
         {
           "field": "business_side.delegation",
           "to": "delegation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "notices[].obligation",
@@ -8660,12 +8660,12 @@
         {
           "field": "equity_grants",
           "to": "ownership",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "founder_agreement",
           "to": "founder-agreement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "depends_on[].check",

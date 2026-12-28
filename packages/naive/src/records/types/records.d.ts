@@ -12476,6 +12476,8 @@ export type Ownership = {
     agreement?: string;
   }[];
   grants: {
+    /** Names this grant, so an employment contract can point at it */
+    id?: string;
     holder: string;
     class: string;
     amount: number;

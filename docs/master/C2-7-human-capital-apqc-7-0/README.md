@@ -103,32 +103,32 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `org-unit` | Register | 7.1.2 | 7.1 | [org-unit.json](kinds/org-unit.json) |
-| `skill` | Register | 7.1.4 | 7.1 | [skill.json](kinds/skill.json) |
-| `training-plan` | Document | 7.3 | 7.3 | [training-plan.json](kinds/training-plan.json) |
-| `timesheet` | Request | 7.7.6 | 7.7 | [timesheet.json](kinds/timesheet.json) |
-| `shift-schedule` | Document | 7.7.6 | 7.7 | [shift-schedule.json](kinds/shift-schedule.json) |
-| `assessment-tool` | Register | 7.2.3 | 7.2 | [assessment-tool.json](kinds/assessment-tool.json) |
-| `background-check` | Request | 7.2.5 | 7.2 | [background-check.json](kinds/background-check.json) |
-| `bargaining-round` | Case | 7.4.2 | 7.4 | [bargaining-round.json](kinds/bargaining-round.json) |
-| `benefit-claim` | Mirror | 7.5.2 | 7.5 | [benefit-claim.json](kinds/benefit-claim.json) |
-| `benefit-enrollment` | Mirror | 7.5.2 | 7.5 | [benefit-enrollment.json](kinds/benefit-enrollment.json) |
-| `career-plan` | Document | 7.3.3 | 7.3 | [career-plan.json](kinds/career-plan.json) |
-| `compensation-plan` | Document | 7.5 | 7.5 | [compensation-plan.json](kinds/compensation-plan.json) |
-| `departure` | Case | 7.6.2 | 7.6 | [departure.json](kinds/departure.json) |
-| `employee-certificate` | Register | 7.3.4 | 7.3 | [employee-certificate.json](kinds/employee-certificate.json) |
-| `employee-journey` | Document | 7.1.1 | 7.1 | [employee-journey.json](kinds/employee-journey.json) |
-| `employee-suggestion` | Case | 7.7.9 | 7.7 | [employee-suggestion.json](kinds/employee-suggestion.json) |
-| `employer-promise` | Document | 7.1.1 | 7.1 | [employer-promise.json](kinds/employer-promise.json) |
-| `employment-contract` | Commitment | 7.0 | 7.0 | [employment-contract.json](kinds/employment-contract.json) |
-| `inclusion-plan` | Document | 7.1.2 | 7.1 | [inclusion-plan.json](kinds/inclusion-plan.json) |
-| `job-family` | Register | 7.1.2 | 7.1 | [job-family.json](kinds/job-family.json) |
-| `job-requisition` | Opening | 7.0 | 7.0 | [job-requisition.json](kinds/job-requisition.json) |
-| `leave-of-absence` | Request | 7.6.2 | 7.6 | [leave-of-absence.json](kinds/leave-of-absence.json) |
-| `performance-review` | Document | 7.3.2 | 7.3 | [performance-review.json](kinds/performance-review.json) |
-| `recruiting-event` | Program | 7.2.2 | 7.2 | [recruiting-event.json](kinds/recruiting-event.json) |
-| `succession-plan` | Document | 7.3.3 | 7.3 | [succession-plan.json](kinds/succession-plan.json) |
-| `work-assignment` | Request | 7.6.3 | 7.6 | [work-assignment.json](kinds/work-assignment.json) |
+| `org-unit` | Register | 7.1.2 | 7.1 | [contract](kinds/org-unit.json) |
+| `skill` | Register | 7.1.4 | 7.1 | [contract](kinds/skill.json) |
+| `training-plan` | Document | 7.3 | 7.3 | [contract](kinds/training-plan.json) |
+| `timesheet` | Request | 7.7.6 | 7.7 | [contract](kinds/timesheet.json) |
+| `shift-schedule` | Document | 7.7.6 | 7.7 | [contract](kinds/shift-schedule.json) |
+| `assessment-tool` | Register | 7.2.3 | 7.2 | [contract](kinds/assessment-tool.json) |
+| `background-check` | Request | 7.2.5 | 7.2 | [contract](kinds/background-check.json) |
+| `bargaining-round` | Case | 7.4.2 | 7.4 | [contract](kinds/bargaining-round.json) |
+| `benefit-claim` | Mirror | 7.5.2 | 7.5 | [contract](kinds/benefit-claim.json) |
+| `benefit-enrollment` | Mirror | 7.5.2 | 7.5 | [contract](kinds/benefit-enrollment.json) |
+| `career-plan` | Document | 7.3.3 | 7.3 | [contract](kinds/career-plan.json) |
+| `compensation-plan` | Document | 7.5 | 7.5 | [contract](kinds/compensation-plan.json) |
+| `departure` | Case | 7.6.2 | 7.6 | [contract](kinds/departure.json) |
+| `employee-certificate` | Register | 7.3.4 | 7.3 | [contract](kinds/employee-certificate.json) |
+| `employee-journey` | Document | 7.1.1 | 7.1 | [contract](kinds/employee-journey.json) |
+| `employee-suggestion` | Case | 7.7.9 | 7.7 | [contract](kinds/employee-suggestion.json) |
+| `employer-promise` | Document | 7.1.1 | 7.1 | [contract](kinds/employer-promise.json) |
+| `employment-contract` | Commitment | 7.0 | 7.0 | [contract](kinds/employment-contract.json) |
+| `inclusion-plan` | Document | 7.1.2 | 7.1 | [contract](kinds/inclusion-plan.json) |
+| `job-family` | Register | 7.1.2 | 7.1 | [contract](kinds/job-family.json) |
+| `job-requisition` | Opening | 7.0 | 7.0 | [contract](kinds/job-requisition.json) |
+| `leave-of-absence` | Request | 7.6.2 | 7.6 | [contract](kinds/leave-of-absence.json) |
+| `performance-review` | Document | 7.3.2 | 7.3 | [contract](kinds/performance-review.json) |
+| `recruiting-event` | Program | 7.2.2 | 7.2 | [contract](kinds/recruiting-event.json) |
+| `succession-plan` | Document | 7.3.3 | 7.3 | [contract](kinds/succession-plan.json) |
+| `work-assignment` | Request | 7.6.3 | 7.6 | [contract](kinds/work-assignment.json) |
 
 Every contract gives each event one sender by the same rule:
 
@@ -142,16 +142,7 @@ The code holds this too: none of these kinds has an event open to `anyone` in th
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
-| Model | Design config | Bug config |
-|---|---|---|
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
-| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
-| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
-| [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
-| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
-| [Opening](../D2-element-and-record-type-modules-in-effect/models/record-types/Opening.tla) | Opening-design.cfg holds | Opening-anyone.cfg breaks AgentNeverMoves |
-| [Mirror](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror.tla) | Mirror-design.cfg holds | Mirror-anyone.cfg breaks AgentNeverMoves |
+Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla), [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), [Opening](../D2-element-and-record-type-modules-in-effect/models/record-types/Opening.tla) and [Mirror](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror.tla).
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
@@ -325,138 +316,139 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 The record types below answer only the questions whose answer is their own.
 The [shared gap table](../README.md#shared-gap-table-for-record-types) answers the rest.
+The rules they name are [the seven rules for two records about the same thing](../README.md#rules-for-two-records-about-the-same-thing).
 
 ### Gap table for the `assessment-tool` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same skill judged for the same job; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same skill judged for the same job; a new version follows rule 2 |
 
 ### Gap table for the `background-check` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same candidate and the same opening ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same candidate and the same opening |
 
 ### Gap table for the `bargaining-round` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same body and the same topics while the first round runs ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same body and the same topics while the first round runs |
 
 ### Gap table for the `benefit-claim` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | rule 6: `answer_due.on` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 7 | answered | rule 7: the provider is the named source, and it corrects a mistake ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 10 | answered | rule 5, for the same claim by the provider's own number ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 5 | answered | [rule 6](#gap-table): `answer_due.on` is the last day |
+| 7 | answered | [rule 7](#gap-table): the provider is the named source, and it corrects a mistake |
+| 10 | answered | [rule 5](#gap-table), for the same claim by the provider's own number |
 
 ### Gap table for the `benefit-enrollment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | rule 6: `confirm_by` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 7 | answered | rule 7: the provider is the named source, and it corrects a mistake ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 10 | answered | rule 5, for the same choice by the provider's own number ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 5 | answered | [rule 6](#gap-table): `confirm_by` is the last day |
+| 7 | answered | [rule 7](#gap-table): the provider is the named source, and it corrects a mistake |
+| 10 | answered | [rule 5](#gap-table), for the same choice by the provider's own number |
 
 ### Gap table for the `career-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same person; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same person; a new version follows rule 2 |
 
 ### Gap table for the `compensation-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same people on the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same people on the same days; a new version follows rule 2 |
 
 ### Gap table for the `departure` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for one person who is already leaving ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for one person who is already leaving |
 | 11 | answered | until the last day it can be called off with the other side's yes, and afterwards the founder is asked ([when somebody who is leaving stays](processes-7-6.md#when-somebody-who-is-leaving-stays)) |
 
 ### Gap table for the `employee-certificate` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same person, title and issuer; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same person, title and issuer; a new version follows rule 2 |
 
 ### Gap table for the `employee-journey` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same way through the business for the same people; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same way through the business for the same people; a new version follows rule 2 |
 
 ### Gap table for the `employee-suggestion` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 3, for the same idea sent in again; `earlier` names the first, and each person gets an answer ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 3](#gap-table), for the same idea sent in again; `earlier` names the first, and each person gets an answer |
 
 ### Gap table for the `employer-promise` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same people; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same people; a new version follows rule 2 |
 
 ### Gap table for the `employment-contract` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | rule 6: `offer_until` is the last day ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
-| 10 | answered | rule 1, for the same person or group and the same job on the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 5 | answered | [rule 6](#gap-table): `offer_until` is the last day |
+| 10 | answered | [rule 1](#gap-table), for the same person or group and the same job on the same days; a new version follows rule 2 |
 
 ### Gap table for the `inclusion-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same aim for the same people over the same days; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same aim for the same people over the same days; a new version follows rule 2 |
 
 ### Gap table for the `job-family` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same jobs ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same jobs |
 
 ### Gap table for the `job-requisition` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same seat ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same seat |
 
 ### Gap table for the `leave-of-absence` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 4, for one person with days that overlap ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 4](#gap-table), for one person with days that overlap |
 
 ### Gap table for the `performance-review` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same person and the same period ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same person and the same period |
 
 ### Gap table for the `recruiting-event` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same event ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same event |
 
 ### Gap table for the `succession-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same role; a new version follows rule 2 ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](#gap-table), for the same role; a new version follows rule 2 |
 
 ### Gap table for the `work-assignment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 4, for one person with days that overlap ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 4](#gap-table), for one person with days that overlap |
 
 ## Open work
 
@@ -466,11 +458,3 @@ The [shared gap table](../README.md#shared-gap-table-for-record-types) answers t
 - The refusals and checks of conditions HC-2 to HC-8.
 - Gap rows 7, 10 and 11.
 - Not built: calling a departure off with the other side's yes, the list of steps to undo, and asking the founder once a last day has passed (EE-663) (owner F-master).
-
-## Folded out of this view
-
-- The light fold's target-output table is replaced by the processes page and the contract page. Its row sending 7.7.2 to an IT service request is corrected: an employee's inquiry is an employee case.
-- The "To re-derive" list is closed. Its four items are resolved on the contract page, section 10.
-- The draft's list of four person choices is replaced by the table of rule results under Decisions. The draft had Risk and compliance hold every HR policy; 7.1.2.10 writes them, and requests RQ4 to RQ8 and RO4 are withdrawn.
-- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
-- Earlier folds: old section links were renamed to view links, and the confirmed owner of one-on-one obligations was added.
