@@ -61,7 +61,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-one-write-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "280662e03faeee02a54ad39c916c37e31edfa0fe",
     "frozen": [
       "packages/naive/src/checks/check-programs-one-write-test.ts"
     ],
