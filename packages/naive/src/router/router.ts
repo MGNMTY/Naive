@@ -78,7 +78,7 @@ import { readFlag as freshnessFlag } from "../engine/freshness.ts";
 import { PROJECTOR, actingCall, isProjector, itemId, mayReadItem, mayReadSome } from "./acting.ts";
 import { asOfStore, cutFor, inEval, observedBy, refusal as asOfRefusal } from "./reads-as-of.ts";
 import { writeCheckEffect } from "./write-check.ts";
-import { agentClaimingPerson, checkPlan, gateWriteEffect, harnessLinksOf, heldDraft, ledgerHook, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
+import { agentClaimingPerson, checkPlan, gateWriteEffect, harnessLinksOf, heldDraft, ledgerHook, liveWaitOfWrite, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
 // Appends (packages/naive/src/router/appends.ts): one hash-chained line added to a log route, such as the detection ledger.
 import "../platform/graph/timeline.ts";
 import { appendLineEffect } from "./appends.ts";
@@ -861,7 +861,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     claimBase = frozen.base;
   }
   // Request join hook (packages/naive/src/router/requests.ts, EE-345): a second ask joins the request already there and never writes over it.
-  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun?.run ?? null }) : null;
+  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun }) : null;
   if (asked) { if (!asked.ok) return { ...asked, ...deprecated }; rec = { ...asked.record }; text = JSON.stringify(rec, null, 2) + "\n"; claimBase = asked.base; }
   // Bet freeze hook (packages/naive/src/router/bets.ts, EE-221): once a person has registered a bet, or has
   // registered a pre-registration that tests it, its claim never changes, for a person too; its evidence,
@@ -973,8 +973,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!agentWrite || Number.isNaN(n) || n < 0 || n > 1) return {};
     return { confidence: n, confidence_by: provenance.confidence_by ?? "agent", ...(typeof provenance.agent_confidence === "number" ? { agent_confidence: provenance.agent_confidence } : {}) };
   };
+  // What waits to go live (liveWaitOfWrite in packages/naive/src/router/gate-hooks.ts, EE-700): a strategy document before the
+  // test plan is held for an agent and refused for a person who does not say why.
+  const waits = remote ? null : yield* liveWaitOfWrite({ dir, r, route, body: rec, actor, acting: !!actingAgent(provenance.agent?.id), projector, override: provenance.override });
+  if (waits?.refusal) return { ...waits.refusal, ...deprecated };
   // The person's override of the prerequisite lock, when they passed one, is kept on every line this write writes.
-  const log = (entity: string, activity: string, extra: Obj = {}) => recordProvenance(dir, { entity, route, activity, agent, derived_from: provenance.derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note, override: locked?.override, ...confidenceFields(), ...extra });
+  const log = (entity: string, activity: string, extra: Obj = {}) => recordProvenance(dir, { entity, route, activity, agent, derived_from: provenance.derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note, override: locked?.override ?? waits?.override, ...confidenceFields(), ...extra });
 
   // Attributes mastered elsewhere (EE-042) go to their own system of record, each as a JSON
   // object holding only that attribute at the record's path, and leave the record's own file, so
@@ -987,7 +991,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const held = !remote && actor !== "person" ? holding(dir, file) : null;
   // The venture's own fail-closed routes (naive.config.json, the gate, EE-073) hold an agent's write too.
   // Gate group hook (X-1 to X-6, U-4): the venture's gate decides; a refusal stops the write here.
-  const configured = remote ? null : yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector });
+  const configured = remote ? null : (yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector })) ?? waits?.hold ?? null;
   if (configured?.then === "refuse") return { ok: false, error: configured.why, gate_rule: configured.rule, refused_by: configured.source };
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
@@ -1115,7 +1119,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if (draft && !remote && claimBase !== undefined && claimBase !== (under === null ? null : blobSha(under))) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry`, ...deprecated };
   // A second ask for a record joins the request that already waits, under the draft's lock, and takes its place (EE-345).
   const holdDraft = Effect.gen(function* () {
-    const waiting = r.record === "request" ? yield* joinHeldRequestEffect({ dir, draft: draftPath(file), input: rec as Request, run: programRun?.run ?? null }) : null;
+    const waiting = r.record === "request" ? yield* joinHeldRequestEffect({ dir, draft: draftPath(file), input: rec as Request, run: programRun }) : null;
     if (waiting && !waiting.ok) return { held: null, refused: waiting };
     return { refused: null, held: heldDraft(dir, { draft: draftPath(file), file, text: waiting ? JSON.stringify(waiting.record, null, 2) + "\n" : text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!waiting || !!provenance.derived_from?.includes(draftPath(file)) }) };
   });

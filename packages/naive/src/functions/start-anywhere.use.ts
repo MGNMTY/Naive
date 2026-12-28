@@ -44,8 +44,8 @@ export const use = {
       command: keep("customers/test-customer", { id: "test-customer", name: "Test customer" }), sees: { exit: 0, words: ["test-customer", "\"draft\": false"], not: ["is blocked"] },
     },
     {
-      _tag: "Type", says: "I survey my market, and it is held until I have said what would change my mind", at: ["harness", "work-catalogue", "rules"],
-      command: inside("process", "1.1.2"), sees: { exit: 2, words: ["no record is live at strategy/pre-registration"], not: ["has not been worked through"] },
+      _tag: "Type", says: "I survey my market before I have a test plan, and it asks me about the problem", at: ["harness", "work-catalogue"],
+      command: inside("process", "1.1.2"), sees: { exit: 5, words: ["Survey market and determine customer needs and wants", "The problem is not written down yet"], not: ["is blocked", "pre-registration"] },
     },
     {
       _tag: "Type", says: "I start on Strategy, and it asks me the first question", at: ["harness", "work-catalogue"],
