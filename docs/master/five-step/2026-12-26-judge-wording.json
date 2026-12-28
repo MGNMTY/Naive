@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-26-judge-wording",
+  "date": "2026-12-26",
+  "about": "Plans moving one function, so that nothing outside the old workflow runner needs the weekly judges (EE-340, EE-545). Question: what outside the runner still imports the judge step? Two files, the borrowed parts and the meeting memory, and each only for the sentence that says why the judge was not asked. Delete: nothing here. The judge step, its sites and the weekly judges stay, because the questions they ask have no program on main yet. Simplify: the sentence moves beside the error it describes. Accelerate: none. Automate: a test holds the three sentences, and the type check fails an import that is left behind.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/caching.ts",
+      "verdict": "merge",
+      "why": "Gains the sentence for a judge that was withheld, beside the error it reads."
+    },
+    {
+      "paths": "packages/naive/src/engine/step-judge.ts",
+      "verdict": "keep",
+      "why": "Loses that one function and imports it. The rest stays until each question it asks has a program."
+    },
+    {
+      "paths": "packages/naive/src/engine/borrowed-parts.ts",
+      "verdict": "keep",
+      "why": "Imports the sentence from where it now is."
+    },
+    {
+      "paths": "packages/naive/src/engine/meeting-memory.ts",
+      "verdict": "keep",
+      "why": "Imports the sentence from where it now is."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/**",
+      "verdict": "keep",
+      "why": "The caching test gains the three sentences."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    }
+  ]
+}

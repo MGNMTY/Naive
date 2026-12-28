@@ -1,0 +1,26 @@
+{
+ "id": "EE-633",
+ "date": "2026-12-27",
+ "decision": "When a second record is about the same thing as one the business already holds, one of these rules says what happens to it. (1) The same thing recorded twice: Naive keeps both, counts the first, and asks a person which stands; an exact copy is dropped. (2) A new version: the old one stays in force until the new one is approved. (3) A new test, warning or opinion: all are kept, and the latest approved one is used. (4) The same person, machine or place booked twice for one time: the second waits until somebody moves one or says both are right. (5) A copy from an outside system: one record for each of that system's numbers, and a mistake is corrected there. Two more answer the other open gap questions. (6) Waiting on someone outside always has a last day, and silence is never a yes or a no. (7) Something marked done without a person's yes counts only with proof or a named source. A record type names in its gap table the rule that answers its row, and answers for itself where none fits. These rules are about two records. Two changes to one record stay as they are: the change made on an older copy is refused. Not built: no code holds a second record back, counts it once, watches a last day or asks for the proof by these rules. What check-gap-table.ts holds today is only that a kind outside its shrinking list has a gap table with its rows answered in the set form, and not which rule a row names or whether code follows it.",
+ "why": "Torian, 2026-12-27 01:31Z (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb): \"Yes to all\", answering question 2 of a list of 11 (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw), which gave the seven rules as they stand here and recommended yes. The rules came from sorting the 98 open gap rows of the 85 record types then drafted, so that a person answers seven rules once and not a row for each type. Added by the agents, and not in the question: which rule answers which row, and that rules 2 and 6 need a field on some types, one naming the record it replaces and one for the last day to hear back.",
+ "status": "in-force",
+ "related": [
+  "EE-185",
+  "EE-341",
+  "EE-542",
+  "EE-543",
+  "EE-603"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/README.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "check",
+  "target": "packages/daedalus/src/checks/check-gap-table.ts"
+ }
+}

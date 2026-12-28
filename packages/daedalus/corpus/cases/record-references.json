@@ -1,0 +1,33 @@
+[
+  {
+    "id": "record-references-to-somebody-there-pass",
+    "check": "daedalus:record-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A part of an example business led by somebody on its people list adds nothing to the list.",
+    "edits": [
+      {
+        "write": "packages/naive/src/records/examples/workspace/ventures/acme-labs/people/org-units/canary-unit.json",
+        "text": "{\n  \"id\": \"canary-unit\",\n  \"name\": \"TEST ONLY a unit\",\n  \"head\": {\n    \"person\": \"maya-chen\"\n  }\n}\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "record-references-to-nobody-fail",
+    "check": "daedalus:record-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The same part led by somebody who is on no people list is refused.",
+    "edits": [
+      {
+        "write": "packages/naive/src/records/examples/workspace/ventures/acme-labs/people/org-units/canary-unit.json",
+        "text": "{\n  \"id\": \"canary-unit\",\n  \"name\": \"TEST ONLY a unit\",\n  \"head\": {\n    \"person\": \"nobody-here\"\n  }\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "which is no record of type people"
+  }
+]
