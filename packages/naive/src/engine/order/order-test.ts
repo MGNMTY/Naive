@@ -131,6 +131,16 @@ test("a part Naive does not run is refused by its id", async () => {
   assert.match((await problems("no file at all")).join(), /it is not BPMN/);
 });
 
+test("a part that points at something Naive does not run is refused by its id", async () => {
+  // The BPMN reader hides what points at another part of the file, so a loop over a part's own fields never meets it.
+  const named = '<message id="m"/><error id="x"/><interface id="i" name="i"><operation id="op" name="op"><inMessageRef>m</inMessageRef></operation></interface>';
+  const at = (part: string, more = ""): Promise<readonly string[]> => problems(file(`${START}${part}${more}${arrows("start > s, s > end")}${END}`).replace("<process", `${named}<process`));
+  assert.deepEqual(await at(service("s")), [], "the same chart without it is read");
+  assert.deepEqual(await at('<serviceTask id="s" operationRef="op"/>'), ['s: Naive does not run "operationRef"']);
+  assert.deepEqual(await at('<intermediateCatchEvent id="s"><messageEventDefinition messageRef="m" operationRef="op"/></intermediateCatchEvent>'), ['s: Naive does not run "messageRef"', 's: Naive does not run "operationRef"']);
+  assert.deepEqual(await at(service("s"), `<boundaryEvent id="b" attachedToRef="s"><errorEventDefinition errorRef="x"/></boundaryEvent>${arrow("b", "end")}`), ['b: Naive does not run "errorRef"']);
+});
+
 test("a chart that is wrong in itself is refused, with everything that is wrong at once", async () => {
   const wrong: Readonly<Record<string, readonly [string, RegExp]>> = {
     "a circle with no way out": [`${service("a")}${service("b")}${arrows("start > a, a > b, b > a")}`, /a: from here it never ends/],

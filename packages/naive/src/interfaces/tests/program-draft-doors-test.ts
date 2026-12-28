@@ -122,5 +122,5 @@ test("the CLI is held", () => {
 test("only the runner puts the mark on a call", () => {
   const files = (at: string): string[] => readdirSync(at, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(join(at, e.name)) : /\.ts$/.test(e.name) ? [join(at, e.name)] : []);
   const using = files(src).filter((f) => !f.endsWith("-test.ts") && /\basProgramRun\b/.test(readFileSync(f, "utf8"))).map((f) => relative(src, f)).sort();
-  assert.deepEqual(using, ["core/effect/program-run.ts", "engine/program/run.ts"]);
+  assert.deepEqual(using, ["core/effect/program-run.ts", "engine/program/folder-keeper.ts"]);
 });

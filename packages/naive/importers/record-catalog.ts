@@ -13,6 +13,7 @@ import { CannotRun } from "../src/core/effect/errors.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { PACKAGE_FUNCTION } from "../src/core/venture-paths.ts";
 import { catalogProblems, functionLayer, dataModelEntryOf, generatorOf, mergeDataModel, schemaOf, type Catalog, type Shapes } from "../src/records/record-catalog.ts";
+import { nameCheck } from "../src/records/record-references.ts";
 import { recordsIn } from "../src/records/index.ts";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -62,6 +63,7 @@ export const plan = Effect.fn("plan")(function* (root: string) {
   const files: { path: string; text: string }[] = [];
   const entries: { id: string; catalog?: string }[] = [];
   const manifests = new Map<string, Manifest>();
+  const schemas = new Map(cs.flatMap((c) => c.types.map((e) => [e.id, schemaOf(e, shapes)] as const)));
   for (const c of cs) {
     for (const e of c.types) {
       const pkg = e.folder.split("/")[0] ?? "";
@@ -69,7 +71,7 @@ export const plan = Effect.fn("plan")(function* (root: string) {
       if (!manifests.has(mPath)) manifests.set(mPath, (yield* fs.exists(mPath)) ? yield* readJson<Manifest>(mPath) : {});
       const m = manifests.get(mPath) ?? {};
       m.layer ??= functionLayer(dm.records, c.function);
-      files.push({ path: recs.schemaFile(e.id), text: json(schemaOf(e, shapes)) });
+      files.push({ path: recs.schemaFile(e.id), text: json(schemas.get(e.id)) });
       files.push({ path: join(root, `packages/naive/src/engine/generators/${e.id}.ts`), text: generatorOf(e, c.function) });
       entries.push(dataModelEntryOf(e, c.function === "shared" ? null : c.function, m.layer) as { id: string; catalog: string });
       nn.records[e.id] = { base: e.need_now, why: e.why };
@@ -77,7 +79,7 @@ export const plan = Effect.fn("plan")(function* (root: string) {
       m.schemas = [...new Set([...(m.schemas ?? []), relative(root, recs.schemaFile(e.id))])];
     }
   }
-  files.push({ path: dmPath, text: json({ ...dm, records: mergeDataModel(dm.records, entries) }) });
+  files.push({ path: dmPath, text: json({ ...dm, records: nameCheck(mergeDataModel(dm.records, entries), (id) => schemas.get(id)) }) });
   files.push({ path: nnPath, text: json(nn) });
   for (const [p, m] of manifests) if (Object.keys(m).length) files.push({ path: p, text: json(m) });
   return { problems, files };
