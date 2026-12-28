@@ -42,6 +42,14 @@
     "frozen": [
       "packages/naive/src/store/postgres/shape/empty-fields-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy",
+    "corrections": [
+      {
+        "file": "packages/naive/src/store/postgres/shape/empty-fields-test.ts",
+        "at": "25e0071bf4c2b31f20c8ac81800c297af1227455",
+        "what": "A wrong example. The test writes one example of every record type, and its list of people named no founder, which the tables now refuse (build people-founder-on-postgres). The example names one. Every assertion is as it was.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
