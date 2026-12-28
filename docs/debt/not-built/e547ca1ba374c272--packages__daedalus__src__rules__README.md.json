@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/src/rules/README.md",
+  "anchor": "e547ca1ba374c272",
+  "owner": "F-master",
+  "text": "- A result for each finding, with its file and line, is not built: every result still stands for a whole rule run and says so with `wholeRun` in its property bag, and a checker's own output text is not in the log."
+}

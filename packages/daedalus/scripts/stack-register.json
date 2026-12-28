@@ -380,6 +380,26 @@
       "standard": null,
       "status": "adopted",
       "decision": null
+    },
+    {
+      "name": "@types/sarif",
+      "kind": "library",
+      "version": "2.1.7",
+      "purpose": "The TypeScript types of a SARIF 2.1.0 log, which type the log Daedalus writes of its rule runs (packages/daedalus/src/rules/sarif.ts).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
+    },
+    {
+      "name": "node-sarif-builder",
+      "kind": "library",
+      "version": "5.0.1",
+      "purpose": "Builds the SARIF 2.1.0 log of Daedalus's rule runs. Only packages/daedalus/src/rules/sarif.ts imports it.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/src/rules/README.md",
+  "anchor": "803c5560ae1c7a2d",
+  "owner": "F-master",
+  "text": "- Daedalus does not claim SARIF conformance from this log (EE-734): checking it against the OASIS schema file and running Microsoft's validator on it are not built."
+}
