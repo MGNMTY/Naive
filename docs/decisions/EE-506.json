@@ -1,0 +1,31 @@
+{
+  "id": "EE-506",
+  "date": "2026-12-22",
+  "decision": "Box is a proper name and not a class term: Naive's name for its own digital twin of an organization, which is the class term.\n\nWhat Torian agreed: (1) A box, or the box, is a proper name and not a class, and the schema for our terms has to hold that difference. (2) The class term it belongs to is digital twin of an organization.\n\nWhat the agents added, and Torian has not answered by itself: (1) The meaning EE-383 gave the box stays, and a box on an IDEF0 diagram is still written \"IDEF0 box\". (2) Outside Naive's product, and for the class, the class term is written. (3) Every noun in the ontology and every system node carries a class term and may carry a proper name, which has one referent and links to its class with `instanceOf`. (4) A proper name used for a class, or outside the thing it names, is a claim that fails the check of terms with teeth (EE-503). The uses on main go on that check's list and leave it as they are rewritten.\n\nNot built: the designation on the nouns and system nodes, and the check. The uses of box as a class, in AGENTS.md and in other views, are not rewritten yet.",
+  "why": "A name used for a class spreads to things it doesn't name. On 2026-12-22 at 06:41Z Torian wrote: \"as far as I know, the box is only a analogy term we use within Naive, but I've noticed that you keep using it across the entire mono repo.\" (cmsg_01TRojivaFzywKqAKrsycdv8DQn2ucFP9aAwQKQUjUR9VG). At 06:43Z Torian wrote: \"We need to make sure we have the schema for our terms because a box or the box is a proper name. It is not a class. We need to give naive framework not its proper name, but the class name it belongs to.\" (cmsg_01TRojivaFzywKqAKrsycdv8Ww6ZqSq7ck5UTS49eEyPjp). At 06:44Z a card asked which class term Naive's box should be a proper name for (cmsg_01TRojivaFzywKqAKrsycdv8Fw7T2ZHoRqFGcDWAxw3ogF). At 06:45Z Torian chose \"Digital twin of an organization\" (cmsg_01TRojivaFzywKqAKrsycdv8B7JGSgpuNnJAGToXtofPgm).",
+  "status": "in-force",
+  "related": [
+    "EE-095",
+    "EE-383",
+    "EE-503"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A2-terms/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/terms/terms.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A proper name (box, Naive, Daedalus) used as a class term or outside the thing it names; a noun or system node with no class term.",
+    "owner": "F-master"
+  }
+}
