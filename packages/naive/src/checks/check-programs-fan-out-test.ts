@@ -111,8 +111,8 @@ test("fo-listens: a program that listens for a record the other writes runs afte
   assert.deepEqual(problems([prog(A, { writes: [Budget], goal: [] }), prog(B, { on: [listens(Budget)], writes: [Forecast] }), prog(C, { on: [listens(Forecast)], goal: [] })]), []);
 });
 test("fo-stands: one that has to have a record runs after the only program that can write the first of it (EE-604)", () => {
-  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], writes: [Goal] }), requires: { records } });
-  const b = prog(B, { on: [listens(Budget)], writes: [Forecast, Goal] }), a = prog(A, { writes: [Budget] });
+  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], goal: [] }), requires: { records } });
+  const b = prog(B, { on: [listens(Budget)], writes: [Forecast], goal: [] }), a = prog(A, { writes: [Budget] });
   assert.deepEqual(races([a, b, needs(C)], start(A)), [`${B} ${C} goal`], "with nothing it has to have, the two race");
   assert.deepEqual(races([a, b, needs(C, Forecast)], start(A)), []);
   assert.deepEqual(races([a, b, needs(C, Forecast), prog(D, { writes: [Forecast] })], start(A)), [`${B} ${C} goal`], "a second program can write the first one, so it may start after that one and race with the other");

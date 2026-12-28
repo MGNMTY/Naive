@@ -280,7 +280,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 | EE-490 | What the loop check counts as a loop: not the two edges of one read, not one program feeding two others one record type, not a program's own write. | [what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls) |
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
-| EE-617 | A process counts as writing a record type beside another process only where one of its steps writes it. | `check-programs-listed-is-no-write-test.ts` |
+| EE-617 | A process counts as a writer only where one of its steps writes. | `check-programs-listed-is-no-write-test.ts` |
 | EE-608 | Two programs one action starts may write one record type where they change different fields. | `check-programs-shared-record-test.ts` |
 | EE-618 | Two processes may ask a person about one field; the second question shows the first answer. | `two-askers-test.ts`, `check-programs-two-askers-test.ts` |
 | EE-607 | The limit on runs counts only new runs. | `check-programs-real-starts-test.ts` |
