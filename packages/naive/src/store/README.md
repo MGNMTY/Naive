@@ -13,6 +13,7 @@ Where a venture's records are read and written: the connector contract, the file
 | Path | Holds |
 |---|---|
 | [`connectors/`](./connectors/README.md) | The contract, the filesystem connector, the registry, the resolver and the evals. |
+| [`postgres/`](./postgres/README.md) | A business's records, drafts and open runs on Postgres, where the tables themselves hold who may do what. |
 | [`records.ts`](./records.ts) | Reading records: the read-only service `Records`. `get(type, id)` gives one record or none, and `list(type)` gives every record of a type sorted by id, each with its value and version. A type is named by its imported handle. A record that is there and cannot be read fails with `RecordUnreadable`, naming the type and id, and is never left out; a store that does not answer fails with `RecordsUnavailable`. There is no write here. The adapter that reads records from the timeline, with erased records and the line each was told in, is not built. |
 | [`records-folder.ts`](./records-folder.ts) | `FolderRecords(dir)`, the adapter over a business's folder, whichever layout it has. An id is what the wildcards of the type's path stand for, the id its route has at the door. An id kept in two files fails naming both. A type kept as log lines or as code fails and says where it is kept. |
 | [`records-suite-test.ts`](./records-suite-test.ts), [`records-folder-test.ts`](./records-folder-test.ts) | The suite every adapter of `Records` passes, and the folder adapter's own tests, which read one record of every type at each of its places. |
