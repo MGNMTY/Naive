@@ -1,0 +1,65 @@
+{
+  "use": "rules",
+  "who": "somebody who wrote rules for the records of an interview",
+  "wants": "Somebody finds out whether Naive runs their rules, and what is wrong between their records",
+  "commit": "f77fe747d6cb8dc9eb8099d725a1dad3869e05cc",
+  "changed": false,
+  "at": "2026-12-26T08:53:18.302Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I ask whether Naive runs my rules, and which fields they read",
+      "at": [
+        "rules"
+      ],
+      "did": "node packages/naive/src/engine/rules/check-rules.ts packages/naive/src/engine/rules/interview.ttl",
+      "exit": 0,
+      "saw": "Naive runs these rules. They read contact (said_no_at), interview (came_from, consent_at, contact, status), interview_need (interview, need, unprompted), need (narrower_than, target), outreach (contact, status).",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I check three records, each right by itself, and hear what to do about two",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'echo '\\''{\"links\":{\"outreach.contact\":\"contact\",\"interview.contact\":\"contact\",\"interview.came_from\":\"outreach\",\"need.narrower_than\":\"need\",\"interview_need.interview\":\"interview\",\"interview_need.need\":\"need\"},\"records\":[{\"type\":\"contact\",\"id\":\"p-1\",\"fields\":{\"said_no_at\":null}},{\"type\":\"interview\",\"id\":\"i-1\",\"fields\":{\"contact\":\"p-1\",\"status\":\"held\",\"consent_at\":null}},{\"type\":\"need\",\"id\":\"n-1\",\"fields\":{\"target\":true}}]}'\\'' > records.json\nnode packages/naive/src/engine/rules/check-rules.ts packages/naive/src/engine/rules/interview.ttl records.json'",
+      "exit": 1,
+      "saw": "Naive runs these rules. They read contact (said_no_at), interview (came_from, consent_at, contact, status), interview_need (interview, need, unprompted), need (narrower_than, target), outreach (contact, status).\n\n2 found in 3 records.\nmend  interview/i-1: It was held, and nobody agreed to being recorded. Ask them now, or keep no words of it. (held-with-consent)\nnote  need/n-1: This need is the target, and nobody has raised it by themselves in an interview yet. (the-target-is-shown)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I mend the interview, and only what is good to know is left",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'echo '\\''{\"links\":{\"outreach.contact\":\"contact\",\"interview.contact\":\"contact\",\"interview.came_from\":\"outreach\",\"need.narrower_than\":\"need\",\"interview_need.interview\":\"interview\",\"interview_need.need\":\"need\"},\"records\":[{\"type\":\"contact\",\"id\":\"p-1\",\"fields\":{\"said_no_at\":null}},{\"type\":\"interview\",\"id\":\"i-1\",\"fields\":{\"contact\":\"p-1\",\"status\":\"held\",\"consent_at\":\"2026-12-02T10:00:00Z\"}},{\"type\":\"need\",\"id\":\"n-1\",\"fields\":{\"target\":true}}]}'\\'' > records.json\nnode packages/naive/src/engine/rules/check-rules.ts packages/naive/src/engine/rules/interview.ttl records.json'",
+      "exit": 0,
+      "saw": "Naive runs these rules. They read contact (said_no_at), interview (came_from, consent_at, contact, status), interview_need (interview, need, unprompted), need (narrower_than, target), outreach (contact, status).\n\n1 found in 3 records.\nnote  need/n-1: This need is the target, and nobody has raised it by themselves in an interview yet. (the-target-is-shown)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I mistype a part of a rule, which would otherwise find nothing for ever",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'sed s/sh:minCount/sh:minCuont/ packages/naive/src/engine/rules/interview.ttl > changed.ttl\nnode packages/naive/src/engine/rules/check-rules.ts changed.ttl'",
+      "exit": 1,
+      "saw": "refused (rules Naive runs): Naive does not run these rules:\n- sh:minCuont: Naive does not run this part of SHACL",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I give it a file that holds no records",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'echo '\\''[]'\\'' > records.json\nnode packages/naive/src/engine/rules/check-rules.ts packages/naive/src/engine/rules/interview.ttl records.json'",
+      "exit": 2,
+      "saw": "Naive runs these rules. They read contact (said_no_at), interview (came_from, consent_at, contact, status), interview_need (interview, need, unprompted), need (narrower_than, target), outreach (contact, status).\ncannot run: records.json does not hold records: Expected object",
+      "missing": []
+    }
+  ]
+}

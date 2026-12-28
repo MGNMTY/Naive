@@ -335,6 +335,7 @@
 //                                                   a snapshot of a document for an outside party: its reading copy
 //                                                   written for the party, the bytes kept in the blob store and their
 //                                                   sha256 recorded at governance/disclosures/<id>.json (EE-334)
+//                                                   and never marked for the founder, who reads internal fields
 //   naive disclose approve <id> --by <person>       a person approves those exact bytes; an agent is refused
 //   naive disclose sent <id> --by <person>          logs it only when the kind renders again to the approved bytes,
 //                                                   then marks it delivered, once
@@ -469,7 +470,7 @@ async function dev(dir: string): Promise<void> {
 // is not: node test.ts runs those. check-anatomy and check-graph-coverage are the exceptions that are here and still read
 // no venture: they check the framework's anatomy files and its venture graph coverage (EE-305), and ignore the directory this passes. checks.off and checks.warn in naive.config.json
 // are honoured, by the checker's path in Naive (packages/naive/src/checks/check-telos.ts), as the router's check action honours them.
-const CHECKS = ["check-ventures", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
+const CHECKS = ["check-ventures", "check-record-references", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
   "check-provenance", "check-traces", "check-sources", "check-records", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
   "check-telos", "check-goals", "check-derivation", "check-runs", "check-timeline", "check-signatures", "check-problems", "check-validation", "check-pre-registration", "check-execution", "check-detectors", "check-documents", "check-audience",
   "check-bets", "check-target", "check-reasons", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",

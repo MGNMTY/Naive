@@ -1,0 +1,43 @@
+{
+  "id": "EE-699",
+  "date": "2026-12-28",
+  "decision": "A design with an open question can't merge. The rule holds for new open questions. The ones on main, and the ones that work already waiting to merge brings, are put on a list that can only shrink. The same goes for lines that say a thing is not built.\n\nWhat Torian agreed: the rule applies to new open questions only, the 97 the question counted go on a list that can only shrink, and lines that say \"not built\" are treated the same way. Work that was already waiting to merge may merge with the open questions and \"not built\" lines of its own, and those go on the list too. Anything started after the answer of 2026-12-28 at 08:19Z adds none.\n\nWhat the agents added, and Torian has not answered by itself: (1) An open question is a row of a gap table whose state is `open` (EE-341), in a view or on a page under a view (EE-485), in every part of the master design. (2) Both lists are held entry by entry, so clearing one entry doesn't make room for another. (3) A question on the list keeps its place when its row is reworded or moves within its table. A line that says a thing is not built keeps its place when it moves word for word, and a reworded one is new, because the ledger in docs/debt/not-built already treats it so. (4) A change to a view that holds a listed question may merge without answering it. An earlier draft of this rule, which never reached main, refused that. (5) Work that is planned and not done is named by a build with acceptance tests on the roadmap, and not by a new line that says it is not built. (6) The answer the second question calls \"your answer today\" is the one of 08:19Z. A pull request, or a branch already pushed, with a commit from before that moment is work that was waiting. What was added to it after that moment is new.\n\nWhat stays as it was: every view, kind and page still owes its gap table, and the lists of those without one can still only shrink.\n\nNot built: the check that refuses a new open question or a new line that says a thing is not built, and the list of the open questions on main.",
+  "why": "On 2026-12-27 at 19:40Z the agent asked Torian: \"**Open questions in designs:** you agreed that a design with an open question can't merge. Today 45 views hold 97 of them. Should the rule apply to new ones only, with the 97 on a list that can only shrink? The same would go for lines that say 'not built'. Answering all 97 first would hold up the functions.\" (question 24, cmsg_01TRojivaFzywKqAKrsycdv8XMTATs8Us9ZZcb4c9huxEC). The post recommended yes to all its questions.\n\nOn 2026-12-28 at 08:14Z the agent wrote: \"[My list of open questions](#cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM) from 11:53 PM is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). That list names question 24 among the open ones. At 08:19Z Torian answered: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nThat question didn't mention the work already waiting to merge, so at 08:35Z the agent asked: \"Work that was already waiting to merge brings a few open questions and 'not built' lines of its own. May it merge, with those put on the list that can only shrink? I recommend yes. Anything started after your answer today can't add any.\" (question 50, cmsg_01TRojivaFzywKqAKrsycdv8MMfb2wPbGpqG4oEHox2NAa). At 08:35Z Torian answered: \"Agreed\" (cmsg_01TRojivaFzywKqAKrsycdv8Cu49YffDQEFi4fUgkd5bJb).\n\nThe rule itself comes from 2026-12-22. At 07:35Z Torian wrote: \"So our designs shouldn't have even been able to ship. They shouldn't have even passed their PRs because they're incomplete.\" (cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt).\n\nWhat it costs: the questions on the list stay open, and nothing here sets a date for answering them.",
+  "status": "in-force",
+  "related": [
+    "EE-341",
+    "EE-409",
+    "EE-485"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-gap-table.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-not-built.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/debt/not-built",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request started after 2026-12-28 at 08:19Z brings an open row of a gap table, or a line that says a thing is not built, that main doesn't already hold; the list of open questions gains an entry that work waiting at that moment did not bring; or one entry takes the place of another.",
+    "owner": "F-master"
+  }
+}

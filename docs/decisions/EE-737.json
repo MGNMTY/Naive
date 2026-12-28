@@ -1,0 +1,27 @@
+{
+  "id": "EE-737",
+  "date": "2026-12-28",
+  "decision": "Four rules about signing in to Naive.\n\nWhat Torian agreed: (1) Somebody who is signed in has to sign in again only when they change how they sign in, change who may enter or approve, or close or hand over the business. Payments ask too only if the business turns that on. (2) Everyone is asked for a second passkey from the start. Somebody without one gets back in with an emailed code and a recovery code saved at sign-up. The person they named, with 7 days to cancel, stays the last way back. (3) Only founders and co-founders are admins until a founder names someone else, and a digital worker is never one. (4) For a business kept in a folder, a person signs in once from the terminal, and a yes counts as theirs only on Naive's page, because an AI on their computer can use the terminal too. The question named the cost: saying yes then needs the internet, and that page can't read a folder yet.\n\nWhat the agents add, and Torian has not answered by itself: (a) Signing in again is asked for removing a way to sign in as well as for adding one, and for changing the address. (b) The emailed code and the recovery code are both needed, and neither is enough alone. (c) A message goes to every address the person has when a way back is started. (d) The sign-in from the terminal is confirmed in the browser, and what the terminal then holds counts as the AI's. (e) How long a sign-in counts as fresh is not set.\n\nWhat this changes in EE-342: point 1 stays and gains the way back with two codes for somebody who has no second passkey. The part of point 4 that says which acts always need a fresh check is replaced by rule 1. Whether the rest of point 4, the session key that signs acts, goes is not settled here. EE-342's list also held changing the recovery person and starting or cancelling a recovery. The question named neither, so both keep asking for a fresh check, as in EE-342, until Torian has answered on them.\n\nNot built: the four rules.",
+  "why": "On 2026-12-28 at 00:36Z the agent asked Torian four questions, with yes recommended to each (cmsg_01TRojivaFzywKqAKrsycdv8D91bkjacUs7GNCbcr9ykaK). 38: \"should you have to sign in again only when you change how you sign in, change who may enter or approve, or close or hand over the business? Payments would ask too only if you turn that on.\" 39: \"should we ask everyone for a second passkey from the start? Anyone without one would get back in with an emailed code and a recovery code saved at sign-up. The person you named, with 7 days to cancel, stays the last way back.\" 40: \"should only founders and co-founders be admins until a founder names someone else, and never a digital worker?\" 41: \"should you sign in once from the terminal, with a yes counting as yours only on Naive's page? An AI on your computer can use the terminal too. The catch is that saying yes would then need the internet, and that page can't read a folder yet.\" At 05:51Z a list named them among the questions still open: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z the agent pointed to that list again: \"I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). Torian answered at 08:19Z: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow). The questions followed Torian's words of 2026-12-27 at 23:21Z: \"Signing every act is more than overkill; a session is enough. An account determines access; the org admins set permission. Learn from the standards.\" (cmsg_01TRojivaFzywKqAKrsycdv8A9DQLt7uPZsviH91sNvcPA).",
+  "status": "in-force",
+  "related": [
+    "EE-313",
+    "EE-342",
+    "EE-559",
+    "EE-676",
+    "EE-693"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody has to sign in again for an act that is not on the list, or doesn't have to for one that is, gets back into an account in another way than these, is an admin without a founder's word, or an AI's yes counts as a person's.",
+    "owner": "F-master"
+  }
+}
