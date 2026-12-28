@@ -102,7 +102,8 @@
     "Firm Planned Order",
     "Available to Promise time fence",
     "Rough Cut Capacity Planning"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "4.1.2.7",
@@ -134,7 +135,8 @@
     "Capacity Mapping spreadsheet",
     "Planned Load Rate",
     "Customer Capacity Demand"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "4.1.3.4",
@@ -178,7 +180,8 @@
     "Firm Planned Order",
     "Available to Promise time fence",
     "Rough Cut Capacity Planning"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "4.1.4.3",
@@ -937,7 +940,8 @@
     "Final Disposition",
     "Technical Justification",
     "Reason for nonconforming item(s):"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "4.4.3.1",
