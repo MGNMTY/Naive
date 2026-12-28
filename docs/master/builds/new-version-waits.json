@@ -62,6 +62,6 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "EE-597"
   }
 }
