@@ -54,7 +54,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/begin-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "5e977a273bff0a8f4f0930061c0699774aeb8f9e",
     "frozen": [
       "packages/naive/src/store/postgres/begin-test.ts"
     ],
