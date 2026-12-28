@@ -1,0 +1,182 @@
+{
+  "id": "2026-12-27-who-may-see",
+  "date": "2026-12-27",
+  "about": "Plans one build, who-may-see: who may see a person's pay, reviews, complaints and leave (EE-612, EE-652, EE-653), for a business kept as files. The work came before this plan. Question: does each record type need its own rule? No: a schema names which of four groups it belongs to, and one module reads that. Delete: nothing on main held such a rule. Simplify: a command that reads the folder runs on a copy without the hidden records, so it needs no change of its own. Accelerate: the test compares what a founder is told in two businesses that differ only by one complaint. Automate: a record type of one of the four groups joins by one line in its schema. The part for Postgres is a build of its own.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/platform/who-may-see.ts",
+      "verdict": "merge",
+      "why": "The one rule. Every door asks it, so no reader has a rule of its own."
+    },
+    {
+      "paths": "packages/naive/src/platform/who-may-see-cases.ts",
+      "verdict": "merge",
+      "why": "One table of cases, which the test for files and the test for a database both read."
+    },
+    {
+      "paths": "packages/naive/src/platform/who-may-see-test.ts",
+      "verdict": "merge",
+      "why": "The acceptance test of the rule itself."
+    },
+    {
+      "paths": "packages/naive/src/platform/as-seen.ts",
+      "verdict": "merge",
+      "why": "A command that reads the folder runs on a copy without what its reader may not see, so no command needs a change of its own."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "merge",
+      "why": "The rule, and what a new command has to do, stated once."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/scratch-copy.ts",
+      "verdict": "merge",
+      "why": "The copy is made in one place, which refuses to write outside it."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/README.md",
+      "verdict": "merge",
+      "why": "The row for that file."
+    },
+    {
+      "paths": "packages/naive/src/core/venture-paths.ts",
+      "verdict": "keep",
+      "why": "A link to a folder is no longer listed as a file."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "The door answers from what the reader may see, and tells who will see a complaint before it is kept."
+    },
+    {
+      "paths": "packages/naive/src/router/reads.ts",
+      "verdict": "keep",
+      "why": "Lists, searches and checks ask the same rule."
+    },
+    {
+      "paths": "packages/naive/src/router/README.md",
+      "verdict": "merge",
+      "why": "The row for it."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/releases.ts",
+      "verdict": "keep",
+      "why": "A release holds no private record."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/build-release.ts",
+      "verdict": "keep",
+      "why": "It names the records a release leaves out."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "The typed commands that read the folder run on the copy."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/mentura.ts",
+      "verdict": "keep",
+      "why": "It passes on who is asking."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/api/server.ts",
+      "verdict": "keep",
+      "why": "It passes on who is asking."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/api/openapi.ts",
+      "verdict": "keep",
+      "why": "The new refusal is described."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/mcp/server.ts",
+      "verdict": "keep",
+      "why": "It passes on who is asking."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/mcp/ask-person.ts",
+      "verdict": "keep",
+      "why": "A question about a private record is not put to somebody who may not see it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/process.ts",
+      "verdict": "keep",
+      "why": "What a run says it did, and the questions it leaves open, leave out a private record for somebody who may not see it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/demo/board.ts",
+      "verdict": "keep",
+      "why": "The board asks the router for the log instead of reading it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/README.md",
+      "verdict": "merge",
+      "why": "The commands that answer as a person sees them."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/who-may-see-test.ts",
+      "verdict": "merge",
+      "why": "The test through every door, on each folder layout."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "The loop, the memory of an answer, the search, the watch, the two moves to another folder layout and the program runner ask the same rule."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The schemas of the private record types say so, and the generators and the validator know the word."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/record-types.json",
+      "verdict": "keep",
+      "why": "One line on the pay run, agreed with Finance's thread."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-facts.json",
+      "verdict": "merge",
+      "why": "Written again by its generator."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-graph.json",
+      "verdict": "merge",
+      "why": "Written again by its generator."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/**",
+      "verdict": "keep",
+      "why": "The founder is asked who else sees complaints once a second person works there, and no worker's record repeats what was said in a private talk."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-programs-triggers-test.ts",
+      "verdict": "keep",
+      "why": "The new trigger on the people list is in its list."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "delete",
+      "why": "The baseline is lower, because the rule reads files through the Effect service."
+    },
+    {
+      "paths": "docs/master/builds/who-may-see.json",
+      "verdict": "merge",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/human-capital.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "What this build leaves open has an owner."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new tests run with the others."
+    }
+  ]
+}

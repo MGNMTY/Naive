@@ -45,7 +45,7 @@ APQC note (verbatim): "Detailing practices and procedures related to the concept
 
 ### 2.1 Govern and manage product/service development program (APQC 19696)
 
-Definition: Governs the product program: which products the business offers, what each version ships, how a product is launched and retired, what intellectual property protects it and what master data describes it. Owns the product development program master record. (drafted, person confirms)
+Definition: Governs the product program: which products the business offers, what each version ships, how a product is launched and retired, what intellectual property protects it and what master data describes it. Owns the product development program records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -58,7 +58,7 @@ APQC note (verbatim): "Supervising the complete product/service program from inn
 
 ### 2.2 Generate and define new product/service ideas (APQC 19698)
 
-Definition: Finds and defines what to build next: the technologies worth using, the ideas turned into proposed capabilities, and the requirements each capability must meet. Owns the product ideas master record. (drafted, person confirms)
+Definition: Finds and defines what to build next: the technologies worth using, the ideas turned into proposed capabilities, and the requirements each capability must meet. Owns the product ideas records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -70,7 +70,7 @@ APQC note (verbatim): "Identifying and describing new product or service thought
 
 ### 2.3 Develop products and services (APQC 10062)
 
-Definition: Develops what was defined: designs and prototypes each capability, tests it in the market, prepares delivery, and sets the warranty policy and the recall procedure. Owns the product development master record. (drafted, person confirms)
+Definition: Develops what was defined: designs and prototypes each capability, tests it in the market, prepares delivery, and sets the warranty policy and the recall procedure. Owns the product development records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

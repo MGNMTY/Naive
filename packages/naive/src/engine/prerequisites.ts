@@ -15,16 +15,11 @@
 //   decisions  a decision a person has decided.
 //
 // It fails closed. An entry this cannot resolve, for any reason, counts as missing, so a program whose ground is
-// unknown does not run. The chain Naive ships is data, in the program modules: the strategy brief before
-// products, products before what is sold, and so on down, each function's programs waiting on a meeting that walked
-// its first process, which carries the old intake. A venture loosens or tightens an entry under `prerequisites` in
-// naive.config.json, which the schema holds to `set_by` a person, so only a person ever opens a lock.
-//
-// One framework default loosens the chain, and only for the maker start (EE-270, EE-274): a venture created with no
-// type, which lists strategy and products. There its product work, products 2.1.1 (which carries the products intake),
-// does not wait on the strategy intake. The entries it turns off are data in scaffold/defaults.json
-// (`prerequisites_off`), named as a venture's `off` names them, by program key, and check-functions.ts holds them to
-// the programs' own entries; sales and every later function keep the whole chain, and a typed venture reads none of it.
+// unknown does not run. Naive ships no order between processes: a process starts as soon as the records its activities
+// read are there (EE-604), and the one wait left is the pre-registration that comes before the rest of the strategy
+// (EE-220). A venture loosens or tightens an entry under `prerequisites` in naive.config.json, which the schema holds to
+// `set_by` a person, so only a person ever opens a lock. What the maker start turns off, scaffold/defaults.json
+// `prerequisites_off`, is empty.
 //
 // Who the lock holds: `naive due` and `naive loop` mark a blocked program blocked and never start it, `naive agent
 // run --workflow` refuses it, and the router refuses a write to a route only blocked programs write, for an agent and
@@ -255,7 +250,7 @@ export const prerequisiteConfig = (dir: string): Effect.Effect<PrerequisiteConfi
 
 /** The entries the maker start turns off, per `<function>/<workflow>`, as `<kind> <ref>` (scaffold/defaults.json). */
 export type StartOff = Readonly<Record<string, readonly string[]>>;
-/** The functions the maker start lists, and the entries it turns off (EE-270, EE-274). Framework data, read once. */
+/** The functions the maker start lists, and the entries it turns off (EE-270). Framework data, read once. */
 export type MakerStart = { readonly departments: readonly string[]; readonly off: StartOff };
 let maker: MakerStart | undefined;
 /** The maker start as scaffold/defaults.json defines it. */
@@ -283,7 +278,7 @@ export const isMakerStart = (dir: string): Effect.Effect<boolean> => Effect.orEl
 export function startOffProblems(start: MakerStart, workflows: ReadonlyMap<string, Flow>): { workflow: string; error: string }[] {
   const out: { workflow: string; error: string }[] = [];
   for (const [id, entries] of Object.entries(start.off)) {
-    if (!start.departments.includes(id.split("/")[0])) { out.push({ workflow: id, error: `the maker start turns off prerequisites of ${id}, whose function it does not list (${start.departments.join(", ")}); only the maker start's own functions are loosened (EE-274)` }); continue; }
+    if (!start.departments.includes(id.split("/")[0])) { out.push({ workflow: id, error: `the maker start turns off prerequisites of ${id}, whose function it does not list (${start.departments.join(", ")}); only the maker start's own functions are loosened` }); continue; }
     const w = workflows.get(id);
     if (!w) { out.push({ workflow: id, error: `the maker start turns off prerequisites of ${id}, which no function module has` }); continue; }
     const has = new Set(requirementsIn(w.requires).map((r) => `${r.kind} ${r.ref}`));

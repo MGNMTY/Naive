@@ -1,0 +1,25 @@
+{
+  "id": "EE-582",
+  "date": "2026-12-26",
+  "decision": "When a new record needs a field that only a person can say, the run keeps what it worked out, asks the person for the rest, and writes the whole record on their yes, as that person. Until then the record is written nowhere, neither live nor as a draft. A yes that leaves a field out is asked again and what was given is kept. A no leaves no record. When something the record was worked out from changed while the question stood, a yes is not taken: it is worked out again and asked again. A record somebody else made meanwhile is never written over. A model never says a field that is left to a person.",
+  "why": "The question was put to Torian on 2026-12-26 at 15:51Z: \"When a new record needs a detail only a person has, should the run keep its work, ask, and write the record on your yes? Recommended: yes.\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z he answered the list: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). Before it, the door refused the record for the missing field, the person task found nothing to ask about, and the run stopped. The other rules were on the page behind the question (pull request 1861), and he did not go through them one by one. EE-496 stands as it is: a person or an agent may still write an unfinished idea as a draft.",
+  "status": "in-force",
+  "related": [
+    "EE-496",
+    "EE-312",
+    "EE-340"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that writes a record, live or as a draft, while a field of it is still left to a person, or that writes one after a no.",
+    "owner": "F-master"
+  }
+}

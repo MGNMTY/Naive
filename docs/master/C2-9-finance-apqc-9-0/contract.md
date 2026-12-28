@@ -6,7 +6,8 @@ Re-derived on 2026-12-15 under the metamodel, with the three choices Torian sett
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records follow B7: a master or reference type is a section of its owner's master record; a transactional type is one file per instance in a folder named after the type, under its owner's name. System of record follows A3 and was proposed here and accepted by Torian on 2026-12-21 (decision FND-3).
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under its owner's name. In a business folder each of these is a file; on the hosted service it is a row in the business's own database ([EE-546](../../decisions/EE-546.json), [EE-559](../../decisions/EE-559.json)). System of record follows A3 and was proposed here and accepted by Torian on 2026-12-21 (decision FND-3).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) | System of record (A3, accepted as decision FND-3) |
 |---|---|---|---|---|---|
@@ -14,7 +15,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | journal-entry | 9.1.3.1, 9.2.2.4, 9.2.3.5, 9.2.4.5, 9.2.5.6, 9.3.2.2, 9.3.2.3, 9.3.2.4, 9.3.2.5, 9.3.2.6, 9.3.2.7, 9.3.2.9, 9.3.3.3, 9.3.3.4, 9.3.3.5, 9.3.3.6, 9.4.2.2, 9.4.2.4, 9.5.2.7, 9.6.1.5, 9.6.1.6, 9.6.1.11, 9.7.2.6, 9.7.3.2, 9.7.3.5, 9.7.3.6, 9.7.4.6, 9.7.4.7, 9.7.4.8, 9.7.5.6, 9.9.2.4, 9.9.2.5, 9.10.2, 9.10.4, 9.11.4 | 9.0 | 9.0 | finance/journal-entry/, one file per entry | synced (accounting rail) |
 | financial-statement | 9.3.4.1, 9.3.4.2, 9.3.4.8, 9.10.4 | 9.0 | 9.0 | finance/financial-statement/, one file per entry | naive (issued and fixed; figures derived from the journal) |
 | invoice | 9.2.2.2, 9.2.2.3, 9.2.2.5, 9.2.5.5, 9.6.1.1, 9.6.1.3 | 9.0 | 9.0 | finance/invoice/, one file per entry | external or synced (billing rail) |
-| payment | 9.2.3.2, 9.2.3.3, 9.5.2.5, 9.5.2.6, 9.5.3.3, 9.6.1.4, 9.6.1.8, 9.6.2.4, 9.7.2.3, 9.7.3.3, 9.7.3.4, 9.10.2, 9.11.6, 9.11.9 | 9.0 | 9.0 | finance/payment/, one file per entry | synced (bank rail); Naive never moves money |
+| payment | 9.2.3.2, 9.2.3.3, 9.5.2.5, 9.5.2.6, 9.5.3.3, 9.6.1.4, 9.6.1.8, 9.6.2.4, 9.7.2.3, 9.7.3.3, 9.7.3.4, 9.10.2, 9.11.6, 9.11.9 | 9.0 | 9.0 | finance/payment/, one file per entry | synced (bank rail) once a bank is connected; until then a person records each payment as paid ([EE-613](../../decisions/EE-613.json)); Naive never moves money |
 | expense-claim | 9.6.2.2, 9.6.2.3, 9.6.2.4, 9.6.2.5, 9.6.3.4 | 9.6 | 9.6 | payables-and-expenses/expense-claim/, one file per entry | synced (expense or card rail) |
 | exchange-rate | 9.10.1 | 9.10.1 | 9.10 (lifted) | international-funds/exchange-rate/, one file per entry | external source, synced |
 | forecast | 9.1.1, 9.1.2.4, 9.7.2.4 | 9.0 | 9.0 | finance/forecast/, one file per entry | naive |
@@ -129,7 +130,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO5 | 9.2.5 | answer the customer on a deduction | Customer service (6.0), owner of support-case |
 | RO6 | 9.3.1 | approval limits | venture (0), owner of delegation (person-only) |
 | RO7 | 9.3.1 | financial systems (accounting, billing, bank connections) | IT (8.0), owner of connection |
-| RO8 | 9.3.1 | service levels of outside finance providers | Supply chain (4.0), owner of supplier contracts (contracts split by counterparty role) |
+| RO8 | 9.3.1 | service levels of outside finance providers | External relationships (12.0), owner of contract: one record type for everyone outside the business (EE-615) |
 | RO9 | 9.3.3 | fix asset master data; physical count | Assets (10.0), owner of fixed-asset |
 | RO10 | 9.3.4 | board review of the board financial pack | venture (0), owner of board-meeting |
 | RO11 | 9.3.4 | deliver shareholder report | External relationships (12.0), owner of stakeholder-update and the out log |
@@ -175,6 +176,8 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 | exit | (Finance no longer writes it) | moved to Strategy 1.2.3.3 (C2.1 P3, decided 06:24Z); 9.7.4 reads it as a boundary input |
 
 ## 9. Today's workflows that are not APQC elements
+
+Neither workflow runs today: both were deleted on 2026-12-15 (commit 97832cd667). The table says where the work of each belongs.
 
 | Workflow | Maps to | Status |
 |---|---|---|
@@ -249,7 +252,7 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 - C3 section 3 (role table) says an investor's instrument is "entered in governance/ownership.json". Under this draft it is a financial-instrument record (9.7.4.5) that the cap table cites by id, in treasury.json. The SAFE holder's relationship role is investor; lender is only for a signed facility (a loan instrument).
 - The financial-instrument schema's kind enum has no SAFE or convertible note, while ownership.instruments holds them inline (safe-post-money, safe-pre-money, convertible-note). The schema change (add the kinds, turn ownership.instruments into references) is not built.
 - raise's schema carries targets with pipeline status and meetings. With investor folded into relationship (12.0) and meetings in C4, those fields duplicate state another owner keeps; the raise should cite relationships and meetings (not built).
-- T8 puts 13 of the 33 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, forecast, credit-review, payment-application, account-reconciliation, variance-explanation. B7's master record for Finance is therefore mostly finance.json and function-level folders; 9.2, 9.3, 9.4 and 9.8 own no record of their own.
+- T8 puts 13 of the 33 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, forecast, credit-review, payment-application, account-reconciliation, variance-explanation. Most Finance records therefore sit under the function; 9.2, 9.3, 9.4 and 9.8 own no record of their own.
 - Many functions establish policies (APQC "establish ... policies"). If they all write the policy record, the placement rule puts policy at the venture (decision FND-1). C2.11 should settle this when Risk and compliance is re-derived.
 - documents.json lists five Finance key documents (budget, financial-projections, cap-table, bank-accounts, spend-vs-budget); the cap-table document should bind ownership and financial-instrument, and bank-accounts should bind money-account only, never the transaction stream (check-private, EE-070).
 - fund-thesis and fund-terms apply only to a fund-kind business (EE-082). They are bound here (9.7.4.1, 9.7.4.5) so they keep a writer; whether a fund business needs its own template is outside this view.

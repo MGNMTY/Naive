@@ -335,6 +335,7 @@
 //                                                   a snapshot of a document for an outside party: its reading copy
 //                                                   written for the party, the bytes kept in the blob store and their
 //                                                   sha256 recorded at governance/disclosures/<id>.json (EE-334)
+//                                                   and never marked for the founder, who reads internal fields
 //   naive disclose approve <id> --by <person>       a person approves those exact bytes; an agent is refused
 //   naive disclose sent <id> --by <person>          logs it only when the kind renders again to the approved bytes,
 //                                                   then marks it delivered, once
@@ -749,7 +750,9 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "process") {
   // Starting a process, reading what it asks and answering it, as a person (packages/naive/src/interfaces/cli/process.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
-  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [here(), ...args]));
+  // On Postgres the caller's key opens the business, so there is no folder to stand in.
+  const { isOnPostgres } = await import("../signed-in.ts");
+  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [isOnPostgres() ? "." : here(), ...args]));
 } else if (cmd === "runs") {
   // Proof of work (packages/naive/src/engine/run-proof.ts, EE-227): every run's package checked against the provenance
   // log and the blob store, or one run by id, or the run log's hash chain (chain). --workflow and --json pass through.

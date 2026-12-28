@@ -2247,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
@@ -3254,7 +3252,7 @@
       "layer": "purpose",
       "function": "finance",
       "level": "venture",
-      "data": "master",
+      "data": "derived",
       "schema": "packages/naive/src/records/money-summary.schema.json",
       "paths": [
         "instance/**/money/_summary.json",
@@ -5051,6 +5049,11 @@
         "packages/naive/src/records/examples/**/capabilities/projects/*.json"
       ],
       "refs": [
+        {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
         {
           "field": "benefits[].metric",
           "to": "metric",
@@ -8200,10 +8203,6 @@
       "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
     },
     {
-      "path": "packages/naive/src/functions/finance/new-record-types.json",
-      "reason": "The specification of Finance's 11 record types and added fields that a person agreed, with the activities that write each type and the contents each settles. packages/naive/src/functions/finance/new-types-acceptance-test.ts holds the catalog to it; a specification, not a record of a business"
-    },
-    {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
       "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
@@ -8222,6 +8221,10 @@
     {
       "path": "packages/daedalus/src/checks/effect-foundation.json",
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
+    },
+    {
+      "path": "docs/master/removals.json",
+      "reason": "The old designs and old code still on main, each with the decision that replaced it and what still uses it, read by packages/daedalus/src/checks/check-removals.ts. The pull request that removes a thing takes its entry out. Repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
@@ -8272,6 +8275,10 @@
       "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/request-names.json",
+      "reason": "EE-609: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/unread-fields.json",
       "reason": "EE-483: the fields an element or a program states and no code that runs reads, by name, a list that may only shrink, read by packages/naive/src/checks/check-unread-fields.ts; repository tooling, not a record"
     },
@@ -8298,6 +8305,10 @@
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/store/postgres/person-moves.json",
+      "reason": "EE-546: what the tables on Postgres know of each record type, which kind of decision it is and which of its moves are a person's, written by packages/naive/importers/person-moves.ts from the kinds; generated from what the files' door reads, not a record"
     },
     {
       "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
@@ -8578,6 +8589,10 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/finance/new-record-types.json",
+      "reason": "The specification of Finance's 11 record types and added fields that a person agreed, with the activities that write each type and the contents each settles. packages/naive/src/functions/finance/new-types-acceptance-test.ts holds the catalog to it; a specification, not a record of a business"
     }
   ],
   "files": [

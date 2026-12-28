@@ -25,7 +25,6 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | What each activity's document must hold, one row per activity and per process with no activity under it, each row with the published source it was read from, and for each content the record field that holds it or the record type that should. [`check-document-contents.ts`](../../checks/check-document-contents.ts) holds it to the schemas, and [`held-fields-test.ts`](../../checks/held-fields-test.ts) writes each field and reads it back |
 | [new-types.ts](./new-types.ts) | Why each of the 11 record types Finance's documents needed is a fact, and what replaces the other drafts. A person agreed them on 2026-12-26, and they are in [record-types.json](./record-types.json) now. [new-record-types.json](./new-record-types.json) is the specification they were built from, and [new-types-test.ts](./new-types-test.ts) shows which wrong builds are caught. [new-types-acceptance-test.ts](./new-types-acceptance-test.ts) has one test for each type and each added field, held to the whole schema. Its 14 tests on `fixed-asset` and 4 on `interaction` fail until Assets and Marketing and Sales, which own those types, add the fields |
-| [silent-activities/](./silent-activities/README.md) | What the 83 activities that write no record should write, field by field, as a proposal for a person to agree, with one failing test each |
 
 ## Its APQC elements as code
 

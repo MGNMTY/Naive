@@ -21,7 +21,7 @@ Definition: Checks each bill against what was ordered and received, pays it when
 | 9.6.1.5 Process financial accruals and reversals | accrual and reversal entries |
 | 9.6.1.6 Process payables taxes | payables tax entries |
 | 9.6.1.7 Research/Resolve payable exceptions | exceptions read from the computed payables view |
-| 9.6.1.8 Process payments | payments sent through the bank rail |
+| 9.6.1.8 Process payments | each payment a person makes from the bank, then recorded as paid (EE-613); Naive never moves money |
 | 9.6.1.9 Respond to AP inquiries | answers to supplier questions, sent by the founder |
 | 9.6.1.10 Retain records | retention applied by code to bills and payments |
 | 9.6.1.11 Adjust accounting records | correcting entries |
@@ -62,7 +62,7 @@ Definition: Reimburses people for business costs they paid, under an expense pol
 | Controls | expense policy; delegation (approval limits) |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | days from claim to payment |
-| Done conditions | each line has a receipt and an account [code: schema decode]; each claim over the limit is approved by a person [person: signed act] |
+| Done conditions | each line has a receipt and an account [code: schema decode]; each claim is approved by a person [person: signed act] |
 
 APQC note (verbatim): "Processing reimbursements to employees for the expenses incurred during the course of business. Approve and process advancements and reimbursements for employee expenses on the organization's behalf. Capture and report relevant tax data and manage personal accounts."
 

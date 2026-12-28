@@ -1,0 +1,16 @@
+{
+  "id": "EE-669",
+  "date": "2026-12-27",
+  "decision": "Each person gets a leave report of their own, which only they and the people the founder names for leave can see. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 at 17:09Z, as number 5 of ten with a yes recommended to all: \"may each person get their own, which only they and the people you name for leave can see?\" under the heading \"Leave reports:\" (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Until then the leave figures of everybody were words of the run that worked them out, which everybody may read. The question did not name the following, which is the agents' part and not Torian's: a founder sees the reports too, as the rule on private records already says for leave (EE-612); there is one report for each person and calendar year; it says how many hours away were paid, paid in part, unpaid or not known and how many days are left, and never why somebody was away (EE-665); and Naive writes none until the founder lets it read leave.",
+  "status": "in-force",
+  "related": ["EE-612", "EE-653", "EE-665"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/C2-9-finance-apqc-9-0/processes-9-5.md", "root": "repo", "expect": "exists" }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody other than the person, a founder or the people named for leave can read how much leave a person took or has left, in a report or in what a run says.",
+    "owner": "F-master"
+  }
+}
