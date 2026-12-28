@@ -5,6 +5,7 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
+    "EE-671",
     "EE-193",
     "EE-342",
     "EE-698"
@@ -58,6 +59,6 @@
     "frozen": [
       "packages/naive/src/store/postgres/people-founder-rows-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB"
+    "agreed_by": "EE-671"
   }
 }
