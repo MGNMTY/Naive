@@ -76,9 +76,16 @@ export function shrinks(base: unknown, head: unknown): boolean {
 }
 
 /**
+ * One locked test the build corrected, because a person agreed something the test contradicts: the file, the commit from
+ * which it is locked again, what changed, and the decision on main that agreed it.
+ */
+const Correction = Schema.Struct({ file: Schema.String, at: Schema.String, what: Schema.String, agreed_by: Schema.String });
+type Correction = typeof Correction.Type;
+
+/**
  * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
- * change. `skeleton` and `agreed_by` are not part of its hash; everything else is, so an amendment after the skeleton
- * shows.
+ * change. `skeleton`, `agreed_by` and `corrections` are not part of its hash; everything else is, so an amendment after
+ * the skeleton shows. A correction carries its own agreement.
  */
 export const BuildSpec = Schema.Struct({
   version: Schema.Number,
@@ -89,6 +96,7 @@ export const BuildSpec = Schema.Struct({
   skeleton: Schema.String,
   frozen: Schema.Array(Schema.String),
   agreed_by: Schema.String,
+  corrections: Schema.optional(Schema.Array(Correction)),
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
@@ -170,8 +178,12 @@ export interface SpecEvidence {
   readonly specHashAtSkeleton: string | null;
   /** By acceptance test file: it failed at the skeleton, and it passes at the head. */
   readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
-  /** Paths matching the spec's frozen globs that the builder edited: changed since the skeleton and by this change. */
+  /** The spec changed after it named a skeleton, and still cites the agreement given to the old text. */
+  readonly amendedUnagreed?: boolean;
+  /** Frozen paths and acceptance tests that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
+  /** Each correction the spec records: whether it holds, the file's difference from the skeleton to that commit, and what its decision says. */
+  readonly corrections?: readonly (Correction & { readonly holds: boolean; readonly diff: string; readonly decided: string })[];
   /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
   readonly drifted?: readonly string[];
 }
@@ -182,6 +194,8 @@ export interface Readiness {
   readonly state: BuildState | "exempt";
   readonly gate: string | null;
   readonly failing: readonly string[];
+  /** The corrected locked tests, for the reviewer. */
+  readonly corrections?: SpecEvidence["corrections"];
 }
 
 const node = (id: string, done: boolean): Effective => ({
@@ -195,9 +209,9 @@ const canonical = (v: unknown): unknown =>
   : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, canonical(x)]))
   : v;
 
-/** The spec's hash: sha256 of its canonical JSON without `skeleton` and `agreed_by`. Pure. */
+/** The spec's hash: sha256 of its canonical JSON without `skeleton`, `agreed_by` and `corrections`. Pure. */
 export function specHash(spec: BuildSpec): string {
-  const { skeleton: _skeleton, agreed_by: _agreed, ...rest } = spec;
+  const { skeleton: _skeleton, agreed_by: _agreed, corrections: _corrections, ...rest } = spec;
   return createHash("sha256").update(JSON.stringify(canonical(rest))).digest("hex");
 }
 
@@ -231,13 +245,14 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
       for (const bug of k.bug_cfgs) out.push(node(`model/${k.model}/${bug}`, ev?.models.get(`${k.model}/${bug}`)?.holds === false));
     }
     out.push(node(`skeleton/${spec.skeleton}`, ev?.skeletonAncestor === true));
-    out.push(node(`agreed/${b.id}`, wellFormedAgreement(spec.agreed_by)));
+    out.push(node(`agreed/${b.id}`, wellFormedAgreement(spec.agreed_by) && ev?.amendedUnagreed !== true));
     out.push(node(`spec-hash/${b.id}`, ev !== undefined && ev.specHashAtSkeleton === specHash(spec)));
     for (const t of spec.acceptance) {
       const run = ev?.tests.get(t);
       out.push(node(`test/${t}`, run?.failedAtSkeleton === true && run.passesAtHead));
     }
     out.push(node(`frozen/${b.id}`, ev !== undefined && ev.frozenChanged.length === 0));
+    for (const c of ev?.corrections ?? []) if (!c.holds) out.push(node(`agreed/${b.id}/${c.file}`, false));
     for (const path of ev?.drifted ?? []) out.push(node(`re-cut-needed/${b.id}/${path}`, false));
   }
   return out;
@@ -334,14 +349,16 @@ export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: str
 
 /**
  * Runs one test file at a commit and reports whether it passed. The commit is checked out in a temporary worktree
- * whose node_modules is a link to the root's, and the worktree is removed whatever the run did.
+ * whose node_modules is a link to the root's, and the worktree is removed whatever the run did. `from` puts the named
+ * files there as another commit holds them.
  */
-export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string) {
+export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string, from?: { readonly commit: string; readonly files: readonly string[] }) {
   const fs = yield* Files;
   const dir = yield* fs.makeTempDirectory("naive-preflight-").pipe(Effect.mapError((e) => new CannotRun({ message: `preflight: ${e.message}`, cause: e })));
   const tree = join(dir, "tree");
   const run = Effect.gen(function* () {
     yield* git(root, ["worktree", "add", "--detach", "--quiet", tree, commit]);
+    if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", from.commit, "--", ...from.files]);
     const link = yield* runProcess({ feature: "preflight", command: "ln", args: ["-s", join(root, "node_modules"), join(tree, "node_modules")] });
     if (link.status !== 0) return yield* new CannotRun({ message: `preflight: cannot link node_modules into ${tree}: ${link.stderr.trim()}` });
     const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree });
@@ -351,23 +368,46 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
 });
 
 /**
- * The frozen paths the builder edited, pure: those whose content at the head differs from the skeleton's and from what
- * main holds. `sinceSkeleton` is `git diff --name-only <skeleton> <head>` and `own` the change's own paths
- * (`git diff --name-only <base>...<head>`), which leave out a file the head holds exactly as main does. So a change
- * main made to a frozen file, merged in or inherited as AGENTS.md requires, is not the builder's edit, and the same
- * file edited on top of main's change still is.
+ * The frozen paths the builder edited, pure: those that differ from the skeleton (`sinceSkeleton`) and that the head does
+ * not hold as git merges the skeleton with main (`notMerged`). So a change main made to a frozen file, merged in or
+ * inherited as AGENTS.md requires, is not the builder's edit, and any other difference is.
  */
-export function builderEdited(sinceSkeleton: readonly string[], own: readonly string[], frozen: readonly string[]): string[] {
+export function builderEdited(sinceSkeleton: readonly string[], notMerged: readonly string[], frozen: readonly string[]): string[] {
   const globs = frozen.map(globRegExp);
-  const ours = new Set(own);
+  const ours = new Set(notMerged);
   return sinceSkeleton.filter((f) => ours.has(f) && globs.some((re) => re.test(f)));
 }
 
-/** The frozen paths the builder edited, from the diff since the skeleton and the change's own diff against main. */
+/** Each path's mode and blob in one tree, for `paths`. A path the tree does not hold is left out. */
+const blobsAt = Effect.fn("preflight.blobsAt")(function* (root: string, tree: string, paths: readonly string[]) {
+  const entries = (yield* git(root, ["ls-tree", "-r", "-z", tree, "--", ...paths])).split("\0").filter(Boolean);
+  return new Map(entries.map((entry): [string, string] => [entry.slice(entry.indexOf("\t") + 1), entry.slice(0, entry.indexOf("\t"))]));
+});
+
+/**
+ * The tree git makes by merging two commits, and the paths it could not merge without a conflict. It writes no commit
+ * and no file. Main's attributes decide how a file merges, so a builder's `.gitattributes` cannot turn a conflict into a
+ * clean merge.
+ */
+const cleanMerge = Effect.fn("preflight.cleanMerge")(function* (root: string, skeleton: string, main: string) {
+  const args = [`--attr-source=${main}`, "merge-tree", "--write-tree", "--no-messages", "--name-only", "-z", skeleton, main];
+  const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: root });
+  // Status 1 is a merge with conflicts; anything above it is git failing to merge at all.
+  if (r.status !== 0 && r.status !== 1) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  const [tree = "", ...conflicted] = r.stdout.split("\0").filter(Boolean);
+  return { tree, conflicted: new Set(conflicted) };
+});
+
+/** The frozen paths the builder edited, against the skeleton and main as the head holds it (their merge base). */
 export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, base: string, head: string, frozen: readonly string[]) {
-  const sinceSkeleton = lines(yield* git(root, ["diff", "--name-only", skeleton, head]));
-  const own = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
-  return builderEdited(sinceSkeleton, own, frozen);
+  // --no-renames: a frozen file moved away reads as gone, not as a new name no glob matches.
+  const since = lines(yield* git(root, ["diff", "--name-only", "--no-renames", skeleton, head]));
+  const sinceSkeleton = builderEdited(since, since, frozen);
+  if (sinceSkeleton.length === 0) return [];
+  const main = (yield* git(root, ["merge-base", base, head])).trim();
+  const merge = yield* cleanMerge(root, skeleton, main);
+  const [held, merged] = yield* Effect.all([blobsAt(root, head, sinceSkeleton), blobsAt(root, merge.tree, sinceSkeleton)]);
+  return builderEdited(sinceSkeleton, sinceSkeleton.filter((f) => merge.conflicted.has(f) || held.get(f) !== merged.get(f)), frozen);
 });
 
 /**
@@ -427,6 +467,53 @@ export const resolveSkeleton = Effect.fn("preflight.resolveSkeleton")(function* 
 });
 
 /**
+ * True when the spec is not the one its `agreed_by` was given to. That is the first text that named a skeleton under this
+ * agreement, on main or else in the oldest commit of this change; a change made and put back is no amendment. A spec that
+ * has not named a skeleton is still being written, so those versions are not read. `--full-history` keeps the versions a
+ * merge left behind, or `merge -s ours` would hide one.
+ */
+export const amendedUnagreed = Effect.fn("preflight.amendedUnagreed")(function* (root: string, base: string, target: string, id: string, spec: BuildSpec) {
+  const touched = lines(yield* git(root, ["rev-list", "--reverse", "--topo-order", "--full-history", `${base}..${target}`, "--", ...BUILD_DIRS.map((dir) => `${dir}/${id}.json`)]));
+  for (const commit of [base, ...touched]) {
+    const rec = yield* recordAt(root, commit, id);
+    if (rec === undefined) continue;
+    const then = yield* decode(BuildRecord, `${rec.path} at ${commit}`, rec.text).pipe(Effect.option);
+    if (then._tag === "None" || then.value.spec === undefined || then.value.spec.skeleton === "") continue;
+    if (then.value.spec.agreed_by === spec.agreed_by) return specHash(then.value.spec) !== specHash(spec);
+  }
+  return false;
+});
+
+/** What a decision says, when it is in force at a commit; null when the id is no decision's, or main does not hold it in force. */
+const decisionInForce = Effect.fn("preflight.decisionInForce")(function* (root: string, ref: string, id: string) {
+  if (!/^EE-\d+$/.test(id)) return null;
+  const path = `docs/decisions/${id}.json`;
+  const text = yield* show(root, ref, path).pipe(Effect.option);
+  if (text._tag === "None") return null;
+  const d = yield* decode(Schema.Struct({ status: Schema.String, decision: Schema.optional(Schema.String) }), path, text.value);
+  return d.status === "in-force" ? d.decision ?? "" : null;
+});
+
+/**
+ * What each correction in a spec is worth. It holds when it names a file the spec locks, says what changed, cites a
+ * decision that is in force on the base and is not the spec's own agreement, and names a commit between the skeleton and
+ * `target`. A message is not enough, because no reviewer can read it, and neither is a decision this change adds. Whether
+ * the decision agrees this change is for the reviewer, who gets its words and the file's difference.
+ */
+const readCorrections = Effect.fn("preflight.readCorrections")(function* (root: string, skeleton: string, base: string, target: string, spec: BuildSpec) {
+  const locked = [...spec.frozen, ...spec.acceptance].map(globRegExp);
+  const ancestor = (a: string, b: string) => runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", a, b], cwd: root }).pipe(Effect.map((r) => r.status === 0));
+  return yield* Effect.forEach(spec.corrections ?? [], Effect.fnUntraced(function* (c) {
+    const decided = yield* decisionInForce(root, base, c.agreed_by);
+    const said = c.what.trim() !== "" && decided !== null && c.agreed_by !== spec.agreed_by && locked.some((re) => re.test(c.file));
+    const there = said && SHA_RE.test(c.at) && (yield* ancestor(skeleton, c.at)) && (yield* ancestor(c.at, target));
+    const diff = there ? yield* git(root, ["diff", "--no-renames", skeleton, c.at, "--", c.file]) : "";
+    // At a commit where the file has not changed yet there is no correction to agree.
+    return { ...c, holds: diff !== "", diff, decided: decided ?? "" };
+  }));
+});
+
+/**
  * Gathers one build's spec evidence: TLC on each config, the skeleton's ancestry and the spec's hash at it, each
  * acceptance test at both ends, and the frozen paths the builder edited. A config or test that cannot run is left out,
  * so its node fails (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it
@@ -445,19 +532,27 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   // never of the group's commit: the proof counts only when its changes land in the group whole and unaltered.
   const resolvedSkeleton = yield* resolveSkeleton(root, base, proof ?? head, id, spec);
   const skeletonAncestor = resolvedSkeleton !== null && (proof === undefined || (yield* lands(root, proof, head)));
-  if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
+  if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen, ...spec.acceptance] } satisfies SpecEvidence;
   const then = yield* recordAt(root, resolvedSkeleton, id);
   const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${resolvedSkeleton}`, then.text)).spec;
+  const corrections = yield* readCorrections(root, resolvedSkeleton, base, proof ?? head, spec);
+  const corrected = corrections.filter((c) => c.holds);
+  // A corrected file is locked again from the commit its correction names; every other one is, from the skeleton.
+  const edited = new Set(yield* frozenChanged(root, resolvedSkeleton, base, head, [...spec.frozen, ...spec.acceptance]));
+  for (const c of corrected) if ((yield* frozenChanged(root, c.at, base, head, [c.file])).length === 0) edited.delete(c.file);
   const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
+  // A corrected test still has to fail without the build, so the skeleton is run with the corrected files in it.
   for (const file of spec.acceptance) {
-    const before = yield* testAt(root, resolvedSkeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
+    const before = yield* testAt(root, resolvedSkeleton, file, { commit: head, files: corrected.map((c) => c.file) }).pipe(Effect.catch(unread(`${file} at the skeleton`)));
     const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
     if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
   }
   const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
-    frozenChanged: yield* frozenChanged(root, resolvedSkeleton, base, head, spec.frozen),
+    amendedUnagreed: yield* amendedUnagreed(root, base, proof ?? head, id, spec),
+    // An acceptance test is frozen whether or not the spec lists it: a builder who may edit it writes its own verdict.
+    frozenChanged: [...edited], corrections,
     drifted: yield* drifted(root, resolvedSkeleton, base, specInputs(spec, files)),
   } satisfies SpecEvidence;
 });
@@ -566,20 +661,26 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   }
   // A build on the no-spec list is older than designs too.
   const asked = new Set([...fresh].filter((id) => !noSpec.has(id)));
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
+  const ready = readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
+  const corrections = [...evidence.values()].flatMap((e) => e.corrections ?? []);
+  return corrections.length > 0 ? { ...ready, corrections } : ready;
 });
 
 /** What the check prints. */
 export function report(r: Readiness): string[] {
   if (r.state === "exempt") return [`pass  ${r.kind}: not a build, exempt (EE-339)`];
   const who = r.builds.length ? `build ${r.builds.join(", ")}` : "a change to code with no build record";
-  if (r.state === "ready") return [`pass  ${who}: ready`];
+  const corrected = (r.corrections ?? []).filter((c) => c.holds).flatMap((c) => [
+    `note  ${c.file} is a locked test this build corrected: ${c.what}. The reviewer reads whether ${c.agreed_by} agrees this: ${c.decided}`,
+    ...lines(c.diff).map((l) => `  ${l}`),
+  ]);
+  if (r.state === "ready") return [`pass  ${who}: ready`, ...corrected];
   const unnamed = r.failing.some((f) => f.startsWith("spec/") && f.endsWith("/design"))
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix, ...corrected];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -610,7 +711,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const pr = yield* pullNumber("--lost-sentences", lostSentences);
-      const { readPull, repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { readPull } = yield* Effect.promise(() => import("./open-pulls.ts"));
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const { body } = yield* readPull(root, yield* repoAt(root, arg("--repo")), pr);
       const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
@@ -626,7 +728,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
-      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"));
+      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
       for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
       if (failing.length) process.exitCode = 1;
     }

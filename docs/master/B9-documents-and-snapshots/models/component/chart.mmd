@@ -1,11 +1,12 @@
 stateDiagram-v2
     [*] --> empty: a component that is filled
     [*] --> derived: a component that is computed
-    empty --> waiting: fill, from the records as they stand
-    stale --> waiting: fill again
-    waiting --> held: a person approves
-    waiting --> held: Naive approves, where the limit says it may
-    derived --> held: compute, once what it reads has a value
-    stale --> held: compute again
+    empty --> waiting: the projector fills it, from the records as they stand
+    stale --> waiting: the projector fills it again
+    waiting --> held: a person approves the version they read
+    waiting --> held: Naive approves, where a limit the business set covers it
+    held --> waiting: a person takes the yes back
+    derived --> held: the projector computes it, once what it reads has a value
+    stale --> held: the projector computes it again
     waiting --> stale: a record it binds was written again
     held --> stale: a record it binds was written again

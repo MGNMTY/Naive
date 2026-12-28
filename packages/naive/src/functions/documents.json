@@ -1468,7 +1468,7 @@
         {
           "id": "release",
           "title": "The release",
-          "hole": "The release's version and date. No record type holds a release yet: the release card under .release/ has no schema."
+          "hole": "The release's version and date. The release record under .release/ is the business's static shell, not a product's release."
         },
         {
           "id": "capabilities",
@@ -1510,7 +1510,7 @@
         {
           "id": "version",
           "title": "Version",
-          "hole": "The release's version and date. No record type holds a release yet: the release card under .release/ has no schema."
+          "hole": "The release's version and date. The release record under .release/ is the business's static shell, not a product's release."
         },
         {
           "id": "grouped",

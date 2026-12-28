@@ -151,7 +151,7 @@ export function eventBetween(from: ConnectionState, to: ConnectionState): Connec
 const PERSON_STATES = personStates(
   connection.moves.map((m) => ({ from: froms(m), to: m.to, anyone: connection.events[m.on].by.who === "anyone" })), "absent",
   Object.fromEntries(Object.entries(connection.states).map(([name, s]) => [name, s.stage])));
-const OPEN_FIELDS = ["status", "title", "note", "external_id"] as const;
+export const OPEN_FIELDS = ["status", "title", "note", "external_id"] as const;
 
 const refused = (rule: string, why: string): Admission => ({ then: "refuse", rule, why, run: null });
 

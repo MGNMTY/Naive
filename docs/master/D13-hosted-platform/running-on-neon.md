@@ -53,7 +53,9 @@ A step killed before its result was saved runs again, which is why the key is a 
 
 | Question | Recommended | Why |
 |---|---|---|
-| one database for every box, or one each | one for every box | reading is as fast either way, and one each ran out of connections near 100 boxes on the smallest size ([the measurements](https://github.com/MGNMTY/Naive/blob/3570e1849790e3439d069fc2a205dc00ad542a71/packages/hosted-neon/bench/results.md), taken on one machine and not on Neon) |
+| where the shared database runs: Cloudflare D1, agreed on 2026-12-23, or a small Neon project | not recommended yet | the choice was made before Neon held the boxes |
+| how a sleeping box's timers wake its database, and how a change to the tables reaches every one | not designed | they follow from one database for each box ([EE-559](../../decisions/EE-559.json)) |
+| making a business's database in the region its founder chose, the EU or the US | decided: chosen at sign-up, filled in from the time zone ([EE-625](../../decisions/EE-625.json)). Not built | moving it later means a new database |
 | where the screens run | not recommended yet | nothing depends on it before there is a web app |
 | where telemetry is viewed | not recommended yet | the traces are sent in one open format, so it can be changed |
 

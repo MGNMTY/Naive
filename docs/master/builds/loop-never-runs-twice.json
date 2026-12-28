@@ -1,0 +1,58 @@
+{
+  "id": "loop-never-runs-twice",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-183"
+  ],
+  "no_design": "It makes the loop keep a rule its agreed model already states (NoDoubleRun, EE-183), and touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "loop-occurrence",
+        "model": "docs/master/B15-programs/models/loop",
+        "design_cfg": "LoopExact.cfg",
+        "bug_cfgs": [
+          "LoopRetryAnyFailure.cfg",
+          "LoopRetriesKilled.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program killed after it recorded itself ran once, and its own line is the only one",
+        "test": "packages/naive/src/engine/loop-killed-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program killed before it recorded anything is recorded failed by the loop, is not started again inside the tick, and is asked about on the next",
+        "test": "packages/naive/src/engine/loop-killed-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a killed program ends the way its own line says: done, failed or incomplete",
+        "test": "packages/naive/src/engine/loop-killed-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program killed after it asked a person is under way, so nothing is recorded",
+        "test": "packages/naive/src/engine/loop-killed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/loop-killed-test.ts"
+    ],
+    "skeleton": "80f8ff2f6ba0653983dade1215309e4ebc485232",
+    "frozen": [
+      "packages/naive/src/engine/loop-killed-test.ts"
+    ],
+    "agreed_by": "EE-183"
+  }
+}

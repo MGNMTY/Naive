@@ -70,8 +70,8 @@ export const Case = Schema.Union([
 ]);
 export type Case = typeof Case.Type;
 
-/** What a run of one case printed and how it exited, read into a verdict. */
-export type Observed = { readonly verdict: "pass" | "fail" | "cannot-run"; readonly text: string };
+/** What a run of one case printed and how it exited, read into a verdict. `why` says what ended a check that could not run. */
+export type Observed = { readonly verdict: "pass" | "fail" | "cannot-run"; readonly text: string; readonly why?: string };
 
 /**
  * How a case came out. `ok` is the verdict it must reach; `silent` a known-bad case that passed; `false-alarm` a
@@ -88,9 +88,35 @@ export function judge(c: Case, seen: Observed): Outcome {
   return seen.text.includes(c.says) ? "ok" : "wrong-finding";
 }
 
-/** Reads a command's exit status: 0 pass, 1 fail, anything else (a signal, 2 for cannot run) cannot run. Pure. */
-export function readExit(status: number | null, text: string): Observed {
-  return { verdict: status === 0 ? "pass" : status === 1 ? "fail" : "cannot-run", text };
+/** One result as the canary prints it. What ended a check that could not run comes before what it printed, so a long print never cuts it off. Pure. */
+export function lineOf(r: { readonly case: Case; readonly observed: Observed; readonly outcome: Outcome }): string {
+  const about = `${r.case.id} (${r.case.check}, expects ${r.case.expect})`;
+  if (r.outcome === "ok") return `pass  ${about}: ok`;
+  const why = r.observed.why === undefined ? "" : `, ${r.observed.why}`;
+  return `FAIL  ${about}: ${r.outcome}${why}. It printed: ${r.observed.text.split("\n").slice(-3).join(" | ").slice(0, 400)}`;
+}
+
+/** What ended a process that gave no verdict: the signal, or the exit code. Pure. */
+const endedBy = (status: number | null, stopped: string | undefined): string =>
+  stopped !== undefined ? `${stopped} ended it` : status === null ? "it ended with no exit code and no signal" : `it ended with exit code ${status}`;
+
+/**
+ * The machine's memory from the text of Linux's /proc/meminfo and /proc/vmstat: what is free now, and how many processes
+ * the kernel has ended for want of memory since the machine started, which is above 0 only when memory really ran out.
+ * Undefined where there are no such files. Pure.
+ */
+export function memoryNow(meminfo: string, vmstat: string): string | undefined {
+  const mb = (name: string): number | undefined => { const kb = new RegExp(`^${name}:\\s+(\\d+) kB$`, "m").exec(meminfo)?.[1]; return kb === undefined ? undefined : Math.round(Number(kb) / 1024); };
+  const free = mb("MemAvailable");
+  const all = mb("MemTotal");
+  if (free === undefined || all === undefined) return undefined;
+  const ended = /^oom_kill (\d+)$/m.exec(vmstat)?.[1];
+  return `${free} of ${all} MB of memory free after it${ended === undefined ? "" : `, ${ended} ended by the kernel for want of memory since the machine started`}`;
+}
+
+/** Reads a command's exit status: 0 pass, 1 fail, anything else (a signal, 2 for cannot run) cannot run and says why. Pure. */
+export function readExit(status: number | null, text: string, stopped?: string): Observed {
+  return status === 0 ? { verdict: "pass", text } : status === 1 ? { verdict: "fail", text } : { verdict: "cannot-run", text, why: endedBy(status, stopped) };
 }
 
 /**
@@ -105,13 +131,13 @@ export function tlcArgs(jar: string, meta: string, cfg: string, module: string):
  * Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. TLC names a broken
  * action property, one of the form `[][A]_vars`, with a small p ("Action property PastKept is violated"). Pure.
  */
-export function readTlc(status: number | null, stdout: string): Observed {
+export function readTlc(status: number | null, stdout: string, stopped?: string): Observed {
   if (status === 0) return { verdict: "pass", text: "holds" };
   const rule = /Error: Deadlock reached/.test(stdout) ? "deadlock"
     : /(?:Invariant|[Pp]roperty) (\w+) is violated/.exec(stdout)?.[1] ?? (/Temporal properties were violated/.test(stdout) ? "a temporal property" : undefined);
   return rule !== undefined && status !== null && status >= 10 && status <= 14
     ? { verdict: "fail", text: `breaks ${rule}` }
-    : { verdict: "cannot-run", text: stdout.trim().split("\n").slice(-5).join(" | ") };
+    : { verdict: "cannot-run", text: stdout.trim().split("\n").slice(-5).join(" | "), why: endedBy(status, stopped) };
 }
 
 /** The argv a case runs: placeholders filled, the case's args spliced in at `{args}` or appended. Pure. */

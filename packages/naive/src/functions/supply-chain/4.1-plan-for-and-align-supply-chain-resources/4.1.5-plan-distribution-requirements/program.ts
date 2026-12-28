@@ -4,7 +4,6 @@
 import { e4_1_5 } from "./element.ts";
 import { manageCollaborativeReplenishmentPlanningRule } from "./4.1.5.6-manage-collaborative-replenishment-planning/manage-collaborative-replenishment-planning.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
@@ -86,6 +85,5 @@ export const program = process(e4_1_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E4_1_1] },
   writes: [DecisionRecord, Supplier],
 });
