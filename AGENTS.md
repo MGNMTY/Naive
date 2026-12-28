@@ -194,7 +194,7 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
 - The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
-  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/daedalus/src/checks/check-not-built.ts`).
+  A pull request adds no `not built` line and no open gap question (`node packages/daedalus/src/checks/check-only-shrinks.ts --base origin/main`, EE-699): do the work or give it a roadmap build.
 - `node packages/daedalus/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
 - New READMEs follow `packages/daedalus/readme-template.md`.
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.

@@ -139,6 +139,12 @@ if (changed.some((f) => under(f, "docs/master") && /\.md$/.test(f))) {
     ["packages/daedalus/src/checks/check-lost-sentences.ts", "--base", base, ...(bodyArg >= 0 ? ["--body", resolve(args[bodyArg + 1] ?? "")] : [])]]);
 }
 
+// The only-shrinks check compares the gap tables and the not-built ledger with the base.
+if (changed.some((f) => under(f, "docs/master", "docs/debt/not-built"))) {
+  add(["only shrinks: this change brings no new open question and no new line that says a thing is not built (EE-699)", "node",
+    ["packages/daedalus/src/checks/check-only-shrinks.ts", "--base", base]]);
+}
+
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
 const effectFoundation = "packages/daedalus/src/checks/check-effect-foundation.ts";
