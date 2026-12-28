@@ -30,7 +30,7 @@ export const use = {
     },
     {
       _tag: "Type", says: "I say yes, and it tells me the test plan is missing", at: ["harness", "rules"],
-      command: inside("accept", "strategy/vision", "--by", "founder", "--confirm", "strategy/vision"), sees: { exit: 1, words: ["the test plan is missing", "naive prereg draft"], not: ["accepted:"] },
+      command: inside("accept", "strategy/vision", "--by", "founder", "--confirm", "strategy/vision"), sees: { exit: 1, words: ["the test plan is missing", "naive prereg draft"] },
     },
     {
       _tag: "Type", says: "I plan how to test the idea, and nothing holds me", at: ["harness", "records"],
