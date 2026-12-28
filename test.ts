@@ -207,6 +207,7 @@ export const steps: Step[] = [
   ["a baseline held entry by entry: an entry leaves or moves to a later list, and none joins in the place of one that left or moves back", "node", ["packages/daedalus/scripts/baseline-moves-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
   ["the preflight: new work commits its failing test before its code, and older work says openly when it did not (D11, EE-698)", "node", ["packages/daedalus/scripts/preflight-first-commit-test.ts"]],
+  ["the preflight: a build pushes its failing test alone before its code, read from GitHub's log of pushes (D11, EE-703)", "node", ["packages/daedalus/scripts/preflight-first-push-test.ts"]],
   ["the preflight: an acceptance test is frozen though the spec does not list it, and a spec amended on its old agreement is not agreed (D11)", "node", ["packages/daedalus/scripts/preflight-agreed-test.ts"]],
   ["preflight --claims on two agents and a real git remote: it ends with a verdict, and only the holder of a build passes (D11)", "node", ["packages/daedalus/scripts/preflight-claims-test.ts"]],
   ["the preflight: gate 6 passes a frozen file main also changed only when it is the clean merge of the skeleton and main, so a loosened or dropped test and a settled conflict fail (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-merge-test.ts"]],

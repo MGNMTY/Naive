@@ -1,0 +1,85 @@
+{
+  "id": "first-push-before-code",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-339",
+    "EE-698",
+    "EE-703"
+  ],
+  "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/daedalus/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": [
+          "BuildSpecNoFreeze.cfg",
+          "BuildSpecNoVersion.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-703",
+        "case": "the failing test is pushed alone and then the code, or no code yet: ready, and the push and its time are printed",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "the failing test and the code go up in one push: refused",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "the code went up first and the branch was made again with the test first: refused, naming the earlier push",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "no push of the branch held the first commit, or the pull request comes from a copy of the repository: refused",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "main is merged in between, the branch stands on another one that touched the same file, or the branch name was used by a merged pull request: ready",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "the first commit is from before 2026-12-28 08:19Z, EE-698 covers the work, or a decision under written_after allows its stricter test: not asked",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "EE-703",
+        "case": "work begun before 08:19Z whose commits were made again after it: ready only when its record names EE-703 and says so, and it went up by 12:00Z that day; refused otherwise",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "main does not hold EE-703: nothing is asked",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "GitHub can't be read, its log lacks the branch's beginning, or git can't get a push that counts: the run stops with exit code 2",
+        "test": "packages/daedalus/scripts/preflight-first-push-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-first-push-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-first-push-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
