@@ -7,9 +7,10 @@
   "decisions": [
     "EE-269",
     "EE-300",
-    "EE-031"
+    "EE-031",
+    "EE-698"
   ],
-  "no_design": "a fix: the rule is on main (TargetChangedHasReason, docs/master/B11-outcomes-and-cost-metering/kinds/gap.json and models/target-gap/TargetGap.tla), and the gap read every reason on the decision record as the person's, an agent's too",
+  "no_design": "a fix: the rule is on main (TargetChangedHasReason, docs/master/B11-outcomes-and-cost-metering/kinds/gap.json and models/target-gap/TargetGap.tla), and the gap read every reason on the decision record as the person's, an agent's too. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
