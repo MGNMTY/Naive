@@ -6,7 +6,8 @@
   "five_step": "2026-12-28-essence-build-things",
   "decisions": [
     "EE-731",
-    "EE-736"
+    "EE-736",
+    "EE-750"
   ],
   "design": "packages/daedalus/src/essence/build-things.design.ts",
   "history": "The first failing test of this build was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z). Before the first push the unpushed commits were made again twice, so that one commit of tests stands before one commit of code; the pushed test commit is therefore dated 08:25Z, and the tests and the code went up in one push. The tests did fail before the code existed, but the dates of the pushed commits do not show when the build began.",
@@ -55,6 +56,23 @@
       "packages/daedalus/src/essence/facts-test.ts",
       "packages/daedalus/src/essence/state-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "written_after": [
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "what": "It asks that a build is read as Essence's Requirement Item, Software System Element, Task and Bug, with Daedalus's gates as their checklist items. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "what": "It asks that a build's facts are gathered from its record and the checks, and that nobody is asked for a fact its record has no field for. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/state-test.ts",
+        "what": "It asks that the command prints each thing's state for a real pull request from what GitHub answers. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      }
+    ]
   }
 }
