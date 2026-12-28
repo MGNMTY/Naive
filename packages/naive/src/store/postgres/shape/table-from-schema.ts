@@ -14,6 +14,8 @@ export type Column = {
   readonly name: string;
   readonly type: "text" | "numeric" | "boolean" | "timestamptz" | "date" | "text[]" | "jsonb";
   readonly required: boolean;
+  /** Whether the record may say it is empty (`null`). A field that is required and may be empty has to be there all the same. */
+  readonly mayBeEmpty: boolean;
 };
 
 export type Table = {
@@ -55,6 +57,8 @@ const columnName = (field: string): string => {
 const oneOf = (t: Field["type"]): string | undefined =>
   typeof t === "string" ? t : Array.isArray(t) ? t.find((x) => x !== "null") : undefined;
 
+const mayBeEmpty = (f: Field): boolean => (Array.isArray(f.type) && f.type.includes("null")) || f.enum?.includes(null) === true;
+
 const columnType = (f: Field): Column["type"] | undefined => {
   if (f.enum) return "text";
   const t = oneOf(f.type);
@@ -80,13 +84,13 @@ export const tableFor = (type: string, schema: Schema, named?: (file: string) =>
     // string or a list of words, the field is as much a column as if it had been written out here, so it is resolved
     // rather than left whole in `rest`, where no question could reach it.
     const pointed = f.$ref && named ? named(f.$ref) : undefined;
-    const kind = columnType(f.type === undefined && f.enum === undefined && pointed ? (pointed as Field) : f);
+    const says = f.type === undefined && f.enum === undefined && pointed ? (pointed as Field) : f, kind = columnType(says);
     if (kind === undefined) { inRest.push(field); continue; }
     const name = columnName(field);
     // Two fields can only ask for one column name, such as `for` and `for_`. The first keeps it and the second is kept
     // whole in `rest`, because quietly running them together would lose one of them.
     if (columns.some((c) => c.name === name)) { inRest.push(field); continue; }
-    columns.push({ field, name, type: kind, required: required.has(field) });
+    columns.push({ field, name, type: kind, required: required.has(field), mayBeEmpty: mayBeEmpty(says) });
   }
   return { type, name: type.replace(/-/g, "_"), columns, inRest };
 };
@@ -107,7 +111,7 @@ export const tableSql = (t: Table, dated = false): string => {
     "  , n bigint not null",
     "  , known timestamptz not null default now()",
     ...(dated ? ["  , during daterange not null default daterange(null, null)"] : []),
-    ...t.columns.map((c) => `  , ${c.name} ${c.type}${c.required ? " not null" : ""}`),
+    ...t.columns.map((c) => `  , ${c.name} ${c.type}${c.required && !c.mayBeEmpty ? " not null" : ""}`),
     "  , rest jsonb not null default '{}'::jsonb",
     dated ? "  , primary key (business, id, during without overlaps)" : "  , primary key (business, id)",
   ];
@@ -122,13 +126,17 @@ export const readsField = (c: Column, from = "new.value"): string => {
   const value = `to_jsonb(${from})`;
   const at = `${value} -> ${quote(c.field)}`;
   // An empty list is an empty list. `array_agg` over no rows gives null, which would make a record that says "it does
-  // nothing" look like a record that never said. A field the record leaves out is still null.
-  if (c.type === "text[]") return `case when ${value} ? ${quote(c.field)} then coalesce((select array_agg(x) from jsonb_array_elements_text(${at}) x), '{}'::text[]) end`;
+  // nothing" look like a record that never said. A field the record leaves out, or says is empty, is null.
+  if (c.type === "text[]") return `case when jsonb_typeof(${at}) = 'array' then coalesce((select array_agg(x) from jsonb_array_elements_text(${at}) x), '{}'::text[]) end`;
   const out = `${value} ->> ${quote(c.field)}`;
   return c.type === "text" ? out : `(${out})::${c.type}`;
 };
 
 const quote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
+
+/** What a table's copy asks before it writes: a column cannot tell a field that is empty from one that was left out. */
+const leftOut = (t: Table): readonly string[] => t.columns.filter((c) => c.required && c.mayBeEmpty).map((c) =>
+  `  if not to_jsonb(new.value) ? ${quote(c.field)} then raise exception 'a ${t.type} has to say its ${c.field}, also when it is empty' using errcode = 'not_null_violation'; end if;`);
 
 /**
  * The copy that fills the table: after a version of this type is kept, its newest value becomes the row. The table is
@@ -144,6 +152,7 @@ export const copyStatements = (t: Table): readonly string[] => {
     `create or replace function copy_${t.name}() returns trigger language plpgsql security definer set search_path = public, pg_temp as $copy$`,
     "begin",
     "  perform set_config('naive.engine', 'yes', true);",
+    ...leftOut(t),
     `  insert into ${t.name} (business, id, n, known, ${names.join(", ")}, rest)`,
     `  values (new.business, new.id, new.n, now(), ${values.join(", ")}, ${rest})`,
     `  on conflict (business, id) do update set n = excluded.n, known = excluded.known, rest = excluded.rest${names.map((n) => `, ${n} = excluded.${n}`).join("")}`,
@@ -176,6 +185,7 @@ export const datedCopyStatements = (t: Table): readonly string[] => {
       "declare day date := new.at::date;",
       "begin",
       "  perform set_config('naive.engine', 'yes', true);",
+      ...leftOut(t),
       "  -- A version that is not the newest changes nothing: the newest version is the record.",
       `  if exists (select 1 from ${t.name} where business = new.business and id = new.id and n > new.n) then return new; end if;`,
       "  -- The day's last value is the day's value.",

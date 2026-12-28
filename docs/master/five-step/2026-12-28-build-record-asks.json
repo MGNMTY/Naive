@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-28-build-record-asks",
+  "date": "2026-12-28",
+  "about": "A new build's record says what was looked at before writing our own and who decided, and names every system outside Naive it talks to with the test that proves it (EE-736, EE-742). The Build readiness view gains the two fields, the states a build has after ready, the rule that rank is worked out and never written, and that a build that is only a plan is done when it is merged; its three state names are made the same as the build kind's. Question: can a build reach main without anyone having looked for something to adopt? Delete: nothing. Simplify: the rule sits beside the design field's rule and uses the same set of records main does not hold. Accelerate: none. Automate: the preflight asks. Not built: the turn order printed from rank, and the watcher.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "Two optional fields on the build record and one pure rule, asked of records main does not hold."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-asks-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/**",
+      "verdict": "keep",
+      "why": "The view states the two fields, the states after ready, the rank rule and the corrected state names."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/build-record-asks.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}
