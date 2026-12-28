@@ -324,6 +324,9 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | `ShippedGate` | a gate that passes `recipes/**` for agents | `OnlyAPersonMakesLive` breaks |
 | `ShippedMask` | an agent that says it is a person | `OnlyAPersonMakesLive` breaks |
 | `ShippedRollback` | the monitor files a second rollback question | `OneOpenRollbackPerLive` breaks |
+| [`Landing.tla`](models/recipe/Landing.tla) `Landing` | a process killed at any write of a landing, and others that take over its lock | holds, 1,746 distinct states |
+| `LandingNoJournal` | the landing is not written down first | `EveryLiveRecipeIsLogged` breaks |
+| `LandingAnyLock` | a waiter removes whatever lock is there, not only the dead one | `OneAtATime` breaks |
 
 #### Runtime view: two processes pick up one run (the Concurrent bug path)
 
@@ -425,9 +428,9 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 115 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 120 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (115 total) |
+| Model | What it checks | Verified TLC configs (120 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -443,7 +446,7 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
 | [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break |
-| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
+| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break. `Landing.cfg` holds; `LandingNoJournal.cfg` and `LandingAnyLock.cfg` break |
 | [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
 | [subject-runs](models/subject-runs/README.md) | One run per subject: nobody is held up, no change is missed ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sr-design.cfg` and `sr-chart.cfg` hold; `sr-onerun.cfg`, `sr-memory.cfg`, `sr-end.cfg`, `sr-all.cfg` and `sr-second.cfg` break |
 | [subject-question](models/subject-question/README.md) | One question for every subject that is due ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sq-design.cfg` holds; `sq-each.cfg`, `sq-joins.cfg` and `sq-unkeyed.cfg` break |
