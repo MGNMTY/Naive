@@ -68,7 +68,7 @@
       "packages/naive/src/checks/check-programs-handed-on-test.ts",
       "packages/naive/src/engine/program/handed-on-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD",
+    "agreed_by": "EE-646",
     "models": []
   }
 }

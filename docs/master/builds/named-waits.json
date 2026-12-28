@@ -66,7 +66,7 @@
     "frozen": [
       "packages/naive/src/checks/check-programs-named-waits-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ",
+    "agreed_by": "EE-655",
     "models": []
   }
 }

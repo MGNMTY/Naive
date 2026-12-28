@@ -81,7 +81,7 @@
       "packages/naive/src/checks/check-programs-change-after-test.ts",
       "packages/naive/src/engine/program/change-after-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ",
+    "agreed_by": "EE-654",
     "models": [
       "change-after"
     ]
