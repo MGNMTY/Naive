@@ -7,7 +7,7 @@
   "held": 72,
   "partly": 35,
   "absent": 799,
-  "noHolder": 454,
+  "noHolder": 453,
   "uncovered": 0
  },
  "rows": [
@@ -136,7 +136,7 @@
      "item": "Who each role answers to",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan.roles[] has no line upward; org-unit.reports_to and org-unit.head.role already hold it for the unit the role sits in",
+     "note": "org-unit.posts[].reports_to holds the line upward of each seat, and org-unit.head.role the head of the unit; team-plan.roles[] has no such line.",
      "fields": [],
      "holder": "org-unit"
     },
@@ -828,9 +828,10 @@
      "item": "Each gap between the two and what suffers while it is open",
      "state": "partly",
      "fix": "other-record",
-     "note": "roles[].status marks a role as open but not what the gap costs. skill.gap.blocks already names the goal a missing competency blocks.",
+     "note": "team-plan.roles[].gap.risk holds what goes wrong while a role stays open; what a missing competency blocks is in skill.gap.blocks, which this activity does not write.",
      "fields": [
-      "team-plan.roles[].status"
+      "team-plan.roles[].status",
+      "team-plan.roles[].gap.risk"
      ],
      "holder": "skill"
     },
@@ -974,7 +975,7 @@
      "item": "Who inside could step in and how ready each of them is",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.people[].ready. team-plan.roles[].occupant says only agent or person, and org-unit.posts[].person names the present holder, not the next one.",
+     "note": "Owed: succession-plan.people[].ready. org-unit.posts[].person names the present holder and posts[].backup who stands in while they are away; neither says who could take the role or how ready they are.",
      "fields": [],
      "holder": null
     },
@@ -998,7 +999,7 @@
      "item": "Which leader guides each person and what they give",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: career-plan.guides[].person. people.people[].reports_to names a manager, which is not the same as someone who guides.",
+     "note": "Owed: career-plan.guides[].person. people.people[].reports_to names a manager and people.people[].mentor who helps somebody while they are new; neither is a leader who guides a person toward a role.",
      "fields": [],
      "holder": null
     },
@@ -2542,10 +2543,10 @@
     {
      "item": "What goes wrong if the seat stays empty",
      "state": "absent",
-     "fix": "add-field",
-     "note": "Owed: job-requisition.if_left_empty (new field). team-plan.roles[].why says why a role exists and not what its vacancy costs.",
+     "fix": "other-record",
+     "note": "team-plan.roles[].gap.risk holds what goes wrong while the role stays open; the activity writes no record that exists.",
      "fields": [],
-     "holder": null
+     "holder": "team-plan"
     },
     {
      "item": "The budget the pay comes from and that it still fits",
@@ -4759,7 +4760,7 @@
      "item": "The next steps, such as a course, a mentor or a harder piece of work, each with a date",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: career-plan.steps[].by. training-plan.actions[] holds the learning steps with a method and a start, but not steps such as meeting people or trying the work, nor a day to be done by.",
+     "note": "Owed: career-plan.steps[].by. training-plan.actions[] holds the learning steps with a method, a start and a day to be done by, but not steps such as meeting people or trying the work.",
      "fields": [
       "training-plan.actions[].method",
       "training-plan.actions[].starts"
@@ -4900,7 +4901,7 @@
      "item": "Which roles the business cannot do without, and what stops when one is empty",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.critical.why. team-plan.roles[].why says why a role is needed, not what stops without it or how badly.",
+     "note": "Owed: succession-plan.critical.why. team-plan.roles[].why says why a role is needed, and roles[].gap.risk what goes wrong only for a role nobody fills yet.",
      "fields": [],
      "holder": null
     },
@@ -4951,7 +4952,7 @@
      "item": "Who does the most important work if the role falls empty before anyone is ready",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.if_too_early.covers. org-unit.posts[].person names who holds a seat and not who steps in.",
+     "note": "Owed: succession-plan.if_too_early.covers. org-unit.posts[].backup says who does the work while the holder is away, not who carries it until somebody is ready to take the role.",
      "fields": [],
      "holder": null
     },
@@ -7808,7 +7809,7 @@
      "item": "The day they started",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.starts. people.people[] has no date of any kind, and founder.joined holds it for founders only.",
+     "note": "Owed: employment-contract.starts. people.people[].onboarded_on is the day the first weeks were done and confirmed_on the day the person last read their own entry; neither is the first day, and founder.joined holds it for founders only.",
      "fields": [],
      "holder": null
     },
