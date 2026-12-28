@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. That was done by reading; no check repeats it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Where a content, or a part of it, is not in the document its row cites, its note says so and says where it comes from. No check compares the two. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "supply-chain",
  "baseline": {
   "items": 890,
@@ -152,7 +152,7 @@
      "item": "Dangerous materials in use and the protection each one calls for",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.hazard_classes[], hazardous-substance.storage and hazardous-substance.protection hold it per substance. Part of this is not in the source of this row (the protection each dangerous material calls for): our own addition.",
+     "note": "hazardous-substance.hazard_classes[], hazardous-substance.storage and hazardous-substance.protection hold it per substance. Part of this is not in the source of this row (the protection set out separately for each dangerous material): our own addition.",
      "fields": [],
      "holder": "hazardous-substance"
     },
@@ -648,7 +648,7 @@
      "item": "The steps in order, each with who does it",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do and process.steps[].by hold the instruction and the role. Part of this is not in the source of this row (who does each step): our own addition.",
+     "note": "process.steps[].do and process.steps[].by hold the instruction and the role.",
      "fields": [],
      "holder": "process"
     },
@@ -1233,7 +1233,7 @@
      "item": "The span of time the plan covers",
      "state": "held",
      "fix": null,
-     "note": "procurement-plan.period_start and period_end hold it. Part of this is not in the source of this row (the span the plan covers, stated): our own addition.",
+     "note": "procurement-plan.period_start and period_end hold it.",
      "fields": [
       "procurement-plan.period_start",
       "procurement-plan.period_end"
@@ -1496,7 +1496,7 @@
      "item": "Whether it is hazardous, and under which class",
      "state": "held",
      "fix": null,
-     "note": "inventory-item.hazardous and hazard_class hold exactly this. Not in the source of this row: our own addition.",
+     "note": "inventory-item.hazardous and hazard_class hold exactly this. Part of this is not in the source of this row (the hazard class the material falls under): our own addition.",
      "fields": [
       "inventory-item.hazardous",
       "inventory-item.hazard_class"
@@ -1506,7 +1506,7 @@
      "item": "What was measured at the last check, and on what date",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.inspected_at and verdict hold the date and the result, but inspection.defects is a count and no field holds a measured value; inspection.readings now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inspection.inspected_at and verdict hold the date and the result, but inspection.defects is a count and no field holds a measured value; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the date of the last check, and measured results for anything but packaging): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -1599,7 +1599,7 @@
      "item": "What will be done about each shortage, and who agreed",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer and decision-record.provenance.approved_by hold the choice; procurement-plan.approach is one sentence on how the business buys. Part of this is not in the source of this row (who agreed the action): our own addition.",
+     "note": "decision-record.answer and decision-record.provenance.approved_by hold the choice; procurement-plan.approach is one sentence on how the business buys. Part of this is not in the source of this row (the name of the person who agreed each action): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1855,7 +1855,7 @@
      "item": "How many of each product to make in each of the coming weeks",
      "state": "held",
      "fix": null,
-     "note": "production-order.quantity and scheduled_start hold it for every order not yet closed. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "production-order.quantity and scheduled_start hold it for every order not yet closed. Part of this is not in the source of this row (the quantity to make of each product, laid out week by week): from APQC's definition of the activity.",
      "fields": [
       "production-order.product",
       "production-order.quantity",
@@ -2204,7 +2204,7 @@
      "item": "The net quantity to send, per item, destination and date",
      "state": "held",
      "fix": null,
-     "note": "demand[] holds one figure per item, place and date, and that figure is the plan's own. Part of this is not in the source of this row (the net quantity to send itself, and its date): our own addition.",
+     "note": "demand[] holds one figure per item, place and date, and that figure is the plan's own. Part of this is not in the source of this row (the net quantity to send, worked out as one figure): our own addition.",
      "fields": [
       "procurement-plan.demand[].item",
       "procurement-plan.demand[].quantity",
@@ -2852,7 +2852,7 @@
      "item": "How many vehicles can load or unload at once",
      "state": "held",
      "fix": null,
-     "note": "distribution-limit.place and distribution-limit.at_most hold it. Not in the source of this row: our own addition.",
+     "note": "distribution-limit.place and distribution-limit.at_most hold it.",
      "fields": [
       "distribution-limit.place",
       "distribution-limit.at_most"
@@ -3158,7 +3158,7 @@
      "item": "The temperature and handling each item needs in store",
      "state": "absent",
      "fix": "other-record",
-     "note": "quality-standard.storage.coldest_c, quality-standard.storage.warmest_c and quality-standard.storage.handling hold it",
+     "note": "quality-standard.storage.coldest_c, quality-standard.storage.warmest_c and quality-standard.storage.handling hold it. Part of this is not in the source of this row (these asked for each item and not for the whole warehouse): our own addition.",
      "fields": [],
      "holder": "quality-standard"
     },
@@ -3320,7 +3320,7 @@
      "item": "What was agreed: the service, how long it runs and the notice to end it",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[], contract.starts, contract.ends and contract.notice_days hold it, with contract_type set to service. Not in the source of this row: our own addition.",
+     "note": "contract.terms[], contract.starts, contract.ends and contract.notice_days hold it, with contract_type set to service. Part of this is not in the source of this row (a description of the service, how long it runs and the notice to end it): our own addition.",
      "fields": [],
      "holder": "contract"
     }
@@ -3371,7 +3371,7 @@
      "item": "The stock level at each center below which more is sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point is one figure for all places; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inventory-item.reorder_point is one figure for all places; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the stock level, as a figure, that counts as a deficit): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3426,7 +3426,7 @@
      "item": "Each characteristic that matters and the need it serves",
      "state": "held",
      "fix": null,
-     "note": "quality-standard.targets[].measure and quality-standard.targets[].need hold it. Part of this is not in the source of this row (the need each characteristic serves): our own addition.",
+     "note": "quality-standard.targets[].measure and quality-standard.targets[].need hold it. Part of this is not in the source of this row (the need served by each characteristic of the tarpaulin itself): our own addition.",
      "fields": [
       "quality-standard.targets[].measure",
       "quality-standard.targets[].need"
@@ -3520,7 +3520,7 @@
      "item": "The equipment and materials the test needs, and how accurate each must be",
      "state": "held",
      "fix": null,
-     "note": "quality-standard.targets[].test.equipment[].what and quality-standard.targets[].test.equipment[].accuracy hold it. Part of this is not in the source of this row (how accurate each piece of equipment or material must be): our own addition.",
+     "note": "quality-standard.targets[].test.equipment[].what and quality-standard.targets[].test.equipment[].accuracy hold it. Part of this is not in the source of this row (how accurate each piece of equipment must be): our own addition.",
      "fields": [
       "quality-standard.targets[].test.equipment[].what",
       "quality-standard.targets[].test.equipment[].accuracy"
@@ -3593,7 +3593,7 @@
      "item": "Which item it covers, by name and item number",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.name, sku and gtin identify the item; this activity reads that record and does not write it",
+     "note": "inventory-item.name, sku and gtin identify the item; this activity reads that record and does not write it. Part of this is not in the source of this row (the item number): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3815,7 +3815,7 @@
      "item": "The buying rules that apply, such as the approval limit and how many quotes are needed",
      "state": "held",
      "fix": null,
-     "note": "policy.limits[] holds the money or count each rule fixes and control.objective says what enforces it; policy.topic has no value for sourcing, so the policy is filed under other. Not in the source of this row: our own addition.",
+     "note": "policy.limits[] holds the money or count each rule fixes and control.objective says what enforces it; policy.topic has no value for sourcing, so the policy is filed under other. Part of this is not in the source of this row (the approval limit and how many quotes are needed): our own addition.",
      "fields": [
       "policy.rules[].text",
       "policy.limits[].amount",
@@ -3839,7 +3839,7 @@
      "item": "The materials and suppliers the business cannot do without, and what stops if one fails",
      "state": "absent",
      "fix": "other-record",
-     "note": "continuity-plan.activity names what cannot stop and dependencies[] marks a supplier as the single way in; this activity only asks for one through a request. Part of this is not in the source of this row (picking out which materials and suppliers the business cannot do without): our own addition.",
+     "note": "continuity-plan.activity names what cannot stop and dependencies[] marks a supplier as the single way in; this activity only asks for one through a request. Part of this is not in the source of this row (picking out which materials and which direct suppliers the business cannot do without): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -3923,7 +3923,7 @@
      "item": "How much each supplier can make in a period, and how much of that is free",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier-capacity.highest and supplier-capacity.taken_by_others hold it. Part of this is not in the source of this row (the most the supplier can make in a period, and so how much is free): our own addition.",
+     "note": "supplier-capacity.highest and supplier-capacity.taken_by_others hold it. Part of this is not in the source of this row (the most the supplier can make in a period, and how many units are free): our own addition.",
      "fields": [],
      "holder": "supplier-capacity"
     },
@@ -3947,7 +3947,7 @@
      "item": "The shortfall left on each need",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed, never stored, from what is on record: supplier-capacity.highest holds it. Not in the source of this row: our own addition.",
+     "note": "computed, never stored, from what is on record: supplier-capacity.highest holds it. Part of this is not in the source of this row (the shortfall in the goods to be bought, as distinct from equipment and staff): our own addition.",
      "fields": [],
      "holder": "supplier-capacity"
     },
@@ -4064,7 +4064,7 @@
      "item": "What it would take: the cost and the effort",
      "state": "held",
      "fix": null,
-     "note": "procurement-plan.opportunities holds it: the savings and other gains the plan has found, each on its own. Part of this is not in the source of this row (the effort): our own addition.",
+     "note": "procurement-plan.opportunities holds it: the savings and other gains the plan has found, each on its own. Part of this is not in the source of this row (how much work it would take, beyond a list of tasks with dates): our own addition.",
      "fields": [
       "procurement-plan.opportunities"
      ]
@@ -4228,7 +4228,7 @@
      "item": "Who supplies it, the share each holds and how far the business depends on one",
      "state": "partly",
      "fix": "other-record",
-     "note": "suppliers[] names who supplies it; the share is computed from purchase-order.supplier and total; the raw fact is now on purchase-order.lines[].category. Not in the source of this row: see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
+     "note": "suppliers[] names who supplies it; the share is computed from purchase-order.supplier and total; the raw fact is now on purchase-order.lines[].category. Part of this is not in the source of this row (who supplies the category and the share each supplier holds): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
      "fields": [
       "procurement-plan.suppliers[]"
      ],
@@ -4254,7 +4254,7 @@
      "item": "What the business sells that depends on it",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from bill-of-materials.lines[].item and product, which say which products consume the items of the category. Not in the source of this row: our own addition.",
+     "note": "computed from bill-of-materials.lines[].item and product, which say which products consume the items of the category. Part of this is not in the source of this row (which of the business's own products or services depend on it): our own addition.",
      "fields": [],
      "holder": "bill-of-materials"
     }
@@ -4433,7 +4433,7 @@
      "item": "Every supplier that made an offer, with its price, terms and how long it holds",
      "state": "absent",
      "fix": "other-record",
-     "note": "quote with direction received holds supplier, lines[], total, terms and valid_until, one per offer. Part of this is not in the source of this row (the terms of each offer and how long it holds): our own addition.",
+     "note": "quote with direction received holds supplier, lines[], total, terms and valid_until, one per offer. Part of this is not in the source of this row (how long each offer holds, and the terms offered by suppliers not recommended): our own addition.",
      "fields": [],
      "holder": "quote"
     },
@@ -4652,7 +4652,7 @@
      "item": "What the business itself must now do, by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation holds the duty, basis, due_date and owner, and contract.obligations[] points at each; this activity only asks for them through a request. Not in the source of this row: our own addition.",
+     "note": "obligation holds the duty, basis, due_date and owner, and contract.obligations[] points at each; this activity only asks for them through a request. Part of this is not in the source of this row (a full list of the buyer's own tasks, with a date for each): our own addition.",
      "fields": [],
      "holder": "obligation"
     }
@@ -4696,7 +4696,7 @@
      "item": "What each side must deliver, to what standard and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[] holds the text, which side it binds, what measures it and when it is due. Part of this is not in the source of this row (the agency's own deliverables, with standard and date): our own addition.",
+     "note": "contract.terms[] holds the text, which side it binds, what measures it and when it is due. Part of this is not in the source of this row (the standard for the agency's own tasks, and their dates outside the transition): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -5295,7 +5295,7 @@
      "item": "What is asked for: expedite, replace, credit, return, substitute or cancel",
      "state": "held",
      "fix": null,
-     "note": "purchase-order.exceptions holds it: each problem found on this order, from when it was found until it is settled. Part of this is not in the source of this row (substitute and cancel): our own addition.",
+     "note": "purchase-order.exceptions holds it: each problem found on this order, from when it was found until it is settled. Part of this is not in the source of this row (a request for a substitute item): our own addition.",
      "fields": [
       "purchase-order.exceptions"
      ]
@@ -5399,7 +5399,7 @@
      "item": "When it was last reviewed and when the next review is due",
      "state": "held",
      "fix": null,
-     "note": "supplier.evaluations[].on and supplier.review_due hold it. Part of this is not in the source of this row (when the next review is due): our own addition.",
+     "note": "supplier.evaluations[].on and supplier.review_due hold it. Part of this is not in the source of this row (a field for the date of the next review): our own addition.",
      "fields": [
       "supplier.evaluations[].on",
       "supplier.review_due"
@@ -5525,7 +5525,7 @@
      "item": "The stock the next order would leave, and the money tied up in it",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from inventory-item.on_hand, requisition.lines[].quantity and requisition.lines[].estimated_price, never stored. Not in the source of this row: our own addition.",
+     "note": "Computed from inventory-item.on_hand, requisition.lines[].quantity and requisition.lines[].estimated_price, never stored. Part of this is not in the source of this row (the stock on hand after the next order, and its value in money): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -5572,7 +5572,7 @@
      "item": "Which supplier and delivery each inspected lot came from",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection names an item and a lot; lot.purchase_orders leads to a supplier only when a lot was recorded, and no field names the delivery; inspection.shipment now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inspection names an item and a lot; lot.purchase_orders leads to a supplier only when a lot was recorded, and no field names the delivery; inspection.shipment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the delivery each inspected lot came from): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5771,7 +5771,7 @@
      "item": "What each line is to achieve in the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.entity, target.value and frequency hold a target per thing measured; production-order holds a quantity for one order only. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "metric.entity, target.value and frequency hold a target per thing measured; production-order holds a quantity for one order only. Part of this is not in the source of this row (one overall target for each line in the period, beyond the orders loaded): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric"
     },
@@ -6085,7 +6085,7 @@
      "item": "Who is qualified to fix it and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.supplier, licensed_work and due hold the repairer, whether a licence is needed and the date. Part of this is not in the source of this row (who is qualified): from APQC's definition of the activity.",
+     "note": "work-order.supplier, licensed_work and due hold the repairer, whether a licence is needed and the date. Part of this is not in the source of this row (the name or qualification of the person who can fix it): from APQC's definition of the activity.",
      "fields": [],
      "holder": "work-order"
     }
@@ -6389,7 +6389,7 @@
      "item": "Whether the machine was taken out of use or may still run",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.status tells in-use from in-repair. Not in the source of this row: our own addition.",
+     "note": "fixed-asset.status tells in-use from in-repair. Part of this is not in the source of this row (whether the machine may still run while the fault is open): our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -6409,7 +6409,7 @@
      "item": "What was done about it and whether that cured it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.performed.result says what was found and what was done. Part of this is not in the source of this row (whether that cured it): our own addition.",
+     "note": "work-order.performed.result says what was found and what was done. Part of this is not in the source of this row (a later check that the fault stayed cured): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6490,7 +6490,7 @@
      "item": "What caused the defect",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.root_cause names the condition that let it happen. Not in the source of this row: our own addition.",
+     "note": "corrective-action.root_cause names the condition that let it happen. Part of this is not in the source of this row (the root cause of a defect): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -6506,7 +6506,7 @@
      "item": "How many were made good and how many were lost",
      "state": "held",
      "fix": null,
-     "note": "production-order.reworked holds it: how many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped; production-order.produced and production-order.scrapped hold the rest. Not in the source of this row: our own addition.",
+     "note": "production-order.reworked holds it: how many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped; production-order.produced and production-order.scrapped hold the rest. Part of this is not in the source of this row (the separate counts of units made good and units lost): our own addition.",
      "fields": [
       "production-order.produced",
       "production-order.scrapped",
@@ -6582,7 +6582,7 @@
      "item": "The readings as they come in, with the time of each",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric-reading.value holds the reading, and as_of is a date with no time of day, so two readings in one shift cannot be told apart. Not in the source of this row: our own addition.",
+     "note": "metric-reading.value holds the reading, and as_of is a date with no time of day, so two readings in one shift cannot be told apart. Part of this is not in the source of this row (the time of each reading): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -6697,7 +6697,7 @@
      "item": "The reference it was compared with, and proof that the reference is the more accurate of the two",
      "state": "held",
      "fix": null,
-     "note": "inspection.reference_standard holds it: for a calibration, the reference the instrument was compared with. Part of this is not in the source of this row (which reference was used, and that it is more accurate): from APQC's definition of the activity.",
+     "note": "inspection.reference_standard holds it: for a calibration, the reference the instrument was compared with. Part of this is not in the source of this row (which reference standard was used): from APQC's definition of the activity.",
      "fields": [
       "inspection.reference_standard"
      ]
@@ -6869,7 +6869,7 @@
      "item": "The sampling plan behind that number: inspection level, and how many faults accept or reject the lot",
      "state": "partly",
      "fix": "other-record",
-     "note": "quality-standard.targets[].test.sample.level and quality-standard.targets[].test.sample.acceptance_quality_limit hold it. Part of this is not in the source of this row (how many faults accept or reject the lot): our own addition.",
+     "note": "quality-standard.targets[].test.sample.level and quality-standard.targets[].test.sample.acceptance_quality_limit hold it. Part of this is not in the source of this row (the actual number of faults that accepts or rejects the lot): our own addition.",
      "fields": [
       "inspection.acceptance"
      ],
@@ -6950,7 +6950,7 @@
      "item": "How many units were tested and how many failed",
      "state": "held",
      "fix": null,
-     "note": "inspection.sample_size and defects are counts of units tested and failed. Not in the source of this row: our own addition.",
+     "note": "inspection.sample_size and defects are counts of units tested and failed. Part of this is not in the source of this row (how many units were tested, as opposed to received, and how many failed): our own addition.",
      "fields": [
       "inspection.sample_size",
       "inspection.defects"
@@ -6960,7 +6960,7 @@
      "item": "Which faults were found, how serious, and on how many units each",
      "state": "held",
      "fix": null,
-     "note": "inspection.readings holds it: one line per characteristic checked or calibration point read, so a result is held for each test and faults can be counted by kind. Not in the source of this row: our own addition.",
+     "note": "inspection.readings holds it: one line per characteristic checked or calibration point read, so a result is held for each test and faults can be counted by kind. Part of this is not in the source of this row (how serious each fault is and on how many units it was found): our own addition.",
      "fields": [
       "inspection.readings"
      ]
@@ -7169,7 +7169,7 @@
      "item": "What starts a new lot: a run, a day, a change of material or a delivery",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds the settled rule; lot.production_order and purchase_orders show what fed one lot and not the rule that split it from the next. Part of this is not in the source of this row (a stated rule for when a new lot starts, such as a change of material): from APQC's definition of the activity.",
+     "note": "decision-record.answer holds the settled rule; lot.production_order and purchase_orders show what fed one lot and not the rule that split it from the next. Part of this is not in the source of this row (whether a change of material starts a new lot): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -7358,7 +7358,7 @@
      "item": "The quantities, dates and places the requirements are sized on",
      "state": "held",
      "fix": null,
-     "note": "demand[] holds what is needed, by when and where, item by item, and place is meant for a distribution plan. Part of this is not in the source of this row (the places, and the quantities and dates tied to each requirement): our own addition.",
+     "note": "demand[] holds what is needed, by when and where, item by item, and place is meant for a distribution plan. Part of this is not in the source of this row (the quantities each requirement is sized on): our own addition.",
      "fields": [
       "procurement-plan.demand[].quantity",
       "procurement-plan.demand[].by",
@@ -7440,7 +7440,7 @@
      "item": "How much has to reach each destination, and by when",
      "state": "held",
      "fix": null,
-     "note": "demand[] sets the quantity of each item against the place it is needed and the date. Part of this is not in the source of this row (how much goes to each destination and by when): our own addition.",
+     "note": "demand[] sets the quantity of each item against the place it is needed and the date. Part of this is not in the source of this row (by when the goods have to reach each destination): our own addition.",
      "fields": [
       "procurement-plan.demand[].item",
       "procurement-plan.demand[].quantity",
@@ -7516,7 +7516,7 @@
      "item": "The service the partner has to reach and how it will be proved",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level has the kind supplier, with targets[].target for the line and targets[].method for how it is measured",
+     "note": "service-level has the kind supplier, with targets[].target for the line and targets[].method for how it is measured. Part of this is not in the source of this row (the level of service, as a figure to measure the partner by): our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -7540,7 +7540,7 @@
      "item": "Who has to decide, and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.assigned_to names who is asked and decision-record.due the date; request holds neither. Part of this is not in the source of this row (the date by which the decision must be made): our own addition.",
+     "note": "decision-record.assigned_to names who is asked and decision-record.due the date; request holds neither. Part of this is not in the source of this row (a date set for the award decision itself): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -7609,7 +7609,7 @@
      "item": "The law or contract term each rule rests on",
      "state": "held",
      "fix": null,
-     "note": "rules[].basis is defined as the law, standard clause or decision the rule comes from, cited. Part of this is not in the source of this row (the basis for the other rules, such as charges and failed deliveries): our own addition.",
+     "note": "rules[].basis is defined as the law, standard clause or decision the rule comes from, cited. Part of this is not in the source of this row (the basis for the rules on failed deliveries, tracking and international delivery): our own addition.",
      "fields": [
       "policy.rules[].basis"
      ]
@@ -7788,7 +7788,7 @@
      "item": "Which returns it covers: faulty, recalled, surplus and packaging",
      "state": "partly",
      "fix": "other-record",
-     "note": "procurement-plan.scope can name returned goods in a sentence, but which returns the rules bind is policy.scope. Part of this is not in the source of this row (returned packaging): from APQC's definition of the activity.",
+     "note": "procurement-plan.scope can name returned goods in a sentence, but which returns the rules bind is policy.scope. Part of this is not in the source of this row (ordinary packaging as a class of return of its own): from APQC's definition of the activity.",
      "fields": [
       "procurement-plan.scope"
      ],
@@ -7839,7 +7839,7 @@
      "item": "What the warranty covers and who bears its cost, the business or the supplier",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[] holds each obligation and on says whether it binds us or them; procurement-plan holds no terms. Not in the source of this row: our own addition.",
+     "note": "contract.terms[] holds each obligation and on says whether it binds us or them; procurement-plan holds no terms. Part of this is not in the source of this row (the warranty terms: what is covered and when the supplier pays): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -7992,7 +7992,7 @@
      "item": "How long the delivery took and how late it was",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from shipment.despatched_on, shipment.arrived_on and shipment.promised_on, never stored. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "computed from shipment.despatched_on, shipment.arrived_on and shipment.promised_on, never stored. Part of this is not in the source of this row (how long the delivery took, and the lateness worked out as a figure): from APQC's definition of the activity.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8110,7 +8110,7 @@
      "item": "The approved return it answers",
      "state": "held",
      "fix": null,
-     "note": "shipment.return_authorisation holds it: the return authorisation id it answers, when the goods are coming back from a customer. Not in the source of this row: our own addition.",
+     "note": "shipment.return_authorisation holds it: the return authorisation id it answers, when the goods are coming back from a customer. Part of this is not in the source of this row (the number or date of an approved return): our own addition.",
      "fields": [
       "shipment.return_authorisation"
      ]
@@ -8175,7 +8175,7 @@
      "item": "What the customer is owed for it: refund, replacement, repair or credit",
      "state": "absent",
      "fix": "other-record",
-     "note": "return-authorisation.resolution and return-authorisation.amount hold it; shipment holds nothing of the settlement. Part of this is not in the source of this row (a field for what is owed; refund, replacement or repair): our own addition.",
+     "note": "return-authorisation.resolution and return-authorisation.amount hold it; shipment holds nothing of the settlement. Part of this is not in the source of this row (a field for the refund or credit owed): our own addition.",
      "fields": [],
      "holder": "return-authorisation"
     }
@@ -9368,7 +9368,7 @@
      "item": "What is loaded for each stop and how much room it takes",
      "state": "held",
      "fix": null,
-     "note": "shipment.packages holds it: how it is packed, one line per kind and size of package (UBL 2.3 TransportHandlingUnit); shipment.lines[].item and shipment.lines[].quantity hold the rest. Part of this is not in the source of this row (how much room it takes): our own addition.",
+     "note": "shipment.packages holds it: how it is packed, one line per kind and size of package (UBL 2.3 TransportHandlingUnit); shipment.lines[].item and shipment.lines[].quantity hold the rest. Part of this is not in the source of this row (the volume or weight of each load): our own addition.",
      "fields": [
       "shipment.lines[].item",
       "shipment.lines[].quantity",
@@ -9469,7 +9469,7 @@
      "item": "That the customer's order is complete",
      "state": "partly",
      "fix": "other-record",
-     "note": "status closes the consignment and not the order; sales-order.delivery.delivered_on is where the order says it was delivered. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "status closes the consignment and not the order; sales-order.delivery.delivered_on is where the order says it was delivered. Part of this is not in the source of this row (a statement on the proof of delivery that the customer's order is complete): from APQC's definition of the activity.",
      "fields": [
       "shipment.status"
      ],
