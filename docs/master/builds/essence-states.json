@@ -1,0 +1,51 @@
+{
+  "id": "essence-states",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-28-essence-states",
+  "decisions": [
+    "EE-727"
+  ],
+  "no_design": "It adds no part to the graph: pure functions over a definition the caller writes, in the shapes OMG Essence 1.2 gives (Alpha, State, Checkpoint), and the chart is made with the chart functions the package already has. No kind uses it yet.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-727",
+        "case": "a thing is in no state before the checklist of its first state holds, and in the last state of the unbroken run of states whose checklists hold",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a later state does not count while an earlier checklist fails, and the thing goes back when a checkpoint stops holding",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "asking for a state names each checkpoint in the way with its state, and a state the thing does not have is never reached",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a definition with no states, a state named twice, a state with no checklist or a repeated checkpoint is refused with every reason",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "kernel/the-machine",
+        "case": "the generated chart, run on the machine, lands on the state worked out from the checklists from every start and for every way the checklists can stand",
+        "test": "packages/statechart/src/alpha-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/statechart/src/alpha-test.ts"
+    ],
+    "skeleton": "ad3217568ed5eb12d1c7570c4ae48e66377956b5",
+    "frozen": [
+      "packages/statechart/src/alpha-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8V3mZjbB3LzzfLqp3RukFBU"
+  }
+}
