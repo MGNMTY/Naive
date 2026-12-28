@@ -7,6 +7,7 @@
 import { Data, Effect, Schedule } from "effect";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
+import { completes } from "./ask-first.ts";
 import { importRecord } from "./import.ts";
 import type { Program } from "./program.ts";
 import { runProgram, type WaitAnswer } from "./run.ts";
@@ -14,10 +15,10 @@ import { runProgram, type WaitAnswer } from "./run.ts";
 /** The task that creates a record type, and the program it belongs to. */
 export type Creator = { readonly program: Program; readonly task: string };
 
-/** Every task of the given programs that creates the record type. A task that modifies it is not one. Pure. */
+/** Every task of the given programs that creates the record type. A task that modifies it is not one, nor is a person task that only completes what another task works out (./ask-first.ts). Pure. */
 export const creatorsOf = (programs: readonly Program[], record: Pick<RecordHandle, "id">): readonly Creator[] =>
   programs.flatMap((program) => Object.values(program.activities).flatMap((a) => Object.entries(a.tasks).flatMap(([task, t]) =>
-    "act" in t && t.act?.act === "create" && t.act.record.id === record.id ? [{ program, task }] : [])));
+    "act" in t && t.act?.act === "create" && t.act.record.id === record.id && !completes(a, task) ? [{ program, task }] : [])));
 
 /** No task creates the record type, so the call becomes a need. */
 export class NoCreator extends Data.TaggedError("NoCreator")<{ readonly record: string; readonly message: string }> {}
