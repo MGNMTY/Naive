@@ -891,6 +891,16 @@
             "context"
           ]
         },
+        "given_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "description": "Who gave this reason. Naive writes it and ignores what is sent; a reason written before 2026-12-28 may name nobody",
+          "properties": {
+            "kind": { "enum": ["person", "agent", "framework"] },
+            "id": { "type": "string", "description": "The person's name or the agent's id" }
+          }
+        },
         "citations": {
           "type": "array",
           "items": {
