@@ -9,9 +9,9 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 ## Where the code stands on each action
 
 - `Open` on a site that refuses: [the page is there, and the site does not let a program read it](../../../../../packages/naive/src/engine/program/sources.ts#L122-L124).
-- `CannotRun`: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1204-L1205), and [a search is ready when its service is one Naive knows](../../../../../packages/naive/src/engine/program/run.ts#L1199).
-- `Search` and `Finds`: [a run makes each search once and keeps what came back](../../../../../packages/naive/src/engine/program/run.ts#L771-L780).
-- `Switches`: [a person's answer writes their service into the settings](../../../../../packages/naive/src/engine/program/run.ts#L1418-L1423).
-- `HarnessHands`: [an agent's own links are refused](../../../../../packages/naive/src/engine/prerequisites.ts#L679-L686).
-- `Settles`: [a run that waits on our own search tries it again](../../../../../packages/naive/src/engine/program/run.ts#L1556-L1559).
+- `CannotRun`: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1229-L1230), and [a search is ready when its service is one Naive knows](../../../../../packages/naive/src/engine/program/run.ts#L1224).
+- `Search` and `Finds`: [a run makes each search once and keeps what came back](../../../../../packages/naive/src/engine/program/run.ts#L796-L805).
+- `Switches`: [a person's answer writes their service into the settings](../../../../../packages/naive/src/engine/program/run.ts#L1443-L1448).
+- `HarnessHands`: [an agent's own links are refused](../../../../../packages/naive/src/engine/prerequisites.ts#L669-L676).
+- `Settles`: [a run that waits on our own search tries it again](../../../../../packages/naive/src/engine/program/run.ts#L1581-L1584).
 - `Lapses` and the month's limit: not built.

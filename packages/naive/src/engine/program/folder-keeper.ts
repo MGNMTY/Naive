@@ -4,19 +4,22 @@
 import { basename, dirname } from "node:path";
 import { Effect } from "effect";
 import { claimFile, claimRun, noteRunAgain, noteRunAnswer, noteRunWait, openRunEffect, openRunVersion, openRuns, runStanding } from "../../core/effect/durable.ts";
-import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
+import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
+import { nowIso } from "../../platform/clock.ts";
+import { appendLine } from "../../platform/graph/timeline.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
 import { knownKeys, recordRun } from "../due.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
 import { importRecord } from "./import.ts";
-import type { KeeperShape, Writer, Written, Wrote } from "./keeper.ts";
+import type { CostEntry, KeeperShape, Spent, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt, typeAt } from "./records.ts";
@@ -117,6 +120,22 @@ const wroteAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
   });
 });
 
+/** What the business's model answers used, from their journal. */
+const costsIn = Effect.fnUntraced(function* (dir: string, run?: string) {
+  const fs = yield* VentureFs, path = journalFile(dir, "costs")!;
+  if (!(yield* fs.exists(path))) return [];
+  const text = yield* fs.readText(path);
+  const lines = yield* Effect.try({ try: () => text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as CostEntry & { readonly seq?: number; readonly prev?: string; readonly hash?: string; readonly timeline_key?: string }), catch: (cause) => new ParseError({ path, cause }) });
+  return lines.filter((l) => run === undefined || l.run === run).map(({ seq: _seq, prev: _prev, hash: _hash, timeline_key: _key, ...entry }): CostEntry => entry);
+});
+
+/** Adds one entry to that journal. One process holds a run, so nobody else numbers its attempts meanwhile. */
+const spend = Effect.fnUntraced(function* (dir: string, what: Spent) {
+  const attempt = 1 + (yield* costsIn(dir, what.run)).filter((e) => e.step === what.step).length;
+  const entry: CostEntry = { ...what, attempt, at: nowIso() };
+  yield* appendLine(dir, "costs", entry, [], `${what.run}/${what.step}/${attempt}`).pipe(Effect.mapError((e) => e._tag === "ChainBroken" ? new IoError({ path: journalFile(dir, "costs")!, op: "append", cause: e }) : e));
+});
+
 /** Fails when the business does not run the function, or the process is blocked. */
 const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: string, process: string) {
   if (!(yield* knownKeys(dir)).includes(key)) return yield* new CannotRun({ message: `this business does not list the function ${fn} in venture.json, so ${process} was not started. To add it, run: naive add ${fn}` });
@@ -147,6 +166,8 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   runs: {
     may: (key, fn, process) => mayStart(dir, key, fn, process),
     ended: (line) => recordRun(dir, line),
+    spent: (what) => spend(dir, what),
+    costs: (run) => costsIn(dir, run),
     scheduled: true,
     engine: null,
     within: (work) => work,

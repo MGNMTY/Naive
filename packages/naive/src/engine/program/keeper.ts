@@ -28,6 +28,20 @@ export type Writer = { readonly run: string; readonly task: string; readonly act
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
 
+/** What one answer of a model used, in the run and the step that asked for it. It holds no price and nothing that was said. */
+export type Spent = {
+  readonly run: string; readonly process: string; readonly step: string; readonly engine: "model"; readonly model: string;
+} & ({
+  readonly tokens_in: number; readonly tokens_out: number; readonly unanswered?: never;
+  /** The provider counted no tokens, so Naive counted them itself. */ readonly estimate?: true;
+  /** The provider's own name for the answer. */ readonly request?: string;
+} | {
+  /** The model may have worked on the request, but no answer came that can be read. What it used is unknown. */ readonly unanswered: true;
+  readonly tokens_in?: never; readonly tokens_out?: never; readonly estimate?: never; readonly request?: never;
+});
+/** What was spent as it is kept: once for each answer, numbered from 1 within its step. */
+export type CostEntry = Spent & { readonly attempt: number; readonly at: string };
+
 type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
@@ -77,6 +91,10 @@ export type KeeperShape = {
     readonly may: (_key: string, _fn: string, _process: string) => Does<void>;
     /** Keeps the line a finished run leaves in the run log. */
     readonly ended: (_line: WorkflowRun) => Does<WorkflowRun>;
+    /** Writes down what a model's answer used, before the run uses the answer. */
+    readonly spent: (_what: Spent) => Does<void>;
+    /** What the answers of a model used, the oldest first, in one run or in all of them. */
+    readonly costs: (_run?: string) => Does<readonly CostEntry[]>;
     /** Whether the loop's schedule is kept here, which says for which records a process is due. */
     readonly scheduled: boolean;
     /** The engine that remembers a run's finished steps, or null for the one the business's folder names. */
