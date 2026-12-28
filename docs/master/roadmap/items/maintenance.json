@@ -136,7 +136,6 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
-    "rules-kept-on-postgres",
     "live-after-on-postgres",
     "done-suite-plan",
     "done-suite",
