@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Human Capital's activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each row names a published document as its source; no check opens that document, so nothing here proves what it says; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field a record definition lacks) or drop (not ours to hold). Where no record type that exists could hold an item, holder is null and the note starts with Owed and the record type and field that would hold it.",
+ "note": "What each of Human Capital's activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each row names a published document as its source, and document-sources.json holds the headings found in it. Where a content, or a part of it, is not in that document, its note says so and says whether it is from APQC's definition or our own addition; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field a record definition lacks) or drop (not ours to hold). Where no record type that exists could hold an item, holder is null and the note starts with Owed and the record type and field that would hold it.",
  "function": "human-capital",
  "baseline": {
   "items": 906,
@@ -37,7 +37,7 @@
      "item": "The roles needed now and later, and the phase each is needed by",
      "state": "held",
      "fix": null,
-     "note": "needed_by names the phase a role is needed by and status tells a filled seat from an open or planned one",
+     "note": "needed_by names the phase a role is needed by and status tells a filled seat from an open or planned one. Part of this is not in the source of this row (the time each single role is needed by, and any phase of the business): our own addition.",
      "fields": [
       "team-plan.roles[].needed_by",
       "team-plan.roles[].status"
@@ -154,7 +154,7 @@
      "item": "The rules on people matters that everyone is held to, the code of conduct included, and the law behind each",
      "state": "absent",
      "fix": "other-record",
-     "note": "constraints and team-plan hold no HR rule; policy.rules[].text and policy.rules[].basis already hold a rule and the law it comes from",
+     "note": "constraints and team-plan hold no HR rule; policy.rules[].text and policy.rules[].basis already hold a rule and the law it comes from. Part of this is not in the source of this row (the law behind each rule, since only some of the rules name one): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -186,7 +186,7 @@
      "item": "The unit that carries people matters, what it is for and who leads it",
      "state": "held",
      "fix": null,
-     "note": "function names the function the unit carries, purpose what it is for and head the person or role who answers for it",
+     "note": "function names the function the unit carries, purpose what it is for and head the person or role who answers for it. Part of this is not in the source of this row (what the unit is for): our own addition.",
      "fields": [
       "org-unit.function",
       "org-unit.purpose",
@@ -197,7 +197,7 @@
      "item": "Each role in the function and who holds it, a person or an agent",
      "state": "held",
      "fix": null,
-     "note": "posts[] names the role of each seat with the person or the digital worker in it",
+     "note": "posts[] names the role of each seat with the person or the digital worker in it. Part of this is not in the source of this row (that a role may be held by an agent): our own addition.",
      "fields": [
       "org-unit.posts[].role",
       "org-unit.posts[].person",
@@ -276,7 +276,7 @@
      "item": "Who does each part of the work: the agent, the person in charge, the manager or the employee",
      "state": "partly",
      "fix": "other-record",
-     "note": "roles[].tasks[].human_loop names the person beside an agent and not what a manager or employee does; process.steps[].by already names who does each step",
+     "note": "roles[].tasks[].human_loop names the person beside an agent and not what a manager or employee does; process.steps[].by already names who does each step. Part of this is not in the source of this row (which part of the work the agent does): our own addition.",
      "fields": [
       "team-plan.roles[].tasks[].human_loop"
      ],
@@ -294,7 +294,7 @@
      "item": "How it is found out whether people were helped well, and how often",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan measures nothing; service-level.targets[].method and service-level.review_cycle already hold both",
+     "note": "team-plan measures nothing; service-level.targets[].method and service-level.review_cycle already hold both. Part of this is not in the source of this row (how often it is checked whether people were helped well): our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -302,7 +302,7 @@
      "item": "How well each service must be done, such as how soon a question is answered",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan holds no standard; service-level.kind has an internal value and service-level.targets[].target holds the line to meet",
+     "note": "team-plan holds no standard; service-level.kind has an internal value and service-level.targets[].target holds the line to meet. Part of this is not in the source of this row (how soon a question must be answered, and any figure to reach under target): our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -318,7 +318,7 @@
      "item": "Which parts are done here and which elsewhere, such as payroll at an outside firm",
      "state": "absent",
      "fix": "other-record",
-     "note": "recruiting[].kind has contractor for a person, not a bought service; service.supplier already names the firm",
+     "note": "recruiting[].kind has contractor for a person, not a bought service; service.supplier already names the firm. Part of this is not in the source of this row (that payroll may be done by an outside firm): our own addition.",
      "fields": [],
      "holder": "service"
     }
@@ -346,7 +346,7 @@
      "item": "Outside services, tools and supplies paid for, such as payroll software and a lawyer",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; spend-register.purpose and spend-register.amount hold each charge, and spend-register.function marks it as HR's",
+     "note": "the activity writes nothing; spend-register.purpose and spend-register.amount hold each charge, and spend-register.function marks it as HR's. Part of this is not in the source of this row (what the services and materials lines buy, such as payroll software or a lawyer): our own addition.",
      "fields": [],
      "holder": "spend-register"
     },
@@ -354,7 +354,7 @@
      "item": "Which planned costs belong to HR and which to the rest of the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[].category is free wording and no field ties a line to a function; budget needs the new field lines[].function",
+     "note": "budget.lines[].category is free wording and no field ties a line to a function; budget needs the new field lines[].function. Part of this is not in the source of this row (how people costs as a whole are split between HR and the other departments): our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -386,7 +386,7 @@
      "item": "How money put into people was valued: by what it cost or by what it should earn",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[].source names a source and no method; metric.measurement_function already holds the way a figure is worked out",
+     "note": "budget.lines[].source names a source and no method; metric.measurement_function already holds the way a figure is worked out. Not in the source of this row: it is from APQC's definition of the activity, which says 'using, for example, a cost approach or a present value of future earnings approach', and what that does not say is our own addition.",
      "fields": [],
      "holder": "metric"
     }
@@ -406,7 +406,7 @@
      "item": "Each measure and the question it answers",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; metric.name and metric.information_need already hold both",
+     "note": "the activity writes nothing; metric.name and metric.information_need already hold both. Part of this is not in the source of this row (the question each measure answers): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -438,7 +438,7 @@
      "item": "Which HR need or goal each measure serves",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.goal already names the goal",
+     "note": "metric.goal already names the goal. Part of this is not in the source of this row (which need or goal each measure serves): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -446,7 +446,7 @@
      "item": "The figure to reach, and what is done when it is missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.target.value and metric.decision_criteria already hold the line and what it should set off",
+     "note": "metric.target.value and metric.decision_criteria already hold the line and what it should set off. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -454,7 +454,7 @@
      "item": "The rules the HR function puts in place to meet its needs: hiring, leave, conduct and pay",
      "state": "absent",
      "fix": "other-record",
-     "note": "a metric only reads a result; policy.rules[].text already holds each rule and policy.scope whom it binds",
+     "note": "a metric only reads a result; policy.rules[].text already holds each rule and policy.scope whom it binds. Not in the source of this row: it is from APQC's definition of the activity, which says 'Deploy measures such as hiring policies, leave management, internal code of conducts, and compensation structure', and what that does not say is our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -482,7 +482,7 @@
      "item": "Who has to hear it, what each group needs to know and what they stand to gain or lose",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; project-stakeholder-register.needs and project-stakeholder-register.interest already hold both",
+     "note": "the activity writes nothing; project-stakeholder-register.needs and project-stakeholder-register.interest already hold both. Part of this is not in the source of this row (what each group needs to know and stands to gain or lose): our own addition.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -522,7 +522,7 @@
      "item": "What was sent and to whom",
      "state": "absent",
      "fix": "other-record",
-     "note": "artifact.audience and artifact.published already say whom a finished document is for and that it went out",
+     "note": "artifact.audience and artifact.published already say whom a finished document is for and that it went out. Part of this is not in the source of this row (who each message was sent to): our own addition.",
      "fields": [],
      "holder": "artifact"
     },
@@ -530,7 +530,7 @@
      "item": "How it is known that people understood it, and what they said back",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: message-receipt.known[].how. survey.audience is a group of customers and project-stakeholder-register.attitude is where one person stands, so neither says whether the message landed.",
+     "note": "Owed: message-receipt.known[].how. survey.audience is a group of customers and project-stakeholder-register.attitude is where one person stands, so neither says whether the message landed. Part of this is not in the source of this row (how it is known that people understood, and what they said back): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -550,7 +550,7 @@
      "item": "The tools used today for people matters, what each is for and what it is linked to",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; connection.system, connection.cluster and connection.sync.direction already hold them",
+     "note": "the activity writes nothing; connection.system, connection.cluster and connection.sync.direction already hold them. Part of this is not in the source of this row (the tools used today and what each is for): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -558,7 +558,7 @@
      "item": "The tool chosen for each need, what else was looked at and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.status says a tool is declared and not why it won; decision-record.candidates[].why and decision-record.answer already hold the choice",
+     "note": "connection.status says a tool is declared and not why it won; decision-record.candidates[].why and decision-record.answer already hold the choice. Part of this is not in the source of this row (which need each tool is for): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -566,7 +566,7 @@
      "item": "How many people each tool is bought for, and what it costs with all extras",
      "state": "absent",
      "fix": "other-record",
-     "note": "spend-register.amount and spend-register.cadence hold the charge but not the number of seats; spend-register needs a new field for it",
+     "note": "spend-register.amount and spend-register.cadence hold the charge but not the number of seats; spend-register needs a new field for it. Part of this is not in the source of this row (how many people each tool is bought for): it is from APQC's definition of the activity, which says 'Decide what specific tools to use and in what quantity'.",
      "fields": [],
      "holder": "spend-register"
     },
@@ -590,7 +590,7 @@
      "item": "What a tool with AI may do alone, and where a person decides",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.actions[].approval covers acts in the outside system only; team-plan.roles[].tasks[].human_loop already names the person who decides or reviews an agent's task",
+     "note": "connection.actions[].approval covers acts in the outside system only; team-plan.roles[].tasks[].human_loop already names the person who decides or reviews an agent's task. Part of this is not in the source of this row (which decisions a tool with AI may take without a person): our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -642,7 +642,7 @@
      "item": "What those who work here say it is like, and where the promise is not true yet",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employer-promise.not_true_yet[].said. survey-response holds the answers of customers, not of staff.",
+     "note": "Owed: employer-promise.not_true_yet[].said. survey-response holds the answers of customers, not of staff. Part of this is not in the source of this row (where the promise is not true yet): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -704,7 +704,7 @@
      "item": "Which kind of employee the map is for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-journey.who_for.text. team-plan.roles[].id names a role to fill, and customer-journey.segment a group of buyers.",
+     "note": "Owed: employee-journey.who_for.text. team-plan.roles[].id names a role to fill, and customer-journey.segment a group of buyers. Part of this is not in the source of this row (one kind of employee picked out for the map): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -728,7 +728,7 @@
      "item": "What the person is trying to do at each moment",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-journey.moments[].wants (new field). customer-journey.stages[].goal holds this for a buyer, and the designed moments[].goal is the goal of the business.",
+     "note": "Owed: employee-journey.moments[].wants (new field). customer-journey.stages[].goal holds this for a buyer, and the designed moments[].goal is the goal of the business. Part of this is not in the source of this row (the aim behind each moment, beyond the few words that name it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -736,7 +736,7 @@
      "item": "How each moment goes today, with what works and what hurts",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-journey.moments[].today. customer-journey.stages[].pain is about buyers and team-plan holds no account of how work feels.",
+     "note": "Owed: employee-journey.moments[].today. customer-journey.stages[].pain is about buyers and team-plan holds no account of how work feels. Part of this is not in the source of this row (how the moments not marked as key go today, and what works in most): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -752,7 +752,7 @@
      "item": "How each moment is meant to go",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-journey.moments[].meant. process.steps[].do says what the business does and not what the person should meet.",
+     "note": "Owed: employee-journey.moments[].meant. process.steps[].do says what the business does and not what the person should meet. Part of this is not in the source of this row (how the moments not marked as key are meant to go): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -760,7 +760,7 @@
      "item": "Who makes each moment go as meant",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-journey.moments[].owner. team-plan.roles[].tasks[].human_loop names a reviewer of an agent's task and not the owner of a moment.",
+     "note": "Owed: employee-journey.moments[].owner. team-plan.roles[].tasks[].human_loop names a reviewer of an agent's task and not the owner of a moment. Part of this is not in the source of this row (who answers for each moment, beyond supervisors, mentors and leaders named at some): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -782,7 +782,7 @@
      "item": "Which goal of the business each role is needed for",
      "state": "held",
      "fix": null,
-     "note": "team-plan.roles[].serves names the goals each role is needed for.",
+     "note": "team-plan.roles[].serves names the goals each role is needed for. Part of this is not in the source of this row (which goal of the business each single role is needed for): our own addition.",
      "fields": [
       "team-plan.roles[].serves"
      ]
@@ -810,7 +810,7 @@
      "item": "The roles the business needs and by when",
      "state": "held",
      "fix": null,
-     "note": "roles[].needed_by names the phase each role is needed by.",
+     "note": "roles[].needed_by names the phase each role is needed by. Part of this is not in the source of this row (the date by which each role is needed): our own addition.",
      "fields": [
       "team-plan.roles[].id",
       "team-plan.roles[].needed_by"
@@ -820,7 +820,7 @@
      "item": "The least skill each role needs, now and later",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan.roles[].tasks[].capability cites what an agent can do; skill.needed_by[].level holds the level a role asks for and skill.needed_by[].from whether that is now or later.",
+     "note": "team-plan.roles[].tasks[].capability cites what an agent can do; skill.needed_by[].level holds the level a role asks for and skill.needed_by[].from whether that is now or later. Part of this is not in the source of this row (the least skill each role needs): it is from APQC's definition of the activity, which says 'Identify and establish the minimum skills needed for the requisite HR needs'.",
      "fields": [],
      "holder": "skill"
     },
@@ -881,7 +881,7 @@
      "item": "Whether pay stands under, level with or over what others pay, and which employers it is held against",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.market_stand.stand. benchmark-comparison.our_position compares one figure on one day and does not say where the business wants to stand.",
+     "note": "Owed: compensation-plan.market_stand.stand. benchmark-comparison.our_position compares one figure on one day and does not say where the business wants to stand. Part of this is not in the source of this row (which employers the pay is held against): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -889,7 +889,7 @@
      "item": "How jobs are weighed against each other so that equal work is paid alike, which the law requires whatever a person's sex",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.check. skill.levels[] grades what a person can do, not what a job is worth or paid.",
+     "note": "Owed: compensation-plan.equal_work.check. skill.levels[] grades what a person can do, not what a job is worth or paid. Part of this is not in the source of this row (that the law requires equal pay for equal work whatever a person's sex): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -905,7 +905,7 @@
      "item": "How and how often each part is paid",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].paid. pay-run covers one period already run and states no standing rule.",
+     "note": "Owed: compensation-plan.pay_parts[].paid. pay-run covers one period already run and states no standing rule. Part of this is not in the source of this row (how often each part of the pay is paid): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -913,7 +913,7 @@
      "item": "What earns a raise, a bonus or another reward, and who decides it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.raises[].rule. policy.rules[].text could state a rule in a sentence but could not tie it to a kind of raise or to the role that decides.",
+     "note": "Owed: compensation-plan.raises[].rule. policy.rules[].text could state a rule in a sentence but could not tie it to a kind of raise or to the role that decides. Part of this is not in the source of this row (who decides on a raise, a bonus or another reward): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -921,7 +921,7 @@
      "item": "What it all may cost and whether the business can carry it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. budget.lines[].amount already holds planned spend by category and month, payroll among the categories, against the cash the plan starts from.",
+     "note": "The activity writes no record. budget.lines[].amount already holds planned spend by category and month, payroll among the categories, against the cash the plan starts from. Part of this is not in the source of this row (what it all may cost): our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -975,7 +975,7 @@
      "item": "Who inside could step in and how ready each of them is",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.people[].ready. org-unit.posts[].person names the present holder and posts[].backup who stands in while they are away; neither says who could take the role or how ready they are.",
+     "note": "Owed: succession-plan.people[].ready. org-unit.posts[].person names the present holder and posts[].backup who stands in while they are away; neither says who could take the role or how ready they are. Part of this is not in the source of this row (each person inside who could step in): it is from APQC's definition of the activity, which says 'Identify internal people with the potential to fill key business leadership positions'.",
      "fields": [],
      "holder": null
     },
@@ -983,7 +983,7 @@
      "item": "What people are judged by, the same for everyone and fixed before any name is put forward",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.measures.asked[].text. skill.levels[].description grades one competency and does not say which questions decide who is named.",
+     "note": "Owed: succession-plan.measures.asked[].text. skill.levels[].description grades one competency and does not say which questions decide who is named. Part of this is not in the source of this row (that the yardstick is the same for everyone and fixed before names are put forward): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -991,7 +991,7 @@
      "item": "What each of them still has to learn and the real work that will teach it",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan has no field for a person's learning. training-plan.actions[].practised_on already names the real task, against a need that names the people and the competency.",
+     "note": "team-plan has no field for a person's learning. training-plan.actions[].practised_on already names the real task, against a need that names the people and the competency. Part of this is not in the source of this row (what each person still has to learn, beyond naming individual development plans as a tool): our own addition.",
      "fields": [],
      "holder": "training-plan"
     },
@@ -999,7 +999,7 @@
      "item": "Which leader guides each person and what they give",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: career-plan.guides[].person. people.people[].reports_to names a manager and people.people[].mentor who helps somebody while they are new; neither is a leader who guides a person toward a role.",
+     "note": "Owed: career-plan.guides[].person. people.people[].reports_to names a manager and people.people[].mentor who helps somebody while they are new; neither is a leader who guides a person toward a role. Part of this is not in the source of this row (that the mentor is a leader, and what the mentor gives): it is from APQC's definition of the activity, which says 'Engage leaders to support the development of high-potential leaders', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1007,7 +1007,7 @@
      "item": "Who keeps the work going if the role falls empty before anyone is ready",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.if_too_early.covers. continuity-plan.steps[].who names who acts when an activity is down, not who stands in for a role.",
+     "note": "Owed: succession-plan.if_too_early.covers. continuity-plan.steps[].who names who acts when an activity is down, not who stands in for a role. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
@@ -1067,7 +1067,7 @@
      "item": "What the program may cost in all and what pays for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. budget.lines[].amount already holds planned spend by category and month, and lines[].source says what the figure rests on.",
+     "note": "The activity writes no record. budget.lines[].amount already holds planned spend by category and month, and lines[].source says what the figure rests on. Part of this is not in the source of this row (what the program may cost in all): our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -1095,7 +1095,7 @@
      "item": "How things stand today, as counts of groups and never about a named person",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.today[].count. people.people[] holds names and roles only and must hold no such trait. metric-reading could hold a figure but not the smallest group that may be shown.",
+     "note": "Owed: inclusion-plan.today[].count. people.people[] holds names and roles only and must hold no such trait. metric-reading could hold a figure but not the smallest group that may be shown. Part of this is not in the source of this row (that the counts are never about a named person): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1111,7 +1111,7 @@
      "item": "What changes in how people are found, chosen, welcomed, paid and brought on",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.steps[].text. strategic-initiative.milestones[] holds dated results of a piece of work, not which barrier a change removes.",
+     "note": "Owed: inclusion-plan.steps[].text. strategic-initiative.milestones[] holds dated results of a piece of work, not which barrier a change removes. Part of this is not in the source of this row (what changes in how people are paid, beyond rewarding work on diversity): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1135,7 +1135,7 @@
      "item": "How every step stays open to everyone, since the law forbids choosing or refusing anyone for the group they are in",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.steps[].open_to_all. policy.rules[].text could state the ban in general but not how one step keeps to it.",
+     "note": "Owed: inclusion-plan.steps[].open_to_all. policy.rules[].text could state the ban in general but not how one step keeps to it. Part of this is not in the source of this row (that the law forbids choosing or refusing anyone for the group they are in): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1171,7 +1171,7 @@
      "item": "Each planned step set against the barrier it should remove",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.steps[].barriers. The activity writes no record, and project has no link to a barrier or an inclusion aim.",
+     "note": "Owed: inclusion-plan.steps[].barriers. The activity writes no record, and project has no link to a barrier or an inclusion aim. Part of this is not in the source of this row (the barrier each step should remove): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1195,7 +1195,7 @@
      "item": "Where the changed job notice, rule or course can be seen",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.steps[].record. strategic-initiative.milestones[].evidence_route does this for an initiative, and the plan's steps are not milestones of one.",
+     "note": "Owed: inclusion-plan.steps[].record. strategic-initiative.milestones[].evidence_route does this for an initiative, and the plan's steps are not milestones of one. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1203,7 +1203,7 @@
      "item": "What is different for people because of it, read from group counts only",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.results[].figure. metric-reading holds a figure on a day but not which aim it answers or whether things changed.",
+     "note": "Owed: inclusion-plan.results[].figure. metric-reading holds a figure on a day but not which aim it answers or whether things changed. Part of this is not in the source of this row (what became different for people, beyond counts of courses taken and scholarships given): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1211,7 +1211,7 @@
      "item": "What follows for the steps that are late or did not work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.results[].next. corrective-action is for something that has gone wrong and caused harm, not for a step that is late.",
+     "note": "Owed: inclusion-plan.results[].next. corrective-action is for something that has gone wrong and caused harm, not for a step that is late. Part of this is not in the source of this row (which steps are late or did not work): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -1239,7 +1239,7 @@
      "item": "What the program must bring in and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. goal.measures[].target with goal.due already holds a target and its day, and goal.kind allows a goal of one function.",
+     "note": "The activity writes no record. goal.measures[].target with goal.due already holds a target and its day, and goal.kind allows a goal of one function. Part of this is not in the source of this row (the date by which the program must bring people in): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -1255,7 +1255,7 @@
      "item": "What the business promises those who join, and the proof that it is true",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employer-promise.promise. value-proposition says why customers choose the business, not why people would work for it.",
+     "note": "Owed: employer-promise.promise. value-proposition says why customers choose the business, not why people would work for it. Part of this is not in the source of this row (proof that the promise is true, beyond asking staff what they think of it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1271,7 +1271,7 @@
      "item": "What extra may be offered to win someone, such as money for joining or moving, and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. budget.lines[] could carry the cost but not the rule for who is offered it.",
+     "note": "Owed: compensation-plan.pay_parts[].how. budget.lines[] could carry the cost but not the rule for who is offered it. Part of this is not in the source of this row (for which jobs or in which cases something extra may be offered): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1355,7 +1355,7 @@
      "item": "How the business will tell whether the training changed the work",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. training-plan.evaluation already holds the measure read before and after on the real task.",
+     "note": "The activity writes no record. training-plan.evaluation already holds the measure read before and after on the real task. Part of this is not in the source of this row (whether the training changed the work): our own addition.",
      "fields": [],
      "holder": "training-plan"
     },
@@ -1363,7 +1363,7 @@
      "item": "The money and working hours it may take",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. training-plan.budget.value and training-plan.hours_allowed already hold both.",
+     "note": "The activity writes no record. training-plan.budget.value and training-plan.hours_allowed already hold both. Part of this is not in the source of this row (the total working hours the training takes from staff): our own addition.",
      "fields": [],
      "holder": "training-plan"
     }
@@ -1391,7 +1391,7 @@
      "item": "What staff said they need, at work and at home, and how it was asked",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].shaped_by. The survey-response record was checked and holds a customer's answers, not an employee's.",
+     "note": "Owed: compensation-plan.programs[].shaped_by. The survey-response record was checked and holds a customer's answers, not an employee's. Part of this is not in the source of this row (that needs are asked about both at work and at home): it is from APQC's definition of the activity, which says 'support employees' professional and personal needs at work and at home'.",
      "fields": [],
      "holder": null
     },
@@ -1431,7 +1431,7 @@
      "item": "What was found when the results were measured, and whether to keep, change or end it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. The checked metric-reading record can hold a figure, such as how many took part, but not the judgment on the program.",
+     "note": "Owed: compensation-plan.reviews[].found. The checked metric-reading record can hold a figure, such as how many took part, but not the judgment on the program. Part of this is not in the source of this row (whether to keep the program or end it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1469,7 +1469,7 @@
      "item": "Which human resources goal it helps to reach",
      "state": "absent",
      "fix": "add-field",
-     "note": "policy.purpose is one sentence of prose and points at no goal; policy needs a new field goals, a list of goal ids.",
+     "note": "policy.purpose is one sentence of prose and points at no goal; policy needs a new field goals, a list of goal ids. Part of this is not in the source of this row (which human resources goal the policy helps to reach): it is from APQC's definition of the activity, which says 'rules and regulations that help in achieving the HR goals and objectives'.",
      "fields": [],
      "holder": "policy"
     },
@@ -1522,7 +1522,7 @@
      "item": "The day it takes effect, the day it is read again and the version it replaces",
      "state": "held",
      "fix": null,
-     "note": "effective_from, review_date and supersedes hold the three.",
+     "note": "effective_from, review_date and supersedes hold the three. Part of this is not in the source of this row (the day it takes effect and the day it is read again): our own addition.",
      "fields": [
       "policy.effective_from",
       "policy.review_date",
@@ -1577,7 +1577,7 @@
      "item": "What will be put right, by whom and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].due holds the date of each step, beside its owner and the evidence that closes it.",
+     "note": "corrective-action.steps[].due holds the date of each step, beside its owner and the evidence that closes it. Part of this is not in the source of this row (a named person and a due date for each thing to be put right): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -1585,7 +1585,7 @@
      "item": "Each departure that was allowed, with its reason, who allowed it and when it ends",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy-exception.reason, policy-exception.approver and policy-exception.expires already hold the three.",
+     "note": "policy-exception.reason, policy-exception.approver and policy-exception.expires already hold the three. Part of this is not in the source of this row (when an exemption from the limit on supervisors ends): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     },
@@ -1653,7 +1653,7 @@
      "item": "What staff say they would value",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].shaped_by (new field). The design has this link on programs and not on benefits; the checked survey-response record holds customers' answers.",
+     "note": "Owed: compensation-plan.benefits[].shaped_by (new field). The design has this link on programs and not on benefits; the checked survey-response record holds customers' answers. Part of this is not in the source of this row (what staff themselves say they would value): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1661,7 +1661,7 @@
      "item": "The day the plan takes effect and the day it is looked at again",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.in_force_from. The design keeps the second day in review_by; the checked budget.start field is the first month of a budget, not of a benefits plan.",
+     "note": "Owed: compensation-plan.in_force_from. The design keeps the second day in review_by; the checked budget.start field is the first month of a budget, not of a benefits plan. Part of this is not in the source of this row (the day the plan is looked at again): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -1692,7 +1692,7 @@
      "item": "Which roles are needed and at what stage, whether an agent or a person fills each, and which are still open",
      "state": "held",
      "fix": null,
-     "note": "needed_by holds the phase, occupant holds agent or person, and status holds filled, open or planned.",
+     "note": "needed_by holds the phase, occupant holds agent or person, and status holds filled, open or planned. Part of this is not in the source of this row (when each role is needed, and whether an agent or a person fills it): our own addition.",
      "fields": [
       "team-plan.roles[].needed_by",
       "team-plan.roles[].occupant",
@@ -1780,7 +1780,7 @@
      "item": "The steps to take, who answers for them and the day each is due",
      "state": "absent",
      "fix": "other-record",
-     "note": "strategic-initiative.milestones[].due and strategic-initiative.owner already hold them; org-unit.updated and org-unit.posts[].since only date what has already changed.",
+     "note": "strategic-initiative.milestones[].due and strategic-initiative.owner already hold them; org-unit.updated and org-unit.posts[].since only date what has already changed. Part of this is not in the source of this row (who answers for each step): our own addition.",
      "fields": [],
      "holder": "strategic-initiative"
     },
@@ -1796,7 +1796,7 @@
      "item": "Which units and teams are set up or changed, what each is for and who leads it",
      "state": "held",
      "fix": null,
-     "note": "org-unit.purpose and org-unit.head hold it for a unit, and team.mission and team.lead for a team.",
+     "note": "org-unit.purpose and org-unit.head hold it for a unit, and team.mission and team.lead for a team. Part of this is not in the source of this row (what each unit and team is for and who leads it): our own addition.",
      "fields": [
       "org-unit.purpose",
       "org-unit.head.role",
@@ -1808,7 +1808,7 @@
      "item": "Which seats each unit and team has, who holds each and which are empty",
      "state": "held",
      "fix": null,
-     "note": "posts[] names the role and its holder, and a seat with neither a person nor a worker is vacant.",
+     "note": "posts[] names the role and its holder, and a seat with neither a person nor a worker is vacant. Part of this is not in the source of this row (which seats each unit and team has, and who holds each): our own addition.",
      "fields": [
       "org-unit.posts[].role",
       "org-unit.posts[].person",
@@ -1899,7 +1899,7 @@
      "item": "Which level each job was matched to and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-family.jobs[].why. The design keeps the matched level in jobs[].step; the checked role.level field holds a number with no reason.",
+     "note": "Owed: job-family.jobs[].why. The design keeps the matched level in jobs[].step; the checked role.level field holds a number with no reason. Part of this is not in the source of this row (why each job was matched to its level): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1907,7 +1907,7 @@
      "item": "The moves open from each level, up or across",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-family.steps[].leads_to. The checked role.extends field says which library role a role is built from, not where its holder can go next.",
+     "note": "Owed: job-family.steps[].leads_to. The checked role.extends field says which library role a role is built from, not where its holder can go next. Part of this is not in the source of this row (the moves open from each single level, and any move across to another family): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1947,7 +1947,7 @@
      "item": "The essential tasks with an example or two of each, kept apart from the minor ones",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.tasks[].essential. The checked role.pcf[] field lists framework elements a role answers for, not tasks, and marks none as essential.",
+     "note": "Owed: job-description.tasks[].essential. The checked role.pcf[] field lists framework elements a role answers for, not tasks, and marks none as essential. Part of this is not in the source of this row (an example or two of each essential task): it is from APQC's definition of the activity, which says 'essential functions of the job described with a couple of examples of each'.",
      "fields": [],
      "holder": null
     },
@@ -1971,7 +1971,7 @@
      "item": "The schooling and experience asked for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.schooling[].text. The design keeps experience beside it in experience[]; the checked role.onet[] field only links an outside occupation.",
+     "note": "Owed: job-description.schooling[].text. The design keeps experience beside it in experience[]; the checked role.onet[] field only links an outside occupation. Not in the source of this row: it is from APQC's definition of the activity, which says 'required education and experience', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2015,7 +2015,7 @@
      "item": "Each HR objective with its owner",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; goal.statement and goal.owner already hold them, and goal.kind has a function value",
+     "note": "the activity writes nothing; goal.statement and goal.owner already hold them, and goal.kind has a function value. Part of this is not in the source of this row (an owner for each objective itself, apart from the owners of its initiatives): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -2031,7 +2031,7 @@
      "item": "The figure read this period and for the year so far, each with the day it was read",
      "state": "absent",
      "fix": "other-record",
-     "note": "activity-summary counts the founder's days only; metric-reading.value, metric-reading.period_start and metric-reading.as_of already hold it",
+     "note": "activity-summary counts the founder's days only; metric-reading.value, metric-reading.period_start and metric-reading.as_of already hold it. Part of this is not in the source of this row (the exact day each figure was read): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -2039,7 +2039,7 @@
      "item": "Staff turnover, training, labour cost and cost per employee, worked out the same way each time",
      "state": "absent",
      "fix": "other-record",
-     "note": "people lists who is here now and gives no rate; metric.measurement_function and metric.defined_on already fix how each is worked out",
+     "note": "people lists who is here now and gives no rate; metric.measurement_function and metric.defined_on already fix how each is worked out. Part of this is not in the source of this row (labour cost and cost per employee, worked out the same way each time): it is from APQC's definition of the activity, which says 'costs of labor, and expenses per employee'.",
      "fields": [],
      "holder": "metric"
     },
@@ -2055,7 +2055,7 @@
      "item": "Whether each objective was met, and what happened",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.status can be met or missed and goal.result.note already says what happened",
+     "note": "goal.status can be met or missed and goal.result.note already says what happened. Part of this is not in the source of this row (what happened where an objective was or was not met): our own addition.",
      "fields": [],
      "holder": "goal"
     }
@@ -2107,7 +2107,7 @@
      "item": "What else helped or held back the result, so that HR is not given credit for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.result.note is a free remark; goal needs a new field in result for the other causes",
+     "note": "goal.result.note is a free remark; goal needs a new field in result for the other causes. Part of this is not in the source of this row (that HR should not get credit for what other things caused): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -2151,7 +2151,7 @@
      "item": "Who the update is for, such as employees, investors, lenders or suppliers, and the day it went out",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes nothing; stakeholder-update.audience takes all of these groups and stakeholder-update.sent_on the day",
+     "note": "the activity writes nothing; stakeholder-update.audience takes all of these groups and stakeholder-update.sent_on the day. Not in the source of this row: it is from APQC's definition of the activity, which says 'such as the creditors, shareholders, employees, and suppliers', and what that does not say is our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -2159,7 +2159,7 @@
      "item": "The one thing that changed most since the last update",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update.headline already holds it",
+     "note": "stakeholder-update.headline already holds it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -2175,7 +2175,7 @@
      "item": "The HR figures, each beside the last one",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update.metrics[].value, stakeholder-update.metrics[].previous and stakeholder-update.metrics[].source already hold them",
+     "note": "stakeholder-update.metrics[].value, stakeholder-update.metrics[].previous and stakeholder-update.metrics[].source already hold them. Part of this is not in the source of this row (the last figure beside each HR figure): our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -2191,7 +2191,7 @@
      "item": "What comes next in the HR plan, and when the next update is due",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update.asks is what the business wants from the reader; stakeholder-update needs a new field for what comes next",
+     "note": "stakeholder-update.asks is what the business wants from the reader; stakeholder-update needs a new field for what comes next. Part of this is not in the source of this row (when the next update is due): our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     }
@@ -2213,7 +2213,7 @@
      "item": "Which planned roles are filled by now and which are still open",
      "state": "held",
      "fix": null,
-     "note": "status tells filled, open and planned roles apart",
+     "note": "status tells filled, open and planned roles apart. Part of this is not in the source of this row (which planned roles are filled and which are still open): our own addition.",
      "fields": [
       "team-plan.roles[].status"
      ]
@@ -2247,7 +2247,7 @@
      "item": "What employees and others said about the plan, and what was done with it",
      "state": "held",
      "fix": null,
-     "note": "team-plan.reviews[].heard[] holds what was said about the plan and what was done with it.",
+     "note": "team-plan.reviews[].heard[] holds what was said about the plan and what was done with it. Not in the source of this row: it is from APQC's definition of the activity, which says 'Taking stock of any suggestions or feedback from the stakeholders, revamp the blueprint of HR strategies and plans', and what that does not say is our own addition.",
      "fields": [
       "team-plan.reviews[].heard[].said",
       "team-plan.reviews[].heard[].done"
@@ -2300,7 +2300,7 @@
      "item": "Each competency the work takes, named and explained in plain words",
      "state": "held",
      "fix": null,
-     "note": "skill.description says what someone who holds it can do.",
+     "note": "skill.description says what someone who holds it can do. Part of this is not in the source of this row (a plain explanation of each competency): our own addition.",
      "fields": [
       "skill.name",
       "skill.description"
@@ -2310,7 +2310,7 @@
      "item": "Which goal of the business each competency serves",
      "state": "held",
      "fix": null,
-     "note": "skill.serves lists the goals that depend on the competency, whether or not anybody holds it.",
+     "note": "skill.serves lists the goals that depend on the competency, whether or not anybody holds it. Part of this is not in the source of this row (which goal of the business each single competency serves): our own addition.",
      "fields": [
       "skill.serves"
      ]
@@ -2339,7 +2339,7 @@
      "item": "The level each role needs, now and later",
      "state": "held",
      "fix": null,
-     "note": "skill.needed_by[].level holds the level and needed_by[].from the day or phase it is needed from.",
+     "note": "skill.needed_by[].level holds the level and needed_by[].from the day or phase it is needed from. Part of this is not in the source of this row (the level each role will need later): our own addition.",
      "fields": [
       "skill.needed_by[].level",
       "skill.needed_by[].from"
@@ -2400,7 +2400,7 @@
      "item": "The goal or duty each seat to be filled serves",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan.roles[].serves lists the goals each role is needed for; the activity writes no record that exists.",
+     "note": "team-plan.roles[].serves lists the goals each role is needed for; the activity writes no record that exists. Part of this is not in the source of this row (the goal or duty each single seat serves): our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -2432,7 +2432,7 @@
      "item": "The open requisitions matched to those seats, with any seat or requisition left over",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.seat. team-plan.recruiting[].role names a role being looked for and no requisition; the match itself is computed from the two.",
+     "note": "Owed: job-requisition.seat. team-plan.recruiting[].role names a role being looked for and no requisition; the match itself is computed from the two. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2560,7 +2560,7 @@
      "item": "The seat of the workforce plan it fills",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.seat. team-plan.roles[].status shows a role as open and does not say which request fills it.",
+     "note": "Owed: job-requisition.seat. team-plan.roles[].status shows a role as open and does not say which request fills it. Part of this is not in the source of this row (that the seat is one in the workforce plan): it is from APQC's definition of the activity, which says 'to ensure alignment with workforce plans'.",
      "fields": [],
      "holder": null
     },
@@ -2604,7 +2604,7 @@
      "item": "What the person will do and what the work calls for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.duties[]. role.description says what a role is and is not written for someone who might apply.",
+     "note": "Owed: job-requisition.duties[]. role.description says what a role is and is not written for someone who might apply. Part of this is not in the source of this row (what the work calls for): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2620,7 +2620,7 @@
      "item": "The pay offered, which several US states require in the notice",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.pay.min. budget.lines[].amount plans payroll and never shows a range to an applicant.",
+     "note": "Owed: job-requisition.pay.min. budget.lines[].amount plans payroll and never shows a range to an applicant. Part of this is not in the source of this row (that several US states require the pay in the notice): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2652,7 +2652,7 @@
      "item": "Every place the notice is up, inside and outside, with its address",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.posted.places (new field). artifact.url holds one address of one published page, and job-requisition.posted.inside in the design is only a yes or no.",
+     "note": "Owed: job-requisition.posted.places (new field). artifact.url holds one address of one published page, and job-requisition.posted.inside in the design is only a yes or no. Not in the source of this row: it is from APQC's definition of the activity, which says 'Display open job descriptions internally and externally. Use public portals, online portals, and websites to upload these requisitions', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2660,7 +2660,7 @@
      "item": "That the wording shows no preference by race, color, religion, sex, national origin or age, which US law forbids in a job notice",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.posted.wording_checked (new field). publication-policy.guidelines[] holds rules and not a check of one notice; the recruiting event design has such a check and the requisition has none.",
+     "note": "Owed: job-requisition.posted.wording_checked (new field). publication-policy.guidelines[] holds rules and not a check of one notice; the recruiting event design has such a check and the requisition has none. Part of this is not in the source of this row (that the wording shows no preference by protected traits, which US law forbids): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2680,7 +2680,7 @@
      "item": "What changes in the requisition and what it said before",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.changes[].what. change-request.description covers changes to running systems, and team-plan.updated only dates the last edit of the plan.",
+     "note": "Owed: job-requisition.changes[].what. change-request.description covers changes to running systems, and team-plan.updated only dates the last edit of the plan. Part of this is not in the source of this row (what the requisition said before): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2688,7 +2688,7 @@
      "item": "Why it changes and from which day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.changes[].why. decision-record.reopened[].why explains reopening a decision and not a change to an opening.",
+     "note": "Owed: job-requisition.changes[].why. decision-record.reopened[].why explains reopening a decision and not a change to an opening. Part of this is not in the source of this row (the day a change holds from, other than to count the new deadline): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2712,7 +2712,7 @@
      "item": "Whether those who already applied were told, and on which day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.changes[].applicants_told_on (new field). interaction.happened_at dates one exchange with one party; the designed changes[].told[] lists people of the business.",
+     "note": "Owed: job-requisition.changes[].applicants_told_on (new field). interaction.happened_at dates one exchange with one party; the designed changes[].told[] lists people of the business. Part of this is not in the source of this row (the day on which those who already applied were told): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2728,7 +2728,7 @@
      "item": "That the seat is filled or no longer needed, and why the requisition closes",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.closed.why. team-plan.roles[].status can say filled but gives no reason for ending a search.",
+     "note": "Owed: job-requisition.closed.why. team-plan.roles[].status can say filled but gives no reason for ending a search. Part of this is not in the source of this row (that a requisition closes because the seat is filled or no longer needed): it is from APQC's definition of the activity, which says 'in case a position is filled or is not vacant anymore', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2756,7 +2756,7 @@
      "item": "Which opening it is about and whether it is new or what changed in it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.changes[].what. team-plan.recruiting[].role names a role being looked for and no change to it.",
+     "note": "Owed: job-requisition.changes[].what. team-plan.recruiting[].role names a role being looked for and no change to it. Part of this is not in the source of this row (what changed in an opening that is not new): it is from APQC's definition of the activity, which says 'in cases of any new position openings or changes'.",
      "fields": [],
      "holder": null
     },
@@ -2804,7 +2804,7 @@
      "item": "That the manager has seen it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.changes[].told[]. interaction.outcome is for people outside the business, not for someone in it.",
+     "note": "Owed: job-requisition.changes[].told[]. interaction.outcome is for people outside the business, not for someone in it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2864,7 +2864,7 @@
      "item": "Each date that moved, what it was and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.dates[].moved_from. team-plan.updated dates an edit and keeps no earlier date.",
+     "note": "Owed: job-requisition.dates[].moved_from. team-plan.updated dates an edit and keeps no earlier date. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2900,7 +2900,7 @@
      "item": "Which methods are used, from asking the business's own people to an outside agency",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.ways[].way. team-plan.recruiting[].channels[] is plain words and does not tell a referral from an agency.",
+     "note": "Owed: job-requisition.ways[].way. team-plan.recruiting[].channels[] is plain words and does not tell a referral from an agency. Part of this is not in the source of this row (asking the business's own people, and using an outside agency): it is from APQC's definition of the activity, which says 'Choose from the various methods of recruitment such as internal/external third-party sourcing', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2908,7 +2908,7 @@
      "item": "Why each way suits this job",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.ways[].why. channel.verdict judges a marketing channel in general and gives no reason for one opening.",
+     "note": "Owed: job-requisition.ways[].why. channel.verdict judges a marketing channel in general and gives no reason for one opening. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2916,7 +2916,7 @@
      "item": "Whom each way reaches that the others miss",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.ways[].reaches (new field). channel.reaches says whom a marketing channel reaches among buyers; the designed ways say nothing on it.",
+     "note": "Owed: job-requisition.ways[].reaches (new field). channel.reaches says whom a marketing channel reaches among buyers; the designed ways say nothing on it. Part of this is not in the source of this row (whom each way reaches that the others miss): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3052,7 +3052,7 @@
      "item": "The work they would want, where and on what terms",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.candidate.wants. people.people[].hours_per_week covers only people already here.",
+     "note": "Owed: relationship.candidate.wants. people.people[].hours_per_week covers only people already here. Part of this is not in the source of this row (the kind of work they would want): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3084,7 +3084,7 @@
      "item": "When the two sides last spoke and what was said",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.happened_at, party and outcome hold one dated exchange with someone outside; this activity does not write it.",
+     "note": "interaction.happened_at, party and outcome hold one dated exchange with someone outside; this activity does not write it. Part of this is not in the source of this row (when the two sides last spoke and what was said): our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -3092,7 +3092,7 @@
      "item": "The day they leave the pool unless they ask to stay",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.keep_until. party.note is free text, and no field of party gives an end day.",
+     "note": "Owed: relationship.keep_until. party.note is free text, and no field of party gives an end day. Part of this is not in the source of this row (the day each person leaves the pool unless they ask to stay): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -3152,7 +3152,7 @@
      "item": "When it starts and ends and how either side stops it",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.starts, ends and notice_days hold it; this activity does not write them.",
+     "note": "contract.starts, ends and notice_days hold it; this activity does not write them. Part of this is not in the source of this row (how the outside firm can stop the agreement): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -3160,7 +3160,7 @@
      "item": "How well the firm did and when it is looked at again",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.review_due holds the next look and no result of the last one; new field last_review would hold what was found.",
+     "note": "supplier.review_due holds the next look and no result of the last one; new field last_review would hold what was found. Part of this is not in the source of this row (how well the firm did and when it is looked at again): our own addition.",
      "fields": [],
      "holder": "supplier"
     }
@@ -3220,7 +3220,7 @@
      "item": "Whether a reward is owed for each referral and on which day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.found.reward_due (new field). expense-claim.lines[] covers costs a person paid; the relationship design names the referrer and no reward.",
+     "note": "Owed: relationship.found.reward_due (new field). expense-claim.lines[] covers costs a person paid; the relationship design names the referrer and no reward. Part of this is not in the source of this row (whether a reward is owed for each single referral, and on which day): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3228,7 +3228,7 @@
      "item": "The reward as it was paid, which US tax law counts as wages",
      "state": "absent",
      "fix": "other-record",
-     "note": "pay-run.lines[].items[].kind earning with its code and amount holds it; this activity does not write it.",
+     "note": "pay-run.lines[].items[].kind earning with its code and amount holds it; this activity does not write it. Part of this is not in the source of this row (that US tax law counts the reward as wages): our own addition.",
      "fields": [],
      "holder": "pay-run"
     },
@@ -3256,7 +3256,7 @@
      "item": "Each source the business looks for people through, and what kind it is",
      "state": "absent",
      "fix": "add-field",
-     "note": "channel.name, kind and medium hold it, but channel.purpose knows only acquisition, engagement, sales and support; new field value recruiting would mark one used for hiring.",
+     "note": "channel.name, kind and medium hold it, but channel.purpose knows only acquisition, engagement, sales and support; new field value recruiting would mark one used for hiring. Part of this is not in the source of this row (the kind of each source, other than those entitled to notification): our own addition.",
      "fields": [],
      "holder": "channel"
     },
@@ -3295,7 +3295,7 @@
      "item": "Which sources are worth keeping and which to drop",
      "state": "absent",
      "fix": "other-record",
-     "note": "channel.verdict holds keep or drop and channel.cost what it costs; this activity does not write them.",
+     "note": "channel.verdict holds keep or drop and channel.cost what it costs; this activity does not write them. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "channel"
     },
@@ -3311,7 +3311,7 @@
      "item": "Who keeps the careers page and the other channels the business runs itself",
      "state": "absent",
      "fix": "other-record",
-     "note": "channel.property names the page and channel.owner who answers for it; this activity does not write them.",
+     "note": "channel.property names the page and channel.owner who answers for it; this activity does not write them. Part of this is not in the source of this row (a careers page of the business and who keeps it): our own addition.",
      "fields": [],
      "holder": "channel"
     }
@@ -3355,7 +3355,7 @@
      "item": "How each answer or exercise is scored, with the key to mark it by",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: assessment-tool.scoring.marks[].means. skill.levels[].description says what a level of a skill is, not what a mark on one question means.",
+     "note": "Owed: assessment-tool.scoring.marks[].means. skill.levels[].description says what a level of a skill is, not what a mark on one question means. Part of this is not in the source of this row (how each answer in an interview is scored): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3363,7 +3363,7 @@
      "item": "Who sits on the panel and who runs each tool",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-requisition.judged_by[].run_by. meeting.attendees names who comes to one meeting, not who judges candidates for an opening.",
+     "note": "Owed: job-requisition.judged_by[].run_by. meeting.attendees names who comes to one meeting, not who judges candidates for an opening. Part of this is not in the source of this row (who runs each tool): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3371,7 +3371,7 @@
      "item": "Whether a drug test or medical exam is used, and at which stage; US law allows a medical exam only after an offer",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: assessment-tool.only_after_offer. obligation.basis can cite the law, but no field of it says at which stage of hiring a tool may be used.",
+     "note": "Owed: assessment-tool.only_after_offer. obligation.basis can cite the law, but no field of it says at which stage of hiring a tool may be used. Not in the source of this row: it is from APQC's definition of the activity, which says 'drug testing', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     }
@@ -3415,7 +3415,7 @@
      "item": "What the candidate said or did that shows it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: candidate-assessment.findings[].saw. meeting.minutes[].text keeps what was said in order, but not against a requirement.",
+     "note": "Owed: candidate-assessment.findings[].saw. meeting.minutes[].text keeps what was said in order, but not against a requirement. Part of this is not in the source of this row (the candidate's own words or acts in the interview, as the evidence): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3423,7 +3423,7 @@
      "item": "How the candidate thinks about problems and what they want from the work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: candidate-assessment.thinks. meeting.takeaways holds what an attendee should remember; it is not about the candidate.",
+     "note": "Owed: candidate-assessment.thinks. meeting.takeaways holds what an attendee should remember; it is not about the candidate. Not in the source of this row: it is from APQC's definition of the activity, which says 'Understand the mindset of the candidate', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3447,7 +3447,7 @@
      "item": "The candidate's personal life, such as family, health or faith",
      "state": "absent",
      "fix": "drop",
-     "note": "The definition speaks of personal lives, but the template asks only about the job; protected traits and health facts of a named person are not ours to store.",
+     "note": "The definition speaks of personal lives, but the template asks only about the job; protected traits and health facts of a named person are not ours to store. Not in the source of this row: it is from APQC's definition of the activity, which says 'comprehend his/her personal and professional lives', and what that does not say is our own addition.",
      "fields": []
     }
    ]
@@ -3498,7 +3498,7 @@
      "item": "The level of each skill it showed",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: candidate-assessment.findings[].level. skill.held_by[].level is for people who work here, and a candidate does not yet.",
+     "note": "Owed: candidate-assessment.findings[].level. skill.held_by[].level is for people who work here, and a candidate does not yet. Part of this is not in the source of this row (a level for each skill, beyond a pass or fail on one fitness test): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3590,7 +3590,7 @@
      "item": "The day each candidate was told the answer",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.candidate.told_on. interaction.happened_at dates one message, but does not say it carried the answer on a job.",
+     "note": "Owed: relationship.candidate.told_on. interaction.happened_at dates one message, but does not say it carried the answer on a job. Part of this is not in the source of this row (the day each candidate was told the final answer): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -3610,7 +3610,7 @@
      "item": "The job title and what the job is",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.job_description. contract.title names a signed agreement, and role.description says what a role is in the library, not what one person is offered.",
+     "note": "Owed: employment-contract.job_description. contract.title names a signed agreement, and role.description says what a role is in the library, not what one person is offered. Part of this is not in the source of this row (what the job is): it is from APQC's definition of the activity, which says 'Include information about the job description'.",
      "fields": [],
      "holder": null
     },
@@ -3618,7 +3618,7 @@
      "item": "The pay, the period it is for and any bonus that can be earned",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.pay[].amount. contract.amount is what a signed agreement is worth over its term, not a rate of pay or a bonus.",
+     "note": "Owed: employment-contract.pay[].amount. contract.amount is what a signed agreement is worth over its term, not a rate of pay or a bonus. Part of this is not in the source of this row (any bonus that can be earned): it is from APQC's definition of the activity, which says 'bonus potential'.",
      "fields": [],
      "holder": null
     },
@@ -3710,7 +3710,7 @@
      "item": "Other things asked for, such as a signing bonus, moving costs or training, with the answer to each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.asked_for (new field). interaction.outcome says in one text what a talk came to, not each point asked and its answer.",
+     "note": "Owed: employment-contract.asked_for (new field). interaction.outcome says in one text what a talk came to, not each point asked and its answer. Part of this is not in the source of this row (the answer to each extra thing asked for): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3726,7 +3726,7 @@
      "item": "Each point the two sides read differently, and what both now take it to mean",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.talked_through.cleared_up. meeting.outcome.summary tells how a meeting ended, not which terms were cleared up.",
+     "note": "Owed: employment-contract.talked_through.cleared_up. meeting.outcome.summary tells how a meeting ended, not which terms were cleared up. Not in the source of this row: it is from APQC's definition of the activity, which says 'Discuss the job offer with the candidate to ensure a mutual understanding', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3734,7 +3734,7 @@
      "item": "The terms both settled on, and the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.answer.on. contract.signed_on is the day of signing, which comes after the terms are settled.",
+     "note": "Owed: employment-contract.answer.on. contract.signed_on is the day of signing, which comes after the terms are settled. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
@@ -3791,7 +3791,7 @@
      "item": "The pay and the hours agreed",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: employment-contract.pay[].amount. people.people[].hours_per_week holds the hours; no field holds a rate of pay, since contract.amount is the worth of the whole term.",
+     "note": "Owed: employment-contract.pay[].amount. people.people[].hours_per_week holds the hours; no field holds a rate of pay, since contract.amount is the worth of the whole term. Part of this is not in the source of this row (the hours agreed): our own addition.",
      "fields": [
       "people.people[].hours_per_week"
      ],
@@ -3801,7 +3801,7 @@
      "item": "The offer accepted and signed by both sides, with the day",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.signed_on holds the day and contract.document the signed file, for an agreement whose contract_type is employment; this activity does not write it.",
+     "note": "contract.signed_on holds the day and contract.document the signed file, for an agreement whose contract_type is employment; this activity does not write it. Part of this is not in the source of this row (that the offer was accepted): it is from APQC's definition of the activity, which says 'Have the candidate accept and sign the job offer'.",
      "fields": [],
      "holder": "contract"
     },
@@ -3809,7 +3809,7 @@
      "item": "Proof that the tax form and the other papers the law asks of a new hire were completed",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: regulatory-record.contents[].proof. obligation.evidence shows that one duty was met for the whole business, not for each new hire.",
+     "note": "Owed: regulatory-record.contents[].proof. obligation.evidence shows that one duty was met for the whole business, not for each new hire. Part of this is not in the source of this row (proof that the other papers the law asks of a new hire were completed): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3836,7 +3836,7 @@
      "item": "Who is to be checked, and for which job",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: background-check.candidate. trade-screening.party names a party checked against trade lists, which is not a check into a candidate for a job.",
+     "note": "Owed: background-check.candidate. trade-screening.party names a party checked against trade lists, which is not a check into a candidate for a job. Part of this is not in the source of this row (the job each person is checked for): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3852,7 +3852,7 @@
      "item": "Why the job calls for each check",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: background-check.facts[].why. skill.needed_by[].why ties a skill to a role, not a check to a task of the job.",
+     "note": "Owed: background-check.facts[].why. skill.needed_by[].why ties a skill to a role, not a check to a task of the job. Part of this is not in the source of this row (why the job calls for the criminal, social security and employment checks): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3860,7 +3860,7 @@
      "item": "The person's written yes, after a notice on a paper of its own, as US law requires before a report is bought",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: background-check.consent.answer. disclosure can hold the exact notice that was sent, but no field of it holds the person's answer.",
+     "note": "Owed: background-check.consent.answer. disclosure can hold the exact notice that was sent, but no field of it holds the person's answer. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3876,7 +3876,7 @@
      "item": "What was found on each point and how it bears on the job",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: background-check.findings[].bears_on_job. trade-screening records what came back from trade lists; no field ties a finding to a job.",
+     "note": "Owed: background-check.findings[].bears_on_job. trade-screening records what came back from trade lists; no field ties a finding to a job. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3884,7 +3884,7 @@
      "item": "The copy of the report and of their rights given before a no, as US law requires",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: background-check.before_a_no.copy_given_on. disclosure.delivered_at dates one document sent, but not that it came before a no.",
+     "note": "Owed: background-check.before_a_no.copy_given_on. disclosure.delivered_at dates one document sent, but not that it came before a no. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3892,7 +3892,7 @@
      "item": "Medical information",
      "state": "absent",
      "fix": "drop",
-     "note": "The definition names it, but health facts are never stored here, and US law bars medical questions before an offer; the background-check design notes only that an exam was due and where the answers are kept.",
+     "note": "The definition names it, but health facts are never stored here, and US law bars medical questions before an offer; the background-check design notes only that an exam was due and where the answers are kept. Part of this is not in the source of this row (medical information beyond a drug screen): it is from APQC's definition of the activity, which says 'criminal, commercial, medical, and financial information'.",
      "fields": []
     }
    ]
@@ -3911,7 +3911,7 @@
      "item": "The applicant's name and a number of their own, so nobody is entered twice",
      "state": "absent",
      "fix": "other-record",
-     "note": "party.id and party.name name one outside person once for every function; this activity does not write it.",
+     "note": "party.id and party.name name one outside person once for every function; this activity does not write it. Part of this is not in the source of this row (that nobody should be entered twice): it is from APQC's definition of the activity, which says 'Maintain records to avoid any duplication'.",
      "fields": [],
      "holder": "party"
     },
@@ -4041,7 +4041,7 @@
      "item": "The hiring tool the log lives in, and what that tool is the master of",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.system names the tool and connection.authoritative_for the records it is the master of; this activity only reads it.",
+     "note": "connection.system names the tool and connection.authoritative_for the records it is the master of; this activity only reads it. Not in the source of this row: it is from APQC's definition of the activity, which says 'Use applicant-tracking systems that can be accessed online as a central location and database for recruitment efforts', and what that does not say is our own addition.",
      "fields": [],
      "holder": "connection"
     }
@@ -4077,7 +4077,7 @@
      "item": "The day each person's record may be destroyed, counted from the end of hiring",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.keep_until. obligation.due_date is the next date of one duty of the business, not a date for each person.",
+     "note": "Owed: relationship.keep_until. obligation.due_date is the next date of one duty of the business, not a date for each person. Part of this is not in the source of this row (the day each person's own record may be destroyed): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4085,7 +4085,7 @@
      "item": "What is done then, such as shredding or deleting, and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: data-erasure.method.technique. connection.exit.deletion says how one tool's data is removed when it is dropped, not how old hiring papers are destroyed.",
+     "note": "Owed: data-erasure.method.technique. connection.exit.deletion says how one tool's data is removed when it is dropped, not how old hiring papers are destroyed. Part of this is not in the source of this row (how records are destroyed, such as by shredding, and by whom): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4093,7 +4093,7 @@
      "item": "Where the file is kept and the label it can be found by",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: data-erasure.archive.place. artifact.url says where something built for a reader is kept, and an application is not that.",
+     "note": "Owed: data-erasure.archive.place. artifact.url says where something built for a reader is kept, and an application is not that. Part of this is not in the source of this row (where the files of people not hired are kept): it is from APQC's definition of the activity, which says 'Create a centralized repository of profiles', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4101,7 +4101,7 @@
      "item": "Which later work each person could be asked for, with remarks",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: relationship.candidate.ask_again_for. party.note is a free note and holds no such meaning.",
+     "note": "Owed: relationship.candidate.ask_again_for. party.note is a free note and holds no such meaning. Not in the source of this row: it is from APQC's definition of the activity, which says 'Add remarks for any future consideration', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     }
@@ -4139,7 +4139,7 @@
      "item": "Who does each task: the manager, the work buddy or the new person",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.owner names one person for the whole plan; process.steps[].by names the role that does each step.",
+     "note": "training-plan.owner names one person for the whole plan; process.steps[].by names the role that does each step. Part of this is not in the source of this row (which tasks the work buddy does): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -4155,7 +4155,7 @@
      "item": "The skills and knowledge a new person has to gain, and to which level",
      "state": "held",
      "fix": null,
-     "note": "training-plan.needs[] names each skill, and a skill of kind knowledge can be how the business works; level says how well the work needs it.",
+     "note": "training-plan.needs[] names each skill, and a skill of kind knowledge can be how the business works; level says how well the work needs it. Part of this is not in the source of this row (the level each skill has to reach): our own addition.",
      "fields": [
       "training-plan.needs[].competency",
       "training-plan.needs[].level"
@@ -4175,7 +4175,7 @@
      "item": "The check-in talks with the new person, such as at 30, 60 and 90 days, and what is asked in them",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.evaluation is one measure of learning, not a talk. process.steps[].do holds each talk and its questions, with the same new field for the day it falls on.",
+     "note": "training-plan.evaluation is one measure of learning, not a talk. process.steps[].do holds each talk and its questions, with the same new field for the day it falls on. Part of this is not in the source of this row (a check-in talk at 30 days): our own addition.",
      "fields": [],
      "holder": "process"
     }
@@ -4198,7 +4198,7 @@
      "item": "Who the new person is, their job and the day they start",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: employment-contract.starts. people.people[] holds the name and the role and no start day; founder.joined holds it for founders only.",
+     "note": "Owed: employment-contract.starts. people.people[] holds the name and the role and no start day; founder.joined holds it for founders only. Part of this is not in the source of this row (the new person's job): our own addition.",
      "fields": [
       "people.people[].name",
       "people.people[].role"
@@ -4219,7 +4219,7 @@
      "item": "The training they finished in their first weeks, such as safety and the tools of the job, and the day of each",
      "state": "held",
      "fix": null,
-     "note": "training-record holds one dated statement per training, with who took it and what it was.",
+     "note": "training-record holds one dated statement per training, with who took it and what it was. Part of this is not in the source of this row (the day each training was finished): our own addition.",
      "fields": [
       "training-record.person",
       "training-record.title",
@@ -4231,7 +4231,7 @@
      "item": "The policies they read and understood, and the day of each",
      "state": "held",
      "fix": null,
-     "note": "training-record.policy names the policy the person read and completed_on the day, which says which text was in force.",
+     "note": "training-record.policy names the policy the person read and completed_on the day, which says which text was in force. Part of this is not in the source of this row (the day each policy was read): our own addition.",
      "fields": [
       "training-record.policy",
       "training-record.completed_on"
@@ -4249,7 +4249,7 @@
      "item": "The keys and entry cards they were given, and what each opens",
      "state": "absent",
      "fix": "other-record",
-     "note": "people.people[] has no field for keys; access-grant.holder and access-grant.areas[] hold who has a key and what it opens.",
+     "note": "people.people[] has no field for keys; access-grant.holder and access-grant.areas[] hold who has a key and what it opens. Part of this is not in the source of this row (a list of the keys given, and what each key or card opens): our own addition.",
      "fields": [],
      "holder": "access-grant"
     },
@@ -4310,7 +4310,7 @@
      "item": "How far each new person is through what was planned for them, and what is late",
      "state": "absent",
      "fix": "other-record",
-     "note": "Worked out on each read and stored nowhere: training-plan.actions[].due is the day each part was planned for, and a training-record that names the plan shows it was done.",
+     "note": "Worked out on each read and stored nowhere: training-plan.actions[].due is the day each part was planned for, and a training-record that names the plan shows it was done. Part of this is not in the source of this row (how far each person is through their own plan, and what is late): our own addition.",
      "fields": [],
      "holder": "training-plan"
     },
@@ -4334,7 +4334,7 @@
      "item": "What will change in the program because of it, and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.last_reviewed only dates the last look at the program; decision-record.answer holds the change a person settled on and decision-record.reasons[].claim says why.",
+     "note": "process.last_reviewed only dates the last look at the program; decision-record.answer holds the change a person settled on and decision-record.reasons[].claim says why. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -4362,7 +4362,7 @@
      "item": "Each objective in plain words, with the day it is due",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.objectives[].text. goal.statement and goal.due hold an aim of the business, a product or a function, and none of the goal kinds is one person's.",
+     "note": "Owed: performance-review.objectives[].text. goal.statement and goal.due hold an aim of the business, a product or a function, and none of the goal kinds is one person's. Part of this is not in the source of this row (the day each objective is due): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4370,7 +4370,7 @@
      "item": "Whether each objective is about customers, money, the way work is done or the person's own growth",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.objectives[].kind. goal.kind sorts goals by business, product and function and not in this way.",
+     "note": "Owed: performance-review.objectives[].kind. goal.kind sorts goals by business, product and function and not in this way. Part of this is not in the source of this row (whether each objective is about customers, money or the way work is done): it is from APQC's definition of the activity, which says 'customer-focus objectives, financially focused objectives, and employee growth objectives'.",
      "fields": [],
      "holder": null
     },
@@ -4462,7 +4462,7 @@
      "item": "What the manager wants done better, with an example",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.findings[].to_improve[]. meeting.takeaways[].text is what one person should remember and is not tied to an objective.",
+     "note": "Owed: performance-review.findings[].to_improve[]. meeting.takeaways[].text is what one person should remember and is not tied to an objective. Part of this is not in the source of this row (an example of what should be done better): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4470,7 +4470,7 @@
      "item": "Which objectives were added, changed or dropped, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.objectives[].changed_because (new field). goal.superseded_by does this for a goal of the business only.",
+     "note": "Owed: performance-review.objectives[].changed_because (new field). goal.superseded_by does this for a goal of the business only. Part of this is not in the source of this row (which objectives were added or dropped, and the reason for each change): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4478,7 +4478,7 @@
      "item": "What happens next and who starts it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The designed performance-review holds what follows from a whole review; for one talk, meeting.outcome.follow_up holds the next step and who starts it.",
+     "note": "The designed performance-review holds what follows from a whole review; for one talk, meeting.outcome.follow_up holds the next step and who starts it. Part of this is not in the source of this row (who starts what happens next): our own addition.",
      "fields": [],
      "holder": "meeting"
     }
@@ -4514,7 +4514,7 @@
      "item": "What was not finished or gives cause for concern, with examples",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.findings[].to_improve[]. training-plan.needs[] holds only a missing skill and not work left undone.",
+     "note": "Owed: performance-review.findings[].to_improve[]. training-plan.needs[] holds only a missing skill and not work left undone. Part of this is not in the source of this row (examples for the areas of concern): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4554,7 +4554,7 @@
      "item": "That the person has read it, and the day they did, which does not mean they agree",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.response.read_on. decision-record.provenance.approved_at dates an approval, and reading is not approving.",
+     "note": "Owed: performance-review.response.read_on. decision-record.provenance.approved_at dates an approval, and reading is not approving. Part of this is not in the source of this row (that the person has read it, which does not mean they agree): it is from APQC's definition of the activity, which says 'May include acknowledgement by involved parties'.",
      "fields": [],
      "holder": null
     }
@@ -4614,7 +4614,7 @@
      "item": "Whether marks come out differently for some groups, as counts and never about a named person",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: inclusion-plan.today[].count. metric-reading.entity can split a figure by part of the business but has no guard for a group so small that it points at one person.",
+     "note": "Owed: inclusion-plan.today[].count. metric-reading.entity can split a figure by part of the business but has no guard for a group so small that it points at one person. Part of this is not in the source of this row (that the counts are never about a named person): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4622,7 +4622,7 @@
      "item": "What will change in the forms, the measures or the marks, and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.last_reviewed only dates a look at the program; decision-record.answer holds the change a person settled on and decision-record.reasons[].claim says why.",
+     "note": "process.last_reviewed only dates a look at the program; decision-record.answer holds the change a person settled on and decision-record.reasons[].claim says why. Part of this is not in the source of this row (what will change in the forms, measures or marks, and why): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -4684,7 +4684,7 @@
      "item": "How much money and working time the business gives to learning",
      "state": "held",
      "fix": null,
-     "note": "training-plan.budget is what the business will pay over the period and training-plan.hours_allowed the working hours it gives.",
+     "note": "training-plan.budget is what the business will pay over the period and training-plan.hours_allowed the working hours it gives. Part of this is not in the source of this row (a total of the money or the hours given to learning): our own addition.",
      "fields": [
       "training-plan.budget.value",
       "training-plan.hours_allowed"
@@ -4694,7 +4694,7 @@
      "item": "When a person has to pay back the cost of a course, which local law may limit",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.actions[].cost holds the price only; policy.rules[].text holds the rule and policy.rules[].basis the law it rests on.",
+     "note": "training-plan.actions[].cost holds the price only; policy.rules[].text holds the rule and policy.rules[].basis the law it rests on. Part of this is not in the source of this row (that local law may limit paying back the cost of a course): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -4810,7 +4810,7 @@
      "item": "The skills the person already has, how well, and what shows it",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.needs[] holds only what is missing; skill.held_by[].person, skill.held_by[].level and skill.held_by[].evidence hold who has a skill and how it is known.",
+     "note": "training-plan.needs[] holds only what is missing; skill.held_by[].person, skill.held_by[].level and skill.held_by[].evidence hold who has a skill and how it is known. Part of this is not in the source of this row (how well the person has each skill): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -4818,7 +4818,7 @@
      "item": "Each skill the person is to grow, and the level the work needs",
      "state": "held",
      "fix": null,
-     "note": "training-plan.needs[] ties a skill to the people who lack it and to the level needed.",
+     "note": "training-plan.needs[] ties a skill to the people who lack it and to the level needed. Part of this is not in the source of this row (the level of each skill the work needs): our own addition.",
      "fields": [
       "training-plan.needs[].people[]",
       "training-plan.needs[].competency",
@@ -4829,7 +4829,7 @@
      "item": "What is done to grow it, whether a course, coaching or time in another job",
      "state": "held",
      "fix": null,
-     "note": "training-plan.actions[].method covers courses, coaching and learning on the job, and actions[].in_role names the role worked in for a time.",
+     "note": "training-plan.actions[].method covers courses, coaching and learning on the job, and actions[].in_role names the role worked in for a time. Part of this is not in the source of this row (kinds of activity to choose from, such as a course, coaching or another job): it is from APQC's definition of the activity, which says 'Conduct training, coaching and mentoring, job-rotation and cross training, lateral moves, etc', and what that does not say is our own addition.",
      "fields": [
       "training-plan.actions[].method",
       "training-plan.actions[].in_role",
@@ -4840,7 +4840,7 @@
      "item": "The money, working hours and outside help it needs",
      "state": "held",
      "fix": null,
-     "note": "training-plan.actions[] holds the cost, the hours and who gives the training when it is bought.",
+     "note": "training-plan.actions[] holds the cost, the hours and who gives the training when it is bought. Part of this is not in the source of this row (the money, working hours and outside help, each named): our own addition.",
      "fields": [
       "training-plan.actions[].cost.value",
       "training-plan.actions[].hours",
@@ -4901,7 +4901,7 @@
      "item": "Which roles the business cannot do without, and what stops when one is empty",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.critical.why. team-plan.roles[].why says why a role is needed, and roles[].gap.risk what goes wrong only for a role nobody fills yet.",
+     "note": "Owed: succession-plan.critical.why. team-plan.roles[].why says why a role is needed, and roles[].gap.risk what goes wrong only for a role nobody fills yet. Part of this is not in the source of this row (what stops when the role is empty): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4909,7 +4909,7 @@
      "item": "How likely each of those roles is to fall empty, never guessed from age or health",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.may_fall_empty.likely. team-plan.roles[].status says only whether a role is filled now.",
+     "note": "Owed: succession-plan.may_fall_empty.likely. team-plan.roles[].status says only whether a role is filled now. Part of this is not in the source of this row (that the guess is never made from health): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4917,7 +4917,7 @@
      "item": "The skills the role needs, and to which level",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.needs[].level is about people who lack a skill; skill.needed_by[].role and skill.needed_by[].level hold what each role needs.",
+     "note": "training-plan.needs[].level is about people who lack a skill; skill.needed_by[].role and skill.needed_by[].level hold what each role needs. Part of this is not in the source of this row (the level each skill must reach): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -4960,7 +4960,7 @@
      "item": "When the plan is gone over again, at least once a year",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: succession-plan.look_again_on. training-plan.ends closes the learning and sets no day to look again.",
+     "note": "Owed: succession-plan.look_again_on. training-plan.ends closes the learning and sets no day to look again. Part of this is not in the source of this row (a yearly look at the plan as a whole): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -5004,7 +5004,7 @@
      "item": "Which goal is held back while a gap stays open",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.needs[].blocks names the goal a gap blocks.",
+     "note": "training-plan.needs[].blocks names the goal a gap blocks. Part of this is not in the source of this row (which goal is held back while a gap stays open): our own addition.",
      "fields": [],
      "holder": "training-plan"
     },
@@ -5012,7 +5012,7 @@
      "item": "What each person will grow in, and the business goal it serves",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.objectives[].goal. training-plan.needs[].people[] says who has a gap and not what the person agreed to grow in.",
+     "note": "Owed: performance-review.objectives[].goal. training-plan.needs[].people[] says who has a gap and not what the person agreed to grow in. Part of this is not in the source of this row (what each single person will grow in): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5020,7 +5020,7 @@
      "item": "How it will be seen that a person's growth helped",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: performance-review.objectives[].measure. training-plan.evaluation is one measure for the whole plan and not one for each person.",
+     "note": "Owed: performance-review.objectives[].measure. training-plan.evaluation is one measure for the whole plan and not one for each person. Part of this is not in the source of this row (how it will be seen that one person's growth helped): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -5068,7 +5068,7 @@
      "item": "The level the role must reach",
      "state": "partly",
      "fix": "other-record",
-     "note": "training-plan.needs[].level gives it only for a skill with a gap; skill.needed_by[].level gives it for every skill of the role.",
+     "note": "training-plan.needs[].level gives it only for a skill with a gap; skill.needed_by[].level gives it for every skill of the role. Part of this is not in the source of this row (which of the three ranks the role must reach): our own addition.",
      "fields": [
       "training-plan.needs[].level"
      ],
@@ -5078,7 +5078,7 @@
      "item": "Why the role needs each skill, seen from what the business must be good at",
      "state": "absent",
      "fix": "other-record",
-     "note": "skill.needed_by[].why holds the reason; training-plan.needs[].blocks names a goal only where there is a gap.",
+     "note": "skill.needed_by[].why holds the reason; training-plan.needs[].blocks names a goal only where there is a gap. Not in the source of this row: it is from APQC's definition of the activity, which says 'needed to achieve the desired core capabilities and competencies of the organization', and what that does not say is our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -5145,7 +5145,7 @@
      "item": "Who must take each training, and who may choose to",
      "state": "held",
      "fix": null,
-     "note": "training-plan.needs[].people[] says who has the gap and actions[].required whether they must take the training.",
+     "note": "training-plan.needs[].people[] says who has the gap and actions[].required whether they must take the training. Part of this is not in the source of this row (the people or roles who must take each course): our own addition.",
      "fields": [
       "training-plan.needs[].people[]",
       "training-plan.actions[].required"
@@ -5226,7 +5226,7 @@
      "item": "The level each person has today, and what shows it",
      "state": "absent",
      "fix": "other-record",
-     "note": "needs[].people[] says who has a gap and not how wide it is; skill.held_by[].level and skill.held_by[].evidence hold it.",
+     "note": "needs[].people[] says who has a gap and not how wide it is; skill.held_by[].level and skill.held_by[].evidence hold it. Part of this is not in the source of this row (what shows each person's level, written down person by person): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -5253,7 +5253,7 @@
      "item": "The money and hours there are for it, and who gives what is bought",
      "state": "held",
      "fix": null,
-     "note": "budget and hours_allowed set the limits, and actions[].provider names who gives what is bought.",
+     "note": "budget and hours_allowed set the limits, and actions[].provider names who gives what is bought. Part of this is not in the source of this row (who gives the training that is bought): our own addition.",
      "fields": [
       "training-plan.budget.value",
       "training-plan.hours_allowed",
@@ -5322,7 +5322,7 @@
      "item": "Who leads it",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: training-program.sessions[].led_by. training-record.provider is the outside party when it was bought; a person of the business who gives it is named nowhere.",
+     "note": "Owed: training-program.sessions[].led_by. training-record.provider is the outside party when it was bought; a person of the business who gives it is named nowhere. Part of this is not in the source of this row (the name of the person who leads the training): our own addition.",
      "fields": [
       "training-record.provider"
      ],
@@ -5342,7 +5342,7 @@
      "item": "Who came, and whether they finished",
      "state": "held",
      "fix": null,
-     "note": "One record for each person, and verb tells attended from completed.",
+     "note": "One record for each person, and verb tells attended from completed. Not in the source of this row: our own addition.",
      "fields": [
       "training-record.person",
       "training-record.verb"
@@ -5394,7 +5394,7 @@
      "item": "Which version of the test was given, and who watched it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: test-sitting.test.version. training-record.result holds the outcome and nothing of how the test was held; the design's watched_by holds the second half.",
+     "note": "Owed: test-sitting.test.version. training-record.result holds the outcome and nothing of how the test was held; the design's watched_by holds the second half. Part of this is not in the source of this row (a version of the test itself, apart from the form's own revision date): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5402,7 +5402,7 @@
      "item": "The day of the training, the day of the evaluation and who did each, which the US forklift rule fixes for forklift drivers",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: skill-check.checked_on. 29 CFR 1910.178(l)(6) asks for both days and both names; training-record.completed_on holds the day of the training and provider only an outside trainer.",
+     "note": "Owed: skill-check.checked_on. 29 CFR 1910.178(l)(6) asks for both days and both names; training-record.completed_on holds the day of the training and provider only an outside trainer. Part of this is not in the source of this row (the day of the training and who gave it): our own addition.",
      "fields": [
       "training-record.completed_on"
      ],
@@ -5412,7 +5412,7 @@
      "item": "The day it runs out",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: employee-certificate.first_expires. training-record.certificate_expires is only for a certificate the work may not lawfully be done without, so one the business or a customer asks for has no such day.",
+     "note": "Owed: employee-certificate.first_expires. training-record.certificate_expires is only for a certificate the work may not lawfully be done without, so one the business or a customer asks for has no such day. Part of this is not in the source of this row (the day the certificate itself runs out): our own addition.",
      "fields": [
       "training-record.certificate_expires"
      ],
@@ -5422,7 +5422,7 @@
      "item": "What the person must do to renew it, and when to begin",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-certificate.kept_active. training-record.certificate_expires gives the last day and nothing of what comes before it.",
+     "note": "Owed: employee-certificate.kept_active. training-record.certificate_expires gives the last day and nothing of what comes before it. Part of this is not in the source of this row (when to begin the renewal): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5498,7 +5498,7 @@
      "item": "What a person decided: keep the training, change it or stop it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds it; training-plan.decision is the adoption of the plan at its start.",
+     "note": "decision-record.answer holds it; training-plan.decision is the adoption of the plan at its start. Part of this is not in the source of this row (that the training may be stopped): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -5558,7 +5558,7 @@
      "item": "What the union may use and the time its representatives get to do the work",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text holds a permission or an obligation in words, with contract.terms[].kind saying which it is.",
+     "note": "contract.terms[].text holds a permission or an obligation in words, with contract.terms[].kind saying which it is. Part of this is not in the source of this row (the time union representatives get to do the work): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -5594,7 +5594,7 @@
      "item": "The union and the business, with who bargained for each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: bargaining-round.employees_side.speakers. contract.counterparty can name one outside party but not the people who spoke for either side in the talks.",
+     "note": "Owed: bargaining-round.employees_side.speakers. contract.counterparty can name one outside party but not the people who spoke for either side in the talks. Part of this is not in the source of this row (the names of those who bargained, apart from those who sign): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5618,7 +5618,7 @@
      "item": "Back pay owed for the time the talks took, for which period and how it is worked out",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.arrears (new field). pay-run.lines[].items holds money once it is paid, not the promise or the way it is worked out.",
+     "note": "Owed: employment-contract.arrears (new field). pay-run.lines[].items holds money once it is paid, not the promise or the way it is worked out. Part of this is not in the source of this row (that the back pay is for the time the talks took): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5634,7 +5634,7 @@
      "item": "What each side asked for and offered on the way, with the answer it got",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: bargaining-round.offers. meeting.minutes holds what was said in order, not an offer with its cost and its answer.",
+     "note": "Owed: bargaining-round.offers. meeting.minutes holds what was said in order, not an offer with its cost and its answer. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5642,7 +5642,7 @@
      "item": "Whether the union's members have voted for the settlement, because it binds nobody before that",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: bargaining-round.ratified (new field). decision-record.answer holds what the business decided and has no place for the vote of the other side.",
+     "note": "Owed: bargaining-round.ratified (new field). decision-record.answer holds what the business decided and has no place for the vote of the other side. Part of this is not in the source of this row (whether the union's members have voted for the settlement): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5718,7 +5718,7 @@
      "item": "When the committee next judges whether it does any good",
      "state": "absent",
      "fix": "other-record",
-     "note": "org-unit.review_due is the day the unit is next judged on what it is for; the process writes no record that exists.",
+     "note": "org-unit.review_due is the day the unit is next judged on what it is for; the process writes no record that exists. Part of this is not in the source of this row (the day or interval of the committee's next look at its own work): our own addition.",
      "fields": [],
      "holder": "org-unit"
     },
@@ -5762,7 +5762,7 @@
      "item": "Which policy, rule or term of a contract they say was broken",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-case.against. policy.rules holds the rule itself and no record points at it as broken for a person.",
+     "note": "Owed: employee-case.against. policy.rules holds the rule itself and no record points at it as broken for a person. Part of this is not in the source of this row (which term of a contract was broken): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5794,7 +5794,7 @@
      "item": "The final decision, who took it and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer, decision-record.decided_by and decision-record.reasons hold it; the grievance outcome the element owes is a kind of decision and not a new record type.",
+     "note": "decision-record.answer, decision-record.decided_by and decision-record.reasons hold it; the grievance outcome the element owes is a kind of decision and not a new record type. Part of this is not in the source of this row (why the final decision was taken): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -5802,7 +5802,7 @@
      "item": "The legal matter it became, when it went to a court or an agency outside",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.matter_type has the value employment and legal-matter.forum names the court or agency; the type exists and the process does not write it yet.",
+     "note": "legal-matter.matter_type has the value employment and legal-matter.forum names the court or agency; the type exists and the process does not write it yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "legal-matter"
     }
@@ -5854,7 +5854,7 @@
      "item": "Where it holds and from how many employees, and whether the business is inside it",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.status can say not-applicable without a reason; a new field holds the place and the size at which it starts to hold.",
+     "note": "obligation.status can say not-applicable without a reason; a new field holds the place and the size at which it starts to hold. Part of this is not in the source of this row (a column for the place, and a finding whether the reader's business is inside): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -5862,7 +5862,7 @@
      "item": "Laws that are passed and not yet in force, with the first day they hold",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.due_date is when a duty must be met, not when a law starts; a new field holds the first day it is in force.",
+     "note": "obligation.due_date is when a duty must be met, not when a law starts; a new field holds the first day it is in force. Part of this is not in the source of this row (a column or mark for laws passed but not yet in force): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -5870,7 +5870,7 @@
      "item": "When the entry was last read against the law, and where it was read",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.last_met is the last time the duty was met; a new field holds the day and place it was last checked.",
+     "note": "obligation.last_met is the last time the duty was met; a new field holds the day and place it was last checked. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "obligation"
     }
@@ -5898,7 +5898,7 @@
      "item": "Which jobs and people the plan covers and who is left out",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.holds_for.who. policy.scope says whom a policy binds, and no policy field ties that to pay levels or jobs.",
+     "note": "Owed: compensation-plan.holds_for.who. policy.scope says whom a policy binds, and no policy field ties that to pay levels or jobs. Part of this is not in the source of this row (who is left out of the plan): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5922,7 +5922,7 @@
      "item": "What pay is made of: fixed pay, variable pay, bonus, commission and each allowance, with the rule for each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. pay-run.lines[].items[].kind sorts what was paid in one run and never says by which rule.",
+     "note": "Owed: compensation-plan.pay_parts[].how. pay-run.lines[].items[].kind sorts what was paid in one run and never says by which rule. Part of this is not in the source of this row (how the amount of each bonus, commission and allowance is worked out): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5930,7 +5930,7 @@
      "item": "What earns a raise and who decides it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.raises[].rule. decision-rights says who may decide a class of decision and holds no rule for when pay goes up.",
+     "note": "Owed: compensation-plan.raises[].rule. decision-rights says who may decide a class of decision and holds no rule for when pay goes up. Part of this is not in the source of this row (who has the last word on one person's raise): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5982,7 +5982,7 @@
      "item": "What the business pays and what the person pays for each benefit",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.business_share. spend-register.amount is the whole charge from the supplier and does not split it.",
+     "note": "Owed: compensation-plan.benefits[].cost.business_share. spend-register.amount is the whole charge from the supplier and does not split it. Part of this is not in the source of this row (the person's own share of the cost of each insurance): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5990,7 +5990,7 @@
      "item": "Who provides each benefit",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].run_by. spend-register.vendor names who is paid, not which benefit they run for whom.",
+     "note": "Owed: compensation-plan.benefits[].run_by. spend-register.vendor names who is paid, not which benefit they run for whom. Part of this is not in the source of this row (who provides retirement, life and disability cover): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6014,7 +6014,7 @@
      "item": "Rewards beyond pay: commission, bonuses and recognition, with what earns each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. campaign.offer holds what buyers are promised, and no existing type holds a reward for employees. Rewards that are not money sit in compensation-plan.benefits[].gives.",
+     "note": "Owed: compensation-plan.pay_parts[].how. campaign.offer holds what buyers are promised, and no existing type holds a reward for employees. Rewards that are not money sit in compensation-plan.benefits[].gives. Part of this is not in the source of this row (commission): it is from APQC's definition of the activity, which says 'commission'.",
      "fields": [],
      "holder": null
     },
@@ -6022,7 +6022,7 @@
      "item": "What the whole plan costs in a year against the budget",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[].amount holds planned spend by category and month, so benefits can be a category of it.",
+     "note": "budget.lines[].amount holds planned spend by category and month, so benefits can be a category of it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "budget"
     }
@@ -6042,7 +6042,7 @@
      "item": "Which employers were compared and why they are a fair match",
      "state": "absent",
      "fix": "other-record",
-     "note": "benchmark-comparison.peer_group.description says what counts as the same work, beside the industry, size and region of the peers.",
+     "note": "benchmark-comparison.peer_group.description says what counts as the same work, beside the industry, size and region of the peers. Part of this is not in the source of this row (why the compared employers are a fair match): our own addition.",
      "fields": [],
      "holder": "benchmark-comparison"
     },
@@ -6050,7 +6050,7 @@
      "item": "Which of our jobs was set against which of theirs, and how alike the duties are",
      "state": "absent",
      "fix": "other-record",
-     "note": "benchmark-comparison.comparable is one yes or no for a figure and does not name the two jobs, so it needs a new field for what was matched to what.",
+     "note": "benchmark-comparison.comparable is one yes or no for a figure and does not name the two jobs, so it needs a new field for what was matched to what. Part of this is not in the source of this row (how close each single job match is): our own addition.",
      "fields": [],
      "holder": "benchmark-comparison"
     },
@@ -6090,7 +6090,7 @@
      "item": "What the business should change because of it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].proposed. benchmark-comparison.note says what closing a gap is worth and names no pay level or benefit to change.",
+     "note": "Owed: compensation-plan.reviews[].proposed. benchmark-comparison.note says what closing a gap is worth and names no pay level or benefit to change. Part of this is not in the source of this row (what the business should change, benefits included): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6118,7 +6118,7 @@
      "item": "What the law asks of this pay: minimum wage, overtime and equal pay",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.requirements[].obligation. obligation.basis cites the law but does not say which pay levels it binds.",
+     "note": "Owed: compensation-plan.requirements[].obligation. obligation.basis cites the law but does not say which pay levels it binds. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6134,7 +6134,7 @@
      "item": "What the staff policies ask of pay",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[].text holds each rule, under the topic labour.",
+     "note": "policy.rules[].text holds each rule, under the topic labour. Part of this is not in the source of this row (any staff policy on pay beyond the performance rule for raises): it is from APQC's definition of the activity, which says 'Consider the benefits plan and overall HR policies while selecting compensation requirements', and what that does not say is our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -6150,7 +6150,7 @@
      "item": "How it stands beside the pay of others here who do like work, and the reason for any gap",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.explained[].why. people.people[].role shows who holds like roles but no pay.",
+     "note": "Owed: compensation-plan.equal_work.explained[].why. people.people[].role shows who holds like roles but no pay. Part of this is not in the source of this row (a line that asks for the reason for each pay gap itself): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6178,7 +6178,7 @@
      "item": "The person it is for and the job they are paid for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.person. people.people[].id and people.people[].role name them, and neither is tied to terms of pay.",
+     "note": "Owed: employment-contract.person. people.people[].id and people.people[].role name them, and neither is tied to terms of pay. Part of this is not in the source of this row (the job the person is paid for): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6194,7 +6194,7 @@
      "item": "The overtime rate, or that the job earns none (required in the same notice)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.pay[].overtime_rate (new field). employment-contract.overtime_paid in the design says only yes or no; timesheet.entries[].pay_code marks overtime hours and no rate.",
+     "note": "Owed: employment-contract.pay[].overtime_rate (new field). employment-contract.overtime_paid in the design says only yes or no; timesheet.entries[].pay_code marks overtime hours and no rate. Part of this is not in the source of this row (that the job earns no overtime, where that is so): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6226,7 +6226,7 @@
      "item": "What changed in the pay, from which day and under which rule of the plan",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.pay[].plan_rule. policy-exception.reason explains a departure from a policy, not a change that follows the pay plan. employment-contract.pay[].from holds the day.",
+     "note": "Owed: employment-contract.pay[].plan_rule. policy-exception.reason explains a departure from a policy, not a change that follows the pay plan. employment-contract.pay[].from holds the day. Part of this is not in the source of this row (the day the pay changed and the rule of the plan behind it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6270,7 +6270,7 @@
      "item": "Which award it is and the rule of the plan that allows it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: reward-given.plan. loyalty-program holds rewards for customers only; no existing type holds a rule for rewarding staff.",
+     "note": "Owed: reward-given.plan. loyalty-program holds rewards for customers only; no existing type holds a rule for rewarding staff. Part of this is not in the source of this row (a place to name the exact rule of the plan that allows the award): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6278,7 +6278,7 @@
      "item": "The money given and the day it is paid",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: reward-given.cost.value. pay-run.lines[].items[].amount shows it was paid and not that it was an award.",
+     "note": "Owed: reward-given.cost.value. pay-run.lines[].items[].amount shows it was paid and not that it was an award. Part of this is not in the source of this row (the day the money is paid): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6286,7 +6286,7 @@
      "item": "A reward that is not money, such as a day off, a gift or public thanks",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: reward-given.what. timesheet.entries[].pay_code can mark a day off as leave and cannot say it was a reward.",
+     "note": "Owed: reward-given.what. timesheet.entries[].pay_code can mark a day off as leave and cannot say it was a reward. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6310,7 +6310,7 @@
      "item": "What the person says moves them, so that the reward fits",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: career-plan.wants.text. people.people[].skills says what a person can do and not what they want from the work.",
+     "note": "Owed: career-plan.wants.text. people.people[].skills says what a person can do and not what they want from the work. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6362,7 +6362,7 @@
      "item": "How willing people say they are to stay and do their best, and how many answered",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value holds the score and metric-reading.count how many answers it rests on.",
+     "note": "metric-reading.value holds the score and metric-reading.count how many answers it rests on. Not in the source of this row: it is from APQC's definition of the activity, which says 'Monitor the indicators that signal the levels of motivation and retention', and what that does not say is our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -6378,7 +6378,7 @@
      "item": "The line at which each indicator calls for action, and whether the indicator is still worth keeping",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.bands.warning, metric.bands.breach and metric.decision_criteria hold them.",
+     "note": "metric.bands.warning, metric.bands.breach and metric.decision_criteria hold them. Part of this is not in the source of this row (a line for each indicator, and whether the indicator is still worth keeping): it is from APQC's definition of the activity, which says 'Regularly update and upgrade indicators to avoid depreciation'.",
      "fields": [],
      "holder": "metric"
     },
@@ -6386,7 +6386,7 @@
      "item": "What the business will do about it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds the choice and decision-record.outcomes[].projected what it should bring.",
+     "note": "decision-record.answer holds the choice and decision-record.outcomes[].projected what it should bring. Part of this is not in the source of this row (any step beyond the pay rises and the promised study of salaries): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -6430,7 +6430,7 @@
      "item": "How many people left and how many seats stay empty, by job",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value holds the figure and metric-reading.entity the job or team it is for; org-unit holds the seats it is counted from.",
+     "note": "metric-reading.value holds the figure and metric-reading.entity the job or team it is for; org-unit holds the seats it is counted from. Part of this is not in the source of this row (how many seats stay empty for each job): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -6438,7 +6438,7 @@
      "item": "Whether equal work is paid alike, and the lawful reason for each gap",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.explained[].why. control-test says whether a control worked and holds no difference in pay.",
+     "note": "Owed: compensation-plan.equal_work.explained[].why. control-test says whether a control worked and holds no difference in pay. Part of this is not in the source of this row (the lawful reason for each gap): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6490,7 +6490,7 @@
      "item": "What each one costs for each person in it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.amount. spend-register.amount is the whole charge and is not divided by the people who use it.",
+     "note": "Owed: compensation-plan.benefits[].cost.amount. spend-register.amount is the whole charge and is not divided by the people who use it. Part of this is not in the source of this row (what each one costs for each person in it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6606,7 +6606,7 @@
      "item": "That each person was given the description, and the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.benefits[].told_on (new field). disclosure.delivered_at logs a document sent to an outside party, and an employee is not one.",
+     "note": "Owed: employment-contract.benefits[].told_on (new field). disclosure.delivered_at logs a document sent to an outside party, and an employee is not one. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6658,7 +6658,7 @@
      "item": "How many family members are covered, by kind and never by name",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-enrollment.covers[].how_many. No field of people holds family, and none should name them.",
+     "note": "Owed: benefit-enrollment.covers[].how_many. No field of people holds family, and none should name them. Part of this is not in the source of this row (a count of covered family members, and a rule to leave out names): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6666,7 +6666,7 @@
      "item": "The first day of cover and the last",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-enrollment.cover_from. contract.starts is the first day of the supplier's agreement and not of one person's cover.",
+     "note": "Owed: benefit-enrollment.cover_from. contract.starts is the first day of the supplier's agreement and not of one person's cover. Part of this is not in the source of this row (a last day of cover set when the cover begins): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6674,7 +6674,7 @@
      "item": "What the person agrees to have taken from their pay for it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-enrollment.from_pay.amount. pay-run.lines[].items[].amount shows what was taken in a run and not what was agreed.",
+     "note": "Owed: benefit-enrollment.from_pay.amount. pay-run.lines[].items[].amount shows what was taken in a run and not what was agreed. Part of this is not in the source of this row (how much is taken from the person's pay): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6701,7 +6701,7 @@
      "item": "Who claims, and whether it is for them or a family member, by kind only",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-claim.for_whom. support-case holds a contact from a customer, and an employee with a claim is not one.",
+     "note": "Owed: benefit-claim.for_whom. support-case holds a contact from a customer, and an employee with a claim is not one. Part of this is not in the source of this row (how the patient is related to the covered person): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6717,7 +6717,7 @@
      "item": "The day it was made and the day an answer is due (law sets the days for health and disability plans)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-claim.answer_due.on. obligation.due_date is a duty of the business in its calendar and not one person's claim.",
+     "note": "Owed: benefit-claim.answer_due.on. obligation.due_date is a duty of the business in its calendar and not one person's claim. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6733,7 +6733,7 @@
      "item": "The rule of the plan behind a no (required by law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-claim.answer.plan_rule. policy.rules[].text holds the business's own rules and not the terms of a benefit plan.",
+     "note": "Owed: benefit-claim.answer.plan_rule. policy.rules[].text holds the business's own rules and not the terms of a benefit plan. Part of this is not in the source of this row (that the law requires the plan rule behind a no to be given): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6741,7 +6741,7 @@
      "item": "How to appeal and the last day to do it (required by law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-claim.appeal.by. authority-notice holds a clock set by an outside authority and not an employee's right to appeal.",
+     "note": "Owed: benefit-claim.appeal.by. authority-notice holds a clock set by an outside authority and not an employee's right to appeal. Part of this is not in the source of this row (the last day to appeal, and that the law requires telling it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6749,7 +6749,7 @@
      "item": "When a claim is raised to management: who it was put to and what they answered",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.assigned_to names who is asked and decision-record.answer what they said.",
+     "note": "decision-record.assigned_to names who is asked and decision-record.answer what they said. Not in the source of this row: it is from APQC's definition of the activity, which says 'Includes escalation to management', and what that does not say is our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -6776,7 +6776,7 @@
      "item": "Which supplier and which month it covers",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-reconciliation.period (new field). invoice.issue_date dates the supplier's bill and not the month of cover it is for.",
+     "note": "Owed: benefit-reconciliation.period (new field). invoice.issue_date dates the supplier's bill and not the month of cover it is for. Part of this is not in the source of this row (the name of the supplier): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6808,7 +6808,7 @@
      "item": "What the supplier billed the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "invoice.lines[].line_amount and invoice.payable_amount hold it on a bill received.",
+     "note": "invoice.lines[].line_amount and invoice.payable_amount hold it on a bill received. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "invoice"
     },
@@ -6816,7 +6816,7 @@
      "item": "What the person expected to need for the year against what they have a right to",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-enrollment.expects_to_need. budget.lines[].amount is the plan of the business and not of one person.",
+     "note": "Owed: benefit-enrollment.expects_to_need. budget.lines[].amount is the plan of the business and not of one person. Not in the source of this row: it is from APQC's definition of the activity, which says 'Compare the estimated benefit requirement made by the employee and the actual amount of benefits the employee is entitled to receive', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6824,7 +6824,7 @@
      "item": "Each difference and its cause, such as a person who joined, left or changed option",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-reconciliation.differences[].cause (new field). journal-entry.memo says what an entry is for and names no person or cause.",
+     "note": "Owed: benefit-reconciliation.differences[].cause (new field). journal-entry.memo says what an entry is for and names no person or cause. Part of this is not in the source of this row (the cause of each difference, such as a person who joined or left): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6832,7 +6832,7 @@
      "item": "How each difference is put right, in which pay run or bill and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: benefit-reconciliation.differences[].put_right_in (new field). corrective-action.steps holds the plan after something went wrong as a whole, not a monthly correction for one person.",
+     "note": "Owed: benefit-reconciliation.differences[].put_right_in (new field). corrective-action.steps holds the plan after something went wrong as a whole, not a monthly correction for one person. Part of this is not in the source of this row (the pay run or bill in which each difference is put right, and by whom): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6852,7 +6852,7 @@
      "item": "Each program offered: flexible hours, work from elsewhere, a shorter week, leave, help with care for family and learning at work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].kind. policy.topic has labour as one subject and does not list what is offered.",
+     "note": "Owed: compensation-plan.programs[].kind. policy.topic has labour as one subject and does not list what is offered. Part of this is not in the source of this row (help with care for family, learning at work, and leave other than flexi leave): it is from APQC's definition of the activity, which says 'Account for dependent care, flexible working arrangements, leaves of absence, on-the-job training, etc', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6900,7 +6900,7 @@
      "item": "What each program costs the business",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].cost.amount. budget.lines[].category can carry a total and not the cost of one program.",
+     "note": "Owed: compensation-plan.programs[].cost.amount. budget.lines[].category can carry a total and not the cost of one program. Part of this is not in the source of this row (the cost of each program as a whole, beyond one person's request): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6908,7 +6908,7 @@
      "item": "Whether it is used and works, and whether to keep it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. metric-reading.value can hold how many use it and gives no judgment.",
+     "note": "Owed: compensation-plan.reviews[].found. metric-reading.value can hold how many use it and gives no judgment. Part of this is not in the source of this row (whether the program is used, and whether to keep it): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6936,7 +6936,7 @@
      "item": "Who has the right and after how long at work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.after_days. people has no first day of work for an employee, and no field says how long one must wait.",
+     "note": "Owed: compensation-plan.programs[].leave.after_days. people has no first day of work for an employee, and no field says how long one must wait. Part of this is not in the source of this row (how long a person must have worked to have the right): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6976,7 +6976,7 @@
      "item": "How to ask, how early, and what proof is needed; the medical note itself is never kept",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].asks_how. service-request.requested_at dates a request to IT and nothing like it exists for leave.",
+     "note": "Owed: compensation-plan.programs[].asks_how. service-request.requested_at dates a request to IT and nothing like it exists for leave. Part of this is not in the source of this row (how and how early to ask, and that the medical note is never kept): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6984,7 +6984,7 @@
      "item": "The federal, state and local laws it rests on, and where it gives more than they ask",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].rules. obligation.basis cites each law and cannot say which program meets it. compensation-plan.programs[].beyond_law holds the rest.",
+     "note": "Owed: compensation-plan.programs[].rules. obligation.basis cites each law and cannot say which program meets it. compensation-plan.programs[].beyond_law holds the rest. Part of this is not in the source of this row (where the policy gives more than the laws ask): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -7004,7 +7004,7 @@
      "item": "Who is paid, for which period and on which day",
      "state": "absent",
      "fix": "other-record",
-     "note": "pay-run.lines[].person, pay-run.period_start, pay-run.period_end and pay-run.pay_date hold them.",
+     "note": "pay-run.lines[].person, pay-run.period_start, pay-run.period_end and pay-run.pay_date hold them. Part of this is not in the source of this row (the day people are paid): our own addition.",
      "fields": [],
      "holder": "pay-run"
     },
@@ -7012,7 +7012,7 @@
      "item": "The hours worked, with overtime, holiday and sick hours apart (the law asks employers to keep hours for hourly staff)",
      "state": "absent",
      "fix": "other-record",
-     "note": "timesheet.entries[].pay_code splits the hours by kind; pay-run.lines[].hours is one total.",
+     "note": "timesheet.entries[].pay_code splits the hours by kind; pay-run.lines[].hours is one total. Part of this is not in the source of this row (that the law asks employers to keep hours for hourly staff): our own addition.",
      "fields": [],
      "holder": "timesheet"
     },
@@ -7028,7 +7028,7 @@
      "item": "Gross pay with wages, bonuses and allowances apart",
      "state": "absent",
      "fix": "other-record",
-     "note": "pay-run.lines[].gross holds the sum and pay-run.lines[].items[].description each earning.",
+     "note": "pay-run.lines[].gross holds the sum and pay-run.lines[].items[].description each earning. Part of this is not in the source of this row (wages, bonuses and allowances shown apart in gross pay): it is from APQC's definition of the activity, which says 'including wages, bonuses, and deductions. Use a payroll management system to deal with the financial aspects of employees' salaries, allowances'.",
      "fields": [],
      "holder": "pay-run"
     },
@@ -7060,7 +7060,7 @@
      "item": "The employer's own taxes and contributions, and the authority they are filed with",
      "state": "absent",
      "fix": "other-record",
-     "note": "pay-run.employer_tax_total holds the sum and pay-run.tax_registration the scheme it is filed under.",
+     "note": "pay-run.employer_tax_total holds the sum and pay-run.tax_registration the scheme it is filed under. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "pay-run"
     }
@@ -7080,7 +7080,7 @@
      "item": "What the business set out to learn, who was asked and how",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.question, research-synthesis.population and research-synthesis.methods hold it; survey.audience is for customers only.",
+     "note": "research-synthesis.question, research-synthesis.population and research-synthesis.methods hold it; survey.audience is for customers only. Part of this is not in the source of this row (what the business set out to learn, and who was asked): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -7096,7 +7096,7 @@
      "item": "The main findings and how sure the business is of each",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.findings[].statement and research-synthesis.findings[].confidence hold them.",
+     "note": "research-synthesis.findings[].statement and research-synthesis.findings[].confidence hold them. Part of this is not in the source of this row (how sure the business is of each finding): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -7104,7 +7104,7 @@
      "item": "The suggestions received, sorted by what they are about",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.about. support-case holds what customers ask or complain about, and an employee is not one.",
+     "note": "Owed: employee-suggestion.about. support-case holds what customers ask or complain about, and an employee is not one. Not in the source of this row: it is from APQC's definition of the activity, which says 'Procuring and handling suggestions from employees', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7112,7 +7112,7 @@
      "item": "What was answered to each suggestion and whether people were told",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.answer.outcome. request.status answers one element asking another for a record, not a person with an idea. employee-suggestion.answer.told holds whether they heard.",
+     "note": "Owed: employee-suggestion.answer.outcome. request.status answers one element asking another for a record, not a person with an idea. employee-suggestion.answer.told holds whether they heard. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7120,7 +7120,7 @@
      "item": "Who can read an answer and whether it carries a name",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.seen_by. survey-response.customer is left out when a customer is anonymous, and nothing tells an employee who will read theirs.",
+     "note": "Owed: employee-suggestion.seen_by. survey-response.customer is left out when a customer is anonymous, and nothing tells an employee who will read theirs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7136,7 +7136,7 @@
      "item": "What the survey cannot say and what to do better next time",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.limitations holds what it cannot say and research-synthesis.open_questions what is left to ask.",
+     "note": "research-synthesis.limitations holds what it cannot say and research-synthesis.open_questions what is left to ask. Part of this is not in the source of this row (what the survey cannot say): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     }
@@ -7168,7 +7168,7 @@
      "item": "Whether the move is up, down or sideways",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: work-assignment.changes.rank. people.people[].role holds the role and nothing about its rank against the one before.",
+     "note": "Owed: work-assignment.changes.rank. people.people[].role holds the role and nothing about its rank against the one before. Part of this is not in the source of this row (a choice of a move down or sideways): it is from APQC's definition of the activity, which says 'horizontal promotion, vertical promotion, dry promotion, and involuntary/voluntary demotion', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7176,7 +7176,7 @@
      "item": "Whether the person wants the move or it is made for them, and what they answered",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: work-assignment.asked.answer. decision-record.answer holds what the business decided, not what the person said to it.",
+     "note": "Owed: work-assignment.asked.answer. decision-record.answer holds what the business decided, not what the person said to it. Not in the source of this row: it is from APQC's definition of the activity, which says 'involuntary/voluntary demotion', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7184,7 +7184,7 @@
      "item": "Pay today and pay after the move, also when a higher job brings no raise",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.pay. pay-run.lines[].gross holds what was paid in a period, not the rate agreed; people holds no pay.",
+     "note": "Owed: employment-contract.pay. pay-run.lines[].gross holds what was paid in a period, not the rate agreed; people holds no pay. Part of this is not in the source of this row (that a higher job may bring no raise): it is from APQC's definition of the activity, which says 'dry promotion'.",
      "fields": [],
      "holder": null
     },
@@ -7248,7 +7248,7 @@
      "item": "Whether they stop work completely at once, in stages or with a leave first",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: departure.way_out.how. people.people[].hours_per_week holds the hours given now and not that they are on the way out.",
+     "note": "Owed: departure.way_out.how. people.people[].hours_per_week holds the hours given now and not that they are on the way out. Part of this is not in the source of this row (stopping work in stages): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7318,7 +7318,7 @@
      "item": "The day the person asked, and the first and last day away",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: leave-of-absence.days. timesheet.entries holds hours of leave after they are taken, not a leave that was asked for.",
+     "note": "Owed: leave-of-absence.days. timesheet.entries holds hours of leave after they are taken, not a leave that was asked for. Part of this is not in the source of this row (the last day away): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7326,7 +7326,7 @@
      "item": "The kind of leave in broad words only, never whose health it is about",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: leave-of-absence.reason. timesheet.entries[].pay_code has the value leave and no kind of leave.",
+     "note": "Owed: leave-of-absence.reason. timesheet.entries[].pay_code has the value leave and no kind of leave. Part of this is not in the source of this row (that it is never noted whose health the leave is about): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7350,7 +7350,7 @@
      "item": "The medical certificate and what it says",
      "state": "absent",
      "fix": "drop",
-     "note": "A health fact about a named person is not stored; the paper stays outside and only the day somebody saw it is kept.",
+     "note": "A health fact about a named person is not stored; the paper stays outside and only the day somebody saw it is kept. Part of this is not in the source of this row (what the medical certificate says): our own addition.",
      "fields": []
     },
     {
@@ -7365,7 +7365,7 @@
      "item": "Which benefits go on while they are away, and who pays the person's share",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: leave-of-absence.keeps.benefits. pay-run.lines[].items holds deductions made in a pay run and not what goes on during a leave.",
+     "note": "Owed: leave-of-absence.keeps.benefits. pay-run.lines[].items holds deductions made in a pay run and not what goes on during a leave. Part of this is not in the source of this row (who pays the person's share of the benefits): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7373,7 +7373,7 @@
      "item": "The job they have a right to come back to, the day they are expected, and how often they check in",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: leave-of-absence.keeps.job. people.people[].role holds the role now and says nothing about a right to come back to it.",
+     "note": "Owed: leave-of-absence.keeps.job. people.people[].role holds the role now and says nothing about a right to come back to it. Part of this is not in the source of this row (a place to write the day the person is expected back): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -7403,7 +7403,7 @@
      "item": "Who takes over each function and each piece of work, and by when",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: departure.handover. people.people[].hats says who owns a function once it has moved, not each piece of work or the day it is handed over.",
+     "note": "Owed: departure.handover. people.people[].hats says who owns a function once it has moved, not each piece of work or the day it is handed over. Not in the source of this row: our own addition.",
      "fields": [
       "people.people[].hats"
      ],
@@ -7413,7 +7413,7 @@
      "item": "What only they knew and the files they leave, with how each is passed on, kept or deleted",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: departure.knowledge. knowledge-article.resolution holds a thing once it is written down and not that a leaver still has to pass it on.",
+     "note": "Owed: departure.knowledge. knowledge-article.resolution holds a thing once it is written down and not that a leaver still has to pass it on. Part of this is not in the source of this row (what only the leaver knew, and how it is passed on): it is from APQC's definition of the activity, which says 'knowledge transfer'.",
      "fields": [],
      "holder": null
     },
@@ -7437,7 +7437,7 @@
      "item": "Special authority they held, and the agents they answer for, ended or given to someone else",
      "state": "absent",
      "fix": "other-record",
-     "note": "worker.sponsor names the person who answers for an agent and worker.ended_at its end; authority itself is granted to a role in delegation.grants and not to a person.",
+     "note": "worker.sponsor names the person who answers for an agent and worker.ended_at its end; authority itself is granted to a role in delegation.grants and not to a person. Part of this is not in the source of this row (the agents they answer for, and who takes over their authority): our own addition.",
      "fields": [],
      "holder": "worker"
     },
@@ -7445,7 +7445,7 @@
      "item": "The last pay with the final hours and costs still to be paid back, on the day the law sets",
      "state": "absent",
      "fix": "other-record",
-     "note": "pay-run.pay_date and pay-run.lines[].items hold the last pay, and timesheet.approved_on that the final hours were agreed.",
+     "note": "pay-run.pay_date and pay-run.lines[].items hold the last pay, and timesheet.approved_on that the final hours were agreed. Part of this is not in the source of this row (the day the law sets for the last pay): our own addition.",
      "fields": [],
      "holder": "pay-run"
     },
@@ -7584,7 +7584,7 @@
      "item": "Each allowance and each cost paid back, such as housing, moving and trips home",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: work-assignment.paid_for. expense-claim holds a cost after it was paid and not what was promised.",
+     "note": "Owed: work-assignment.paid_for. expense-claim holds a cost after it was paid and not what was promised. Part of this is not in the source of this row (moving and trips home as costs paid back): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7600,7 +7600,7 @@
      "item": "The permit to work and live there, and the day it runs out",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: work-assignment.papers. permit.kind covers building and occupying a place, not a person's right to work.",
+     "note": "Owed: work-assignment.papers. permit.kind covers building and occupying a place, not a person's right to work. Part of this is not in the source of this row (the day the permit runs out): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7644,7 +7644,7 @@
      "item": "Which positions are filled, which are empty and which are being filled",
      "state": "absent",
      "fix": "other-record",
-     "note": "org-unit.posts[].person holds who sits in a seat, and a seat with neither a person nor a worker is vacant. team-plan.roles[].status says which roles are open.",
+     "note": "org-unit.posts[].person holds who sits in a seat, and a seat with neither a person nor a worker is vacant. team-plan.roles[].status says which roles are open. Part of this is not in the source of this row (which single positions are filled, empty or being filled): our own addition.",
      "fields": [],
      "holder": "org-unit"
     },
@@ -7676,7 +7676,7 @@
      "item": "How many formal staff cases are open and how many closed, as counts only",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-case.status. support-case.status is for customers' cases, so no record can be counted for staff.",
+     "note": "Owed: employee-case.status. support-case.status is for customers' cases, so no record can be counted for staff. Part of this is not in the source of this row (how many formal staff cases are closed): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7704,7 +7704,7 @@
      "item": "Who raised it, or that they chose not to give a name",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-case.person. support-case.customer names a customer and cannot name someone who works here.",
+     "note": "Owed: employee-case.person. support-case.customer names a customer and cannot name someone who works here. Part of this is not in the source of this row (that the person may choose not to give a name): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7712,7 +7712,7 @@
      "item": "What it is about in the person's own words, and whether it is a question or a complaint",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-case.statement. support-case.summary and support-case.kind hold this for a customer's contact only.",
+     "note": "Owed: employee-case.statement. support-case.summary and support-case.kind hold this for a customer's contact only. Part of this is not in the source of this row (whether it is a question or a complaint): it is from APQC's definition of the activity, which says 'an employee believes that he/she has been inappropriately treated or he/she desires clarification'.",
      "fields": [],
      "holder": null
     },
@@ -7760,7 +7760,7 @@
      "item": "How soon a concern must be raised and answered",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[].text under the topic labour holds the time limits, so each case is read against one rule and does not repeat it.",
+     "note": "policy.rules[].text under the topic labour holds the time limits, so each case is read against one rule and does not repeat it. Part of this is not in the source of this row (how soon a concern must be answered): our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -7831,7 +7831,7 @@
      "item": "Which outside system keeps the personal details",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.authoritative_for[].record says which records and fields the outside system is the master of. people names no system.",
+     "note": "connection.authoritative_for[].record says which records and fields the outside system is the master of. people names no system. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -7839,7 +7839,7 @@
      "item": "The person's own word that the sheet is right, with the date",
      "state": "held",
      "fix": null,
-     "note": "people.people[].confirmed_on is the day the person last read their own entry and said it was right.",
+     "note": "people.people[].confirmed_on is the day the person last read their own entry and said it was right. Part of this is not in the source of this row (the person's word that the sheet is right): our own addition.",
      "fields": [
       "people.people[].confirmed_on"
      ]
@@ -7876,7 +7876,7 @@
      "item": "Which facts about employees it holds and is the master of",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.authoritative_for[].record and its attribute name each record and field the system is the master of.",
+     "note": "connection.authoritative_for[].record and its attribute name each record and field the system is the master of. Part of this is not in the source of this row (which facts about employees the system is the master of): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -7900,7 +7900,7 @@
      "item": "How often its data is checked and against what",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.idempotency.reconciliation.cadence and compares hold how often the two sides are compared and on what.",
+     "note": "connection.idempotency.reconciliation.cadence and compares hold how often the two sides are compared and on what. Part of this is not in the source of this row (how much time passes between the reviews of the data): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -7916,7 +7916,7 @@
      "item": "Each change made to it, with who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.configuration_items names the system changed, and its status moves to approved only when a person allows it. No field names that person, so change-request gains a new field for the approver.",
+     "note": "change-request.configuration_items names the system changed, and its status moves to approved only when a person allows it. No field names that person, so change-request gains a new field for the approver. Part of this is not in the source of this row (each change made to the system, with who approved it): our own addition.",
      "fields": [],
      "holder": "change-request"
     }
@@ -7936,7 +7936,7 @@
      "item": "What the measure is and the question it answers",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.attribute says what is measured and metric.information_need the question a reading answers.",
+     "note": "metric.attribute says what is measured and metric.information_need the question a reading answers. Part of this is not in the source of this row (the question the measure answers): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -7976,7 +7976,7 @@
      "item": "The reading for each period, and which team or role it is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value holds the figure, period_start and as_of the period, and entity which part it is for.",
+     "note": "metric-reading.value holds the figure, period_start and as_of the period, and entity which part it is for. Part of this is not in the source of this row (the reading for each period): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -7992,7 +7992,7 @@
      "item": "How other businesses of the same size do on it",
      "state": "absent",
      "fix": "other-record",
-     "note": "benchmark-comparison.median and peer_group hold the outside figure and whom it is drawn from.",
+     "note": "benchmark-comparison.median and peer_group hold the outside figure and whom it is drawn from. Part of this is not in the source of this row (that the businesses compared are of the same size): our own addition.",
      "fields": [],
      "holder": "benchmark-comparison"
     }
@@ -8036,7 +8036,7 @@
      "item": "The meals and breaks taken in the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: time-entry.breaks (new field). shift-schedule.rules[].rule can state the break that is owed and nothing says it was taken; a break is part of the clocked time of hourly staff, which is copied in from the payroll provider.",
+     "note": "Owed: time-entry.breaks (new field). shift-schedule.rules[].rule can state the break that is owed and nothing says it was taken; a break is part of the clocked time of hourly staff, which is copied in from the payroll provider. Not in the source of this row: it is from APQC's definition of the activity, which says 'tracking meals and breaks', and what that does not say is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8044,7 +8044,7 @@
      "item": "Hours for each day and in total, with overtime kept apart; US wage law requires the hours of each workday and each workweek",
      "state": "held",
      "fix": null,
-     "note": "timesheet.entries[].hours is dated, pay_code sets overtime apart and total_hours adds up the period. A week's total is computed from the dated entries.",
+     "note": "timesheet.entries[].hours is dated, pay_code sets overtime apart and total_hours adds up the period. A week's total is computed from the dated entries. Part of this is not in the source of this row (that US wage law requires the hours of each workday and workweek): our own addition.",
      "fields": [
       "timesheet.entries[].hours",
       "timesheet.entries[].pay_code",
@@ -8055,7 +8055,7 @@
      "item": "Time off in the period and whether it was paid",
      "state": "held",
      "fix": null,
-     "note": "timesheet.entries[].pay_code has holiday, sick, leave and unpaid.",
+     "note": "timesheet.entries[].pay_code has holiday, sick, leave and unpaid. Part of this is not in the source of this row (time off without pay): our own addition.",
      "fields": [
       "timesheet.entries[].pay_code"
      ]
@@ -8073,7 +8073,7 @@
      "item": "The kind of work done and how many items were produced",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: time-entry.items_produced (new field). timesheet.entries[].task says what the hours were spent on; a count of pieces matters only where pay is by the piece, which is hourly staff's time.",
+     "note": "Owed: time-entry.items_produced (new field). timesheet.entries[].task says what the hours were spent on; a count of pieces matters only where pay is by the piece, which is hourly staff's time. Not in the source of this row: it is from APQC's definition of the activity, which says 'the type of work performed, and the number of items produced', and what that does not say is our own addition.",
      "fields": [
       "timesheet.entries[].task"
      ],
@@ -8083,7 +8083,7 @@
      "item": "The person's own word that the hours are right, and the supervisor's approval, each with its date",
      "state": "held",
      "fix": null,
-     "note": "timesheet.confirmed_on is the day the person said the record is complete and correct, and approver with approved_on hold the approval.",
+     "note": "timesheet.confirmed_on is the day the person said the record is complete and correct, and approver with approved_on hold the approval. Part of this is not in the source of this row (the date of each signature): our own addition.",
      "fields": [
       "timesheet.confirmed_on",
       "timesheet.approver",
@@ -8114,7 +8114,7 @@
      "item": "The decision the answer will serve",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.informs[] holds the decision ids it is written for.",
+     "note": "research-synthesis.informs[] holds the decision ids it is written for. Part of this is not in the source of this row (the decision the answer will serve): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8146,7 +8146,7 @@
      "item": "Whether it is asked once or must be read again and again",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.frequency says how often the figure is read.",
+     "note": "metric.frequency says how often the figure is read. Part of this is not in the source of this row (whether the question is asked once or again and again): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -8182,7 +8182,7 @@
      "item": "Each question, about one thing and clearly worded",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.question holds one question for each record.",
+     "note": "research-synthesis.question holds one question for each record. Part of this is not in the source of this row (that each question is about one thing): it is from APQC's definition of the activity, which says 'discrete research questions'.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8190,7 +8190,7 @@
      "item": "Whose request the question answers",
      "state": "absent",
      "fix": "add-field",
-     "note": "research-synthesis.informs[] names decisions and not the person who asked; new field asked_by, the same one the request needs.",
+     "note": "research-synthesis.informs[] names decisions and not the person who asked; new field asked_by, the same one the request needs. Part of this is not in the source of this row (whose request each question answers): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8198,7 +8198,7 @@
      "item": "The business goal it bears on",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.goal names the goal; research-synthesis has no goal.",
+     "note": "metric.goal names the goal; research-synthesis has no goal. Part of this is not in the source of this row (the business goal the question bears on): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -8206,7 +8206,7 @@
      "item": "The data that could answer it",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.sources[] lists the records the figure is computed from; a question with none cannot be answered yet.",
+     "note": "metric.sources[] lists the records the figure is computed from; a question with none cannot be answered yet. Part of this is not in the source of this row (which data it needs): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -8214,7 +8214,7 @@
      "item": "What the business would do differently for each answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.decision_criteria says which reading would change what the business does.",
+     "note": "metric.decision_criteria says which reading would change what the business does. Part of this is not in the source of this row (what the business would do differently for each answer): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -8222,7 +8222,7 @@
      "item": "Which questions come first",
      "state": "absent",
      "fix": "add-field",
-     "note": "research-synthesis.status says how far the work is and not how much it matters; new field priority, the same one the request needs.",
+     "note": "research-synthesis.status says how far the work is and not how much it matters; new field priority, the same one the request needs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     }
@@ -8258,7 +8258,7 @@
      "item": "Why this method, and what was set aside",
      "state": "absent",
      "fix": "add-field",
-     "note": "research-synthesis.methods[] names methods and gives no reason, and pre-registration.method is for testing a business claim; new field method_reason.",
+     "note": "research-synthesis.methods[] names methods and gives no reason, and pre-registration.method is for testing a business claim; new field method_reason. Part of this is not in the source of this row (why the method as a whole was chosen, and which other methods were considered): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8298,7 +8298,7 @@
      "item": "Which groups are compared, and how small a group may be before a figure points at one person",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric.min_count counts readings and not people, and in a small business a group of two gives a name away; new fields groups and min_people, each a new field.",
+     "note": "metric.min_count counts readings and not people, and in a small business a group of two gives a name away; new fields groups and min_people, each a new field. Part of this is not in the source of this row (how small a group may be before a figure points at one person): our own addition.",
      "fields": [],
      "holder": "metric"
     }
@@ -8366,7 +8366,7 @@
      "item": "Which figures it feeds",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.sources[] lists the records a figure is computed from.",
+     "note": "metric.sources[] lists the records a figure is computed from. Part of this is not in the source of this row (which figures each source feeds): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -8374,7 +8374,7 @@
      "item": "Outside figures used beside our own, and where they came from",
      "state": "absent",
      "fix": "other-record",
-     "note": "raw-source.origin and raw-source.url say where a source came from, and raw-source.fetched_at when.",
+     "note": "raw-source.origin and raw-source.url say where a source came from, and raw-source.fetched_at when. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "raw-source"
     }
@@ -8410,7 +8410,7 @@
      "item": "The days it covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.period_start and metric-reading.as_of give the first and the last day.",
+     "note": "metric-reading.period_start and metric-reading.as_of give the first and the last day. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -8434,7 +8434,7 @@
      "item": "Data bought from outside, from whom and at what price",
      "state": "absent",
      "fix": "other-record",
-     "note": "spend-register.vendor, spend-register.purpose and spend-register.amount hold what was paid for.",
+     "note": "spend-register.vendor, spend-register.purpose and spend-register.amount hold what was paid for. Not in the source of this row: it is from APQC's definition of the activity, which says 'Collect and procure, as needed, workforce data from internal and external data sources', and what that does not say is our own addition.",
      "fields": [],
      "holder": "spend-register"
     },
@@ -8442,7 +8442,7 @@
      "item": "How long the copy is kept and who may open it",
      "state": "absent",
      "fix": "add-field",
-     "note": "raw-source.sha256 proves the text and nothing says when it goes; new fields keep_until and read_by, each a new field.",
+     "note": "raw-source.sha256 proves the text and nothing says when it goes; new fields keep_until and read_by, each a new field. Part of this is not in the source of this row (a length of time for keeping the copy, and who may open it): our own addition.",
      "fields": [],
      "holder": "raw-source"
     },
@@ -8450,7 +8450,7 @@
      "item": "Whether names were taken out before the data was studied",
      "state": "absent",
      "fix": "add-field",
-     "note": "raw-source.self_reported is about whose account it is; new field names_removed.",
+     "note": "raw-source.self_reported is about whose account it is; new field names_removed. Part of this is not in the source of this row (that it is done before the data is studied): our own addition.",
      "fields": [],
      "holder": "raw-source"
     }
@@ -8470,7 +8470,7 @@
      "item": "Which data was checked, and as it stood when",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.inputs[].route and metric-reading.inputs[].version name each source and the version it was read at.",
+     "note": "metric-reading.inputs[].route and metric-reading.inputs[].version name each source and the version it was read at. Part of this is not in the source of this row (the state of the data at the time it was checked): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -8478,7 +8478,7 @@
      "item": "Each check that was run and whether the data passed it",
      "state": "absent",
      "fix": "other-record",
-     "note": "evidence.results[].criterion and evidence.results[].passed hold one line for each check.",
+     "note": "evidence.results[].criterion and evidence.results[].passed hold one line for each check. Part of this is not in the source of this row (whether the data passed each check): our own addition.",
      "fields": [],
      "holder": "evidence"
     },
@@ -8502,7 +8502,7 @@
      "item": "What was left out of the figures, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric-reading.count is how many the figure rests on and not how many were dropped; new field left_out.",
+     "note": "metric-reading.count is how many the figure rests on and not how many were dropped; new field left_out. Part of this is not in the source of this row (what was left out of the figures): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -8510,7 +8510,7 @@
      "item": "The faults that stay, and what they mean for the answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.limitations says what the research cannot say, and why.",
+     "note": "research-synthesis.limitations says what the research cannot say, and why. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8546,7 +8546,7 @@
      "item": "What each finding rests on, and how sure it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.findings[].supported_by[] and research-synthesis.findings[].confidence hold both.",
+     "note": "research-synthesis.findings[].supported_by[] and research-synthesis.findings[].confidence hold both. Part of this is not in the source of this row (how sure each finding is): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8578,7 +8578,7 @@
      "item": "What it means for the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.conclusion holds what the business takes from it.",
+     "note": "research-synthesis.conclusion holds what the business takes from it. Part of this is not in the source of this row (what the finding means for the business): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -8594,7 +8594,7 @@
      "item": "The figures split by age, sex or ethnicity",
      "state": "absent",
      "fix": "drop",
-     "note": "Not ours to store: people holds no such trait on purpose, and in a small business a split like this points at a named person.",
+     "note": "Not ours to store: people holds no such trait on purpose, and in a small business a split like this points at a named person. Not in the source of this row: our own addition.",
      "fields": []
     }
    ]
@@ -8653,7 +8653,7 @@
      "item": "What the reader is asked to decide",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.question holds it, and research-synthesis.informs[] ties the findings to it.",
+     "note": "decision-record.question holds it, and research-synthesis.informs[] ties the findings to it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -8673,7 +8673,7 @@
      "item": "Who made it, unless they gave no name",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.from. survey-response.customer and interaction.party name someone outside the business, and founder-idea is an idea a person owns for a business of their own.",
+     "note": "Owed: employee-suggestion.from. survey-response.customer and interaction.party name someone outside the business, and founder-idea is an idea a person owns for a business of their own. Part of this is not in the source of this row (that the person may leave out their name): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8681,7 +8681,7 @@
      "item": "Which part of the business it is about",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.about. survey.purpose says what a whole survey is for, and no record sorts one person's idea.",
+     "note": "Owed: employee-suggestion.about. survey.purpose says what a whole survey is for, and no record sorts one person's idea. Part of this is not in the source of this row (which part of the business the suggestion is about): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8713,7 +8713,7 @@
      "item": "The answer given, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.answer.text. decision-record.answer holds a decision when a person takes one, and most suggestions are answered without one.",
+     "note": "Owed: employee-suggestion.answer.text. decision-record.answer holds a decision when a person takes one, and most suggestions are answered without one. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8721,7 +8721,7 @@
      "item": "What was done because of it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-suggestion.led_to. project.purpose and policy.decision were checked, and neither points back at who suggested it.",
+     "note": "Owed: employee-suggestion.led_to. project.purpose and policy.decision were checked, and neither points back at who suggested it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8729,7 +8729,7 @@
      "item": "What a survey or group talk with staff found",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.findings[].statement holds each finding, with population for who was studied and methods for how.",
+     "note": "research-synthesis.findings[].statement holds each finding, with population for who was studied and methods for how. Not in the source of this row: it is from APQC's definition of the activity, which says 'Use surveys, focus groups, and other data-gathering methods to find out the attitudes, opinions, and feelings of members of an organization', and what that does not say is our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     }
@@ -8757,7 +8757,7 @@
      "item": "Which staff each message is for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-communication.messages[].groups. campaign.audience is a customer segment.",
+     "note": "Owed: employee-communication.messages[].groups. campaign.audience is a customer segment. Part of this is not in the source of this row (which staff each single message is for): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8765,7 +8765,7 @@
      "item": "The message itself, with the goal or value it explains",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employee-communication.messages[].says. marketing-message.text holds words shown on a public page.",
+     "note": "Owed: employee-communication.messages[].says. marketing-message.text holds words shown on a public page. Part of this is not in the source of this row (the wording of the message itself): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8797,7 +8797,7 @@
      "item": "How much say staff have in each change, from being told to deciding together",
      "state": "absent",
      "fix": "other-record",
-     "note": "project-stakeholder-register.engagement runs from inform to collaborate, and its person field can name someone who works here.",
+     "note": "project-stakeholder-register.engagement runs from inform to collaborate, and its person field can name someone who works here. Not in the source of this row: it is from APQC's definition of the activity, which says 'Seek varying degrees of involvement and co-creation', and what that does not say is our own addition.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -8849,7 +8849,7 @@
      "item": "Each person's answers, with no name on them",
      "state": "absent",
      "fix": "other-record",
-     "note": "survey-response.answers[].score and text hold the answers, and customer is left out when the response is anonymous.",
+     "note": "survey-response.answers[].score and text hold the answers, and customer is left out when the response is anonymous. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "survey-response"
     },
@@ -8857,7 +8857,7 @@
      "item": "The fewest answers a result may be shown for, so nobody can be picked out",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.min_count counts readings and not people, and no field of survey sets a floor. survey gains a new field for the smallest group shown.",
+     "note": "metric.min_count counts readings and not people, and no field of survey sets a floor. survey gains a new field for the smallest group shown. Part of this is not in the source of this row (that the floor is there so nobody can be picked out): our own addition.",
      "fields": [],
      "holder": "survey"
     },
@@ -8881,7 +8881,7 @@
      "item": "What the business will do about it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds what a person decided and decided_at when. research-synthesis.informs[] links the findings to it.",
+     "note": "decision-record.answer holds what a person decided and decided_at when. research-synthesis.informs[] links the findings to it. Part of this is not in the source of this row (what the business will do about the results): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -8933,7 +8933,7 @@
      "item": "The questions staff asked and the answers they were given",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: message-receipt.questions[].asked. support-case.summary and support-case.resolution hold this for customers only.",
+     "note": "Owed: message-receipt.questions[].asked. support-case.summary and support-case.resolution hold this for customers only. Part of this is not in the source of this row (the answers given to questions staff had really asked): our own addition.",
      "fields": [],
      "holder": null
     },
