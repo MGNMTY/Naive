@@ -311,6 +311,19 @@
     }
   },
   {
+    "id": "daedalus:document-sources",
+    "file": "packages/naive/src/checks/check-document-sources.ts",
+    "about": "Every row of a function's register that cites a published document names headings from it, and each source a change touches is opened and holds them.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-document-sources.ts",
+        "--none"
+      ]
+    }
+  },
+  {
     "id": "daedalus:document-contents",
     "file": "packages/naive/src/checks/check-document-contents.ts",
     "about": "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, and no register's unheld count rises above its own baseline.",
@@ -331,6 +344,22 @@
       "argv": [
         "node",
         "packages/daedalus/src/checks/check-removals.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:only-shrinks",
+    "file": "packages/daedalus/src/checks/check-only-shrinks.ts",
+    "about": "A change brings no new open question in a gap table and no new line that says a thing is not built (EE-699).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-only-shrinks.ts",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
       ]
     }
   }

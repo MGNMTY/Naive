@@ -1264,7 +1264,7 @@ export type Board = {
   }[];
 };
 
-/** One budget of the venture (APQC 9.1.1, planning, budgeting and forecasting), at finance/budget/<id>.json (route finance/budget/[id]): planned revenue and spend by category and month, one line per category and month, each line naming the source its figure rests on, and the cash the plan starts from. Runway is projected from it, never stored in it: ending cash each month is the opening cash plus the month's revenue lines less its spend lines, and runway is the number of months before ending cash falls below zero (projectRunway in packages/naive/src/engine/generators/budget.ts). A venture keeps one budget per scenario it plans (base, and a downside when the founder wants one). The finance function owns it, and only the finance agent (role finance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
+/** One budget of the venture (APQC 9.1.1, planning, budgeting and forecasting), at finance/budget/<id>.json (route finance/budget/[id]): planned revenue and spend by category and month, one line per category and month, each line naming the source its figure rests on, and the cash the plan starts from. Runway is projected from it, never stored in it: ending cash each month is the opening cash plus the month's revenue lines less its spend lines, and runway is the number of months before ending cash falls below zero (projectRunway in packages/naive/src/engine/generators/budget.ts). A venture keeps one budget per scenario it plans (base, and a downside when the founder wants one). The finance function owns it, and only the finance agent (role finance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). A person commits the budget, so its writes carry decision class spend-money: an agent's write is held as a draft until a person accepts it. */
 export type Budget = {
   /** The budget's id, the file name without .json, such as 2027-base */
   id: string;
@@ -3122,6 +3122,12 @@ export type DecisionRecord = {
 export type DecisionRecordReason = {
   claim: string;
   kind: "for" | "against" | "context";
+  /** Who gave this reason. Naive writes it and ignores what is sent; a reason written before 2026-12-28 may name nobody */
+  given_by?: {
+    kind: "person" | "agent" | "framework";
+    /** The person's name or the agent's id */
+    id?: string;
+  };
   citations?: {
     /** A venture-relative record path, an evidence id, a research cell id or a decision id */
     ref: string;
@@ -11160,6 +11166,8 @@ export type ProvenanceEntry = {
   statement?: string;
   /** write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
+  /** accept of a decision record only: the claims of the reasons the person gave with this approval, their own even when an agent had drafted the same claim. Every other reason on the record was there before. Absent on an approval that froze no reasons and on a line written before approvals kept this. */
+  reasons_given?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
   /** gate only: the one verdict for this package at this function. A rejection's disposition is copied from the operating-rules module. The verdict is not copied onto the handoff (R-17). */
