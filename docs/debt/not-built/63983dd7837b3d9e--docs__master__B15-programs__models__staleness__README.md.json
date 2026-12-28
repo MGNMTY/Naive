@@ -1,12 +1,6 @@
 {
   "file": "docs/master/B15-programs/models/staleness/README.md",
-<<<<<<<< HEAD:docs/debt/not-built/63983dd7837b3d9e--docs__master__B15-programs__models__staleness__README.md.json
   "anchor": "63983dd7837b3d9e",
   "owner": "F-master",
   "text": "The code follows the model: a write records `derived_from`, the versions of the records its record was worked out from, through the door ([the write's provenance in packages/naive/src/engine/program/folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L99)), and the versions come from what the task read ([`basedOnOf`](../../../../../packages/naive/src/engine/program/run.ts#L716-L717)). The freshness display and the raising of the re-run request are not built yet."
-========
-  "anchor": "3e9cc56d0de6cc0f",
-  "owner": "F-master",
-  "text": "The code follows the model: a write records `derived_from`, the versions of the records its record was worked out from, through the door ([the write's provenance in packages/naive/src/engine/program/folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L99)), and the versions come from what the task read ([`basedOnOf`](../../../../../packages/naive/src/engine/program/run.ts#L672-L673)). The freshness display and the raising of the re-run request are not built yet."
->>>>>>>> claude/project-thread-s4l06s-listed-is-no-write:docs/debt/not-built/3e9cc56d0de6cc0f--docs__master__B15-programs__models__staleness__README.md.json
 }
