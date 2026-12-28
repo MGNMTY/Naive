@@ -473,7 +473,7 @@
    "document": "Heads of terms for a lease",
    "alternative": "Letter of intent to lease",
    "basis": "sourced",
-   "source": "https://www.rics.org/content/dam/ricsglobal/documents/standards/February_2020_Code_For_Leasing_Business_Premises_England_And_Wales_1st_Edition.pdf",
+   "source": "https://ignition.law/wp-content/uploads/2022/01/Commercial-Leases-Heads-of-Terms.pdf",
    "writes": [
     "lease"
    ],
@@ -506,7 +506,7 @@
      "item": "The rent, when it is paid and how it is reviewed",
      "state": "held",
      "fix": null,
-     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises.",
+     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises. Part of this is not in the source of this row (when the rent is paid): our own addition.",
      "fields": [
       "lease.rent.amount",
       "lease.rent.cadence",
@@ -526,7 +526,7 @@
      "item": "The deposit and any guarantee, what each secures and when it is released",
      "state": "held",
      "fix": null,
-     "note": "lease.security_terms holds what lease.deposit, lease.personal_guarantee left out",
+     "note": "lease.security_terms holds what lease.deposit, lease.personal_guarantee left out. Part of this is not in the source of this row (what the rent deposit secures, and when a guarantee is released): our own addition.",
      "fields": [
       "lease.deposit",
       "lease.personal_guarantee",
@@ -554,7 +554,7 @@
      "item": "The works each side does first and what signing depends on, with dates",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions.",
+     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions. Part of this is not in the source of this row (dates for the works and for meeting the conditions): our own addition.",
      "fields": [],
      "holder": "contract"
     }
@@ -3101,7 +3101,7 @@
    "document": "Weekly maintenance schedule",
    "alternative": "A calendar of the open work orders",
    "basis": "sourced",
-   "source": "https://www.huduser.gov/portal/sites/default/files/pdf/Managing-Maintenance-in-Public-Housing.pdf",
+   "source": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
    "writes": [
     "work-order"
    ],
@@ -5197,7 +5197,7 @@
    "document": "Hazardous chemical inventory and safety data sheet index",
    "alternative": "Written hazard communication program, of which this list and its sheets are two sections",
    "basis": "sourced",
-   "source": "https://www.osha.gov/Publications/OSHA3695.pdf",
+   "source": "https://www.dir.ca.gov/dosh/dosh_publications/Sample-Hazcom-Program.docx",
    "writes": [
     "hazardous-substance"
    ],
@@ -5235,7 +5235,7 @@
      "item": "Which version of the sheet is held and when it was last read",
      "state": "held",
      "fix": null,
-     "note": "sds.version and sds.read_on show whether a revised sheet has replaced the old one. Part of this is not in the source of this row (when the sheet was last read): our own addition.",
+     "note": "sds.version and sds.read_on show whether a revised sheet has replaced the old one. Part of this is not in the source of this row (the date each safety data sheet was last read or reviewed): our own addition.",
      "fields": [
       "hazardous-substance.sds.version",
       "hazardous-substance.sds.read_on"
@@ -5245,7 +5245,7 @@
      "item": "What each sheet asks for, and which of it is really in place",
      "state": "held",
      "fix": null,
-     "note": "storage and protection hold what the sheet requires and controls_held what is on the shelf, so the gap between them is what has to change in the work. Part of this is not in the source of this row (a record, sheet by sheet, of which measures are in place): our own addition.",
+     "note": "storage and protection hold what the sheet requires and controls_held what is on the shelf, so the gap between them is what has to change in the work. Not in the source of this row: our own addition.",
      "fields": [
       "hazardous-substance.storage",
       "hazardous-substance.protection",

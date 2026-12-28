@@ -92,19 +92,19 @@
   },
   {
    "activity": "10.1.2.4",
-   "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/February_2020_Code_For_Leasing_Business_Premises_England_And_Wales_1st_Edition.pdf",
+   "url": "https://ignition.law/wp-content/uploads/2022/01/Commercial-Leases-Heads-of-Terms.pdf",
    "opened": "2026-12-28",
-   "by_hand": "refuses programs",
    "headings": [
-    "2 Premises and rights",
-    "3 Length of term, renewal rights and break rights",
-    "4 Rent deposits and guarantees",
-    "5 Rent and rent review",
-    "6 Assigning, subletting, charging and sharing",
-    "7 Services and service charge",
-    "8 Repairs",
-    "9 Use and alterations",
-    "Template heads of terms"
+    "Additional rights",
+    "Term",
+    "Breaks",
+    "Rents",
+    "Rent-free Period",
+    "Rent reviews",
+    "Services and service charge",
+    "Ability to assign/underlet",
+    "Alterations",
+    "Landlord works"
    ]
   },
   {
@@ -594,14 +594,16 @@
   },
   {
    "activity": "10.3.2.1",
-   "url": "https://www.huduser.gov/portal/sites/default/files/pdf/Managing-Maintenance-in-Public-Housing.pdf",
+   "url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
    "opened": "2026-12-28",
-   "by_hand": "refuses programs",
    "headings": [
-    "Schedule of Inspection",
-    "Labor and Materials Estimate",
-    "Staffing Allocation Report",
-    "Weekly Schedule"
+    "Shop Schedule",
+    "Period Covered",
+    "Net Work Hrs. Avail",
+    "Requested start date for the work order",
+    "The work order priority rating",
+    "Material status indicator",
+    "Work Scheduling Relationships"
    ]
   },
   {
@@ -969,15 +971,15 @@
   },
   {
    "activity": "10.4.11.1",
-   "url": "https://www.osha.gov/Publications/OSHA3695.pdf",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Sample-Hazcom-Program.docx",
    "opened": "2026-12-28",
-   "by_hand": "refuses programs",
    "headings": [
-    "Sample Written Hazard Communication Program",
-    "Safety Data Sheets",
-    "List of Hazardous Chemicals",
-    "Maintain Safety Data Sheets",
-    "Keep Information Up-to-Date"
+    "List of hazardous chemicals",
+    "Safety Data Sheets (SDSs)",
+    "Sample Hazardous Chemical List",
+    "Operation/Work Area",
+    "SDS (date)",
+    "Sample SDS Request Letter"
    ]
   },
   {
