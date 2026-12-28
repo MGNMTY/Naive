@@ -4,7 +4,7 @@ Up: [daedalus](../../README.md)
 
 Outside the box: how fast the repository that builds Naive ships, not anything in a business's graph.
 
-It realizes [D11](../../../../docs/master/D11-build-readiness/README.md) and sits in the product zone ([`module.json`](./module.json)). It holds the command every push goes through, and measures how fast this repository ships, straight from GitHub, for the ship loop (`.claude/skills/ship-loop/SKILL.md`) and the ship steward (`.github/workflows/ship-steward.yml`).
+It realizes [D11](../../../../docs/master/D11-build-readiness/README.md) and sits in the product zone ([`module.json`](./module.json)). It holds the command that has to pass before a push to a ready pull request, and measures how fast this repository ships, straight from GitHub, for the ship loop (`.claude/skills/ship-loop/SKILL.md`) and the ship steward (`.github/workflows/ship-steward.yml`).
 
 ## Before a push
 
