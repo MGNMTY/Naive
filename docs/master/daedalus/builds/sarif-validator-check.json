@@ -43,6 +43,6 @@
   "frozen": [
    "packages/daedalus/src/rules/sarif-validator-test.ts"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FzR5YWMQoMmnupp2gL41o2"
+  "agreed_by": "EE-735"
  }
 }
