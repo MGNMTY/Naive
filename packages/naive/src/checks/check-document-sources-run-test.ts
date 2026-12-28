@@ -127,6 +127,9 @@ const opened = await words(odt);
 ok("an OpenDocument file is read by its content, and not by its properties", plain(opened).includes("goalsfortheyear") && !plain(opened).includes("secretlyhere"), opened);
 const docx = zip({ "word/document.xml": "<w:t>Signature</w:t>" }), table = zip({ "content.xml": "<text:p>Strengths</text:p>" });
 const packed = await words(zip({ "templates/form.docx": docx, "templates/table.ods": table, "readme.txt": "Not a document" }));
+const older = new Uint8Array(Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.from("Goals\r", "utf16le")]));
+const packedOld = await words(zip({ "manual/part 1.doc": older }));
+ok("an old Word file in a publisher's zip is read too", plain(packedOld).includes("goals"), packedOld);
 ok("a zip of Office files is read file by file", plain(packed).includes("signature") && plain(packed).includes("strengths") && !plain(packed).includes("notadocument"), packed);
 /** A PDF whose page is empty: its labels are the values of its form fields. */
 const form = (labels: readonly string[]): Uint8Array => {
