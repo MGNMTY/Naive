@@ -74,6 +74,7 @@ import { eventBetween, fieldRules, transition, worker, REGISTERED as WORKER_KIND
 import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
+import { artifactAdmission } from "../kinds/document.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { outOfBalance } from "../kinds/journal-entry.ts";
 import { overpays, PAYMENTS_LOCK, readBill, type BillFacts } from "../kinds/payment.ts";
@@ -932,8 +933,8 @@ const GUARDS: ReadonlyMap<string, Guard> = new Map<string, Guard>([
 ]);
 
 /**
- * Registers with the door the decoders of the worker, the target part, the connection, the role and the permission
- * configuration. The router already imports this module, so a
+ * Registers with the door the decoders of the worker, the target part, the connection, the role, the document and the
+ * permission configuration. The router already imports this module, so a
  * write finds the decoders without a new import from the router into the engine. Called once.
  *
  * The permission decoder measures the ceiling against the business the write lands in, which the door hands it as
@@ -966,6 +967,8 @@ export function loadAuthority(): void {
   }
   // How much a bill still owes is read from the bill and its other payments.
   registerReader("payment", readBill, PAYMENTS_LOCK);
+  // An artifact has no status field, so its door reads who approved it and whether it is published (EE-312).
+  registerBlockDecoder("artifact", (before, after, actor) => artifactAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {

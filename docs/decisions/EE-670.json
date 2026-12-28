@@ -1,0 +1,23 @@
+{
+  "id": "EE-670",
+  "date": "2026-12-27",
+  "decision": "When somebody asks for a change to how a job is done, Naive drafts the new version of the process for a person to approve. The old version stays in force until a person says that people have switched. The agents added how it is done: activity 13.1.3.N1 of Capabilities makes the change, because 13.1.3 owns what a process says. It never edits a version a person approved: the change goes into a new draft that names the one it replaces, or into the draft itself where nobody has approved it yet, and then a person says how that draft reads. Approving stays with 13.1.3.5. Who answers for a process is not changed here, but in 13.1.1. Not built on main.",
+  "why": "Other activities ask for changes to a process and nothing carried them out, so a request waited with no one to answer it. Torian was asked on 2026-12-27 as number 6 of a list: \"Changing how a job is done: may Naive draft the new version for you to approve, while the old one stays in force until you say people have switched?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Editing the approved version was turned down, because people would then work by words nobody approved, and nothing would show what the job was before.",
+  "status": "in-force",
+  "related": [
+    "EE-646",
+    "EE-654"
+  ],
+  "affects": [
+    {
+      "kind": "record",
+      "target": "process.status",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change that is written into a version of a process a person approved, or an old version that is retired before a person said that people have switched.",
+    "owner": "F-master"
+  }
+}

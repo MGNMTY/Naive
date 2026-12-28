@@ -1,0 +1,21 @@
+{
+  "id": "EE-652",
+  "date": "2026-12-26",
+  "decision": "A complaint about a founder stays hidden from that founder and goes to the other people the business named for complaints. Whoever is writing a complaint is told first who will see it. If only the founder would see it, Naive says it can be taken to a labor agency or a lawyer. When a second person joins, Naive asks the founder to name somebody for complaints. Not on main: the rule waits on a branch, for a business kept as files and for one on Postgres. On Postgres the writer is not yet told who will see it. What it can't stop: anybody who can open the business's folder can read the files in it, and Postgres guards only what goes through its own commands.",
+  "why": "Torian was asked on 2026-12-26 as number 22 of a list: \"May a complaint about a founder stay hidden from that founder and go to the other people named for complaints? Whoever is writing one is told first who will see it. If that's only the founder, Naive says it can be taken to a labor agency or a lawyer. When a second person joins, Naive asks the founder to name somebody for complaints.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8VndjNnqaJgVniVip5yU5ar). At 19:54Z he answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). It narrows EE-612, which keeps complaints to the person and the few the founder names. Added by the agents, and not in the question: the founder should not learn from a count, a waiting question, a log line or the timeline that such a complaint exists either.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A founder who is told, by any answer Naive gives them, that a complaint about them exists, or somebody whose complaint is kept before they were told who will see it.",
+    "owner": "F-master"
+  }
+}

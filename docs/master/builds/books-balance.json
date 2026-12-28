@@ -66,6 +66,6 @@
     "frozen": [
       "packages/naive/src/engine/kinds/journal-entry-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+    "agreed_by": "EE-615"
   }
 }

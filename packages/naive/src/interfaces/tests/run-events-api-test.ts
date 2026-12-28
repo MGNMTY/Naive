@@ -5,7 +5,6 @@
 //
 //   node packages/naive/src/interfaces/tests/run-events-api-test.ts
 
-import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +13,7 @@ import { runPromise } from "../../core/effect/run.ts";
 import { ROOT } from "../../records/index.ts";
 import { finished, runWorkflow } from "../../engine/workflow-run.ts";
 import { runEventsSse } from "../run-events-sse.ts";
+import { startApi, type StartedApi } from "./api-for-tests.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
@@ -48,18 +48,13 @@ else if (step === "summarize-check-citations") say({ status: "nothing-to-record"
 else { console.error("the runner handed " + step + " to the agent"); process.exit(3); }
 `);
 
-const port = 43000 + Math.floor(Math.random() * 2000);
 const env: NodeJS.ProcessEnv = { ...process.env, MENTURA_WORKSPACE: ws };
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "NAIVE_AGENT_CMD"]) delete env[k];
-const child = spawn("node", [join(ROOT, "packages/naive/src/interfaces/cli/naive.ts"), "api", "--port", String(port)], { cwd: ws, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
-const at = (p: string): string => `http://127.0.0.1:${port}${p}`;
+let api: StartedApi | undefined;
+const at = (p: string): string => `http://127.0.0.1:${api?.port}${p}`;
 
 try {
-  await new Promise<void>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error("naive api did not start in 30s")), 30000);
-    child.stdout!.on("data", (b: Buffer) => { if (String(b).includes(`127.0.0.1:${port}`)) { clearTimeout(t); resolve(); } });
-    child.on("exit", (c) => reject(new Error(`naive api exited ${c}`)));
-  });
+  api = await startApi({ cwd: ws, env });
 
   // The stream is registered ahead of route(), so it has to ask who is acting itself. Without that, this request
   // opens an event stream.
@@ -145,7 +140,7 @@ try {
   failed++;
   console.log(`FAIL  the run event stream over HTTP\n      ${(e as Error).stack ?? (e as Error).message}`);
 } finally {
-  try { process.kill(-child.pid!, "SIGTERM"); } catch { child.kill(); }
+  api?.stop();
   rmSync(ws, { recursive: true, force: true });
 }
 

@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 9.0 Manage Financial Resources, Definitions and Key Measures; the Finance record schemas on main |
-| Fold pass | re-derived 2026-12-15; three choices settled by Torian 2026-12-21; the whole view awaits his read |
+| Fold pass | re-derived 2026-12-15; three choices settled by Torian 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.
 
-Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts and two workflows, intake and the monthly spend review.
+Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
 
 ## Stakeholders and concerns
 
@@ -51,7 +51,7 @@ The entity of interest is function 9.0 and every element below it. It sits insid
 | Strategy (1.0) | Inside the box | In: goals, constraints, initiatives, pricing validation, the exit record. |
 | Human capital (7.0) | Inside the box | In: people. A request in when it offers an equity grant (FND-2). |
 | Risk and compliance (11.0) | Inside the box | In: obligations and risks. Out: requests to file, to open a legal matter, to record an obligation. |
-| External relationships (12.0) | Inside the box | In: relationships. Out: requests to commit an investor or lender and to deliver shareholder reports. |
+| External relationships (12.0) | Inside the box | In: relationships. Out: requests to commit an investor or lender, to deliver shareholder reports, and for the service levels of outside finance providers, whose contracts it keeps. |
 | The venture (0) | Inside the box | Requests for the board, decision rights, approval limits, the publication policy and the founder agreement. |
 | Products, Marketing and sales, Supply chain, Service delivery, Customer service, IT, Assets, Capabilities | Inside the box | The inputs and requests listed on the contract page. |
 
@@ -75,7 +75,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows its money, stays able to pay, and its ownership record is true. | Goals and weights from Strategy, read as records. |
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person approves each payment, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
+| Authority | A person approves each payment and records it as paid until the business has connected its bank ([EE-613](../../decisions/EE-613.json)). A person also commits the budget, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
 | Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 22 record types, nine owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
@@ -116,16 +116,19 @@ Each Finance node kind has a build contract in [kinds/](kinds/), one file per ki
 | [tax-registration](kinds/tax-registration.json) | register | 9.9.1 | 9.9 | no |
 | [customs-declaration](kinds/customs-declaration.json) | commitment | 9.11.6 | 9.11 | no |
 
-Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. In the code today, the drafts and some acts are open to anyone. That gap counts under gate contract-2, and one later build narrows it for every kind.
+Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 What the contracts declare and the code does not do yet:
 
 - The sync from each rail is declared as an operation that calls outside, through the one connection port. The sync is not built (owner F-master).
+- The bank's own report as the record that a payment was made is not built (owner F-master). Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match ([EE-613](../../decisions/EE-613.json)). In the code, only a person records a payment as paid, and a person approves money coming in as well as money going out.
 - The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built.
 
 The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
 Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, and the new `time-entry` (Open work).
+
+A person commits the budget. In the code, Finance's agent can change it with no person: holding that change for a person is not built (owner F-master).
 
 ## Runtime view
 
@@ -137,7 +140,7 @@ Trigger: a person issues an invoice of 2 units, and the customer pays it in two 
 2. A person issues it. Node invoice: draft to issued. Only a person's act moves it, which PersonOnly checks.
 3. A payment is drafted and submitted against the invoice. Node payment: none to draft to submitted.
 4. A person approves the payment. The approval counts what is fulfilled plus what is already approved, so the approved amount never passes what is owed. Node payment: submitted to approved.
-5. The bank rail reports the payment. Node payment: approved to fulfilled. When the fulfilled amounts reach the payable amount, the evidence settles the invoice. Node invoice: issued to settled.
+5. The customer's money arrives in the bank, and a person records the payment as paid. Once a bank is connected, its report marks the payment instead ([EE-613](../../decisions/EE-613.json)). Node payment: approved to fulfilled. When the fulfilled amounts reach the payable amount, the evidence settles the invoice. Node invoice: issued to settled.
 6. Failure: InvoicePaymentNaive.cfg breaks NeverOverpaid. Its approval counts only what is fulfilled. With one unit paid, two more payments of one unit are each approved against the one unit still owed. Both are fulfilled, so 3 units are paid on an invoice of 2. InvoicePayment.cfg holds, because the approval also counts what is approved and not yet fulfilled.
 7. End: the invoice is settled and paid exactly once.
 
@@ -154,7 +157,7 @@ The lifecycle shapes (commitment, register, document, request, run, case) are ch
 
 Trigger: the founder signs a SAFE outside the box. The legal act is outside ([A1](../A1-the-box-and-its-zones/README.md), people and the legal company). Where: the hosted working copy, with the signed document in the founder's own tools.
 
-1. The founder runs `naive workflow run finance/9-7-4-manage-debt-and-investment` (built). Node workflow-run: none to running.
+1. The founder starts a run of 9.7.4. Not built (owner F-master): its old workflow was deleted on 2026-12-15, and the tasks of its program are not written. Node workflow-run: none to running.
 2. The person step writes `finance/instruments/<id>` as the person (not built: the step declares no write, and no route writes `financial-instrument`). Node financial-instrument: none to proposed, then proposed to active when the person activates it (the register shape, checked by PersonOnly).
 3. A generate step proposes the cap table change on `governance/ownership` as a draft (built: the gate holds an agent's write of a person's record). Route held.
 4. The founder accepts (built: `mentura accept`). Node ownership: draft to live.
@@ -205,7 +208,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of obligations, risks, filings and legal matters. Finance writes policies and controls for its own activities (FND-1). |
 | The relationships view | An investor's or lender's relationship is committed there on Finance's request. |
 | The channels and connections view | Each rail is read through a connection (`C5:connection`). |
-| The ownership view | Master records and folders for the 22 record types. |
+| The ownership view | Where the records live for the 22 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The six lifecycle shapes the kinds use, and the InvoicePayment model. |
 
 ## Models
@@ -256,6 +259,8 @@ The other four shapes (document, request, run, case) are checked the same way in
 | | The equity element added under 9.7.4 is replaced by widenings of 9.7.4.5 and 9.7.4.7. | Torian, 2026-12-21 05:43Z |
 | | Need N1, the `time-entry` record type, is accepted as design. | Torian, 2026-12-15 08:40Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+| EE-613 | A person records a payment as paid until the business has connected its bank. Then the bank's report marks it, money coming in is matched to its invoice, and a person is shown only what does not match. The same report arriving twice is recorded once, by the bank's own reference. Naive never moves money. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
+| EE-615 | This view counts as verified from a plain summary, its listed lines are corrected, and its open points are answered as recommended (gap rows 6, 7 and 11). | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
 
 No decision record is written for FND-1 to FND-3 here. Each lands with the build that enforces it.
 
@@ -267,20 +272,21 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
 | 2 | answered | inputs from other functions are read at the start of a step; computed outputs are computed on read ([the boundary](contract.md#5-the-level-1-boundary)) |
-| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
-| 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ7](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)) and starts at once when its required inputs are ready ([EE-542](../../decisions/EE-542.json)) |
+| 4 | answered | Naive starts the maker of a missing record, and asks a person only for what no work can make ([EE-544](../../decisions/EE-544.json)); work another function owns is asked for by request ([RQ1 to RQ7](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a founder who never accepts leaves the draft held and the old version live ([Scenario 2](#scenario-2-a-founder-records-a-safe-974), step 6) |
-| 6 | open | not built (owner F-master): a rail that reports the same payment twice, and the key the sync uses to see it |
-| 7 | open | not built (owner F-master): a rail that reports a wrong amount, and how a mirrored record is corrected |
+| 6 | open | not built (owner F-master): a rail that reports the same payment twice, and the key the sync uses to see it; decided: it is recorded once, by the bank's own reference, and the repeat is ignored (EE-613, EE-615) |
+| 7 | open | not built (owner F-master): a rail that reports a wrong amount, and how a mirrored record is corrected; decided: a person adds a correction with the reason, and the old entry stays visible (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | nothing that moves money leaves through Naive; payments, signatures and filings are a person's acts outside ([What this view holds](#1-what-this-view-holds)) |
 | 10 | answered | two approvals on one invoice are counted together ([Scenario 1](#scenario-1-a-customer-pays-an-invoice-in-two-parts-922-923), step 6) |
-| 11 | open | not built (owner F-master): a raise closed or abandoned part way, and an instrument converted or repaid |
+| 11 | open | not built (owner F-master): a raise closed or abandoned part way, and an instrument converted or repaid; decided: a person closes the raise, signed agreements stand and unsigned ones are listed and dropped, and converted and repaid are steps only a person makes, with the cap table change drafted alongside (EE-615) |
 | 12 | answered | a person approves, issues, signs, accepts and files; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
 
 - Not built; owner F-master: a record schema for `time-entry`, the SAFE and note kinds on `financial-instrument`, and the cap table citing instruments by id in place of holding them.
+- Not built; owner F-master: a process that starts at once when its required inputs are ready, and the start of the maker of a missing record (EE-542, EE-544).
 - One build contract per record type listed at the end of Build contracts, and a lifecycle model for the instrument's further states, the raise and the cap table.
 - The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
 - The refusals and checks of conditions FN-3 to FN-8.

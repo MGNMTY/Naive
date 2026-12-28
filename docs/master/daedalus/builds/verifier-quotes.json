@@ -1,0 +1,51 @@
+{
+  "id": "verifier-quotes",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-661"
+  ],
+  "no_design": "It adds one check to the two verifier workflows and touches no layer of a business. Its order of events is modeled in docs/master/daedalus/models/quotes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-661",
+        "case": "a quote with one changed word, a cited message nobody opened, or a record that quotes no words of a person fails",
+        "test": "packages/daedalus/scripts/ship/quotes-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a session that wrote one of the change's commits cannot compare its quotes",
+        "test": "packages/daedalus/scripts/ship/quotes-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a verdict with only quotes left waits, and the comparison decides it whichever comes first",
+        "test": "packages/daedalus/scripts/ship/quotes-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "matching quotes never pass a change with a defect or another doubt",
+        "test": "packages/daedalus/scripts/ship/quotes-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a comparison of another head posts nothing",
+        "test": "packages/daedalus/scripts/ship/quotes-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/quotes-test.ts"
+    ],
+    "skeleton": "3bca28c86fd10042fcf68a9054e85aea61393d3f",
+    "frozen": [
+      "packages/daedalus/scripts/ship/quotes-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ"
+  }
+}
