@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
 import { NodeFs } from "../../../effect-base/src/fs.ts";
 import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { type Range, rangeProblem } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";
@@ -43,6 +44,16 @@ export type RunningHttpServer = {
 const queryParam = (params: URLSearchParams, key: string): string | undefined => {
   const v = params.get(key);
   return v !== null && v.trim() !== "" ? v : undefined;
+};
+
+/** The two commits as the caller gave them: one given empty is a mistake to name, not the same as none given (EE-758). */
+const rangeParam = (params: URLSearchParams): { readonly range?: Range; readonly problem?: string } => {
+  const base = params.get("base");
+  const head = params.get("head");
+  if (base === null && head === null) return {};
+  if (base === null || head === null) return { problem: "the two commits go together: give both base and head, or neither" };
+  const problem = rangeProblem({ base, head });
+  return problem === undefined ? { range: { base, head } } : { problem: `the commits to compare are refused: ${problem}` };
 };
 
 const parseGraphQueryFromParams = (params: URLSearchParams): GraphQuery | { readonly error: string } => {
@@ -172,12 +183,9 @@ export const handleHttpRequest = Effect.fnUntraced(function* (
   }
 
   if (pathname === "/v1/check/all") {
-    const base = queryParam(params, "base");
-    const head = queryParam(params, "head");
-    if ((base === undefined) !== (head === undefined)) {
-      return { status: 400, body: { error: "BadRequest", message: "the two commits go together: give both base and head, or neither" } };
-    }
-    return yield* kit.checkAll(root, base === undefined || head === undefined ? undefined : { base, head }).pipe(
+    const { range, problem } = rangeParam(params);
+    if (problem !== undefined) return { status: 400, body: { error: "BadRequest", message: problem } };
+    return yield* kit.checkAll(root, range).pipe(
       Effect.map((body) => ({ status: 200, body })),
       Effect.catch((e) => Effect.succeed({ status: e._tag === "Refused" ? 400 : 500, body: { error: e._tag, message: e.message } })),
     );
@@ -198,12 +206,9 @@ export const handleHttpRequest = Effect.fnUntraced(function* (
     if (!ruleId) {
       return { status: 400, body: { error: "BadRequest", message: "missing rule id" } };
     }
-    const base = queryParam(params, "base");
-    const head = queryParam(params, "head");
-    if ((base === undefined) !== (head === undefined)) {
-      return { status: 400, body: { error: "BadRequest", message: "the two commits go together: give both base and head, or neither" } };
-    }
-    return yield* kit.checkRule(root, ruleId, base === undefined || head === undefined ? undefined : { base, head }).pipe(
+    const { range, problem } = rangeParam(params);
+    if (problem !== undefined) return { status: 400, body: { error: "BadRequest", message: problem } };
+    return yield* kit.checkRule(root, ruleId, range).pipe(
       Effect.map((body) => ({ status: 200, body })),
       Effect.catch((e) =>
         Effect.succeed({
