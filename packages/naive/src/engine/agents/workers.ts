@@ -63,7 +63,7 @@ import { validateValue } from "../../records/validate.ts";
 import { writeRecordEffect } from "../../store/record-write.ts";
 import { KEYS, readIdentity } from "../../core/identity.ts";
 import { blobSha } from "../../store/connectors/contract.ts";
-import { catalog } from "../departments.ts";
+import { functionList } from "../function-list.ts";
 import { approve, decisionFile, founderName, merge, notVenturePerson, propose, refusedPerson } from "../decisions.ts";
 import { functionAgent, naivePath } from "./function-spec.ts";
 import { WORKERS, derivedReach, deployerReach, functionOfAgent, narrowWrites, portfolioOf, readWorker, roleReach, workerOfAgent, workerReach } from "./reach.ts";
@@ -76,13 +76,15 @@ import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
 import { artifactAdmission } from "../kinds/document.ts";
 import { roleAdmission } from "../kinds/role.ts";
+import { outOfBalance } from "../kinds/journal-entry.ts";
+import { overpays, PAYMENTS_LOCK, readBill, type BillFacts } from "../kinds/payment.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
 import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
 import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.ts";
 import { nodeId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
-import { atProposed, recordDoors } from "../kinds/record-kind.ts";
+import { atProposed, guarded, recordDoors, type Guard } from "../kinds/record-kind.ts";
 import { draftStates, leaveDraftProblem } from "../record-draft.ts";
 import type { Instant } from "../../../../statechart/src/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
@@ -472,7 +474,7 @@ const isPerson = (dir: string, by: string): boolean => !workerOfAgent(by) && !fu
 
 /** The skills a role may load: a function agent's module skills, or those of the function a role serves. */
 const skillsOf = (role: string, r: Role | undefined): string[] => {
-  const fn = functionOfAgent(role) ?? (r?.function && catalog().some((d) => d.id === r.function) ? r.function : null);
+  const fn = functionOfAgent(role) ?? (r?.function && functionList().some((d) => d.id === r.function) ? r.function : null);
   return fn ? functionAgent(fn).skills.map((s) => s.name) : [];
 };
 
@@ -679,7 +681,7 @@ export function rolePlan(input: RoleInput, ctx: RoleContext): Plan<Role> {
   const base = { id, name: input.name?.trim() || id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "), kind: "agent" as const, status: "temporary" as const, proposed_by: by, created_at: at,
     grantable_classes: [], default_tier: "workhorse" as const, lint_suites: [], verified_by: ctx.portfolio ? by : "founder" };
   if (fn) {
-    if (!catalog().some((d) => d.id === fn)) return no("function", `${fn} is not an id in packages/naive/src/functions/departments.json`);
+    if (!functionList().some((d) => d.id === fn)) return no("function", `${fn} is not an id in packages/naive/src/functions/departments.json`);
     if (ctx.portfolio && !ctx.portfolio.includes(fn)) return no("never-wider", `${fn} is outside ${by}'s portfolio (${ctx.portfolio.join(", ")}), and a lead's role is never wider than its portfolio`);
     return { ok: true, record: { ...base, function: fn, description: input.description?.trim() || `A temporary role ${by} wrote for the ${fn} function.`, skill: `packages/naive/src/roles/${fn}-agent/SKILL.md` } };
   }
@@ -924,6 +926,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 /** The default sponsor of a worker an agent spawns: the venture's founder. */
 export const defaultSponsor = (dir: string): string => founderName(dir);
 
+/** The rules a generated kind's table cannot say, each asked after the table. */
+const GUARDS: ReadonlyMap<string, Guard> = new Map<string, Guard>([
+  ["payment", (before, after, facts) => overpays(before, after, facts as BillFacts | null)],
+  ["journal-entry", outOfBalance],
+]);
+
 /**
  * Registers with the door the decoders of the worker, the target part, the connection, the role, the document and the
  * permission configuration. The router already imports this module, so a
@@ -953,7 +961,12 @@ export function loadAuthority(): void {
   registerLeaveDraft((record, schema, before, after) => leaveDraftProblem(schema, drafts.get(record), before, after));
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
-  for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  for (const [record, door] of recordDoors(BLOCKS)) {
+    const rule = GUARDS.get(record), judged = rule ? guarded(door, rule) : door;
+    registerBlockDecoder(record, (before, after, actor, where) => judged(before, after, actor, where.facts));
+  }
+  // How much a bill still owes is read from the bill and its other payments.
+  registerReader("payment", readBill, PAYMENTS_LOCK);
   // An artifact has no status field, so its door reads who approved it and whether it is published (EE-312).
   registerBlockDecoder("artifact", (before, after, actor) => artifactAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).

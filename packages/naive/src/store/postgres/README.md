@@ -10,7 +10,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 
 | Path | Holds |
 |---|---|
-| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
+| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs with what they wait on and what their model answers used. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
 | [`registered.sql`](./registered.sql) | What a registered test and a registered bet keep. `change` and `decide` ask it before they keep a version or a draft. |
 | [`whose-work.sql`](./whose-work.sql) | Who may write a hand-off, the words of a goal and the pages a record cites. `change` asks it before it keeps an agent's version or draft. |
 | [`as-given.sql`](./as-given.sql) | What a worker, a signing key, a raw source and a time box keep. `change` and `decide` ask it. |
@@ -21,6 +21,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A master record's table keeps one row for each version with the period it held, so there they read the version whose period covers today. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
+| [`lock-lost-twice-test.ts`](./lock-lost-twice-test.ts) | Cuts the engine's connection and lets nothing in for a moment: the engine holds its places again, or ends, within eight seconds. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
 | [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
