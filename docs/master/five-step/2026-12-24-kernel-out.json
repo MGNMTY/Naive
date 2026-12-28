@@ -1,0 +1,102 @@
+{
+  "id": "2026-12-24-kernel-out",
+  "date": "2026-12-24",
+  "about": "Five-step pass that plans taking the shared kernel out of main (EE-539). Preflight reads a build's five-step lines from main, so this entry lands first. Question: which parts of the kernel does anything outside it use? A walk of the imports found 19 files, and one of those only for one function. Delete: the door, the timeline port, durable work, hosts, reads, the kind registry and the relation kind, with their tests and the seven views that describe them, which go to the kernel's own repository. Simplify: what stays is two flat packages, each in the lowest folder that holds both of its users. Accelerate: one script moves the files and rewrites every import. Automate: the dependency rules fail either package when it imports a product.",
+  "lines": [
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "delete",
+      "why": "Nothing outside it uses its door, timeline port, durable work, hosts, reads, registry or relation kind (EE-539). The files that are used move to the two packages below."
+    },
+    {
+      "paths": "packages/effect-base/**",
+      "verdict": "add",
+      "why": "The Effect primitives Naive and Daedalus share move here from the kernel's ports, because neither product may import the other."
+    },
+    {
+      "paths": "packages/statechart/**",
+      "verdict": "add",
+      "why": "The machine, its timers, propagation, the words and the run keys move here from the kernel, because Naive's kinds and Daedalus's kinds both run on them."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The graph of a model's nodes moves in beside its only reader, the checkpoints."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The registry of one business goes, because only tests called it."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
+    },
+    {
+      "paths": "packages/naive/src/terms/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The test that kills a host in the middle of a payment goes with the durable work it tests."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The authority check loses the rule about the kernel's timeline, which no code can append to any more."
+    },
+    {
+      "paths": "packages/naive/importers/**",
+      "verdict": "keep",
+      "why": "The importers that write kinds write the new import."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "The generated tables and cases lose the relation kind, and the comments name the machine's new home. No theorem changes."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. Its rule lists, registries and corpus name the two packages and drop the models that left."
+    },
+    {
+      "paths": "scripts/naive-with-daedalus-test.ts",
+      "verdict": "keep",
+      "why": "Holds the words and kinds of both products together, by the merge of their words instead of the registry."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Drops the steps of the tests that left and names the ones that moved."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the docs that cite a file which moves. Every pinned text is the same."
+    },
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "Lists the two packages in place of the kernel."
+    },
+    {
+      "paths": "scripts/kernel-left-test.ts",
+      "verdict": "add",
+      "why": "Fails when a file of the kernel comes back to this repository, or when one of the two packages that stayed imports a product."
+    }
+  ]
+}

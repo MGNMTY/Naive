@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 | Stakeholder | Concern |
 |---|---|
-| Founder and product owner (Torian) | Businesses adapt Naive without weakening the door, person-only decisions or the gate (section 1). |
+| Founder and product owner (Torian) | Businesses adapt Naive without weakening the door, the business's limits on who decides or the gate (section 1). |
 | A business's developers and scripts | A typed client for the door, the same one the Naive web app and the CLI use (section 4). |
 | A business's operators (function holders) | Configuration may add scrutiny, raise a bar or move work to a person, and never the reverse (section 2). |
 | Maintainers of the Naive platform | Extensions enter as reviewed, bundled code, pass E1 to E4, and are switched on per box by a person (section 6). |
@@ -50,7 +50,7 @@ What this view provides and what it requires, one row per aspect. Required membe
 |---|---|---|
 | Purpose | Three SDKs with separate risk rules, declared variation points, and connectors per record class and industry, so a business adapts Naive without loosening a guarantee. | The one door and signed acts ([B12](../B12-authority-and-threat-model/README.md)). |
 | Function | Typed client reads and signed acts; typed configuration checked against variation points; reviewed extension code that adds kinds, record types, checks and more; connector tags and industry fit per record class. | The membership test (`B5:idea-slot`) and the outside boundary's manifests (section 3). |
-| Authority | A worker may propose and never decide; only a person enables, upgrades, disables or retires an extension; each variation point names the role allowed to change it. | Permissions and signing keys (`B12:permission`, `B12:signing-key`), roles and holdings (`B14:role`). |
+| Authority | A worker may propose, and decides only within a limit the business set (EE-542); only a person enables, upgrades, disables or retires an extension; each variation point names the role allowed to change it. | Permissions and signing keys (`B12:permission`, `B12:signing-key`), roles and holdings (`B14:role`). |
 | Behavior | An extension install moves through available, enabled, upgrading, disabled and retired (`A5:extension-install`). A configuration change is an act through the door, audited and revertible. | Decisions a client proposes wait on a person (`B6:decision`). |
 | Structure | The three SDK definitions, the variation point table (section 2), the connector catalog by record class and NAICS sector (section 3), and one install node per box and extension. | The element contract and its slots (section 2). |
 | Derivation | Industry fit per record class and NAICS code: first-party, connector or none. The module and check nodes of a build plan, derived by the build-method extension (section 7). | Documents compiled from records ([B9](../B9-documents-and-snapshots/README.md)). |
@@ -127,7 +127,7 @@ What a business may configure is declared in code, never in prose.
 These are never variation points, because the product's guarantees rest on them:
 
 - the door and signed acts;
-- person-only decisions;
+- who decides: a person, or Naive within the business's limits (EE-542);
 - the funds check ([B16 section 6.1](../B16-plans-verbs-and-requirements/README.md#61-funded-is-a-gate-and-a-real-check));
 - ownership by rule;
 - the level 1 boundary contract;
@@ -172,7 +172,7 @@ sequenceDiagram
     participant D as door
   end
   S->>D: propose allocation (signed by the script's worker key)
-  Note over D: allocation: none -> proposed; a worker may propose, never decide
+  Note over D: allocation: none -> proposed; no limit covers it, so the worker may only propose
   D-->>P: decision card
   P->>D: decide (passkey-approved session key)
   D->>D: funds check (B16 6.1)
@@ -183,7 +183,7 @@ sequenceDiagram
   end
 ```
 
-- **Failure.** A script that tries to decide is refused by the door, because a worker never decides.
+- **Failure.** A script that tries to decide is refused by the door, because no limit the business set covers the decision (EE-542).
 - **End state.** The item is funded only after a person's decision and a passed funds check.
 
 ## 6. The extension SDK
@@ -276,7 +276,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 | Characteristic | Promise | How it is shown |
 |---|---|---|
-| Security: integrity | Every act enters through the door signed, and a worker never decides. | [Section 4](#4-runtime-view-a-businesss-script-commits-an-allocation-through-the-client-sdk); `B12:permission`. |
+| Security: integrity | Every act enters through the door signed, and a worker decides only within a limit the business set (EE-542). | [Section 4](#4-runtime-view-a-businesss-script-commits-an-allocation-through-the-client-sdk); `B12:permission`. |
 | Functional suitability: correctness | An extension never loosens a guarantee, and no id collides with the core or another extension. | Rules E1 to E4 in [`rules.ts`](../../../packages/naive/src/platform/extensions/rules.ts); nogate.cfg and nomigrate.cfg. |
 | Reliability: recoverability | A disabled extension keeps its nodes read-only and resumes on re-enable; retirement follows a final export. | [Section 6](#6-the-extension-sdk), decision 3; design.cfg. |
 | Maintainability: modifiability | A business changes only declared variation points, and every change is audited and revertible. | [Section 2](#2-variation-points). |

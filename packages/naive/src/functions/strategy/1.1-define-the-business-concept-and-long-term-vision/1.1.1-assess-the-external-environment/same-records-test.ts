@@ -25,7 +25,7 @@ import { type SavedAnswers, startRun } from "../../../../engine/program/start.ts
 import "../../../../router/router.ts";
 import { makeJobTables } from "../../../../store/postgres/jobs.ts";
 import { found, makeTables } from "../../../../store/postgres/tables.ts";
-import { startPostgres } from "../../../../store/postgres/test-server.ts";
+import { startPostgres } from "../../../../store/postgres/postgres-for-tests.ts";
 import { signedIn, signOut } from "../../../../interfaces/signed-in.ts";
 import { NONE_FOUND, program } from "./program.ts";
 

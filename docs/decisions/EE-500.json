@@ -14,18 +14,6 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/kernel/door-and-entry-classes/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/master/kernel/timeline/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
       "target": "docs/master/kernel/models/admit/Admit.tla",
       "root": "repo",
       "expect": "exists"

@@ -20,7 +20,7 @@ Definition: Decides how the business builds or buys its solutions, sets the stan
 | 8.5.1.4 Establish service component criteria | service component criteria |
 | 8.5.1.5 Understand and select reusable service components | each selected outside system declared as a connection (Nango sits behind the connection port; the token stays in the Naive platform's vault) |
 | 8.5.1.6 Maintain service component portfolio | the component portfolio, read from connections and configuration items |
-| 8.5.1.7 Establish development standards exception governance | exceptions to standards, as requests to Risk and compliance |
+| 8.5.1.7 Establish development standards exception governance | exceptions to standards, as requests to the function that wrote the policy; for one of IT's own, IT's own activity decides with no request |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
