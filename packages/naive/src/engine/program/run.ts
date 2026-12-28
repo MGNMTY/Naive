@@ -65,8 +65,9 @@ import { checkedIn, stillWaits } from "./looked-at.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { isAnsweredBy } from "./request-id.ts";
 import { Request } from "../../records/types/request.record.ts";
+import { askedBy, joinRequest } from "../../records/request-join.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
-import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
+import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
   DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
@@ -375,6 +376,13 @@ const asked = (c: Carried, place: string, act: Act | undefined, r: Rec): boolean
 /** Whether a record is the one that is wanted: any record when nothing is named. Pure. */
 const isAbout = (about: string | undefined, act: Act | undefined, r: Rec): boolean => about === undefined || (act?.act === "create" ? aboutOf(act, r) : r.id) === about;
 
+/** The open request that is there with this ask joined to it, or null when the ask is no request, joins nothing or already did. Pure. */
+const joinedAsk = (act: Act, there: Rec | undefined, ask: Rec, run: string): Rec["value"] | null => {
+  if (act.act !== "create" || act.record.id !== Request.id || there?.id !== ask.id) return null;
+  const first = there.value as unknown as Asked, next = ask.value as unknown as Asked;
+  return first.status === "requested" && next.status === "requested" && first.wants === next.wants && !askedBy(first, next.from) ? { ...joinRequest(first, next, run) } : null;
+};
+
 /** The longest reason kept from a judge, in characters. */
 const MOST_WHY = 300;
 /** The answer a judge opened with, when its first word is one of `answers` and stands alone, and what it said after it. Pure. */
@@ -621,6 +629,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
+        let joined: Rec["value"] | null = null;
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -643,7 +652,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             const asked = read.find((r) => r.id === rec.id)?.value;
             // A run picked up again after a person's write stopped between two steps finds their own step, and goes on from it.
             const midway = person !== undefined && stepsBetween(type, asked, rec.value).some((step) => JSON.stringify(step) === JSON.stringify(was?.value));
-            const answer: ActAnswer = midway ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
+            // A request another element raised is not made twice: this ask joins it, so the owner answers both at once (EE-345).
+            joined = person === undefined && was?.held === undefined ? joinedAsk(act, was, rec, run) : null;
+            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
             const elsewhere = raisedElsewhere(act, was?.value, task);
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
@@ -653,7 +664,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           }
         }
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
-        let last = rec.value;
+        let last = joined ?? rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
           const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
           if (sign.ok === false) return { ok: false, error: sign.error };
