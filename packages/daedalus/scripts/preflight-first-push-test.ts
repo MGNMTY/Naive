@@ -218,3 +218,17 @@ test("GitHub can't be read, its log lacks the branch's beginning, or a push is g
   gone.log.unshift({ before: "0".repeat(40), after: "1".repeat(40), timestamp: new Date((NOW - MINUTE) * 1000).toISOString(), activity_type: "branch_creation" });
   for (const b of [down, cut, gone]) { const r = b.check(); assert.equal(r.status, 2, r.text); }
 });
+test("the test went up alone and the code after it, but the commit the record names was made later beside the code and merged in: refused", () => {
+  const b = repository();
+  const alone = b.commit(0, { [BODY]: EMPTY, [TEST]: ASSERT });
+  b.push(MINUTE);
+  const code = b.commit(10 * MINUTE, { [BODY]: BUILT });
+  b.push(11 * MINUTE);
+  b.git(["switch", "--quiet", "--create", "aside", alone]);
+  const s = b.commit(30 * MINUTE, b.record(""));
+  b.git(["switch", "--quiet", "build"]);
+  b.git(["merge", "--quiet", "--no-edit", "aside"]);
+  b.commit(31 * MINUTE, b.record(s));
+  b.push(32 * MINUTE);
+  refused(b.check(), new RegExp(`${code.slice(0, 9)}.*before ${s.slice(0, 9)}`));
+});
