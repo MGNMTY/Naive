@@ -167,19 +167,22 @@ try {
   Object.assign(process.env, { NAIVE_MODEL: "m", NAIVE_MODEL_BASE_URL: "http://127.0.0.1:9" });
   expect("with a model named, what is due may start and no agent command is needed", (Reflect.deleteProperty(process.env, "NAIVE_AGENT_CMD"), runSync(planFor(dir, t4)).some((s) => s.action === "start")));
   for (const k of ["NAIVE_MODEL", "NAIVE_MODEL_BASE_URL"]) Reflect.deleteProperty(process.env, k);
-  // The observed runner records its own run (EE-256): the loop records only a start that did not run.
+  // The program runner records its own run (EE-256): the loop records only a start that left no line in the run log.
   const runsBefore = runSync(readRuns(dir)).length;
-  const own = runSync(tick(dir, t4, { start: Object.assign((_d: string, s: LoopStep) => { started.push(s.workflow); return 1; }, { records: true }), max: 1, clock: () => t4 }));
-  expect("a starter that records its own run is not recorded again by the loop, and the default starter is one", startAgent.records === true && own.filter((s) => s.did === "started-failed").length === 1 && runSync(readRuns(dir)).length === runsBefore, own.map((s) => [s.workflow, s.did]));
+  const own = runSync(tick(dir, t4, { start: Object.assign((d: string, s: LoopStep) => { started.push(s.workflow); runSync(recordRun(d, { workflow: s.workflow, at: t4, outcome: "failed", by: s.role })); return 1; }, { records: true }), max: 1, clock: () => t4 }));
+  expect("a starter that records its own run is not recorded again by the loop, and the default starter is one", startAgent.records === true && own.filter((s) => s.did === "started-failed").length === 1 && runSync(readRuns(dir)).length === runsBefore + 1, own.map((s) => [s.workflow, s.did]));
   // Retries inside a tick (EE-183). Naive's priors are seconds (packages/naive/src/engine/loop.json); this venture
   // sets its own, so the waits here are milliseconds. A tick with a refused start waits, so it is run with runPromise.
   const cfgFile = join(dir, "naive.config.json");
   const withRetry = (retry: Partial<RetryConfig>) => { const c = JSON.parse(readFileSync(cfgFile, "utf8")) as { loops: LoopConfig }; writeFileSync(cfgFile, JSON.stringify({ ...c, loops: { ...c.loops, retry } }, null, 2)); };
   withRetry({ attempts: 3, first: "1 millis", cap: "1 millis" });
   expect("Naive's priors are the retry schedule a venture starts from, and the venture's own lines win", runSync(shippedRetry()).attempts === 3 && runSync(shippedRetry()).first === "5 seconds" && runSync(retryFor(dir)).first === "1 millis", runSync(retryFor(dir)));
+  // That run failed, so the loop asks about it, and a person's yes is what lets the next tick start it.
+  const failedOnce = own.find((x) => x.did === "started-failed")?.workflow ?? "", asks = by(runSync(tick(dir, t4, { start: ok, max: 0, clock: () => t4 })))[failedOnce];
+  expect("a run that recorded itself failed is asked about before it starts again", asks?.did === "asked" && approve(dir, asks.decision ?? "", { by: "Ada", answer: "start" }).ok, asks);
   let refused = 0;
   await runPromise(tick(dir, t4, { start: Object.assign(() => { refused++; return 3; }, { records: true }), max: 1, clock: () => t4 }));
-  expect("a start that did not run (exit 3) is asked again up to the bound, and is then recorded by the loop as failed", refused === 3 && runSync(readRuns(dir)).length === runsBefore + 1 && runSync(readRuns(dir)).at(-1)?.outcome === "failed", refused);
+  expect("a start that did not run (exit 3) is asked again up to the bound, and is then recorded by the loop as failed", refused === 3 && runSync(readRuns(dir)).length === runsBefore + 2 && runSync(readRuns(dir)).at(-1)?.outcome === "failed", refused);
   // Another process already runs the workflow (a person's naive workflow run): the runner refuses the loop's start
   // with exit 5, so the loop records nothing and reports it apart from a failed start (WorkflowRun.tla, Claim).
   // A month on, strategy/1.3.6 (done at t4) is due again, and the other program's last run failed, so it is asked about.

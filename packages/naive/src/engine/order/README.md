@@ -41,7 +41,9 @@ flowchart LR
 | A message or a time, in the way or on the edge of a task | Goes on when it comes. On an edge, it ends the task. |
 | An error on the edge of a service task | Taken when the step is turned down. |
 
-Every other part is refused by its id, before a run begins. So is a chart with a circle nobody can leave, a step nothing leads to, or ways side by side that do not meet.
+Every other part is refused by its id, before a run begins.
+So is a part that points at something Naive does not run, such as an operation. A message that is named apart from its event, or an error with its own code, is refused too: a message goes by the id of its event, and an error is any error.
+So is a chart with a circle nobody can leave, a step nothing leads to, or ways side by side that do not meet.
 
 ## Run and test
 
