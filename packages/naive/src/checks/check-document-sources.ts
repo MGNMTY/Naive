@@ -186,19 +186,22 @@ export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => 
 /** The touched entries left to a person. They are asked for once all the same. Pure. */
 export const toAsk = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand !== undefined);
 
-export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly by_hand?: boolean };
+/** What came of one entry. `stranger` when what came holds none of its headings, so it may not be the document at all. */
+export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly stranger?: boolean; readonly by_hand?: boolean };
 /** Opens one entry's source and looks for each heading. */
 export const readEntry = Effect.fn("readEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
   const came = (found: number, problem: string | null): Read => ({ activity: e.activity, url: e.url, found, of: e.headings.length, problem });
   const answer = yield* (yield* Opener).open(e.url);
   if (answer._tag === "Refuses") return came(0, `the source ${answer.why}. Cite one a program can open, or mark it by_hand: "${BY_HAND[0]}"`);
   if (answer._tag === "Missing") return { ...came(0, `the source ${answer.why}`), silent: answer.silent === true };
-  const text = yield* sourceText(answer.bytes).pipe(Effect.map((t) => ({ text: plain(t), why: "" })), Effect.catch((err) => Effect.succeed({ text: null, why: String(err.cause) })));
+  const text = yield* sourceText(answer.bytes).pipe(Effect.map((t) => ({ text: plain(t), begins: t.replace(/\s+/g, " ").trim().slice(0, 80), why: "" })), Effect.catch((err) => Effect.succeed({ text: null, begins: "", why: String(err.cause) })));
   if (text.text === null) return came(0, `the source is damaged: ${text.why}`);
   const { text: held } = text;
   if (held === "") return came(0, `the source is a picture, or a page with no text in it. Cite one with text, or mark it by_hand: "${BY_HAND[1]}"`);
   const lacks = e.headings.filter((h) => !held.includes(plain(h)));
-  return came(e.headings.length - lacks.length, lacks.length ? `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}` : null);
+  const says = `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}`;
+  if (lacks.length === e.headings.length) return { ...came(0, `${says}. What came begins "${text.begins}"`), stranger: true };
+  return came(e.headings.length - lacks.length, lacks.length ? says : null);
 });
 
 /**
@@ -211,13 +214,13 @@ export const askEntry = Effect.fn("askEntry")(function* (e: Entry): Effect.fn.Re
   return excused ? { ...r, by_hand: true, problem: null } : r;
 });
 
-/** Opens every entry's source, eight at a time. The ones whose site gave no answer are asked for once more after a pause. */
+/** Opens every entry's source, eight at a time. The ones whose site gave no answer, or one with none of the headings, are asked for once more after a pause. */
 export const readEntries = Effect.fn("readEntries")(function* (entries: readonly Entry[], pause: Duration.Input = "25 seconds"): Effect.fn.Return<readonly Read[], never, "naive/checks/Opener"> {
   const first = yield* Effect.forEach(entries, readEntry, { concurrency: 8 });
-  const silent = entries.filter((_, i) => first[i]?.silent === true);
-  if (!silent.length) return first;
+  const again = entries.filter((_, i) => first[i]?.silent === true || first[i]?.stranger === true);
+  if (!again.length) return first;
   yield* Effect.sleep(pause);
-  const second = new Map((yield* Effect.forEach(silent, readEntry, { concurrency: 2 })).map((r) => [r.activity, r]));
+  const second = new Map((yield* Effect.forEach(again, readEntry, { concurrency: 2 })).map((r) => [r.activity, r]));
   return first.map((r) => second.get(r.activity) ?? r);
 });
 
