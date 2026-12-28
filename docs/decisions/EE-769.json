@@ -1,0 +1,33 @@
+{
+  "id": "EE-769",
+  "date": "2026-12-28",
+  "decision": "Torian's answers to twelve builds of tests and repairs are written down here, so that each build record can name a decision anybody can read instead of a chat message.\n\nWhat Torian agreed: (1) The nine drafts of overnight tests, one of which also makes Naive keep every metric reading. (2) A late addition to a metric's source makes its reading stale. (3) A level 1 proof that leaves out the level is refused. (4) The corrected source numbers in the specifications of pull requests 1870, 1872 and 1805.\n\nWhat the agents added, and Torian has not answered by itself: (1) Which nine drafts the question meant. They are pull requests 1798, 1799, 1800, 1801, 1802, 1803, 1804, 1806 and 1811, and 1806 is the one that keeps the readings. (2) Pull request 1870 carries out the answer on late additions, and 1872 the answer on level 1 proofs. (3) The records of the nine drafts, 1870, 1872 and 1805 name this decision as their agreement. EE-628 and EE-701 stay the decisions 1805 carries out.\n\nWhat stays as it was: every other rule for a merge holds for these builds. Each record still says openly how its tests and its code were committed, as EE-698 asks. A locked test is still not edited.",
+  "why": "The independent reviewer reads the repository and not the chat, so a record that points only to a chat message can't be settled.\n\nOn the nine drafts: Torian was asked on 2026-12-26 at 16:57Z, as number 4 of a list: \"Do you agree to the nine drafts of overnight tests? One of them also makes Naive keep every metric reading.\" (cmsg_01TRojivaFzywKqAKrsycdv8F5nvM9CpcmtvQ5D6q6BUGh). At 17:27Z it was asked again as number 6 of a list that says \"I recommend yes to all\": \"Do you agree to the nine drafts of overnight tests?\" (cmsg_01TRojivaFzywKqAKrsycdv86D1aUnsxCFHYygZ6K3eJLe). At 17:40Z Torian answered: \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf).\n\nOn late additions and level 1 proofs: a post of 2026-12-26 at 15:51Z listed under its point A: \"A late addition to a metric's source makes its reading stale.\" and \"A level 1 proof that leaves out the level is refused.\", and said \"I recommend yes to A, B and C.\" (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti). At 16:20Z the agent asked: \"Do you agree to points A to C in\" that post (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2). At 16:24Z Torian answered: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3).\n\nOn the source numbers: a card of 2026-12-27 at 17:13Z asked: \"Agree to corrected source numbers in the specifications of 1870, 1872 and 1805?\" It gave as its reason: \"Only the source seven cases cite changed: our decision numbers were taken by others. No rule, test or behavior differs from what you agreed, but a new check wants your yes.\" At 17:28Z Torian chose \"Yes, agree to all three\" (cmsg_01TRojivaFzywKqAKrsycdv8RYq3sktWESqgLPDC7LSeix).",
+  "status": "in-force",
+  "related": [
+    "EE-348",
+    "EE-558",
+    "EE-628",
+    "EE-698",
+    "EE-701"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-698.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build other than the twelve named here gives this decision as its agreement, or one of the twelve changes what was agreed and still names it.",
+    "owner": "F-master"
+  }
+}
