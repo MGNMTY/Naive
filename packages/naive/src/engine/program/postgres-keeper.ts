@@ -18,6 +18,7 @@ import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
 import { type Read, Records, type RecordsShape, type Session, sha256, type Value } from "../../store/postgres/records.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import { namedGivers } from "../../records/reason-givers.ts";
 import type { DecisionRecord as Decision, Venture } from "../../records/types/records.d.ts";
 import { signedAs } from "../decisions.ts";
 import { decisionAdmission } from "../kinds/decision.ts";
@@ -71,18 +72,20 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     return true;
   }).pipe(Effect.mapError(told));
 
-  /** What a write was worked out from: the exact versions its names stand for, and the drafts. One that is no version here is an error, never left out. */
+  /** What a write was worked out from: the exact versions its names stand for, and the drafts. A draft that is live by now stands for the record it became. One that is no version here is an error, never left out. */
   const restsOn = Effect.fnUntraced(function* (from: readonly string[]) {
     const reads: Read[] = [], builtOn: Omit<Read, "n">[] = [], open = from.some((f) => !f.includes("@")) ? yield* records.waiting(run) : [];
     for (const f of new Set(from)) {
       const cut = f.lastIndexOf("@");
-      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); continue; }
+      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); else reads.push(...yield* became(f)); continue; }
       const { type, id } = namedBy(f.slice(0, cut)), was = (yield* records.history(run, type, id)).findLast((k) => versionOf(k.value) === f.slice(cut + 1));
       if (!was) return yield* new Refused({ rule: "not-read", message: `${f} is no version of a record here, so nothing is written from it` });
       reads.push({ type, id, n: was.n });
     }
     return { reads, builtOn };
   });
+  /** The version of the record a draft became: the one a yes to it made, else the newest, for a draft that waited only for others. None for a draft that became no record, or that this person may not see. */
+  const became = (draft: string) => records.as(run, sql<Read>`select d.type, d.id, v.n from draft d join version v on v.business = d.business and v.type = d.type and v.id = d.id where d.draft::text = ${draft} and d.verdict <> 'no' order by (v.draft = d.draft) desc nulls last, v.n desc limit 1`);
   const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
 
   const newestOf = (who: Session, type: string, id: string) => Effect.map(records.list(who, type), (rs) => rs.find((r) => r.id === id)?.value);
@@ -114,11 +117,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   });
 
   const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
-    const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
+    const type = typeAt(place), theirs = by.person !== undefined;
     if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
     const who = theirs ? person : speaking(by.actor), why = yield* cannot(type, rec, theirs);
     if (why !== null) return { ok: false, error: why };
     const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
+    // Each reason on a decision says who gave it, and that is written here, whatever the writer sent (EE-031, EE-683).
+    const stands = type === DecisionRecord.id ? [yield* newestOf(who, type, rec.id), draft?.value].filter((v) => v !== undefined) : null;
+    const value = (stands ? namedGivers(rec.value, stands, theirs ? { kind: "person", id: person.person } : { kind: "agent", id: by.actor }) : rec.value) as Value;
     if (draft) {
       yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
       return { ok: true };

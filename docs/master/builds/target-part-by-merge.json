@@ -39,6 +39,14 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/target-merge-test.ts"
     ],
-    "agreed_by": "EE-748"
+    "agreed_by": "EE-748",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/target-merge-test.ts",
+        "at": "b4725571f9512e0d8d7640c9d3b7e5b93ca06b08",
+        "what": "A wrong example (EE-689): an agent put forward the whole of a target, which EE-749 does not allow. The founder puts it forward instead. Every case and every assertion stays, so the test asks for as much as before.",
+        "agreed_by": "EE-749"
+      }
+    ]
   }
 }
