@@ -21,12 +21,12 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L34-L53) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L274-L277) puts them before a task that names their type.
-- `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L679-L682) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L1007-L1011) holds an agent's write that names one still waiting.
-- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L914-L932) leaves out a draft whose base is not accepted.
-- `No`, which `Follows` decides: [`takeBack` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L508-L522) ends the draft and all that rests on it. With `Keeps`, a person task that says `turnedDown: "keep"` has the run write the no into its draft instead, and its `only` is what `Rewrites` stands for.
-- `Release`: [`follow` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L529-L560) finds what waits for nothing any more, and writes it through the door.
-- `Exit`, which `LiveOnly` decides: [`liveFacts` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L498) is all a guard or a check is given.
+- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L34-L53) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L275-L278) puts them before a task that names their type.
+- `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L704-L707) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L1011-L1015) holds an agent's write that names one still waiting.
+- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L942-L960) leaves out a draft whose base is not accepted.
+- `No`, which `Follows` decides: [`takeBack` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L516-L530) ends the draft and all that rests on it. With `Keeps`, a person task that says `turnedDown: "keep"` has the run write the no into its draft instead, and its `only` is what `Rewrites` stands for.
+- `Release`: [`follow` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L537-L568) finds what waits for nothing any more, and writes it through the door.
+- `Exit`, which `LiveOnly` decides: [`liveFacts` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L506) is all a guard or a check is given.
 
 ## One order, three tasks, one question (the held-chain bug paths)
 
