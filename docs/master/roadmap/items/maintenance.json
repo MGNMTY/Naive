@@ -169,6 +169,7 @@
     "read-back-test-waits",
     "done-suite-plan",
     "done-suite",
+    "document-registers",
     "chart-refuses-references",
     "main-tests-once",
     "target-proposed-by-part",
