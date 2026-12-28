@@ -49,9 +49,11 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
 
   for (const report of reports) {
     const ruleIndex = indexFor(report.id);
-    const level: Result.level = report.ok ? "none" : failLevel(report.severity);
+    // An advisory rule that found something is still `ok` to the dispatch; its exit code says what it found.
+    const failed = !report.ok || report.exitCode !== 0;
+    const level: Result.level = failed ? failLevel(report.severity) : "none";
     const built = new SarifResultBuilder().initSimple({ level, messageText: report.summary, ruleId: report.id });
-    built.result.kind = report.ok ? "pass" : "fail";
+    built.result.kind = failed ? "fail" : "pass";
     built.result.ruleIndex = ruleIndex;
     built.result.properties = {
       [WHOLE_RUN]: true,
