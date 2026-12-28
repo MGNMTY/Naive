@@ -4,12 +4,13 @@
 //   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--proof-head <ref>]
 //
 // Gate 6 proves that the tests fail at the first commit a record names and pass at the head. Finished work cut into two
-// commits passes that too. Counted on 2026-12-28, 75 of 108 open builds had been made so.
+// commits passes that too. Counted on 2026-12-28, 74 of 107 open builds had been made so.
 //
 // Git shows three signs of it, and each refuses the build:
 //   1. in one go: the first commit and the code are SECONDS apart or less, by the author's dates, which a rebase keeps;
 //   2. put back: a file of the code stands in its finished form in a commit from before the first one;
-//   3. beside: no code follows the first commit on its own line, because a merge brought it.
+//   3. beside: no code follows the first commit on its own line, because a merge brought it or it was there before.
+//      A change that holds no code at all is an open build nobody has built, and shows no sign.
 //
 // The builds that existed when Torian answered (2026-12-28 04:38Z) are in LIST. Such a build merges when its record names
 // EE-698 and says openly that the code came first, in `no_design` or in `code_came_first`. The list is read on the base,
@@ -70,16 +71,19 @@ export function readCommits(log: string): Commit[] {
 
 /**
  * The sign that the first commit was made after the code, or undefined. `before` holds the commits up to and with the
- * first one that main does not hold, `later` the ones that stand on it, oldest first. Pure.
+ * first one that main does not hold, `later` the ones that stand on it, oldest first, `beside` the rest of the change. Pure.
  */
-export function lateSign(first: string, before: readonly Commit[], later: readonly Commit[]): string | undefined {
+export function lateSign(first: string, before: readonly Commit[], later: readonly Commit[], beside: readonly Commit[]): string | undefined {
   const own = later.filter((c) => c.parents.length === 1);
   const skeleton = before.find((c) => c.sha === first);
   // A build of tests alone has no code: its own files are then what follows the first commit.
   const codeIn = (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f) && !isTest(f));
   const workIn = own.some((c) => codeIn(c).length > 0) ? codeIn : (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f));
   const code = own.filter((c) => workIn(c).length > 0);
-  if (code.length === 0) return `no code follows ${first.slice(0, 9)} on its own line: it was made after finished code, or put beside it and merged with it`;
+  if (code.length === 0) {
+    if (![...before, ...beside].some((c) => c.sha !== first && c.parents.length === 1 && codeIn(c).length > 0)) return undefined;
+    return `no code follows ${first.slice(0, 9)} on its own line: it was made after finished code, or put beside it and merged with it`;
+  }
   for (const c of code) {
     for (const file of workIn(c)) {
       const blob = c.files.get(file)!;
@@ -131,7 +135,9 @@ export const firstCommits = Effect.fn("preflight.firstCommits")(function* (
     if (decided.some((d) => d?.status === "in-force")) continue;
     const before = yield* commits(root, [skeleton, `^${base}`]);
     const later = yield* commits(root, [`--ancestry-path=${skeleton}`, `${skeleton}..${target}`, `^${base}`]);
-    const sign = lateSign(skeleton, before, later.reverse());
+    const read = new Set([...before, ...later].map((c) => c.sha));
+    const beside = (yield* commits(root, [target, `^${base}`])).filter((c) => !read.has(c.sha));
+    const sign = lateSign(skeleton, before, later.reverse(), beside);
     if (sign !== undefined) out.push({ build: id, passes: false, says: names ? `${sign}, and it is not on the list ${DECISION} closed` : sign });
   }
   return out;

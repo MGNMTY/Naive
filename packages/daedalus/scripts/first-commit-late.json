@@ -90,7 +90,6 @@
     "unused-code",
     "unused-record-types",
     "version-beside",
-    "view-parts",
     "waits-past-a-person",
     "worker-end-settled"
   ]
