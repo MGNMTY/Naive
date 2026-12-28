@@ -1,5 +1,5 @@
 {
-  "says": "Record schemas that could hold a contact detail when check-contact-details.ts was built (EE-412). This list may only shrink: fix a schema and run the check with --fix.",
+  "says": "Record schemas that could hold a contact detail when check-contact-details.ts was built (EE-563). This list may only shrink: fix a schema and run the check with --fix.",
   "findings": [
     "packages/naive/src/records/data-master.schema.json open /"
   ]

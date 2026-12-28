@@ -1,4 +1,4 @@
-// Contact details never enter a box (EE-412, the authority view part 5.3). This check reads every record type's JSON
+// Contact details never enter a record (EE-563, the authority view part 5.3). This check reads every record type's JSON
 // Schema in the product and finds the ways a contact detail could be stored as a field of a record:
 //
 //   field   a property, at any depth, whose name is a contact detail (CONTACT_FIELD: email, phone, mobile, fax,
