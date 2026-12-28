@@ -54,7 +54,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/handoff-brief-test.ts"
     ],
-    "skeleton": "37bb1821552bbbe7de5b93e462c69b488b344bc9",
+    "skeleton": "8f76824fb3b998907c541e265216113b47cb4359",
     "frozen": [
       "packages/naive/src/store/postgres/handoff-brief-test.ts"
     ],
