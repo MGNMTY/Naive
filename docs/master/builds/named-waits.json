@@ -62,7 +62,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-named-waits-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "25fb552e2ec79e8e503bc1c60d5e54d149c504ac",
     "frozen": [
       "packages/naive/src/checks/check-programs-named-waits-test.ts"
     ],
