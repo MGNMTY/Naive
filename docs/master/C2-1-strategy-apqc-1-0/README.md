@@ -386,6 +386,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
 
 ## Folded out of this view
-- The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except the owner named (1.1) and the mission route (a section of business-strategy.json).
+- What replaced the light fold's sections is on [the page beside this README](contract-details.md#the-light-folds-sections).
 - Moved level 2 definitions, level 3 process contracts, and the generated contract table word for word to [processes.md](processes.md).
 - Moved `## 1. The tree` and `## 6. Requests (B8), replacing every handoff` word for word to [contract-details.md](contract-details.md) to keep this view README under the 32 KB budget.
