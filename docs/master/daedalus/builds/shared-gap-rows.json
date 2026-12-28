@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-341",
-    "EE-603"
+    "EE-603",
+    "EE-698"
   ],
-  "no_design": "It adds no part of its own: the gap table check reads one shared table for the record types built from a schema's lifecycle, and asks each type only for the questions its own lifecycle leaves open. The skeleton commit was made after the code existed, and git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; the sentence was added on 2026-12-28 under the rule of EE-698.",
+  "no_design": "It adds no part of its own: the gap table check reads one shared table for the record types built from a schema's lifecycle, and asks each type only for the questions its own lifecycle leaves open. The skeleton commit was made after the code existed. Times on #1931's branch, all 2026-12-26: the skeleton f63069882 was committed at 18:21:35Z, and the code 21e59ad7f has 18:19:18Z as its author time. Git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; it was added on 2026-12-28 under the rule of EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],

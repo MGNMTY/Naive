@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-483",
-    "EE-283"
+    "EE-283",
+    "EE-698"
   ],
-  "no_design": "It adds no part of its own: four optional fields on three record types that exist, so two strategy documents can draw on them. The skeleton commit was made after the code existed, and git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; the sentence was added on 2026-12-28 under the rule of EE-698.",
+  "no_design": "It adds no part of its own: four optional fields on three record types that exist, so two strategy documents can draw on them. The skeleton commit was made after the code existed. Commit times on #1862's branch, all 2026-12-26: the skeleton 9f9d9c4d6 at 08:38:33Z, the code ba9f38a86 at 08:38:35Z. Git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; it was added on 2026-12-28 under the rule of EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],

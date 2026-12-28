@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-542"
+    "EE-542",
+    "EE-698"
   ],
-  "no_design": "It adds no part of the product: three tests that start the web service share one helper. The skeleton commit was made after the code existed, and git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; the sentence was added on 2026-12-28 under the rule of EE-698.",
+  "no_design": "It adds no part of the product: three tests that start the web service share one helper. The skeleton commit was made after the code existed. Commit times on #1864's branch: the skeleton 31501b9b7 and the code 4fb78a7f1 both at 2026-12-26 15:45:28Z. Git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; it was added on 2026-12-28 under the rule of EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],
