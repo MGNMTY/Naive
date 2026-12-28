@@ -9,7 +9,6 @@
     "EE-305"
   ],
   "no_design": "a fix: the rule and its model are on main for decision records (docs/master/B6-decisions/models/decision-merge/DecisionRace.tla), build record-move-compared holds the router's records to it, and these are the commands that write a record outside the router and left the same compare out",
-  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [],

@@ -10,7 +10,6 @@
     "EE-483"
   ],
   "no_design": "one naming rule Torian agreed on 2026-12-26 (question 9 of cmsg_01TRojivaFzywKqAKrsycdv8EcXsHxiu4J2iq53r7YixY3): the request keeps its states, its lifecycle and its model (docs/master/B8-inputs-import-fail-request/models/import-request/ImportRequest.tla, OneRequest), and no record type or kind is added",
-  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [],
