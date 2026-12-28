@@ -7,7 +7,8 @@
 // check holds it to two kinds of source. The manifests are every package.json git tracks, tools/repos/ left out as vendored
 // source: each name in dependencies, devDependencies, peerDependencies, optionalDependencies and engines, except a
 // package of this repository that another names (naive-framework in company/site/). The pin files are the ones PINS lists:
-// the Lean toolchain, the Lean libraries lakefile.toml requires and the tla2tools jar packages/daedalus/scripts/tla.ts pins.
+// the Lean toolchain, the Lean libraries lakefile.toml requires, the tla2tools jar packages/daedalus/scripts/tla.ts pins,
+// and Postgres twice: the version the database tests accept and the image the site job of test.yml starts.
 //
 // Its rules, each pure so a test breaks it on a copy:
 //   unlisted   a name a manifest or pin file holds is not in the register
@@ -71,6 +72,13 @@ export const PINS: readonly Pin[] = [
     const version = /TLA2TOOLS_PIN\s*=\s*\{[^}]*?\bversion:\s*"([^"]+)"/.exec(text)?.[1];
     return version ? [{ name: "tla+", version }] : [];
   } },
+  // POSTGRES_VERSION: the one major version the database tests run on.
+  { path: "packages/naive/src/store/postgres/postgres-for-tests.ts", read: (text) => {
+    const version = /\bPOSTGRES_VERSION\s*=\s*"([^"]+)"/.exec(text)?.[1];
+    return version ? [{ name: "postgres", version }] : [];
+  } },
+  // "image: postgres:18": the server the site job starts, by its tag.
+  { path: ".github/workflows/test.yml", read: (text) => [...text.matchAll(/^\s*image:\s*["']?postgres:([^\s"']+)/gm)].map((m) => ({ name: "postgres", version: m[1]! })) },
 ];
 
 /** What the check knows exists: the view ids of docs/master and the standards catalog ids. */
