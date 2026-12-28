@@ -1,0 +1,54 @@
+{
+  "id": "supply-chain-field-labels",
+  "realizes": [
+    "C2.4"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-300",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own. Seven fields that Supply Chain's register adds are named like a state and are labels, so each stands in the list of things that are not on the graph, with its reason. A procurement plan may also be a sourcing plan, and a shipment a transfer between two places of the business. This record was written after the work: the code came first, and the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-300",
+        "case": "a label takes a word outside its list, or misses one of them",
+        "test": "packages/naive/src/records/supply-chain-labels-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "a label is listed without a reason, as something not built, or as covered by a kind",
+        "test": "packages/naive/src/records/supply-chain-labels-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "a record's own moves are made on a label",
+        "test": "packages/naive/src/records/supply-chain-labels-test.ts"
+      },
+      {
+        "source": "C2.4",
+        "case": "a sourcing plan or a transfer is refused, or a kind or direction nobody defined is taken",
+        "test": "packages/naive/src/records/supply-chain-labels-test.ts"
+      },
+      {
+        "source": "C2.4",
+        "case": "a record written before the fields existed no longer holds",
+        "test": "packages/naive/src/records/supply-chain-labels-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/supply-chain-labels-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/supply-chain-labels-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
