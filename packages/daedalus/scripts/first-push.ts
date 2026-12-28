@@ -93,7 +93,8 @@ export const firstPushes = Effect.fn("preflight.firstPushes")(function* (
   const pushes = yield* pushesOf(root, repo, head.ref);
   for (const { id, path, skeleton } of asked) {
     const first = skeleton!, short = first.slice(0, 9);
-    const own = yield* commits(root, [`--ancestry-path=${first}`, `${first}..${target}`, `^${base}`]);
+    // Every commit of the change that is not below the first one, also one that a merge brought in beside it.
+    const own = yield* commits(root, [target, `^${first}`, `^${base}`]);
     const code = new Set(own.filter((c) => c.parents.length === 1).flatMap((c) => [...c.files.keys()].filter(isCode)));
     const seen = yield* firstThatMatters(root, base, first, code, pushes);
     if (seen === undefined) { out.push({ build: id, verdict: "refused", says: `no push of ${head.ref} held ${short}` }); continue; }

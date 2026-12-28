@@ -80,6 +80,14 @@
     "frozen": [
       "packages/daedalus/scripts/preflight-first-push-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/preflight-first-push-test.ts",
+        "at": "153b6f98ba75c8c148d7abc7966bbfdd103af74e",
+        "what": "One case is new: the test went up alone, but the commit the record names was made after the code, beside it, and merged in. It is refused. No case asks for less than before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
