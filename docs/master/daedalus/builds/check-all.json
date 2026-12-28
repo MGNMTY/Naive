@@ -1,0 +1,95 @@
+{
+ "id": "check-all",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-check-all",
+ "no_design": "It adds one capability to the table the three ports are rendered from, and one effect of the kit that runs each rule through the existing dispatch and hands the reports to the existing mapping. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "decisions": [
+  "EE-730",
+  "EE-734",
+  "EE-757",
+  "EE-424",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-424",
+    "case": "the capability is in the table once, for an agent, writing nothing, and each port names it from the table",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "every rule in force is run once, in the registry's order",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "when every rule passes, the log holds one passing result for each rule that ran",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a rule that fails is a failing result at the rule's level, and the rules after it still run",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a rule whose program does not start has no result and is written as a rule that could not run, and the others still run",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a rule that exits with a status that is neither pass nor fail could not run: it is never read as a pass",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a rule that has no command to run is written as a rule that could not run",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "the log says which Daedalus wrote it: the tool's version is the kit's own",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "the log has the shape of OASIS's schema, whatever the rules did",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "the assurance case is read from this log: a failed rule's claim is defeated and a rule that could not run needs support",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-424",
+    "case": "the MCP tool gives the same log",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-424",
+    "case": "the HTTP port gives the same log at the path the table renders",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   },
+   {
+    "source": "EE-424",
+    "case": "the command line prints the log and nothing else, and its exit says whether a rule a change must pass failed or could not run",
+    "test": "packages/daedalus/src/ports/check-all-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/ports/check-all-test.ts"
+  ],
+  "skeleton": "",
+  "frozen": [
+   "packages/daedalus/src/ports/check-all-test.ts"
+  ],
+  "agreed_by": "EE-730"
+ }
+}

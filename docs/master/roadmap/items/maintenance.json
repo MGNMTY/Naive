@@ -151,7 +151,8 @@
     "sarif-validator-check",
     "sarif-located-findings",
     "sarif-schema-check",
-    "assurance-claims"
+    "assurance-claims",
+    "check-all"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
