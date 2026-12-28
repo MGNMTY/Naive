@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-before-push-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "before-push",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/before-push",
+      "design.cfg"
+    ],
+    "about": "before-push/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-before-push-anycommit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "before-push",
+      "cfg": "anycommit.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/before-push",
+      "anycommit.cfg"
+    ],
+    "about": "before-push/anycommit.cfg is a bug config: TLC must find OnlyWhatPassed broken.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatPassed"
+  },
+  {
+    "id": "model-before-push-anytext",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "before-push",
+      "cfg": "anytext.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/before-push",
+      "anytext.cfg"
+    ],
+    "about": "before-push/anytext.cfg is a bug config: TLC must find OnlyWhatPassed broken.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatPassed"
+  },
+  {
+    "id": "model-before-push-nohook",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "before-push",
+      "cfg": "nohook.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/before-push",
+      "nohook.cfg"
+    ],
+    "about": "before-push/nohook.cfg is a bug config: TLC must find OnlyWhatPassed broken.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatPassed"
+  },
+  {
+    "id": "model-before-push-oldanswer",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "before-push",
+      "cfg": "oldanswer.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/before-push",
+      "oldanswer.cfg"
+    ],
+    "about": "before-push/oldanswer.cfg is a bug config: TLC must find OnlyWhatPassed broken.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatPassed"
+  }
+]
