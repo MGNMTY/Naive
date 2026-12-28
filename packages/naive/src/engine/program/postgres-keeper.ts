@@ -71,18 +71,20 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     return true;
   }).pipe(Effect.mapError(told));
 
-  /** What a write was worked out from: the exact versions its names stand for, and the drafts. One that is no version here is an error, never left out. */
+  /** What a write was worked out from: the exact versions its names stand for, and the drafts. A draft that is live by now stands for the record it became. One that is no version here is an error, never left out. */
   const restsOn = Effect.fnUntraced(function* (from: readonly string[]) {
     const reads: Read[] = [], builtOn: Omit<Read, "n">[] = [], open = from.some((f) => !f.includes("@")) ? yield* records.waiting(run) : [];
     for (const f of new Set(from)) {
       const cut = f.lastIndexOf("@");
-      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); continue; }
+      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); else reads.push(...yield* became(f)); continue; }
       const { type, id } = namedBy(f.slice(0, cut)), was = (yield* records.history(run, type, id)).findLast((k) => versionOf(k.value) === f.slice(cut + 1));
       if (!was) return yield* new Refused({ rule: "not-read", message: `${f} is no version of a record here, so nothing is written from it` });
       reads.push({ type, id, n: was.n });
     }
     return { reads, builtOn };
   });
+  /** The version of the record a draft became: the one a yes to it made, else the newest, for a draft that waited only for others. None for a draft that became no record, or that this person may not see. */
+  const became = (draft: string) => records.as(run, sql<Read>`select d.type, d.id, v.n from draft d join version v on v.business = d.business and v.type = d.type and v.id = d.id where d.draft::text = ${draft} and d.verdict <> 'no' order by (v.draft = d.draft) desc nulls last, v.n desc limit 1`);
   const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
 
   const newestOf = (who: Session, type: string, id: string) => Effect.map(records.list(who, type), (rs) => rs.find((r) => r.id === id)?.value);
