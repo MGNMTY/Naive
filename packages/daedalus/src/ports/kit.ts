@@ -104,7 +104,7 @@ export const DaedalusKitLive: Layer.Layer<
                   .map((f) => `FAIL  ${f.rule}: ${f.file} (${f.claim}, expected ${f.expected})`)
                   .join("\n"),
                 daedalusVersion: report.daedalusVersion,
-                findings: report.findings.map((f) => ({ message: `${f.rule}: ${f.claim}, expected ${f.expected}`, file: f.file })),
+                findings: report.findings.map((f) => ({ message: `${f.rule}: ${f.claim}, expected ${f.expected}`, file: f.file, ...(f.line === undefined ? {} : { line: f.line, ...(f.snippet === undefined ? {} : { snippet: f.snippet }), ...(f.context === undefined ? {} : { context: f.context }) }) })),
               })),
             ),
         },

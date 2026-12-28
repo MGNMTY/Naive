@@ -11,6 +11,10 @@ export interface Located {
   readonly message: string;
   readonly file?: string;
   readonly line?: number;
+  /** The text of that line (SARIF 3.30.13). */
+  readonly snippet?: string;
+  /** The line with the lines around it, a proper superset of the line (SARIF 3.29.5). */
+  readonly context?: { readonly startLine: number; readonly endLine: number; readonly snippet: string };
 }
 
 export interface RuleRunReport {

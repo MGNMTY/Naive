@@ -77,7 +77,12 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
       built.result.properties = properties;
       if (at?.file !== undefined) {
         built.setLocationArtifactUri({ uri: at.file, uriBaseId: SRCROOT });
-        if (at.line !== undefined) built.setLocationRegion({ startLine: at.line });
+        if (at.line !== undefined) {
+          built.setLocationRegion({ startLine: at.line, ...(at.snippet === undefined ? {} : { snippet: { text: at.snippet } }) });
+          if (at.context !== undefined) {
+            built.result.locations![0]!.physicalLocation!.contextRegion = { startLine: at.context.startLine, endLine: at.context.endLine, snippet: { text: at.context.snippet } };
+          }
+        }
       }
       run.addResult(built);
     };
