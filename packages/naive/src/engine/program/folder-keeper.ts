@@ -19,7 +19,9 @@ import { importRecord } from "./import.ts";
 import type { KeeperShape, Rested, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
-import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt } from "./records.ts";
+import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt, typeAt } from "./records.ts";
+import { isVentureView } from "../venture-views.ts";
+import { blobSha } from "../../store/connectors/contract.ts";
 import { versionOf } from "../../store/records.ts";
 
 /** The provenance log's lines, as the runner reads them: what was written, from what, and under which session. */
@@ -80,14 +82,23 @@ const settleHeld = Effect.fnUntraced(function* (dir: string, type: string, id: s
   }
 });
 
+/** The version the door compares a write with: the live file's, null when there is none, and nothing for a type that is not kept one file a record. */
+const liveVersion = Effect.fnUntraced(function* (dir: string, type: string, id: string) {
+  const fs = yield* VentureFs, files = isVentureView(typeAt(type)) ? [] : filesOf(type);
+  if (files.length !== 1) return undefined;
+  const at = ventureFile(dir, files[0]!.replace("*", id));
+  return (yield* fs.exists(at)) ? blobSha(yield* fs.readText(at)) : null;
+});
+
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
   const by = { run, task };
   const said = {
     venture: `./${basename(dir)}`, workspace: dirname(dir), route: routeOf(type, rec.id), action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
     provenance: { agent: { id: person ?? actor, session: runSession(by) }, ...(answers.length ? { activity: "accept" } : {}), derived_from: [...answers, ...from] },
+    ...(base === undefined ? {} : { base }),
   };
   // The run's own write is marked as the run's (EE-531), which nothing else in this process does. A person's is theirs.
   const a = yield* door(person === undefined ? asProgramRun(said, by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
@@ -176,6 +187,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   read: (type) => readType(dir, type),
   held: (type, run) => heldOf(dir, type, run),
   moved: (type, id) => movedSince(dir, type, id),
+  version: (type, id) => liveVersion(dir, type, id),
   answers: (type, id) => Effect.filter(draftsOf(type, id), (f) => VentureFs.pipe(Effect.flatMap((fs) => fs.exists(ventureFile(dir, f))))),
   rivalled: (draft) => (sidecar(dir, draft)?.variants.length ?? 1) >= 2,
   write: (by, type, rec, from, answers) => through(dir, by, type, rec, from, answers),

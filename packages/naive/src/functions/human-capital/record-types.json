@@ -16,6 +16,7 @@
         "unit_of": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The org unit this one sits under (org:unitOf); left out for the business itself" },
         "classification": { "enum": ["company", "division", "department", "team", "board", "committee"], "description": "What kind of unit it is (org:classification)" },
         "function": { "type": "string", "description": "The function of the 13 this unit carries, when it carries one" },
+        "markets": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The segment ids this unit or place serves" },
         "head": {
           "type": "object", "additionalProperties": false,
           "description": "Who answers for the unit (org:headOf): a person of the business, a role, or both",
@@ -41,6 +42,7 @@
       },
       "refs": [
         { "field": "unit_of", "to": "org-unit" },
+        { "field": "markets[]", "to": "segment", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "head.person", "to": "people" },
         { "field": "head.role", "to": "role" },
         { "field": "posts[].role", "to": "role" },

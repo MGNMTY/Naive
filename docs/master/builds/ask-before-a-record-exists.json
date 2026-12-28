@@ -4,6 +4,7 @@
     "B15"
   ],
   "five_step": "2026-12-15b",
+  "no_design": "What it must do is EE-582, the page asking-before-a-record-exists.md and the model ask-first. They were written on 2026-12-26 as a page and a model, and not as a design module.",
   "decisions": [
     "EE-582"
   ],

@@ -22,6 +22,7 @@ The commands that bring outside reference data into the business model and write
 | [`generate-programs.ts`](./generate-programs.ts) | One program module per level 3 process, the indexes, `programs-graph.json` and `programs-facts.json` (EE-340), where a program carries the role its element's mechanism names once one is declared (`mechanismRole`, EE-487) |
 | [`record-catalog.ts`](./record-catalog.ts) | Every file a catalog record type needs: schema, generator, data-model entry, route, priors and package entry |
 | [`record-kinds.ts`](./record-kinds.ts) | `engine/kinds/blocks.ts` and `checks/graph-coverage.json` from the record schemas' `transitions` blocks (EE-300, EE-305) |
+| [`person-moves.ts`](./person-moves.ts) | `src/store/postgres/person-moves.json`, which moves of a record are a person's, from the kinds |
 | [`record-type-modules.ts`](./record-type-modules.ts) | One module per record type, `records/types/<id>.record.ts`, from the data model, each exporting the handle an element imports to name the record type (EE-483), with `sourceRole` when the data model declares the type's `source_role` (EE-390) |
 | [`reference-methods.ts`](./reference-methods.ts) | The research method of every reference, from its id or its kind (EE-233) |
 | [`run-program.ts`](./run-program.ts) | Runs one level 3 process's program on a business and prints its trace (EE-340), for the loop. A person uses `naive process` ([interfaces](../src/interfaces/README.md#naive-process)); both start a run through [`start.ts`](../src/engine/program/start.ts) |
@@ -37,11 +38,12 @@ Each command's own header says what it reads and what it writes. A generator tak
 - `node packages/naive/importers/generate-pcf-elements.ts --check`: every group and process module exists, the indexes match, and our printed names and definitions are what the slots print.
 - `node packages/naive/importers/pcf-roles.ts --check`: `functions/pcf-roles.json` is what the role library generates.
 - `node packages/naive/importers/record-kinds.ts --check`: the committed blocks and coverage keys match a fresh run.
+- `node packages/naive/importers/person-moves.ts --check`: the person's moves the Postgres tables hold match the kinds.
 - `node packages/naive/importers/record-catalog.ts --check`: no generated catalog file is stale.
 - `node packages/naive/importers/record-type-modules.ts --check`: every record type has its module, none is stale and none is left over.
 - `node packages/naive/importers/run-program.ts <business dir> <process id>`: runs the program and prints its trace.
 
-`node test.ts` runs the six `--check` steps above, and the tests beside the importers: `import-pcf-test.ts`, `import-onet-test.ts`, `import-naics-test.ts`, `import-scinet-test.ts`, `import-spdx-test.ts`, `record-kinds-test.ts`, `record-type-modules-test.ts`, `record-type-modules-source-role-test.ts`, `reference-methods-test.ts`, `run-program-test.ts` and `placed-test.ts`. Each importer's test writes a small release of its own shape and never downloads anything.
+`node test.ts` runs the seven `--check` steps above, and the tests beside the importers: `import-pcf-test.ts`, `import-onet-test.ts`, `import-naics-test.ts`, `import-scinet-test.ts`, `import-spdx-test.ts`, `record-kinds-test.ts`, `record-type-modules-test.ts`, `record-type-modules-source-role-test.ts`, `reference-methods-test.ts`, `run-program-test.ts` and `placed-test.ts`. Each importer's test writes a small release of its own shape and never downloads anything.
 
 ## How it connects
 

@@ -13,6 +13,7 @@ import { runSync } from "../../core/effect/run.ts";
 import { deploy, issueWorkerToken, move } from "../../engine/agents/workers.ts";
 import { WORKER_MCP_TOOLS } from "../../engine/runtime-policy.ts";
 import { TOOLS } from "../mcp/server.ts";
+import { startApi } from "./api-for-tests.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
 let failed = 0;
@@ -35,51 +36,6 @@ const stop = (child: ChildProcess | undefined): void => {
   if (!child?.pid) return;
   try { process.kill(-child.pid, "SIGTERM"); } catch { try { child.kill(); } catch { /* already gone */ } }
 };
-
-function startApi(port: number, args: string[] = []): ChildProcess {
-  const child = spawn(process.execPath, [join(repo, "packages/naive/src/interfaces/cli/naive.ts"), "api", "--port", String(port), ...args], {
-    cwd: repo, env, stdio: ["ignore", "pipe", "pipe"], detached: true,
-  });
-  children.push(child);
-  return child;
-}
-
-/** A free port. A taken one is EADDRINUSE and the next draw is tried, so two shards never share one. */
-async function listenApi(args: string[] = []): Promise<{ child: ChildProcess; port: number }> {
-  let last: unknown;
-  for (let n = 0; n < 5; n++) {
-    const port = 20000 + Math.floor(Math.random() * 20000);
-    const child = startApi(port, args);
-    try {
-      await ready(child, port);
-      return { child, port };
-    } catch (e) {
-      stop(child);
-      last = e;
-      if (!String(e instanceof Error ? e.message : e).includes("EADDRINUSE")) throw e;
-    }
-  }
-  throw last;
-}
-
-async function ready(child: ChildProcess, port: number): Promise<void> {
-  let log = "";
-  let exited: number | null = null;
-  child.stdout?.on("data", (b: Buffer) => { log += String(b); });
-  child.stderr?.on("data", (b: Buffer) => { log += String(b); });
-  child.on("exit", (code) => { exited = code ?? 1; });
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
-    if (exited !== null) throw new Error(`naive api exited ${exited}\n${log}`);
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/mcp`, { method: "GET", signal: AbortSignal.timeout(1000) });
-      await r.arrayBuffer();
-      return;
-    } catch { /* not listening yet */ }
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  throw new Error(`naive api did not start\n${log}`);
-}
 
 const rpc = (id: number, method: string, params: unknown = {}) => ({ jsonrpc: "2.0", id, method, params });
 
@@ -106,7 +62,9 @@ try {
   const live = runSync(move(dir, proposed.id, { event: "activate", by: PERSON }));
   const issued = issueWorkerToken(dir, live.id, PERSON);
 
-  const { child: api, port } = await listenApi();
+  const api = await startApi({ cwd: repo, env });
+  children.push(api.child);
+  const { port } = api;
 
   const init = await post(port, rpc(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } }));
   const initResult = init.body.result as { protocolVersion?: string; serverInfo?: { name?: string } } | undefined;
@@ -176,14 +134,16 @@ try {
   expect("POST without both Accept types is 406", noAccept.status === 406, { status: noAccept.status });
   await noAccept.arrayBuffer();
 
-  stop(api);
-  const { child: required, port: locked } = await listenApi(["--require-token"]);
+  api.stop();
+  const required = await startApi({ cwd: repo, env, args: ["--require-token"] });
+  children.push(required.child);
+  const { port: locked } = required;
   const open = await post(locked, rpc(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } }));
   expect("--require-token with no Authorization is 401", open.status === 401, { status: open.status, error: open.body.error });
   const getLocked = await fetch(`http://127.0.0.1:${locked}/mcp`, { method: "GET" });
   expect("GET with --require-token and no token is 401", getLocked.status === 401, { status: getLocked.status });
   await getLocked.arrayBuffer();
-  stop(required);
+  required.stop();
 
   const stdio = spawn(process.execPath, [join(repo, "packages/naive/src/interfaces/mcp/server.ts")], { env, stdio: ["pipe", "pipe", "pipe"] });
   children.push(stdio);
