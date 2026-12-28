@@ -3,62 +3,18 @@
 // The business is a copy of Magnanimity, and every person and address in it is a test one.
 //   node packages/naive/src/engine/connections/connections-test.ts
 import assert from "node:assert/strict";
-import { after, test } from "node:test";
-import { PgClient } from "@effect/sql-pg";
-import { Cause, ConfigProvider, Effect, Exit, Fiber, Layer, ManagedRuntime, Redacted, Result, Schema, Tracer } from "effect";
-import { HttpClient } from "effect/http";
+import { Cause, Effect, Exit, Fiber, Result, Schema, Tracer } from "effect";
 import { connection as KIND, eventBetween, STATUSES } from "../kinds/connection.ts";
-import { NodeFs } from "../../core/effect/fs.ts";
 import { registryOf, Validator, type Json } from "../../records/validate.ts";
-import { Records, RecordsLive, type Session } from "../../store/postgres/records.ts";
-import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
-import { draftMail, dropMail as dropIt, GMAIL, type Mail, permitMail, repliesTo, seeMail, sendMail as sendTo } from "./gmail.ts";
-import { nangoOver } from "./nango.ts";
-import { GUEST, OWNER, standIn } from "./nango-for-tests.ts";
-import { Connections, ConnectionsLive, type ReadJob } from "./port.ts";
+import { Records, type Session } from "../../store/postgres/records.ts";
+import { draftMail, GMAIL, permitMail, seeMail, sendMail as sendTo } from "./gmail.ts";
+import { type Has, HELLO, KEY, on, sendMail } from "./business-for-tests.ts";
+import { GUEST, OWNER } from "./nango-for-tests.ts";
+import { type ReadJob } from "./port.ts";
 import * as SqlClient from "effect/sql/SqlClient";
 
-const KEY = "test-only-nango-key";
-/** Sends to the one address the business has for this mail. */
-const sendMail = (who: Session, connection: string, name: string, to = GUEST) => sendTo(who, connection, name, Effect.succeed(to));
-/** Deletes a draft, with the subject the business has for it. */
-const dropMail = (who: Session, connection: string, name: string) => dropIt(who, connection, name, Effect.succeed(HELLO.subject));
 /** A read that every state of a connection can be asked for. */
 const READ: ReadJob<null, unknown> = { id: "mail-account", service: "google-mail", tool: "list-send-as-aliases", gives: () => ({}), output: Schema.Unknown };
-const HELLO: Mail = { to: GUEST, subject: "A test – invitation", words: "Hello test guest,\nmay I ask you three questions?" };
-
-const pg = await startPostgres();
-after(() => { pg.stop(); });
-let made = 0;
-type Has = Layer.Success<typeof ConnectionsLive> | Layer.Success<typeof RecordsLive> | SqlClient.SqlClient;
-/** A fresh Magnanimity with a founder, a co-founder, and each one's AI. */
-const business = async () => {
-  const database = await pg.database(), b = `test-magnanimity-${++made}`, nango = standIn(), spans: Tracer.Span[] = [];
-  await pg.sql(database, Effect.andThen(makeTables, found({
-    business: { id: b, name: "Magnanimity" }, rights: { founder: { "*": ["read", "write", "approve"] }, helper: { "*": ["read", "write"] } }, gated: [],
-    people: [["test-founder", "founder"], ["test-cofounder", "founder"], ["test-helper", "helper"]].map(([id, role]) => ({ id: id!, name: `Test person ${id}`, role: role!, key: `${b}-${id}`, aiKey: `${b}-${id}-ai` })),
-  })).pipe(Effect.provide(NodeFs)));
-  const live = ConnectionsLive.pipe(Layer.provide(nangoOver.pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, nango.client)))), Layer.provideMerge(RecordsLive), Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", database)), maxConnections: 8 })), Layer.provideMerge(ConfigProvider.layer(ConfigProvider.fromEnv({ env: { NANGO_API_KEY: KEY } }))));
-  const app = ManagedRuntime.make(live);
-  const tracer = Tracer.make({ span: (o) => { const x = new Tracer.NativeSpan(o); spans.push(x); return x; } });
-  const run = <A, E>(work: Effect.Effect<A, E, Has>) => app.runPromise(Effect.result(work).pipe(Effect.withTracer(tracer)));
-  const ok = async <A, E>(work: Effect.Effect<A, E, Has>): Promise<A> => { const r = await run(work); if (Result.isFailure(r)) throw new Error(`failed: ${JSON.stringify(r.failure)} ${String((r.failure as Error).message)}`); return r.success; };
-  /** The refusal's rule, or the kind of the error. */
-  const no = async <A, E>(work: Effect.Effect<A, E, Has>): Promise<string> => { const r = await run(work); assert.ok(Result.isFailure(r), "expected a no"); const e = r.failure as { _tag: string; rule?: string; person?: boolean }; return e.rule ?? (e._tag === "Unclear" && e.person ? "a person looks" : e._tag); };
-  const as = (key: string) => ok(Effect.flatMap(Records, (r) => r.connect(`${b}-${key}`)));
-  const who = await as("test-founder"), port = await ok(Connections);
-  const sql = <A = Record<string, unknown>>(q: string) => pg.sql(database, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A & object>(q)));
-  const connect = async (w: Session = who, address = OWNER) => { const { connection } = await ok(port.askToSignIn(w, GMAIL)); nango.signsIn(address); assert.equal((await ok(port.signedIn(w, GMAIL, connection))).is, "connected"); return connection; };
-  /** Time passes, so a call that left can no longer land. */
-  const later = (by: string) => sql(`update call set at = at - interval '${by}', lands_by = lands_by - interval '${by}'`);
-  const status = async (c: string) => (await ok(Effect.flatMap(Records, (r) => r.list(who, "connection")))).find((x) => x.id === c)?.value["status"];
-  const state = async (key: string) => (await sql<{ state: string }>(`select state from call where key = '${key}' order by n`)).map((r) => r.state).join(" ");
-  const ready = async (name = "invite/one") => { const c = await connect(), seen = await ok(draftMail(who, c, name, HELLO)); await ok(permitMail(who, c, name, seen.covers)); return c; };
-  return { b, database, nango, spans, app, run, ok, no, as, who, port, sql, connect, later, status, state, ready };
-};
-type Business = Awaited<ReturnType<typeof business>>;
-const on = (name: string, body: (_b: Business) => Promise<void>) => test(name, async () => { const b = await business(); try { await body(b); } finally { await b.app.dispose(); } });
 
 on("a person asks for a link, signs in, and is connected, and the address is kept nowhere", async (m) => {
   const asked = await m.ok(m.port.askToSignIn(m.who, GMAIL));
@@ -118,6 +74,19 @@ on("plain SQL as the app moves no status, writes no call and no yes", async (m) 
   const write = (status: string) => m.no(Effect.flatMap(Records, (r) => r.change(m.who, { type: "connection", id: connection, base: now.n, value: { ...now.value, status }, reads: [] })));
   assert.equal(await write("connected"), "grants-reach");
   assert.equal(await m.status(connection), "declared");
+});
+
+on("a connection only written down waits for a person as every record does, and nothing is reached through it", async (m) => {
+  const ai = await m.as("test-founder-ai"), id = "test-written-down";
+  const write = (who: Session, base: number, status: string) => m.ok(Effect.flatMap(Records, (r) => r.change(who, { type: "connection", id, base, value: { ...GMAIL.terms, id, status }, reads: [] })));
+  await write(m.who, 0, "declared");
+  const did = await write(ai, 1, "connected");
+  assert.ok("waits" in did, "an assistant's word that it is connected waits");
+  assert.equal(await m.status(id), "declared");
+  await write(m.who, 1, "connected");
+  assert.equal(await m.status(id), "connected");
+  assert.equal(await m.no(draftMail(m.who, id, "invite/one", HELLO)), "connection-missing");
+  assert.deepEqual(m.nango.asked, []);
 });
 
 on("one mail: drafted, seen, allowed and sent once, however often it is asked for", async (m) => {
@@ -223,7 +192,6 @@ on("a lost draft that the person changed has no mark any more, so a person looks
   m.nango.drafts[0]!.raw = m.nango.drafts[0]!.raw.replace(/^X-Draft-Mark: .*\r\n/m, "");
   await m.later("4 minutes");
   assert.equal(await m.no(draftMail(m.who, c, "invite/one", HELLO)), "a person looks");
-  assert.equal(await m.no(dropMail(m.who, c, "invite/one")), "a person looks");
   assert.equal(m.nango.drafts.length, 1);
 });
 
@@ -402,105 +370,4 @@ on("a draft whose address was changed in Gmail is not sent, whatever the person 
   await m.ok(sendMail(m.who, c, "invite/one"));
   const gone = sendTo(m.who, c, "invite/one", Effect.die("the address was asked for after the mail left"));
   assert.equal((await m.ok(gone)).mail, m.nango.sent[0]!.id);
-});
-
-const b64 = (s: string | Buffer) => Buffer.from(s).toString("base64url");
-const says = (words: string | Buffer, mimeType = "text/plain") => ({ mimeType, filename: "", body: { size: words.length, data: b64(words) } });
-const AT = Date.UTC(2026, 11, 26, 9, 30);
-type Head = Readonly<Record<string, string>>;
-const mailOf = (threadId: string, id: string, head: Head, body: Record<string, unknown>, labelIds = ["INBOX"]) => ({ id, threadId, labelIds, internalDate: String(AT), payload: { ...body, headers: Object.entries({ From: `"Guest, Test" <${GUEST}>`, ...head }).map(([name, value]) => ({ name, value })) } });
-const sentOne = async (m: Business) => { const c = await m.ready(); await m.ok(sendMail(m.who, c, "invite/one")); return { c, thread: m.nango.sent[0]!.threadId, read: () => m.ok(repliesTo(m.who, c, "invite/one")) }; };
-
-on("replies: each once with its id, its time and its words, without the founder's own, and only of a mail Naive sent", async (m) => {
-  const none = await m.ready("invite/two");
-  assert.equal(await m.no(repliesTo(m.who, none, "invite/two")), "not-made");
-  const { thread, read } = await sentOne(m);
-  assert.deepEqual(await read(), { replies: [], whole: true });
-  m.nango.came.push(mailOf(thread, "r1", {}, says("Yes, gladly – Thursday?")), mailOf(thread, "own", { From: OWNER }, says("Great"), ["SENT"]), mailOf(thread, "writing", { From: OWNER }, says("Hm"), ["DRAFT"]), mailOf("another", "r2", {}, says("not ours")));
-  const calls = (await m.sql("select * from call")).length, got = await read();
-  assert.deepEqual(got.replies.map((r) => ({ ...r, at: r.at?.epochMilliseconds })), [{ mail: "r1", at: AT, kind: "person", sameAddress: true, words: "Yes, gladly – Thursday?", files: 0, whole: true }]);
-  assert.equal(got.whole, true);
-  assert.deepEqual(await read(), got, "read twice is the same");
-  assert.equal((await m.sql("select * from call")).length, calls, "a read writes nothing");
-});
-
-on("replies: a machine's answer and a returned mail are told apart from a person's", async (m) => {
-  const { thread, read } = await sentOne(m), daemon = { From: "Mail Delivery Subsystem <mailer-daemon@googlemail.com>" };
-  const report = (action: string) => ({ mimeType: "multipart/report", filename: "", body: { size: 0 }, parts: [says("about your mail"), says(`Reporting-MTA: dns; x\r\n\r\nAction: ${action}\r\nStatus: 5.1.1`, "message/delivery-status")] });
-  const cases: [string, Head, Record<string, unknown>, string][] = [
-    ["plain", {}, says("no thanks"), "person"], ["says no to auto", { "Auto-Submitted": "no" }, says("hi"), "person"], ["through a list", { Precedence: "list" }, says("hi"), "person"],
-    ["words like a bounce", { Subject: "Re: delivery failed" }, says("I am away and this failed"), "person"],
-    ["away", { "Auto-Submitted": "auto-replied" }, says("I am away"), "automatic"], ["away, with more", { "auto-submitted": "auto-generated; x=y" }, says("I am away"), "automatic"], ["older away", { Precedence: "auto_reply" }, says("away"), "automatic"],
-    ["failed", { ...daemon, "Auto-Submitted": "auto-replied" }, report("failed"), "returned"], ["failed, header only", { From: "x@example.com", "X-Failed-Recipients": GUEST }, says("no such user"), "returned"], ["from the daemon", daemon, says("no such user"), "returned"],
-    ["late, not failed", daemon, report("delayed"), "automatic"], ["read receipt", {}, { ...says(""), mimeType: "multipart/report", parts: [says("it was read")] }, "automatic"],
-  ];
-  m.nango.came.push(...cases.map(([id, head, body]) => mailOf(thread, id, head, body)));
-  assert.deepEqual((await read()).replies.map((r) => [r.mail, r.kind]), cases.map(([id, , , kind]) => [id, kind]));
-});
-
-on("replies: what could not be read to the end says so", async (m) => {
-  const { thread, read } = await sentOne(m), one = async (body: Record<string, unknown>, head: Head = {}) => { m.nango.came = [mailOf(thread, "r", head, body)]; const got = await read(); assert.equal(got.replies.length, 1); assert.equal(got.whole, got.replies[0]!.whole); return got.replies[0]!; };
-  const page = await one(says("<style>p{}</style><p>Yes &amp; no&#33;</p><div>Test<br>guest</div>", "text/html"));
-  assert.deepEqual([page.words, page.whole], ["Yes & no!\nTest\nguest", true]);
-  const both = await one({ mimeType: "multipart/mixed", filename: "", body: { size: 0 }, parts: [{ mimeType: "multipart/alternative", filename: "", parts: [says("yes"), says("<p>yes</p>", "text/html")] }, { mimeType: "application/pdf", filename: "a.pdf", body: { size: 9, attachmentId: "big" } }] });
-  assert.deepEqual([both.words, both.files, both.whole], ["yes", 1, true], "a file stays in the mailbox and is counted");
-  for (const [name, body] of [["kept apart", { mimeType: "text/plain", filename: "", body: { size: 9000, attachmentId: "big" } }], ["not text", says(Buffer.from([0x68, 0xe9, 0x6c]))], ["only a picture", { mimeType: "image/png", filename: "p.png", body: { size: 9, attachmentId: "p" } }]] as const) assert.equal((await one(body)).whole, false, name);
-  assert.equal((await one(says("hi"), { From: "test-assistant@example.com" })).sameAddress, false);
-  m.nango.came = Array.from({ length: 99 }, (_, n) => mailOf(thread, `r${n}`, {}, says("hi")));
-  assert.equal((await read()).whole, false, "Gmail goes on in another conversation after a hundred");
-  m.nango.came = [mailOf(thread, "r", {}, says("hi"))]; m.nango.sent = [];
-  assert.equal((await read()).whole, false, "the mail itself is not in it any more");
-});
-
-on("a draft that never left is deleted once, and asking again says the same", async (m) => {
-  const c = await m.ready();
-  assert.equal(await m.ok(dropMail(m.who, c, "invite/none")), "never-made");
-  assert.equal(await m.ok(dropMail(await m.as("test-founder-ai"), c, "invite/one")), "deleted");
-  assert.equal(m.nango.drafts.length, 0);
-  assert.equal(await m.ok(dropMail(m.who, c, "invite/one")), "deleted");
-  assert.equal(m.nango.calls("delete-draft").length, 1);
-  await m.no(sendMail(m.who, c, "invite/one"));
-  assert.equal(m.nango.sent.length + m.nango.calls("send-draft").length, 0);
-});
-
-on("a draft that is not there any more: gone, or sent by Naive or by hand", async (m) => {
-  const c = await m.ready();
-  await m.ok(sendMail(m.who, c, "invite/one"));
-  await m.ok(draftMail(m.who, c, "invite/two", HELLO)); await m.ok(draftMail(m.who, c, "invite/three", HELLO));
-  const [two] = m.nango.drafts; m.nango.drafts = []; m.nango.sent.push({ ...two!, id: "by-hand" });
-  assert.deepEqual([await m.ok(dropMail(m.who, c, "invite/one")), await m.ok(dropMail(m.who, c, "invite/two")), await m.ok(dropMail(m.who, c, "invite/three"))], ["sent", "sent", "gone"]);
-  assert.equal(m.nango.calls("delete-draft").length, 0);
-});
-
-on("a draft is not deleted while its mail may be on its way, and one whose own answer was lost is found and deleted", async (m) => {
-  const c = await m.ready();
-  m.nango.next = "lost-before";
-  await m.no(sendMail(m.who, c, "invite/one"));
-  assert.equal(await m.no(dropMail(m.who, c, "invite/one")), "Unclear");
-  assert.equal(m.nango.drafts.length, 1);
-  await m.later("4 minutes");
-  assert.equal(await m.ok(dropMail(m.who, c, "invite/one")), "deleted");
-  m.nango.next = "lost-after";
-  await m.no(draftMail(m.who, c, "invite/two", HELLO));
-  assert.equal(await m.no(dropMail(m.who, c, "invite/two")), "Unclear");
-  await m.later("4 minutes");
-  m.nango.next = "lost-after";
-  assert.equal(await m.no(dropMail(m.who, c, "invite/two")), "Unclear", "the answer to deleting it was lost too");
-  assert.equal(m.nango.drafts.length, 0);
-  await m.later("4 minutes");
-  assert.equal(await m.ok(dropMail(m.who, c, "invite/two")), "deleted");
-  assert.equal(m.nango.calls("delete-draft").length, 2);
-});
-
-on("a draft whose mail a person saw leave counts as sent, and nothing is deleted", async (m) => {
-  const c = await m.ready();
-  m.nango.next = "lost-after";
-  await m.no(sendMail(m.who, c, "invite/one"));
-  m.nango.sent = [];
-  await m.later("4 minutes");
-  assert.equal(await m.no(dropMail(m.who, c, "invite/one")), "a person looks");
-  const [{ call }] = await m.sql<{ call: string }>("select call from call where state = 'unclear'") as [{ call: string }];
-  await m.ok(m.port.looked(m.who, call, true));
-  assert.equal(await m.ok(dropMail(m.who, c, "invite/one")), "sent");
-  assert.equal(m.nango.calls("delete-draft").length, 0);
 });

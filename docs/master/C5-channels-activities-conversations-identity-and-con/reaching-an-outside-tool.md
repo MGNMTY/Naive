@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. They ran on two real Gmail accounts on 2026-12-25, and [their README](../../../packages/naive/src/engine/connections/README.md#what-the-real-run-showed) says what that showed. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. Their tests run against a stand-in for Nango and Gmail, and they ran once on two real Gmail accounts on 2026-12-25. [Their README](../../../packages/naive/src/engine/connections/README.md#what-the-real-run-showed) says what that showed. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 
@@ -110,7 +110,7 @@ Nango's page does not say that it keeps our trace id. Whether its half can be jo
 
 ## 7. How it is proved
 
-Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). None has been made. The two Gmail accounts have [a run of their own](../../../packages/naive/src/engine/connections/on-real-gmail.ts), which covers the first and the fifth.
+Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). The first, the second and the fifth ran once on two real Gmail accounts on 2026-12-25, by [a script that a person runs](../../../packages/naive/src/engine/connections/on-real-gmail-for-tests.ts). That run left no receipt and did not look at the spans, so no row is proved yet.
 
 | Case | Proof of use | Technical proof |
 |---|---|---|
@@ -201,7 +201,7 @@ stateDiagram-v2
 | `ot-told-only.cfg` (Naive never looks for itself) | `NothingLost` breaks |
 | `ot-twice.cfg` (the event's id is not its key) | `WrittenOnce` breaks in 3 steps |
 
-A whole program of several such calls, with a cancel and a lost engine, is [the kernel's model of outside work](../kernel/durable-work/README.md).
+This model covers one call. The model of a whole program of several such calls, with a cancel and a lost engine, left main with the kernel ([EE-539](../../decisions/EE-539.json)).
 
 ## 10. The eight aspects
 

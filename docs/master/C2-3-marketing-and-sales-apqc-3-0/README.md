@@ -7,14 +7,14 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 3.0 Market and Sell Products and Services, Definitions and Key Measures; the record schemas on main; the light-folded view of 2026-12-15 |
-| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one deferred to the Strategy view, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one deferred to the Strategy view, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -34,7 +34,7 @@ Not built; owner F-master: the re-derived contract of Marketing and sales. The c
 | Stakeholder | Concern |
 |---|---|
 | The founder | Approving the public words, activating campaigns, issuing every quote and order, and never having an agent commit the business to a price or a buyer. |
-| Buyers and prospects | A quote that holds what was offered, and orders that match the quote they accepted, with no contact detail kept inside the box. |
+| Buyers and prospects | A quote that holds what was offered, and orders that match the quote they accepted, with no contact detail kept in either (EE-563). |
 | Sales partners | One partner agreement with its terms, and a relationship that names its role. |
 | The Marketing and sales agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Marketing and sales owns, what it reads and what it asks of them. |
@@ -77,7 +77,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows who buys, reaches them in its own words at its own prices, and turns their interest into accepted orders. | Goals, the value proposition and the customer profile from Strategy, read as records. |
 | Function | 31 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person accepts segments, approves words and price lists, activates campaigns, issues quotes and orders, and commits or ends a relationship. | Decisions and their states: `B6:decision`. |
+| Authority | A person accepts segments, approves words and price lists, activates campaigns, issues quotes and orders, and commits or ends a relationship. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the ten kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 23 record types owned at 3.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The tool that runs a channel: `C5:connection`. |
 | Derivation | Computed: market share, channel and site performance, pricing and promotion performance, customer measures and insight, the sales forecast, the sales budget proposal, profitability. Compiled: the marketing plan, the go-to-market plan, the proposal, the site reading copy and the communication calendar. | The money summary, Finance's. |
@@ -122,7 +122,7 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
 - `settle` of a quote or a sales order is code's (the evidence system), as the schemas already say.
 
-The schemas still open the draft events and `pause`, `complete` and `dispute` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
@@ -221,7 +221,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The relationships view and the stakeholder list | The relationship kind with its role field, owned by the venture; the engagement program. |
 | The membership test view | The test that site copy failed. |
 | The venture view | Rules R1 to R10. |
-| The ownership view | Master records and folders for the 23 record types. |
+| The ownership view | Where the records live for the 23 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -229,13 +229,13 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | only a person issues a quote or a sales order; code drafts and settles | holds |
-| Commitment-anyone.cfg | the code today: an agent may fire the draft events | breaks AgentNeverMoves |
+| Commitment-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | only a person activates, resumes or cancels a campaign or a loyalty program | holds |
-| Program-anyone.cfg | the code today: an agent may propose, pause or complete one | breaks AgentNeverMoves |
+| Program-anyone.cfg | an agent may propose, pause or complete one | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for market studies, price lists, marketing plans and customer journeys | holds |
-| Document-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Document-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for segments and channels | holds |
-| Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Register-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The opportunity, the customer account and the other unbound types have no model (Open work).
 
@@ -290,7 +290,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
-| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded |
+| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded; decided: the quote keeps its price until its end date, and the person who sent it is told (EE-593) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ5](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a quote nobody answers is the expiry failure of [section 3](#3-runtime-view-a-quote-becomes-an-order-353-then-354), step 7, which is not built |
@@ -305,11 +305,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
+- Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
 - One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.
-- Whether market-anatomy and Strategy's market-analysis stay two types or become one is settled by the Strategy view; until then both are kept as they are.
+- market-anatomy and Strategy's market-analysis become one record, called market analysis ([EE-640](../../decisions/EE-640.json)); the Strategy view lists what is left, and until then both are kept as they are.
 
 ## Folded out of this view
 

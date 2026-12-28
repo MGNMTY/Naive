@@ -48,6 +48,7 @@
     "packages/naive/src/records/validate.ts",
     "packages/naive/src/checks/check-data-model.ts",
     "packages/naive/src/checks/check-ventures.ts",
+    "packages/naive/src/checks/check-record-references.ts",
     "packages/naive/src/checks/check-nouns.ts",
     "packages/naive/src/terms/ontology-gate.ts",
     "packages/naive/src/terms/ontology-gate-test.ts",

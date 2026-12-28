@@ -132,13 +132,22 @@ A record inside the box is state, not an output. The venture's outputs are only 
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
 
-- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now. The golden records are reviewed at the gate, lightly in Discovery and strictly from Beachhead on, and Discovery may not finish while it rests on a guess ([Open work](#open-work)).
+  Signing up starts it in Discovery, in a record the founder signs ([EE-623](../../decisions/EE-623.json)): not built.
+  Each offering keeps a phase of its own beside this one ([EE-624](../../decisions/EE-624.json)): not built.
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
 C1 gives intake to the founder. The code opens the start's `claim` to anyone who runs `naive new`.
 
 Not built (owner F-master): the founder as the only sender of the start's `claim`.
+
+### 3.1 Revisiting a record at a phase gate
+
+What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md).
+
+The revisit is not built: the gate scores items from the venture folder today and
+records no revisit at all.
 
 ## 4. Edge cases, settled
 
@@ -190,6 +199,12 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 4. If Run 1 crashed after writing partial files, Run 2 refuses takeover and marks the folder `stale` so partial files are never silently overwritten.
 5. Failure paths: `Start.cfg` and `StartRace.cfg` (no claim: `NoHalfBusiness` and `OneRunPerFolder` break); `StartClaimOnly.cfg` (no re-check after claim: `OnlyOneWriterEver` breaks); `StartStuck.cfg` (dead lock treated as live: `NeverStuck` breaks); `StartTakeLive.cfg` (takeover without checking liveness: `OneRunPerFolder` breaks); `StartTakeBlind.cfg` (blindly removing another taker's lock: `OneRunPerFolder` breaks); `StartTakeNorecheck.cfg` (takeover without re-checking folder emptiness: `NeverTouchesStale` breaks).
 
+### Scenario 3: the founder confirms a record at a gate while a run rewrites it (the GateRevisit bug paths)
+
+[Walked on the gate revisit page](gate-revisit.md#2-runtime-view-the-founder-confirms-the-problem-statement-at-the-discovery-gate-while-a-run-rewrites-it), from TLC's traces. The revisit in this scenario is not built, and each of its steps says so.
+
+Failure paths, each in [the model table](#models): `GateRevisitStaleConfirm.cfg`, `GateRevisitSilence.cfg`, `GateRevisitBlocking.cfg`.
+
 ## Relationships
 
 | View | Relationship |
@@ -211,8 +226,14 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
 
+A third, [the gate revisit](models/gate-revisit/README.md), was checked on TLC 1.7.4 on 2026-12-26. Its four rows come first.
+
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
+| [`GateRevisit.tla`](models/gate-revisit/README.md) `GateRevisit.cfg` | a master record presented at a phase gate: confirm, supersede or skip, each recorded, with a run writing it while the founder reads | holds |
+| `GateRevisitSilence.cfg` | a phase may be left with nothing recorded | breaks (`EveryPhaseLeftIsAnswered`) |
+| `GateRevisitStaleConfirm.cfg` | a confirm records whatever is current, not the version the founder had open | breaks (`ConfirmRecordsWhatWasOpen`) |
+| `GateRevisitBlocking.cfg` | a skip refuses the phase change | breaks (`NotStuckOnASkip`) |
 | [`Phase.tla`](models/phase/Phase.tla) `PhaseLock.cfg` | compare and write are one step under a lock | holds, 1,604 distinct states |
 | `Phase.cfg` | two people change the phase from the same read | breaks (`OneStepMoves`) |
 | [`Start.tla`](models/start/Start.tla) `StartFixed.cfg`, `StartStale.cfg` | exclusive claim, re-check, and takeover only of an empty stale folder | hold |
@@ -299,19 +320,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
 - Not built (owner F-master): restrict `start`'s `claim` sender to the founder or align the intake contract with offline local scaffolding.
 - Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
+- Not built (owner F-master): the review of the golden records at a phase gate, light in Discovery and strict from Beachhead on ([EE-636](../../decisions/EE-636.json)). A skip is recorded and never stops the move (EE-572). Not decided: what light and strict ask, and which of them Validation gets.
+- Not built (owner F-master): Discovery may not finish on a guess, at the least about the main customer and the main problem ([EE-637](../../decisions/EE-637.json)). Not decided: whether any other guess stops it, and whether a person may pass with a reason.
 
 ## Folded out of this view
-- Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.
-- R1's "one function or the venture" is replaced by the confirmed T5 and T8 wording (04:18Z).
-- R4 rewritten: the boundary handoff is the B8 request rising to the lowest common ancestor; "handoff" dropped as a concept (confirmed by Torian 04:32Z).
-- R6, R8 and R9 now link the views that define them; R9 places the membership test as the last gate of the need procedure.
-- E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. Section 11 part 11's history lines are folded into each case.
-- "The coverage check of section 6" now points to the planned check in the not-built list.
 
-## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
-- Section 3, the target across nine functions, is removed: all 13 are re-derived, and a target is a plan.
-- New section 3: level 0, the venture, with its own table. Before, 51 requests went to venture types that no table wrote.
-- R10 added: the tables are checked together. Each per-function check had passed while the tables contradicted each other.
-- E1: the `handoff` record type is deleted (R4 had already dropped the concept).
-- E5's recommendation is removed. The gap is a need when a business raises it.
-- Header: verification method and evidence now name the TLC model for R3 and the cross-function check.
+The notes on what was folded out, and those of the pstack review of group C of 2026-12-15, are on [the page beside this README](beside-the-readme.md#folded-out-of-the-view).

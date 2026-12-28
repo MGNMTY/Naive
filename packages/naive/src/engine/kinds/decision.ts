@@ -22,8 +22,8 @@
 // `stored.intents`, so `intentsOf` below is the decoder, and replay of a decision from the timeline, because a
 // decision's events are not logged as events yet.
 
-import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorFromCall, admit } from "../../platform/graph/admit.ts";
 

@@ -1,11 +1,11 @@
 // A person reads a mail that waits in their own Gmail as its reader will get it, and says yes or no to exactly that
 // (docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md, EE-555).
 //
-//   Naive writes a draft -> it is read back from Gmail and shown here -> the passkey signs the answer to all of it
+//   Naive writes a draft -> it is read back from Gmail and shown here -> a button is pressed in a live sign-in
 //     yes -> written down for exactly this mail. Whoever wrote the draft sends it, and one that changed waits here again
 //     no  -> the draft is deleted from the mailbox
 //
-// Nothing of a mail is kept: it is read from Gmail each time, and what was signed holds a hash of it.
+// Nothing of a mail is kept: it is read from Gmail each time, and what is kept of an answer holds a hash of it.
 import { createHash } from "node:crypto";
 import { Context, Effect, Layer, Schema } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -14,17 +14,18 @@ import { isNaiveError, type NaiveError, Refused } from "../../core/effect/errors
 import { cannotLeave, dropMail, GMAIL, permitMail, seeMail, type Seen, type Waits, waitingMails, yesStands } from "../../engine/connections/gmail.ts";
 import { type ConnectionError, Connections, TurnedDown, Unclear } from "../../engine/connections/port.ts";
 import { Records, type Session } from "../../store/postgres/records.ts";
-import { type Key, signing, type Who } from "./signing.ts";
-import { type Came, Came as CameKept, type Look, MailStatement, type Pressed, type Shown, type Site, type Told, type Touched, type ToTouch, type Waiting } from "./statement.ts";
+import { nowMs } from "../../platform/clock.ts";
+import { type Came, Came as CameKept, type Look, type MailStatement, type Pressed, type Shown, type Told, type Waiting } from "./statement.ts";
 import { seenOf } from "./view.ts";
+import { keep, type Key, keysOf, type Who } from "./who.ts";
 
 type Failure = NaiveError | SqlError;
 export type MailsShape = {
   /** Every mail that waits for this person's yes, in all their businesses. */
   readonly waiting: (_who: Who) => Effect.Effect<readonly Waiting[], Failure>;
   readonly look: (_who: Who, _mail: string) => Effect.Effect<Look, Failure>;
-  readonly ask: (_who: Who, _mail: string, _pressed: Pressed) => Effect.Effect<ToTouch, Failure>;
-  readonly answer: (_who: Who, _mail: string, _touched: Touched) => Effect.Effect<{ readonly id: string; readonly told: Told }, Failure>;
+  /** Takes one press of a button. The same press sent twice counts once. */
+  readonly answer: (_who: Who, _mail: string, _pressed: Pressed) => Effect.Effect<{ readonly id: string; readonly told: Told }, Failure>;
 };
 export const Mails = Context.Service<"naive/PageMails", MailsShape>("naive/PageMails");
 
@@ -34,6 +35,8 @@ const PATIENCE = "8 seconds";
 const refuse = (rule: string, message: string) => new Refused({ rule, message });
 const CHANGED = refuse("changed", "This mail changed while you were reading it, or was settled already, so your answer was not used. Read it again before you answer.");
 const AWAY = refuse("outside", "Gmail could not be asked just now, so your answer was not used. Try again in a minute.");
+const SIGNED_OUT = refuse("signed-out", "You are not signed in any more, so your answer was not used. Sign in and answer again.");
+const BUSY = refuse("changed", "This answer was sent twice, and the first time is not finished. Look at the mail again in a minute.");
 const codeOf = (mail: string): string => `mail:${mail}`;
 
 /** One mail that waits, and as whom it is read. */
@@ -67,13 +70,13 @@ const DROPPED: Readonly<Record<"deleted" | "gone" | "never-made" | "sent", Came>
   sent: { is: "not-taken", says: "This mail had left already, so there was no draft to delete." },
 };
 
-export const MailsLive = (site: Site): Layer.Layer<"naive/PageMails", never, SqlClient.SqlClient | Connections | "naive/BusinessRecords"> => Layer.effect(Mails, Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient, { keys, ask: toSign, signed } = yield* signing(site), records = yield* Records, port = yield* Connections;
+export const MailsLive: Layer.Layer<"naive/PageMails", never, SqlClient.SqlClient | Connections | "naive/BusinessRecords"> = Layer.effect(Mails, Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient, records = yield* Records, port = yield* Connections;
   /** What went wrong on the way to Gmail, as the person can act on it. */
   const inWords = <A>(work: Effect.Effect<A, ConnectionError, Connections>): Effect.Effect<A, NaiveError> => work.pipe(Effect.provideService(Connections, port), Effect.catch((e) => isNaiveError(e) ? Effect.fail(e) : Effect.logWarning(`Gmail could not be asked about a mail: ${e._tag}`).pipe(Effect.andThen(Effect.fail(AWAY)))));
 
   const found = Effect.fnUntraced(function* (who: Who) {
-    return (yield* Effect.forEach(yield* keys(who, "5 minutes"), (key) => Effect.gen(function* () {
+    return (yield* Effect.forEach(yield* keysOf(who, "5 minutes").pipe(Effect.provideService(SqlClient.SqlClient, sql)), (key) => Effect.gen(function* () {
       const session = yield* records.connect(key.key);
       return (yield* inWords(waitingMails(session))).map((mail): Found => ({ mail, key, session }));
     }), { concurrency: 4 })).flat();
@@ -104,9 +107,8 @@ export const MailsLive = (site: Site): Layer.Layer<"naive/PageMails", never, Sql
     if (!shown.buttons.some((b) => b.answer === answer)) return yield* refuse("no-such-answer", "This mail does not take that answer.");
     return { ...f, seen: s.seen };
   });
-  const does = Effect.fnUntraced(function* (who: Who, mail: string, s: typeof MailStatement.Type) {
-    const { session, mail: { connection, name }, seen } = yield* pressedOn(who, mail, s);
-    if (s.answer === "yes") {
+  const does = Effect.fnUntraced(function* ({ session, mail: { connection, name }, seen }: Found & { readonly seen: Seen }, answer: Pressed["answer"]) {
+    if (answer === "yes") {
       yield* inWords(permitMail(session, connection, name, seen.covers));
       return { is: "taken", says: "Your yes is recorded, to exactly this mail. If anything in it changes before it leaves, you are asked again." } satisfies Came;
     }
@@ -119,20 +121,21 @@ export const MailsLive = (site: Site): Layer.Layer<"naive/PageMails", never, Sql
     if (s?.is === "away") return yield* refuse("outside", UNREAD);
     const more = yield* listed(all.filter((x) => x !== f));
     if (f && s?.is === "open") { const question = shownOf(f, s); return { is: "open", question, seen: sightOf(question, s.seen), more }; }
-    const [last] = yield* sql<{ id: string; came: unknown }>`select id::text as id, came from sign_in.answer where person = ${who.person} and code = ${codeOf(mail)} and signed_at is not null and came is not null order by signed_at desc limit 1`;
+    const [last] = yield* sql<{ id: string; came: unknown }>`select id::text as id, came from sign_in.answer where person = ${who.person} and code = ${codeOf(mail)} and came is not null order by at desc limit 1`;
     return last ? { is: "answered", id: last.id, told: yield* Schema.decodeUnknownEffect(CameKept)(last.came).pipe(Effect.orDie), more } : { is: "nothing", more };
   });
   return {
     look, waiting: Effect.fn("page.mails")(function* (who) { return yield* listed(yield* found(who)); }),
-    ask: Effect.fn("page.mail.ask")(function* (who, mail, pressed) {
-      const { key, seen } = yield* pressedOn(who, mail, pressed);
-      return yield* toSign(who, { business: key.business, code: codeOf(mail) }, { ...pressed, covers: seen.covers });
-    }),
-    answer: Effect.fn("page.mail.answer")(function* (who, mail, touched) {
-      const statement = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(MailStatement))(yield* signed(who, codeOf(mail), touched)).pipe(Effect.catchTag("SchemaError", Effect.orDie));
-      const told = yield* does(who, mail, statement);
-      yield* sql`update sign_in.answer set came = ${JSON.stringify(told)}::text::jsonb where id = ${touched.id}::uuid and came is null`;
-      return { id: touched.id, told };
+    answer: Effect.fn("page.mail.answer")(function* (who, mail, pressed) {
+      const { id } = pressed, before = sql<{ came: unknown }>`select came from sign_in.answer where id = ${id}::uuid and person = ${who.person} and code = ${codeOf(mail)}`;
+      const again = Effect.flatMap(before, ([row]) => row?.came ? Schema.decodeUnknownEffect(CameKept)(row.came).pipe(Effect.orDie, Effect.map((told) => ({ id, told }))) : Effect.fail(row ? BUSY : SIGNED_OUT));
+      if ((yield* before).length) return yield* again;
+      const f = yield* pressedOn(who, mail, pressed);
+      const statement: MailStatement = { v: 2, business: f.key.business, code: codeOf(mail), person: who.person, ...pressed, covers: f.seen.covers, at: new Date(nowMs()).toISOString() };
+      if (!(yield* keep(who, statement).pipe(Effect.provideService(SqlClient.SqlClient, sql)))) return yield* again;
+      const told = yield* does(f, pressed.answer);
+      yield* sql`update sign_in.answer set came = ${JSON.stringify(told)}::text::jsonb where id = ${id}::uuid and came is null`;
+      return { id, told };
     }),
   };
 }));
