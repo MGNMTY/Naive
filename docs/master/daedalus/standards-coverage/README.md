@@ -305,7 +305,7 @@ Failure path (from [index.cfg](../models/element-realization/index.cfg)): if the
 - [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288):2023 (backbone and its tailoring annex).
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010):2022 (metamodel for architecture descriptions, views, viewpoints, stakeholders and concerns).
 - [ISO/IEC/IEEE 24765](ref:iso-iec-ieee-24765) (SEVOCAB vocabulary, read by term checks before coining a term).
-- OMG Essence 1.2 (how work progresses, named beside the 15288 backbone).
+- OMG Essence 1.2 (how work progresses).
 - Cited overlapping standards mapped onto the 15288 backbone: 12207, 42020, 42030, 15289, 24748-1, 29148, 25010, ArchiMate 3.2, SysML v2 and KerML.
 
 ## Decisions
@@ -313,7 +313,7 @@ Failure path (from [index.cfg](../models/element-realization/index.cfg)): if the
 | Decision | What it settles for this view | Enforcer |
 |---|---|---|
 | [EE-403](../../../decisions/EE-403.json) | The 15288 backbone, 42010 metamodel index, tailored conformance as the aim, citation by `ref:<id>`, and deferring paid standard texts until the company has capital | `packages/daedalus/src/citations.ts` |
-| [EE-733](../../../decisions/EE-733.json) | Daedalus claims no conformance to 15288 or 42010 until their texts are bought; both stay cited sources with coverage unproven. It narrows EE-403 | `needs-judgment` |
+| [EE-733](../../../decisions/EE-733.json) | No conformance to 15288 or 42010 is claimed; both stay cited sources with coverage unproven. It narrows EE-403 | `needs-judgment` |
 | [EE-337](../../../decisions/EE-337.json) | The APQC element-coverage rule that this view mirrors for Daedalus's own standards | `packages/naive/src/checks/check-pcf-elements.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus owns the standard for a complete architecture, so coverage indexes live in `packages/daedalus/src/standard/coverage/` | `needs-judgment` |
 | [EE-457](../../../decisions/EE-457.json) | Changing a coverage index's standard edition resets every element's `text` to `not-held` and clears `signed_off` until a person checks the new edition | `needs-judgment` until the edition-bump invalidation is built |
