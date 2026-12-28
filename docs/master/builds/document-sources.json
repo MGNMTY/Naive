@@ -6,7 +6,8 @@
   "five_step": "2026-12-28-document-sources",
   "decisions": [
     "EE-409",
-    "EE-703"
+    "EE-703",
+    "EE-746"
   ],
   "no_design": "A check beside the one that already reads the document registers (check-document-contents.ts). It opens the published documents a register cites and looks for the headings noted from them. It has no lifecycle and stores nothing in a business.",
   "spec": {
@@ -50,6 +51,6 @@
     "frozen": [
       "packages/naive/src/checks/check-document-sources-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh"
   }
 }
