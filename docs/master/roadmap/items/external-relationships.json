@@ -10,6 +10,7 @@
     "C2.12"
   ],
   "builds": [
+    "external-relationships-outside-counsel",
     "external-relationships-record-types",
     "external-relationships-silent-activities"
   ],

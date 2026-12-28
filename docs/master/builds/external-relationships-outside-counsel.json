@@ -1,0 +1,64 @@
+{
+  "id": "external-relationships-outside-counsel",
+  "realizes": [
+    "C2.12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-598",
+    "EE-698",
+    "EE-709"
+  ],
+  "no_design": "It adds no new part: 12.4.5 Manage outside counsel of the External relationships view runs on the runner and the record types that exist. Most of its code came before this record. That code and its test were written together on 2026-12-26 and committed in one commit at 17:15Z, so no test failed first; the code stood in pull request #1882 before, and is left out of the skeleton commit and put back after it. EE-698 allows this. Two rules are new here, and their tests were committed before their code: no AI model sees a legal matter, and a lawyer who acts for the other side gets no work. Torian agreed the rules on 2026-12-28 at 08:19Z (EE-709).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.12",
+        "case": "a matter goes from a problem to a paid bill, and each step waits for the person who owns it",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "no AI model sees a legal matter, not even one a person says is not private, and its name and words reach no request and no decision",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "a yes covers only the sum the person read: a changed bill is asked about again",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "a no to a budget keeps the reason and waits for a new version",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "a bill goes to the matter whose number it carries, and a person says which matter an unclear one is for",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "the other side cannot be chosen as the lawyer, and an agreement that has ended is not in force",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "a lawyer who acts for the other side gets no work, whatever was done about it, until they gave up that client",
+        "test": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts",
+      "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/business-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
