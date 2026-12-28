@@ -17,3 +17,33 @@ The runs API returns at most 1000 results for any `created` filter, so the runs 
 The merge queue in front of main is on (2026-12-18). GitHub's native stacked pull requests in place of the steward moving children, and a review budget, are decided and not built (EE-333).
 
 The verifier agent gives no verdict of its own. An `evidence` job with no secret runs the checks the change touches, stopping the quick check after 12 minutes, writes the change and its commits to files, and the agent reads them beside the checks' output and lists what it checked, each defect and each claim it could not settle. The workflow passes the head only when something was checked, nothing is a defect, and each claim left is settled by a required check (`test`, `docs-required` or `preflight`), which the merge waits for anyway. Any other doubt stops the merge instead of outliving it. The agent follows [`verifier.md`](./verifier.md) as main has it, never the branch's copy. `node packages/daedalus/scripts/ship/verifier-verdict-test.ts` runs the rule on sample answers.
+
+A merged branch is deleted, so the verifier could not check a build record that says which of its commits came first (EE-743). `builds-history.sh` gives it that history: for each build record the change adds or edits, every commit of the merged pull request that holds the record's skeleton commit, with both of its times. `verifier-agent.yml` runs main's copy of the script in the verifier's own job, where the branch's code never runs. It makes only GET calls to this repository, and uses nothing from a record but a skeleton that is a whole commit id. When GitHub does not answer, the file says so and the claim stays unsettled. A commit's times come from the machine that made it, so they show what git holds and not when a test was first written. `node packages/daedalus/scripts/ship/builds-history-test.ts` runs the script and the workflow's step against a `gh` that answers from a file.
+
+The verifier cannot read the chat in which Torian decides, so it leaves the quotes of a decision record to a check of their own (EE-661). A second Claude, in a session that wrote none of the change's commits, does this on the pull request's head:
+
+1. `node packages/daedalus/scripts/ship/quotes.ts ids --base origin/main` prints the messages to open, and none of the quotes.
+2. It opens each one whole with the project's tools and saves them as `{ "messages": [{ "id", "author", "body" }] }`, with `author` as the tool gives it. A decision card and the choice made on it are messages too, and their `body` is the JSON the tool gives.
+3. `node packages/daedalus/scripts/ship/quotes.ts compare --base origin/main --messages <file> --session <its session id>` compares the words and prints the comment to post on the pull request.
+
+```mermaid
+sequenceDiagram
+  participant V as verifier-agent.yml
+  participant S as Statuses of the head
+  participant C as Second Claude
+  participant Y as verifier.yml
+  V->>S: verifier: pending, only quotes are left
+  V->>S: reads quotes, none yet
+  C->>C: opens the messages, quotes.ts compares
+  C->>Y: comment, QUOTES PASS or QUOTES FAIL and the sha
+  Y->>S: quotes: success or failure
+  Y->>S: reads verifier, which waits, and settles it
+```
+
+`settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
+
+Where the person chose an option on a card and wrote nothing, the record cites the card and the message of the choice, and quotes the whole label of the chosen option. The script reads the choice: another option, another card, or a card that a Claude closed does not count. `node packages/daedalus/scripts/ship/quotes-card-test.ts` tests it.
+
+Only a decision record the change adds or edits can wait for the comparison, because `quotes.ts` compares nothing else. `quotes-left.sh`, main's copy, works that out from git before the verdict is posted. A build record that names the message it was agreed in quotes nothing and does not wait. A changed decision record that quotes a person waits even when the verifier did not list it. Words quoted in any other file fail the verdict. `node packages/daedalus/scripts/ship/quotes-left-test.ts` tests it.
+
+What it does not prove: every Claude posts from one GitHub account, so the comment says which session compared the words and cannot prove it. The script refuses a session named in the change's own commits. The project's tools show a message and cannot save it, so the second Claude types the file, and a slip there shows as a failed quote. Nothing asks the second Claude by itself: the thread that owns the pull request has to. `node packages/daedalus/scripts/ship/quotes-test.ts` tests the comparing and runs both workflows' shell against a `gh` that keeps the statuses in a file, never GitHub.
