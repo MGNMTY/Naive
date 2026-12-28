@@ -558,6 +558,7 @@ export const steps: Step[] = [
   ["vendored repositories match their pins (tools/repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
   ["the vendored XState source is the one in XState's own repository at its release tag (asks github.com)", "node", ["packages/daedalus/scripts/vendored.ts", "--upstream"]],
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
+  ["quick-check: a plan and a list longer than a pipe holds reach the program that reads them whole (EE-515)", "node", ["packages/daedalus/scripts/quick-check-pipe-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["packages/daedalus/scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],
   ["the PR watchdog on slow rounds: a check whose workflow is queued or running is at work, not never started (EE-347)", "node", ["packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"]],
