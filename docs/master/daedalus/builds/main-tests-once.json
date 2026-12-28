@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/queue-passed-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "c4552a676cfbdbcbfd3d7bb22ba0c1d924ba96d2",
     "frozen": [
       "packages/daedalus/scripts/ship/queue-passed-test.ts"
     ],
