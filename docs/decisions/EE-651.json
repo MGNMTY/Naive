@@ -1,0 +1,24 @@
+{
+  "id": "EE-651",
+  "date": "2026-12-27",
+  "decision": "When a record is there but lacks something the work needs, Naive asks a person for just that part. The agents added how it is held, and the question put to Torian did not name these: a value that is already filled in is shown beside the question and changed only by the answer; if the work needs a second record of the same kind, Naive asks for that one too; of several records the one that lacks the least is asked about; and what a later step of the same process fills in is not asked for. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 as question 40: \"when a record is there but lacks something the work needs, may Naive ask you for just that part? Today it can wait without telling you.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8JzHeFWjCfdSGXayKSWSnYt). At 03:20Z Torian answered \"Go with your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE). EE-544 has Naive ask for a record that is missing, and nobody was asked about one that is there.",
+  "status": "in-force",
+  "related": [
+    "EE-544",
+    "EE-645"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Work that waits on a record which is there, and says so to nobody.",
+    "owner": "F-master"
+  }
+}
