@@ -316,7 +316,7 @@ describe("what a record type is decides whether an AI's change to it waits", () 
     }));
     assert.ok((await change("key-founder", "contract", id, 1, { ...now, title: "Test value, three" }, PROGRAM)).waits);
   });
-  test("a program does not write a payment by itself, which no lifecycle calls proposed", async () => assert.equal(await tries("purchase-order", null, { status: "draft" }, PROGRAM), "waits"));
+  test("a program does not write a public message by itself, which no lifecycle calls proposed", async () => assert.equal(await tries("marketing-message", null, { status: "draft" }, PROGRAM), "waits"));
   // On files nothing removes a record through the door, so what a person wrote is never an AI's to make disappear, whatever
   // kind of decision it is. What an AI wrote alone it may take back.
   for (const [who, key, via] of [["an assistant", "key-ai", null], ["a program that speaks for the founder", "key-founder", PROGRAM]] as const)
