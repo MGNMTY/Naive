@@ -165,7 +165,7 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
 
   test("H-9: only a live sign-in answers: not after signing out, not after its end or an hour without use, also when the page was open before", async () => {
     const w = await world(), url = await firstQuestion(w), { page, context } = await browserOf(w, FOUNDER.key), kept = () => w.owner("select 1 from sign_in.answer");
-    const press = async (): Promise<void> => { await page.getByRole("button", SAVE).click(); await page.getByRole("alert").filter({ hasText: "Use your passkey" }).waitFor(); await heading(page, "Naive needs you"); };
+    const press = async (): Promise<void> => { await page.getByRole("button", SAVE).click(); await page.getByRole("alert").filter({ hasText: "You are signed out" }).waitFor(); await heading(page, "Naive needs you"); assert.doesNotMatch(await page.locator("body").innerText(), /Magnanimity|problem|customer|Sign out/i, "nothing of the business is left on the page"); };
     await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
     const other = await context.newPage(); await other.goto(w.origin); await other.getByRole("button", { name: "Sign out" }).click(); await heading(other, "Naive needs you");
     await press(); await picture(page, "signed-out-meanwhile");

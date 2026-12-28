@@ -87,6 +87,13 @@ const follow = Effect.fnUntraced(function* (id: string) {
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
 });
 
+/** Whoever is not signed in sees nothing of a business, also when it was on the page a moment ago. */
+const signedOut = (): void => {
+  open = null;
+  for (const id of ["lines", "fields", "buttons", "asks", "where"]) at(id).replaceChildren();
+  drawMore([], null); at("sign-out").hidden = true;
+  show("sign-in");
+};
 const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Effect.gen(function* () {
   at("sign-out").hidden = false;
   open = l.is === "open" ? l : null;
@@ -95,7 +102,7 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
   drawMore(l.more, code === null ? null : l.more.length === 1 ? "One more waits for you" : `${l.more.length} more wait for you`);
   if (l.is === "answered" && l.told.is === "working") yield* follow(l.id);
 })), Effect.catch((e) => Effect.sync(() => {
-  if (e.why === "signed-out") show("sign-in"); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
+  if (e.why === "signed-out") signedOut(); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
 })));
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
@@ -125,7 +132,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "signed-out", "nothing"].includes(e.why) ? look : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "signed-out", "nothing"].includes(e.why) ? look : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.why === "signed-out" ? "You are signed out, so nothing was done. Sign in to go on." : e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
