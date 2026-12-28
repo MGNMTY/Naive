@@ -140,6 +140,7 @@
     "done-suite",
     "chart-refuses-references",
     "loop-loses-no-start",
+    "speed-tests-run-alone",
     "loop-never-runs-twice",
     "done-rows-design",
     "ask-before-a-record-exists",
