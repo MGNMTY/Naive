@@ -39,6 +39,11 @@
           "type": "string",
           "description": "The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504)"
         },
+        "initiative": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The strategic initiative id this project carries out. The initiative decides what is done and in what order"
+        },
         "sponsor": {
           "type": "string",
           "minLength": 1,
@@ -163,6 +168,11 @@
         }
       },
       "refs": [
+        {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
         {
           "field": "benefits[].metric",
           "to": "metric"

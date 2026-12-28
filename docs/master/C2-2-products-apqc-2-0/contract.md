@@ -8,6 +8,7 @@ A page of the Products view. It holds where each record type of Products is owne
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by a checker script that ran outside the repository on 2026-12-15; that check in the repository is not built.
 In a business folder each record is a file, placed as the last column says; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|

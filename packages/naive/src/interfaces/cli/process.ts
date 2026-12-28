@@ -34,8 +34,7 @@ import { activitiesOf } from "../../engine/program/intake.ts";
 import { meaningOf } from "../../engine/program/lacks.ts";
 import { typesOf, unwritten, type Program } from "../../engine/program/program.ts";
 import { answerTo, fillOf, linesOf, missing, openQuestions, questionOf, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
-import { routeOf, typeAt } from "../../engine/program/records.ts";
-import { onlyIdOf } from "../../engine/program/records.ts";
+import { onlyIdOf, routeOf, typeAt } from "../../engine/program/records.ts";
 import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
@@ -127,8 +126,8 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
     const put = q.lacks.later === null ? [] : [`You said not yet on ${dayOf(q.lacks.later)}, so this is not put to you again. It stays open here.`, ""];
     return [head, "", ...put.map((l) => indent(l)), indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`),
       ...(a.record.back ? ["", indent(`The last answer was not taken: ${a.record.back}.`)] : []),
-      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held === undefined ? " (needed)" : ""}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
-      ...(how ? ["", `${line("yes <question>")}${missing(a).map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
+      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held !== undefined ? "" : a.mayFill?.includes(k) && !q.lacks?.tool ? " (the waiting work checks it)" : " (needed)"}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
+      ...(how ? ["", `${line("yes <question>")}${[...missing(a), ...(q.lacks.tool ? [] : (a.mayFill ?? []).filter((k) => a.record.value[k] === undefined))].map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
   }
   return [head, "", indent(a.text), "", indent(`${named(a.type, a.record.id, a.record.value).replace(/^./, (c) => c.toUpperCase())}`),
     ...(a.record.shows ? [indent(a.record.shows, "    ")] : []),

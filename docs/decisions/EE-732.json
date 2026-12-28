@@ -1,0 +1,30 @@
+{
+  "id": "EE-732",
+  "date": "2026-12-28",
+  "decision": "The weaknesses that Daedalus's scan looks for are the four lists of OMG's Automated Source Code Quality Measures: security, reliability, performance efficiency and maintainability.\n\nWhat Torian agreed: the scan looks for the weaknesses named in all four lists, and not in the security list alone. What is scanned for is not left to whatever the chosen scanners happen to cover. A weakness that cannot occur in TypeScript is marked so. This answers what the scan of EE-729 looks for.\n\nWhat the agents added, and Torian has not answered by itself: (i) The edition is 1.1. (ii) Each weakness is named by its id in the Common Weakness Enumeration. (iii) The mark that a weakness cannot occur carries a reason from a fixed list, so that no scanner looks for this and this cannot happen here are never confused. The mark is our own addition to the standard. (iv) Each list is reported as one count over the whole application, not per component. (v) The standard's default thresholds are kept unless a decision changes one. (vi) A finding is written in SARIF (EE-730) and counts against a claim (EE-729).\n\nWhat this does not do: it does not stand in for ISO/IEC 25010 or change what the Standards coverage view says of it. It claims no conformance.\n\nOpen: which scanners cover which weaknesses, with what each costs, which goes back to Torian. Not built: no scanner is chosen, the four lists and the marks are not in the repository, and the standards catalog has no record that names the edition and the sections read. No view of the master design changes with this record. It states our rules and vouches for no reading of the standard.",
+  "why": "EE-729 makes scanning for security weaknesses a requirement and leaves open which scanners run. On 2026-12-28 at 07:37Z the agent asked Torian on a decision card: \"Adopt OMG's quality measures as the list Daedalus scans code against?\" (cmsg_01TRojivaFzywKqAKrsycdv8F4UFMA8dkLBD3VyAPi3bN7). Torian chose the first option, \"Adopt the four lists\", whose consequence reads: \"Daedalus's scan looks for the standard's named weaknesses in security, reliability, performance and maintainability; ones that can't occur in TypeScript are marked so.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv83ibJ8wW3VGGQQj8k3a2URz. The options not taken were \"Security list only for now\" and \"Don't adopt, scanners decide\".\n\nThe card said that the agent had read the standard's rules and its four lists, and not the detail under each weakness. At 07:39Z the agent told Torian that it had now read the measures through, and that marking a weakness as one that cannot occur is our own addition (cmsg_01TRojivaFzywKqAKrsycdv8XjTkrtx4wihzUwSrf9ZrEH).",
+  "status": "in-force",
+  "related": [
+    "EE-729",
+    "EE-730"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A scan that leaves out a listed weakness without saying so, a weakness marked as one that cannot occur with no reason, or a scanner added that Torian has not decided on.",
+    "owner": "F-master"
+  }
+}

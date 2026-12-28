@@ -57,7 +57,8 @@ import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
-import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { sharedId } from "../records/option-ids.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
@@ -990,6 +991,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
   const isDecision = /^(decision|decision-record)$/.test(r.record);
+  // One id, one idea (EE-211): two options under one id would make the answer a person gives mean whichever came first.
+  const shared = r.record === "decision-record" ? sharedId(rec as DecisionRecord) : null;
+  if (shared) return { ok: false, error: shared.why, ...deprecated };
   // One id, one file: a new file's id is its name and an existing file keeps its id, or a sibling
   // could answer for a decided decision and skip the draft below.
   if (r.record === "decision-record" && !remote) {
@@ -1036,6 +1040,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     || commitsVersion;
   // Known gap A: a decided decision names who decided it, whoever writes it; a person's write without one is refused.
   if (isDecision && actor === "person" && rec.status === "decided" && !(isObj(rec.provenance) && rec.provenance.approved_by)) return { ok: false, error: `a decided decision names who decided it (provenance.approved_by); approve it with mentura decide ${rec.id ?? "<id>"} --by <name>` };
+  // The name is a person's of this business, as naive decide asks (notVenturePerson, engine/decisions.ts): a role's, or
+  // one nobody here has, decides nothing, in a draft a person accepts too (docs/master/B6-decisions/models/decision/Decision.tla, ByPerson).
+  if (isDecision && actor === "person" && rec.status === "decided" && isObj(rec.provenance)) {
+    const nobody = notVenturePerson(dir, String(rec.provenance.approved_by));
+    if (nobody) return { ok: false, error: `only a person approves a decision: ${nobody}; approve it with mentura decide ${rec.id ?? "<id>"} --by <name>`, gate_rule: "decision-lifecycle", refused_by: "decision", ...deprecated };
+  }
   // The projector's write to a projection record is never a draft: no one but the projector could accept it.
   const wouldDraft = !remote && (!!gate?.drafts || !!held || !!configured || settles) && actor !== "person" && !(projector && r.writer === "projection");
   // The one write past a decision class (EE-531, packages/naive/src/engine/gate-program.ts): a program's own run keeps

@@ -1,8 +1,0 @@
-{
-  "says": "How much of the document register of products (packages/naive/src/functions/products/document-contents.json) no record can hold: unheld counts the partly held and the absent contents together, absent counts the absent ones, and noHolder counts the unheld ones that name no record type that would hold them (EE-409). Read by packages/naive/src/checks/check-document-contents.ts. The numbers may only shrink: close a content item, then lower them here.",
-  "counts": {
-    "unheld": 399,
-    "absent": 365,
-    "noHolder": 0
-  }
-}

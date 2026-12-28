@@ -222,6 +222,18 @@
     }
   },
   {
+    "id": "daedalus:record-references",
+    "file": "packages/naive/src/checks/check-record-references.ts",
+    "about": "Every reference in the records of Naive's example businesses points at a record that is there; the ones that did not when the check started are listed and only shrink.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-references.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:requirement-cycle",
     "file": "packages/naive/src/checks/check-requirements.ts",
     "about": "No element waits on a record whose writer waits on that element's own output: a requirement cycle among settled inputs and outputs is refused before anything runs (EE-345).",
@@ -307,6 +319,18 @@
       "argv": [
         "node",
         "packages/naive/src/checks/check-document-contents.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:removals",
+    "file": "packages/daedalus/src/checks/check-removals.ts",
+    "about": "The old designs and code in docs/master/removals.json are still there, and each one's users are the ones it names (EE-580, EE-581).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-removals.ts"
       ]
     }
   }

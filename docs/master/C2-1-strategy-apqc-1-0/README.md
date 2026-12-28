@@ -108,7 +108,7 @@ How Strategy meets each aspect, one row per aspect, with concrete bindings.
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker.
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 | The venture view ([C1](../C1-the-venture-and-the-13-functions/README.md)) | Enforces R1 to R10 across Strategy and level 0. |
 | The programs view ([B15](../B15-programs/README.md)) | Runs Strategy workflows, bounds retries, and enforces escalation rules (Gap rows 1, 2, 5, 8, 11). |
 | The inputs and requests view ([B8](../B8-inputs-import-fail-request/README.md)) | Carries Strategy boundary requests RO1 to RO9 to peer functions. |
-| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines master-record file layout for 1.1 to 1.4 and `strategy.json`. |
+| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines where Strategy's records live. |
 | The needs and amendments view ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | Governs N1 to N4 new record types and amendment 1.2.1.N1 (values). |
 | The authority view ([B12](../B12-authority-and-threat-model/README.md)) | Enforces signed person acts on Strategy transitions. |
 

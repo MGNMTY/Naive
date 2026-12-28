@@ -23,7 +23,7 @@ export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
-export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string };
+export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null };
 
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
@@ -37,14 +37,14 @@ export type KeeperShape = {
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */
   readonly moved: (_type: string, _id: string) => Does<boolean>;
+  /** The version a write of one record names as its base, or nothing where the store compares by what the write rests on. */
+  readonly version: (_type: string, _id: string) => Does<string | null | undefined>;
   /** The names of the drafts of one record that a person's yes answers. */
   readonly answers: (_type: string, _id: string) => Does<readonly string[]>;
   /** Whether another writer keeps a rival beside this draft, for a person to pick from. */
   readonly rivalled: (_draft: string) => boolean;
-  /** The version of the live record that `write` compares with: null when there is none, and nothing for a type whose records have no version of their own. */
-  readonly version: (_type: string, _id: string) => Does<string | null | undefined>;
-  /** One write through the door. `from` names the versions and drafts it was worked out from, `answers` the drafts a person's yes takes, and `base` the version it was judged against: a record that moved since is not written over. */
-  readonly write: (_by: Writer, _type: string, _rec: Rec, _from: readonly string[], _answers: readonly string[], _base?: string | null) => Effect.Effect<Wrote, never, VentureServices>;
+  /** One write through the door. `from` names the versions and drafts it was worked out from, `answers` the drafts a person's yes takes. */
+  readonly write: (_by: Writer, _type: string, _rec: Rec, _from: readonly string[], _answers: readonly string[]) => Effect.Effect<Wrote, never, VentureServices>;
   /** Clears the draft of a record that is live now, or takes it back for the task named in `withdrawn`. */
   readonly settle: (_type: string, _id: string, _by: string, _withdrawn?: { readonly run: string; readonly task: string }) => Does<void>;
   /** Whether a person's yes walks a record through each state on the way, one write for each. */
