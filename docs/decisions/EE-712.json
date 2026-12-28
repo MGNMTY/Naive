@@ -1,0 +1,21 @@
+{
+  "id": "EE-712",
+  "date": "2026-12-28",
+  "decision": "The command that writes a record shows which fields the record needs.\n\nWhat the agents add, and the question did not say: it shows them when somebody runs the command without giving it a file. It says which fields must be there and what each of those may hold, and it names the ones that may be there. All of it is read from the record's own schema, so nothing is written twice. It writes no record.\n\nNot built on main.",
+  "why": "On 2026-12-27 at 22:12Z Torian was asked, as number 34 of a list that says \"I recommend yes to all four\": \"should the command that writes a record show which fields it needs?\" (cmsg_01TRojivaFzywKqAKrsycdv84ii86TJzWEL8LDvEy2kByN). The question was put again on 2026-12-28 at 05:51Z: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a third message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nWithout it, a founder who types the command has to find and read the record's schema first. The other way, a page that lists each record's fields, would be a second copy that goes out of date.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/interfaces/cli/mentura.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The command that writes a record, given no file, does not say which fields the record needs, or says something its schema does not.",
+    "owner": "F-master"
+  }
+}
