@@ -32,6 +32,11 @@
       "paths": "packages/naive/src/interfaces/**",
       "verdict": "keep",
       "why": "A run that finishes, ends or stops says in one line what it used."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the two tests that hold the change."
     }
   ]
 }
