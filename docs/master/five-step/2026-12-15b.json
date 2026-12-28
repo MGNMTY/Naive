@@ -507,6 +507,11 @@
       "paths": "packages/naive/src/store/record-write*.ts",
       "verdict": "keep",
       "why": "The writer already compares a write whose caller names the version it read. The commands that read a record, change part of it and write it whole named none, so two at once lost a change. Added: one way to do that, which hands the command the version and works the change out again when the record moved. Cut: each command writing its own compare and retry, and the second copy of reading a file's version inside this file."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "keep",
+      "why": "Generated from the record types' own lifecycles, by packages/naive/importers/person-moves.ts. A record type that gets a lifecycle, such as the supplier and the purchase order, writes it again, so that the tables hold the same moves as the files. Nobody edits it by hand."
     }
   ]
 }
