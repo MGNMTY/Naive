@@ -31,13 +31,16 @@ export function shaOf(dir: string, ref: string): string | null {
 
 /** Reasons with every local citation's version set to the file's sha256 now. With keep, a version
  *  already given is kept (citing time was earlier); without, it is recomputed (freezing at approval). */
-export function stamp<R extends Pick<DecisionRecordReason, "citations">>(dir: string, reasons: R[] | undefined, { keep = true }: { keep?: boolean } = {}): R[] {
-  return (reasons ?? []).map((r) => ({ ...r, ...(r.citations ? { citations: r.citations.map((c) => {
+export const stamp = <R extends Pick<DecisionRecordReason, "citations">>(dir: string, reasons: R[] | undefined, { keep = true }: { keep?: boolean } = {}): R[] =>
+  stampedWith(reasons, (ref) => shaOf(dir, ref), { keep });
+
+/** The same, with whoever keeps the business's records saying what a ref's sha256 is now, or null when it keeps none by that name. Pure. */
+export const stampedWith = <R extends Pick<DecisionRecordReason, "citations">>(reasons: R[] | undefined, shaNow: (_ref: string) => string | null, { keep }: { keep: boolean }): R[] =>
+  (reasons ?? []).map((r) => ({ ...r, ...(r.citations ? { citations: r.citations.map((c) => {
     if (keep && c.version) return c;
-    const v = shaOf(dir, c.ref);
+    const v = shaNow(c.ref);
     return v ? { ...c, version: v } : c;
   }) } : {}) }));
-}
 
 /** The frozen citations of a decided decision whose file changed since: [{ref, claim, was, now}]. */
 export function changedReasons(dir: string, d: Reasoned) {

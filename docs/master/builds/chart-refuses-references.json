@@ -1,0 +1,31 @@
+{
+  "id": "chart-refuses-references",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-order-and-rules",
+  "decisions": [
+    "EE-550"
+  ],
+  "no_design": "It repairs one fault in the chart reader that EE-550 already designed: a part that points at something Naive does not run was read as good. It adds no kind, port, table or screen.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a chart with a part Naive does not run is refused by the id of that part, before a run begins, also when the part only points at it",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/order/order-test.ts"
+    ],
+    "skeleton": "6d9739f644486395ce2dc914cdc2eb7e5dc663a1",
+    "frozen": [
+      "packages/naive/src/engine/order/order-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
