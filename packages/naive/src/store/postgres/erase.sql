@@ -16,6 +16,9 @@ create function erase(biz text, asker text, words text[], kind text default null
 language plpgsql set search_path = public, pg_temp as $$
   declare w text; inside text;
   begin
+    -- `version` is forced, so even the owner obeys its policies. Erasing has to reach every row of this business,
+    -- so it marks itself as the engine for the length of its own transaction, as the write path does.
+    perform set_config('naive.engine', 'yes', true);
     if exists (select 1 from unnest(words) x where length(trim(x)) < 3) then raise exception 'words this short would tear up other words'; end if;
     create temp table hit (place text, id text, n int) on commit drop;
     if rid is not null then
