@@ -4,6 +4,7 @@
   "D11"
  ],
  "five_step": "2026-12-28-sarif-rule-runs",
+ "no_design": "It adds one pure mapping from the rule registry and the dispatch's run reports to a SARIF log, in the shape the standard and the two adopted libraries give it. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
  "decisions": [
   "EE-730",
   "EE-734",
@@ -42,11 +43,13 @@
    }
   ],
   "acceptance": [
-   "packages/daedalus/src/rules/sarif-test.ts"
+   "packages/daedalus/src/rules/sarif-test.ts",
+   "packages/daedalus/src/rules/sarif-advisory-test.ts"
   ],
   "skeleton": "bbe7d835deedd95d51eeecb6143b870f33f15978",
   "frozen": [
-   "packages/daedalus/src/rules/sarif-test.ts"
+   "packages/daedalus/src/rules/sarif-test.ts",
+   "packages/daedalus/src/rules/sarif-advisory-test.ts"
   ],
   "agreed_by": "EE-730"
  }
