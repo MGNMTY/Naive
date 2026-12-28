@@ -217,7 +217,7 @@ test("a guard or a check held to what its own process wrote is not made stale by
   assert.deepEqual(started(looks(both(ofOwn(B, any, mine)))), [A, B]);
 });
 test("a program that waits for a record type another writes runs after it, also when a person acts between, and one that only reads it does not", () => {
-  const both = (on: readonly ProgramTrigger[], reads: readonly RecordHandle[] = []) => problems([prog(A, { writes: [Budget] }), prog(B, { on: [listens(Budget)], writes: [Goal], person: true }), prog(C, { on: [listens(Budget), ...on], reads, writes: [Goal] })]).length;
+  const both = (on: readonly ProgramTrigger[], reads: readonly RecordHandle[] = []) => problems([prog(A, { writes: [Budget] }), prog(B, { on: [listens(Budget)], goal: [], person: true }), prog(C, { on: [listens(Budget), ...on], reads, goal: [] })]).length;
   assert.equal(both([listens(Goal)]), 0);
   assert.equal(both([], [Goal]), 1, "a read declares no order");
   assert.equal(both([]), 1);
