@@ -1,0 +1,35 @@
+{
+  "id": "EE-740",
+  "date": "2026-12-28",
+  "decision": "Three things about Risk and Compliance are agreed.\n\nWhat Torian agreed: (1) The risk register shows what each figure rests on, the limits from the business's policy, and each plan's date, cost and expected effect. The compliance calendar shows rules that are changing and where each duty applies. (2) A drafted risk or legal duty keeps every field its record has. (3) The six new record types of Risk and Compliance may merge first, with two test cases moved unchanged to the later work they depend on, and no test gets easier.\n\nWhat the agents add, and the questions did not say: the risk register also shows who judged each figure, which functions a risk touches, whether it is not yet understood, how fast it strikes and how it could hurt someone. The six types are insurance-review, damage-study, risk-activity-review, obligation-assessment, legal-opinion and rule-watch. The two cases are the drill of an emergency plan, which needs the type emergency-plan, and who may declare a crisis, which needs the type crisis-arrangement; each stays in the repository, word for word, and lands with the type it needs. The test that holds the specification of the six types to its own rules passes before the types exist, so it is run as an ordinary test and is not counted as proof that they were built.",
+  "why": "On 2026-12-28 at 05:51Z Torian was asked, as numbers 45, 46 and 47 of a list: \"May the risk register show what each figure rests on, the limits from your policy, and each plan's date, cost and expected effect? And may the compliance calendar show rules that are changing and where each duty applies?\", \"May a drafted risk or legal duty keep every field its record has? Today it silently drops newer ones, such as the day a risk's plan is due.\" and \"May its six new record types merge first, with two test cases moved unchanged to the later work they depend on? No test gets easier.\" The list opened with \"I recommend yes to everything below.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a second message said the list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nEE-706 left a change to a generator, a change to a document's definition and a new record type to an agreement of their own. For Risk and Compliance this is that agreement, for what questions 45 to 47 name and no more. The five further things the agents add to the risk register still need Torian's word.",
+  "status": "in-force",
+  "related": [
+    "EE-706"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/generators/risk.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/generators/obligation.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The risk register or the compliance calendar loses one of these; a draft of a risk or of an obligation drops an answer its record has a field for; or one of the two moved test cases is dropped or asks for less than it did.",
+    "owner": "F-master"
+  }
+}
