@@ -114,6 +114,7 @@
     "@effect/platform-node-shared": "4.2.1",
     "@effect/sql-pg": "4.2.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@rudof/rudof": "0.3.50",
     "bpmn-moddle": "10.4.0",
     "quickjs-emscripten-core": "0.32.0",
     "xstate": "5.33.5"
