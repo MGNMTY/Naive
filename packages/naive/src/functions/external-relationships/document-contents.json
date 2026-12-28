@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each activity of External Relationships must produce, and each process with no activity under it, and whether a record it writes can hold it. The contents come from published templates and filled examples, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists, whose field the note names), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder means no record type on main holds it; its note names the type drafted for it on 2026-12-23.",
+ "note": "What each activity of External Relationships must produce, and each process with no activity under it, and whether a record it writes can hold it. The contents were taken from published templates and filled examples, named per row in source. Every content was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists, whose field the note names), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder means no record type on main holds it; its note names the type drafted for it on 2026-12-23.",
  "function": "external-relationships",
  "baseline": {
   "items": 302,
@@ -18,7 +18,7 @@
    "document": "Loan request packet for a lender",
    "alternative": "Covenant compliance certificate, sent with each period's statements once a loan is drawn",
    "basis": "sourced",
-   "source": "https://www.sba.gov/counseling/plan-your-business/",
+   "source": "https://louisianassbci.com/wp-content/uploads/2023/03/3_8_23_SSBCI-SBLGP-Application-Packet.pdf",
    "writes": [
     "meeting",
     "disclosure",
@@ -53,7 +53,7 @@
      "item": "The income statement, balance sheet and cash flow statement for the past years",
      "state": "absent",
      "fix": "other-record",
-     "note": "financial-statement.kind, period_start, period_end and figures[].amount hold each statement; this activity reads them and writes none",
+     "note": "financial-statement.kind, period_start, period_end and figures[].amount hold each statement; this activity reads them and writes none. Part of this is not in the source of this row (the cash flow statement by name): see https://www.sba.gov/counseling/plan-your-business/.",
      "fields": [],
      "holder": "financial-statement"
     },
@@ -61,7 +61,7 @@
      "item": "Projected revenue, spending and cash for the years ahead, with the assumptions behind them",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.lines[].amount and assumptions hold sales, cost and cash; forecast.kind has no value for a projected balance sheet, which the source also asks for",
+     "note": "forecast.lines[].amount and assumptions hold sales, cost and cash; forecast.kind has no value for a projected balance sheet, which the source also asks for. Part of this is not in the source of this row: for projected cash see https://www.sba.gov/counseling/plan-your-business/, and the assumptions are asked for there as an explanation of the projections.",
      "fields": [],
      "holder": "forecast"
     },
@@ -85,7 +85,7 @@
      "item": "For a loan already drawn, each covenant with the figure required, the actual figure and whether it is met",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].tests holds the figure required and the actual figure each time a covenant is tested; whether it was met is worked out from the two",
+     "note": "contract.terms[].tests holds the figure required and the actual figure each time a covenant is tested; whether it was met is worked out from the two. Not in the source of this row: see https://www.matw.com/investors/sec-filings/quarterly-reports/content/0000063296-10-000032/exhibit10-5exhccc2010q2.htm.",
      "fields": [],
      "holder": "contract"
     }
@@ -124,7 +124,7 @@
      "item": "Named examples of customers using it and what they gained",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer has only name, summary and party; it gains reference (how they use it, the result, whether they agreed to be named); its schema is shared with investor and money-account, so customer needs its own first",
+     "note": "customer has only name, summary and party; it gains reference (how they use it, the result, whether they agreed to be named); its schema is shared with investor and money-account, so customer needs its own first. Part of this is not in the source of this row (that the customers are named, and what each gained): our own addition.",
      "fields": [],
      "holder": "customer"
     },
@@ -266,7 +266,7 @@
      "item": "Each government body the business deals with, grouped by level of government",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of partner says the level; the shared relationship record is to say it, and an assessment then need not repeat it",
+     "note": "no field of partner says the level; the shared relationship record is to say it, and an assessment then need not repeat it. Part of this is not in the source of this row (grouping by level of government): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -342,7 +342,7 @@
      "item": "Who is appointed and which relationship they lead",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.owner names the person or role and partner.party the body; the activity stores no partner record",
+     "note": "partner.owner names the person or role and partner.party the body; the activity stores no partner record. Part of this is not in the source of this row (which relationship they lead; the letter names a records post and office): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
      "fields": [],
      "holder": "partner"
     },
@@ -398,7 +398,7 @@
      "item": "Who made the appointment, with their signature and the date",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.decided_by and decided_at hold it; the element names a responsible executive decision that is not built",
+     "note": "decision-record.decided_by and decided_at hold it; the element names a responsible executive decision that is not built. Part of this is not in the source of this row (the date of the letter): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -418,7 +418,7 @@
      "item": "Why the check is being run and who took part",
      "state": "absent",
      "fix": "other-record",
-     "note": "meeting.goal and meeting.attendees hold it; the activity reads meetings and writes none",
+     "note": "meeting.goal and meeting.attendees hold it; the activity reads meetings and writes none. Part of this is not in the source of this row (a record of who took part): our own addition.",
      "fields": [],
      "holder": "meeting"
     },
@@ -458,7 +458,7 @@
      "item": "What will be done about each weak area, by whom and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].step, owner and due hold a remedial plan, and trigger allows other",
+     "note": "corrective-action.steps[].step, owner and due hold a remedial plan, and trigger allows other. Part of this is not in the source of this row (by whom and when each action is done): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -547,7 +547,7 @@
      "item": "Who approved the result and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.decided_by and decided_at",
+     "note": "decision-record.decided_by and decided_at. Part of this is not in the source of this row (a place to record who approved this result and when): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -863,7 +863,7 @@
      "item": "Who it was sent to and when",
      "state": "held",
      "fix": null,
-     "note": "the party, the channel and the day a person said they sent it",
+     "note": "the party, the channel and the day a person said they sent it. Part of this is not in the source of this row (the day it was sent): our own addition.",
      "fields": [
       "disclosure.party",
       "disclosure.channel",
@@ -1138,7 +1138,7 @@
      "item": "The tasks each side took on, who does them and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text, contract.terms[].on, contract.terms[].owner and contract.terms[].due hold what each side promised, reached through partner.agreement; a group joined with no signed contract has none",
+     "note": "contract.terms[].text, contract.terms[].on, contract.terms[].owner and contract.terms[].due hold what each side promised, reached through partner.agreement; a group joined with no signed contract has none. Part of this is not in the source of this row (by when each task is due): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -1170,7 +1170,7 @@
      "item": "What should change next, and whether to keep, change or leave",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.question, decision-record.options and decision-record.answer hold the call, and partner.renews_on is the date it is due by",
+     "note": "decision-record.question, decision-record.options and decision-record.answer hold the call, and partner.renews_on is the date it is due by. Part of this is not in the source of this row (whether to keep, change or leave the partnership): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1346,7 +1346,7 @@
      "item": "The board meeting it is for and who presents it",
      "state": "partly",
      "fix": "other-record",
-     "note": "disclosure.audience can say board, but nothing on it names the meeting; board-meeting.held_on, agenda[].presenter and materials[] hold the date, the person and the pack",
+     "note": "disclosure.audience can say board, but nothing on it names the meeting; board-meeting.held_on, agenda[].presenter and materials[] hold the date, the person and the pack. Part of this is not in the source of this row (who presents it: only the report author is asked): our own addition.",
      "fields": [
       "disclosure.audience"
      ],
@@ -1364,7 +1364,7 @@
      "item": "The period's income statement, balance sheet and cash flow statement",
      "state": "absent",
      "fix": "other-record",
-     "note": "financial-statement.kind, period_end and figures[] hold them; disclosure keeps only the hash and place of the file that was sent",
+     "note": "financial-statement.kind, period_end and figures[] hold them; disclosure keeps only the hash and place of the file that was sent. Part of this is not in the source of this row (the balance sheet and the cash flow statement for the period): from APQC's definition of the activity.",
      "fields": [],
      "holder": "financial-statement"
     },
@@ -1460,7 +1460,7 @@
      "item": "Each issue: the rule, what was found, the cause, and how serious it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.criterion, condition, cause, effect and grade hold all of it, and grade tells which ones the board must see",
+     "note": "audit-finding.criterion, condition, cause, effect and grade hold all of it, and grade tells which ones the board must see. Part of this is not in the source of this row (the rule (criteria) and the cause): from APQC's definition of the activity.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -1476,7 +1476,7 @@
      "item": "Management's answer to each issue, agreeing or not, with its reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit-finding.corrective_action links a plan and status says open or closed, so a finding management disputes looks the same as one ignored; audit-finding gains response (agrees, reason, by, on)",
+     "note": "audit-finding.corrective_action links a plan and status says open or closed, so a finding management disputes looks the same as one ignored; audit-finding gains response (agrees, reason, by, on). Part of this is not in the source of this row (the reason for agreeing or disagreeing): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -1484,7 +1484,7 @@
      "item": "The plan to fix each issue, with one responsible person and a completion date",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].step, owner and due hold it, and finding names the issue it answers",
+     "note": "corrective-action.steps[].step, owner and due hold it, and finding names the issue it answers. Part of this is not in the source of this row (that it is one person: the form allows several individuals): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -1596,7 +1596,7 @@
      "item": "Who sits on the board or advises, and the matters only the board may decide",
      "state": "absent",
      "fix": "other-record",
-     "note": "board.boards[].seats and board.boards[].reserved_matters hold both, and board.boards[].kind tells a formal board from an advisory one",
+     "note": "board.boards[].seats and board.boards[].reserved_matters hold both, and board.boards[].kind tells a formal board from an advisory one. Part of this is not in the source of this row (which matters only the board may decide): our own addition.",
      "fields": [],
      "holder": "board"
     },
@@ -1604,7 +1604,7 @@
      "item": "Every deal with a related party, how they are related and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "interest-declaration.person, interest-declaration.interest, interest-declaration.matter and interest-declaration.answered_by hold it",
+     "note": "interest-declaration.person, interest-declaration.interest, interest-declaration.matter and interest-declaration.answered_by hold it. Part of this is not in the source of this row (how the parties are related, and who approved each deal): our own addition.",
      "fields": [],
      "holder": "interest-declaration"
     },
@@ -1628,7 +1628,7 @@
      "item": "What follows when somebody decides or signs without the right to",
      "state": "absent",
      "fix": "add-field",
-     "note": "decision-rights.classes and delegation.grants give the right and say nothing of a breach, and policy.rules states no consequence; policy gains breach, a sentence on what follows and who decides it",
+     "note": "decision-rights.classes and delegation.grants give the right and say nothing of a breach, and policy.rules states no consequence; policy gains breach, a sentence on what follows and who decides it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -1664,7 +1664,7 @@
      "item": "The founding papers held, such as the articles and the bylaws, and where each one sits",
      "state": "absent",
      "fix": "add-field",
-     "note": "venture.form.legal_form says what kind of company it is and no type says where its articles, bylaws or tax number letter sit; venture.form gains documents (kind, date, where it is kept)",
+     "note": "venture.form.legal_form says what kind of company it is and no type says where its articles, bylaws or tax number letter sit; venture.form gains documents (kind, date, where it is kept). Part of this is not in the source of this row (where each paper sits): our own addition.",
      "fields": [],
      "holder": "venture"
     },
@@ -1688,7 +1688,7 @@
      "item": "Every service contract, lease and worker agreement, signed and on file, with each worker put in the right class",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.contract_type tells an employee from a contractor, and contract.signed_on, contract.ends and contract.document show it is signed, when it ends and where it sits",
+     "note": "contract.contract_type tells an employee from a contractor, and contract.signed_on, contract.ends and contract.document show it is signed, when it ends and where it sits. Part of this is not in the source of this row (the worker agreements, and that each paper is signed): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -1732,7 +1732,7 @@
      "item": "The risks of breaking each law, with how likely and how costly each is",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.category regulatory with risk.likelihood, risk.impact and risk.treatment_plan holds the assessment and the answer to it",
+     "note": "risk.category regulatory with risk.likelihood, risk.impact and risk.treatment_plan holds the assessment and the answer to it. Part of this is not in the source of this row (how likely and how costly each risk is): our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -1800,7 +1800,7 @@
      "item": "Whether each duty was met in the period, with the proof",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.status, obligation.last_met and obligation.evidence hold it, and filing.confirmation is the proof behind a filed one",
+     "note": "obligation.status, obligation.last_met and obligation.evidence hold it, and filing.confirmation is the proof behind a filed one. Part of this is not in the source of this row (the proof that each duty was met): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -1816,7 +1816,7 @@
      "item": "Every breach or weakness found, the cause and how serious it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.obligation, audit-finding.cause, audit-finding.effect and audit-finding.grade hold it, the reason a duty was missed included",
+     "note": "audit-finding.obligation, audit-finding.cause, audit-finding.effect and audit-finding.grade hold it, the reason a duty was missed included. Part of this is not in the source of this row (the cause of each breach): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -1840,7 +1840,7 @@
      "item": "Who signed off each duty as met, and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.owner is who must act and obligation.last_met is when it was met, but nobody is named as having confirmed it; obligation gains confirmed_by, the person who stands behind the answer",
+     "note": "obligation.owner is who must act and obligation.last_met is when it was met, but nobody is named as having confirmed it; obligation gains confirmed_by, the person who stands behind the answer. Part of this is not in the source of this row (the day each duty was signed off): our own addition.",
      "fields": [],
      "holder": "obligation"
     }
@@ -1868,7 +1868,7 @@
      "item": "The exact work the lawyer is asked to do, piece by piece",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.tasks holds each piece with what a lawyer has to know, the day it is due and what it may cost",
+     "note": "legal-matter.tasks holds each piece with what a lawyer has to know, the day it is due and what it may cost. Part of this is not in the source of this row (the work broken down piece by piece): from APQC's definition of the activity.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -1962,7 +1962,7 @@
      "item": "Any conflict of interest the firm disclosed, and whether the business agreed to it",
      "state": "held",
      "fix": null,
-     "note": "",
+     "note": "Part of this is not in the source of this row (disclosure of an actual or particular conflict): see https://www.thebarplan.com/hubfs/Sample%20Forms/Engagement%20Letter%20Basics.pdf?hsLang=en.",
      "fields": [
       "interest-declaration.interest",
       "interest-declaration.whose",
@@ -2039,7 +2039,7 @@
      "item": "Travel, experts, investigators and other costs expected at each stage",
      "state": "held",
      "fix": null,
-     "note": "",
+     "note": "Part of this is not in the source of this row (experts and investigators split by stage): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
      "fields": [
       "matter-budget.stages[].expenses[].what",
       "matter-budget.stages[].expenses[].amount.value"
@@ -2050,7 +2050,7 @@
      "item": "The total proposed, and the cap a person approved",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.budget holds the approved figure and its currency",
+     "note": "legal-matter.budget holds the approved figure and its currency. Part of this is not in the source of this row (the cap a person approved): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -2148,7 +2148,7 @@
      "item": "Each piece of finished work counsel delivered, and when it arrived",
      "state": "held",
      "fix": null,
-     "note": "",
+     "note": "Not in the source of this row: APQC's definition of the activity has finished work received and collected, and the list with its days is our own addition.",
      "fields": [
       "counsel-work.document",
       "counsel-work.received_on"
@@ -2219,7 +2219,7 @@
      "item": "The sum approved for payment and who approved it",
      "state": "absent",
      "fix": "add-field",
-     "note": "payment.amount and payment.status show a sum was approved but not by whom; payment gains decision, the decision record a person approved it with, as purchase-order.decision already does",
+     "note": "payment.amount and payment.status show a sum was approved but not by whom; payment gains decision, the decision record a person approved it with, as purchase-order.decision already does. Part of this is not in the source of this row (a place that states the sum approved): our own addition.",
      "fields": [],
      "holder": "payment"
     }
@@ -2255,7 +2255,7 @@
      "item": "Why an outside lawyer was needed each time",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons holds it on each decision to engage counsel",
+     "note": "decision-record.reasons holds it on each decision to engage counsel. Part of this is not in the source of this row (the reason given for each matter separately): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -2374,7 +2374,7 @@
      "item": "What the policy is for and which names, marks and works it covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity reads policy and writes nothing",
+     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity reads policy and writes nothing. Part of this is not in the source of this row (that it covers works (copyright); the source covers marks and logos only): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -2414,7 +2414,7 @@
      "item": "When the policy takes effect, when it is read again and which version it replaces",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.effective_from, policy.review_date and policy.supersedes hold it",
+     "note": "policy.effective_from, policy.review_date and policy.supersedes hold it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -2578,7 +2578,7 @@
      "item": "The facts, and the evidence for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.facts holds each fact with the routes of the records that show it",
+     "note": "legal-matter.facts holds each fact with the routes of the records that show it. Part of this is not in the source of this row (evidence set against each fact): our own addition.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -2594,7 +2594,7 @@
      "item": "What the other side demands, and each offer made so far",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.offers holds each demand and offer with who made it, the sum, the day it lapses and the answer",
+     "note": "legal-matter.offers holds each demand and offer with who made it, the sum, the day it lapses and the answer. Part of this is not in the source of this row (each offer made so far): our own addition.",
      "fields": [],
      "holder": "legal-matter"
     },
@@ -2602,7 +2602,7 @@
      "item": "How strong each side's case is, and how likely the business is to lose",
      "state": "absent",
      "fix": "other-record",
-     "note": "counsel-work.likely_end and counsel-work.could_cost.value hold it",
+     "note": "counsel-work.likely_end and counsel-work.could_cost.value hold it. Part of this is not in the source of this row (how likely the business is to lose): our own addition.",
      "fields": [],
      "holder": "counsel-work"
     },
@@ -2618,7 +2618,7 @@
      "item": "Whether to settle, defend or do nothing, with the reasons and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options, answer, reasons[] and decided_by hold it; the element's own output, the settle or defend decision, is a kind with no module yet",
+     "note": "decision-record.options, answer, reasons[] and decided_by hold it; the element's own output, the settle or defend decision, is a kind with no module yet. Part of this is not in the source of this row (defend or do nothing as named choices): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -2706,7 +2706,7 @@
      "item": "What each side must deliver, to what standard and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[] holds kind, text, on, owner, measured_by and due; reports and insurance owed are terms of the same kind",
+     "note": "contract.terms[] holds kind, text, on, owner, measured_by and due; reports and insurance owed are terms of the same kind. Part of this is not in the source of this row (what the buyer must deliver, to what standard and by when, apart from paying): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -2875,7 +2875,7 @@
      "item": "What was sent or said to them and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "disclosure holds a document that was sent and meeting a planned conversation; a phone call, a pitch by message or a question from a journalist is interaction.kind, direction, about and happened_at",
+     "note": "disclosure holds a document that was sent and meeting a planned conversation; a phone call, a pitch by message or a question from a journalist is interaction.kind, direction, about and happened_at. Part of this is not in the source of this row (when each item was sent or said to them): our own addition.",
      "fields": [
       "disclosure.artifact",
       "disclosure.channel",
@@ -2952,7 +2952,7 @@
      "item": "What instability could do to the business and how likely that is",
      "state": "partly",
      "fix": "other-record",
-     "note": "advocacy-position.risk only points at the risk; risk.consequence, risk.likelihood and risk.impact hold the reading",
+     "note": "advocacy-position.risk only points at the risk; risk.consequence, risk.likelihood and risk.impact hold the reading. Part of this is not in the source of this row (how likely each effect on the business is): our own addition.",
      "fields": [
       "advocacy-position.risk",
       "advocacy-position.rationale"
@@ -3099,7 +3099,7 @@
      "item": "The approval it had before it left",
      "state": "held",
      "fix": null,
-     "note": "both are set by a person before the disclosure is logged",
+     "note": "both are set by a person before the disclosure is logged. Not in the source of this row: our own addition.",
      "fields": [
       "disclosure.approved_by",
       "disclosure.approved_at"
