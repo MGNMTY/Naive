@@ -56,6 +56,6 @@
       "packages/naive/src/checks/check-programs-shared-record-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+    "agreed_by": "EE-608"
   }
 }
