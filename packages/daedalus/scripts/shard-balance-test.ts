@@ -29,6 +29,13 @@ for (const canary of ["the build kit's canary: every case", "the branch's own ca
 const unmeasured = open.filter((step) => SHARD_SECONDS.steps[step[0]] === undefined && !step[2].includes("--part"));
 expect("at most one step in ten has no recorded time", unmeasured.length * 10 <= open.length, `${unmeasured.length} of ${open.length}. Add their times from the pass lines of a run on main`);
 
+// Steps that joined the suite after the last measuring, and were timed on main's run 52144786093. One in ten is the limit, so
+// a queue of pull requests that each add a step or two reaches it unless the times on main are kept up.
+for (const step of ["the state of every requirement (EE-558)", "request ids:", "request names:"]) {
+  const known = Object.keys(SHARD_SECONDS.steps).filter((name) => name.startsWith(step));
+  expect(`the planner holds a measured time for the step ${step.replace(/:$/, "")}`, known.length === 1, `${known.length} times recorded`);
+}
+
 for (const [shard, seconds] of makespan.entries()) console.log(`shard ${shard + 1}  ${(seconds / 60).toFixed(1)} min`);
 
 if (failed) { console.log(`\n${failed} failing`); process.exit(1); }

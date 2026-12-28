@@ -4,7 +4,6 @@
 import { e1_2_7 } from "./element.ts";
 import { analyzeBusinessUnitStrategiesRule } from "./1.2.7.1-analyze-business-unit-strategies/more-than-one-line.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e1_2_7, {
@@ -31,6 +30,5 @@ export const program = process(e1_2_7, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1] },
   writes: [DecisionRecord],
 });
