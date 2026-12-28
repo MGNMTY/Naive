@@ -1,0 +1,23 @@
+{
+  "id": "EE-713",
+  "date": "2026-12-28",
+  "decision": "When a figure changes in a request that a person has already approved, Naive raises a second request, and the second names the first.\n\nWhat the agents add, and the question did not say: the first request stays as it was approved. Only a figure that the request itself states counts, so other words that change raise nothing. A request that a person refused or withdrew is not raised again because a figure moved. If the figure changes once more, the next request names the one before it. This says nothing new about a request that still waits for a person, and nothing about the requests of EE-654, which ask for a new look at a record that changed after it was handed on. The second request waits for a person like any other.\n\nNot built on main.",
+  "why": "On 2026-12-27 at 22:12Z Torian was asked, as number 35 of a list that says \"I recommend yes to all four\": \"if a figure changes in a request you already approved, should Naive raise a second request that names the first?\" (cmsg_01TRojivaFzywKqAKrsycdv84ii86TJzWEL8LDvEy2kByN). The question was put again on 2026-12-28 at 05:51Z: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a third message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nChanging the approved request would alter what a person said yes to. Saying nothing would let the business order the old amount. What it costs is that a person is asked again.",
+  "status": "in-force",
+  "related": [
+    "EE-654"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/request.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A figure that an approved request states changes and no second request that names the first is raised, or the approved request itself is changed.",
+    "owner": "F-master"
+  }
+}
