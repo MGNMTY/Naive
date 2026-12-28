@@ -6,9 +6,10 @@
 //   node packages/naive/src/engine/live-after-test.ts
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { entries } from "../core/provenance.ts";
 import { call } from "../router/router.ts";
 import { allFlows, prerequisitesOf } from "./prerequisites.ts";
 
@@ -30,9 +31,6 @@ type Written = { ok: boolean; error?: string; gate_rule?: string; result?: { dra
 const write = async (venture: string, route: string, input: unknown, by: "person" | "agent", more: Record<string, unknown> = {}): Promise<Written> =>
   await call({ venture, workspace: ws, route, action: "write", ...(by === "person" ? { actor: "person" as const } : { actor_id: "strategy-agent" }), input, ...(Object.keys(more).length ? { provenance: more } : {}) }) as Written;
 const naive = (dir: string, ...args: string[]) => { const r = spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, MENTURA_WORKSPACE: ws } }); return { status: r.status, out: r.stdout + r.stderr }; };
-const lines = (dir: string): { route?: string; override?: { by?: string; why?: string } }[] =>
-  readFileSync(join(dir, ".naive/provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-
 const plan = {
   id: "first", status: "draft",
   thesis: { statement: "TEST thesis", falsified_if: "TEST result" },
@@ -78,7 +76,7 @@ try {
   expect("an override that gives no reason does not count", silent.status !== 0 && !existsSync(join(dir, "strategy/vision.json")), silent.out);
   const anyway = naive(dir, "accept", "strategy/vision", "--by", "TEST person", "--confirm", "strategy/vision", "--override", "--why", "TEST reason");
   expect("a person makes it live without a plan by saying why", anyway.status === 0 && existsSync(join(dir, "strategy/vision.json")), anyway.out);
-  expect("and who and why are kept beside it", existsSync(join(dir, ".naive/provenance.jsonl")) && lines(dir).some((l) => l.route === "strategy/vision" && l.override?.by === "TEST person" && l.override?.why === "TEST reason"));
+  expect("and who and why are kept beside it", entries(dir).some((l) => l.route === "strategy/vision" && l.override?.by === "TEST person" && l.override?.why === "TEST reason"));
 
   // 6. What never waits.
   const never: [string, string, unknown][] = [
