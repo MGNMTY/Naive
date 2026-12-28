@@ -32,6 +32,20 @@ Model [`RunVersion.tla`](models/run-lifecycle/RunVersion.tla). Invariant: a live
 
 A program that says `behind: true` is told, before each of its steps, which of its process's own live records rest on an older input ([`behind.ts`](../../../packages/naive/src/engine/program/behind.ts)). For each it gets the record, the activity that read the input, the input, the version that was read and the version that stands, or null when that record is gone. It is worked out each time from what the writes named, in a folder and on Postgres, and decides nothing: a program reads it in a guard or a task and says itself what is worked out again.
 
+An entry also says who moved the input: `by` is the activity of the same process whose task wrote the version that stands, and is left out when anybody else did. So a program can leave a settled question closed when its own activity changed the input afterwards.
+
+What a person said rests on their record and on each record type their task names in `reads` and `mayRead`, at the versions that stood when they were asked. It is kept apart from what the activity's other tasks read, so neither hides the other. When the work was done again and only the person's words still rest on the older version, the entry says `redone`. Then the person is to be asked again, and the work is not to be done again.
+
+```mermaid
+stateDiagram-v2
+  [*] --> current: the work and the person read version 1
+  current --> behind: the input gets version 2
+  behind --> redone: the work reads version 2
+  behind --> current: the input says again what version 1 said
+  redone --> current: the person is shown version 2 and answers
+  redone --> behind: the input gets version 3
+```
+
 Three things it does not show. A record that a run looked at again and rightly left alone leaves no trace of that look, so it is still shown. A new record of a type that was read is not an older version of anything, so it is not shown. When an activity reads one input more than once for one record, only the last reading counts.
 
 Model [`Staleness.tla`](models/staleness/Staleness.tla). Invariants: current means fresh. Stale has an open request.
@@ -318,6 +332,7 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | [`WorkflowWait.tla`](models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
 | `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
 | `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
+| `WorkflowWaitOldReply` | the process that picks a run up takes the last process's stored reply for the run's present state | `NeverWaitsOnAnAnsweredPerson` breaks |
 | [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 303,692 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
@@ -338,7 +353,7 @@ Trigger: a loop tick and a person both start the same due workflow for one subje
 
 1. Process 1 claims the run: workflow-run, absent to running. Process 2 finds the claim and stops.
 2. The runner settles step 1 and stores its result. A crash here resumes from storage (`ConcurrentClaimedCrash` holds).
-3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`).
+3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`). On a durable engine the reply that the run is suspended outlives the process, so the process that picks the run up wakes it and reads again. Taking the old reply for the present state (`WorkflowWaitOldReply`) leaves an answered run waiting.
 4. The last step settles: waiting to running to finished.
 5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice, and so does reading a killed process, which has no exit code, as one that did not start (`LoopRetriesKilled`). The opposite fault is a start that leaves no trace: a tick that trusts the exit of a run that stopped part way (`LoopTrustsExit`) breaks `NoneLost`, so the tick looks in the run log and records the run failed.
 

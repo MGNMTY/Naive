@@ -229,8 +229,8 @@ $$;
 -- A person's yes or no. A yes and its version are one act. `words` is the record as they approve it, when they filled
 -- something in: the draft keeps what was asked, so what they changed stays plain to see. `saw` is the draft's `rev` they
 -- looked at: an answer to a draft that somebody wrote in since is refused.
-create function decide(which uuid, yes boolean, reason text, words json default null, saw int default null, for_task text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-  declare d draft; now_n int; b record; read_too jsonb := '[]'; kept version; broke text;
+create function decide(which uuid, yes boolean, reason text, words json default null, saw int default null, for_task text default null, shown jsonb default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+  declare d draft; now_n int; b record; read_too jsonb := '[]'; own jsonb; kept version; broke text;
   begin
     if through() is not null then perform refuse('person-only', format('only a person decides, and this connection is %s''s', through())); end if;
     perform hold_still();
@@ -252,10 +252,15 @@ create function decide(which uuid, yes boolean, reason text, words json default 
         end if;
         read_too := read_too || (select jsonb_agg(jsonb_build_object('type', x.type, 'id', x.id, 'n', x.n)) from (select v.type, v.id, max(v.n) as n from version v where v.business = here() and v.type = b.type and v.id = b.id group by 1, 2) x);
       end loop;
+      -- What the person was shown counts too. Where the draft names a version of the same record itself, that one stays, because the words that are approved were worked out from it.
+      perform must_have_read(shown);
+      own := coalesce(d.reads, (select jsonb_agg(jsonb_build_object('type', o.on_type, 'id', o.on_id, 'n', o.on_n)) from rests_on o where o.business = d.business and o.type = d.type and o.id = d.id and o.n = d.base), '[]') || read_too;
+      read_too := read_too || coalesce((select jsonb_agg(s) from jsonb_to_recordset(shown) s(type text, id text, n int)
+        where (s.type, s.id) <> (d.type, d.id) and not exists (select 1 from jsonb_to_recordset(own) x(type text, id text) where (x.type, x.id) = (s.type, s.id))), '[]');
     end if;
     update draft x set verdict = case when yes then 'yes' else 'no' end, decided_by = me(), decided_at = clock_timestamp(), why = reason where x.draft = which;
     if not yes then return null; end if;
-    return keep(d.type, d.id, d.base + 1, coalesce(words, d.value), case when read_too = '[]' then d.reads else coalesce(d.reads, '[]') || read_too end, true, d.via is null and d.person = me(), which, coalesce(for_task, d.task));
+    return keep(d.type, d.id, d.base + 1, coalesce(words, d.value), case when read_too = '[]' then d.reads else own || read_too end, true, d.via is null and d.person = me(), which, coalesce(for_task, d.task));
   exception when unique_violation then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id));
   end
 $$;
@@ -459,7 +464,7 @@ alter table taken_back enable row level security;
 
 -- Columns are named one by one, which also keeps back Postgres's own (where a row lies tells how many lie before it).
 revoke execute on all functions in schema public from public;
-grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb), decide(uuid, boolean, text, json, int, text), withdraw(uuid, text), draft_reads(uuid), newest(text, text), shaken(text, text) to naive_app;
+grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb), decide(uuid, boolean, text, json, int, text, jsonb), withdraw(uuid, text), draft_reads(uuid), newest(text, text), shaken(text, text) to naive_app;
 grant execute on function run_ended(uuid, json) to naive_app;
 grant execute on function take_back(text, text, int, text), gone(text, text, int) to naive_app;
 grant select (id, name) on business, person to naive_app;

@@ -134,7 +134,8 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
 /**
  * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
  * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
- * file when nobody changed it since, and is the start of the file's own hash when somebody did.
+ * file when nobody changed it since, and is the start of the file's own hash when somebody did. The Markdown page that
+ * goes with a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
   const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
@@ -158,13 +159,20 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
     }
     return [...on.values()];
   });
-  const last = new Map<string, Rested>(), drafted = new Map<string, readonly Line[]>();
+  /** The page beside a record, which is no version of it. */
+  const isPage = (e: Line, place: string): boolean => e.entity.endsWith(".md") && !filesOf(place).some((f) => f.endsWith(".md"));
+  const last = new Map<string, Rested>(), newest = new Map<string, { readonly e: Line; readonly key: string | null }>(), drafted = new Map<string, readonly Line[]>();
   for (const [n, e] of log.entries()) {
+    const at = e.route === undefined ? null : placedAt(places, e.route);
+    if (at !== null && isPage(e, at.place)) continue;
     if (isDraft(e)) { drafted.set(e.entity, e.activity === "draft" ? [...drafted.get(e.entity) ?? [], e] : []); continue; }
-    const draft = draftFile(e.entity), run = by(e)?.run, at = e.route === undefined ? null : placedAt(places, e.route);
+    const draft = draftFile(e.entity), run = by(e)?.run;
     const lines = (drafted.get(draft) ?? []).filter((d) => e.derived_from?.includes(draft) || (run !== undefined && by(d)?.run === run));
     drafted.delete(draft);
     if (at === null) continue;
+    // A draft that somebody took word for word is still what its task wrote.
+    const wrote = [...lines, e].findLast((l) => by(l) !== null && l.sha256 === e.sha256);
+    newest.set(`${at.place}/${at.id}`, { e, key: wrote ? `${at.place}/${at.id} ${by(wrote)!.task}` : null });
     for (const line of [...lines, e]) {
       const task = by(line)?.task;
       if (task === undefined || !names.has(task)) continue;
@@ -172,6 +180,10 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
       last.delete(key);
       last.set(key, { ...at, task, on: yield* readFor(line, n) });
     }
+  }
+  for (const { e, key } of newest.values()) {
+    const wrote = key === null ? undefined : last.get(key), file = ventureFile(dir, e.entity);
+    if (wrote && e.sha256 && (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256) last.set(key!, { ...wrote, stands: true });
   }
   return [...last.values()];
 });
