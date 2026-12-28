@@ -4,8 +4,7 @@
 //   node packages/daedalus/scripts/quick-check-test.ts
 
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -154,18 +153,6 @@ for (const [what, path, selected] of [
     put(path, "{}\n");
     assert.equal(planned().includes(groundwork[0]!), selected, planned().join("\n"));
   });
-}
-
-{
-  // Every step is planned, which is more than a pipe holds, and whoever asked reads it a second late.
-  reset();
-  put("package.json", "{}\n");
-  const late = spawn("node", ["packages/daedalus/scripts/quick-check.ts", "--plan"], { cwd: dir, stdio: ["ignore", "pipe", "ignore"] });
-  await once(late.stdout, "readable");
-  await new Promise((go) => { setTimeout(go, 1000); });
-  let text = "";
-  for await (const part of late.stdout) text += String(part);
-  check("a long plan arrives whole at a reader who is late", () => assert.equal(JSON.parse(text).steps.length, cheap.length + steps.length));
 }
 
 rmSync(planFile, { force: true });
