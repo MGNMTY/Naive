@@ -20,6 +20,7 @@
     "owed-names-count",
     "process-contracts",
     "record-references",
+    "record-references-on-postgres",
     "record-schemas",
     "strategy-document-fields",
     "initiative-and-projects"
