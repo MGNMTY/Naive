@@ -127,6 +127,8 @@
     "decision-names-a-person",
     "on-postgres-plan",
     "runs-on-postgres",
+    "empty-fields-on-postgres",
+    "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
     "lock-lost-twice",
