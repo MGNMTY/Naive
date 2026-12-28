@@ -75,7 +75,7 @@
   },
   {
    "activity": "11.1.2.1",
-   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
    "opened": "2026-12-28",
    "headings": [
     "Risk Scenario Description",
@@ -241,7 +241,7 @@
   },
   {
    "activity": "11.1.3.3",
-   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286B.pdf",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286B-upd1.pdf",
    "opened": "2026-12-28",
    "headings": [
     "Selection of Risk Response Types",
@@ -554,7 +554,8 @@
     "DETERMINE ROOT CAUSES",
     "Focus on the Root Causes, Not Blame or Fault",
     "Corrective Actions Taken/ Root Causes Addressed"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "11.3.6",

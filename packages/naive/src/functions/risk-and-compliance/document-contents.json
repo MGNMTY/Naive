@@ -411,7 +411,7 @@
    "document": "Enterprise risk register",
    "alternative": "Risk detail record, one page per risk",
    "basis": "sourced",
-   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
    "writes": [
     "risk"
    ],
@@ -1111,7 +1111,7 @@
      "item": "Which function and which activity each risk belongs to",
      "state": "held",
      "fix": null,
-     "note": "functions names the function and related carries the route of the process or activity. Part of this is not in the source of this row (the function as its own entry beside the activity): see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "functions names the function and related carries the route of the process or activity. Part of this is not in the source of this row (the function as its own entry beside the activity): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.functions",
       "risk.related"
@@ -1121,7 +1121,7 @@
      "item": "What could go wrong, what would cause it and what it would do to the work",
      "state": "held",
      "fix": null,
-     "note": "risk.title is the event, risk.cause what would make it happen and risk.consequence what it would do. Part of this is not in the source of this row (the cause, and the effect on the work in words): see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "risk.title is the event, risk.cause what would make it happen and risk.consequence what it would do. Part of this is not in the source of this row (the cause, and the effect on the work in words): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.title",
       "risk.cause",
@@ -1132,7 +1132,7 @@
      "item": "What kind of risk it is: money, running the work, the law or systems",
      "state": "held",
      "fix": null,
-     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself. Not in the source of this row: the four kinds: our own addition; for a category for each risk see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself. Not in the source of this row: the four kinds: our own addition; for a category for each risk see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.category"
      ]
@@ -1141,7 +1141,7 @@
      "item": "When it was spotted and what pointed to it",
      "state": "held",
      "fix": null,
-     "note": "found holds the day it was spotted and what pointed to it, such as an incident or a finding. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "found holds the day it was spotted and what pointed to it, such as an incident or a finding. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.found.on",
       "risk.found.from"
@@ -1151,7 +1151,7 @@
      "item": "Who takes it from here",
      "state": "held",
      "fix": null,
-     "note": "risk.owner is the person who owns the treatment, by people id or role, and is required. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "risk.owner is the person who owns the treatment, by people id or role, and is required. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.owner"
      ]
@@ -1192,7 +1192,7 @@
      "item": "How likely it is and what it would cost, each as a range that shows the doubt",
      "state": "held",
      "fix": null,
-     "note": "risk.likelihood and risk.impact are both 90% ranges with a low and a high. Part of this is not in the source of this row (the cost as a figure, and a range for likelihood and for cost each): see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "risk.likelihood and risk.impact are both 90% ranges with a low and a high. Part of this is not in the source of this row (the cost as a figure, and a range for likelihood and for cost each): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.likelihood.low",
       "risk.likelihood.high",
@@ -1223,7 +1223,7 @@
      "item": "How bad it would be with no controls, beside how bad it is now",
      "state": "partly",
      "fix": "add-field",
-     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (the level with no controls, set beside the present level): see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (the level with no controls, set beside the present level): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.likelihood",
       "risk.impact"
@@ -1233,7 +1233,7 @@
      "item": "The expected loss, set against the most one risk may carry",
      "state": "partly",
      "fix": "other-record",
-     "note": "expected loss is computed from risk.likelihood and risk.impact and is never stored; the most a risk may carry is policy.limits[].amount. Part of this is not in the source of this row (the loss set against a limit for one risk): see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "expected loss is computed from risk.likelihood and risk.impact and is never stored; the most a risk may carry is policy.limits[].amount. Part of this is not in the source of this row (the loss set against a limit for one risk): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.likelihood.low",
       "risk.impact.low"
@@ -1258,7 +1258,7 @@
    "document": "Risk treatment plan",
    "alternative": "Risk response section of the risk detail record",
    "basis": "sourced",
-   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286B.pdf",
+   "source": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286B-upd1.pdf",
    "writes": [
     "risk"
    ],
@@ -1312,7 +1312,7 @@
      "item": "How likely and how costly the risk should be once the plan is done",
      "state": "held",
      "fix": null,
-     "note": "after_treatment holds the pair of ranges expected once the plan is done. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "after_treatment holds the pair of ranges expected once the plan is done. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.after_treatment.likelihood",
       "risk.after_treatment.impact"
@@ -1472,7 +1472,7 @@
      "item": "Which risks are due or late for a look",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from risk.review_date and risk.status against today, so it is never a field. Not in the source of this row: which are late: our own addition; for the day of the next look see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "computed from risk.review_date and risk.status against today, so it is never a field. Not in the source of this row: which are late: our own addition; for the day of the next look see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [],
      "holder": "risk"
     }
@@ -1556,7 +1556,7 @@
      "item": "When it is looked at next",
      "state": "held",
      "fix": null,
-     "note": "risk.review_date is reset at each look. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "note": "risk.review_date is reset at each look. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.review_date"
      ]
