@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/write-help-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "68a463fd699dc72d66630ceb68e8ae6c8e56c57e",
     "frozen": [
       "packages/naive/src/interfaces/tests/write-help-test.ts"
     ],
