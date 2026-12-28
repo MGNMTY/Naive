@@ -1,0 +1,37 @@
+{
+  "id": "watchdog-counts-running",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-347",
+    "EE-703"
+  ],
+  "no_design": "It corrects when the pull request watchdog says a required check never started. The check test exists only once every shard has ended, so on a slow round the watchdog asked for a new push while the shards were still running. No check, limit or required result changes, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-347",
+        "case": "a required check that is absent while its workflow run is queued or running is at work, not never started",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"
+      },
+      {
+        "source": "EE-347",
+        "case": "at work for longer than the limit it is hung, and with no run or an ended run it is still never started",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"
+    ],
+    "agreed_by": "EE-347"
+  }
+}
