@@ -23,7 +23,7 @@ import type { DecisionRecord as Decision, Venture } from "../../records/types/re
 import { signedAs } from "../decisions.ts";
 import { decisionAdmission } from "../kinds/decision.ts";
 import { RecordMissing, requestFor } from "./import.ts";
-import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
+import { type CostEntry, Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { onlyIdOf, recordInFile, typeAt } from "./records.ts";
@@ -209,6 +209,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       // Every business here runs every function: which ones it has switched off is not built.
       may: () => Effect.void,
       ended: (line) => Effect.as(asRun(sql`select run_ended(${line.run ?? null}::uuid, ${JSON.stringify(line)}::json)`), line),
+      spent: (what) => Effect.asVoid(asRun(sql`insert into cost_entry (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request)
+        select ${person.business}, ${what.run}::uuid, ${what.step}, 1 + count(*), ${what.process}, ${what.engine}, ${what.model}, ${what.tokens_in ?? null}::bigint, ${what.tokens_out ?? null}::bigint, ${what.estimate ?? false}::boolean, ${what.request ?? null}::text
+        from cost_entry where run = ${what.run}::uuid and step = ${what.step}`)),
+      costs: (of) => asRun(sql<Pick<CostEntry, "run" | "process" | "step" | "attempt" | "engine" | "model"> & { at: Date; estimate: boolean; request: string | null; tokens_in: string | null; tokens_out: string | null }>`
+        select run::text as run, process, step, attempt, engine, model, tokens_in, tokens_out, estimate, request, at from cost_entry where ${of ?? null}::uuid is null or run = ${of ?? null}::uuid order by at, step, attempt`).pipe(
+        Effect.map((rows) => rows.map(({ at, estimate, request, tokens_in, tokens_out, ...r }): CostEntry => ({
+          ...r, at: at.toISOString(),
+          ...(tokens_in === null || tokens_out === null ? { unanswered: true } : { tokens_in: Number(tokens_in), tokens_out: Number(tokens_out), ...(estimate ? { estimate } : {}), ...(request === null ? {} : { request }) }) })))),
       scheduled: false,
       engine,
       claim: (name) => Effect.flatMap(lock(`run ${name}`, false), (held) => held ? Effect.void : Effect.fail(new Refused({ rule: "one-run", message: `another process is running ${name}`, hint: "Wait for it to finish, then run it again." }))),

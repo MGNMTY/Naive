@@ -32,7 +32,7 @@ import { deploy, deployContext, deployPlan, move, readWorkers } from "./agents/w
 import type { DeployInput } from "./agents/workers.ts";
 import { candidateFor } from "./decision-candidates.ts";
 import { decisionFile, founderName, notVenturePerson, propose, refusedPerson } from "./decisions.ts";
-import { catalog } from "./departments.ts";
+import { functionList } from "./function-list.ts";
 import { loadGates, missingFor, specGatesEffect } from "./spec-gates.ts";
 import type { GateReport, Snapshot } from "./spec-gates.ts";
 
@@ -54,7 +54,7 @@ const sorted = (xs: Iterable<string>): string[] => [...new Set(xs)].sort();
  * lists departments, to those. Pure.
  */
 export function scopeOf(report: GateReport, snapshot: Snapshot, after: string, functionOfType: FunctionOfType, departments: readonly string[] | null): string[] {
-  const known = new Set(catalog().map((d) => d.id));
+  const known = new Set(functionList().map((d) => d.id));
   const gate = report.gates.find((g) => g.id === after);
   const fromTypes = (gate?.questions ?? []).flatMap((q) => q.answers.filter((a) => a.holds && a.cites.length).map((a) => functionOfType(a.record)));
   const constrained = (snapshot.requirement ?? []).flatMap((r) => (isObject(r.value) && Array.isArray(r.value.constrains) ? r.value.constrains : []));
