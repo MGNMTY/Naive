@@ -7,7 +7,7 @@
 //   naive <record> write --input <file.json> --as person --by <you>
 //
 // The key says who acts, so --by has to be their name, and an assistant's key takes no decision and writes nothing here.
-// Not built: the other record commands. Each is refused by name, so that nobody changes a folder and takes it for the business.
+// Every other record command is refused by name, so that nobody changes a folder and takes it for the business.
 
 import { Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
@@ -74,7 +74,7 @@ const decide = Effect.fnUntraced(function* (dir: string, id: string | undefined,
   const was = (yield* read(dir, DECISIONS)).find((r) => r.id === id), d = was?.value as Decision | undefined;
   if (!was || !d) return yield* no(`there is no decision ${id} that you may see`);
   const by = yield* personOf(dir, flags.get("by")), answer = flags.get("answer") || d.answer;
-  if (d.status !== "open" && d.status !== "deferred") return yield* no(`${id} is already ${d.status}. Not built on Postgres yet: a new version of a decision`);
+  if (d.status !== "open" && d.status !== "deferred") return yield* no(`${id} is already ${d.status}. On Postgres this command answers a decision once, and nothing was changed`);
   if (!answer) return yield* no(`${id} has no answer drafted, so give yours: --answer "<your answer>"`);
   if (withdrawnCandidate(d, answer)) return yield* no(`${answer} was withdrawn from ${id}. Choose one of ${optionsOf(d).join(", ") || "your own words"}`);
   const confirm = flags.has("confirm") ? flags.get("confirm") : (yield* out(`${d.question}\n  your answer: ${answer}\nThis is a decision: it unlocks what waits on it.`), ask ? yield* ask(`Type ${id} to confirm: `) : null);
