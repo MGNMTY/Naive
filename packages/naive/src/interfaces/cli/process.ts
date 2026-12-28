@@ -33,9 +33,8 @@ import { Keeper } from "../../engine/program/keeper.ts";
 import { activitiesOf } from "../../engine/program/intake.ts";
 import { meaningOf } from "../../engine/program/lacks.ts";
 import { typesOf, unwritten, type Program } from "../../engine/program/program.ts";
-import { answerTo, fillOf, linesOf, missing, openQuestions, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
-import { routeOf, typeAt } from "../../engine/program/records.ts";
-import { onlyIdOf } from "../../engine/program/records.ts";
+import { answerTo, fillOf, linesOf, missing, openQuestions, questionOf, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
+import { onlyIdOf, routeOf, typeAt } from "../../engine/program/records.ts";
 import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
 import { usedText } from "../../engine/program/run-total.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
@@ -128,8 +127,8 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
     const put = q.lacks.later === null ? [] : [`You said not yet on ${dayOf(q.lacks.later)}, so this is not put to you again. It stays open here.`, ""];
     return [head, "", ...put.map((l) => indent(l)), indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`),
       ...(a.record.back ? ["", indent(`The last answer was not taken: ${a.record.back}.`)] : []),
-      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held === undefined ? " (needed)" : ""}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
-      ...(how ? ["", `${line("yes <question>")}${missing(a).map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
+      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held !== undefined ? "" : a.mayFill?.includes(k) && !q.lacks?.tool ? " (the waiting work checks it)" : " (needed)"}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
+      ...(how ? ["", `${line("yes <question>")}${[...missing(a), ...(q.lacks.tool ? [] : (a.mayFill ?? []).filter((k) => a.record.value[k] === undefined))].map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
   }
   return [head, "", indent(a.text), "", indent(`${named(a.type, a.record.id, a.record.value).replace(/^./, (c) => c.toUpperCase())}`),
     ...(a.record.shows ? [indent(a.record.shows, "    ")] : []),
@@ -457,8 +456,8 @@ const change = Effect.fnUntraced(function* (c: Call, code: string): Effect.fn.Re
 
 /** Gives one answer from the flags. */
 const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
-  const found = (yield* openQuestions(c.dir)).filter((q) => q.code === code.toLowerCase()), [q] = found;
-  if (!q || found.length > 1) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
+  const q = questionOf(yield* openQuestions(c.dir), code);
+  if (!q) return yield* new CannotRun({ message: `no question ${code} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now` });
   const who = yield* personOf(c.dir, c.by);
   if ("why" in who) return yield* new CannotRun({ message: `not answered: ${who.why}` });
   const got = saidOf(q, word, changes, why);

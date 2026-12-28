@@ -4,13 +4,20 @@ Up: [store](../README.md)
 
 ## What this is
 
-A business's records on Postgres, for the hosted Naive platform. Each business has a database of its own, and the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
+A business's records on Postgres, for the hosted Naive platform (EE-546). Each business is to have a database of its own (EE-559), and in any database the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
 | [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs with what they wait on and what their model answers used. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
+| [`registered.sql`](./registered.sql) | What a registered test and a registered bet keep. `change` and `decide` ask it before they keep a version or a draft. |
+| [`whose-work.sql`](./whose-work.sql) | Who may write a hand-off, the words of a goal and the pages a record cites. `change` asks it before it keeps an agent's version or draft. |
+| [`as-given.sql`](./as-given.sql) | What a worker, a signing key, a raw source and a time box keep. `change` and `decide` ask it. |
+| [`person-moves.json`](./person-moves.json) | Every record type the tables know, and which moves of a record, or of a part of a list inside it, are a person's: made by [`importers/person-moves.ts`](../../../importers/person-moves.ts) from the kinds the files' door asks, and never edited by hand. Run it when a record type is added or a lifecycle changes: the full test run fails while the file is stale. An assistant's or a program's write that makes such a move, rewords what a person approved or says who said yes waits as a draft, and one of a type that is not listed is refused. A move that no lifecycle has is refused for everybody, a person included, also when a person answers a draft in other words; a phase and a version's scope are left out, because the files' door judges those with more than two states. An assistant with its own key may do less than a program that speaks for a person, as on files. It also says what kind of decision each record type is, as the data model does, so that an AI's change to a contract or a payment waits in a business that listed nothing in `gated`. A program may go on with a record it put forward itself while it is only proposed. |
+| [`person-moves-test.ts`](./person-moves-test.ts) | Tries every move of every one of these types with plain SQL, as an assistant and as a program, and holds the answer to the files' door. |
+| [`colleague-waits-test.ts`](./colleague-waits-test.ts) | Tries what a colleague writes who may write a kind of record and not approve it: where an AI's change waits because of what the record is, such as a contract, theirs waits too, and they cannot take one back. |
+| [`left-out-fields-test.ts`](./left-out-fields-test.ts) | Tries a field that a rule sets to `undefined`: it is left out, as in a file. |
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
@@ -27,8 +34,29 @@ A business's records on Postgres, for the hosted Naive platform. Each business h
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
 - Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
 
+## What a signed decision says
+
+A decision a person settles in a run is signed as on files: who, when, in which phase, whose words, and the sha256 of each record a reason cites, over the text the record has as a file. The phase comes from the business's own `venture` record. Without one, or with a cited text that Postgres does not keep, nothing is signed and the reason is given. What a run says a person decided waits for that person ([signed-on-postgres-test.ts](../../engine/program/signed-on-postgres-test.ts)).
+
+One yes may take a record through more than one state, as a return goes from draft through submitted to approved: the run writes a version for each, and nothing when somebody else changed the record meanwhile.
+
+## What a person registered
+
+A test's results and verdict wait until a person registered it, and from then on its thesis, its measures and their lines, its dates and its results so far stay as they are (EE-220). A registered bet keeps its claim, and a registered test fixes the claim of each bet it tests (EE-221). The tables refuse anything else, whoever writes and by whatever door, in the words a folder uses for the same rule or close to them ([registered.sql](./registered.sql)). [registered-test.ts](./registered-test.ts) holds the two to one answer. A registered test that was taken back can't be written anew under its name.
+
+## Whose work it is
+
+Until a hand-off is claimed only the agent that asked for it writes it, and nobody claims one by writing it. Afterwards the one who claimed it writes how it goes, and the one who asked for it says whether the work is accepted. An agent never rewords a goal a person adopted. A person may write any of them. The words are a folder's own ([whose-work.sql](./whose-work.sql), held to them by [whose-work-test.ts](./whose-work-test.ts)). An agent's role here is the name it speaks under, as `program:it-agent` does for `it-agent`. An assistant that signs in with its own key has no role, so it can't change a hand-off that says who asked for it.
+
+A competitor or an industry is filled from Naive's own web search. An assistant that hands one over with a page nobody here looked for is refused, and told which process to ask instead. A run of that process and a person are not.
+
+## What stays as given
+
+A worker keeps what it was deployed as, its reach never widens, and one that ended stays ended. A signing key keeps its holder and its public key. A raw source stays as it came, and one text is kept once. A time box ends after it starts. All four hold for a person too ([as-given.sql](./as-given.sql), held to a folder's rules by [as-given-test.ts](./as-given-test.ts)).
+
 ## Not built
 
+- Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too.
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
-- Not built: the text of a raw source, a decision's signature, which functions a business has switched off, and what is due for a process that runs once for each record.
+- Not built: the text of a raw source, which functions a business has switched off, and what is due for a process that runs once for each record.
