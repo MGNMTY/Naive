@@ -45,14 +45,18 @@ const KINDS: Readonly<Record<string, Kind>> = {
   "bpmn:ExclusiveGateway": "choice", "bpmn:ParallelGateway": "parallel", "bpmn:EventBasedGateway": "first-of",
 };
 /** The fields a part may carry. Any other one says something this reader would otherwise pass over in silence. */
-const KNOWN = new Set([
+const KNOWN: ReadonlySet<string> = new Set([
   "$type", "id", "name", "documentation", "incoming", "outgoing", "default", "sourceRef", "targetRef", "conditionExpression",
   "attachedToRef", "boundaryEventRefs", "cancelActivity", "eventDefinitions", "eventGatewayType", "gatewayDirection", "implementation",
 ]);
+/** The fields of what an event waits for. A message goes by the id of its event, and an error on the edge of a task is any error. */
+const AWAITS: ReadonlySet<string> = new Set(["$type", "id", "timeDuration"]);
 const GATEWAYS: ReadonlySet<Kind> = new Set(["choice", "parallel", "first-of"]);
 
 const refuse = (problems: readonly string[]): BadChart => new BadChart({ problems, message: `Naive does not run this chart:\n${problems.map((p) => `  ${p}`).join("\n")}` });
 const partsIn = (value: unknown): readonly Part[] => (Array.isArray(value) ? (value as readonly Part[]) : []);
+/** The fields of a part that are not `known`, with those that point at another part, which the BPMN reader hides from `Object.keys`. */
+const strange = (part: Part, known: ReadonlySet<string>): string[] => Object.getOwnPropertyNames(part).filter((f) => f !== "$attrs" && f !== "$parent" && !known.has(f));
 const idOf = (value: unknown): string | undefined => (value as Part | undefined)?.id;
 const textOf = (value: unknown): string | undefined => {
   const text = (value as { readonly body?: unknown } | undefined)?.body;
@@ -89,7 +93,7 @@ function placesOf(parts: readonly Part[]): { readonly places: Map<string, Place>
   });
 
   for (const part of parts) {
-    for (const field of Object.keys(part)) if (!KNOWN.has(field)) problems.push(`${part.id}: Naive does not run "${field}"`);
+    for (const field of [...strange(part, KNOWN), ...partsIn(part["eventDefinitions"]).flatMap((e) => strange(e, AWAITS))]) problems.push(`${part.id}: Naive does not run "${field}"`);
     if (part.$type === "bpmn:SequenceFlow") {
       if (idOf(part["sourceRef"]) === undefined) problems.push(`${part.id}: it comes from nowhere`);
       continue;
