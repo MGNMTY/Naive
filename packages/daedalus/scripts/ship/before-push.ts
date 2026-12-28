@@ -1,5 +1,5 @@
-// The one command that has to pass before a pull request goes up (EE-763). It runs here what GitHub runs there: the quick
-// check, the gates of the preflight and the documents, and the verifier's own reading. Then it pushes.
+// The one command that has to pass before a pull request goes up (EE-763). It runs the quick check and the gates of the
+// preflight and the documents, and asks for a reader who follows the verifier's instructions. Then it pushes.
 //
 //   node packages/daedalus/scripts/ship/before-push.ts --body <file>   the file holds the pull request's text
 //
