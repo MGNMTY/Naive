@@ -119,6 +119,7 @@
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
+    "chart-refuses-references",
     "loop-loses-no-start",
     "loop-never-runs-twice",
     "done-rows-design",
