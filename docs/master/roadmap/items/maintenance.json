@@ -103,6 +103,7 @@
     "canary-any-count",
     "release-idle-connection",
     "sandbox-sync-killed",
+    "merge-inside-the-grant",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
     "daedalus-pin-0-3-7",
