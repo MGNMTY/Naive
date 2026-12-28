@@ -133,6 +133,7 @@
     "loop-never-runs-twice",
     "done-rows-design",
     "processes-start-on-their-records",
+    "document-registers",
     "done-report",
     "people-list-keeps-a-founder",
     "removals-inventory",
