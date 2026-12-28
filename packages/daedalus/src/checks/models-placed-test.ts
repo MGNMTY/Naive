@@ -37,6 +37,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["channels", "C5-channels-activities-conversations-identity-and-con"],
   ["check-run", "daedalus"],
   ["claim", "daedalus"],
+  ["component", "B9-documents-and-snapshots"],
   ["consumer", "daedalus"],
   ["copy", "B9-documents-and-snapshots"],
   ["customer-interactions", "B17-nouns-definitions-and-metrics"],
