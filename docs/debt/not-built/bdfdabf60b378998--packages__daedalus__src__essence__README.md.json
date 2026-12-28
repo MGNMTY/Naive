@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/essence/README.md",
-  "anchor": "bdfdabf60b378998",
-  "owner": "F-standards",
-  "text": "- No check or workflow runs the command, the Build readiness view still names its own seven states, and `line.ts` prints the whole waiting line in turn from GitHub (`line-test.ts`), the ready first and each other one with what it waits on (EE-744, `line-ready-test.ts`), though nothing gives a turn from it and it does not read a pull request's checks or verdict (not built)."
-}

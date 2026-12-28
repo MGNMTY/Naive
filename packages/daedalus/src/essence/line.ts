@@ -5,7 +5,8 @@
 //   node packages/daedalus/src/essence/line.ts [--repo <owner/name>]
 //
 // The ready go first (EE-744): a pull request whose base is main and whose decisions and plan lines are on main. Each
-// other one says what it waits on. It does not read checks or verdicts, and it gives no turn.
+// other one says what it waits on. One that waits on none of those is asked for its head's required checks and the
+// verifier's verdict, so ready means ready to merge. It gives no turn and does not read merge conflicts.
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
@@ -37,12 +38,12 @@ const pages = Effect.fn("essence.line.pages")(function* <A>(root: string, schema
   }
 });
 
-export interface Waiting { readonly pr: number; readonly title: string; readonly draft: boolean; readonly builds: readonly string[]; readonly realizes: readonly string[]; readonly rank: number; readonly base?: string; readonly decisions: readonly string[]; readonly planLines: readonly string[]; readonly waits?: readonly string[] }
+export interface Waiting { readonly pr: number; readonly title: string; readonly draft: boolean; readonly builds: readonly string[]; readonly realizes: readonly string[]; readonly rank: number; readonly head?: string; readonly base?: string; readonly decisions: readonly string[]; readonly planLines: readonly string[]; readonly waits?: readonly string[] }
 export interface Line { readonly waiting: readonly Waiting[]; readonly noRecord: readonly number[] }
 
 /** The open pull requests of `repo` that carry a build record, in turn, and the numbers of those that carry none. */
 export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
-  const found: { pr: number; title: string; draft: boolean; builds: string[]; realizes: string[]; base?: string; decisions: string[]; planLines: string[] }[] = [], noRecord: number[] = [];
+  const found: { pr: number; title: string; draft: boolean; builds: string[]; realizes: string[]; head: string; base?: string; decisions: string[]; planLines: string[] }[] = [], noRecord: number[] = [];
   for (const pull of yield* pages(root, Pulls, `repos/${repo}/pulls?state=open`)) {
     const records = (yield* pages(root, Files, `repos/${repo}/pulls/${pull.number}/files`)).map((f) => f.filename).filter((f) => buildIdOf(f) !== undefined);
     if (records.length === 0) { noRecord.push(pull.number); continue; }
@@ -56,7 +57,7 @@ export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: str
       for (const d of record.decisions) if (!decisions.includes(d)) decisions.push(d);
       if (!planLines.includes(record.five_step)) planLines.push(record.five_step);
     }
-    found.push({ pr: pull.number, title: pull.title, draft: pull.draft, builds, realizes, ...(pull.base ? { base: pull.base.ref } : {}), decisions, planLines });
+    found.push({ pr: pull.number, title: pull.title, draft: pull.draft, builds, realizes, head: pull.head.sha, ...(pull.base ? { base: pull.base.ref } : {}), decisions, planLines });
   }
   return { waiting: inTurn(found, rank), noRecord } satisfies Line;
 });
@@ -90,6 +91,34 @@ export const readyLine = Effect.fn("essence.readyLine")(function* (root: string,
   return { waiting: readyFirst(line.waiting.map((w) => ({ ...w, waits: waitsOn(w, main, { decisions, planLines }) }))), noRecord: line.noRecord } satisfies Line;
 });
 
+/** The checks main requires of a head, beside the verifier's verdict, which is a status. */
+export const REQUIRED: readonly string[] = ["test", "preflight", "docs-required"];
+const Runs = Schema.Struct({ check_runs: Schema.Array(Schema.Struct({ name: Schema.String, conclusion: Schema.NullOr(Schema.String), started_at: Schema.NullOr(Schema.String) })) });
+const Statuses = Schema.Struct({ statuses: Schema.Array(Schema.Struct({ context: Schema.String, state: Schema.String })) });
+
+/** What a head still waits on before it can merge: being marked ready, each required check whose last run did not pass or that never ran, and the verifier. Pure. */
+export const checksWaited = (head: { readonly draft: boolean; readonly runs: readonly { readonly name: string; readonly conclusion: string | null; readonly started_at: string | null }[]; readonly verifier: string | null }): string[] => {
+  const last = (name: string) => head.runs.filter((r) => r.name === name).sort((a, b) => (a.started_at ?? "").localeCompare(b.started_at ?? "")).at(-1);
+  return [
+    ...(head.draft ? ["being marked ready"] : []),
+    ...REQUIRED.filter((name) => last(name)?.conclusion !== "success").map((name) => `its check ${name}`),
+    ...(head.verifier === "success" ? [] : ["the verifier"]),
+  ];
+};
+
+/** The waiting line where ready means ready to merge (EE-744): a pull request that waits on nothing else is asked for its head's checks and verdict. */
+export const mergeLine = Effect.fn("essence.mergeLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
+  const line = yield* readyLine(root, repo, rank);
+  const waiting: (Waiting & { readonly waits: readonly string[] })[] = [];
+  for (const w of line.waiting) {
+    if (w.waits.length > 0 || w.head === undefined) { waiting.push(w); continue; }
+    const { check_runs } = yield* api(root, Runs, `repos/${repo}/commits/${w.head}/check-runs?per_page=${PAGE}`);
+    const { statuses } = yield* api(root, Statuses, `repos/${repo}/commits/${w.head}/status`);
+    waiting.push({ ...w, waits: checksWaited({ draft: w.draft, runs: check_runs, verifier: statuses.find((x) => x.context === "verifier")?.state ?? null }) });
+  }
+  return { waiting: readyFirst(waiting), noRecord: line.noRecord } satisfies Line;
+});
+
 /** What the command prints. Pure. */
 export const linesOfLine = (line: Line): string[] => [
   ...line.waiting.map((w, i) => `${i + 1}. #${w.pr}${w.draft ? " (draft)" : ""} rank ${w.rank}: ${w.builds.join(", ")}, realizes ${w.realizes.join(", ")}${w.waits?.length ? `, waits on ${w.waits.join(", ")}` : ""}`),
@@ -105,6 +134,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (repo === "") return yield* new CannotRun({ message: "no repository: pass --repo <owner/name>" });
     const { checkViewInterfaces } = yield* Effect.promise(() => import("../checks/check-view-interfaces.ts"));
     const { rankViews } = yield* Effect.promise(() => import("../../scripts/claims.ts"));
-    for (const l of linesOfLine(yield* readyLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
+    for (const l of linesOfLine(yield* mergeLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
   }));
 }
