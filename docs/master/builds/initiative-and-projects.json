@@ -8,7 +8,7 @@
     "EE-483",
     "EE-283"
   ],
-  "no_design": "It adds no part of its own: three optional fields on two record types that exist, so an initiative decides and its projects do the work.",
+  "no_design": "It adds no part of its own: three optional fields on two record types that exist, so an initiative decides and its projects do the work. The skeleton commit was made after the code existed, and git does not show whether the test was first written before the code or after it; Torian agreed on 2026-12-28 that such work may merge when its record says so (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [],
