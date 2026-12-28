@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/functions/external-relationships/document-contents-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5b145b133c18678a811e6ea9d222472171f0761e",
     "frozen": [
       "packages/naive/src/functions/external-relationships/document-contents-test.ts"
     ],
