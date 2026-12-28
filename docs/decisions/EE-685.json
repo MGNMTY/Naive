@@ -1,0 +1,24 @@
+{
+  "id": "EE-685",
+  "date": "2026-12-27",
+  "decision": "The locked test of what each record type owes names the seven record types it depends on, and no longer holds the exact number of record types with no class. A shared check holds the exact total, and only lets it go down. Not on main: the test and the check wait in open pull requests.",
+  "why": "Torian was asked on 2026-12-27 at 17:09Z as number 9 of ten, with a yes recommended to all: \"one agreed test breaks whenever a record type gets its class. May it name the seven types it depends on, while a shared check holds the exact total and only lets it go down?\" (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu).",
+  "status": "in-force",
+  "related": [
+    "EE-616",
+    "EE-678"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/data-model.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The number of record types with no class goes up and no check fails, or the test no longer names a type it depends on.",
+    "owner": "F-master"
+  }
+}

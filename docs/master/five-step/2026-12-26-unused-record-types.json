@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-26-unused-record-types",
+  "date": "2026-12-26",
+  "about": "Plans taking out the record types of EE-581 that nothing writes: design-document, term-list, and benchmark with the October outputs that are its only files. Question: who writes or reads one? Nobody writes one. One role lists design-document among what it makes. Delete: the three types and the outputs. Simplify: the lists that name them lose a line, and what is generated from the data model is generated again. Accelerate: none. Automate: a test fails when one of them comes back.",
+  "lines": [
+    {
+      "paths": "packages/naive/test/benchmarks/**",
+      "verdict": "delete",
+      "why": "Outputs of October that nothing opens."
+    },
+    {
+      "paths": "packages/naive/src/records/benchmark.schema.json",
+      "verdict": "delete",
+      "why": "The schema of those outputs and of nothing else."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The data model loses three types, and what is generated from it follows."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/**",
+      "verdict": "keep",
+      "why": "Generated from the data model."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Lists and tests that name the types."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "Lists and tests that name the types."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/**",
+      "verdict": "keep",
+      "why": "Lists and tests that name the types."
+    },
+    {
+      "paths": "company/agents/architect/role.json",
+      "verdict": "keep",
+      "why": "The architect no longer reads or makes a record type that nothing writes."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "Baselines that name what leaves only shrink."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the test that holds the change."
+    }
+  ]
+}

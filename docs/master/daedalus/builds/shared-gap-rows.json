@@ -1,0 +1,54 @@
+{
+  "id": "shared-gap-rows",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-341",
+    "EE-603"
+  ],
+  "no_design": "It adds no part of its own: the gap table check reads one shared table for the record types built from a schema's lifecycle, and asks each type only for the questions its own lifecycle leaves open.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a type whose own question has no answer fails by the question's number and says why it is the type's own",
+        "test": "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a shared answer stops counting for a type when the rule beside it does not hold: it starts itself, waits on a system outside, is done with no person's yes, or has a state that never ends",
+        "test": "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "with the shared table missing or a row short, no shared answer counts for any type",
+        "test": "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a hand-written kind still answers all twelve",
+        "test": "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "every record type answers when two of it are about the same thing",
+        "test": "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+    ],
+    "skeleton": "f630698828e9b3dbdfa9b336514d1b55f019ba1c",
+    "frozen": [
+      "packages/daedalus/src/checks/shared-gap-rows-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}

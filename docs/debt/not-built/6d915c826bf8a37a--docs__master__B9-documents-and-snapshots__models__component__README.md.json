@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B9-documents-and-snapshots/models/component/README.md",
-  "anchor": "6d915c826bf8a37a",
-  "owner": "F-master",
-  "text": "Nothing sends `bound-record-changed` to a component when a record it binds is written: the table declares the projector's reaction and the sending is not built."
-}

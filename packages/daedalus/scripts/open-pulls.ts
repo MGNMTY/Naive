@@ -47,7 +47,8 @@ function changesIn(text: string): Change[] {
   return out;
 }
 
-/** The paths each pull request changes since it left its base branch, at the head it was listed with. */
+/** The paths each pull request changes since it left its base branch, at the head it was listed with. What it holds
+ *  only because it merged a newer main than its base branch did is not its own change. */
 export const changesOf = Effect.fn("openPulls.changesOf")(function* (root: string, pulls: readonly Pull[]) {
   if (pulls.length === 0) return new Map<number, readonly Change[]>();
   const tips = new Map((yield* ok(root, "git", ["ls-remote", "origin", "refs/heads/*"])).split("\n").filter(Boolean)
@@ -56,11 +57,21 @@ export const changesOf = Effect.fn("openPulls.changesOf")(function* (root: strin
     const tip = tips.get(p.base);
     return tip === undefined ? Effect.fail(new CannotRun({ message: `#${p.number} asks to join ${p.base}, and origin has no such branch` })) : Effect.succeed({ p, tip });
   });
+  const main = tips.get("main");
   // A shallow clone, as a cloud machine makes, does not hold where a pull request left its base: fetch the rest once.
   const shallow = (yield* ok(root, "git", ["rev-parse", "--is-shallow-repository"])).trim() === "true";
-  yield* ok(root, "git", ["-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "-q", "--no-tags", "--no-write-fetch-head", ...(shallow ? ["--unshallow"] : []), "origin", ...new Set(pairs.flatMap(({ p, tip }) => [tip, p.sha]))]);
-  return new Map(yield* Effect.forEach(pairs, ({ p, tip }) =>
-    ok(root, "git", ["diff", "--name-status", "--no-renames", "-z", `${tip}...${p.sha}`]).pipe(Effect.map((text) => [p.number, changesIn(text)] as const)), { concurrency: 8 }));
+  yield* ok(root, "git", ["-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "-q", "--no-tags", "--no-write-fetch-head", ...(shallow ? ["--unshallow"] : []), "origin", ...new Set([...(main === undefined ? [] : [main]), ...pairs.flatMap(({ p, tip }) => [tip, p.sha])])]);
+  const changed = (from: string, to: string) =>
+    ok(root, "git", ["diff", "--name-status", "--no-renames", "-z", `${from}...${to}`]).pipe(Effect.map(changesIn));
+  return new Map(yield* Effect.forEach(pairs, Effect.fnUntraced(function* ({ p, tip }) {
+    const all = yield* changed(tip, p.sha);
+    if (main === undefined || p.base === "main") return [p.number, all] as const;
+    // The main it holds may be newer than the one its base holds: what main changed in between, and it did not, is not its own.
+    const held = (yield* ok(root, "git", ["merge-base", main, p.sha])).trim();
+    const moved = new Set((yield* changed(tip, held)).map((c) => c.path));
+    const past = new Set((yield* changed(held, p.sha)).map((c) => c.path));
+    return [p.number, all.filter((c) => !moved.has(c.path) || past.has(c.path))] as const;
+  }), { concurrency: 8 }));
 });
 
 /** One file at a head `changesOf` has read. */

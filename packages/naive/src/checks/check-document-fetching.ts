@@ -18,8 +18,8 @@
 //     `hole`, which a person fills in. They are the places a document still holds something the database does not.
 //
 // What it does not check. Whether a document's contents are the right contents is the register's question, held by
-// check-document-contents.ts against the records each activity writes. Whether what a business holds renders is
-// document-records-test.ts, on a real database. This check is the wiring between them: that every passage of every
+// check-document-contents.ts against the records each activity writes. Nor does it check
+// that a document renders from what a business holds. This check is the wiring between them: that every passage of every
 // document names where it fetches from, and that the reverse index is complete.
 
 import { Effect } from "effect";
