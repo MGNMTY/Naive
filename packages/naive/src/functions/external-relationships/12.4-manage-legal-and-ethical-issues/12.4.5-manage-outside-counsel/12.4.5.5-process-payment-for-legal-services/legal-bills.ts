@@ -91,16 +91,16 @@ const billReads = [DecisionRecord, Party, People, Supplier, Contract, MatterBudg
 export const proposePayment = task.code.compute({
   title: "Ask a person whether to pay each bill, or which matter it is for",
   act: create(DecisionRecord, "id", NAMED),
-  reads: [LegalMatter, Invoice],
-  mayRead: billReads,
+  reads: [LegalMatter],
+  mayRead: [Invoice, ...billReads],
   compute: (f) => toPut(f, asking(f)),
 });
 /** Keeps each open question true while it waits. */
 export const updatePayment = task.code.compute({
   title: "Bring each open question about a bill up to date",
   act: modify(DecisionRecord, KEPT_TRUE, NAMED),
-  reads: [LegalMatter, Invoice],
-  mayRead: billReads,
+  reads: [LegalMatter],
+  mayRead: [Invoice, ...billReads],
   compute: (f) => toReword(f, asking(f)),
 });
 
@@ -133,8 +133,8 @@ const payments = (f: Facts): readonly Ask[] => bills(f).filter(({ m, bill }) => 
 export const askPayment = task.code.compute({
   title: "Ask for each approved bill to be paid",
   act: create(Request),
-  reads: [LegalMatter, Invoice, DecisionRecord],
-  mayRead: [Request, Party, People, Supplier, Payment, CounselWork, MatterBudget],
+  reads: [LegalMatter],
+  mayRead: [Invoice, DecisionRecord, Request, Party, People, Supplier, Payment, CounselWork, MatterBudget],
   compute: (f) => toRaise(f, payments(f)),
 });
 
@@ -145,8 +145,8 @@ export const askPayment = task.code.compute({
 export const correctPayment = task.code.compute({
   title: "Correct or take back a payment asked for when its bill changes",
   act: modifyRaised(Request, ["about"]),
-  reads: [LegalMatter, Invoice, DecisionRecord],
-  mayRead: [Request, Party, People, Supplier, Payment, CounselWork, MatterBudget],
+  reads: [LegalMatter],
+  mayRead: [Invoice, DecisionRecord, Request, Party, People, Supplier, Payment, CounselWork, MatterBudget],
   compute: (f) => matters(f).flatMap((m) => toCorrect(f, "12.4.5.5", m, payments(f))),
 });
 

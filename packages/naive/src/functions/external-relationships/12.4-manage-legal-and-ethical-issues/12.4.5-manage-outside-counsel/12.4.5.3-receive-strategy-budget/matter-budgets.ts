@@ -34,16 +34,16 @@ const roomReads = [Request, MatterBudget, Party, People] as const;
 export const askRoom = task.code.compute({
   title: "Ask for room in the budget",
   act: create(Request),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: roomReads,
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, ...roomReads],
   compute: (f) => toRaise(f, rooms(f)),
 });
 /** Corrects the figure while nobody has answered. */
 export const correctRoom = task.code.compute({
   title: "Correct the room asked for when the lawyer's figure is another",
   act: modifyRaised(Request, ["about"]),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: roomReads,
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, ...roomReads],
   compute: (f) => matters(f).flatMap((m) => toCorrect(f, "12.4.5.3", m, rooms(f))),
 });
 

@@ -63,16 +63,16 @@ const workReads = [CounselWork, Party, People, Supplier, Contract, InterestDecla
 export const askWork = task.code.compute({
   title: "Write down what the lawyer is asked for",
   act: create(CounselWork),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: workReads,
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, ...workReads],
   compute: toAsk,
 });
 /** Keeps the day of open work in step with the days on record. */
 export const changeWork = task.code.compute({
   title: "Bring the day of open work forward when an earlier one is set",
   act: modify(CounselWork, ["due"]),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: workReads,
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, ...workReads],
   compute: toChange,
 });
 
@@ -130,16 +130,16 @@ const questions = (f: Facts): readonly Question[] => choosing(f).map(({ m, w, ch
 export const putChoice = task.code.compute({
   title: "Ask a person for each choice the lawyer says is due",
   act: create(DecisionRecord, "id", NAMED),
-  reads: [LegalMatter, CounselWork],
-  mayRead: [DecisionRecord, Party, People],
+  reads: [LegalMatter],
+  mayRead: [CounselWork, DecisionRecord, Party, People],
   compute: (f) => toPut(f, questions(f)),
 });
 /** Keeps an open choice in step with what the lawyer says. */
 export const updateWorkChoice = task.code.compute({
   title: "Bring each open choice up to date",
   act: modify(DecisionRecord, KEPT_TRUE, NAMED),
-  reads: [LegalMatter, CounselWork],
-  mayRead: [DecisionRecord, Party, People],
+  reads: [LegalMatter],
+  mayRead: [CounselWork, DecisionRecord, Party, People],
   compute: (f) => toReword(f, questions(f)),
 });
 
@@ -158,16 +158,16 @@ const kept = (f: Facts, m: Matter): readonly Ask[] => worksOf(f, m).filter((w) =
 export const askDates = task.code.compute({
   title: "Ask for each day a choice is due to be kept",
   act: create(Request),
-  reads: [LegalMatter, CounselWork],
-  mayRead: [Request, Party, People],
+  reads: [LegalMatter],
+  mayRead: [CounselWork, Request, Party, People],
   compute: (f) => toRaise(f, days(f)),
 });
 /** Corrects a day while nobody has answered. */
 export const correctDates = task.code.compute({
   title: "Correct a day that changed",
   act: modifyRaised(Request, ["about"]),
-  reads: [LegalMatter, CounselWork],
-  mayRead: [Request, Party, People],
+  reads: [LegalMatter],
+  mayRead: [CounselWork, Request, Party, People],
   compute: (f) => matters(f).flatMap((m) => toCorrect(f, "12.4.5.4", m, days(f).concat(kept(f, m)))),
 });
 

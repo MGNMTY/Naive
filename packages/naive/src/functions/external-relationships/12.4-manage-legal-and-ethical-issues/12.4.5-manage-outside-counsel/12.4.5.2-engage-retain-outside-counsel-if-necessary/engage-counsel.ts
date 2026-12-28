@@ -125,16 +125,16 @@ const agreements = (f: Facts): readonly Ask[] => matters(f).filter(underWay).fla
 export const askAgreement = task.code.compute({
   title: "Ask for the agreement with the chosen lawyer",
   act: create(Request),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: [Request, Supplier, Contract, Party, People],
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, Request, Supplier, Contract, Party, People],
   compute: (f) => toRaise(f, agreements(f)),
 });
 /** Corrects a request nobody answered yet. */
 export const correctAgreement = task.code.compute({
   title: "Correct what was asked for and is not answered yet",
   act: modifyRaised(Request, ["about"]),
-  reads: [LegalMatter, DecisionRecord],
-  mayRead: [Request, Supplier, Contract, Party, People],
+  reads: [LegalMatter],
+  mayRead: [DecisionRecord, Request, Supplier, Contract, Party, People],
   compute: (f) => matters(f).flatMap((m) => toCorrect(f, "12.4.5.2", m, [...toFind(f), ...agreements(f)])),
 });
 

@@ -6,7 +6,7 @@
 
 import { e12_4_5 } from "./element.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
-import { activity, changed, has, met, process, task } from "../../../../engine/program/program.ts";
+import { activity, both, changed, has, met, process, task } from "../../../../engine/program/program.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { CounselWork } from "../../../../records/types/counsel-work.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -34,7 +34,7 @@ export const program = process(e12_4_5, {
     }),
     "12.4.5.2": activity({
       title: "Engage/Retain outside counsel if necessary",
-      entry: met("12.4.5.1"),
+      entry: both(met("12.4.5.1"), has(placeOf(LegalMatter))),
       exit: engaged,
       tasks: {
         "12.4.5.2.N1": findFirm,
@@ -47,7 +47,7 @@ export const program = process(e12_4_5, {
     }),
     "12.4.5.3": activity({
       title: "Receive strategy/budget",
-      entry: met("12.4.5.2"),
+      entry: both(met("12.4.5.2"), has(placeOf(LegalMatter))),
       exit: budgeted,
       tasks: {
         "12.4.5.3.N1": askRoom,
@@ -58,7 +58,7 @@ export const program = process(e12_4_5, {
     }),
     "12.4.5.4": activity({
       title: "Receive work product and manage/monitor case and work performed",
-      entry: met("12.4.5.3"),
+      entry: both(met("12.4.5.3"), has(placeOf(LegalMatter))),
       exit: received,
       tasks: {
         "12.4.5.4.N1": askWork,
@@ -73,7 +73,7 @@ export const program = process(e12_4_5, {
     }),
     "12.4.5.5": activity({
       title: "Process payment for legal services",
-      entry: met("12.4.5.4"),
+      entry: both(met("12.4.5.4"), has(placeOf(LegalMatter))),
       exit: settled,
       tasks: {
         "12.4.5.5.N1": proposePayment,

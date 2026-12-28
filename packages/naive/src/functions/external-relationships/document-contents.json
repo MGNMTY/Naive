@@ -4,9 +4,9 @@
  "function": "external-relationships",
  "baseline": {
   "items": 302,
-  "held": 40,
+  "held": 43,
   "partly": 26,
-  "absent": 236,
+  "absent": 233,
   "noHolder": 9,
   "uncovered": 0
  },
@@ -1854,7 +1854,9 @@
    "alternative": "Legal work requirements memo",
    "basis": "sourced",
    "source": "https://counsel.unm.edu/assets/docs/roca-2024.pdf",
-   "writes": [],
+   "writes": [
+    "legal-matter"
+   ],
    "contents": [
     {
      "item": "Why an outside lawyer is needed: a lawsuit, expertise, workload or a conflict",
@@ -1866,11 +1868,15 @@
     },
     {
      "item": "The exact work the lawyer is asked to do, piece by piece",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.tasks holds each piece with what a lawyer has to know, the day it is due and what it may cost",
-     "fields": [],
-     "holder": "legal-matter"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "legal-matter.tasks[].what",
+      "legal-matter.tasks[].knowledge",
+      "legal-matter.tasks[].due"
+     ],
+     "holder": null
     },
     {
      "item": "The firm to be engaged, and whether a contract with it is already in place",
@@ -1890,19 +1896,24 @@
     },
     {
      "item": "The budget approved for the work",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.budget is the fee cap or budget a person approved",
-     "fields": [],
-     "holder": "legal-matter"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "legal-matter.budget.value",
+      "legal-matter.budget.currency"
+     ],
+     "holder": null
     },
     {
      "item": "When the work is expected to end",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.expected_close holds the expected day, apart from legal-matter.closed_on, the day it did end",
-     "fields": [],
-     "holder": "legal-matter"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "legal-matter.expected_close"
+     ],
+     "holder": null
     },
     {
      "item": "Who asked for it and who approved it",

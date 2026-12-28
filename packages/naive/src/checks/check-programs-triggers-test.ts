@@ -8,6 +8,13 @@ import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
+import { Contract } from "../records/types/contract.record.ts";
+import { CounselWork } from "../records/types/counsel-work.record.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
+import { InterestDeclaration } from "../records/types/interest-declaration.record.ts";
+import { Invoice } from "../records/types/invoice.record.ts";
+import { LegalMatter } from "../records/types/legal-matter.record.ts";
+import { MatterBudget } from "../records/types/matter-budget.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
@@ -64,10 +71,10 @@ test("a task's write named by place counts through typeOf, the same as a carried
   const b = prog("9.1.2", [listens(Bet)], [Goal]);
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
-test("the three shipped record-state triggers name their record types by handle", () => {
+test("the shipped record-state triggers name their record types by handle", () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
-  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
-  for (const [, type] of found) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["12.4.5", "contract", "issued"], ["12.4.5", "counsel-work", "in-progress"], ["12.4.5", "decision-record", "decided"], ["12.4.5", "interest-declaration", undefined], ["12.4.5", "interest-declaration", "created"], ["12.4.5", "invoice", "issued"], ["12.4.5", "legal-matter", undefined], ["12.4.5", "legal-matter", "created"], ["12.4.5", "matter-budget", "created"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
+  for (const [, type] of found) assert.equal(type, [Bet, Contract, CounselWork, DecisionRecord, Handoff, InterestDeclaration, Invoice, LegalMatter, MatterBudget, SupportCase].find((h) => h.id === type.id));
 });
 test("the shipped programs have no trigger cycle", () => {
   const table = routes();
