@@ -4,11 +4,12 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GATES, shortSteps, type Change } from "./before-push.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
+import { beforePush, GATES, keptAs, shortSteps, type Change, type Gate } from "./before-push.ts";
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
 
@@ -25,9 +26,20 @@ test("an open build on hold is asked for its claim the way the workflow asks", (
   assert.equal(claims?.command({ ...change, hold: true })?.includes("--hold"), true);
 });
 
+test("a pass is kept for the commit, for the commit and where main stands, or not at all", () => {
+  const gate = (more: Partial<Gate>): Gate => ({ name: "g", settles: "test", live: false, command: () => null, ...more });
+  assert.equal(keptAs(gate({}), "m1"), keptAs(gate({}), "m2"));
+  assert.notEqual(keptAs(gate({ againstMain: true }), "m1"), keptAs(gate({ againstMain: true }), "m2"));
+  assert.equal(keptAs(gate({ live: true }), "m1"), null);
+});
+test("every gate that asks GitHub or judges the text runs every time", () => {
+  const live = GATES.filter((g) => g.live).map((g) => g.name);
+  assert.deepEqual(live, ["open pull requests that overlap", "sentences taken out of a view", "the open build's claim", "the open build can be claimed", "decision ids", "documents beside the code"]);
+});
+
 const VIEW = "docs/master/D11-build-readiness/README.md";
 /** A branch, not pushed, that takes a sentence out of a view while pull request 9 changes the same view. */
-function preflightOn(t: TestContext) {
+function desk(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "before-push-steps-")), repo = join(dir, "repo"), body = join(dir, "body.md");
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (...args: string[]): string => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
@@ -43,22 +55,37 @@ function preflightOn(t: TestContext) {
   git("checkout", "-q", "-b", "other"); const theirs = commit(VIEW, "# A view\n\nThe first sentence stays here.\n\nThe second sentence goes away.\n\nTheirs is new.\n"); git("push", "-q", "origin", "other");
   git("checkout", "-q", "-b", "work", "origin/main"); commit(VIEW, "# A view\n\nThe first sentence stays here.\n");
   const pull = { number: 9, sha: theirs, base: "main", author: "o", opened: "2026-12-28T00:00:00Z", body: "" };
-  writeFileSync(join(dir, "gh"), `#!/bin/sh\ncat <<'E'\n${JSON.stringify(pull)}\nE\n`); chmodSync(join(dir, "gh"), 0o755);
-  return (gate: string, text: string) => {
+  // It answers the listing of open pull requests, and knows none for a branch.
+  writeFileSync(join(dir, "gh"), `#!/bin/sh\ncase "$*" in *head=*) exit 0;; esac\ncat <<'E'\n${JSON.stringify(pull)}\nE\n`); chmodSync(join(dir, "gh"), 0o755);
+  const preflight = (gate: string, text: string) => {
     writeFileSync(body, text);
     const r = spawnSync(process.execPath, [join(root, "packages/daedalus/scripts/preflight.ts"), gate, "new", "--body", body, "--head", "HEAD", "--base", "origin/main", "--repo", "o/r", "--root", repo], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}` } });
     return { status: r.status, said: `${r.stdout}${r.stderr}` };
   };
+  return { dir, repo, body, git, commit, preflight };
 }
 test("the overlaps are asked for on the command line before there is a pull request, and an answer in the text settles them", (t) => {
-  const preflight = preflightOn(t), open = preflight("--catch-up", "The work.\n");
+  const { preflight } = desk(t), open = preflight("--catch-up", "The work.\n");
   assert.equal(open.status, 1, open.said); assert.match(open.said, /#9 overlaps/);
   const settled = preflight("--catch-up", "## Caught up\n\n- #9 independent: it adds another sentence.\n");
   assert.equal(settled.status, 0, settled.said);
 });
 test("a sentence taken out of a view is asked for on the command line before there is a pull request", (t) => {
-  const preflight = preflightOn(t), open = preflight("--lost-sentences", "The work.\n");
+  const { preflight } = desk(t), open = preflight("--lost-sentences", "The work.\n");
   assert.equal(open.status, 1, open.said); assert.match(open.said, /second sentence/);
   const settled = preflight("--lost-sentences", '## Lost sentences\n\n- "The second sentence goes away." corrected: it was wrong.\n');
   assert.equal(settled.status, 0, settled.said);
+});
+test("what a gate said of one commit stays beside what it said of another", async (t) => {
+  const d = desk(t), url = "https://github.com/o/r", path = process.env.PATH;
+  d.git("config", `url.${join(d.dir, "origin.git")}.insteadOf`, url); d.git("config", "remote.origin.url", url);
+  writeFileSync(d.body, "The work.\n");
+  const gate: Gate = { name: "suite", settles: "test", live: false, evidence: "quick-check", command: (c) => ["sh", "-c", `echo said of ${c.head}; exit 1`] };
+  process.env.PATH = `${d.dir}:${path}`; t.after(() => { process.env.PATH = path; });
+  const first = d.git("rev-parse", "HEAD"); await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
+  const second = d.commit("a.txt", "more\n"); await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
+  for (const head of [first, second]) {
+    const file = join(d.repo, d.git("rev-parse", "--git-path", "daedalus/before-push"), "evidence", head, "quick-check.txt");
+    assert.ok(existsSync(file)); assert.match(readFileSync(file, "utf8"), new RegExp(`said of ${head}`));
+  }
 });

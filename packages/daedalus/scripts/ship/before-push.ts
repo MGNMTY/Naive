@@ -54,8 +54,10 @@ export interface Change {
 export interface Gate {
   readonly name: string;
   readonly settles: "test" | "preflight" | "docs-required";
-  /** It reads GitHub, today's main or the pull request's text, so an earlier pass says nothing: it runs every time. */
+  /** It reads GitHub, or it is what judges the text, so an earlier pass says nothing: it runs every time. */
   readonly live: boolean;
+  /** Its pass holds only while main stands where it stood. */
+  readonly againstMain?: boolean;
   /** The verifier reads what it printed under this name. */
   readonly evidence?: string;
   readonly command: (_c: Change) => readonly string[] | null;
@@ -75,15 +77,15 @@ const CLAIMABLE = 'script=$1 branch=$2 dry=$3; shift 3; for b in "$@"; do node "
 
 /** What GitHub runs on a ready pull request. before-push-test.ts holds this list to the workflows. */
 export const GATES: readonly Gate[] = [
-  { name: "the build is ready", settles: "preflight", live: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
+  { name: "the build is ready", settles: "preflight", live: false, againstMain: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
   { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
   { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c), "--base", c.base) },
-  { name: "lists that only shrink", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
+  { name: "lists that only shrink", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
   { name: "the open build's claim", settles: "preflight", live: true, command: (c) => (c.openBuild ? node("packages/daedalus/scripts/preflight.ts", ...range(c), "--claims", ...(c.hold === true ? ["--hold"] : [])) : null) },
   { name: "the open build can be claimed", settles: "preflight", live: true,
     command: (c) => (c.openBuild && c.builds.length > 0 ? ["bash", "-c", CLAIMABLE, "_", "packages/daedalus/scripts/claims.ts", c.branch, "--dry-run", ...c.builds] : null) },
   { name: "decision ids", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/decisions-ids.ts", "--check", ...range(c), ...(c.pr === null ? [] : ["--pr", String(c.pr)]), "--repo", c.repo) },
-  { name: "the roadmap's plan", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/roadmap-state.ts", "--check-plan", ...range(c)) },
+  { name: "the roadmap's plan", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/roadmap-state.ts", "--check-plan", ...range(c)) },
   { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body) },
   { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body) },
   { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly ? null : node(SELF, "also-read", "--base", c.base)) },
@@ -96,6 +98,9 @@ export const GATES: readonly Gate[] = [
   docsJob("generated blocks", "packages/daedalus/src/checks/check-generated-blocks.ts"),
   docsJob("AGENTS.md holds one sentence a line", "packages/daedalus/scripts/md-reflow.ts", "--check", "AGENTS.md"),
 ];
+
+/** The name a pass of this gate is kept under for one commit, or null when none is kept. Pure. */
+export const keptAs = (gate: Gate, main: string): string | null => (gate.live ? null : gate.againstMain === true ? `${gate.name}, main at ${main}` : gate.name);
 
 /** What passed: the commit, the hash of the pull request's text, and when. */
 const Pass = Schema.Struct({ head: Schema.String, text: Schema.String, at: Schema.String });
@@ -193,7 +198,7 @@ const readerProblems = Effect.fn("beforePush.readerProblems")(function* (root: s
 /** Writes what the verifier on GitHub would be given, and the file that tells a reader what to do. */
 const askReader = Effect.fn("beforePush.askReader")(function* (c: Change, kept: string, text: string, prompt: string, answer: string) {
   const fs = yield* Files;
-  const evidence = join(kept, "evidence"), from = yield* git(c.root, "merge-base", c.base, "HEAD");
+  const evidence = join(kept, "evidence", c.head), from = yield* git(c.root, "merge-base", c.base, "HEAD");
   const [log, diff, history] = yield* Effect.all([
     git(c.root, "log", "--format=%h %an <%ae>%n%B", `${from}..HEAD`),
     git(c.root, "diff", `${from}...HEAD`),
@@ -220,8 +225,8 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   if (branch === "" || branch === "main") return yield* new Refused({ rule: "branch", message: branch === "" ? "no branch is checked out" : "nothing is pushed to main", hint: "check out the pull request's branch" });
   yield* git(root, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main");
   const head = yield* git(root, "rev-parse", "HEAD"), kept = yield* keptIn(root);
-  // Which gates passed for this commit. Those that judge the text are live, so a new text alone does not start the slow ones
-  // again. A failure is not kept: what made it may have been the machine.
+  // Which gates passed for this commit. The quick check is given the text for the lost sentences, and a live gate asks for
+  // those too, so a new text alone does not start the slow ones again. A failure is not kept: it may have been the machine.
   const checksAt = join(kept, `${head}.json`);
   const passedBefore = yield* readJson(checksAt).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Schema.String))), Effect.orElseSucceed((): readonly string[] => []));
   const tree = yield* treeProblems(root, passedBefore.length > 0);
@@ -234,15 +239,16 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
     root, repo, base: MAIN, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
     docsOnly: gateFor(changed, labels, "").docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
   };
-  const evidence = join(kept, "evidence");
-  const results = yield* Effect.forEach(gates.filter((g) => g.live || !passedBefore.includes(g.name)), Effect.fnUntraced(function* (g: Gate) {
+  // One folder for each commit, so a reader never gets what a gate said of another.
+  const evidence = join(kept, "evidence", head), main = yield* git(root, "rev-parse", MAIN);
+  const results = yield* Effect.forEach(gates.filter((g) => !passedBefore.includes(keptAs(g, main) ?? "")), Effect.fnUntraced(function* (g: Gate) {
     const argv = g.command(change);
     if (argv === null) return { gate: g, ok: true, said: "" };
     const r = yield* run(root, argv), said = `${r.stdout}${r.stderr}`.trim();
     if (g.evidence !== undefined) yield* fs.writeText(join(evidence, `${g.evidence}.txt`), `$ ${argv.join(" ")}\n${said}\nexit ${r.status}\n`);
     return { gate: g, ok: r.status === 0, said };
   }), { concurrency: 4 });
-  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.filter((r) => r.ok && !r.gate.live).map((r) => r.gate.name)])]);
+  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.flatMap((r) => (r.ok ? keptAs(r.gate, main) ?? [] : []))])]);
   const red = results.filter((r) => !r.ok);
   if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${failedLines(r.said, 100).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
 
