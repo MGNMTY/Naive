@@ -8,6 +8,6 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where each action is held
 
-- `TheRunWorksItOut`, which `Waits` decides: [keeping what was worked out](../../../../../packages/naive/src/engine/program/run.ts#L687-L698). What the run keeps, which `Journals` decides, is worked out from its journal, like the rest of a run.
-- `AYesWithTheField`, which `Respects` decides: [the no, the yes and the one write](../../../../../packages/naive/src/engine/program/run.ts#L1004-L1091).
-- A yes after an input changed, which `Rereads` decides: [working it out again](../../../../../packages/naive/src/engine/program/run.ts#L725-L737).
+- `TheRunWorksItOut`, which `Waits` decides: [keeping what was worked out](../../../../../packages/naive/src/engine/program/run.ts#L704-L715). What the run keeps, which `Journals` decides, is worked out from its journal, like the rest of a run.
+- `AYesWithTheField`, which `Respects` decides: [the no, the yes and the one write](../../../../../packages/naive/src/engine/program/run.ts#L1021-L1108).
+- A yes after an input changed, which `Rereads` decides: [working it out again](../../../../../packages/naive/src/engine/program/run.ts#L742-L754).
