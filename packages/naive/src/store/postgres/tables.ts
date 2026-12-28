@@ -37,7 +37,7 @@ export const makeRecordTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   for (const extension of needsExtensions) yield* sql.unsafe(`create extension if not exists ${extension}`);
   for (const table of shapeOfRecords().tables) {
-    for (const statement of statementsFor(table)) yield* sql.unsafe(statement);
+    for (const statement of statementsFor(table, false)) yield* sql.unsafe(statement);
     yield* sql.unsafe(`grant select on ${table.name} to naive_app`);
     yield* sql.unsafe(`alter table ${table.name} enable row level security`);
     yield* sql.unsafe(`drop policy if exists see on ${table.name}`);

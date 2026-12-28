@@ -4,7 +4,6 @@
 import { e4_3_2 } from "./element.ts";
 import { reportMaintenanceIssuesRule } from "./4.3.2.3-report-maintenance-issues/report-maintenance-issues.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e4_3_2, {
@@ -54,6 +53,5 @@ export const program = process(e4_3_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E4_1_1] },
   writes: [DecisionRecord],
 });

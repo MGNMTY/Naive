@@ -1,0 +1,16 @@
+{
+  "id": "EE-691",
+  "date": "2026-12-27",
+  "decision": "Each person gets a yearly pay statement of their own, which only they and the people the founder names for pay can see. Payroll totals are shown to everyone only when at least three people were paid; below three, only the founder and the people named for pay see them. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 at 17:49Z, as number 16, with a yes recommended: \"may each person get their own yearly pay statement, which only they and the people you name for pay can see? And may payroll totals be shown to everyone only when at least three people were paid? With two, each could work out the other's pay. Below three, only you and those named people see the totals. The number three is our suggestion.\" (cmsg_01TRojivaFzywKqAKrsycdv867Vvzgvx1fYpi4CY28k8YY). At 18:16Z Torian answered \"Go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8PR3Sx4J7anFC7XtPCoZT3i). Pay runs are private (EE-612, EE-653), so six of Finance's activities could no longer say what they had worked out. The question did not name the following, which is the agents' part and not Torian's: a founder sees every pay statement too, as the rule on private records already says for pay (EE-612); the three are counted for each month; a figure for a longer period is shown to everyone only when every month in it with pay may be shown, because the hidden month could be worked out from the rest; and Naive writes neither until the founder lets it read pay. What the rule does not prevent: when one person joins, leaves or gets a raise, the difference between two totals that everyone may see, one before and one after, tells what that person is paid or how much the raise was. Tried with the built code: totals of 6000 and 10321 give the new person 4321. A stricter rule is put to Torian; until Torian answers, this limit stands.",
+  "status": "in-force",
+  "related": ["EE-612", "EE-653", "EE-669"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/C2-9-finance-apqc-9-0/processes-9-5.md", "root": "repo", "expect": "exists" }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody other than the person, a founder or the people named for pay can read what a person is paid in a statement, in a total of fewer than three people, or in what a run says.",
+    "owner": "F-master"
+  }
+}

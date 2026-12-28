@@ -11,18 +11,35 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   business's `parent` does: such a field is kept empty, and a record that leaves it out is refused
   ([empty-fields-test.ts](./empty-fields-test.ts)).
 - Every row carries the business, the version it came from, and `known`, when we learned the fact, kept
-  by the database. A record type whose fact a person can date also carries `during`, when the fact itself
-  holds, and is keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses
-  two rows for one record that cover the same day. That is application time, in core since Postgres 18,
-  and it needs the `btree_gist` extension, which Neon offers on every version from 14. `makeRecordTables`
-  loads every table undated today, so no table in a business has `during` yet.
-- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads them, as a step of its own and not inside
-  `makeTables`, because erasing a person has to vacuum these tables and the erase test's vacuum loop is
-  frozen. An element asks them a question through `only` and `tally` in [`../records.ts`](../records.ts):
-  a field with a column of its own can be matched and counted in the database, and a field kept whole in
-  `rest` is refused by name rather than searched for silently.
+  by the database. A **master** record type also carries `during`, when the fact itself holds, and is
+  keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses two rows for
+  one record that cover the same day. That is application time, in core since Postgres 18, and it needs
+  the `btree_gist` extension, which Neon offers on every version from 14.
+- **The record type's class decides it** (`isDated` in [`all-tables.ts`](./all-tables.ts)). A master
+  record is a lasting fact that is edited, so what it said before must stay readable at the date it said
+  it; that is the obligation [`check-record-obligations.ts`](../../../checks/README.md) holds it to. An
+  event is never dated, because an event does not get a later version of itself, and a list and a computed
+  record are not edited this way either. So a master type's table keeps one row per version, each holding
+  its own period, and every other table keeps one row per record.
+- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads the tables of a business. It loads every one undated
+  today, so no table in a business has `during` yet. It is a step of its own and not inside `makeTables`, because
+  erasing a person has to vacuum these tables and the erase test's vacuum loop is frozen.
+- A later version of a master record does not overwrite the row. `datedCopyStatements` closes the period
+  the version before it held on the day of the write and opens the new one from that day, so no date is
+  left uncovered and none is covered twice. Two writes on one day leave one row, the later one, because a
+  period is a day. `datedRefillStatements` rebuilds every period from the history alone. What that has to
+  mean is model-checked in
+  [the dated master record](../../../../../../docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md),
+  whose three sabotage configs are the three ways to get it wrong. Backdating a fact to the day it really
+  started is not built: it needs a date on the write, which `version` has no field for.
+- An element asks the tables a question through `only` and `tally` in [`../records.ts`](../records.ts): a field
+  with a column of its own can be matched and counted in the database, and a field kept whole in `rest` is
+  refused by name rather than searched for silently. Neither reads a dated table for a day, and a business has none
+  yet, so reading a record as it stood on an earlier date is not built.
 
-Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`.
+Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. It reads the statements as
+text and starts no database.
+The tests that start a real Postgres are named below.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
@@ -48,15 +65,15 @@ nor a row, because both are written in one transaction.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 293 record types become a table with 2,418
-columns of their own and 736 fields kept whole beside them, and 18 are owed, either because the record type has no schema
-yet or because nothing in it would be a column of its own. Nothing is skipped quietly.
+prints what it would make and, for each type it cannot make yet, the reason: 287 record types become a table with 2,386
+columns of their own and 722 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
+because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
+would keep the same fact twice. Nothing is skipped quietly.
 
 `node packages/naive/src/store/postgres/shape/all-tables-test.ts` makes all of them on a real Postgres beside the
-history: 293 of 293 load with their copies. Loading the whole set is what found the three faults the one record type did
-not: a field named after one of Postgres's own words, such as `case` in a survey response or `primary` in a customer
-profile; a field named after one of our own columns, such as `business`; and two fields that would ask for one column
-name. Each now moves aside or is kept whole instead of being lost.
+history, each with its copy. Three things in a schema need care: a field named after one of Postgres's own words, such as `case` in a survey response
+or `primary` in a customer profile; a field named after one of our own columns, such as `business`; and two fields that
+would ask for one column name. Each moves aside or is kept whole instead of being lost.
 
 ## Erasing, and the files on disk
 
@@ -65,9 +82,8 @@ an update as well as an insert, so the row loses the person's details with the v
 (`fills-test.ts`, "a person erased from the history is erased from the table too").
 
 What the row loses, the file still holds until the table is vacuumed, as it does for the history. So the operator step
-that erase.sql names, `vacuum (full, analyze) version` and the same for draft, answer and document, has to name every
-record table the words were found in as well. That list belongs where a business's database is set up, which is why
-`makeRecordTables` is a step of its own and not part of `makeTables`.
+that vacuums the history after an erasure has to name every record table the words were found in as well. That list
+belongs where a business's database is set up, which is why `makeRecordTables` is a step of its own.
 
 ## A table that already holds records, and getting one back
 
@@ -76,5 +92,4 @@ row again from the history alone, and `fills-test.ts` checks that a rebuilt tabl
 
 When a record type gains a field, `addedColumns` says which columns a business's table is missing. A column is only ever
 added, never dropped or changed, so no record loses anything; the rows stay, the new column starts empty, and a refill
-fills it from the versions. That case is in `fills-test.ts` too: the column is dropped, added back, counted empty, and
-filled again.
+fills it from the versions. That case is in `fills-test.ts` too.
