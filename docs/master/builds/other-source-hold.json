@@ -7,9 +7,10 @@
   "decisions": [
     "EE-306",
     "EE-300",
-    "EE-210"
+    "EE-210",
+    "EE-698"
   ],
-  "no_design": "a fix: the rule and its model are on main (docs/master/B6-decisions/models/decision/Decision.tla, OnlyPersonDecides; the gate and each kind's own table for every other record), and the router skipped every hold for a record type the business keeps in another source, so an agent's write there landed as if a person had said yes",
+  "no_design": "a fix: the rule and its model are on main (docs/master/B6-decisions/models/decision/Decision.tla, OnlyPersonDecides; the gate and each kind's own table for every other record), and the router skipped every hold for a record type the business keeps in another source, so an agent's write there landed as if a person had said yes. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -56,6 +57,6 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
   }
 }
