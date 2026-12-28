@@ -26,6 +26,39 @@ export const PAGE = `<!doctype html>
     <h1 tabindex="-1">Naive needs you</h1>
     <p>Sign in with your passkey to see what is asked. You read it first, and then you answer.</p>
     <button id="use" class="act">Use my passkey</button>
+    <p id="new">New to Naive? <a href="/sign-up">Sign up</a></p>
+  </section>
+  <section id="address" hidden>
+    <h1 tabindex="-1">What is your email address?</h1>
+    <p>Naive mails you a code, to know that this mailbox is yours.</p>
+    <form novalidate>
+      <label for="email">Your email address</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254">
+      <button class="act">Mail me a code</button>
+    </form>
+    <p>You have an account? <a href="/">Sign in with your passkey</a></p>
+  </section>
+  <section id="code" hidden>
+    <h1 tabindex="-1">Type the code from your mail</h1>
+    <p id="code-sent"></p>
+    <form novalidate>
+      <label for="typed">The six digits</label>
+      <input id="typed" type="text" autocomplete="one-time-code" inputmode="numeric" spellcheck="false" maxlength="12">
+      <button class="act">Go on</button>
+      <button id="new-code" type="button">Mail me a new code</button>
+      <button id="other-address" type="button">Use another address</button>
+    </form>
+  </section>
+  <section id="about" hidden>
+    <h1 tabindex="-1">You and your business</h1>
+    <form novalidate>
+      <label for="given">First name</label><input id="given" type="text" autocomplete="given-name" maxlength="120">
+      <label for="middle">Middle name or initial <span class="soft">(if you have one)</span></label><input id="middle" type="text" autocomplete="additional-name" maxlength="120">
+      <label for="family">Last name <span class="soft">(empty if you have only one name)</span></label><input id="family" type="text" autocomplete="family-name" maxlength="120">
+      <label for="business">What your business is called</label><p class="soft means" id="business-means">A working name will do, your own too.</p><input id="business" type="text" autocomplete="organization" maxlength="200" aria-describedby="business-means">
+      <label for="region">Where its records are kept</label><p class="soft means" id="region-means">Filled in from your time zone. Moving them later means moving everything.</p><select id="region" aria-describedby="region-means"><option value="eu">The European Union</option><option value="us">The United States</option></select>
+      <button class="act">Go on</button>
+    </form>
   </section>
   <section id="nothing" hidden>
     <h1 tabindex="-1">Nothing here for you</h1>
@@ -34,6 +67,7 @@ export const PAGE = `<!doctype html>
   <section id="list" hidden>
     <h1 tabindex="-1">What waits for you</h1>
     <p id="none">Nothing waits for you now.</p>
+    <p id="starting" role="status" hidden>Your business has begun. Naive is getting its first question ready.</p>
   </section>
   <section id="accounts" hidden>
     <h1 tabindex="-1">Your Gmail</h1>
@@ -88,12 +122,12 @@ p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #wher
 .note, #trouble { padding: .75rem 1rem; border: 1px solid var(--rule); border-radius: .5rem; overflow-wrap: anywhere; } #trouble { color: var(--trouble); border-color: currentColor; }
 a { color: var(--act); overflow-wrap: anywhere; } ul { padding: 0; margin: 0; list-style: none; } li { border-top: 1px solid var(--rule); } li a { display: block; padding: .75rem 0; text-decoration: none; } li span { display: block; color: var(--soft); font-size: .9375rem; }
 label { display: block; margin: 1.5rem 0 .125rem; font-weight: 600; } .means { margin: 0 0 .375rem; }
-textarea, select { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
+input, textarea, select { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.75rem 0 1rem; } @media (max-width: 30rem) { .buttons { grid-template-columns: 1fr; } }
 button { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 1px solid var(--soft); border-radius: .5rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 a.act { display: block; min-height: 3.25rem; padding: .8rem 1rem; border-radius: .5rem; text-align: center; font-weight: 600; text-decoration: none; }
 button.act, a.act { background: var(--act); color: var(--on-act); border-color: var(--act); } button:disabled { opacity: .55; cursor: default; }
 button.quiet { width: auto; min-height: 2.75rem; border: none; color: var(--soft); font-weight: 400; font-size: .9375rem; padding: 0 .25rem; text-decoration: underline; }
-aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button { margin-top: .75rem; }
+aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button, form > button + button { margin-top: .75rem; } input + button, select + button { margin-top: 1.75rem; } #new, form + p { margin-top: 1.25rem; }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
 `;

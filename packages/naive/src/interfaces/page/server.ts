@@ -1,7 +1,9 @@
 // Naive's own page, where a person who is asked something signs in and answers. The link a harness opens, /q/<question>, is an
 // address and carries no right of its own: whoever opens it signs in, sees what waits for them and nothing of anybody else.
 //
-//   GET  /  /q/<question>  /first            the page: everything that waits, one question, or a first passkey
+//   GET  /  /q/<question>  /first  /sign-up  the page: everything that waits, one question, a first passkey, or signing up
+//   POST /api/sign-up/code  /prove  /about   a code by mail, the code typed, and their name and their business's (./sign-up.ts)
+//   POST /api/sign-up/start                  a business that just began asks its founder something
 //   POST /api/first                          what a browser needs to make the first passkey of whoever a link is for
 //   GET  /api/questions  /api/questions/<q>  what waits for whoever is signed in
 //   POST /api/questions/<q>/answer           a button was pressed
@@ -16,12 +18,12 @@
 import { createServer } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
 import { PgClient } from "@effect/sql-pg";
-import { ByteSize, Effect, Layer, type Redacted, Schema } from "effect";
+import { ByteSize, Context, Effect, Layer, type Redacted, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { MaxBodySize } from "effect/http/HttpIncomingMessage";
 import type { ServeError } from "effect/http/HttpServerError";
 import type { SqlError } from "effect/sql/SqlError";
-import { type CannotRun, Refused } from "../../core/effect/errors.ts";
+import { CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { ConnectionsLive, type Outside } from "../../engine/connections/port.ts";
 import { NangoLive } from "../../engine/connections/nango.ts";
@@ -31,7 +33,9 @@ import { Answers, AnswersLive } from "./answers.ts";
 import { pageScript } from "./browser/build.ts";
 import { PAGE, STYLE } from "./browser/html.ts";
 import { Mails, MailsLive } from "./mails.ts";
-import { AUTH_PATH, OPEN, SignIn, SignInLive } from "./sign-in.ts";
+import { NoPost, Post, type PostShape } from "./post.ts";
+import { AUTH_PATH, type LetIn, OPEN, SignIn, SignInLive } from "./sign-in.ts";
+import { About, AskCode, beginFor, SignUp, SignUpLive, TypedCode } from "./sign-up.ts";
 import { type Look, Pressed, type Site, siteOf, Wish } from "./statement.ts";
 import type { Who } from "./who.ts";
 
@@ -39,7 +43,7 @@ const SAFE = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": "no-store", "cross-origin-opener-policy": "same-origin",
 };
-const STATUS: Readonly<Record<string, number>> = { "signed-out": 401, "other-site": 403, "link-ended": 403, outside: 503, nothing: 404, "bad-request": 400, incomplete: 422 };
+const STATUS: Readonly<Record<string, number>> = { "signed-out": 401, "other-site": 403, "link-ended": 403, outside: 503, nothing: 404, "too-many": 429, "bad-request": 400, incomplete: 422 };
 const say = (body: unknown, status = 200) => HttpServerResponse.jsonUnsafe(body, { status });
 const refused = (why: string, message: string) => say({ why, message }, STATUS[why] ?? 409);
 const Question = HttpRouter.schemaPathParams(Schema.Struct({ code: Schema.String.check(Schema.isPattern(/^[a-z0-9]{5}$/)) }));
@@ -60,7 +64,7 @@ const told = <A, E, R>(work: Effect.Effect<A, E, R>) => work.pipe(Effect.map((a)
   return Effect.logError("the page could not answer", e).pipe(Effect.as(say({ why: "unavailable", message: "Naive could not do that just now. Try again in a minute." }, 503)));
 }));
 
-const Routes = (site: Site, script: string) => {
+const Routes = (site: Site, script: string, mayJoin: boolean) => {
   /** A request that acts must come from the page itself. */
   const fromPage = <A, E, R>(work: Effect.Effect<A, E, R>) => told(Effect.gen(function* () {
     if ((yield* HttpServerRequest.HttpServerRequest).headers["origin"] !== site.origin) return yield* new Refused({ rule: "other-site", message: "Only Naive's own page can do this." });
@@ -68,9 +72,9 @@ const Routes = (site: Site, script: string) => {
   }));
   const about = <A, E, R>(work: (_who: Who, _code: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Question, ({ code }) => work(who, code)));
   const mail = <A, E, R>(work: (_who: Who, _mail: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Mail, (m) => work(who, m.mail)));
-  const file = (body: string, contentType: string) => Effect.succeed(HttpServerResponse.text(body, { contentType })), page = file(PAGE, "text/html; charset=utf-8");
+  const file = (body: string, contentType: string) => Effect.succeed(HttpServerResponse.text(body, { contentType })), page = file(mayJoin ? PAGE : PAGE.replace(/<p id="new">.*<\/p>/, ""), "text/html; charset=utf-8");
   return HttpRouter.addAll([
-    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/m/:mail", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page),
+    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/m/:mail", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/sign-up", page), HttpRouter.route("GET", "/accounts/gmail", page),
     HttpRouter.route("GET", "/page.js", file(script, "text/javascript; charset=utf-8")),
     HttpRouter.route("GET", "/page.css", file(STYLE, "text/css; charset=utf-8")),
     HttpRouter.route("POST", "/api/first", fromPage(Effect.gen(function* () {
@@ -79,6 +83,10 @@ const Routes = (site: Site, script: string) => {
       for (const c of cookies) headers.append("set-cookie", c);
       return HttpServerResponse.fromWeb(new Response(JSON.stringify(options), { headers }));
     }))),
+    HttpRouter.route("POST", "/api/sign-up/code", fromPage(Effect.gen(function* () { return yield* (yield* SignUp).code(yield* HttpServerRequest.schemaBodyJson(AskCode)); }))),
+    HttpRouter.route("POST", "/api/sign-up/prove", fromPage(Effect.gen(function* () { return yield* (yield* SignUp).prove(yield* HttpServerRequest.schemaBodyJson(TypedCode)); }))),
+    HttpRouter.route("POST", "/api/sign-up/about", fromPage(Effect.gen(function* () { return yield* (yield* SignUp).about(yield* HttpServerRequest.schemaBodyJson(About)); }))),
+    HttpRouter.route("POST", "/api/sign-up/start", fromPage(Effect.gen(function* () { return yield* (yield* SignUp).start(yield* asker); }))),
     HttpRouter.route("GET", "/api/questions", told(Effect.gen(function* () { return yield* (yield* Answers).look(yield* asker, null); }))),
     HttpRouter.route("GET", "/api/questions/:code", told(about((who, code) => Effect.flatMap(Answers, (a) => a.look(who, code))))),
     HttpRouter.route("POST", "/api/questions/:code/answer", fromPage(about((who, code) => Effect.gen(function* () { return yield* (yield* Answers).answer(who, code, yield* HttpServerRequest.schemaBodyJson(Pressed)); })))),
@@ -98,11 +106,14 @@ const Routes = (site: Site, script: string) => {
 };
 
 /** `database` is the address of the records signed in as naive_page. What a person sees and answers goes through NAIVE_DATABASE_URL (../signed-in.ts). */
-export type Serving = { readonly origin: string; readonly port: number; readonly database: Redacted.Redacted; readonly secret: Redacted.Redacted; /** The same database, signed in as naive_app. */ readonly records: Redacted.Redacted };
-export const ServerLive = (o: Serving, vendor: Layer.Layer<Outside> = NangoLive): Layer.Layer<never, CannotRun | Refused | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
+export type Serving = { readonly origin: string; readonly port: number; readonly database: Redacted.Redacted; readonly secret: Redacted.Redacted; /** The same database, signed in as naive_app. */ readonly records: Redacted.Redacted; /** The same database, signed in as naive_begin. Without it nobody can sign up here. */ readonly begins?: Redacted.Redacted | undefined };
+export const ServerLive = (o: Serving, vendor: Layer.Layer<Outside> = NangoLive, mail: Layer.Layer<"naive/PagePost"> = NoPost): Layer.Layer<never, CannotRun | Refused | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
   const site = siteOf(o.origin), gmail = Layer.merge(AccountsLive, MailsLive).pipe(Layer.provide(Layer.provideMerge(ConnectionsLive.pipe(Layer.provide(vendor)), RecordsLive).pipe(Layer.provide(PgClient.layer({ url: o.records, maxConnections: 4 })))));
-  return HttpRouter.serve(Routes(site, yield* pageScript), { disableLogger: true, disableListenLog: true }).pipe(
-    Layer.provide(AnswersLive), Layer.provide(gmail), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
+  const post: PostShape = yield* Effect.provide(Post, o.begins ? mail : NoPost), services = yield* Effect.context<VentureServices>();
+  const begins = o.begins ? yield* Layer.build(PgClient.layer({ url: o.begins, maxConnections: 2 })) : null;
+  const letIn: LetIn = (secret) => begins === null ? Effect.fail(new Refused({ rule: "link-ended", message: "LINK_ENDED" })) : beginFor(secret).pipe(Effect.provideContext(Context.merge(services, begins)), Effect.mapError((e) => e instanceof Refused ? e : new CannotRun({ message: "the business could not begin just now", cause: e })));
+  return HttpRouter.serve(Routes(site, yield* pageScript, post.open), { disableLogger: true, disableListenLog: true }).pipe(
+    Layer.provide(AnswersLive), Layer.provide(gmail), Layer.provide(SignUpLive(site).pipe(Layer.provide(Layer.succeed(Post, post)))), Layer.provide(SignInLive(site, o.secret, o.database, letIn)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
     Layer.provide(Layer.succeed(MaxBodySize, ByteSize.bytes(262_144))),
     Layer.provide(NodeHttpServer.layer(() => createServer(), { port: o.port, host: "127.0.0.1" })));
 }));
