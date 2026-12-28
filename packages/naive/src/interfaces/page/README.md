@@ -15,7 +15,7 @@ An answer counts as a person's when it comes from this page, in their own live s
 The page keeps it with the sign-in it came from and the question as the server showed it.
 These are refused:
 
-- an answer after signing out, after the sign-in's 12 hours, or after the person's role ended, also when the page was open before;
+- an answer after signing out, after the sign-in's 12 hours, after an hour without use, or after the person's role ended, also when the page was open before;
 - an answer sent from another site;
 - an assistant's own key;
 - an answer to a question that changed since it was shown.

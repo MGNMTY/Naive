@@ -14,7 +14,7 @@ import type { VentureServices } from "../../core/effect/runtime.ts";
 import { openQuestions, type OpenQuestion } from "../../engine/program/questions.ts";
 import { nowMs } from "../../platform/clock.ts";
 import { handOver, type Outcome, saidOf, subjectsOf } from "../cli/process.ts";
-import { signedInWith } from "../signed-in.ts";
+import { signedInWith, signOut } from "../signed-in.ts";
 import { Came, type Look, type Pressed, type Statement, type Told, type Waiting } from "./statement.ts";
 import { aboutOf, seenOf, shownOf, textOf } from "./view.ts";
 import { type Key, keysOf, type Who } from "./who.ts";
@@ -58,6 +58,8 @@ const cameOf = (o: Outcome, answer: Statement["answer"], q: OpenQuestion): Came 
 
 export const AnswersLive: Layer.Layer<"naive/PageAnswers", never, SqlClient.SqlClient | VentureServices> = Layer.effect(Answers, Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, services = yield* Effect.context<VentureServices>(), scope = yield* Effect.scope;
+  // The connections the answers go through end with the page's server.
+  yield* Effect.addFinalizer(() => Effect.promise(signOut));
   const under = new Map<string, Fiber.Fiber<Came>>();
   const as = <A>(k: Key, work: (_dir: string) => Effect.Effect<A, NaiveError, VentureServices>) => signedInWith(Redacted.make(k.key), work).pipe(Effect.provideContext(services));
   const keys = (who: Who, stays: string) => keysOf(who, stays).pipe(Effect.provideService(SqlClient.SqlClient, sql));
@@ -126,7 +128,7 @@ export const AnswersLive: Layer.Layer<"naive/PageAnswers", never, SqlClient.SqlC
     const f = yield* stands(yield* keys(who, "5 minutes"), code, pressed);
     const statement: Statement = { v: 2, business: f.key.business, code, person: who.person, shown: f.question, ...pressed, at: new Date(nowMs()).toISOString() };
     // The person and the sign-in are the session's own, read as it is kept. One that ended since keeps nothing.
-    const kept = yield* sql`insert into sign_in.answer (id, business, person, session, code, statement) select ${id}::uuid, ${f.key.business}, s."userId", s."id", ${code}, ${JSON.stringify(statement)}::text::jsonb from sign_in."session" s where s."token" = ${who.token} and s."expiresAt" > clock_timestamp() on conflict (id) do nothing returning id`;
+    const kept = yield* sql`insert into sign_in.answer (id, business, person, session, code, statement) select ${id}::uuid, ${f.key.business}, s."userId", s."id", ${code}, ${JSON.stringify(statement)}::text::jsonb from sign_in."session" s where s."token" = ${who.token} and sign_in.live(s."expiresAt", s."updatedAt") on conflict (id) do nothing returning id`;
     if (!kept.length) return yield* again.pipe(Effect.catchIf((e) => e === NOTHING, () => Effect.fail(SIGNED_OUT)));
     const work = yield* hand(who, statement).pipe(
       Effect.tap((came) => sql`update sign_in.answer set came = ${JSON.stringify(came)}::text::jsonb where id = ${id}::uuid and came is null`.pipe(Effect.catch((e) => Effect.logError("what came of an answer was not kept", e)))),

@@ -163,7 +163,7 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
     assert.equal((await byPeople(w)).length, 0);
   });
 
-  test("H-9: only a live sign-in answers: not after signing out, not after its end, also when the page was open before", async () => {
+  test("H-9: only a live sign-in answers: not after signing out, not after its end or an hour without use, also when the page was open before", async () => {
     const w = await world(), url = await firstQuestion(w), { page, context } = await browserOf(w, FOUNDER.key), kept = () => w.owner("select 1 from sign_in.answer");
     const press = async (): Promise<void> => { await page.getByRole("button", SAVE).click(); await page.getByRole("alert").filter({ hasText: "Use your passkey" }).waitFor(); await heading(page, "Naive needs you"); };
     await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
@@ -171,6 +171,12 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
     await press(); await picture(page, "signed-out-meanwhile");
     await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
     await w.owner(`update sign_in."session" set "expiresAt" = clock_timestamp() - interval '1 second'`);
+    await press();
+    await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
+    await w.owner(`update sign_in."session" set "updatedAt" = clock_timestamp() - interval '59 minutes'`);
+    assert.equal(await page.evaluate(() => fetch("/api/questions").then((r) => r.status)), 200, "a use starts the hour again");
+    assert.equal((await w.owner(`select 1 from sign_in."session" where "updatedAt" < clock_timestamp() - interval '1 minute' and "expiresAt" > clock_timestamp()`)).length, 0);
+    await w.owner(`update sign_in."session" set "updatedAt" = clock_timestamp() - interval '61 minutes'`);
     await press();
     assert.equal((await byPeople(w)).length + (await kept()).length, 0);
   });
