@@ -87,11 +87,13 @@ const follow = Effect.fnUntraced(function* (id: string) {
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
 });
 
-/** Whoever is not signed in sees nothing of a business, also when it was on the page a moment ago. */
+/** The screens that show something of a business, as they were before anything was drawn on them. */
+const blank = ["question", "answered", "more"].map((id) => [at(id), at(id).cloneNode(true)] as const);
+/** Whoever is not signed in finds nothing of a business on the page, also when it was there a moment ago. */
 const signedOut = (): void => {
   open = null;
-  for (const id of ["lines", "fields", "buttons", "asks", "where"]) at(id).replaceChildren();
-  drawMore([], null); at("sign-out").hidden = true;
+  for (const [el, was] of blank) el.replaceChildren(...was.cloneNode(true).childNodes);
+  at("more").hidden = true; at("sign-out").hidden = true;
   at("to-accounts").hidden = true; at("slots").replaceChildren(); at("to-google").hidden = true; at("google").removeAttribute("href"); at("joining-says").textContent = "";
   show("sign-in");
 };
