@@ -10,6 +10,7 @@
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
   "builds": [
     "daedalus-preflight-merge-group-hardening",
+    "moved-line-links",
     "only-shrinks"
   ]
 }

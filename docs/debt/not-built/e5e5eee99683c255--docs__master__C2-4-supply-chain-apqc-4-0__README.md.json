@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "e5e5eee99683c255",
+  "owner": "F-master",
+  "text": "| 2 | open | not built (owner F-master): an order is not looked at again when its supplier is suspended or a price it rests on changes |"
+}
