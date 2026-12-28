@@ -1,0 +1,48 @@
+{
+  "id": "build-record-asks",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-build-record-asks",
+  "decisions": [
+    "EE-736"
+  ],
+  "no_design": "It adds two fields to the build record and one pure rule beside the rule of the design field; its design is the change to the Build readiness view that Torian agreed on a card, made in this pull request.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-736",
+        "case": "a new build that says nothing of buy or build, or nothing of outside systems, is refused, each by its own name",
+        "test": "packages/daedalus/scripts/preflight-asks-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "an empty list of what was looked at, a decision with no person's message, or a decision that is not adopt, build or both does not decode",
+        "test": "packages/daedalus/scripts/preflight-asks-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "an outside system with no test, or a test that is not there, is refused; no outside system at all is an answer",
+        "test": "packages/daedalus/scripts/preflight-asks-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "a plan, and a build main already holds, are not asked",
+        "test": "packages/daedalus/scripts/preflight-asks-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-asks-test.ts"
+    ],
+    "skeleton": "37ab9a79db174b8b38af0f726b8dcb8db2f5e58d",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-asks-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88ZnhgU7zcHBSMpQcUPC2Lp"
+  }
+}
