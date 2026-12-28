@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/step-ended-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "05c649be67fcd46d7c01a2b3505865faaaa4d230",
     "frozen": [
       "packages/daedalus/scripts/step-ended-test.ts"
     ],
