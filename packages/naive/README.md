@@ -141,8 +141,8 @@ node scripts/quick-check.ts
 |---|---|
 | `naive position` | Where the business is: its phase, the subphases running inside it, and what each checkpoint unlocks |
 | `naive need-now` | What the business needs now, the next unmet checkpoint's records first |
-| `naive due` | Which workflows are due now, and why |
-| `naive workflow run <function>/<workflow>` | Run a workflow step by step and record its proof |
+| `naive due` | Which processes are due now, and why |
+| `naive process <id>` | Start a process, or carry it on, and see what it asks you |
 | `naive runs verify <run>` | Check a run's proof against the provenance log |
 | `naive effects` | Each element's state and capability level |
 | `naive render` | A document's reading copy, every section citing the record it came from |
