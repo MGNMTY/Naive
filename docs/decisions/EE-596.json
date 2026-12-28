@@ -2,9 +2,11 @@
   "id": "EE-596",
   "date": "2026-12-26",
   "decision": "A record added to a metric's source after a reading makes that reading stale, the same as a record that changed or went away, so the metric's state reads stale until it is computed again.",
-  "why": "The state compared only the records the reading had named, so a late entry left the old figure standing as current. Torian was asked on 2026-12-26, with yes recommended, and agreed at 16:24Z (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3).",
+  "why": "The state compared only the records the reading had named, so a late entry left the old figure standing as current. Torian was asked on 2026-12-26, with yes recommended, and agreed at 16:24Z (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). EE-769, on main, holds the question and the answer word for word.",
   "status": "in-force",
-  "related": [],
+  "related": [
+    "EE-769"
+  ],
   "affects": [
     {
       "kind": "path",
