@@ -4,6 +4,7 @@
   "five_step": "2026-12-25-what-a-run-lacks",
   "decisions": ["EE-544"],
   "no_design": "It adds one rule to the agreed page on what a run lacks: the question also names the fields the waiting work checks, seen by running the work's own entry guard. It touches no other layer.",
+  "code_came_first": "The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. The test was committed one second before the code, unchanged since, which does not show which was written first; the commit named as `skeleton` was made after the code. EE-698 lets such work merge when its record says so.",
   "spec": {
     "version": 1, "kinds": [], "effect": [],
     "edge_cases": [
