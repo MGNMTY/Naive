@@ -194,20 +194,28 @@ export interface Where {
 /**
  * What a decoder needs read from the business before it can measure a write, as an Effect program over VentureFs
  * that the write path runs before it asks the door (EE-125). A kind registers its own, beside its decoder, so the
- * write path reads what the rule needs without knowing the rule, and the door itself still does no I/O. A reader
- * that fails refuses the write: nothing unreadable is read as nothing.
+ * write path reads what the rule needs without knowing the rule, and the door itself still does no I/O. `file` is the
+ * path the write lands on, which names the record whatever id its body claims. A reader that fails refuses the write: nothing unreadable is read as nothing.
  */
-export type RecordReader = (dir: string, before: unknown, after: unknown) => Effect.Effect<unknown, IoError | ParseError, "kernel/Files">;
-const READERS = new Map<string, RecordReader>();
+export type RecordReader = (dir: string, before: unknown, after: unknown, file: string) => Effect.Effect<unknown, IoError | ParseError, "kernel/Files">;
+const READERS = new Map<string, { readonly read: RecordReader; readonly lock: string | null }>();
 
-/** Registers the reader for one record type. Registering twice replaces. */
-export function registerReader(record: string, read: RecordReader): void {
-  READERS.set(record, read);
+/**
+ * Registers the reader for one record type. Registering twice replaces. `lock` is the business file a write of this type
+ * holds from the read until it has written, for a rule two writes at once could each pass on what they read.
+ */
+export function registerReader(record: string, read: RecordReader, lock: string | null = null): void {
+  READERS.set(record, { read, lock });
 }
 
 /** The reader one record type registered, or undefined when it needs nothing read. */
 export function readerFor(record: string): RecordReader | undefined {
-  return READERS.get(record);
+  return READERS.get(record)?.read;
+}
+
+/** The lock a write of one record type holds while it is judged and written, or null when it needs none. */
+export function writeLockOf(record: string): string | null {
+  return READERS.get(record)?.lock ?? null;
 }
 
 /**

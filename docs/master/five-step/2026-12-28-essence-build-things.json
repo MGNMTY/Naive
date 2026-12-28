@@ -22,6 +22,11 @@
       "paths": "docs/master/daedalus/builds/essence-build-things.json",
       "verdict": "add",
       "why": "The build's record."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "add",
+      "why": "The command that says where a change's builds stand. It runs the preflight, which is a script of this repository and is not shipped in the package, so the command sits with the kit's scripts; what it asks GitHub goes in packages/daedalus/src/essence/state.ts."
     }
   ]
 }

@@ -25,7 +25,7 @@
 // serves, so they are written through writeRecordEffect in the person's name. A field the business already holds is
 // kept, so a resolve run again writes nothing new. A slot nobody confirmed seeds nothing, because only a person picks.
 // The other slots (offering, problem, revenue, team, customer, place, practice, resources) go to records the router
-// serves under its gate and the prerequisite lock (the problem waits on a pre-registration, EE-220), which this module
+// serves under its gate and the prerequisite lock, which this module
 // may not call, so seeding them is not built and the result names each one.
 //
 // Resolving holds the idea's record lock from its read through its provenance line, and seeding holds venture.json's,
