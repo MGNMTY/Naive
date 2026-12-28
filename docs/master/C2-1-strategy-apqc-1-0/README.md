@@ -24,7 +24,7 @@ This view replaces the light-folded C2.1. Every authored item is marked (drafted
 |---|---|
 | Founders and leadership | Setting vision, mission, values, bets, goals, strategic initiatives, and business models with person-signed commitments and no agent-initiated state transitions. |
 | Downstream function owners (2.0 to 13.0) | Clean, single-owner Strategy records and explicit B8 boundary requests (RO1 to RO9) rather than undocumented handoffs. |
-| Builders of Naive | The five concrete build contracts (Behavior, below), T8 ownership routes, and schema work for N1 to N4. |
+| Builders of Naive | The five concrete build contracts (Behavior), T8 ownership routes, and schema work for N1 to N4. |
 | Auditors | Traceable APQC PCF 8.0 mapping, verified Goal/Document/Program sender restrictions, and explicit person confirmation on drafted items. |
 
 ## Context
