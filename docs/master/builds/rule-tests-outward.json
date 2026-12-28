@@ -10,6 +10,7 @@
     "EE-558"
   ],
   "no_design": "Tests of rules the kind contracts already state, and a test that each of those rules has one. No code under test changes, so there is nothing to design.",
+  "code_came_first": "The commit named as `skeleton` was made after the work was finished. The rule tests were committed on 2026-12-26, the last of them at 09:17 UTC. At 16:59 UTC a commit took them out again and added the cover test, so that the cover test would fail, and the commit 2 seconds later put them back. That commit's message says the rules have no test yet, which was not true. It shows that the acceptance tests fail without the rule tests, not that they were written first. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [],
