@@ -59,4 +59,5 @@ A worker keeps what it was deployed as, its reach never widens, and one that end
 - Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too.
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
+- A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. Nothing writes the first one when a business is founded: not built.
 - Not built: the text of a raw source, which functions a business has switched off, and what is due for a process that runs once for each record.
