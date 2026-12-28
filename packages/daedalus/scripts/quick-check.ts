@@ -33,6 +33,8 @@ const planOnly = args.includes("--plan");
 
 // The output of a command run at the root. The reads map is over 3 MB, past spawnSync's default buffer of 1 MB.
 const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+// A pipe takes what Node prints in the background, so process.exit would cut off what it has not taken yet.
+const printed = () => new Promise<void>((done) => { process.stdout.write("", () => done()); });
 const git = (...a: string[]) => {
   const r = output("git", a);
   return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
@@ -276,6 +278,7 @@ if (planOnly) {
   const picked = [...cheap, ...steps].filter(([name]) => all || chosen.has(name));
   console.log(JSON.stringify({ shards: shardsFor(picked), steps: picked.map(([name]) => name) }));
   console.error(`${picked.length} of ${cheap.length + steps.length} steps of node test.ts, on ${shardsFor(picked)} shards`);
+  await printed();
   process.exit(0);
 }
 // The run's order, which --list prints and the run below follows. A step in test.ts's `exclusive` runs alone here as it
@@ -289,6 +292,7 @@ if (listOnly) {
   for (const { name } of alone) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
   if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
+  await printed();
   process.exit(0);
 }
 
@@ -321,4 +325,5 @@ if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.lo
 const owed = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--readmes"], { cwd: root, input: changed.join("\n"), encoding: "utf8" }).stdout?.trim();
 if (owed) console.log(`\nREADMEs next to changed code that this change does not update (docs-required asks for them or a "No docs change:" line):\n${owed}`);
 console.log(failed ? `\n${failed} failing` : "\nall passing");
+await printed();
 process.exit(failed ? 1 : 0);
