@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-28-open-questions-only-shrink",
+  "date": "2026-12-28",
+  "about": "A pull request brings no new open question in a design and no new line that says a thing is not built, and what main holds today can only shrink (EE-699). Question: must a view a change touches be finished? No, only new open questions are refused, because the ones on main are on a list. Delete: nothing on main. Simplify: one check over git for both kinds of line, and the not-built ledger is already the list for the second kind, so only the open questions need a new one. Accelerate: it is built after the function branches, so it doesn't hold them up. Automate: the preflight workflow and the quick check run it. Not built: all of it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-only-shrinks.ts",
+      "verdict": "add",
+      "why": "The check: open rows and ledger entries at the head against the base, entry by entry."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-only-shrinks-test.ts",
+      "verdict": "add",
+      "why": "Its acceptance test, written before the check."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/open-questions/**",
+      "verdict": "add",
+      "why": "The list of the open questions on main, one file per view or kind, which can only shrink."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers the list (EE-409)."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check.ts",
+      "verdict": "keep",
+      "why": "Runs the check when a design or a ledger entry changes."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Registers the rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/seed-only-shrinks.json",
+      "verdict": "add",
+      "why": "A good and a bad case for the check."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "Registers the check with the corpus."
+    },
+    {
+      "paths": ".github/workflows/preflight.yml",
+      "verdict": "keep",
+      "why": "One step runs the check on a pull request and in the merge queue."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the new test."
+    },
+    {
+      "paths": "AGENTS.md",
+      "verdict": "keep",
+      "why": "Says that a new line saying a thing is not built is refused, and what to do instead."
+    },
+    {
+      "paths": "docs/debt/README.md",
+      "verdict": "keep",
+      "why": "The same, where the ledger is explained."
+    },
+    {
+      "paths": "docs/master/README.md",
+      "verdict": "keep",
+      "why": "The gap table section says a new open row is refused and names the list."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "One row names the check and its test."
+    },
+    {
+      "paths": "docs/master/roadmap/items/preflight.json",
+      "verdict": "keep",
+      "why": "Names the build."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/only-shrinks.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}
