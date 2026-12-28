@@ -20,6 +20,7 @@ import { type Read, Records, type RecordsShape, type Session, sha256, type Value
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision, Venture } from "../../records/types/records.d.ts";
 import { signedAs } from "../decisions.ts";
+import { namedGivers } from "../reasons.ts";
 import { decisionAdmission } from "../kinds/decision.ts";
 import { RecordMissing, requestFor } from "./import.ts";
 import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
@@ -114,11 +115,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   });
 
   const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
-    const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
+    const type = typeAt(place), theirs = by.person !== undefined;
     if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
     const who = theirs ? person : speaking(by.actor), why = yield* cannot(type, rec, theirs);
     if (why !== null) return { ok: false, error: why };
     const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
+    // Each reason on a decision says who gave it, and that is written here, whatever the writer sent (EE-031, EE-683).
+    const stands = type === DecisionRecord.id ? [yield* newestOf(who, type, rec.id), draft?.value].filter((v) => v !== undefined) : null;
+    const value = (stands ? namedGivers(rec.value, stands, theirs ? { kind: "person", id: person.person } : { kind: "agent", id: by.actor }) : rec.value) as Value;
     if (draft) {
       yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
       return { ok: true };

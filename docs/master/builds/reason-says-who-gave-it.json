@@ -6,7 +6,7 @@
   "five_step": "2026-12-15b",
   "decisions": [
     "EE-031",
-    "EE-058",
+    "EE-683",
     "EE-703"
   ],
   "no_design": "One field on a reason. The proposal Torian agreed on 2026-12-26 (one check that stops an agent's claim standing as a person's) says that a reason on a decision does not say whose it is, so the check has nothing to compare, and that each reason has to carry who gave it, written by Naive and never by the agent. The field takes the form drafted_by already has on the same record. No state or event changes.",
@@ -70,6 +70,6 @@
       "packages/naive/src/interfaces/tests/reason-giver-test.ts",
       "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+    "agreed_by": "EE-683"
   }
 }
