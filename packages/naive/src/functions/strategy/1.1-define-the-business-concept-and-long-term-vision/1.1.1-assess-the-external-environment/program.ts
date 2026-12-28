@@ -15,12 +15,8 @@ import type { Search } from "../../../../engine/program/search.ts";
 import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
-import { Constraints } from "../../../../records/types/constraints.record.ts";
-import { ExitCriteria } from "../../../../records/types/exit-criteria.record.ts";
-import { Goal } from "../../../../records/types/goal.record.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
@@ -386,5 +382,5 @@ export const program = process(e1_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: [Constraints, ExitCriteria, Goal, Icp, PreRegistration, ValidationProblem, IndustryAnatomy, Competitor],
+  writes: [IndustryAnatomy, Competitor],
 });

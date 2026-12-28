@@ -100,11 +100,13 @@ for (const [p, id, tid, record] of [[p111, "1.1.1.1", "1.1.1.1.N5", NONE_FOUND],
 }
 
 test("1.1.2.1.N2 makes a pre-registration that is not there, names nobody as having registered it, and writes over none that is", async () => {
-  const mine = { id: "first-test", status: "draft", thesis: { statement: "TEST ONLY a person wrote this" } };
+  const mine = { id: "needs-first", status: "draft", thesis: { statement: "TEST ONLY a person wrote this" } };
   const draft = (id: string) => ({ id, status: "draft", title: "TEST ONLY", thesis: { statement: "TEST ONLY the model wrote this" }, registered_by: "test-person", registered_at: "2026-12-01T09:00:00Z" });
-  const { left } = await run(alone(p112, "1.1.2.1"), { ...SURVEY, "strategy/pre-registration/first-test": mine }, { "1.1.2.1.N2": [[draft("first-test"), draft("second-test")]] });
-  assert.deepEqual(left.get("strategy/pre-registration/first-test"), mine);
-  assert.deepEqual(left.get("strategy/pre-registration/second-test"), { id: "second-test", status: "draft", title: "TEST ONLY", thesis: { statement: "TEST ONLY the model wrote this" } });
+  const { left, asked } = await run(alone(p112, "1.1.2.1"), { ...SURVEY, "strategy/pre-registration/needs-first": mine }, { "1.1.2.1.N2": [[draft("second-test")], [draft("needs-first"), draft("needs-second")]] });
+  assert.deepEqual(left.get("strategy/pre-registration/needs-first"), mine);
+  assert.ok(asked.some((x) => /Your last answer was refused: .*second-test does not/.test(x)), "a name that is not this process's goes back to the model");
+  assert.equal(left.has("strategy/pre-registration/second-test"), false);
+  assert.deepEqual(left.get("strategy/pre-registration/needs-second"), { id: "needs-second", status: "draft", title: "TEST ONLY", thesis: { statement: "TEST ONLY the model wrote this" } });
 });
 
 test("1.1.2.3.N1 names its synthesis as this process's own: another name goes back to the model with the reason", async () => {

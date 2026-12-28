@@ -14,7 +14,6 @@ import { e1_1_2 } from "./element.ts";
 import { create, misnamed, modify } from "../../../../engine/program/acts.ts";
 import { activity, allOf, both, every, has, met, process, task, type Check, type Rec } from "../../../../engine/program/program.ts";
 import { NONE_FOUND } from "../1.1.1-assess-the-external-environment/program.ts";
-import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
@@ -158,5 +157,5 @@ export const program = process(e1_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
+  writes: [ValidationProblem, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
 });

@@ -121,12 +121,6 @@
         "operations/requests",
         "purpose/competitor",
         "purpose/competitor/[id]",
-        "strategy/constraints",
-        "strategy/exit-criteria/[id]",
-        "strategy/goals/[id]",
-        "strategy/icp/[id]",
-        "strategy/pre-registration/[id]",
-        "strategy/problem",
         "validation/research-syntheses"
       ],
       "needs": [
@@ -199,7 +193,6 @@
         }
       ],
       "writes": [
-        "purpose/competitor/[id]",
         "strategy/pre-registration",
         "strategy/problem",
         "validation/feedback/[id]",

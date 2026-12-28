@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-700",
-    "EE-714"
+    "EE-714",
+    "EE-698"
   ],
-  "no_design": "It adds no state and no new record: it moves one wait that exists, for the pre-registration, from the start of 14 processes to the moment a strategy document goes live, and names the record types it holds for in one list that a folder and Postgres read.",
+  "no_design": "It adds no state and no new record: it moves one wait that exists, for the pre-registration, from the start of 14 processes to the moment a strategy document goes live, and names the record types it holds for in one list that a folder and Postgres read. Without that wait, 1.1.1 and 1.1.2 no longer run one after the other, so each takes off its list the record types no task of it writes, and each names the research syntheses and pre-registrations it makes. That second part was written on 27 December in the pstack thread (commits 9d58d6921 and b5deab92d, never pushed), its code and its test check-programs-1-1-acts-test.ts in one commit, so there the test did not come first (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -50,11 +51,17 @@
         "source": "EE-714",
         "case": "a process of IT, or of any other function, waits for Strategy's test plan as a whole",
         "test": "packages/naive/src/engine/prerequisites-test.ts"
+      },
+      {
+        "source": "EE-484",
+        "case": "with the wait gone, 1.1.1 and 1.1.2 write one research synthesis over each other, or 1.1.2 writes over a pre-registration that is there",
+        "test": "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/engine/live-after-test.ts",
-      "packages/naive/src/engine/prerequisites-test.ts"
+      "packages/naive/src/engine/prerequisites-test.ts",
+      "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
     ],
     "skeleton": "ed0a5ef189f72b07d87b4243481bff6af6091c3c",
     "frozen": [
