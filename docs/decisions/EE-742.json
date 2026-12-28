@@ -1,0 +1,30 @@
+{
+  "id": "EE-742",
+  "date": "2026-12-28",
+  "decision": "The Build readiness view gains two fields on a build's record, a rank that is worked out, and the states a build has after ready.\n\nWhat Torian agreed, on a page of the change shown beforehand: (1) `buy_or_build` on a build's record says what was looked at before writing our own, where each thing was found and what came of it. The list may not be empty. It says whether we adopt, build or do both, and names the message in which a person decided. (2) `outside` lists every system outside Naive that the build talks to, each with the test that proves it. An empty list means it talks to none. The test may be missing while the build is being written, and the build is not Ready without it. (3) The two fields are asked of any new build whose plan is dated 2026-12-29 or later. Older builds are never asked. (4) A build's rank is the number of other views that depend on the views it realizes. It is never written. Equal ranks go by the lower pull request number, and the same command prints the order, so the turn order kept by hand ends. (5) The view keeps its table of six gates, with three state names made the same as the build kind's: decided, modeled and encoded. A second table shows the states after the gates, on the four things of EE-731. No state is stored. (6) A build that is only a plan counts as done when it is merged.\n\nPoint (4) changes EE-736, where equal ranks went by the date the plan line reached main. The rest of EE-736 stands.\n\nThe page itself said in point (3) that a build is asked when its record is first committed after the check is on main. Torian agreed to the date after seeing the page, because the date does not move when commits are made again.\n\nWhat the agents added, and Torian has not answered by itself: a new build means one that main does not hold, and a build that is only a plan is not asked for the two fields.\n\nNot built on main: all of it, the turn order printed from rank among it.",
+  "why": "EE-736 makes three questions into facts a build must answer and leaves open the form. On 2026-12-28 the agent wrote the change to the view as one page and showed it to Torian (cmsg_01TRojivaFzywKqAKrsycdv8MuRv1YnoBh3pSVedYHgubm), and asked on a decision card at 08:31Z: \"Put the three additions into the Build readiness page as drafted?\" (cmsg_01TRojivaFzywKqAKrsycdv88ZnhgU7zcHBSMpQcUPC2Lp). At 08:32Z Torian chose the first option, \"Yes, and plan builds end at merge\", whose consequence reads: \"Two new fields, rank worked out, the states table added; a build that is only a plan counts as done when it is merged.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv8RD7JkABe8wCpLSoJvom7cU. The options not taken were \"Yes, but leave plan builds open\" and \"Not yet, I want changes\". The reason the card gave for the last point: a plan has nothing to test, so being merged is the only honest finish for it.\n\nAt 08:42Z the agent told Torian what differs from the page: \"The code asks any new build whose plan is dated December 29 or later. That date can't shift when commits are redone, and nothing planned today is asked.\" It also said of equal ranks: \"The page you agreed says the lower pull request number, and that is what stands.\" (cmsg_01TRojivaFzywKqAKrsycdv8PbPgaNweM1NihNSpdVMQJs). At 09:09Z Torian answered: \"Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8NpmpyWYNXgcZdM7fZCxjB1).",
+  "status": "in-force",
+  "related": [
+    "EE-731",
+    "EE-736"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/builds.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build that is asked and whose record has no `buy_or_build`, an empty list of what was looked at, or an outside system with no test that proves it; a rank or a turn order written by hand once the command prints it; or a state of a build that is stored.",
+    "owner": "F-master"
+  }
+}
