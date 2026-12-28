@@ -17,7 +17,7 @@
 // starts `derived` and reaches `held` with no approval at all, because nobody approves arithmetic. Its definition says
 // whether its figures are live, recomputed whenever a record it reads is written, or STORED as of the moment they were
 // computed, which is what a quarterly report is: the quarter's numbers do not move when a later record is written. A
-// component whose contents no record of ours can hold is `void`: nothing fills it, which is what 325 of Strategy's 420
+// component whose contents no record of ours can hold is `void`: nothing fills it, which is what most of Strategy's
 // content items are today (packages/naive/src/checks/check-document-contents.ts).
 //
 // Who may do what (EE-622). Naive's own code makes a passage from the records and computes a figure, and nobody types

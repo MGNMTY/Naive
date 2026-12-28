@@ -1,7 +1,8 @@
 // A recipe for a pattern with no [id]:
 // competition/landscape is one record for the whole venture, folded from every heard signal
 // whatever company each is about. A venture reads one filesystem library whose signal type field-round projects
-// there. naive recipes init writes the starter; a pull renders the record through it with its receptions beside it,
+// there. naive recipes init writes the starter; a pull writes the receptions of the record, and the record itself is
+// worked out through the recipe when it is read and kept nowhere (EE-639);
 // and a pull after a pull writes nothing; naive recipes plan freezes an eval set whose one subject is the pattern
 // itself, and check and scoring run on it; past the horizon a pull labels each reception, and a pull that commits runs monitor;
 // check-recipes agrees with every file; the probe estimate reads the one receptions file. The sandbox's lint refuses
@@ -14,7 +15,9 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
+import { computedStore } from "../../router/computed.ts";
 import { pull } from "../../router/orchestration/signals.ts";
+import { call, registerComputed } from "../../router/router.ts";
 import { checkRecipe, loadEvalSet, loadSignals, planRecipe, scoreExperiment } from "../../engine/recipes/eval-set.ts";
 import { WHOLE, baselineRecord } from "../../engine/recipes/outcomes.ts";
 import { projectedPatterns, subjectIn } from "../../engine/recipes/render.ts";
@@ -40,6 +43,9 @@ function snapshot(dir: string): Record<string, string> {
   walk(dir);
   return out;
 }
+registerComputed(computedStore);
+/** The landscape as the route answers it, as of a time. */
+const landscape = async (reads_as_of: string): Promise<unknown> => (await call({ venture: "omega", workspace: ws, route: "purpose/competitive-landscape", action: "read", reads_as_of })).result;
 const same = (a: Record<string, string>, b: Record<string, string>) => JSON.stringify(a) === JSON.stringify(b);
 
 const PATTERN = "competition/landscape";
@@ -102,10 +108,10 @@ try {
 
   // ---- the first pull ----
   const p1 = await pull(dir, { now: NOW });
-  expect("the pull renders the one record through the recipe and writes its receptions beside it", p1.ok && p1.written.join() === `${PATTERN}.json` && p1.receptions.join() === `${PATTERN}.reception.json`, show(p1));
+  expect("the pull writes the one record's receptions and keeps no record", p1.ok && p1.problems.length === 0 && p1.written.length === 0 && !existsSync(recordFile) && p1.receptions.join() === `${PATTERN}.reception.json`, show(p1));
   const { known, types } = await loadSignals(dir);
   const plain = baselineRecord(known, types, PATTERN, WHOLE, Date.parse(NOW));
-  const rec = read(recordFile) as { rounds: { company: string; series: string }[] };
+  const rec = await landscape(NOW) as { rounds: { company: string; series: string }[] };
   expect("the starter renders exactly the plain fold, every company's rounds and the rumour in one record", canonicalJson(rec) === canonicalJson(plain) && new Set(rec.rounds.map((r) => r.company)).size === 6 && rec.rounds.length === 11, show({ same: canonicalJson(rec) === canonicalJson(plain), n: rec.rounds.length, rec: Object.keys(rec), plain: Object.keys(plain ?? {}), last: rec.rounds.slice(-2) }));
   const rc = read(receptionFile) as Reception;
   expect("every heard signal about any company has one reception, and the file passes its schema", validateValue("reception.schema.json", rc).status === 0 && rc.record === `${PATTERN}.json` && rc.receptions.length === known.length && rc.receptions.some((r) => r.signal === RUMOUR), show(rc.receptions.length));
@@ -142,7 +148,7 @@ try {
   const NEW = publish("c-golf", "desk-a/research", "seed", "2026-09-02", 1);
   writeFileSync(recipeFile, starter.replace("export default", "const STAR = \"*\";\nexport default"));
   const p4 = await pull(dir, { now: "2026-09-05T00:00:00Z" });
-  expect("a literal holding the token of the whole pattern does not trip the lint", p4.ok && p4.written.includes(`${PATTERN}.json`) && (read(recordFile) as { rounds: { company: string }[] }).rounds.some((r) => r.company === "c-golf"), show(p4));
+  expect("a literal holding the token of the whole pattern does not trip the lint", p4.ok && p4.receptions.includes(`${PATTERN}.reception.json`) && (await landscape("2026-09-05T00:00:00Z") as { rounds: { company: string }[] }).rounds.some((r) => r.company === "c-golf"), show(p4));
   expect("a pull that committed ran monitor for the pattern, which has a plan", p4.monitored.length === 1 && p4.monitored[0].pattern === PATTERN && p4.monitored[0].status !== "failed", show(p4.monitored));
   publish("c-golf", "desk-b/news", "seed", "2026-09-02", 4);
   writeFileSync(recipeFile, starter.replace("export default", "const SKIP = \"c-golf\";\nexport default"));
