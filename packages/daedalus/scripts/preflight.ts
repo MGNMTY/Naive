@@ -26,6 +26,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
+import { firstCommitLines, firstCommits } from "./first-commit.ts";
 import { lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
@@ -614,6 +615,18 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
 });
 
+/** The first-commit gate (first-commit.ts) on each build of the change that main does not hold. */
+const firstCommitsOf = Effect.fn("preflight.firstCommitsOf")(function* (root: string, base: string, head: string, ids: readonly string[], proof?: string) {
+  const target = proof ?? head, fresh: { id: string; path: string; skeleton: string | null }[] = [];
+  for (const id of ids) {
+    const now = yield* recordAt(root, target, id);
+    if (now === undefined || (yield* recordAt(root, base, id)) !== undefined) continue;
+    const { spec } = yield* decode(BuildRecord, now.path, now.text);
+    fresh.push({ id, path: now.path, skeleton: spec === undefined ? null : yield* resolveSkeleton(root, base, target, id, spec) });
+  }
+  return yield* firstCommits(root, base, target, fresh);
+});
+
 /** What the check prints. */
 export function report(r: Readiness): string[] {
   if (r.state === "exempt") return [`pass  ${r.kind}: not a build, exempt (EE-339)`];
@@ -667,9 +680,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
     const lost = yield* nothingLost(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
-    if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
-    else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
-    if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
+    const first = yield* firstCommitsOf(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, arg("--proof-head"));
+    if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost, first }, null, 2));
+    else for (const line of [...report(r), ...firstCommitLines(first), ...lostLines(lost)]) console.log(line);
+    if ((r.state !== "ready" && r.state !== "exempt") || first.some((f) => !f.passes) || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
       const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });

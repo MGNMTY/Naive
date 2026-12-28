@@ -80,7 +80,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-first-commit-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1858db230cd841e2309daea9db8fb1c7dc6a41a7",
     "frozen": [
       "packages/daedalus/scripts/preflight-first-commit-test.ts"
     ],
