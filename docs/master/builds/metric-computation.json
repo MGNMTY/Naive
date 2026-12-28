@@ -6,6 +6,7 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
   "no_design": "One field on a record and four pure functions, inside the reading the view already designs: a defined calculation that code computes.",
+  "code_came_first": "Git can't show that the acceptance test was written before the code. The commit named as `skeleton` was made on 2026-12-26 at 17:59:30 UTC and the code was committed 17 seconds later. The code was finished before the two were split. It shows that the acceptance tests fail without the code, not that they were written first. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
   "spec": {
     "version": 1,
     "kinds": [],
