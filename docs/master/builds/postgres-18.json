@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
-    "EE-546"
+    "EE-546",
+    "EE-698"
   ],
-  "no_design": "It pins one version and touches no layer of the product: its two acceptance tests say what it must do. A first version (pull request 1751) was written before any record; this one starts again from the spec, its two tests came from that version, and a builder who has not seen that code writes it.",
+  "no_design": "It pins one version and touches no layer of the product: its two acceptance tests say what it must do. A first version (pull request 1751) was written before any record; this one starts again from the spec, its two tests came from that version, and a builder who has not seen that code writes it. So the first version of the code came before the tests were committed. On 2026-12-28 Torian agreed that work whose code came before its failing test may merge when its record says so (EE-698). This is such work.",
   "spec": {
     "version": 1,
     "kinds": [],
