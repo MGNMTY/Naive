@@ -1,0 +1,73 @@
+{
+  "id": "one-gmail-mail",
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-553",
+    "EE-555",
+    "EE-698"
+  ],
+  "no_design": "Written before designs were code. What it must do is the pages on reaching an outside tool and on email for a founder (EE-553, EE-555). On 2026-12-25 Torian chose \"Build it, test on two Gmails\" on the card that `agreed_by` names. That card covers building it for Gmail only. He was not shown this list of cases. The code came first: it was written on 2026-12-25 and 2026-12-26, before this record, in the same commits as its tests or before them, and it stood in #1708 and #1712. So no test is shown to have been written before its code; EE-698 allows this. The skeleton is a commit made on 2026-12-28 that takes the code out and leaves the tests, and the commit after it puts the code back. Every test here runs on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail. Apart from them, a script ran once by hand on two real Gmail accounts on 2026-12-25. It found two faults that the stand-in had hidden: Gmail replaces a draft's Message-ID, and Nango puts a lost sign-in inside another error. Both are repaired here, and the stand-in now answers as the real ones did. The stand-in and the business each test starts with are not locked, because the builds that follow add to them. That run kept no ids from Gmail, so it left no receipt. One rule came later: on 2026-12-28, after joining main, a test already on main failed (a connection called connected waits for a person, in person-moves-test.ts), and the guard on a connection's status was narrowed until it passed. The case of a connection that is only written down was added to the tests then.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-555",
+        "case": "a mail is drafted, seen, allowed and sent once, however often it is asked for, and by eight steps at once",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "a draft that was changed after the yes, in its words or its address, is not sent",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a send whose answer was lost, or whose program died, is looked up and never sent again",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a draft whose answer was lost is found by its mark; one that the person changed, or that is not among the newest hundred, waits for a person, and no second one is made",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "Gmail's own no, too many calls, a fault of its own and a sign-in it no longer takes are told apart",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the tables move a connection exactly as its statechart does, and one that is failing keeps why",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a connection that was never signed in, one that ran out, and one ended in the middle of a send",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "an assistant with its own key, somebody else's mailbox, and plain SQL as the app; and a connection that is only written down, which waits for a person and reaches nothing",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "no address, word or key is in a table, a span or what the vendor is told about the person",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/connections/connections-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/connections/connections-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VQbemCFAaW38dX1XV43Yfe"
+  }
+}
