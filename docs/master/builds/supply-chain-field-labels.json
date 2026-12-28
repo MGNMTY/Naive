@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/records/supply-chain-labels-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "bf22bf890328739ce4017d14b2d29717bb01c6f0",
     "frozen": [
       "packages/naive/src/records/supply-chain-labels-test.ts"
     ],
