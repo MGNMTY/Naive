@@ -2,7 +2,8 @@
   "id": "capabilities-record-types",
   "realizes": ["C2.13"],
   "five_step": "2026-12-23-first-functions",
-  "decisions": [],
+  "decisions": ["EE-698"],
+  "no_design": "The record types come from what the documents must hold, agreed on 2026-12-26. Their tests were committed failing at 11:49Z that day (92ed82d1f1) and the types were built at 16:48Z (fcd19430f1), so for them the test came first. Two locked tests were corrected after that build, with Torian's yes, and the skeleton moved to a later commit. For one field it can't be shown which was written first: the field by which an emergency plan names the plan it replaces. Its failing test (baffe41ae3) and its code (be084ee94c) were committed within the same minute, on 2026-12-27. EE-698 allows that.",
   "spec": {
     "version": 3,
     "kinds": [],
