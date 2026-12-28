@@ -3,7 +3,6 @@
 
 import { e3_5_7 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e3_5_7, {
   title: "Perform field sales",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E3_1_1] },
   writes: [DecisionRecord, Handoff, Opportunity],
 });

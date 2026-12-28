@@ -1,0 +1,29 @@
+{
+  "id": "EE-679",
+  "date": "2026-12-26",
+  "decision": "The functions build what their threads specified: the activities that wrote no record write one, and the new record types they need are added. Five choices are part of it. (1) One contract type serves every outside party, and employee terms stay separate so that pay stays private. (2) There is one pay plan for pay levels and benefits, and a record for each program. (3) Warranty claims, cost estimates, quotation requests and customer needs each get their own record. (4) Finance asks the owning function for records others keep, and a person answers every decision until limits exist. (5) A legal problem goes on the legal matter before a lawyer sees it, and civic support and outside gifts wait until the business gives any. IT's two locked tests are corrected to match the record types that were agreed. Not built on main: most of the activities and types.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z as number 13 of a list: \"Do you agree to what the function threads specified: the activities that write no record today, and about 100 new record types? IT's is already agreed.\" with a yes recommended to it and to the choices above (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z Torian answered: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). For IT Torian was asked at 16:20Z: \"may IT's two locked tests be corrected to match the record types you agreed?\" (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and answered at 16:24Z: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). It was one answer to each list, and Torian did not go through the specifications one by one.",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/data-model.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A function's activity writes something other than its agreed specification says, or a record type is added that departs from one of the five choices.",
+    "owner": "F-master"
+  }
+}
