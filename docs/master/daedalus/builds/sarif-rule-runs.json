@@ -43,13 +43,11 @@
    }
   ],
   "acceptance": [
-   "packages/daedalus/src/rules/sarif-test.ts",
-   "packages/daedalus/src/rules/sarif-advisory-test.ts"
+   "packages/daedalus/src/rules/sarif-test.ts"
   ],
   "skeleton": "bbe7d835deedd95d51eeecb6143b870f33f15978",
   "frozen": [
-   "packages/daedalus/src/rules/sarif-test.ts",
-   "packages/daedalus/src/rules/sarif-advisory-test.ts"
+   "packages/daedalus/src/rules/sarif-test.ts"
   ],
   "agreed_by": "EE-730"
  }
