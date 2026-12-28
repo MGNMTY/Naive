@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b8d3f18c1dba1d96329a50297b1dc032cb591a55",
     "frozen": [
       "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
     ],
