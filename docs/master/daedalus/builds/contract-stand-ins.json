@@ -9,7 +9,7 @@
     "EE-698"
   ],
   "no_design": "One optional field of the kind contract, read by the live state. It touches no layer of the product, and the design it serves is on main in the roadmap state view. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
-  "code_came_first": "Git can't show that the acceptance test was written before the code. The commit named as `skeleton` was made on 2026-12-26 at 09:13:51 UTC and the code was committed 36 seconds later, so the code probably existed already. It shows that the acceptance tests fail without the code, not that they were written first. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
+  "code_came_first": "Git can't show that the acceptance test was written before the code. The commit named as `skeleton` was made on 2026-12-26 at 09:13:51 UTC and the code was committed 36 seconds later, so the code probably existed already. It shows that the acceptance tests fail without the code, not that they were written first. EE-698 lets finished work like this merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [],
