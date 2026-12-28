@@ -10,7 +10,8 @@
     "C2.4"
   ],
   "builds": [
-    "supply-chain-record-types"
+    "supply-chain-record-types",
+    "supply-chain-silent-activities"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

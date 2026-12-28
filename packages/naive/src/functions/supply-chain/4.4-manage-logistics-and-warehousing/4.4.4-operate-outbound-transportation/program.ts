@@ -2,9 +2,15 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_4_4 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { manageTransportationFleetRule } from "./4.4.4.3-manage-transportation-fleet/manage-transportation-fleet.ts";
+import { processAndAuditCarrierInvoicesAndDocumentsRule } from "./4.4.4.4-process-and-audit-carrier-invoices-and-documents/process-and-audit-carrier-invoices-and-documents.ts";
+import { raises } from "../../raise.ts";
+import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
+import { Invoice } from "../../../../records/types/invoice.record.ts";
+import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e4_4_4, {
   title: "Operate outbound transportation",
@@ -23,17 +29,12 @@ export const program = process(e4_4_4, {
     }),
     "4.4.4.3": activity({
       title: "Manage transportation fleet",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.4.4.3", "Ask for a vehicle for each run with nothing to drive it", create(Request, "id", { ids: ["wants-fixed-asset--procurement-plan--"] }), [ProcurementPlan, FixedAsset], manageTransportationFleetRule),
     }),
     "4.4.4.4": activity({
       title: "Process and audit carrier invoices and documents",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.4.4.4", "Ask about each received invoice that bills the same thing again", create(Request, "id", { ids: ["wants-invoice--invoice--"] }), [Invoice], processAndAuditCarrierInvoicesAndDocumentsRule),
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Supplier],
 });

@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/src/functions/supply-chain/silent-activities-test.ts"
     ],
-    "skeleton": "22e9ab99aeaa7d80d69b845e614fa2776fdf2971",
+    "skeleton": "4369b675f741970aa1de9c554ea2a2002dd17b3d",
     "frozen": [
       "packages/naive/src/functions/supply-chain/silent-activities-cases.ts",
       "packages/naive/src/functions/supply-chain/silent-activities-spec-test.ts",
