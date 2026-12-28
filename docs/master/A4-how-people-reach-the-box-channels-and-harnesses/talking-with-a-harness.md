@@ -145,7 +145,7 @@ Claude Code passes no trace id to an MCP server. It passes the id of the tool ca
 | AP-5 | If a question is settled, then a later answer changes nothing. | model invariant `AnsweredOnce` | [`AskingAPerson.tla`](models/asking-a-person/AskingAPerson.tla) |
 | AP-6 | If the law or the business wants a person, then an answer from a harness is refused and the page is offered. | code predicate | `none: not built` |
 | AP-7 | If a question or an email goes out, then it holds no key, no address and no words of a private message. | code predicate | `none: not built` |
-| AP-8 | If a harness says "cancel" or nothing, then the question stays open. | code predicate | `none: not built` |
+| AP-8 | If a harness says "cancel" or nothing, then the question stays open. | code predicate | [ask-in-harness-test.ts](../../../packages/naive/src/interfaces/tests/ask-in-harness-test.ts) |
 | AP-9 | If two questions are open for one person, then one is shown at a time, and the page shows both. | code predicate | `none: not built` |
 | AP-10 | If the same work is asked for twice, then the run that is there is given back. | code predicate | `none: not built` |
 | AP-11 | If a harness called Naive, then Naive's span holds the id of that call. | code predicate | `none: not built` |
