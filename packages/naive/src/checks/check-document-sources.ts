@@ -14,7 +14,8 @@
 //   - a sourced row has no entry, an entry is for another address than its row cites, or shows too little to look for;
 //   - a source this change touches does not hold a heading noted from it, is not there, or does not answer;
 //   - a source refuses programs, or is a picture with no text, and is not marked `by_hand`. Such a source is not got round:
-//     a person has to open it, and nothing here proves what it says. Those entries may only shrink once a register is on main;
+//     a person has to open it, and nothing here proves what it says. It is asked for once, to see that this is still so.
+//     Those entries may only shrink once a register is on main;
 //   - a register has no sources and is not named in WITHOUT, which may only shrink.
 //
 // A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
@@ -147,17 +148,21 @@ export const newByHand = (before: Sources | null, after: Sources): readonly stri
 };
 
 export type Noted = { readonly register: Register; readonly sources: Sources };
-/** The entries a change has to open: new ones, and ones whose address, headings or register row is not the base's. Pure. */
-export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => {
+/** The entries a change touches: new ones, and ones whose address, headings, mark or register row is not the base's. Pure. */
+const touched = (before: Noted | null, after: Noted): readonly Entry[] => {
   const stateOf = (n: Noted | null) => {
     const rows = new Map(n?.register.rows.map((r) => [r.activity, JSON.stringify(r)]));
     return new Map(n?.sources.entries.map((e) => [e.activity, JSON.stringify([e.url, e.headings, e.by_hand ?? null, rows.get(e.activity) ?? null])]));
   };
   const was = stateOf(before), is = stateOf(after);
-  return after.sources.entries.filter((e) => e.by_hand === undefined && was.get(e.activity) !== is.get(e.activity));
+  return after.sources.entries.filter((e) => was.get(e.activity) !== is.get(e.activity));
 };
+/** The touched entries a program has to open. Pure. */
+export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand === undefined);
+/** The touched entries left to a person. They are asked for once, to see that no program can open them. Pure. */
+export const toAsk = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand !== undefined);
 
-export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean };
+export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly by_hand?: boolean };
 /** Opens one entry's source and looks for each heading. */
 export const readEntry = Effect.fn("readEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
   const came = (found: number, problem: string | null): Read => ({ activity: e.activity, url: e.url, found, of: e.headings.length, problem });
@@ -170,6 +175,15 @@ export const readEntry = Effect.fn("readEntry")(function* (e: Entry): Effect.fn.
   if (held === "") return came(0, `the source is a picture, or a page with no text in it. Cite one with text, or mark it by_hand: "${BY_HAND[1]}"`);
   const lacks = e.headings.filter((h) => !held.includes(plain(h)));
   return came(e.headings.length - lacks.length, lacks.length ? `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}` : null);
+});
+
+/** Asks for a source that is left to a person. It passes while no program can open it, for the reason the entry gives. */
+export const askEntry = Effect.fn("askEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
+  const r = yield* readEntry(e);
+  const why = r.problem ?? "a program can open it";
+  // A site that gives no answer opens for no program either, so silence does not take the mark away.
+  const still = r.silent === true || BY_HAND.find((reason) => why.includes(`"${reason}"`)) === e.by_hand;
+  return { ...r, by_hand: true, problem: still ? null : `it is marked by_hand because it ${e.by_hand === "a picture, with no text in it" ? "is a picture" : "refuses programs"}, and that is not so now: ${why}` };
 });
 
 /** Opens every entry's source, eight at a time. The ones whose site gave no answer are asked for once more after a pause. */
@@ -195,7 +209,7 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
   const git = yield* runProcess({ feature: "check-document-sources", command: "git", args: ["merge-base", "origin/main", "HEAD"], cwd: at });
   const base = git.status === 0 ? git.stdout.trim() : null;
   if (base === null && mode === "changed") return yield* new CannotRun({ message: "check-document-sources: git cannot say where this branch left origin/main, so it cannot tell which sources changed. Fetch main, or say --none or --all" });
-  const findings: string[] = [], open: Entry[] = [];
+  const findings: string[] = [], open: Entry[] = [], ask: Entry[] = [];
   const registers: { function: string; sources: Sources | null }[] = [];
   let entries = 0, byHand = 0;
   for (const file of yield* registersIn(at)) {
@@ -210,11 +224,13 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
     const was = base === null ? null : { register: (yield* onBase(at, base, file)) as Register | null, sources: (yield* onBase(at, base, beside)) as Sources | null };
     if (was !== null) findings.push(...newByHand(was.sources, sources).map((f) => `${beside}: ${f}`));
     const before = was?.register && was.sources ? { register: was.register, sources: was.sources } : null;
-    if (mode === "changed") open.push(...toOpen(before, { register, sources }));
-    if (mode === "all" && (only === undefined || only === register.function)) open.push(...toOpen(null, { register, sources }));
+    if (mode === "none" || (mode === "all" && only !== undefined && only !== register.function)) continue;
+    const from = mode === "all" ? null : before, to = { register, sources };
+    open.push(...toOpen(from, to));
+    ask.push(...toAsk(from, to));
   }
   findings.push(...unnoted(registers, WITHOUT));
-  const reads = yield* readEntries(open);
+  const reads = [...yield* readEntries(open), ...yield* Effect.forEach(ask, askEntry, { concurrency: 2 })];
   return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
 });
 
@@ -225,11 +241,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
-    for (const x of r.reads) console.log(x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
+    for (const x of r.reads) console.log(x.problem === null && x.by_hand ? `pass  ${x.activity} is left to a person: no program can open ${x.url}` : x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
     for (const f of r.findings) console.log(`FAIL  ${f}`);
     const bad = r.reads.filter((x) => x.problem !== null).length;
     if (!bad && !r.findings.length) {
-      console.log(`pass  ${r.reads.length} sources opened and every heading noted from them found`);
+      console.log(`pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`);
       console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because no program can open them`);
       console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
     }
