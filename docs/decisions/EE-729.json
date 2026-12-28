@@ -1,0 +1,21 @@
+{
+  "id": "EE-729",
+  "date": "2026-12-28",
+  "decision": "Daedalus scans the code it builds for security weaknesses.\n\nWhat Torian agreed: scanning for security weaknesses is a requirement among Daedalus's checks now, and each finding counts as counter-evidence against a claim: it speaks against what Daedalus says of the code, and is recorded beside it. How claims and evidence are written is a decision of its own, still being worked out with Torian, and this record does not wait for it. The format a finding is reported in was left to a later choice, which is EE-730.\n\nWhat the agents added, and Torian has not answered by itself: which scanners run is open, and goes back to Torian as a decision of its own.\n\nNot built: no scanner runs in Daedalus's checks or in the workflows. The security tests that exist are ones we wrote ourselves, and they stay. No view of the master design changes with this record.",
+  "why": "On 2026-12-28 at 06:11Z Torian asked: \"Why wouldn't dataless include security?\" (cmsg_01TRojivaFzywKqAKrsycdv8Vw77ntxyP82iPRPBm3SFHW). The agent read \"dataless\" as Daedalus. At 06:12Z it answered that it should, because \"Daedalus builds everything, so security weaknesses in the code it builds belong among its checks\", and recommended option A: \"Add security scanning to Daedalus's checks as a requirement now, and choose the format after I read TOIF's model and SARIF side by side.\" (cmsg_01TRojivaFzywKqAKrsycdv8C915FNGR1PShthSMbTAaXb). At 06:17Z Torian replied to that message: \"go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv87Fh9HUBmRnAEWJfdvbsM1G).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change that calls Daedalus's checks complete while no scan for security weaknesses runs, that hides a finding instead of recording it against its claim, or that adds a scanner Torian has not decided on.",
+    "owner": "F-master"
+  }
+}
