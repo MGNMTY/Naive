@@ -389,6 +389,7 @@ Shape (pstack architect). A: a person step after each task. B: the run sees its 
 7. Two guarded records are never each built on the other, because neither could be accepted first. The door is not asked, and the task is told why.
 8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
 9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
+10. A draft the door holds may be one that no task of its activity asks a person about, for example when the business wants to approve every request itself. When the activity's check fails, and would pass if those drafts were live, a yes is all that is missing. The run then asks for it once and goes on after the answer (`askToLetThrough` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)). Work that would not pass with a yes either is tried again first. A no says why, and the work is done again with that reason. The same words are never asked about twice, so work that can only give them again ends at the question whether to try again. Where a person task of the activity asks about that record type, its own rule says when, and nothing is asked beside it.
 
 Model [`HeldChain.tla`](models/held-chain/README.md).
 
