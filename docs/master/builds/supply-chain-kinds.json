@@ -8,6 +8,8 @@
     "EE-300",
     "EE-305",
     "EE-348",
+    "EE-593",
+    "EE-686",
     "EE-698"
   ],
   "no_design": "the Supply chain view names the supplier and the purchase order as records whose lifecycle model and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished, by splitting finished work into two commits. It is not recorded whether the tests or the table of moves were written first. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698).",
@@ -72,6 +74,6 @@
       "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
       "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GHHoneVNzaok8fWuyKZeYZ"
+    "agreed_by": "EE-686"
   }
 }
