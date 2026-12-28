@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-211"
+    "EE-211",
+    "EE-698"
   ],
-  "no_design": "a fix: EE-211 makes each candidate's id the option a person answers with and naive option add already refuses an id that is taken, but a proposal and a router write could each put two ideas under one id, and the answer then meant whichever was written first",
+  "no_design": "a fix: EE-211 makes each candidate's id the option a person answers with and naive option add already refuses an id that is taken, but a proposal and a router write could each put two ideas under one id, and the answer then meant whichever was written first. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
