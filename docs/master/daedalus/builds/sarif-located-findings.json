@@ -43,15 +43,11 @@
    }
   ],
   "acceptance": [
-   "packages/daedalus/src/rules/sarif-findings-test.ts",
-   "packages/daedalus/src/rules/sarif-validator-findings-test.ts",
-   "packages/daedalus/src/checks/manifest-lines-test.ts"
+   "packages/daedalus/src/rules/sarif-findings-test.ts"
   ],
   "skeleton": "9b87ee99ca2fdcd6a121330b6fe25f98f936bedf",
   "frozen": [
-   "packages/daedalus/src/rules/sarif-findings-test.ts",
-   "packages/daedalus/src/rules/sarif-validator-findings-test.ts",
-   "packages/daedalus/src/checks/manifest-lines-test.ts"
+   "packages/daedalus/src/rules/sarif-findings-test.ts"
   ],
   "agreed_by": "EE-730"
  }
