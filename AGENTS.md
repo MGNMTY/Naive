@@ -109,7 +109,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   It runs `node packages/daedalus/scripts/build.ts`, which writes `dist/` (EE-159).
 - `node scripts/quick-check.ts` runs what a change touches.
 - Push with `node packages/daedalus/scripts/ship/before-push.ts --body <file>`; git refuses a ready one that did not pass.
-- `node test.ts` runs every test and check.
+- `node test.ts` runs everything, never for a small change.
   CI runs it (`.github/workflows/test.yml`) in the merge queue and on main, and on a pull request only what it touches (EE-515).
   A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs tests, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
