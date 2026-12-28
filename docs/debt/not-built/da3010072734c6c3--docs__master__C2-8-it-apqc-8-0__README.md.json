@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-8-it-apqc-8-0/README.md",
+  "anchor": "da3010072734c6c3",
+  "owner": "F-master",
+  "text": "| 5 | open | not built (owner F-master): an incident or service request nobody starts waits with no reminder, and a running release the runner never reports stays running; decided: the person responsible is reminded, sooner for a serious incident, and nothing is closed automatically; after a set time a release with no report shows as unclear, a person checks it, and it is not run again automatically (EE-615) |"
+}

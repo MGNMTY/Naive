@@ -5,7 +5,6 @@
 //   file      one file per record. A value is the record's own `id` (its file name when it carries none) or its route
 //             (`people/skills/baking`). A goal is also named with one of its measures (`more-regulars/visits`)
 //   entries   one file holds the list. A value names an entry, by its id or, for a support policy's reasons, as written
-//   one       the business keeps one such file, whose record is named by its route (`governance/founder-agreement`)
 //   shipped   Naive ships the records, and a business may add its own
 //   none      no value finds a record inside one business, for the reason given
 //
@@ -22,7 +21,6 @@ export type Ref = NonNullable<RecordType["refs"]>[number];
 export type Address =
   | { readonly how: "file" }
   | { readonly how: "entries"; readonly at: string }
-  | { readonly how: "one" }
   | { readonly how: "shipped" }
   | { readonly how: "none"; readonly why: string };
 
@@ -31,11 +29,7 @@ const ENTRIES: ReadonlyMap<string, string> = new Map([
   ["people", "people[].id"],
   ["support-policy", "reasons[]"],
   ["board", "boards[].id"],
-  ["delegation", "grants[].id"],
-  ["ownership", "grants[].id"],
 ]);
-/** The types whose one file is one record, not a list. */
-const ONE: ReadonlySet<string> = new Set(["founder-agreement"]);
 /** The types Naive ships with no copy in a business. A business adds a role under governance/roles/. */
 const SHIPPED: ReadonlySet<string> = new Set(["role", "naics", "reference"]);
 
@@ -47,7 +41,6 @@ const ALSO_HOLDS: ReadonlyMap<string, string> = new Map([
 /** How a value names a record of this type. Pure. */
 export function addressOf(type: RecordType | undefined): Address {
   if (!type) return { how: "none", why: "its target is no record type" };
-  if (ONE.has(type.id)) return { how: "one" };
   if (SHIPPED.has(type.id)) return { how: "shipped" };
   const at = ENTRIES.get(type.id);
   if (at !== undefined) return { how: "entries", at };

@@ -52,16 +52,11 @@ const IN_ONE_FILE: Readonly<Record<string, readonly [string, Body]>> = {
   people: ["people/people.json", { people: [{ id: "someone-else" }, { id: HELD }] }],
   "support-policy": ["support/policy.json", { reasons: ["other", HELD] }],
   board: ["governance/board.json", { boards: [{ id: "other" }, { id: HELD }] }],
-  delegation: ["governance/delegation.json", { grants: [{ id: "other" }, { id: HELD }] }],
-  ownership: ["governance/ownership.json", { holders: [{ id: "a-holder" }], grants: [{ holder: "a-holder" }, { id: HELD }] }],
 };
 const SHIPPED: Readonly<Record<string, string>> = { role: "accountant", naics: "111110", reference: "google-cloud-resource-hierarchy" };
-/** A type a business keeps one file of, named by its route. */
-const ONLY_ONE: Readonly<Record<string, string>> = { "founder-agreement": "governance/founder-agreement" };
 /** The files that hold one record of the type and the value that points at it. */
 function holding(type: string): { files: Files; value: string } {
   if (SHIPPED[type]) return { files: {}, value: SHIPPED[type] };
-  if (ONLY_ONE[type]) return { files: { [`${ONLY_ONE[type]}.json`]: { founders: [] } }, value: ONLY_ONE[type] };
   if (IN_ONE_FILE[type]) return { files: { [IN_ONE_FILE[type][0]]: IN_ONE_FILE[type][1] }, value: HELD };
   const [pattern] = venturePaths(byId.get(type));
   assert.equal(pattern?.split("*").length, 2, `${type}: this test does not know how its records are held`);

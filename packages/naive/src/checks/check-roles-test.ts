@@ -145,23 +145,6 @@ t("a standard that is a reference id passes", broken(edit("architect", (r) => { 
 const ventureOnly = run(repo, strategyOnly);
 t("a venture's check leaves Naive's own roles out", ventureOnly.status === 0 && !/agents\//.test(ventureOnly.out), ventureOnly.out);
 
-// A business's own role names only the skills and people that business holds; a role no business holds names neither.
-const jobOf = (skill: string, person: string) => ({ needs: [{ id: "bakes", text: "Bakes bread", essential: true, skill }], agreed: [{ person, as: "holder", on: "2026-01-05" }] });
-const bakery = (skill: string, person: string) => {
-  const dir = join(tmp, `bakery-${++n}`);
-  mkdirSync(join(dir, "people/skills"), { recursive: true });
-  writeFileSync(join(dir, "venture.json"), JSON.stringify({ departments: ["strategy"] }));
-  writeFileSync(join(dir, "people/people.json"), JSON.stringify({ people: [{ id: "test-baker" }] }));
-  writeFileSync(join(dir, "people/skills/baking.json"), JSON.stringify({ id: "baking" }));
-  writeRole(join(dir, "governance/roles"), "baker", { id: "baker", name: "Baker", kind: "person", function: "products", description: "Bakes.", ...jobOf(skill, person) });
-  return run(repo, dir);
-};
-const held = bakery("baking", "test-baker"), noSkill = bakery("welding", "test-baker"), nobody = bakery("baking", "test-stranger");
-t("a business's role that names a skill and a person it holds passes", held.status === 0, held.out);
-t("a business's role that names a skill its register lacks fails", noSkill.status === 1 && /needs\[\]\.skill names "welding", which is no record of type skill/.test(noSkill.out) && !/agreed/.test(noSkill.out), noSkill.out);
-t("a business's role agreed by somebody who is not there fails", nobody.status === 1 && /agreed\[\]\.person names "test-stranger", which is no record of type people/.test(nobody.out) && !/needs\[/.test(nobody.out), nobody.out);
-fails("a library role that names somebody's skill or person fails", edit("builder", (r) => { Object.assign(r, jobOf("baking", "test-baker")); }), /needs\[\]\.skill names "baking", but this role belongs to no business[\s\S]*agreed\[\]\.person names "test-baker"/);
-
 rmSync(tmp, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failing` : "\nall passed");
 process.exit(failed ? 1 : 0);

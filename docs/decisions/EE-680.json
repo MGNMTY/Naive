@@ -1,0 +1,29 @@
+{
+  "id": "EE-680",
+  "date": "2026-12-26",
+  "decision": "Naive checks that a record named by another record really exists. The agents added how it is done: one shared check follows the references of every record type, and says which ones it cannot follow, so no function keeps a check of its own for this. Not built on main.",
+  "why": "Torian was asked on 2026-12-26 at 17:27Z as number 3 of a list: \"Should Naive check that a record named by another record [really exists](https://github.com/MGNMTY/Naive/pull/1874)?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv86D1aUnsxCFHYygZ6K3eJLe). At 17:40Z Torian answered \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf). The pull request named in the question says that until then the data model wrote each new reference as unchecked.",
+  "status": "in-force",
+  "related": [
+    "EE-678"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/data-model.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record that names another record which the business does not hold passes the check, and the check does not say that it could not follow the reference.",
+    "owner": "F-master"
+  }
+}

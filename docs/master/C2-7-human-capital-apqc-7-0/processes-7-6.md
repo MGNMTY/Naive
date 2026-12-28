@@ -35,7 +35,7 @@ Definition: Records leave, retirement and separation, closes access and settles 
 | 7.6.2.1 Manage retirement | a planned retirement in the people record |
 | 7.6.2.2 Manage leave of absence | leave in the people record (account pointer suspended while away when a person decides) |
 | 7.6.2.3 Manage offboarding | offboarding: the person ended in the people record, account pointer removed, with requests to revoke access and end the workers they sponsor |
-| 7.6.2.4 Develop and implement employee outplacement | outplacement help, said by a person (no record) |
+| 7.6.2.4 Develop and implement employee outplacement | outplacement help, said by a person and recorded (EE-615; not built) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|

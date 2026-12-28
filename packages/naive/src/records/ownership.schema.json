@@ -160,11 +160,6 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z0-9-]+$",
-            "description": "Names this grant, so an employment contract can point at it"
-          },
           "holder": {
             "type": "string"
           },

@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Five points the draft left as choi
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -32,7 +34,9 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
 
-Master record file names are drafted from each group's head noun (person confirms); 7.0 keeps today's name people.json. 7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
+7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
+
+Three more records are not in the table: a benefit claim (7.5.2.3), the help given to a leaver (7.6.2.4) and each support program (7.5.3), which has a record of its own apart from the compensation plan (EE-615). They are not built, so the writers above still show 7.5.3 on the compensation plan.
 
 Record types of other owners that Human capital writes:
 
@@ -73,7 +77,7 @@ Record types of other owners that Human capital writes:
 
 ## 6. Requests (B8), replacing every handoff
 
-Inbound: a process imports a record that does not exist yet.
+Inbound: a process imports a record that does not exist yet. Naive starts the maker of a missing record, and asks a person only for what no work can make (EE-544, not built). Each row names the owner of that work.
 
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
@@ -126,11 +130,11 @@ Outbound: what a process asks of another function's owner when its result needs 
 |---|---|---|---|---|---|
 | N1 | relationship | 7.2.2 to 7.2.5, 7.4.1 to 7.4.3; there is no employee or candidate relationship record yet | venture (0) by the placement rule | the relationship kind of C3 with Human capital's roles (candidate, employee, cofounder, advisor, labor-representative); adding the role labor-representative passes the membership test (C3 4.2) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N2 | job-requisition | 7.2.1 output; read by 7.1.2, 7.2.2, 7.2.3, 7.2.4 | 7.2 (writers 7.2.1.x, 7.2.2.1, 7.2.3.1) | new transactional type, one file per requisition, with a lifecycle (opened, approved, posted, filled, closed); the placement rule keeps the team plan at 7.1 this way | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | people sections: account pointer, employment status, assignment | 7.2.4.3, 7.3.1.2, 7.6.2, 7.6.3.1, 7.7.3 | 7.0 (unchanged) | fields on each person entry: pointer to a platform account with lifecycle invited, joined, suspended, removed (A3-C5 draft); status (active, on leave, ended); assignment place and dates. No personal details beyond these | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | performance-review | 7.3.2 output; read by 7.3.3, 7.6.1 | 7.3 (writers 7.3.2.1 to 7.3.2.3) | new transactional type, one per person per period; today 7.3.2.3 writes it into people, which holds names only | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N5 | meeting-obligation (one-on-one) | 7.3.2.4; C4 assigns one-on-ones to Human capital | 7.3 (writer 7.3.2.4) | C4's meeting-obligation, split by counterparty like contracts; cadence an RRULE plus a window; occurrences are venture meetings | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | people sections: account pointer, employment status, assignment | 7.2.4.3, 7.3.1.2, 7.6.2, 7.6.3.1, 7.7.3 | 7.0 (unchanged) | fields on each person entry: pointer to a platform account with lifecycle invited, joined, suspended, removed (A3-C5 draft); status (active, on leave, ended); assignment place and dates. No personal details beyond these: the name, email and phone number are in the table of contact details (EE-612) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | performance-review | 7.3.2 output; read by 7.3.3, 7.6.1 | 7.3 (writers 7.3.2.1 to 7.3.2.3) | new transactional type, one per person per period; today 7.3.2.3 writes it into people, which has no field for a review | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N5 | meeting-obligation (one-on-one) | 7.3.2.4; C4 assigns one-on-ones to Human capital | 7.3 (writer 7.3.2.4) | C4's meeting-obligation, split by counterparty, as contracts no longer are (finding F9); cadence an RRULE plus a window; occurrences are venture meetings | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N6 | employee-case | 7.4.4 and 7.7.2 | 7.0 (writers 7.4.4, 7.7.2) | one transactional type with kind grievance or inquiry (R7: one concept); an inquiry may become a grievance | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen, assistance programs | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen; each assistance program has a record of its own (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N8 | benefit-enrollment | 7.5.2 | 7.5 (writer 7.5.2.2, a synced connection) | new synced transactional type; system of record the provider (R8) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N9 | employee-suggestion | 7.7.9 (and 7.5.5, the same APQC element) | 7.7 | new transactional type, appended once, with an answer | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new transactional type per period: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
@@ -216,10 +220,10 @@ Outbound: what a process asks of another function's owner when its result needs 
 - F1. Today no Human capital workflow writes any of its six own record types (org-unit, skill, training-plan, training-record, shift-schedule, timesheet), and team-plan has no producer while 21 processes read it. In this draft each has a writer (section 4).
 - F2. org-unit's posts[].person and posts[].worker repeat people's role and reports_to and worker's role and team. Under R7 the holder is written once (people for persons, worker for agents) and the org chart compiles the seat; the schema change is not built.
 - F3. skill's held_by is a summary of training records and reviews; under R6 it is derived. The schema field is not built as derived.
-- F4. people's schema says names only, yet 7.3.2.3 and 7.5.4 write performance and pay into people today. Performance moves to performance-review (N4) and pay terms to employment-contract.
+- F4. people's schema says names only, yet 7.3.2.3 and 7.5.4 write performance and pay into people today. Performance moves to performance-review (N4) and pay terms to employment-contract. Names move to the table of contact details (EE-612).
 - F5. The light fold sent 7.7.2 to IT's service-request. APQC 7.7.2 is an employee's inquiry about treatment or a request for clarification, so it is an employee case (N6), not an IT ticket.
 - F6. A3-C5 (draft) says roles and teams are owned by their function, Human capital; the data model gives role and team no function (venture or method level). B7's layout should move the business's own roles and teams to Human capital's folders.
 - F7. B12 needs a check that suspending or removing a person pointer revokes that person's workers' outside credentials in the same act (7.6.2.3, RO16, RO17). It is not built.
 - F8. The brief says function 12 owns relationships; T8 over one relationship kind written by 3, 7 and 12 gives the venture. The brief's statement is the one that changes.
-- F9. meeting-obligation and contract are each one type in C4 and in the decided split; the owners decided per counterparty hold under T8 only if each part is its own record type, as drafted here.
+- F9. meeting-obligation is one type in C4 and in the decided split; the owners decided per counterparty hold under T8 only if each part is its own record type, as drafted here. Contracts are not split: one record type, contract, holds every agreement with anyone outside the business, and External relationships keeps it. An employee's terms stay in Human capital's employment-contract (EE-615).
 

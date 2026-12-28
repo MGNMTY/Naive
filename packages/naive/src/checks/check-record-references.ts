@@ -90,7 +90,6 @@ function heldIn(b: Business, records: readonly RecordType[]): ReadonlyMap<string
     const add = (name: unknown): void => { if (typeof name === "string") held.set(at.type, (held.get(at.type) ?? new Set()).add(name)); };
     const body = f.bodies?.[0];
     if (address.how === "entries") for (const id of valuesAt(body, address.at)) add(id);
-    if (address.how === "one") add(at.route.replace(/\.jsonl?$/, ""));
     if (address.how !== "file") continue;
     const id = isObject(body) && typeof body.id === "string" ? body.id : at.name;
     add(id); add(at.route);
@@ -154,8 +153,8 @@ const elsewhereFor = Effect.fnUntraced(function* (dir: string): Effect.fn.Return
   return new Map(rulesOf(yield* sourcesOfEffect(dir)).filter((r) => r.attribute === ANY && r.system_of_record !== LOCAL).map((r) => [r.record, r.system_of_record]));
 });
 
-/** What the check reads of one business: its record files, what Naive ships and what is kept elsewhere. */
-const businessAt = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Business, NaiveError, "kernel/Files"> {
+/** Reads one business and says what its references point at. */
+export const referencesOf = Effect.fn("referencesOf")(function* (dir: string): Effect.fn.Return<Findings, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const records = readDataModel().records;
   const claims = claimer(records);
@@ -163,14 +162,8 @@ const businessAt = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<B
   for (const path of (yield* Effect.sync(() => logicalFiles(dir))).sort()) {
     if (/\.jsonl?$/.test(path) && claims(path)) files.push({ path, bodies: parsed(path, yield* fs.readText(ventureFile(dir, path))) });
   }
-  return { files, shipped: yield* shippedFor(dir), elsewhere: yield* elsewhereFor(dir) };
+  return findingsOf({ files, shipped: yield* shippedFor(dir), elsewhere: yield* elsewhereFor(dir) }, records);
 });
-
-/** Reads one business and says what its references point at. */
-export const referencesOf = Effect.fn("referencesOf")((dir: string) => Effect.map(businessAt(dir), (b) => findingsOf(b, readDataModel().records)));
-
-/** Every value that names a record held in one business, by record type. packages/naive/src/checks/check-roles.ts holds the business's own roles to it. */
-export const heldRecords = Effect.fn("heldRecords")((dir: string) => Effect.map(businessAt(dir), (b) => heldIn(b, readDataModel().records)));
 
 /** Reads every business at or under a folder, each with its path. */
 const businessesIn = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<readonly (readonly [string, Findings])[], NaiveError, "kernel/Files"> {

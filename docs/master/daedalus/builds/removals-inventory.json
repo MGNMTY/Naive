@@ -1,0 +1,59 @@
+{
+  "id": "removals-inventory",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-26-removals-inventory",
+  "decisions": [
+    "EE-339",
+    "EE-580"
+  ],
+  "no_design": "It adds one list and one check that reads it, and no behavior of a business, so there is nothing to design. The list and the check were written in the night of 2026-12-26, before this record. The record was written the same day, after them, which EE-580 allows once.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-580",
+        "case": "RI-1: if something uses a thing marked safe, by import, by a path in a string, by a script or by name, then the check fails and names the user",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "RI-2: if a thing is marked safe and no decision in force on main replaced it, then the check fails",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "RI-3: if a listed path or passage is no longer there, then the check fails until the entry comes off the list",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "RI-4: if a thing is marked used and its last user is gone, then the check says so",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "RI-5: if an id is listed twice, or a thing names nothing, then the check fails",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "RI-6: if a page or a list only mentions a thing, then that is an edit to make and not a use",
+        "test": "packages/daedalus/src/checks/check-removals-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-removals-test.ts"
+    ],
+    "skeleton": "456c21adff9b6679f4cfffaf93735c988889fab8",
+    "frozen": [
+      "packages/daedalus/src/checks/check-removals-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
