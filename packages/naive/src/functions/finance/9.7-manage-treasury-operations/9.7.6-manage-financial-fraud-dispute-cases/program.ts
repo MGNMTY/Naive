@@ -3,7 +3,6 @@
 
 import { e9_7_6 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e9_7_6, {
   title: "Manage financial fraud/dispute cases",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord, SpendRegister, MoneyAccount],
 });
