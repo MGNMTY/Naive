@@ -1,0 +1,23 @@
+{
+  "id": "EE-664",
+  "date": "2026-12-27",
+  "decision": "A record type that Naive's own reader saves on a schedule, outside any process, needs no element that writes it. The check on where a record type belongs (check-record-placement.ts) passes over a type whose writer in the data model is `projection`, and fails when a workflow step or an element writes such a type too. It reads that field and not the type's class. Not built on main: the build records-and-documents brings it.",
+  "why": "Torian, 2026-12-27 03:17Z (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ): \"Go with all of your recommendations and continue.\", answering a list (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA) whose question 39 reads: \"Outside signals: Naive's own reader saves competitor news on a schedule, outside any process. May the check on who writes each record accept that, with a test that nothing else writes them?\" The list recommends yes to each. Added by the agents, and not in the question: the rule reads the writer field, so it holds for every type with that writer and not only for the two it was raised about, competitor-signals and reception.",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-616"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-record-placement.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-record-placement.ts"
+  }
+}

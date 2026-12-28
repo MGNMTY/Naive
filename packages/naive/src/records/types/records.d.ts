@@ -3665,7 +3665,7 @@ export type EvalPlanPoints = EvalPlanTime[];
 /** The projected route pattern the recipe makes, as its file path without .recipe.ts: competitors/[id]/signals, market/rounds */
 export type EvalPlanPattern = string;
 
-/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Fits the existing packages/naive/test/evals/*.json files. */
+/** A set of evals for a skill, a product or the agent environment (EE-017): prompts with the expected behaviour and assertions. A run of a suite writes evidence (evidence.schema.json). Naive keeps no suites of its own (EE-402). */
 export type EvalSuite = {
   skill_name?: string;
   /** Product or skill id the suite tests, when not a skill */
@@ -10546,6 +10546,8 @@ export type Project = {
   /** What the business gets from it, in a sentence */
   purpose: string;
   kind?: "capital" | "fit-out" | "it" | "move" | "process" | "product" | "other";
+  /** The strategic initiative id this project carries out. The initiative decides what is done and in what order */
+  initiative?: string;
   /** The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504) */
   portfolio?: string;
   /** The one person accountable for the benefits, by name or role id. A project with two sponsors has none */
@@ -12261,7 +12263,7 @@ export type SavedView = {
   note?: string;
 };
 
-/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
+/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-604), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
 export type Scaffold = {
   /** The version of these defaults */
   version?: string;
@@ -12288,7 +12290,7 @@ export type Scaffold = {
   departments: VenturePackagesFunction[];
   /** What prerequisites_off loosens, for whom, and what still fails closed */
   prerequisites_off_note?: string;
-  /** Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
+  /** Prerequisites that do not block a business created with no type (EE-604), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
   prerequisites_off?: {
     [key: string]: string[];
   };
@@ -13378,7 +13380,7 @@ export type StockCount = {
   updated?: string;
 };
 
-/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
+/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget, its place in the order of work, its method and its milestones, each with the record that shows it reached. The initiative decides; the projects that name it (capabilities/projects) do the work. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
   venture?: string;
@@ -13391,6 +13393,10 @@ export type StrategicInitiative = {
   serves: string[];
   /** The person or role who answers for it */
   owner?: string;
+  /** Its place in the order of work, 1 first. Two initiatives with one rank run side by side */
+  rank?: number;
+  /** How the improvement is carried out, in a sentence */
+  method?: string;
   /**
    * @format date
    */

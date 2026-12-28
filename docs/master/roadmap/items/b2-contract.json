@@ -19,8 +19,10 @@
     "printed-definition",
     "owed-names-count",
     "process-contracts",
+    "record-references",
+    "record-references-on-postgres",
     "record-schemas",
     "strategy-document-fields",
-    "record-references"
+    "initiative-and-projects"
   ]
 }
