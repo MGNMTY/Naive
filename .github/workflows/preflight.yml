@@ -33,8 +33,8 @@ jobs:
           node-version: "22.19"
           cache: npm
       - run: npm ci --ignore-scripts
-      # Microsoft's SARIF validator makes its program executable in an install script of its own, which --ignore-scripts
-      # skips. A locked test that starts it can't pass here without this (EE-735). It does nothing where it isn't installed.
+      # With --ignore-scripts no package makes its own program executable. The SARIF validator (EE-735) is a program that a
+      # locked test starts, so it is made executable here. Where it isn't installed the step does nothing.
       - name: Let the SARIF validator start
         run: if [ -f node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool ]; then chmod u+x node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool; fi
       - name: Derive the build's state
