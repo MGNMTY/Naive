@@ -15,6 +15,22 @@
     "expect": "pass"
   },
   {
+    "id": "model-quotes-lateread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "quotes",
+      "cfg": "lateread.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/quotes",
+      "lateread.cfg"
+    ],
+    "about": "quotes/lateread.cfg is a bug config: TLC must find EndsWithTheQuotes broken.",
+    "expect": "fail",
+    "says": "breaks EndsWithTheQuotes"
+  },
+  {
     "id": "model-quotes-norecheck",
     "check": "daedalus:tlc",
     "source": {

@@ -31,7 +31,7 @@
   {"type":"bill-of-materials","class":null,"level":null,"proposed":[]},
   {"type":"board","class":"ownership-or-control","level":"escalate","proposed":[]},
   {"type":"board-meeting","class":null,"level":null,"proposed":[]},
-  {"type":"budget","class":null,"level":null,"proposed":[]},
+  {"type":"budget","class":"spend-money","level":"escalate","proposed":[]},
   {"type":"bug","class":null,"level":null,"proposed":[]},
   {"type":"business-model","class":"strategy-or-constitution","level":"escalate","proposed":[]},
   {"type":"business-models","class":null,"level":"escalate","proposed":[]},
