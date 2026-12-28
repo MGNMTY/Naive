@@ -41,11 +41,14 @@ const projects = (id: string, tasks: readonly Task[], asks = true): Program => p
   activities: { [`${id}.1`]: activity({ title: "Set up a project", entry: always, exit: every(PROJECTS, "is there", () => null), tasks: Object.fromEntries(tasks.map((t, n) => [`${id}.1.N${n + 1}`, t])) }) },
 });
 
-const business = () => {
+/** This business holds every order for a person, by a rule of its own. A program would otherwise keep its own draft of one live (EE-531). */
+const HOLDS = { gate: { rules: [{ id: "all-orders", routes: [`${ORDERS}/**`], actors: ["agent"], then: "draft", why: "Ana reads every order" }] } };
+const business = (config?: Value) => {
   const dir = mkdtempSync(join(tmpdir(), "naive-behind-")), at = (rel: string) => ventureFile(dir, rel);
   const put = (rel: string, v: unknown) => { mkdirSync(dirname(at(rel)), { recursive: true }); writeFileSync(at(rel), JSON.stringify(v)); };
   const get = (rel: string): Value => JSON.parse(readFileSync(at(rel), "utf8")) as Value;
   put("venture.json", { id: "acme", name: "Acme", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, finance: true } });
+  if (config) put("naive.config.json", config);
   const supplier = (name: string): string => { const v = { id: "sup-1", name, status: "approved" }; put(`${SUPPLIERS}/sup-1.json`, v); return versionOf(v); };
   // Each call is a program of its own that starts and ends, as each command a founder gives is.
   const run = async (p: Program, answer?: Said & { readonly run: string; readonly wait: string; readonly by: string }): Promise<RunTrace> => {
@@ -141,7 +144,7 @@ test("a record a person completed before it existed rests on what the step befor
 });
 
 test("what a person accepted rests on what every task of the draft read, and what was built on the draft rests on the record it became", async () => {
-  const b = business(), was = b.supplier("Boxes Ltd"), project = { id: "boxes", name: "TEST boxes", purpose: "TEST ONLY", sponsor: "ana" };
+  const b = business(HOLDS), was = b.supplier("Boxes Ltd"), project = { id: "boxes", name: "TEST boxes", purpose: "TEST ONLY", sponsor: "ana" };
   b.put(`${PROJECTS}/boxes.json`, project);
   const buy = program({ id: "4.2.4", level: 3 }, { maxTries: 1, behind: true, activities: { [BUY]: activity({ title: "Order", entry: always, exit: every(ORDERS, "is approved", (r) => (r.value["status"] === "approved" ? null : "is not")), tasks: {
     [`${BUY}.N1`]: task.code.compute({ title: "Draft the order", act: create(PurchaseOrder), reads: [Supplier], compute: (f) => { told = f.behind; return records(f, ORDERS).length ? [] : [{ id: "po-1", value: { id: "po-1", supplier: "sup-1", currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" } }]; } }),
