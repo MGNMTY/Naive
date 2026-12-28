@@ -6,7 +6,7 @@
 // calls instead. It does three things and nothing else:
 //
 //   1. checks the value against the schema of the record type its path belongs to, and writes nothing when it fails;
-//   2. writes the file where the venture's layout puts that logical path;
+//   2. writes the file where the venture's layout puts that logical path, whole and in one step;
 //   3. appends the provenance line, which stores the bytes so an as-of read can return them.
 //
 // A caller that read the record first and decided from it passes `base`, the blob sha of the bytes it read (null for
@@ -32,7 +32,7 @@
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { SchemaInvalid, VersionConflict, type IoError, type NotFound, type ParseError, type Refused } from "../core/effect/errors.ts";
-import { VentureFs, readJson } from "../core/effect/fs.ts";
+import { replaceFile, VentureFs, readJson } from "../core/effect/fs.ts";
 import { runSync } from "../core/effect/run.ts";
 import { actingAgent, agentFromEnv, lockFile, recordEffect, type Entry, type EntryAgent, type RecordInput } from "../core/provenance.ts";
 import { blobSha, checkWriteEffect } from "./connectors/contract.ts";
@@ -177,10 +177,10 @@ const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, v
       const { activity: did = "write", ...said } = c.input;
       const at = ventureFile(dir, c.logical);
       if (c.remove) yield* fs.remove(at);
-      else yield* fs.writeText(at, c.text);
+      else yield* replaceFile(at, (tmp) => fs.writeText(tmp, c.text));
       yield* recordEffect(dir, { entity: c.logical, activity: did, content: c.remove ? "" : c.text, ...said });
     }
-    yield* fs.writeText(file, text);
+    yield* replaceFile(file, (tmp) => fs.writeText(tmp, text));
     return yield* recordEffect(dir, { entity: logical, activity, content: text, ...rest });
   });
   if (base === undefined && !companions.length) return yield* write;
