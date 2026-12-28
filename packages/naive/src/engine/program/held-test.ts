@@ -27,6 +27,8 @@ await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts
 
 const ORDERS = placeOf(PurchaseOrder);
 const order = { id: "po-1", supplier: "sup-1", currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" };
+/** This business holds every order for a person, by a rule of its own. A program would otherwise keep its own draft of one live (EE-531). */
+const HOLDS = { gate: { rules: [{ id: "all-orders", routes: [`${ORDERS}/**`], actors: ["agent"], then: "draft", why: "Ana reads every order" }] } };
 /** The orders each task after the draft saw, live or held. A resumed run works its code out again from the same reads, so each is kept once. */
 const seen = new Map<string, readonly string[]>();
 const look = (who: string) => (f: Facts) => { seen.set(who, (f.records.get(ORDERS) ?? []).map((r) => (r.held ? "held" : "live"))); return []; };
@@ -44,12 +46,13 @@ const program = process({ id: "4.2.4", level: 3 }, {
   },
 });
 
-const business = (runs = program) => {
+const business = (runs = program, config: unknown = HOLDS) => {
   seen.clear();
   const dir = mkdtempSync(join(tmpdir(), "naive-held-"));
   const put = (rel: string, v: unknown) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), typeof v === "string" ? v : JSON.stringify(v)); };
   put("venture.json", { id: "acme", name: "Acme", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
   put(`${placeOf(Supplier)}/sup-1.json`, { id: "sup-1", name: "Boxes Ltd", status: "approved" });
+  put("naive.config.json", config);
   const rt = ManagedRuntime.make(programLayer(runs, dir, {}, layerMemory));
   return {
     put,
@@ -125,21 +128,33 @@ test("a record or a held draft that cannot be read stops the run by its name", a
 const noting = (confirm: Readonly<Record<string, unknown>>) => process({ id: "4.2.4", level: 3 }, {
   maxTries: 1,
   activities: { "4.2.4.1": activity({ title: "Note it", entry: has(ORDERS), exit: every(ORDERS, "has the new note", (r) => (r.value["note"] === "new" ? null : "still old")), tasks: {
-    "4.2.4.1.N1": task.code.compute({ title: "Draft the change", act: modify(PurchaseOrder, ["note", "status"]), reads: [PurchaseOrder], compute: (f) => (f.records.get(ORDERS) ?? []).filter((r) => r.value["note"] !== "new").map((r) => ({ id: r.id, value: { ...r.value, note: "new", status: "draft" } })) }),
+    "4.2.4.1.N1": task.code.compute({ title: "Draft the change", act: modify(PurchaseOrder, ["note"]), reads: [PurchaseOrder], compute: (f) => (f.records.get(ORDERS) ?? []).filter((r) => r.value["note"] !== "new").map((r) => ({ id: r.id, value: { ...r.value, note: "new" } })) }),
     "4.2.4.1.N2": task.person({ title: "Approve it", act: modify(PurchaseOrder, ["status"]), reads: [PurchaseOrder], asks: { id: "ok", text: "Change it?" }, confirm, only: (r) => r.value["note"] === "new" }),
   } }) },
 });
 const live = { ...order, status: "approved", note: "old" };
 
+test("with no rule of the business, Naive's own order is kept as a draft and a person still approves it", async () => {
+  const b = business(program, {});
+  try {
+    const t = await b.run();
+    assert.equal(t.outcome, "waiting", JSON.stringify(t.lines));
+    assert.deepEqual([b.live()?.status, b.drafts(), seen.get("beside")], ["draft", [], ["live"]]);
+    const done = await b.run({ run: t.run!, wait: String(t.waitsOn), answer: "confirm", by: "ana" });
+    assert.equal(done.outcome, "done", JSON.stringify(done.lines));
+    assert.equal(b.live()?.status, "approved");
+  } finally { await b.end(); }
+});
+
 test("a yes to a held change of a live order writes the change, with the fields the draft changed", async () => {
-  const b = business(noting({ status: "approved" }));
+  const b = business(noting({ status: "sent" }));
   try {
     b.put(`${ORDERS}/po-1.json`, live);
     const t = await b.run();
     assert.equal(b.live()?.note, "old");
     const done = await b.run({ run: t.run!, wait: String(t.waitsOn), answer: "confirm", by: "ana" });
     assert.equal(done.outcome, "done", JSON.stringify(done.lines));
-    assert.deepEqual([b.live()?.note, b.live()?.status, b.drafts()], ["new", "approved", []]);
+    assert.deepEqual([b.live()?.note, b.live()?.status, b.drafts()], ["new", "sent", []]);
   } finally { await b.end(); }
 });
 
@@ -149,12 +164,12 @@ test("a yes that adds nothing to the draft still makes it live", async () => {
     b.put(`${ORDERS}/po-1.json`, live);
     const t = await b.run(), done = await b.run({ run: t.run!, wait: String(t.waitsOn), answer: "confirm", by: "ana" });
     assert.equal(done.outcome, "done", JSON.stringify(done.lines));
-    assert.deepEqual([b.live()?.note, b.live()?.status, b.drafts()], ["new", "draft", []]);
+    assert.deepEqual([b.live()?.note, b.live()?.status, b.drafts()], ["new", "approved", []]);
   } finally { await b.end(); }
 });
 
 test("a yes to a draft whose live order changed since writes nothing over the newer order, and says why", async () => {
-  const b = business(noting({ status: "approved" }));
+  const b = business(noting({ status: "sent" }));
   try {
     b.put(`${ORDERS}/po-1.json`, live);
     const t = await b.run(), newer = { ...live, payment_terms: "30 days" };
