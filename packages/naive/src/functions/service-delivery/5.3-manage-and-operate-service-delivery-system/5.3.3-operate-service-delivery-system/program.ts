@@ -3,7 +3,6 @@
 
 import { e5_3_3 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e5_3_3, {
   title: "Operate service delivery system",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
   writes: [DecisionRecord, Handoff, ServiceEngagement],
 });
