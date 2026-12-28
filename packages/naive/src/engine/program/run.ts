@@ -571,7 +571,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   /** One write through the door, under the task's session, and whether it is live or held. */
   const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = [], base?: string | null) =>
-    keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }) }, type, rec, from, answers, base);
+    keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }), ...(base === undefined ? {} : { base }) }, type, rec, from, answers);
 
   /** One write of a task: held to its act, kept to the drafts it was built on, and remembered while it waits. */
   const write = Effect.fnUntraced(function* (activity: string, task: string, type: string, rec: Rec, basedOn: readonly string[], act: Act | undefined, read: readonly Rec[], person?: string) {
@@ -1296,6 +1296,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
       const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
       if (why !== null) { c.back.set(key, why); continue; }
+      // Another process put one there since this was asked, so the first statement stands and nothing is written over it.
+      if ((yield* readLive(ask.place)).some((r) => r.id === rec.id)) {
+        c.given.delete(key);
+        c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "live", after: "live", note: `${rec.id} was written since ${said.by} was asked, so the answer is not written over it` });
+        continue;
+      }
       const w = yield* write(p.id, "lacks", ask.place, rec, [], undefined, [], said.by);
       c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "missing", after: w.held ? "held" : w.ok ? "live" : "missing", note: w.ok ? `stated by ${said.by}, through the door as that person` : `refused by the door: ${w.error ?? "no reason given"}` });
       if (!w.ok) { c.back.set(key, w.error ?? "the door refused it"); continue; }

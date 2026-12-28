@@ -8,14 +8,13 @@
 //
 // What it reads. Whether a record type is stored, and whether its table is dated, come from the Postgres shape,
 // which works out every type's table from its schema. Nothing in the repository holds a retention period or the
-// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted
-// and printed, and they never fail this check, until a field exists to hold them.
+// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted,
+// not demanded, until a field exists to hold them.
 //
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a
 //     contradiction in the model rather than a gap in it;
-//   - any count the baseline below names rises above it. The baseline may only shrink, and it does not name
-//     retention or a list's owner.
+//   - any count rises above the baseline below, which may only shrink.
 //
 // It does not fail the eight derived record types that have a table of their own, because each is a question for a
 // person and not a rule: either the type is not really derived, as a money summary somebody reads as a fact may not
@@ -29,20 +28,20 @@ import { Effect } from "effect";
 import { runMain } from "../core/effect/run.ts";
 import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../records/obligations.ts";
 import { readDataModel } from "../records/index.ts";
-import { shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
+import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
 /**
- * Today's gap, which may only shrink (EE-409). `dated-versions` falls as master record types gain application time;
- * `stored-nowhere` is eight derived types with a table of their own, each a fact kept twice.
+ * Today's gap, which may only shrink (EE-409). Every obligation a check can read today is kept: a master record type's
+ * table is dated, an event's is not, and no computed record type has a table of its own.
  *
  * `a-retention-period` and `an-owner-of-the-list` are not here, and are reported rather than baselined, because no field
  * in the repository holds either: every record type of those classes owes them, so the number follows from the classes
  * and no change to the code can lower it. It becomes a baseline on the day a field exists to hold it.
  */
 export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list">, number>> & { readonly unclassed: number } = {
-  "dated-versions": 114,
+  "dated-versions": 0,
   "never-dated": 0,
-  "stored-nowhere": 8,
+  "stored-nowhere": 0,
   unclassed: 58,
 };
 
@@ -94,9 +93,9 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
   const model = yield* Effect.sync(() => readDataModel());
   const shape = yield* Effect.sync(() => shapeOfRecords());
   const stored = new Set(shape.tables.map((t) => t.type));
-  // No record table is dated yet: makeRecordTables calls statementsFor without the flag, so application time is
-  // worked out and never loaded. That is why every master record type leaves dated-versions unkept today.
-  const known = (type: string): Known => ({ stored: stored.has(type), dated: false, retained: false, owned: false });
+  // A master record type's table keeps a period for each version, so what it said before stays readable at the date it
+  // said it (../store/postgres/shape/all-tables.ts, isDated).
+  const known = (type: string): Known => ({ stored: stored.has(type), dated: isDated(type), retained: false, owned: false });
   const rows = rowsFor(model.records as readonly { readonly id: string; readonly data?: string }[], known);
   const counts = countsOf(rows);
   return { rows, counts, failures: failures(rows), keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };

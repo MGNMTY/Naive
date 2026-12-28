@@ -94,6 +94,16 @@
       "why": "It passes on who is asking."
     },
     {
+      "paths": "packages/naive/src/interfaces/mcp/ask-person.ts",
+      "verdict": "keep",
+      "why": "A question about a private record is not put to somebody who may not see it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/process.ts",
+      "verdict": "keep",
+      "why": "What a run says it did, and the questions it leaves open, leave out a private record for somebody who may not see it."
+    },
+    {
       "paths": "packages/naive/src/interfaces/demo/board.ts",
       "verdict": "keep",
       "why": "The board asks the router for the log instead of reading it."

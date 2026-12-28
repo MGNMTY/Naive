@@ -18,8 +18,8 @@
 //     `hole`, which a person fills in. They are the places a document still holds something the database does not.
 //
 // What it does not check. Whether a document's contents are the right contents is the register's question, held by
-// check-document-contents.ts against the records each activity writes. Whether what a business holds renders is
-// document-records-test.ts, on a real database. This check is the wiring between them: that every passage of every
+// check-document-contents.ts against the records each activity writes. Nor does it check
+// that a document renders from what a business holds. This check is the wiring between them: that every passage of every
 // document names where it fetches from, and that the reverse index is complete.
 
 import { Effect } from "effect";
@@ -150,7 +150,9 @@ export const checkDocumentFetching = Effect.fn("checkDocumentFetching")(function
     written: fetches.filter((f) => f.handwritten === "written").length,
   };
   const over = (Object.keys(BASELINE) as (keyof typeof BASELINE)[]).flatMap((k) =>
-    k === "bound" ? [] : counts[k] > BASELINE[k] ? [`${counts[k]} ${k}, over the baseline of ${BASELINE[k]}`] : []);
+    // A section that fetches is what we want more of, and the total is only fetching plus handwritten, so neither
+    // is held down: what may only shrink is what a document still holds that no record does.
+    k === "bound" || k === "sections" ? [] : counts[k] > BASELINE[k] ? [`${counts[k]} ${k}, over the baseline of ${BASELINE[k]}`] : []);
   return { fetches, to: fetchedTo(fetches), counts, findings, over };
 });
 

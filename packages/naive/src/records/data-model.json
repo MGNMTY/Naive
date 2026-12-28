@@ -4448,7 +4448,7 @@
       "layer": "purpose",
       "function": "strategy",
       "level": "venture",
-      "data": "derived",
+      "data": "transactional",
       "schema": "packages/naive/src/records/competitor-signals.schema.json",
       "generator": "packages/naive/src/engine/generators/competitor-signals.ts",
       "kind": "record",
@@ -4610,7 +4610,7 @@
       "layer": "knowledge",
       "function": null,
       "level": "venture",
-      "data": "derived",
+      "data": "transactional",
       "schema": "packages/naive/src/records/reception.schema.json",
       "generator": "packages/naive/src/engine/generators/reception.ts",
       "kind": "record",
@@ -7746,6 +7746,10 @@
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
+      "path": "docs/master/removals.json",
+      "reason": "The old designs and old code still on main, each with the decision that replaced it and what still uses it, read by packages/daedalus/src/checks/check-removals.ts. The pull request that removes a thing takes its entry out. Repository tooling, not a record"
+    },
+    {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
@@ -7820,6 +7824,10 @@
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/store/postgres/person-moves.json",
+      "reason": "EE-546: what the tables on Postgres know of each record type, which kind of decision it is and which of its moves are a person's, written by packages/naive/importers/person-moves.ts from the kinds; generated from what the files' door reads, not a record"
     },
     {
       "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
