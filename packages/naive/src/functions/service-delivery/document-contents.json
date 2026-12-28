@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Service Delivery's activities must produce, and whether a record it writes can hold it. The four processes of 5.3 have no activities under them, so each has a row of its own. The contents were taken from published templates and named methods, named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it or a record the activity does not write holds it, absent means no field holds it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder needs a record type that is not on main yet; its note names the type drafted for it on 2026-12-23 and any field that draft still lacks.",
+ "note": "What each of Service Delivery's activities must produce, and whether a record it writes can hold it. The four processes of 5.3 have no activities under them, so each has a row of its own. The contents were taken from published templates and named methods, named per row in source. Where a content of a row that cites a published document, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it or a record the activity does not write holds it, absent means no field holds it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder needs a record type that is not on main yet; its note names the type drafted for it on 2026-12-23 and any field that draft still lacks.",
  "function": "service-delivery",
  "baseline": {
   "items": 408,
@@ -57,7 +57,7 @@
      "item": "Where a problem goes when the person delivering cannot settle it, and how fast",
      "state": "partly",
      "fix": "other-record",
-     "note": "the path and the time are rules of the same policy; handoff.escalations[] records one problem once it has been raised. Part of this is not in the source of this row (how fast a problem must move on or be answered): our own addition.",
+     "note": "the path and the time are rules of the same policy; handoff.escalations[] records one problem once it has been raised. Part of this is not in the source of this row (a time limit in hours or days for answering a problem or passing it on): our own addition.",
      "fields": [
       "policy.rules[].text"
      ],
@@ -79,7 +79,7 @@
      "item": "How often delivery is reviewed against what was promised",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-level.review_cycle holds the rhythm for each promise, and kind internal covers a promise the business makes to itself; one review as it happens is a meeting. Part of this is not in the source of this row (how often delivery is reviewed against the promise): our own addition.",
+     "note": "service-level.review_cycle holds the rhythm for each promise, and kind internal covers a promise the business makes to itself; one review as it happens is a meeting.",
      "fields": [
       "service-level.review_cycle"
      ],
@@ -287,7 +287,7 @@
      "item": "The work each decision starts, who leads it and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "an initiative holds the owner, the end date and the goals it serves. Not in the source of this row: our own element, which starts the work a decision asks for.",
+     "note": "an initiative holds the owner, the end date and the goals it serves. Part of this is not in the source of this row (who leads the work, and any work on services that are not retired): our own element, which starts the work a decision asks for.",
      "fields": [
       "strategic-initiative.name",
       "strategic-initiative.owner",
@@ -485,7 +485,7 @@
      "item": "Who answers for the targets and from what date they apply",
      "state": "held",
      "fix": null,
-     "note": "owner and effective_from, with effective_to when they lapse. Not in the source of this row: our own element, which names an owner and a date.",
+     "note": "owner and effective_from, with effective_to when they lapse. Part of this is not in the source of this row (the date from which the targets apply): our own element, which names an owner and a date.",
      "fields": [
       "service-level.owner",
       "service-level.effective_from"
@@ -698,7 +698,7 @@
      "item": "The suppliers and tools each service cannot be delivered without",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-system holds it in parts[].supplier, parts[].connection, parts[].fixed_asset and parts[].needed_for, which 5.3.1 and 5.3.2 write. Part of this is not in the source of this row (which suppliers and tools the service cannot do without): our own addition.",
+     "note": "service-system holds it in parts[].supplier, parts[].connection, parts[].fixed_asset and parts[].needed_for, which 5.3.1 and 5.3.2 write. Part of this is not in the source of this row (which suppliers the service cannot do without): our own addition.",
      "fields": [
       "service-system.parts[].supplier",
       "service-system.parts[].connection",
@@ -973,7 +973,7 @@
      "item": "Who has to be shown the new way",
      "state": "partly",
      "fix": "other-record",
-     "note": "needs[] names the people who have the gap and actions[] the real task it is practised on",
+     "note": "needs[] names the people who have the gap and actions[] the real task it is practised on. Part of this is not in the source of this row (who has to be shown it): our own addition.",
      "fields": [
       "training-plan.needs[].people[]",
       "training-plan.actions[].practised_on"
@@ -1270,7 +1270,7 @@
      "item": "Who the customer is, who was spoken to and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction.happened_at, party, customer and by hold the exchange. meeting fits worse: its attendees are the business's own people and agents. Part of this is not in the source of this row (who was spoken to and when): our own addition.",
+     "note": "interaction.happened_at, party, customer and by hold the exchange. meeting fits worse: its attendees are the business's own people and agents. Part of this is not in the source of this row (the name of the person the customer spoke to): our own addition.",
      "fields": [
       "interaction.happened_at",
       "interaction.party",
@@ -1418,7 +1418,7 @@
      "item": "Who agreed it and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.provenance.approved_by and decided_at hold it, and decides.path names the forecast it settles. forecast.status approved says that it was agreed, not by whom. Not in the source of this row: our own element, which asks who agreed.",
+     "note": "decision-record.provenance.approved_by and decided_at hold it, and decides.path names the forecast it settles. forecast.status approved says that it was agreed, not by whom. Part of this is not in the source of this row (the names of the people who agreed the forecast, and the date they agreed it): our own element, which asks who agreed.",
      "fields": [
       "decision-record.provenance.approved_by",
       "decision-record.decided_at",
@@ -1712,7 +1712,7 @@
      "item": "How the error is worked out",
      "state": "partly",
      "fix": "other-record",
-     "note": "metric.measurement_function holds the calculation so a reader could repeat it, and unit and sources[] go with it. Part of this is not in the source of this row (the rule for working out the error itself): our own addition.",
+     "note": "metric.measurement_function holds the calculation so a reader could repeat it, and unit and sources[] go with it. Part of this is not in the source of this row (a written formula for the error, including which figure is subtracted from which): our own addition.",
      "fields": [
       "metric.measurement_function",
       "metric.unit",
@@ -1859,7 +1859,7 @@
      "item": "The jobs the plan covers, with what each owes and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "title, start and end name the job and its dates, and deliverables[] holds what is owed in description and by when in due; the activity reads that record and does not write it. Not in the source of this row: our own addition.",
+     "note": "title, start and end name the job and its dates, and deliverables[] holds what is owed in description and by when in due; the activity reads that record and does not write it. Part of this is not in the source of this row (what each job owes and by when): our own addition.",
      "fields": [
       "service-engagement.title",
       "service-engagement.start",
@@ -1943,7 +1943,7 @@
      "item": "The work expected in each period, by service",
      "state": "partly",
      "fix": "add-field",
-     "note": "a forecast of kind demand holds a quantity per period, but lines[].product is a product id and two services can share one product; forecast.lines[] gains offer, a service-offer id. Not in the source of this row: our own addition.",
+     "note": "a forecast of kind demand holds a quantity per period, but lines[].product is a product id and two services can share one product; forecast.lines[] gains offer, a service-offer id. Part of this is not in the source of this row (the amount of work expected for each service in each period): our own addition.",
      "fields": [
       "forecast.lines[].period",
       "forecast.lines[].quantity"
@@ -2272,7 +2272,7 @@
      "item": "Seats standing empty and when each will be filled",
      "state": "partly",
      "fix": "other-record",
-     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date. The drafted job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]",
+     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date. The drafted job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]. Part of this is not in the source of this row (when each empty seat will be filled): our own addition.",
      "fields": [
       "team-plan.roles[].status",
       "team-plan.roles[].needed_by"
@@ -2446,7 +2446,7 @@
      "item": "How the trainer checks the exercise was done right",
      "state": "absent",
      "fix": "add-field",
-     "note": "skill.levels[].description says what the level means but not how it is shown, and training-record.result holds only a score already given. The drafted training-material holds in practice[].sees_by how learners see for themselves whether it came right; it lacks practice[].pass_when, what the trainer looks for. Not in the source of this row: see https://mwc.umn.edu/wp-content/uploads/2023/08/Develop-an-Exercise-Developer-Guide.pdf.",
+     "note": "skill.levels[].description says what the level means but not how it is shown, and training-record.result holds only a score already given. The drafted training-material holds in practice[].sees_by how learners see for themselves whether it came right; it lacks practice[].pass_when, what the trainer looks for. Part of this is not in the source of this row (a model answer or measure for judging the exercise right): see https://mwc.umn.edu/wp-content/uploads/2023/08/Develop-an-Exercise-Developer-Guide.pdf.",
      "fields": [],
      "holder": null
     },
@@ -2454,7 +2454,7 @@
      "item": "The questions trainees usually ask, with answers",
      "state": "partly",
      "fix": "other-record",
-     "note": "knowledge-article holds one question with its answer, and audience internal keeps it inside the team. Not in the source of this row: see https://mwc.umn.edu/wp-content/uploads/2023/08/Develop-an-Exercise-Developer-Guide.pdf.",
+     "note": "knowledge-article holds one question with its answer, and audience internal keeps it inside the team. Part of this is not in the source of this row (the usual questions themselves, written out with their answers): see https://mwc.umn.edu/wp-content/uploads/2023/08/Develop-an-Exercise-Developer-Guide.pdf.",
      "fields": [
       "knowledge-article.issue",
       "knowledge-article.resolution",
@@ -2476,7 +2476,7 @@
      "item": "Where the guide is kept, and what it was built from so it is redone when the service changes",
      "state": "partly",
      "fix": "other-record",
-     "note": "artifact holds the format, the place and each source record with its hash, so a guide whose service or procedure has moved is flagged stale; knowledge-article.review_due covers one answer, not the guide. Not in the source of this row: our own addition.",
+     "note": "artifact holds the format, the place and each source record with its hash, so a guide whose service or procedure has moved is flagged stale; knowledge-article.review_due covers one answer, not the guide. Part of this is not in the source of this row (where the guide is kept, and when it must be redone): our own addition.",
      "fields": [
       "artifact.url",
       "artifact.format",
@@ -2915,7 +2915,7 @@
      "item": "What will change in the training, and who decided",
      "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.answer holds the change chosen, a candidate's patch can make it on the training plan itself, and provenance.approved_by and decided_at say who decided and when. Part of this is not in the source of this row (who decided the change): our own addition.",
+     "note": "decision-record.answer holds the change chosen, a candidate's patch can make it on the training plan itself, and provenance.approved_by and decided_at say who decided and when. Part of this is not in the source of this row (a place in the report that names who decided each change): our own addition.",
      "fields": [
       "decision-record.answer",
       "decision-record.candidates[].patch[].field",
@@ -2954,7 +2954,7 @@
      "item": "The level of service it has to be able to meet",
      "state": "partly",
      "fix": "other-record",
-     "note": "each promised line is in targets[].target as words or in threshold as a figure, and service_hours says when it holds; the plan points at the level and does not copy it. Not in the source of this row: our own addition.",
+     "note": "each promised line is in targets[].target as words or in threshold as a figure, and service_hours says when it holds; the plan points at the level and does not copy it. Part of this is not in the source of this row (the level each key performance indicator has to reach): our own addition.",
      "fields": [
       "service-level.targets[].target",
       "service-level.targets[].threshold.comparison",
@@ -2968,7 +2968,7 @@
      "item": "The outside tools, systems and suppliers it runs on, and who answers for the whole",
      "state": "held",
      "fix": null,
-     "note": "service-system holds it in parts[].connection, parts[].supplier, parts[].needed_for and owner. Not in the source of this row: our own addition.",
+     "note": "service-system holds it in parts[].connection, parts[].supplier, parts[].needed_for and owner. Part of this is not in the source of this row (the outside tools and systems, and who answers for the whole): our own addition.",
      "fields": [
       "service-system.parts[].connection",
       "service-system.parts[].supplier",
@@ -3109,7 +3109,7 @@
      "item": "What is still not ready, who puts it right and what shows it is done",
      "state": "partly",
      "fix": "other-record",
-     "note": "handoff.title, role, status and done_criteria[] carry one piece of work to its end; what is still open is read from the handoffs and not listed again. Part of this is not in the source of this row (who puts each one right, and what shows it is done): our own addition.",
+     "note": "handoff.title, role, status and done_criteria[] carry one piece of work to its end; what is still open is read from the handoffs and not listed again. Part of this is not in the source of this row (who puts each one right): our own addition.",
      "fields": [
       "handoff.title",
       "handoff.role",
@@ -3182,7 +3182,7 @@
      "item": "Where it was done",
      "state": "partly",
      "fix": "other-record",
-     "note": "sales-order.delivery.place names the site the order goes to, and a full address stays outside",
+     "note": "sales-order.delivery.place names the site the order goes to, and a full address stays outside. Part of this is not in the source of this row (where an ordinary visit to one customer took place): our own addition.",
      "fields": [
       "sales-order.delivery.place"
      ],
@@ -3278,7 +3278,7 @@
      "item": "How many visits, sessions or hours of service were delivered as promised",
      "state": "held",
      "fix": null,
-     "note": "service-run holds it in due, ended_at and shortfall. Part of this is not in the source of this row (A count of the service delivered as promised): see https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/service-level-agreement.docx.",
+     "note": "service-run holds it in due, ended_at and shortfall.",
      "fields": [
       "service-run.due",
       "service-run.ended_at",
@@ -3311,7 +3311,7 @@
      "item": "What is being done so it does not happen again, by whom and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "corrective-action.steps[] holds each step with one owner, a due date and the evidence that closes it, and trigger already allows incident. Part of this is not in the source of this row (by whom): our own addition.",
+     "note": "corrective-action.steps[] holds each step with one owner, a due date and the evidence that closes it, and trigger already allows incident. Part of this is not in the source of this row (the named person who does each action): our own addition.",
      "fields": [
       "corrective-action.steps[].step",
       "corrective-action.steps[].owner",
@@ -3335,7 +3335,7 @@
      "item": "What the customer was told, and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction holds a dated outbound message to a customer, with about and outcome. Part of this is not in the source of this row (A record of what was told and on which day): our own addition.",
+     "note": "interaction holds a dated outbound message to a customer, with about and outcome. Part of this is not in the source of this row (the day on which the customer was told): our own addition.",
      "fields": [
       "interaction.customer",
       "interaction.happened_at",
@@ -3381,7 +3381,7 @@
      "item": "What each side has to do under the terms, and by when",
      "state": "partly",
      "fix": "other-record",
-     "note": "contract.terms[] holds each term with the side it binds, who meets it and when it is due; service-engagement.contract points at it, and nothing is copied. Part of this is not in the source of this row (by when): our own addition.",
+     "note": "contract.terms[] holds each term with the side it binds, who meets it and when it is due; service-engagement.contract points at it, and nothing is copied. Part of this is not in the source of this row (the dates for each side's duties under the contract terms): our own addition.",
      "fields": [
       "service-engagement.contract",
       "contract.terms[].text",
@@ -3598,7 +3598,7 @@
      "item": "Which deliverables it touches, and their new dates",
      "state": "held",
      "fix": null,
-     "note": "changes[].deliverables[] names them and deliverables[].due holds the date now in force; the earlier date is read from the record's earlier version. Part of this is not in the source of this row (which deliverables it touches): our own addition.",
+     "note": "changes[].deliverables[] names them and deliverables[].due holds the date now in force; the earlier date is read from the record's earlier version. Part of this is not in the source of this row (a list of the deliverables it touches): our own addition.",
      "fields": [
       "service-engagement.changes[].deliverables[]",
       "service-engagement.deliverables[].due"
@@ -3919,7 +3919,7 @@
      "item": "The pieces of work under each deliverable, in order, with dates",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-solution holds it in steps[].deliverable, steps[].after and steps[].due, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write. Not in the source of this row: our own addition.",
+     "note": "service-solution holds it in steps[].deliverable, steps[].after and steps[].due, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write. Part of this is not in the source of this row (the pieces of work under each deliverable, in order): our own addition.",
      "fields": [
       "service-solution.steps[].deliverable",
       "service-solution.steps[].after",
@@ -4025,7 +4025,7 @@
      "item": "Who at the client has each need",
      "state": "held",
      "fix": null,
-     "note": "customer-requirement holds it in voice. Not in the source of this row: see https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/requirements-document.docx.",
+     "note": "customer-requirement holds it in voice. Part of this is not in the source of this row (which user has which need): see https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/requirements-document.docx.",
      "fields": [
       "customer-requirement.voice"
      ]
@@ -4043,7 +4043,7 @@
      "item": "What each need costs the client today, or what meeting it is worth",
      "state": "held",
      "fix": null,
-     "note": "customer-requirement holds it in worth.statement and worth.amount. Not in the source of this row: our own element, which asks what each need is worth.",
+     "note": "customer-requirement holds it in worth.statement and worth.amount. Part of this is not in the source of this row (what each need costs today, and a worth for each need): our own element, which asks what each need is worth.",
      "fields": [
       "customer-requirement.worth.statement",
       "customer-requirement.worth.amount"
@@ -4532,7 +4532,7 @@
      "item": "What the client must have ready first, and whether it is",
      "state": "held",
      "fix": null,
-     "note": "a readiness line the client has to supply names the deliverable that waits for it, and ready_on is the day it was in place; without one it is not ready yet. Part of this is not in the source of this row (whether the client has it ready): our own addition.",
+     "note": "a readiness line the client has to supply names the deliverable that waits for it, and ready_on is the day it was in place; without one it is not ready yet. Part of this is not in the source of this row (a status for each thing the client must have ready): our own addition.",
      "fields": [
       "service-engagement.readiness[].what",
       "service-engagement.readiness[].by",
@@ -4564,7 +4564,7 @@
      "item": "How it was checked once in place, and what the check said",
      "state": "absent",
      "fix": "add-field",
-     "note": "evidence.results[] holds a check and its result, but evidence.subject.kind has no engagement and gains that kind; deliverables[].evidence stays the client's acceptance, and the drafted system-test is about a system, a device or a release and names no engagement",
+     "note": "evidence.results[] holds a check and its result, but evidence.subject.kind has no engagement and gains that kind; deliverables[].evidence stays the client's acceptance, and the drafted system-test is about a system, a device or a release and names no engagement. Part of this is not in the source of this row (what the check said): our own addition.",
      "fields": [],
      "holder": "evidence"
     },
@@ -4572,7 +4572,7 @@
      "item": "How to go back if it fails, and until when that is possible",
      "state": "held",
      "fix": null,
-     "note": "deliverables[].rollback says how, and until when it is possible. Part of this is not in the source of this row (until when going back is possible): our own addition.",
+     "note": "deliverables[].rollback says how, and until when it is possible. Part of this is not in the source of this row (the date or hour after which going back is no longer possible): our own addition.",
      "fields": [
       "service-engagement.deliverables[].rollback"
      ]
@@ -4658,7 +4658,7 @@
      "item": "What went well and why anything overran",
      "state": "held",
      "fix": null,
-     "note": "review is described as what went well and why anything overran, in prose, which is all this section of the report is. Part of this is not in the source of this row (what went well): our own addition.",
+     "note": "review is described as what went well and why anything overran, in prose, which is all this section of the report is. Part of this is not in the source of this row (a question that asks outright what went well): our own addition.",
      "fields": [
       "service-engagement.review"
      ]
@@ -4742,7 +4742,7 @@
      "item": "Anything credited, refunded or disputed, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). The drafted customer-contract holds a dispute in disputes[], but no credit or refund. Not in the source of this row: our own addition.",
+     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). The drafted customer-contract holds a dispute in disputes[], but no credit or refund. Part of this is not in the source of this row (any credit or refund, and the reason for any dispute): our own addition.",
      "fields": [
       "invoice.status",
       "payment.kind"
@@ -5028,7 +5028,7 @@
      "item": "What is still open, who has it and by when",
      "state": "held",
      "fix": null,
-     "note": "open_items[], the one list the closeout report also reads; an item is open while it has neither done_on nor dropped_because. Not in the source of this row: our own addition.",
+     "note": "open_items[], the one list the closeout report also reads; an item is open while it has neither done_on nor dropped_because. Part of this is not in the source of this row (who has each open item, and by when): our own addition.",
      "fields": [
       "service-engagement.open_items[].item",
       "service-engagement.open_items[].owner",
