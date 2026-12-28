@@ -5,9 +5,11 @@
   ],
   "five_step": "2026-12-17-build-method",
   "decisions": [
-    "EE-557"
+    "EE-557",
+    "EE-698"
   ],
   "no_design": "It adds one rule to the quick check, of the kind the check already has for the design docs, the stack register and the adopted standards. It adds no kind, port, table or screen.",
+  "code_came_first": "The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance test fails without the code, not that it was written first. Files left on the author's machine show that the test was run and failed before the fix; the commit named as `skeleton` was made again after it. It may merge under EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],
