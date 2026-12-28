@@ -210,18 +210,6 @@ const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => 
 };
 
 /**
- * The act of every write of a record type by a program's tasks, or null for a write that carries none. A person's yes may
- * write records of other types (`puts`), and each of those has an act of its own. Pure.
- */
-const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly (Act | null)[] =>
-  Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (Act | null)[] => {
-    if (t.kind === "sources") return typed(t.of).includes(type) ? [null] : [];
-    if (!typed(writesOfTask(t)).includes(type)) return [];
-    if (t.kind !== "person") return [("act" in t && t.act) || null];
-    return [...(typed([t.writes]).includes(type) ? [t.act ?? null] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [x.act] : [])];
-  });
-
-/**
  * Whether a program only ever makes new records of a type: every write of it carries a create act
  * (../engine/program/acts.ts), which leaves a record that is there already as it stands. Pure.
  */
@@ -236,7 +224,10 @@ const ownOnly = (p: Program, type: string, typed: (places: readonly string[]) =>
   p.subject !== undefined && !carried.has(type) && actsOn(p, type, typed).every((act) => act !== null);
 
 /** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
-const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
+const changesOf = (
+  p: Program, type: string,
+  typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>,
+): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
   const any: string[] = [], raised: string[] = [];
   let makes = false;
   for (const act of actsOn(p, type, typed)) {
@@ -443,6 +434,18 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const started = fanOut(written), most = Math.max(...everyAction(written).map((a) => started(a).length));
   yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation, no trigger cycle, no loop across the three causes, no action starts more than ${most} runs against a cap of ${setting.cap}, no unordered writers; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline; ${bare.tasks.length} tasks still write with no act`);
 });
+
+/**
+ * The act of every write of a record type by a program's tasks, or null for a write that carries none. A person's yes may
+ * write records of other types (`puts`), and each of those has an act of its own. Pure.
+ */
+const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly (Act | null)[] =>
+  Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (Act | null)[] => {
+    if (t.kind === "sources") return typed(t.of).includes(type) ? [null] : [];
+    if (!typed(writesOfTask(t)).includes(type)) return [];
+    if (t.kind !== "person") return [("act" in t && t.act) || null];
+    return [...(typed([t.writes]).includes(type) ? [t.act ?? null] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [x.act] : [])];
+  });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(check(process.argv.includes("--fix")));
