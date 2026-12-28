@@ -1,0 +1,24 @@
+{
+  "id": "EE-753",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: somebody who is signed in also has to sign in again before they change who can help them recover their account, and before they start or cancel a recovery. This settles the point EE-737 left open, and adds these acts to the list in its rule 1. They were on the list in EE-342 already, so what is asked at these acts doesn't change.\n\nWhat the agents add, and Torian has not answered by itself: starting a recovery asks for this only from somebody who is signed in. Somebody who has lost their way in cannot sign in, and gets back in as EE-737, rule 2, says.\n\nNot built: signing in again at these acts.",
+  "why": "EE-737 kept both acts asking for a fresh check until Torian had answered on them. On 2026-12-28 at 08:51Z the agent asked, with yes recommended: \"Signing in again: should it also be asked before changing who can help you recover your account, and before starting or cancelling a recovery?\" (cmsg_01TRojivaFzywKqAKrsycdv8TenGrjbkHDmrMQn9o6RpvF). At 14:37Z a list named it among the questions still open: \"Questions 51 to 54\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). Torian answered at 15:23Z: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-342",
+    "EE-737"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody who is signed in changes who can help them recover their account, or starts or cancels a recovery, without signing in again.",
+    "owner": "F-master"
+  }
+}

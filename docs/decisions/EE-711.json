@@ -1,0 +1,45 @@
+{
+  "id": "EE-711",
+  "date": "2026-12-28",
+  "decision": "The go-to-market record (`validation-go-to-market`) is dropped. The gate at the end of Discovery asks for 5 conversations through one channel, and the gate at the end of Beachhead for 10 active customers won the same way.\n\nWhat Torian agreed: dropping the record, and the two numbers.\n\nWhat the agents added, and Torian has not answered by itself: (1) The launch's marketing plan, written by 'Develop go-to-market strategy' (3.3.8) and approved by a person, holds what the record held, the path and the motion among it. (2) Both numbers are counted from records on every read and never stored. (3) In Discovery a shortfall is named as an open risk and holds nothing; in Beachhead it holds the gate, once a business has turned its gates on. (4) A founder can change both numbers, or go on with a reason that is kept. (5) What counts as one conversation: one person who fits the first customer profile, held with their consent.\n\nThis narrows EE-026, which gave the go-to-market part of the validation score a record type of its own, and changes the proposal in EE-040, which read from it whether a customer can be reached. EE-028's path is read from the marketing plan.\n\nStill open: how the go-to-market part of the validation score is worked out without the record, and what happens to such a record a person already wrote by hand. A design answers both before the type is removed.\n\nNot built: all of it. Until it is, the gates read the old record.",
+  "why": "The phases ask for a record that no process writes. On 2026-12-27 at 22:12Z the agent asked as question 33: \"may we drop the go-to-market record, which nothing writes? Discovery would then ask for 5 conversations through one channel, and Beachhead for 10 active customers won the same way.\" (cmsg_01TRojivaFzywKqAKrsycdv84ii86TJzWEL8LDvEy2kByN). On 2026-12-28 at 05:51Z the agent listed what was open: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). On 2026-12-28 at 08:14Z the agent pointed Torian to that list: \"from 11:53 PM is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nThe Marketing and Sales view and the Strategy view already drop the reads of this record, because nothing produces it. The five is the agents' judgment: no source was found that gives a number for a channel. The ten follows practitioners' advice to founders to win about the first ten customers themselves, and not a study. Both sit on the scale of EE-156, where a gate item asks for a level of evidence.",
+  "status": "in-force",
+  "related": [
+    "EE-026",
+    "EE-028",
+    "EE-040",
+    "EE-156",
+    "EE-157"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/phases/gate-policies.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/need-now.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-validation.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-3-marketing-and-sales-apqc-3-0/contract.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A new process, gate or document reads or writes `validation-go-to-market`; or a change to the gates asks for other numbers than 5 conversations through one channel and 10 active customers won the same way without a newer decision; or this decision is cited for one of the points the agents added as if Torian had answered it.",
+    "owner": "F-master"
+  }
+}
