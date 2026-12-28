@@ -7,14 +7,14 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Request, Run and Register lifecycle shapes and on the decision model; proof: the placement theorems in Lean |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 4.0 Manage Supply Chain for Physical Products, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -78,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business gets what it sells made, bought, held and moved, at the cost and time it promised. | Goals and the budget, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. | Decisions and their states: `B6:decision`. |
+| Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 13 record types owned at 4.0 or at a process group, and Supply chain's policies and controls, owned at the venture (the contract page, "Owners placed by T5 and T8"). | The bill of materials from Products; sales orders, recalls and return authorisations; policy and control kinds: `C2.11:policy`, `C2.11:control`. |
 | Derivation | Computed: the switch's proposal, stock position, available to promise, supplier performance, landed cost and the others on the contract page. Compiled: the master production schedule and the quality specification. | The one forecast, Finance's. |
@@ -120,9 +120,9 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`approve`, `start`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
-The schemas still open the draft events and `start` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -226,7 +226,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Risk and compliance view | Owner of risks, obligations, corrective actions and the continuity plan (`C2.11:corrective-action`, `C2.11:continuity-plan`); the policy and control kinds sit there, and their owner is the venture (`C2.11:policy`, `C2.11:control`). |
 | The External relationships view | Sends purchase orders and specifications, and compiles supplier contracts with the other contracts (`C2.12:contract`). |
 | The venture view | Rules R1 to R10; R7 keeps one forecast. |
-| The ownership view | Master records and folders for each record type. |
+| The ownership view | Where the records live for each record type. |
 | The Service delivery view | Uses the same product form for its own switch, and the same rule: code proposes, a person switches on. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
@@ -235,7 +235,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves or fulfils a requisition; code drafts and submits | holds |
-| Request-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for procurement plans | holds |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla), Run-design.cfg | the same rule for production orders and shipments | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for lots and inventory items | holds |
@@ -300,10 +300,10 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a changed record schema gets a new version and a migration (item 11 of each contract in [`kinds/`](kinds/), [D11](../D11-build-readiness/README.md)) |
-| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes |
+| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes; decided: the order is marked for a second look and its approval stands until a person decides (EE-593) |
 | 3 | answered | a workflow run of the writing process starts each draft ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)), and no element runs before a person switches it on ([Scenario 2](#scenario-2-a-person-switches-supply-chain-on)); no kind starts itself |
 | 4 | answered | a missing input is a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start` |
+| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start`; decided: the approver is reminded before the date it is needed, and nothing is approved by itself (EE-593) |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves every commitment ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)) |
 | 8 | answered | one model step per draft, inside its workflow run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |

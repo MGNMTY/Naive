@@ -1,0 +1,23 @@
+{
+  "id": "EE-684",
+  "date": "2026-12-27",
+  "decision": "One line of the locked security test of the Postgres store may change: the test says that it is Naive's own code before it looks at the data. The attacks it tries stay as they are, and all of them are still tested. This covers that one line and nothing else in the test. Not on main: the store and its test wait in open pull requests.",
+  "why": "Torian was asked on 2026-12-27 at 17:09Z as number 1 of ten, with a yes recommended to all: \"**Security test:** may one line change, so the test says it's Naive's own code before it looks at the data? All 35 attacks are still tested.\" (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). The store makes even the owner of the database keep the reading rules, so the test could no longer read what it had to look at. The change does not stop somebody who has stolen the owner's password.",
+  "status": "in-force",
+  "related": [
+    "EE-678"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The security test changes in more than that one line, or tries fewer attacks than before.",
+    "owner": "F-master"
+  }
+}

@@ -16,7 +16,7 @@ Moved word for word from section White box (subsection 8) of [C5 Channels, activ
 | Handle link | A kind: proposed, verified, rejected (new table) |
 | Channel policy | A kind shaped like the permission: drafted, active, superseded, tighten only |
 | Question cluster | A derived kind: below the line, frequent, raised, answered |
-| Knowledge article (internal, capabilities) and help article (customer-facing, Customer service) | Kinds from the shared document lifecycle (split decided 12:49Z) |
+| Knowledge article (Capabilities; Customer service writes the ones customers read) | One kind from the shared document lifecycle, marked with who may read it (EE-611, which replaces the split decided 12:49Z) |
 | Consent | A kind: granted, withdrawn (absorbing); a new grant is a new node (new table) |
 | Capability (manifest entry) | A kind of the Naive platform: declared, verified, broken ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)) (confirmed by Torian 04:32Z) |
 

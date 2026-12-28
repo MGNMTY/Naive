@@ -260,7 +260,7 @@ sequenceDiagram
 | Effects | `runEngine` and `noteRunWait` are Effect programs in `durable.ts`. `ownersOf`, `isLive`, `activitiesOf` and the due rule are pure. |
 | Derivation | The intake, the owners and the due subjects are computed on every read. None is stored. |
 | Authority | A person's answer goes through the door as now, and covers only the subject it names. |
-| Observation | Every run line carries `run`, `started` and `for`. The open run's file says what it waits on and since when. When the kernel's timeline lands, that file becomes the `waiting` event on the run's node. |
+| Observation | Every run line carries `run`, `started` and `for`. The open run's file says what it waits on and since when. |
 | Purpose | None. Order among due subjects stays the order given. Ranking them belongs to the priority design. |
 
 ## Gap table
@@ -277,7 +277,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for a program that 
 | 6 | answered | a second trigger joins the open run, and a second answer is refused: [PS-1 and PS-6](#rules) |
 | 7 | answered | an answer covers one subject only, so a wrong one reaches nobody else: [Authority](#the-eight-aspects) |
 | 8 | answered | at most one open run for each live record, each under the budget rule of [run lifecycle, 8.4](run-lifecycle.md#84-the-other-rules) |
-| 9 | answered | nothing new leaves the business; a send holds until a person approves it: [Authority](#the-eight-aspects) |
+| 9 | answered | nothing new leaves the business; a send holds until a person approves it or a limit allows it: [Authority](#the-eight-aspects) |
 | 10 | answered | one claim for each run, and one store for each run: [PS-1 and PS-7](#rules), model config `sr-second` |
 | 11 | answered | the run of a subject that ended closes, is recorded as skipped, and its question goes: [PS-9](#rules) |
 | 12 | answered | code starts the runs, and only a person answers what a run or the loop asks: [PS-6 and PS-10](#rules) |
