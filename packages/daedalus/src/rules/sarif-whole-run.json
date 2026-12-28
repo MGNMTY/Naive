@@ -30,6 +30,7 @@
     "daedalus:ledger-shape",
     "daedalus:lost-sentences",
     "daedalus:not-built",
+    "daedalus:only-shrinks",
     "daedalus:owed-names",
     "daedalus:placement",
     "daedalus:preflight",
