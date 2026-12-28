@@ -128,7 +128,7 @@ The Owner column follows the re-derivation: a record type with writers in more t
 
 Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, and the new `time-entry` (Open work).
 
-A person commits the budget. In the code, Finance's agent can change it with no person: holding that change for a person is not built (owner F-master).
+A person commits the budget. A change to it by Finance's agent waits for a person, and the budget stays as it was until then (`packages/naive/src/router/budget-held-test.ts`).
 
 ## Runtime view
 
