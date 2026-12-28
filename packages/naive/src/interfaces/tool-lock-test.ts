@@ -252,6 +252,9 @@ await test("TN-5: naive agent run and the workflow runner refuse a worker on a l
 const ask = (over: { actor?: string; acting?: boolean; projector?: boolean; route?: string; table?: string } = {}) =>
   runSync(prerequisiteOfWriteEffect({ dir, r: { route: over.table ?? "strategy/icp/[id]" }, route: over.route ?? "strategy/icp/primary", ...over }));
 
+// No process Naive ships waits for a test plan as a whole (EE-700), so this business says for itself that 1.2.8 does.
+write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: AT }, workflows: { "strategy/1.2.8": { records: ["strategy/pre-registration"] } } } });
+
 await test("TN-5: a worker's write to a route only locked programs write is refused, naming the program, the tool and who opens it", () => {
   connect(null);
   const refusal = ask({ actor: "agent" })?.refusal;
@@ -274,7 +277,7 @@ await test("TN-5: the lock binds no person, no projection, no decision and no ha
 await test("TN-5: a write is open once one program that writes the route has its ground and is not locked", () => {
   connect(null);
   assert.equal(ask({ actor: "agent" })?.refusal?.gate_rule, "tool-lock");
-  write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: AT }, workflows: { "strategy/1.2.8": { off: ["meeting strategy/1.1.1", "record strategy/pre-registration"] } } } });
+  write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: AT }, workflows: { "strategy/1.2.8": { records: ["strategy/pre-registration"], off: ["record strategy/pre-registration"] } } } });
   assert.equal(ask({ actor: "agent" }), null);
 });
 
