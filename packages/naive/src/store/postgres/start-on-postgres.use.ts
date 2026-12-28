@@ -1,5 +1,5 @@
 // The records of a business are on Postgres. A founder starts wherever their own records let them, as in a folder
-// (./start-anywhere.use.ts). A strategy document is drafted at any time and goes live only once there is a test plan, also
+// (../../functions/start-anywhere.use.ts). A strategy document is drafted at any time and goes live only once there is a test plan, also
 // when the write is sent past Naive.
 //   node packages/daedalus/src/groundwork/run-use.ts <this file> --write
 // Signing up on Postgres is not built, so the business, its own record and its founder's two keys are put there first. No
@@ -7,12 +7,12 @@
 import { PgClient } from "@effect/sql-pg";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import { CannotRun } from "../core/effect/errors.ts";
-import { NodeFs } from "../core/effect/fs.ts";
-import { makeJobTables } from "../store/postgres/jobs.ts";
-import { found, makeTables } from "../store/postgres/tables.ts";
+import { CannotRun } from "../../core/effect/errors.ts";
+import { NodeFs } from "../../core/effect/fs.ts";
+import { makeJobTables } from "./jobs.ts";
+import { found, makeTables } from "./tables.ts";
 
-const NAIVE = ["node", new URL("../interfaces/cli/naive.ts", import.meta.url).pathname] as const;
+const NAIVE = ["node", new URL("../../interfaces/cli/naive.ts", import.meta.url).pathname] as const;
 const FOUNDER = "test-key-founder", AI = "test-key-founders-ai";
 const process = (id: string): readonly string[] => ["env", `NAIVE_KEY=${FOUNDER}`, ...NAIVE, "process", id];
 /** One question to the database, signed in with this key. */

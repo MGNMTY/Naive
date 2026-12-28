@@ -1,6 +1,6 @@
 # On Postgres too, any process starts as soon as its own records are there, and a strategy document goes live only once there is a test plan
 
-Who: a test founder whose business is kept on Postgres. Code at `b7c8c47c5e`, with changes not committed, on 2026-12-28. Every step went as it should.
+Who: a test founder whose business is kept on Postgres. Code at `8228806ce6`, with changes not committed, on 2026-12-28. Every step went as it should.
 
 ## 1. I start with a customer's problem, and it asks me about it
 
@@ -8,7 +8,7 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 6.2.2
-Question 67qdy. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.
+Question 9v4ph. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.
 
   The support case is not written down yet, and only a person can give the first one.
 
@@ -21,8 +21,8 @@ Question 67qdy. Manage customer service problems, requests, and inquiries (6.2.2
     summary (needed): What the customer needs, in a sentence, with no personal details
     status (needed)
 
-  naive process yes 67qdy --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
-  naive process no 67qdy --by <you>   if you do not have it yet
+  naive process yes 9v4ph --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
+  naive process no 9v4ph --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -43,7 +43,7 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.4
-Question 47n6j. Establish strategic vision (1.1.4). Asked on 28 December 2026.
+Question mksdz. Establish strategic vision (1.1.4). Asked on 28 December 2026.
 
   The problem is not written down yet, and only a person can give the first one.
 
@@ -53,19 +53,19 @@ Question 47n6j. Establish strategic vision (1.1.4). Asked on 28 December 2026.
     statement (needed): The problem in the words of the people who have it
     segment (needed): Who has it, specifically enough to find them
 
-  naive process yes 47n6j --by <you> --set statement="..." --set segment="..."
-  naive process no 47n6j --by <you>   if you do not have it yet
+  naive process yes mksdz --by <you> --set statement="..." --set segment="..."
+  naive process no mksdz --by <you>   if you do not have it yet
 
-Question 7rnet. Establish strategic vision (1.1.4). Asked on 28 December 2026.
+Question wxj3e. Establish strategic vision (1.1.4). Asked on 28 December 2026.
 
   The constraints is not written down yet, and only a person can give the first one.
 
   Waiting for it: Define the strategic vision.
 
-  naive process yes 7rnet --by <you>
-  naive process no 7rnet --by <you>   if you do not have it yet
+  naive process yes wxj3e --by <you>
+  naive process no wxj3e --by <you>   if you do not have it yet
 
-Question 48h7n. Establish strategic vision (1.1.4). Asked on 28 December 2026.
+Question nbhhv. Establish strategic vision (1.1.4). Asked on 28 December 2026.
 
   The vision is not written down yet, and only a person can give the first one.
 
@@ -74,8 +74,8 @@ Question 48h7n. Establish strategic vision (1.1.4). Asked on 28 December 2026.
   What it needs:
     statement (needed): The vision in one sentence, as it is printed
 
-  naive process yes 48h7n --by <you> --set statement="..."
-  naive process no 48h7n --by <you>   if you do not have it yet
+  naive process yes nbhhv --by <you> --set statement="..."
+  naive process no nbhhv --by <you>   if you do not have it yet
 (exit 5)
 ```
 

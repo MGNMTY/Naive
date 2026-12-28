@@ -2,9 +2,9 @@
   "use": "start-on-postgres",
   "who": "a test founder whose business is kept on Postgres",
   "wants": "On Postgres too, any process starts as soon as its own records are there, and a strategy document goes live only once there is a test plan",
-  "commit": "b7c8c47c5efa929e723629142fc7ebe80df8de69",
+  "commit": "8228806ce6e7ff4def17235d0800a86003bd8d98",
   "changed": true,
-  "at": "2026-12-28T09:06:11.690Z",
+  "at": "2026-12-28T15:31:10.807Z",
   "steps": [
     {
       "step": "Type",
@@ -16,7 +16,7 @@
       ],
       "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 6.2.2",
       "exit": 5,
-      "saw": "Question 67qdy. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.\n\n  The support case is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze problems, requests, and inquiries.\n\n  What it needs:\n    opened (needed): When the customer made contact\n    channel (needed)\n    kind (needed): complaint: an expression of dissatisfaction that needs a response (ISO 10002); a person closes it\n    summary (needed): What the customer needs, in a sentence, with no personal details\n    status (needed)\n\n  naive process yes 67qdy --by <you> --set opened=\"...\" --set channel=\"...\" --set kind=\"...\" --set summary=\"...\" --set status=\"...\"\n  naive process no 67qdy --by <you>   if you do not have it yet",
+      "saw": "Question 9v4ph. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.\n\n  The support case is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze problems, requests, and inquiries.\n\n  What it needs:\n    opened (needed): When the customer made contact\n    channel (needed)\n    kind (needed): complaint: an expression of dissatisfaction that needs a response (ISO 10002); a person closes it\n    summary (needed): What the customer needs, in a sentence, with no personal details\n    status (needed)\n\n  naive process yes 9v4ph --by <you> --set opened=\"...\" --set channel=\"...\" --set kind=\"...\" --set summary=\"...\" --set status=\"...\"\n  naive process no 9v4ph --by <you>   if you do not have it yet",
       "missing": []
     },
     {
@@ -42,7 +42,7 @@
       ],
       "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.4",
       "exit": 5,
-      "saw": "Question 47n6j. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes 47n6j --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no 47n6j --by <you>   if you do not have it yet\n\nQuestion 7rnet. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The constraints is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  naive process yes 7rnet --by <you>\n  naive process no 7rnet --by <you>   if you do not have it yet\n\nQuestion 48h7n. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The vision is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Communicate strategic vision to stakeholders.\n\n  What it needs:\n    statement (needed): The vision in one sentence, as it is printed\n\n  naive process yes 48h7n --by <you> --set statement=\"...\"\n  naive process no 48h7n --by <you>   if you do not have it yet",
+      "saw": "Question mksdz. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes mksdz --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no mksdz --by <you>   if you do not have it yet\n\nQuestion wxj3e. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The constraints is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  naive process yes wxj3e --by <you>\n  naive process no wxj3e --by <you>   if you do not have it yet\n\nQuestion nbhhv. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The vision is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Communicate strategic vision to stakeholders.\n\n  What it needs:\n    statement (needed): The vision in one sentence, as it is printed\n\n  naive process yes nbhhv --by <you> --set statement=\"...\"\n  naive process no nbhhv --by <you>   if you do not have it yet",
       "missing": []
     },
     {
