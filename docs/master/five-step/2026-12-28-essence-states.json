@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-28-essence-states",
+  "date": "2026-12-28",
+  "about": "A thing with named states, each a checklist, in the words and shapes of OMG Essence 1.2 (EE-727), with the chart generated from the same definition and held equal by a test. The rest of the waiting work is to be tracked on it. Question: where does a state worked out from checklists live so that both Daedalus and the runner can use it? In the statechart package, which both already import and which imports nothing of the repository. Delete: nothing. Simplify: no new chart code, the chart is built with chartOf and run with macrostep. Accelerate: it stands alone and waits for no other build. Automate: the test runs every way the checklists can stand from every start. Not built: no kind or check uses it yet, and nothing puts a change of state on the timeline.",
+  "lines": [
+    {
+      "paths": "packages/statechart/src/alpha.ts",
+      "verdict": "add",
+      "why": "The definition (Alpha, AlphaState, Checkpoint), the state worked out on every read, what stands in the way of a state, the faults of a definition, and the generated chart."
+    },
+    {
+      "paths": "packages/statechart/src/alpha-test.ts",
+      "verdict": "add",
+      "why": "Its acceptance test, written before the module."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the new test."
+    },
+    {
+      "paths": "packages/statechart/README.md",
+      "verdict": "keep",
+      "why": "One row names the new module and its test."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__statechart__README.md.json",
+      "verdict": "add",
+      "why": "The owner of the README's line saying no kind uses the module yet."
+    },
+    {
+      "paths": "docs/master/builds/essence-states.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}
