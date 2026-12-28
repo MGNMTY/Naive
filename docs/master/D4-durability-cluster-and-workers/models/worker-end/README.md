@@ -27,5 +27,5 @@ The model has tokens only. A worker's signing keys are taken by the same step un
 - [Revoking holds the lock from its read to its write](../../../../../packages/naive/src/platform/worker-tokens.ts#L133-L139): the constant `Locked`.
 - [Issuing asks whether the worker is live under the same lock](../../../../../packages/naive/src/platform/worker-tokens.ts#L120-L130): the actions `Ask` and `Give`.
 - [The expiry sweep finishes an end that was killed](../../../../../packages/naive/src/engine/agents/workers.ts#L615-L616): the action `Sweep`.
-- [The router writes a worker's record only over the version it judged](../../../../../packages/naive/src/router/router.ts#L739-L743): the constant `Compared`.
+- [The router writes a worker's record only over the version it judged](../../../../../packages/naive/src/router/router.ts#L740-L744): the constant `Compared`.
 - [`worker-end-test.ts`](../../../../../packages/naive/src/interfaces/tests/worker-end-test.ts) kills and races real processes over a real business folder.
