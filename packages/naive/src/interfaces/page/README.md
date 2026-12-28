@@ -9,23 +9,33 @@ A harness shows its link, `/q/<question>` ([`ask-person.ts`](../mcp/ask-person.t
 Everything is kept in Postgres.
 
 The link carries no right of its own.
-Signing in lets a person read what waits for them, in all their businesses, and nothing of anybody else.
-Each answer asks for the passkey again, and the passkey signs that exact answer to that exact sight of the question, so an assistant that holds a signed-in browser answers nothing.
+Signing in lets a person read what waits for them, in all their businesses, and answer it, and nothing of anybody else.
+
+An answer counts as a person's when it comes from this page, in their own live sign-in, and their role in that business allows it.
+The page keeps it with the sign-in it came from and the question as the server showed it.
+These are refused:
+
+- an answer after signing out, after the sign-in's 12 hours, after an hour without use, or after the person's role ended, also when the page was open before;
+- an answer sent from another site;
+- an assistant's own key;
+- an answer to a question that changed since it was shown.
+
+An assistant that drives the person's own signed-in browser can press yes, and nothing here stops it.
+What to do about that is an open question for a person to decide.
 
 ```mermaid
 stateDiagram-v2
     [*] --> open: a run asks
-    open --> asked: a button is pressed
-    asked --> open: no touch in 5 minutes
-    asked --> signed: the passkey signs this answer
-    signed --> taken: the run records it as the person
-    signed --> not_taken: it changed, was answered elsewhere, or was sent back
+    open --> kept: a button is pressed in a live sign-in
+    kept --> taken: the run records it as the person
+    kept --> not_taken: it changed, was answered elsewhere, or was sent back
     not_taken --> open: it still waits
     taken --> [*]
 ```
 
 A mail that Naive wrote as a draft waits here too, at `/m/<mail>`, in the same list as the questions.
-The page reads it back from Gmail each time and shows from whom, to whom, the subject and every word, in a frame of its own.
+An answer to it is kept with the sign-in it came from and a hash of the mail, and never with its words.
+The page reads the mail back from Gmail each time and shows from whom, to whom, the subject and every word, in a frame of its own.
 A yes covers all of that mail: when anything in it changes, Naive does not send it and it waits here again.
 A no deletes the draft.
 
@@ -76,14 +86,14 @@ The country is asked with the business's legal details.
 
 | Path | Holds |
 |---|---|
-| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of what was signed, the role `naive_page`, and the two functions that give a first link and a person's keys. |
+| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of the answers, the role `naive_page`, and the two functions that give a first link and a person's keys. |
 | [`sign-in.ts`](./sign-in.ts) | Better Auth and its passkeys on Postgres (EE-363). |
-| [`statement.ts`](./statement.ts) | The words a passkey signs, and what the browser and the server say to each other. |
+| [`statement.ts`](./statement.ts) | What the browser and the server say to each other, and what is kept of an answer. |
 | [`view.ts`](./view.ts) | A question in plain words. |
-| [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
+| [`answers.ts`](./answers.ts) | Look, answer, and what came of an answer. |
+| [`who.ts`](./who.ts) | Who is signed in, and the short keys that open their businesses. |
 | [`accounts.ts`](./accounts.ts) | `/accounts/gmail`: a person connects their own Gmail, sees which mailbox it is, and disconnects it. |
 | [`mails.ts`](./mails.ts) | `/m/<mail>`: a person reads a mail that waits in their own Gmail as its reader will get it, and says yes or no to exactly that. |
-| [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer, for an account and for a mail. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`sign-up.ts`](./sign-up.ts), [`sign-up.sql`](./sign-up.sql) | Signing up: the code, who is coming, letting them in, and starting the first process. |
 | [`post.ts`](./post.ts) | The letters that signing up sends, and where they go. |
@@ -101,19 +111,21 @@ The country is asked with the business's legal details.
 - `node packages/naive/src/interfaces/tests/page-test.ts` runs the real MCP server, the real process 1.1.1 and the page on a local Postgres, and opens it in Chromium with a virtual passkey.
   With `--pictures <folder>` it keeps a picture of each screen.
 - `node packages/naive/src/interfaces/tests/page-gmail-test.ts` connects a Gmail on the page, with [a stand-in for Nango and Google](../../engine/connections/nango-for-tests.ts).
-  No real account has signed in here yet.
+  No real account has signed in through this page yet.
 - `node packages/naive/src/interfaces/tests/page-mail-test.ts` reads, agrees to and turns down mails on the page, with the same stand-in.
   It plays the run that writes a draft and sends it.
   No real mailbox has been read here yet.
 - `node packages/naive/src/interfaces/tests/page-sign-up-test.ts` signs founders up on an empty Naive, up to the first question and its answer.
   The mail is a stand-in: the server prints each letter.
-- `node test.ts` runs none of the four, because CI has no Postgres.
+- `node packages/naive/src/interfaces/tests/page-sign-up-opens-test.ts` tries, for a business that just began, 25 writes that a business folder refuses.
+- All five need [Postgres 18](../../store/postgres/README.md) and Chromium or Chrome.
 
 ## How it connects
 
 - Calls: [`signed-in.ts`](../signed-in.ts) with a short key of the signed-in person, so the tables decide what they see and change, and [`handOver`](../cli/process.ts), which the terminal uses too.
-- Connects accounts through [the connection port](../../engine/connections/README.md). The link to Google holds a secret, so it goes to the browser that signed for it and is not kept.
-- An answer goes on by itself once it is signed.
+- Connects accounts through [the connection port](../../engine/connections/README.md), as the person who is signed in.
+  The link to Google holds a secret, so it goes to the browser that asked for it and is not kept.
+- An answer goes on by itself once it is kept.
   The person may close the page, and `sign_in.answer` keeps what came of it.
 
 ## Not built

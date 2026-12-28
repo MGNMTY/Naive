@@ -12,41 +12,42 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PgClient } from "@effect/sql-pg";
-import { Effect, Layer, Redacted } from "effect";
+import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../../../core/effect/fs.ts";
-import { ModelFake } from "../../../../core/effect/model.ts";
+import { runPromise } from "../../../../core/effect/run.ts";
 import { program as external } from "./program.ts";
-import { engine, JobsDatabase, makeJobTables } from "../../../../store/postgres/jobs.ts";
-import { Records, RecordsLive } from "../../../../store/postgres/records.ts";
+import { makeJobTables } from "../../../../store/postgres/jobs.ts";
 import { found, makeTables } from "../../../../store/postgres/tables.ts";
-import { onPostgres } from "../../../../engine/program/postgres-keeper.ts";
+import { signedIn, signOut } from "../../../../interfaces/signed-in.ts";
 import { answerTo, openQuestions } from "../../../../engine/program/questions.ts";
-import { programLayer, runProgram } from "../../../../engine/program/run.ts";
+import { type Started, startRun } from "../../../../engine/program/start.ts";
+import "../../../../router/router.ts";
 
 const me = fileURLToPath(import.meta.url);
 const FOUNDER = "test-key-founder", AI = "test-key-founders-ai", STRANGER = "test-key-stranger", CO = "test-key-co-founder";
 
 /** One program at work: `start` or `ask` or `answer <code> <json>`, as whoever holds the key. Prints what came of it. */
 const child = async ([key, does, code, fill]: readonly string[]): Promise<void> => {
-  const dir = process.env["NAIVE_TEST_DIR"]!, layer = programLayer(external, dir, { model: ModelFake(() => { throw new Error("no model is called before a person has said what is missing"); }) }, engine().pipe(Layer.provide(JobsDatabase), Layer.orDie));
-  const app = RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(process.env["NAIVE_DATABASE_URL"]!), maxConnections: 6 })));
-  const say = (v: unknown): void => { process.stdout.write(`${JSON.stringify(v)}\n`); };
-  const questions = Effect.map(openQuestions(dir), (qs) => qs.map((q) => ({ code: q.code, run: q.run, about: q.asks.kind === "confirm" ? q.asks.record.id : null, fill: q.asks.kind === "confirm" ? q.asks.fill : [], back: q.asks.kind === "confirm" ? q.asks.record.back ?? null : null })));
-  await Effect.runPromise(onPostgres(key!, (who) => Effect.gen(function* () {
+  process.env["NAIVE_KEY"] = key;
+  const say = (v: unknown): void => { process.stdout.write(`\n${JSON.stringify(v)}\n`); };
+  await runPromise(signedIn((dir, who) => Effect.gen(function* () {
+    // No model is called before a person has said what is missing, so none is given an answer here.
+    const saved = {}, questions = Effect.map(openQuestions(dir), (qs) => qs.map((q) => ({ code: q.code, run: q.run, about: q.asks.kind === "confirm" ? q.asks.record.id : null, fill: q.asks.kind === "confirm" ? q.asks.fill : [], back: q.asks.kind === "confirm" ? q.asks.record.back ?? null : null })));
+    const tell = Effect.fnUntraced(function* (ran: Started) { say(ran.kind === "under-way" ? { refused: ran.why } : { outcome: ran.trace.outcome, run: ran.trace.run, questions: yield* questions }); });
     if (does === "ask") return say({ questions: yield* questions });
-    if (does === "start") { const t = yield* runProgram(external, dir); return say({ outcome: t.outcome, run: t.run, questions: yield* questions }); }
+    if (does === "start") return yield* tell(yield* startRun(external, dir, { saved }));
     const q = (yield* openQuestions(dir)).find((x) => x.code === code);
     if (!q) return say({ refused: `no question ${code}` });
-    const t = yield* runProgram(external, dir, { answer: answerTo(q, { answer: "confirm", fill: JSON.parse(fill!) as Record<string, unknown> }, who.person) });
-    return say({ outcome: t.outcome, run: t.run, questions: yield* questions });
-  }).pipe(Effect.provide(layer))).pipe(Effect.provide(app), Effect.scoped, Effect.catch((e) => Effect.sync(() => { say({ refused: (e as { readonly message?: string }).message ?? String(e) }); }))));
+    return yield* tell(yield* startRun(external, dir, { saved, answer: answerTo(q, { answer: "confirm", fill: JSON.parse(fill!) as Record<string, unknown> }, who.person) }));
+  })).pipe(Effect.catch((e) => Effect.sync(() => { say({ refused: e.message }); }))));
+  await signOut();
 };
 type Said = { readonly refused?: string; readonly outcome?: string; readonly run?: string; readonly questions?: readonly { readonly code: string; readonly run: string; readonly about: string | null; readonly fill: readonly string[]; readonly back: string | null }[] };
 
 if (process.argv[2] === "child") { await child(process.argv.slice(3)); process.exit(0); }
 
-const { startPostgres } = await import("../../../../store/postgres/test-server.ts");
+const { startPostgres } = await import("../../../../store/postgres/postgres-for-tests.ts");
 const pg = await startPostgres();
 after(() => { pg.stop(); });
 
@@ -67,12 +68,17 @@ const business = async (more: { readonly co?: boolean } = {}) => {
     return { kill: () => p.kill("SIGKILL"), said: new Promise<Said>((done, fail) => p.on("close", () => { try { done(JSON.parse(out.trim().split("\n").at(-1)!) as Said); } catch { fail(new Error(`it said nothing: ${err.slice(-2000)}`)); } })) };
   };
   const rows = <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q)));
-  return { dir, begin, does: (...args: readonly string[]) => begin(...args).said, rows };
+  /** Ends every connection to the database, and with `shut` lets no new one in. */
+  const cut = async (shut: boolean) => {
+    await pg.sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(`alter database ${db} allow_connections ${!shut}`)));
+    await pg.sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${db}`));
+  };
+  return { cut, dir, begin, does: (...args: readonly string[]) => begin(...args).said, rows };
 };
 /** Words for every field a question wants. TEST ONLY. */
 const words = (fill: readonly string[], tag = ""): string => JSON.stringify(Object.fromEntries(fill.map((k) => [k, k === "jobs" ? [`TEST ONLY ${k}${tag}`] : k === "primary" ? true : `TEST ONLY ${k}${tag}`])));
 
-describe("process 1.1.1 on Postgres", { concurrency: 3 }, () => {
+describe("process 1.1.1 on Postgres", { concurrency: 2 }, () => {
   test("it waits on what is missing, and another program finds the same questions of the same run", async () => {
     const b = await business(), first = await b.does(FOUNDER, "start");
     assert.equal(first.outcome, "waiting", JSON.stringify(first));
@@ -134,5 +140,25 @@ describe("process 1.1.1 on Postgres", { concurrency: 3 }, () => {
     };
     for (const pair of [[0.3, 0.4], [0.5, 0.6], [0.65, 0.7], [0.75, 0.8], [0.9, 1]]) await Promise.all(pair.map(once));
     t.diagnostic(left.join("; "));
+  });
+
+  for (const shut of [false, true]) test(`the database ${shut ? "goes away" : "drops every connection"} in the middle of an answer: the program ends by itself, and the next goes on with one record`, async (t) => {
+    const ends: string[] = [];
+    await Promise.all([600, 1100, 1700, 2400].map(async (ms) => {
+      const b = await business(), first = await b.does(FOUNDER, "start"), q = first.questions!.find((x) => x.about === "strategy/problem")!, from = performance.now();
+      const cutOff = b.begin(FOUNDER, "answer", q.code, words(q.fill));
+      setTimeout(() => { void b.cut(shut); }, ms);
+      const late = setTimeout(() => { ends.push(`${ms}: HUNG`); cutOff.kill(); }, 45_000), got = await cutOff.said.catch((e: unknown): Said => ({ refused: `CRASHED ${String(e).slice(0, 300)}` }));
+      clearTimeout(late);
+      ends.push(`${ms}: ${Math.round((performance.now() - from) / 1000)} s, ${got.refused ?? got.outcome}`);
+      if (shut) await b.cut(false);
+      let now = await b.does(FOUNDER, "start");
+      const still = now.questions?.find((x) => x.about === "strategy/problem");
+      if (still) now = await b.does(FOUNDER, "answer", still.code, words(still.fill));
+      assert.equal(now.run, first.run, JSON.stringify(now));
+      assert.equal((await b.rows("select 1 from version where type <> 'request'")).length, 1);
+    }));
+    t.diagnostic(ends.join(" | "));
+    assert.ok(ends.every((e) => /(waiting|Try again in a moment)$/.test(e)), ends.join(" | "));
   });
 });

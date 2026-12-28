@@ -6,18 +6,20 @@ import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { PgClient } from "@effect/sql-pg";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import { chromium, type CDPSession, type Page } from "playwright-core";
+import { chromium, type Page } from "playwright-core";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { type Founding, found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { makePageTables } from "../page/tables.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -28,7 +30,7 @@ const ALL = ["read", "write", "approve"] as const;
 const freePort = (): Promise<number> => new Promise((done) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as { port: number }; s.close(() => { done(port); }); }); });
 
 const pg = await startPostgres(), here = "/opt/pw-browsers/chromium", running: ChildProcess[] = [];
-const browser = await chromium.launch(existsSync(here) ? { executablePath: here } : {});
+const browser = await chromium.launch(existsSync(here) ? { executablePath: here } : { channel: "chrome" });
 after(async () => { await browser.close(); for (const c of running) c.kill(); await new Promise((r) => setTimeout(r, 300)); pg.stop(); });
 
 const FOUNDER = { id: "test-founder", name: "Test Founder", role: "founder", key: "test-key-founder", aiKey: "test-key-assistant" };
@@ -65,6 +67,7 @@ const world = async (businesses: readonly Founding[] = [MAGNANIMITY]) => {
     terminal: (args: readonly string[], key = FOUNDER.key) => runs("../cli/process.ts", [empty, ...args], key),
     link: (key: string) => runs("../page/first-passkey.ts", [], key),
     owner: <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q))),
+    asPage: (q: string) => Effect.runPromise(Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(q)).pipe(Effect.provide(PgClient.layer({ url: Redacted.make(pg.url("naive_page", db)), maxConnections: 1 })))),
     /** Magnanimity's harness: the real MCP server, holding the key of the founder's assistant. */
     harness: () => {
       const child = spawn(process.execPath, [at("../mcp/server.ts")], { env: { ...env, NAIVE_KEY: "test-key-assistant", MENTURA_WORKSPACE: empty }, stdio: ["pipe", "pipe", "inherit"] }), lines: Line[] = [];
@@ -85,14 +88,12 @@ type World = Awaited<ReturnType<typeof world>>;
 const browserOf = async (w: World, key: string | null) => {
   const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1280, height: 860 }, timezoneId: "America/New_York" }), page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
-  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   if (key !== null) await add(page, /http\S+/.exec(await w.link(key))![0]);
-  return { page, cdp, authenticatorId };
+  return { page, context };
 };
 const add = async (page: Page, link: string): Promise<void> => { await page.goto(link); await page.getByRole("button", { name: "Add my passkey" }).click(); await page.getByRole("heading", { name: "Your passkey is added" }).waitFor(); };
 const signIn = async (page: Page, url: string): Promise<void> => { await page.goto(url); await page.getByRole("button", { name: "Use my passkey" }).click(); await page.getByRole("button", { name: "Sign out" }).waitFor(); };
-/** Whether whoever is at the device can prove that they are its person. */
-const isThePerson = (cdp: CDPSession, authenticatorId: string, isUserVerified: boolean) => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified });
 const picture = async (page: Page, name: string): Promise<void> => {
   if (!pictures) return;
   const size = page.viewportSize()!;
@@ -124,17 +125,22 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
     await page.getByRole("button", SAVE).waitFor();
     await picture(page, "the-question");
     assert.equal((await byPeople(w)).length, 0, "signing in answers nothing");
+    const box = page.locator("#fields textarea").last(); await box.fill("TEST ONLY: written before");
+    await page.locator("#fields [required]").first().fill("");
     await page.getByRole("button", SAVE).click();
     await page.getByRole("alert").filter({ hasText: "Fill in" }).waitFor();
+    assert.equal(await box.inputValue(), "TEST ONLY: written before", "what they wrote is still there");
     await picture(page, "something-is-missing");
+    assert.equal((await w.owner("select 1 from sign_in.answer")).length, 0);
+    const asked = await page.locator("#asks").innerText();
     await fillNeeded(page, "a made-up");
     await page.getByRole("button", SAVE).click();
     await heading(page, "Your answer is in");
     await picture(page, "answered");
     await h.until((l) => l.method === "notifications/elicitation/complete" && url.endsWith(`/${l.params!.elicitationId!}`));
     assert.deepEqual((await byPeople(w)).map((v) => v.person), [FOUNDER.id], "one record, written by the person");
-    const [kept] = await w.owner<{ statement: string; came: { is: string } }>("select statement, came from sign_in.answer where signed_at is not null");
-    assert.equal(kept!.came.is, "taken"); assert.match(kept!.statement, /TEST ONLY: a made-up/, "what the passkey signed holds the words");
+    const [kept] = await w.owner<{ statement: { shown: { text: string }; person: string }; came: { is: string }; from: boolean }>('select statement, came, exists (select 1 from sign_in."session" s where s."id" = a.session and s."userId" = a.person) as from from sign_in.answer a');
+    assert.equal(kept!.came.is, "taken"); assert.match(JSON.stringify(kept!.statement), /TEST ONLY: a made-up/); assert.equal(kept!.statement.shown.text, asked, "the question is kept as they saw it"); assert.ok(kept!.from, "and the sign-in it came from");
     // The second question, from the list, and then a no.
     await page.getByRole("link", { name: /Magnanimity/ }).first().click();
     await page.getByRole("button", { name: "I do not have it yet" }).click();
@@ -157,28 +163,42 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
     assert.equal((await byPeople(w)).length, 0);
   });
 
-  test("H-9: whoever holds the signed-in browser and is not the person cannot answer, and a signature is good for one answer once", async () => {
-    const w = await world(), url = await firstQuestion(w), { page, cdp, authenticatorId } = await browserOf(w, FOUNDER.key);
-    await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "an assistant's");
-    await isThePerson(cdp, authenticatorId, false);
-    await page.getByRole("button", SAVE).click();
-    await page.getByRole("alert").filter({ hasText: /passkey/ }).waitFor();
-    await picture(page, "no-touch");
-    assert.equal((await byPeople(w)).length, 0);
-    // From inside the page, an assistant asks for one answer to be signed and sends the signature for another.
-    await isThePerson(cdp, authenticatorId, true);
-    const got = await page.evaluate(async (here) => {
-      const send = async (path: string, body: unknown) => { const r = await fetch(`/api/questions/${here}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
-      const { question, seen } = await (await fetch(`/api/questions/${here}`)).json(), changes = question.fields.map((f: { at: string }) => [f.at, "TEST ONLY: words"]);
-      const [no, yes] = [await send("/ask", { answer: "no", changes: [], why: null, seen }), await send("/ask", { answer: "yes", changes, why: null, seen })];
-      const c = (await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(no.body.publicKey) }) as PublicKeyCredential).toJSON();
-      const credential = { id: c.id, rawId: c.rawId, type: c.type, clientExtensionResults: {}, response: { clientDataJSON: c.response.clientDataJSON, authenticatorData: c.response.authenticatorData, signature: c.response.signature } };
-      const other = await send("/answer", { id: yes.body.id, credential }), stale = await send("/ask", { answer: "yes", changes, why: null, seen: "another sight" });
-      const both = await Promise.all([send("/answer", { id: no.body.id, credential }), send("/answer", { id: no.body.id, credential })]);
-      return { other: other.status, stale: stale.status, both: both.map((x) => x.status === 200).sort() };
-    }, url.slice(-5));
-    assert.deepEqual(got, { other: 403, stale: 409, both: [false, true] });
-    assert.equal((await byPeople(w)).length, 0, "only the no that was signed was given");
+  test("H-9: only a live sign-in answers: not after signing out, not after its end or an hour without use, also when the page was open before", async () => {
+    const w = await world(), url = await firstQuestion(w), { page, context } = await browserOf(w, FOUNDER.key), kept = () => w.owner("select 1 from sign_in.answer");
+    const press = async (): Promise<void> => { await page.getByRole("button", SAVE).click(); await page.getByRole("alert").filter({ hasText: "You are signed out" }).waitFor(); await heading(page, "Naive needs you"); assert.equal(await page.locator("#sign-out").isVisible(), false); assert.doesNotMatch(await page.locator("body").evaluate((b) => b.textContent ?? ""), /Magnanimity|problem|customer/i, "nothing of the business is left on the page, shown or hidden"); };
+    await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
+    const other = await context.newPage(); await other.goto(w.origin); await other.getByRole("button", { name: "Sign out" }).click(); await heading(other, "Naive needs you");
+    await press(); await picture(page, "signed-out-meanwhile");
+    await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
+    await w.owner(`update sign_in."session" set "expiresAt" = clock_timestamp() - interval '1 second'`);
+    await press();
+    await signIn(page, url); await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "too late");
+    await w.owner(`update sign_in."session" set "updatedAt" = clock_timestamp() - interval '59 minutes'`);
+    assert.equal(await page.evaluate(() => fetch("/api/questions").then((r) => r.status)), 200, "a use starts the hour again");
+    assert.equal((await w.owner(`select 1 from sign_in."session" where "updatedAt" < clock_timestamp() - interval '1 minute' and "expiresAt" > clock_timestamp()`)).length, 0);
+    await w.owner(`update sign_in."session" set "updatedAt" = clock_timestamp() - interval '61 minutes'`);
+    await press();
+    assert.equal((await byPeople(w)).length + (await kept()).length, 0);
+  });
+
+  test("H-9: no answer from another site, from an assistant's own key, or to another sight of the question, and one press counts once", async () => {
+    const w = await world(), url = await firstQuestion(w), code = url.slice(-5), { page, context } = await browserOf(w, FOUNDER.key);
+    await signIn(page, url); await page.getByRole("button", SAVE).waitFor();
+    const [cookie] = (await context.cookies()).filter((c) => c.name.includes("session_token"));
+    assert.ok(cookie!.httpOnly); assert.equal(cookie!.sameSite, "Strict");
+    const { question, seen } = await page.evaluate(async (at) => (await (await fetch(`/api/questions/${at}`)).json()) as { question: { fields: { at: string }[] }; seen: string }, code);
+    const body = { id: randomUUID(), answer: "yes", changes: question.fields.map((f) => [f.at, "TEST ONLY: words"]), why: null, seen };
+    const send = (headers: Record<string, string>, said: object = body) => fetch(`${w.origin}/api/questions/${code}/answer`, { method: "POST", headers: { "content-type": "application/json", origin: w.origin, ...headers }, body: JSON.stringify(said) }).then((r) => r.status);
+    const own = { cookie: `${cookie!.name}=${cookie!.value}` }, ai = "test-key-assistant";
+    assert.equal(await send({ ...own, origin: "https://elsewhere.example" }), 403, "another site");
+    assert.equal(await send({ authorization: `Bearer ${ai}` }), 401, "an assistant's key");
+    assert.equal(await send({ cookie: `${cookie!.name}=${ai}` }), 401, "an assistant's key as a cookie");
+    assert.equal(await send(own, { ...body, seen: "another sight" }), 409, "a question that changed");
+    assert.equal((await w.owner("select 1 from sign_in.answer")).length, 0);
+    assert.deepEqual(await Promise.all([send(own), send(own)]), [200, 200]);
+    assert.equal(await send(own), 200, "and again later");
+    assert.equal((await byPeople(w)).length, 1); assert.equal((await w.owner("select 1 from sign_in.answer")).length, 1);
+    await assert.rejects(w.asPage(`insert into sign_in.answer (id, business, person, session, code, statement) select gen_random_uuid(), 'magnanimity', 'test-guest', "id", 'aaaaa', '{}' from sign_in."session"`), "the tables keep no answer of somebody whose sign-in it is not");
   });
 
   test("AP-5: a question that was answered in the terminal first takes nothing from the page", async () => {
@@ -240,16 +260,16 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "No", exact: true }).click();
     await page.getByRole("heading", { level: 1 }).filter({ hasText: /Your answer is in/ }).waitFor({ timeout: 60_000 });
     await picture(page, "turned-down");
-    const [kept] = await w.owner<{ statement: string; came: { says: string } }>("select statement, came from sign_in.answer");
-    assert.match(kept!.statement, /"answer":"no"/); console.log(`# it said: ${kept!.came.says}`);
+    const [kept] = await w.owner<{ statement: { answer: string }; came: { says: string } }>("select statement, came from sign_in.answer");
+    assert.equal(kept!.statement.answer, "no"); console.log(`# it said: ${kept!.came.says}`);
     assert.ok(!(await w.terminal([])).includes(`Question ${q.code}.`), "it is not asked any more");
   });
 
   test("an answer whose server was stopped is not lost in silence", async () => {
     const w = await world(), url = await firstQuestion(w), { page } = await browserOf(w, FOUNDER.key), code = url.slice(-5);
     await signIn(page, url); await page.getByRole("button", SAVE).waitFor();
-    // As a server that stopped between the signature and the run would leave it.
-    await w.owner(`insert into sign_in.answer (id, business, person, code, statement, until, passkey, public_key, assertion, signed_at) values (gen_random_uuid(), 'magnanimity', 'test-founder', '${code}', '{}', clock_timestamp(), 'x', 'x', '{}', clock_timestamp() - interval '4 minutes')`);
+    // As a server that stopped between keeping an answer and its run would leave it.
+    await w.owner(`insert into sign_in.answer (id, business, person, session, code, statement, at) values (gen_random_uuid(), 'magnanimity', 'test-founder', 'x', '${code}', '{}', clock_timestamp() - interval '4 minutes')`);
     await w.restart(); await page.reload();
     await page.getByRole("button", SAVE).waitFor(); await fillNeeded(page, "a made-up");
     await page.getByRole("button", SAVE).click(); await heading(page, "Your answer is in");
@@ -258,8 +278,8 @@ describe("a person answers on Naive's page", { concurrency: 3 }, () => {
 
   test("the server refuses other sites, other addresses, and whoever is not signed in, and naive_page reads no record", async () => {
     const w = await world(), post = (path: string, origin: string) => fetch(`${w.origin}${path}`, { method: "POST", headers: { "content-type": "application/json", origin }, body: "{}" }).then((r) => r.status);
-    assert.equal(await post("/api/questions/aaaaa/ask", "https://elsewhere.example"), 403);
-    assert.equal(await post("/api/questions/aaaaa/ask", w.origin), 401);
+    assert.equal(await post("/api/questions/aaaaa/answer", "https://elsewhere.example"), 403);
+    assert.equal(await post("/api/questions/aaaaa/answer", w.origin), 401);
     assert.equal((await fetch(`${w.origin}/api/questions`)).status, 401);
     assert.equal((await fetch(`${w.origin}/api/auth/passkey/list-user-passkeys`)).status, 404);
     assert.match((await fetch(w.origin)).headers.get("content-security-policy")!, /default-src 'none'/);

@@ -53,12 +53,14 @@ create function move_connection(cid text, to_status text) returns void language 
     perform set_config('naive.connecting', '', true);
   end
 $$;
--- A record that says it is connected is one that a person signed in. Whoever writes the record by another way may declare
--- a connection and change what it says, and never its status.
+-- The status of a connection a person was asked to sign in to moves by signing in or by ending it, and never by writing
+-- its record. A connection nobody was asked to sign in to has no account here, so nothing is reached through it, and its
+-- record moves as every record does: an assistant's `connected` waits for a person.
 create function status_guard() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
   declare was text;
   begin
     if new.type <> 'connection' or current_setting('naive.connecting', true) = sealed('connecting ' || new.id) then return new; end if;
+    if not exists (select 1 from account a where a.business = new.business and a.connection = new.id) then return new; end if;
     select coalesce(v.value ->> 'status', 'declared') into was from version v where v.business = new.business and v.type = new.type and v.id = new.id order by v.n desc limit 1;
     if coalesce(new.value ->> 'status', 'declared') <> coalesce(was, 'declared') then
       perform refuse('grants-reach', format('the status of connection %s is moved by signing in or by ending it, never by writing it', new.id));

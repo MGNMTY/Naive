@@ -22,21 +22,20 @@ import { GUEST, OWNER, standIn } from "../../engine/connections/nango-for-tests.
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { Records, RecordsLive } from "../../store/postgres/records.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { firstLink } from "../page/first-passkey.ts";
 import { ServerLive } from "../page/server.ts";
 import { makePageTables } from "../page/tables.ts";
-import { signOut } from "../signed-in.ts";
 
 const wants = process.argv.indexOf("--pictures"), pictures = wants > 0 ? process.argv[wants + 1]! : null;
 if (pictures) mkdirSync(pictures, { recursive: true });
-const pg = await startPostgres(), here = "/opt/pw-browsers/chromium", browser = await chromium.launch(existsSync(here) ? { executablePath: here } : {}), stops: (() => Promise<void>)[] = [];
+const pg = await startPostgres(), here = "/opt/pw-browsers/chromium", browser = await chromium.launch(existsSync(here) ? { executablePath: here } : { channel: "chrome" }), stops: (() => Promise<void>)[] = [];
 after(async () => { await browser.close(); for (const s of stops) await s(); pg.stop(); });
 const freePort = (): Promise<number> => new Promise((done) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as { port: number }; s.close(() => { done(port); }); }); });
 
 const db = await pg.database(), port = await freePort(), origin = `http://localhost:${port}`, url = (role: string) => Redacted.make(pg.url(role, db));
 await pg.sql(db, makeTables.pipe(Effect.andThen(found({
-  business: { id: "test-business", name: "A business (test only)" }, gated: [], rights: { founder: { "*": ["read", "write", "approve"] } },
+  business: { id: "magnanimity", name: "Magnanimity" }, gated: [], rights: { founder: { "*": ["read", "write", "approve"] } },
   people: [["test-founder", "founder"], ["test-cofounder", "founder"]].map(([id, role]) => ({ id: id!, name: `Test person ${id}`, role: role!, key: `key-${id}` })),
 })), Effect.andThen(makePageTables), Effect.provide(NodeFs)));
 await Effect.runPromise(makeJobTables(url("owner")));
@@ -47,7 +46,7 @@ console.error = (...a: unknown[]) => { heard.push(a.join(" ")); log(...a); };
 const server = ManagedRuntime.make(ServerLive({ origin, port, database: url("naive_page"), records: url("naive_app"), secret: Redacted.make("for-this-test-only-and-nowhere-else") }, vendor).pipe(
   Layer.provideMerge(VentureLayer(".")), Layer.provideMerge(ConfigProvider.layer(ConfigProvider.fromUnknown({ NANGO_API_KEY: "test-only-nango-key", NAIVE_DATABASE_URL: Redacted.value(url("naive_app")), NAIVE_JOBS_URL: Redacted.value(url("naive_jobs")) })))));
 await server.runPromise(Effect.void);
-stops.push(() => server.dispose(), signOut);
+stops.push(() => server.dispose());
 const rows = <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q)));
 
 const picture = async (page: Page, name: string): Promise<void> => {
@@ -81,17 +80,17 @@ const signIn = async (id: string) => {
   const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1280, height: 860 } }), page = await context.newPage(), cdp = await context.newCDPSession(page);
   page.setDefaultTimeout(15_000);
   await cdp.send("WebAuthn.enable");
-  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   await page.goto(await Effect.runPromise(firstLink(Redacted.make(`key-${id}`), origin).pipe(Effect.provide(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: url("naive_app"), maxConnections: 1 })))))));
   await page.getByRole("button", { name: "Add my passkey" }).click(); await page.getByRole("heading", { name: "Your passkey is added" }).waitFor();
   await page.getByRole("button", { name: "Use my passkey" }).click(); await page.getByRole("heading", { name: "What waits for you" }).waitFor();
-  return { context, page, isThem: (isUserVerified: boolean) => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified }) };
+  return { context, page };
 };
 const YES = "Yes, send exactly this", NO = "No, delete this draft", ASKS = "Send this mail from your Gmail?";
 const press = (page: Page, name: string) => page.getByRole("button", { name }).click();
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, level: 1 }).waitFor();
 const read = (page: Page) => page.locator("#record").innerText();
-const { page, context, isThem } = await signIn("test-founder");
+const { page, context } = await signIn("test-founder");
 const opens = async (m: { url: string }) => { await page.goto(m.url); await heading(page, ASKS); };
 
 // One after another, because they share one mailbox.
@@ -168,20 +167,37 @@ describe("a founder reads a mail before their yes, on Naive's page", { concurren
     nango.down = false; await opens(m); await press(page, YES); await heading(page, "Your answer is in"); assert.equal(await m.send(), "sent");
   });
 
-  test("without their touch there is no yes, and nobody else in the business sees the mail", async () => {
-    const m = await written(); await opens(m); await isThem(false); await press(page, YES);
-    await page.getByRole("alert").filter({ hasText: "No passkey was used" }).waitFor(); await isThem(true);
-    assert.equal(await m.send(), "needs-a-yes");
+  test("a yes counts once, from this page, in the founder's own live sign-in, and nobody else in the business sees the mail", async () => {
+    const m = await written(), [cookie] = (await context.cookies()).filter((c) => c.name.includes("session_token")), own = { cookie: `${cookie!.name}=${cookie!.value}` };
+    const { seen } = await (await fetch(origin + m.api, { headers: own })).json() as { seen: string }, yes = { id: crypto.randomUUID(), answer: "yes", changes: [], why: null, seen };
+    const send = (headers: Record<string, string>, body: object = yes) => fetch(`${origin}${m.api}/answer`, { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: JSON.stringify(body) }).then((r) => r.status);
+    const kept = () => rows<{ session: string; person: string }>(`select session, person from sign_in.answer where id = '${yes.id}'`);
+    assert.equal(await send({ ...own, origin: "https://elsewhere.example" }), 403, "another site");
+    assert.equal(await send({ authorization: "Bearer key-test-founder" }), 401, "a key instead of a sign-in");
+    assert.equal(await send(own, { ...yes, seen: "0".repeat(64) }), 409, "a sight of the mail they never had");
     const other = await signIn("test-cofounder"); await other.page.getByText("Nothing waits for you now.").waitFor();
     await other.page.goto(m.url); await heading(other.page, "Nothing here for you");
     assert.doesNotMatch(await other.page.evaluate(async (api) => (await fetch(api)).text(), m.api), /example\.com|coach/);
     await other.context.close();
+    assert.equal((await kept()).length, 0); assert.equal(await m.send(), "needs-a-yes");
+    assert.equal(await send(own), 200); assert.equal(await send(own), 200, "the same press twice");
+    const [one, ...more] = await kept(); assert.equal(more.length, 0); assert.equal(one!.person, "test-founder");
+    assert.equal((await rows(`select 1 from sign_in."session" where id = '${one!.session}'`)).length, 1, "it names the sign-in it came from");
+    assert.equal((await rows(`select 1 from permit where key = '${m.name}/send'`)).length, 1); assert.equal(await m.send(), "sent");
   });
 
   test("the same mail open twice: a no in one window ends the yes in the other", async () => {
     const m = await written(), before = nango.sent.length, two = await context.newPage(); await opens(m); await two.goto(m.url); await heading(two, ASKS);
-    const cdp = await context.newCDPSession(two); await cdp.send("WebAuthn.enable");
     await press(page, NO); await heading(page, "Your answer is in"); await press(two, YES);
     await two.getByRole("alert").filter({ hasText: "was settled already" }).waitFor(); assert.notEqual(await m.send(), "sent"); assert.equal(nango.sent.length, before); await two.close();
+  });
+
+  test("signed out while the mail was open: the yes is not used, and the mail leaves the screen", async () => {
+    const m = await written(); await opens(m);
+    const two = await context.newPage(); await two.goto(origin); await two.getByRole("button", { name: "Sign out" }).click(); await heading(two, "Naive needs you");
+    await press(page, YES); await page.getByRole("alert").filter({ hasText: "You are signed out" }).waitFor(); await heading(page, "Naive needs you");
+    assert.doesNotMatch(await page.locator("body").innerText(), /example\.com|coach|Magnanimity|Sign out/); await picture(page, "mail-signed-out");
+    assert.doesNotMatch(await page.locator("body").evaluate((b) => b.textContent ?? ""), /example\.com|coach/, "nor is it hidden there");
+    assert.equal(await m.send(), "needs-a-yes");
   });
 });

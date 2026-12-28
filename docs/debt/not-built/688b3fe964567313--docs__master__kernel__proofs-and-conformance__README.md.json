@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/proofs-and-conformance/README.md",
+  "anchor": "688b3fe964567313",
+  "owner": "F-master",
+  "text": "- A named test for every TLC bug config, with the check that fails a config that has none (not built)."
+}

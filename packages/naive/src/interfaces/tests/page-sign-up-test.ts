@@ -17,7 +17,7 @@ import { makeBegin } from "../../store/postgres/begin.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { Records, RecordsLive, type Session } from "../../store/postgres/records.ts";
 import { makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { makePageTables } from "../page/tables.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -267,9 +267,15 @@ describe("a founder with nothing signs up", () => {
   test("the server dies while the first process starts: the page opened again gets its questions", async () => {
     const w = await world(), { page } = await person();
     await askCode(w, page); await typeCode(page, await w.code(0)); await about(page); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    // The first question is held back while it is being written, so the server always dies between the run and its question.
+    await w.owner("create function held_back() returns trigger language plpgsql as $$ begin perform pg_sleep(60); return new; end $$");
+    await w.owner("create trigger held_back before insert on version for each row when (new.type = 'request') execute function held_back()");
     await press(page, "Use my passkey"); await heading(page, "What waits for you");
-    for (let i = 0; i < 200 && !(await w.owner("select 1 from run")).length; i++) await page.waitForTimeout(20);
-    await w.dies(); const asked = (await w.owner("select 1 from version where type = 'request'")).length;
+    const writing = "select pid from pg_stat_activity where datname = current_database() and wait_event = 'PgSleep'";
+    for (let i = 0; i < 500 && !(await w.owner(writing)).length; i++) await page.waitForTimeout(20);
+    assert.equal((await w.owner("select 1 from run")).length, 1, "the run had begun");
+    await w.dies(); await w.owner(`select pg_terminate_backend(pid) from (${writing}) held`); await w.owner("drop trigger held_back on version");
+    const asked = (await w.owner("select 1 from version where type = 'request'")).length;
     assert.equal(asked, 0, "it died before the first question");
     await w.owner("update sign_in.begun set started = started - interval '3 minutes'"); // As if two minutes went by.
     await w.back(); await page.goto(w.origin); await firstQuestion(page, 60_000);

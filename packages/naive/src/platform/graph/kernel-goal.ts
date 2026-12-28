@@ -10,7 +10,7 @@
  * computation over declared edges, the edge `measures` runs from the goal to every node the computation reads, and a
  * kind's purpose is the goals that reach it over `measures` and then `feeds` or `derives` upstream.
  */
-import type { Effective, Instant, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Effective, Instant, KindId, NodeId } from "../../../../statechart/src/machine.ts";
 import type { GoalRef, GoalReach } from "./kind-aspects.ts";
 
 /** A number with its unit, never a bare string. */

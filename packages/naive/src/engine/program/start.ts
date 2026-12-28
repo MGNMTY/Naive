@@ -101,6 +101,7 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
     Effect.map((trace) => ({ kind: "ran" as const, trace })),
     Effect.catchTag("Refused", (e) => e.rule === "one-run" ? Effect.succeed({ kind: "under-way" as const, why: e.message }) : Effect.fail(e)),
     Effect.provide(layer),
+    runs.within,
     // A run that crashed is closed and its records stay (./run.ts), so whoever started it is told that and not shown a stack.
     Effect.catchDefect((e) => Effect.fail(new CannotRun({ message: `${p.id} stopped part way: ${(e instanceof Error ? e.message : String(e)).replace(/\.$/, "")}. What it wrote is kept, and starting it again goes on from there`, cause: e }))));
   if (ran.kind === "under-way") return ran;

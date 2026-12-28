@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benchmark.schema.json",
+  "title": "Benchmark output",
+  "description": "One raw output kept as evidence for the benchmark write-up beside it, at packages/naive/test/benchmarks/<name>.json. The write-up there, JEV_VS_REASONING_MODEL_2026-10-27.md, compares two scorers of delivery methodologies on the same typed questions, and each scorer's output has its own shape: a judge's ranking run, or a reasoning model's answers. No code in this repository writes or reads these files: the tool that made them (ee recommend) is not here. A business's own benchmark against a peer is a different record type (benchmark-comparison).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ranking"
+    },
+    {
+      "$ref": "#/$defs/answers"
+    }
+  ],
+  "$defs": {
+    "ranking": {
+      "type": "object",
+      "required": [
+        "model",
+        "scoring",
+        "repeat",
+        "system",
+        "ranked",
+        "usd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "created": {
+          "type": "string",
+          "description": "When the run was made"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The judge's versioned model id"
+        },
+        "scoring": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The scoring rule that turned the answers into a ranking, by version"
+        },
+        "repeat": {
+          "type": "integer",
+          "description": "How many times the judge was asked"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The case's domain, as the tool wrote it"
+        },
+        "unresearched": {
+          "type": "boolean",
+          "description": "A flag the tool wrote. Nothing in this repository says what it means"
+        },
+        "catalog_version": {
+          "type": "string",
+          "description": "The version of the methodology catalog the run scored"
+        },
+        "system_file": {
+          "type": "string",
+          "description": "The file that describes the case, as a path in the tool's own repository"
+        },
+        "entity": {
+          "type": "string",
+          "description": "The entity the case belongs to"
+        },
+        "system": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The case scored, by name"
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "system": {
+              "type": "string",
+              "description": "The case's name"
+            },
+            "description": {
+              "type": "string",
+              "description": "What the system is"
+            },
+            "decision_question_answers": {
+              "type": "string",
+              "description": "The methodology's decision questions with the case's answers, as one text"
+            }
+          },
+          "description": "What the judge was given"
+        },
+        "ranked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ranked"
+          },
+          "description": "The methodologies, highest score first"
+        },
+        "research_triggers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "answer"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The decision question's id"
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The case's answer to it"
+              }
+            },
+            "description": "One decision question"
+          },
+          "description": "Decision questions the tool listed under research triggers, each with the case's answer"
+        },
+        "usd": {
+          "type": "number",
+          "description": "What the whole run cost, in US dollars"
+        },
+        "note": {
+          "type": "string",
+          "description": "What the run may be used for"
+        }
+      },
+      "description": "One judge's run over one case: every methodology scored and ranked"
+    },
+    "ranked": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "candidate",
+        "whole",
+        "part",
+        "score",
+        "fits_met",
+        "unfit_met",
+        "runs",
+        "spread",
+        "band"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The methodology's id in the catalog"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The methodology's name"
+        },
+        "candidate": {
+          "type": "boolean",
+          "description": "Whether the catalog holds the methodology as a candidate, which the write-up marks beside its name"
+        },
+        "whole": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How well the methodology fits the whole of the case, as the judge answered"
+        },
+        "part": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How well it fits a part of the case, as the judge answered"
+        },
+        "score": {
+          "type": "number",
+          "description": "The score the scoring rule gave it"
+        },
+        "fits_met": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "description": "The fits-when conditions that hold for the case"
+        },
+        "unfit_met": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "description": "The unfit-when conditions that hold for the case"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "The score of each run, one for each repeat"
+        },
+        "spread": {
+          "type": "number",
+          "description": "The highest run less the lowest"
+        },
+        "band": {
+          "type": "integer",
+          "description": "The group of near scores it falls in, 1 the highest"
+        }
+      },
+      "description": "One methodology's result"
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "c",
+        "p"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "c": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The condition, in the catalog's words"
+        },
+        "p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How probable the judge says it is that the condition holds"
+        }
+      },
+      "description": "One condition of the catalog the judge says holds"
+    },
+    "answers": {
+      "type": "object",
+      "required": [
+        "scorer",
+        "answers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scorer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who answered, and under what conditions"
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/answer"
+          },
+          "description": "The answers, keyed by the methodology's name"
+        }
+      },
+      "description": "One scorer's answers to the same questions, before any scoring rule"
+    },
+    "answer": {
+      "type": "object",
+      "required": [
+        "whole",
+        "part"
+      ],
+      "propertyNames": {
+        "pattern": "^(whole|part|(fit|unfit)[0-9]+)$"
+      },
+      "properties": {
+        "whole": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How well the methodology fits the whole of the case"
+        },
+        "part": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How well it fits a part of the case"
+        }
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Whether one condition holds: fit<n> is the methodology's nth fits-when condition and unfit<n> its nth unfit-when condition, counted from 0"
+      },
+      "description": "One methodology's answers"
+    }
+  }
+}

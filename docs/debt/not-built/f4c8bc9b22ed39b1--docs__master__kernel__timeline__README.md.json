@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/timeline/README.md",
-  "anchor": "f4c8bc9b22ed39b1",
-  "owner": "F-master",
-  "text": "Bound to `packages/kernel/src/ports/timeline-proofs.ts` (the Merkle tree over the lines, signed checkpoints, receipts, and the proofs an auditor checks) and `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The place outside the host that keeps the checkpoints is not built."
-}

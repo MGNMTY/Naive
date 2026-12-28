@@ -17,12 +17,8 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. On 2026
 | [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail`, `sendMail`, `repliesTo` and `dropMail`. |
 | [`reading-mail.ts`](./reading-mail.ts) | What a mail says, and whether a person or a machine wrote it. Pure. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
-<<<<<<< HEAD
-| [`connections-test.ts`](./connections-test.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, and the stand-in for Nango and Gmail they share with the page's. |
-=======
-| [`connections-test.ts`](./connections-test.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, and the stand-in for Nango and Gmail. |
->>>>>>> origin/claude/gmail-replies-1798233109
-| [`on-real-gmail.ts`](./on-real-gmail.ts) | The same on two real test accounts, run by a person. |
+| [`connections-test.ts`](./connections-test.ts), [`replies-test.ts`](./replies-test.ts), [`business-for-tests.ts`](./business-for-tests.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, the business each one starts with, and the stand-in for Nango and Gmail that they share with the page's. |
+| [`on-real-gmail-for-tests.ts`](./on-real-gmail-for-tests.ts) | The same on two real test accounts, run by a person. |
 
 ## Signing in
 
@@ -75,18 +71,19 @@ A lost draft is looked for by its subject and by a header of our own, `X-Draft-M
 - One draft had its answer thrown away. It was found by its mark, and no second one was made. A lost draft that a person has changed was tried with the stand-in only.
 - A draft that a person changed in Gmail was held back with `changed-since`, and sent after a new yes. Gmail had rewritten it as `multipart/alternative`, without our header.
 - A sent mail is in its draft's own conversation. An answer written by hand was read once, as a person's.
+- The run kept none of the ids Gmail gave out, so it has no receipt.
 - Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
 - Once the person took the access away at Google, the next call said `SignInRefused`, the connection became `failing`, and nothing more left over it. Ending both connections left no sign-in at Nango.
 - Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. A 404 was seen. Access taken away comes as Nango's own `invalid_credentials` inside the same 424, and Gmail's 401 was never seen.
 
 ## Run and test
 
-- `node packages/naive/src/engine/connections/connections-test.ts`: starts a Postgres of its own and prints one line for each test. It needs no key and reaches nothing outside.
-- `node packages/naive/src/engine/connections/on-real-gmail.ts <step> <private folder>`: the same on two real accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses two answers and kills one program on purpose, so it takes about eight minutes.
+- `node packages/naive/src/engine/connections/connections-test.ts` and `replies-test.ts` beside it: each starts a Postgres of its own and prints one line for each test. They need no key and reach nothing outside.
+- `node packages/naive/src/engine/connections/on-real-gmail-for-tests.ts <step> <private folder>`: the same on two real accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses two answers and kills one program on purpose, so it takes about eight minutes.
 
 ## How it connects
 
-- Called by: [Naive's page](../../interfaces/page/accounts.ts), where a person connects their Gmail. No step sends mail with it yet.
+- Called by: [Naive's page](../../interfaces/page/accounts.ts), where a person connects their Gmail. No step calls it yet.
 - Calls: [`Records`](../../store/postgres/records.ts) for who is asking, and Nango over HTTPS.
 - Loaded by: [`makeTables`](../../store/postgres/tables.ts), which makes these tables with the others.
 

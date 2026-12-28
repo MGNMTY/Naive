@@ -7,7 +7,7 @@ import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { beginBusiness, type Beginning, makeBegin } from "./begin.ts";
-import { startPostgres } from "./test-server.ts";
+import { startPostgres } from "./postgres-for-tests.ts";
 import { Records, RecordsLive, type Session, type Value } from "./records.ts";
 import { makeTables } from "./tables.ts";
 
@@ -73,5 +73,19 @@ describe("a business is begun", () => {
     assert.equal(refused, "refused", "an AI cannot say the founder's yes");
     await as("key-seven", (r, who) => r.decide(who, (made as { waits: string }).waits, true));
     assert.deepEqual(await kept(), { theirs: "As the founder wrote it", new: "Made by the AI" });
+  });
+
+  test("a colleague who may write but not approve cannot change what the business says of itself: it waits for the founder", async () => {
+    await begin(of("eight"));
+    await owner.runPromise(Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql`insert into role_right values ('eight', 'colleague', '*', 'read'), ('eight', 'colleague', '*', 'write')`;
+      yield* sql`insert into person (id, name) values ('colleague-eight', 'Test colleague')`;
+      yield* sql`insert into member (business, person, role) values ('eight', 'colleague-eight', 'colleague')`;
+      yield* sql`insert into access select encode(sha256(convert_to('key-colleague', 'UTF8')), 'hex'), 'eight', 'colleague-eight', null`;
+    }));
+    const [r] = await itself("key-colleague");
+    const change = await as("key-colleague", (x, who) => x.change(who, { type: "venture", id: "eight", base: 1, value: { ...r!.value, name: "Renamed by a colleague" }, reads: [] }));
+    assert.ok("waits" in change); assert.equal((await itself("key-eight"))[0]!.value["name"], "Test business eight");
   });
 });

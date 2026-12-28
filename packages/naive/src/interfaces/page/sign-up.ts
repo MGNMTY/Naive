@@ -16,8 +16,8 @@ import { asRefused } from "../../store/postgres/records.ts";
 import { programOf } from "../cli/process.ts";
 import { signedInWith } from "../signed-in.ts";
 import { codeLetter, knownLetter, Post } from "./post.ts";
-import { signing, type Who } from "./signing.ts";
 import type { Site } from "./statement.ts";
+import { keysOf, type Who } from "./who.ts";
 
 /** The functions a business starts with, those of Discovery, and the process that asks its founder something first. */
 const DEPARTMENTS = ["strategy", "products", "marketing-and-sales"], FIRST = "1.1.1";
@@ -62,7 +62,7 @@ export const beginFor = Effect.fn("page.beginFor")(function* (secret: string) {
 });
 
 export const SignUpLive = (site: Site) => Layer.effect(SignUp, Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient, post = yield* Post, { keys } = yield* signing(site), services = yield* Effect.context<VentureServices>(), scope = yield* Effect.scope;
+  const sql = yield* SqlClient.SqlClient, post = yield* Post, services = yield* Effect.context<VentureServices>(), scope = yield* Effect.scope;
   const asked = <A extends object>(q: Effect.Effect<readonly A[], SqlError>) => q.pipe(Effect.mapError(asRefused), Effect.map((rows) => rows[0]!));
 
   const code: SignUpShape["code"] = Effect.fn("page.code")(function* ({ address: typed, instead }) {
@@ -91,7 +91,7 @@ export const SignUpLive = (site: Site) => Layer.effect(SignUp, Effect.gen(functi
   const start: SignUpShape["start"] = Effect.fn("page.start")(function* (who) {
     const program = programOf(FIRST), unasked = yield* sql<{ business: string; due: boolean }>`select * from sign_in.unasked(${who.token})`, due = unasked.filter((b) => b.due).map((b) => b.business);
     if (!program || !unasked.length) return { starting: false };
-    const fresh = due.length ? (yield* keys(who, "12 hours")).filter((k) => due.includes(k.business)) : [];
+    const fresh = due.length ? (yield* keysOf(who, "12 hours").pipe(Effect.provideService(SqlClient.SqlClient, sql))).filter((k) => due.includes(k.business)) : [];
     for (const k of fresh) yield* signedInWith(Redacted.make(k.key), (dir) => startRun(program, dir)).pipe(Effect.provideContext(services), Effect.catch((e) => Effect.logError("the first process of a business did not start", e)), Effect.forkIn(scope));
     return { starting: true };
   });

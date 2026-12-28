@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "b9f445dbd5996319",
+  "owner": "F-master",
+  "text": "- That list will feed `check-view-sections.ts` and the profile coverage check (not built)."
+}

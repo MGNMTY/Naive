@@ -10,7 +10,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime, Redacted }
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { type Kept, type Read, Records, RecordsLive, type Session, type Value } from "./records.ts";
-import { startPostgres } from "./test-server.ts";
+import { startPostgres } from "./postgres-for-tests.ts";
 import { type Can, found, makeTables } from "./tables.ts";
 
 type Row = Record<string, unknown>;
@@ -58,7 +58,12 @@ const plain = (key: string | null, ...statements: readonly string[]) => said(Eff
 const has = (x: unknown, field: string): boolean => typeof x === "object" && x !== null && field in x;
 const count = (x: unknown): number => (Array.isArray(x) ? x.length : -1);
 /** What the tables hold, read as their owner. */
-const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q)))) as Effect.Effect<readonly Row[]>;
+// The suite's own microscope. `version` is forced, so even the owner obeys its policies, which is the point of the
+// force. A look at what was kept marks itself as the engine for the length of its own transaction, exactly as the
+// write path does. It asserts nothing: what each case checks is unchanged, and the attacks below still run as a
+// stranger, as the app, or as a person who may not.
+const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+  sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe<Row>(q)))))) as Effect.Effect<readonly Row[]>;
 const tell = (q: string) => said(Effect.tryPromise({ try: () => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q))), catch: (e) => e as Error }));
 
 /** Starts `later` while `first` is done but not yet committed, then commits. */
@@ -86,7 +91,8 @@ const RIGHTS: Readonly<Record<string, Readonly<Record<string, readonly Can[]>>>>
 let made = 0;
 /** A copy of Magnanimity for one case. `who` maps a name to a role; keys are `<business>-<name>` and `<business>-<name>-ai`. */
 const business = (who: Readonly<Record<string, string>>, o: { readonly gated?: readonly string[]; readonly called?: string } = {}) => Effect.gen(function* () {
-  const b = `b${++made}`;
+  // No letter that a draft's id can hold: `b63` would now and then be found inside one, and the two walks' questions would not match.
+  const b = `shop${++made}`;
   yield* Effect.promise(() => owner.runPromise(found({ business: { id: b, name: o.called ?? "Magnanimity" }, rights: RIGHTS, gated: o.gated ?? ["icp"],
     people: Object.entries(who).map(([name, role]) => ({ id: `${b}-${name}`, name: `Test person ${name}`, role, key: `${b}-${name}`, aiKey: `${b}-${name}-ai` })) })));
   const r = yield* Records;
