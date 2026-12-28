@@ -190,7 +190,7 @@
   "derived": [
     {
       "value": "balanced",
-      "formula": "the sum of the debit values equals the sum of the credit values, in one currency",
+      "formula": "the sum of the debit values equals the sum of the credit values in each currency, compared as decimals; the door refuses a write that leaves an issued, disputed or settled entry out of balance (outOfBalance in packages/naive/src/engine/kinds/journal-entry.ts), and a draft may differ",
       "examples": [
         {
           "inputs": {
@@ -240,7 +240,8 @@
     "paths": [
       "packages/naive/src/records/journal-entry.schema.json",
       "packages/naive/src/engine/generators/journal-entry.ts",
-      "packages/naive/src/engine/kinds/blocks.ts"
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/kinds/journal-entry.ts"
     ],
     "non_goals": [
       "the trial balance: it is read from the entries, never stored",
