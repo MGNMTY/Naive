@@ -6,9 +6,10 @@
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
     "EE-193",
-    "EE-342"
+    "EE-342",
+    "EE-698"
   ],
-  "no_design": "A fix: the authority view on main already says a business is never left with no one able to act. The list of people kept in files refuses one that names no founder (build people-list-keeps-a-founder), and the tables took any list. Torian agreed on 2026-12-26 that Naive may refuse a list with no founder on it. The code was written on 2026-12-26 before this specification, after its failing tests. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back. On Postgres nobody is shut out by such a list today, because sign-in reads its own tables, but the record would say that nobody founded the business.",
+  "no_design": "A fix: the authority view on main already says a business is never left with no one able to act. The list of people kept in files refuses one that names no founder (build people-list-keeps-a-founder), and the tables took any list. Torian agreed on 2026-12-26 that Naive may refuse a list with no founder on it. The failing tests (commit 7b438d30d9) and then the code (commit 8b91096c7b) were committed on 2026-12-26, before this specification. EE-698 allows that. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back. On Postgres nobody is shut out by such a list today, because sign-in reads its own tables, but the record would say that nobody founded the business.",
   "spec": {
     "version": 1,
     "kinds": [],
