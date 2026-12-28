@@ -1,0 +1,58 @@
+{
+  "id": "reason-says-who-gave-it",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-031",
+    "EE-058",
+    "EE-703"
+  ],
+  "no_design": "One field on a reason. The proposal Torian agreed on 2026-12-26 (one check that stops an agent's claim standing as a person's) says that a reason on a decision does not say whose it is, so the check has nothing to compare, and that each reason has to carry who gave it, written by Naive and never by the agent. The field takes the form drafted_by already has on the same record. No state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-058",
+        "case": "a reason an agent drafts names the agent, also when the agent says a person gave it",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-058",
+        "case": "an agent's reason stays the agent's when a person approves the decision and says nothing of it",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a person's own reason names that person, on the record and frozen into the approval, also in the agent's words",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a person cannot give a reason in another person's name",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-058",
+        "case": "a write of the whole record through the router cannot make an agent's reason a person's, or a person's an agent's",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
+        "source": "EE-031",
+        "case": "a version a person goes back to keeps who gave each reason",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+    ],
+    "skeleton": "HERE",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+  }
+}
