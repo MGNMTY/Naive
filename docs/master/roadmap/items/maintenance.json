@@ -117,6 +117,8 @@
     "disclosure-for-its-audience",
     "decision-names-a-person",
     "on-postgres-plan",
+    "runs-on-postgres",
+    "compute-task-effect",
     "done-suite-plan",
     "done-suite",
     "loop-loses-no-start",

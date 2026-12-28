@@ -1,0 +1,31 @@
+{
+  "id": "compute-task-effect",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "One line of the runner runs a rule that is an Effect where it called a plain function. No shape, layer or flow changes. The code was written on 2026-12-26 before this commit was made. This first commit was cut afterwards, on main, so the order of the commits does not show that the failing test came first. It shows that the test fails without the code.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-542",
+        "case": "a rule that fails writes nothing, and the run gives its reason",
+        "test": "packages/naive/src/engine/program/compute-effect-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/compute-effect-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/compute-effect-test.ts"
+    ],
+    "agreed_by": "EE-542"
+  }
+}
