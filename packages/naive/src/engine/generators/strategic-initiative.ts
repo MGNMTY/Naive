@@ -1,4 +1,4 @@
-// Record generator for the strategic initiative (EE-283, EE-099). The agent asks the initiative's name, the goals it serves, its owner, dates, budget and milestones.
+// Record generator for the strategic initiative (EE-283, EE-099). The agent asks the initiative's name, the goals it serves, its owner, rank, method, dates, budget and milestones.
 import { cli } from "./generate.ts";
 import { strategyGenerator } from "./strategy-record.ts";
 
