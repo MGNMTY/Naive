@@ -2,7 +2,7 @@
   "id": "EE-605",
   "date": "2026-12-26",
   "decision": "A second record that a person's yes also writes is checked by its own act: which records it names, which fields it changes and whether it only makes new ones. The act of the record the person was asked about says nothing about it.",
-  "why": "The programs check read the second record by the first record's act, so it refused pairs that never touch one record and passed pairs that do. Torian agreed to correct it, as the fifth of fourteen recommendations on 2026-12-26: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn).",
+  "why": "The programs check read the second record by the first record's act, so it refused pairs that never touch one record and passed pairs that do. Torian was asked on 2026-12-26 at 18:41Z, as number 5 of a list that says \"I recommend yes to all of them\": \"A second record written by your yes is checked by its own rules.\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z Torian answered \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn).",
   "status": "in-force",
   "related": [
     "EE-484"

@@ -35,7 +35,7 @@ import type { Act } from "../engine/program/acts.ts";
 import { completerOf, leavesOf } from "../engine/program/ask-first.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
-import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
+import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Check, type Guard, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
 import { isRecordRef, type RecordHandle } from "../records/record-type.ts";
@@ -254,6 +254,25 @@ const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => s
 };
 
 /**
+ * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
+ * out, because they see only what the program wrote itself: a task, a guard or a check that reads back its own process's
+ * records (`own` and `ownRaised` in ../engine/program/acts.ts, which `ofOwn` and the runner hold it to), and an exit check that looks whether the records its own
+ * activity's tasks write stand. Pure.
+ */
+const worksFrom = (p: Program): readonly string[] => {
+  // A guard that names another process as its own is counted in full, because what it sees is not this program's.
+  const others = (g: Guard | Check): readonly string[] => (g.ownOf?.process === p.id ? g.reads.filter((place) => !g.ownOf?.places.has(place)) : g.reads);
+  const activities = Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
+    const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
+    return [id, {
+      ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
+      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, (t.kind === "compute" || t.kind === "generate") && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
+    }];
+  }));
+  return placesOf({ ...p, activities }).reads;
+};
+
+/**
  * For each program and a record it has to have: the one other program that can write the first of that type, or none when
  * several can. A program that has to have one itself never writes the first. Pure.
  */
@@ -275,7 +294,7 @@ const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program
  * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
 export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
-  const { reads, writes, carried } = placesOf(p);
+  const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
   const tasked = new Set(typed(writes)), planned = new Set([...carries].filter((type) => !tasked.has(type)));
@@ -331,6 +350,22 @@ export const unionCycles = (programs: readonly Program[], typeOf: TypeOf = (plac
   const edges = new Map(startEdges(asWritten(programs, typeOf)).map((e) => [`${e.from} ${e.cause} ${e.to} ${e.record}`, e]));
   const next = new Map([...edges].map(([key, e]) => [key, new Set([...edges].flatMap(([k, f]) => follows(e, f) ? [k] : []))]));
   return cyclesOf([...edges.keys()], next).map((keys) => simpleOf(keys.map((k) => edges.get(k)!)));
+};
+
+/** The records a program reads back as its own by how their ids begin (`own` in ../engine/program/acts.ts), each with those beginnings. */
+const ownNames = (p: Program): readonly { readonly place: string; readonly ids: readonly string[] }[] => Object.values(p.activities).flatMap((a) =>
+  [a.entry.ownOf?.places, a.exit.ownOf?.places, ...Object.values(a.tasks).map((t) => (t.kind === "compute" || t.kind === "generate" ? t.ownOf : undefined))].flatMap((places) => [...(places ?? [])].flatMap(([place, o]) => ("ids" in o ? [{ place, ids: o.ids }] : []))));
+
+/**
+ * The reads of a program's own records that another program's records would come in with: the way their ids begin is the
+ * start of the other's, or the other's is the start of theirs. Such a read is left out of what starts the program
+ * again, so it has to see nobody else's. A program that says of no record how it is named is not found here. Pure.
+ */
+export const ownNameProblems = (programs: readonly Program[], typeOf: TypeOf = (place) => place): string[] => {
+  const written = asWritten(programs, typeOf);
+  return [...new Set(programs.flatMap((p) => ownNames(p).flatMap(({ place, ids }) => { const type = typeOf(place) ?? place; return [...written].flatMap(([id, w]) =>
+    id === p.id ? [] : (w.ids?.get(type) ?? []).flatMap((theirs) => ids.filter((mine) => theirs.startsWith(mine) || mine.startsWith(theirs)).map((mine) =>
+      `${p.id}: reads back each ${type} whose id begins with ${mine} as its own, and ${id} names its own ${theirs}; give one of them a beginning that is not the start of the other`))); })))];
 };
 
 /** Each loop of `unionCycles` as the line the check fails with: the programs around it, each edge with its kind and record type. Pure. */
@@ -398,7 +433,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...ownNameProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
