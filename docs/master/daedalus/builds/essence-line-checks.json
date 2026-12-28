@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/line-checks-test.ts"
     ],
-    "skeleton": "fd32ef730671d137968ebce05bc5272293b13f9b",
+    "skeleton": "b0af686b016a00db4e558de5de59a9a718e877db",
     "frozen": [
       "packages/daedalus/src/essence/line-checks-test.ts"
     ],

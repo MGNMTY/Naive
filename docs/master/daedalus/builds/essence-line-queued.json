@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/line-queued-test.ts"
     ],
-    "skeleton": "f58213da57ba1c6d8b579bd83404736c0d219477",
+    "skeleton": "c0635b62f79512166efb8123bb00e9d25ab0f847",
     "frozen": [
       "packages/daedalus/src/essence/line-queued-test.ts"
     ],
