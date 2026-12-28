@@ -151,31 +151,31 @@ Each scenario is walked end to end, with its Mermaid sequence diagram, on a comp
 
 ### 8.1 A run is pinned to the program version it started on
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
+[Rules and model check](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
+[Rules and model check](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
+[Rules and model check](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, built).
 
 ### 8.4 The other rules
 
-Rules: [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
+[Rules](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Rules, escalation ladder and model check: [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
+[Rules, escalation ladder and model check](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Rules: [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
+[Rules](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Rules and model check: [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
+[Rules and model check](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
 ### 8.12 One run per subject
 
