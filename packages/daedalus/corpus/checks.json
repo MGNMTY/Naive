@@ -333,5 +333,21 @@
         "packages/daedalus/src/checks/check-removals.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:only-shrinks",
+    "file": "packages/daedalus/src/checks/check-only-shrinks.ts",
+    "about": "A change brings no new open question in a gap table and no new line that says a thing is not built (EE-699).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-only-shrinks.ts",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    }
   }
 ]
