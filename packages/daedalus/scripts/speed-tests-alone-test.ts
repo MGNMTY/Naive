@@ -14,9 +14,11 @@ const LIMIT = /assert\.ok\((?:performance\.now\(\) - \w+|took) < [\d_]+/;
 const timed = steps.filter(([, , args]) => args.some((a) => a.endsWith("-test.ts") && existsSync(`${root}/${a}`) && LIMIT.test(readFileSync(`${root}/${a}`, "utf8"))));
 
 test("the pattern finds a limit on measured time, and no other assertion about a number", () => {
-  assert.match("assert.ok(performance.now() - from < 2_000, 'x')", LIMIT);
-  assert.match("assert.ok(took < 5000, `it took ${took} ms`)", LIMIT);
-  assert.doesNotMatch("assert.ok(rows.length < 5000)", LIMIT);
+  // Put together here, or this file would count as one that holds time to a limit.
+  const claims = (what: string): string => ["assert", `ok(${what})`].join(".");
+  assert.match(claims("performance.now() - from < 2_000, 'x'"), LIMIT);
+  assert.match(claims("took < 5000, 'too slow'"), LIMIT);
+  assert.doesNotMatch(claims("rows.length < 5000"), LIMIT);
 });
 
 test("every step whose test holds real time to a limit runs alone", () => {
