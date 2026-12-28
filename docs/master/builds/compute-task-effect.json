@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-542"
+    "EE-542",
+    "EE-698"
   ],
-  "no_design": "One line of the runner runs a rule that is an Effect where it called a plain function. No shape, layer or flow changes. The code was written on 2026-12-26 before this commit was made. This first commit was cut afterwards, on main, so the order of the commits does not show that the failing test came first. It shows that the test fails without the code.",
+  "no_design": "One line of the runner runs a rule that is an Effect where it called a plain function. No shape, layer or flow changes. The code was written on 2026-12-26 before this commit was made. This first commit was cut afterwards, on main, so the order of the commits does not show that the failing test came first. It shows that the test fails without the code, and EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],

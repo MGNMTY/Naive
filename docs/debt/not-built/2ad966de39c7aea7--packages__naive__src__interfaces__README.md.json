@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/README.md",
+  "anchor": "2ad966de39c7aea7",
+  "owner": "F-identity",
+  "text": "With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` work on the business that `NAIVE_KEY` opens, on Postgres, and read no business folder ([`signed-in.ts`](./signed-in.ts)). An assistant holds a key of its own, which can start a process and read its questions and cannot answer one. The database's address stays on a server: signing in to a server of ours over HTTP is not built. When a harness can open links and `NAIVE_PAGE_URL` names Naive's page, the first open question is put in the harness's own window as a link, and what the harness says back is never an answer ([`mcp/ask-person.ts`](./mcp/ask-person.ts), EE-554). The page itself is not built."
+}

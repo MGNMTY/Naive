@@ -1,7 +1,7 @@
 {
   "id": "EE-601",
   "date": "2026-12-26",
-  "decision": "On Postgres a decision a person settles in a run is signed: it is saved with their name, the time, the phase of the business and proof of what its reasons cited. The phase comes from the business's own `venture` record. The proof comes from the text of the record cited. Where the phase or a cited text is missing, nothing is signed and the person is told why. The agents added how it is done: the fields are the ones a decision signed on files has, and the proof is the sha256 of the text the cited record has as a file, so that a signature reads the same wherever the business is kept. Not built on main.",
+  "decision": "On Postgres a decision a person settles in a run is signed: it is saved with their name, the time, the phase of the business and proof of what its reasons cited. The phase comes from the business's own `venture` record. The proof comes from the text of the record cited. Where the phase or a cited text is missing, nothing is signed and the person is told why. The agents added how it is done: the fields are the ones a decision signed on files has, and the proof is the sha256 of the text the cited record has as a file, so that a signature reads the same wherever the business is kept.",
   "why": "The design says what a signed decision carries and not where Postgres takes it from. Torian was asked twice on 2026-12-26. As number 16 of a list: \"Your decisions are signed: a decision you settle in a run is saved with your name, the time, the business's phase and proof of what your reasons cited. If the phase or a cited text is missing, nothing is signed and you're told why.\" (cmsg_01TRojivaFzywKqAKrsycdv835mYAmnPzawHQESmoXaHbd). At 18:45Z he answered \"Yes\" (cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy). As number 7 of the next list: \"When you sign a decision on Postgres, may the phase come from the business's own record, and the proof from the text of the record you cited?\" (cmsg_01TRojivaFzywKqAKrsycdv8SJxbZVU2pBV9Jag8wjFvsv). At 19:43Z he answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB), and yes was recommended to both. Signing without what cannot be proved was turned down, because the same signature would then prove less on Postgres than on files. The code and the test that holds it come with the runs on Postgres.",
   "status": "in-force",
   "related": [
@@ -11,14 +11,19 @@
   "affects": [
     {
       "kind": "path",
+      "target": "packages/naive/src/engine/program/postgres-keeper.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
       "target": "packages/naive/src/engine/decisions.ts",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A decision signed on Postgres with a field that differs from the one the same yes leaves on files, or signed when the business has no phase on record or a cited text cannot be read.",
-    "owner": "L4"
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
   }
 }
