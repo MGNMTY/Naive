@@ -63,7 +63,7 @@ import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Propos
 import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
 import { checkedIn, stillWaits, type Checked } from "./looked-at.ts";
-import { wantsOf, type Blank, type Want } from "./wants.ts";
+import { ASKINGS, wantsOf, type Blank, type Want } from "./wants.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { isAnsweredBy } from "./request-id.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -1449,7 +1449,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       if (!blanks.has(place)) { const s = stateOf(place); blanks.set(place, s.schema === null ? null : { fill: s.fill, value: s.value, fields: fieldsOf(s.schema) }); }
       return blanks.get(place)!;
     };
-    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g)).filter((want) => !stoodBy(want)).map((want) => ({ id, want })));
+    // All the guards of one look share what a look may cost, so a process of many steps is as quick as one of few.
+    const most = Math.ceil(ASKINGS / Math.max(1, closed.length));
+    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g), most).filter((want) => !stoodBy(want)).map((want) => ({ id, want })));
     const beside = all.filter(({ want }) => !first.has(want.place));
     if (!all.length) return missing;
     const now = !beside.length ? { made: [], drafts: [] } : yield* Activity.make({
