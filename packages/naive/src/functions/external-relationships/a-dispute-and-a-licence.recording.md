@@ -1,6 +1,6 @@
 # A founder is asked what a dispute and an ending licence call for, once, and in the founder's own words after that
 
-Who: a test founder with one dispute and one licence. Code at `1c992b1575`, with changes not committed, on 2026-12-26. Every step went as it should.
+Who: a test founder with one dispute and one licence. Code at `4569948130`, on 2026-12-28. Every step went as it should.
 
 ## 1. I start my business
 
@@ -66,7 +66,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "7b97417cb9c02f0ad77f0a1cd8024796164ebee1c1ec1206a90f41c5e4ab8daf",
+  "provenance": "60b75a8d41bb691d33cace3dfd2ed1f8ab7d4d15558f2a46cd4738edaecb5fea",
   "note": "written",
   "changed": {
     "record": {
@@ -107,7 +107,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "b7240ec9ba530a7ca4e2e1747be480af3e0d4bcbbbd4b94fcebf9c634689e5f3",
+  "provenance": "1b929a6b1dc2381e2078d4d8ceed4748d59671df4d1b2bf43e2b0d3d915bb93c",
   "note": "written",
   "changed": {
     "record": {
@@ -148,7 +148,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "c26824faaa2b3a7483f78299e3dd1c8c8d934992942f102bb073be9efd05641d",
+  "provenance": "65c696a85b70e054eca015dec7b7aa4102f104e203357fa7619b8126fc98cf4b",
   "note": "written",
   "changed": {
     "record": {
@@ -232,7 +232,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"resolve-matte
   "written": "decisions/resolve-matter-1.decision.json",
   "draft": false,
   "gate": null,
-  "provenance": "112bb7e0fcbc89128d315f3bf400ed718649a109a5c9ba46bfc84254d6552a93",
+  "provenance": "8742d76ab63a8faa64c7f487f5d1cea13f7ba96a6f71e4caded8bece7cf8428f",
   "note": "written",
   "changed": {
     "record": {
@@ -267,7 +267,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "bd50921eb0243f5c8aa018b9017c8f06dd05b62d12d271d34fb1ddc3a54e624a",
+  "provenance": "defd4306e33852cd93ce1199a8a5572f7cbca5ca585d58cae14dab016936c3d5",
   "note": "written",
   "changed": {
     "record": {
@@ -345,7 +345,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide reso
   "decided": "resolve-matter-1",
   "wording": "own",
   "phase": "discovery",
-  "provenance": "5611cc1e0694e02e3a021dc0185be001c2b100ee3c1937f8da792f28d9affbcd",
+  "provenance": "f4467b331ee281a8a3cbaf9e71cc05ea27b5adbec85096f8fd4d675d5383e310",
   "unlocks": [],
   "reasons": 1,
   "cites": [
