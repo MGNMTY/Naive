@@ -143,6 +143,7 @@
     "chart-refuses-references",
     "rules-kept-on-postgres",
     "loop-loses-no-start",
+    "speed-tests-run-alone",
     "loop-never-runs-twice",
     "done-rows-design",
     "strategy-drafts-any-time",
