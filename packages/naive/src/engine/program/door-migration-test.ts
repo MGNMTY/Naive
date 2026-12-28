@@ -130,8 +130,9 @@ const onDisk = <A, E>(e: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runPromiseExit(e.pipe(Effect.provideService(VentureFs, nodeFs)));
 
 type Answer = { ok: boolean; error?: string };
+/** Written as a person, because an agent's change to a budget waits for one (the Finance view). */
 const doorWrite = (ws: string, session: string, input: unknown, derived_from: string[]): Promise<Answer> =>
-  call({ venture: "v", workspace: ws, route: "finance/budget/2027-base", action: "write", actor: "agent", actor_id: "finance-agent", via: "program", input, provenance: { agent: { id: "finance-agent", session }, derived_from } }) as Promise<Answer>;
+  call({ venture: "v", workspace: ws, route: "finance/budget/2027-base", action: "write", actor: "person", actor_id: "founder", via: "program", input, provenance: { agent: { id: "founder", session }, derived_from } }) as Promise<Answer>;
 
 test("door 1: the run start pins the run to the venture's current record schema version (VersionPin.tla StartRun)", async () => {
   const { dir } = venture();

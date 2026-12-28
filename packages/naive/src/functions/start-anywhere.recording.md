@@ -1,6 +1,6 @@
 # Any process starts as soon as its own records are there, and Strategy is only suggested first
 
-Who: a founder on the first day, who already has a customer and a product to make. Code at `ba1da78301`, on 2026-12-27. Every step went as it should.
+Who: a founder on the first day, who already has a customer and a product to make. Code at `c90c401d5d`, on 2026-12-28. Every step went as it should.
 
 ## 1. I start my business
 
@@ -51,7 +51,7 @@ Layers: harness, work-catalogue, order. As it should be.
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts due --json
 {
-  "at": "2026-12-27T17:17:28.299Z",
+  "at": "2026-12-28T08:53:06.856Z",
   "due": [
     {
       "workflow": "strategy/1.1.1",
@@ -69,6 +69,27 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts due --json
       "in_phase": true,
       "status": "due",
       "why": "It runs once and has not run.",
+      "next_due": null,
+      "time_box": null,
+      "missing": []
+    },
+    {
+      "workflow": "strategy/1.3.6",
+      "subject": null,
+      "waits_on": null,
+      "function": "strategy",
+      "title": "Review execution of strategic initiatives",
+      "role": "strategy-agent",
+      "trigger": {
+        "kind": "schedule",
+        "every": "monthly"
+      },
+      "last_done": null,
+      "last_failed": null,
+      "in_phase": true,
+      "unwritten": true,
+      "status": "due",
+      "why": "It runs monthly and has never run. Its steps are not in Naive yet, so there is nothing to start.",
       "next_due": null,
       "time_box": null,
       "missing": []
@@ -556,34 +577,6 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts due --json
       "next_due": null,
       "time_box": null,
       "missing": []
-    },
-    {
-      "workflow": "strategy/1.3.6",
-      "subject": null,
-      "waits_on": null,
-      "function": "strategy",
-      "title": "Review execution of strategic initiatives",
-      "role": "strategy-agent",
-      "trigger": {
-        "kind": "schedule",
-        "every": "monthly"
-      },
-      "last_done": null,
-      "last_failed": null,
-      "in_phase": true,
-      "unwritten": true,
-      "status": "blocked",
-      "why": "It runs monthly and has never run. Its steps are not in Naive yet, so there is nothing to start. It is blocked: no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft.",
-      "next_due": null,
-      "time_box": null,
-      "missing": [
-        {
-          "kind": "record",
-          "ref": "strategy/pre-registration",
-          "why": "no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft",
-          "state": "missing"
-        }
-      ]
     },
     {
       "workflow": "strategy/1.3.7",
@@ -2139,7 +2132,7 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.2.2
-Question dj6yr. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 27 December 2026.
+Question 768mc. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.
 
   The support case is not written down yet, and only a person can give the first one.
 
@@ -2152,8 +2145,8 @@ Question dj6yr. Manage customer service problems, requests, and inquiries (6.2.2
     summary (needed): What the customer needs, in a sentence, with no personal details
     status (needed)
 
-  naive process yes dj6yr --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
-  naive process no dj6yr --by <you>   if you do not have it yet
+  naive process yes 768mc --by <you> --set opened="..." --set channel="..." --set kind="..." --set summary="..." --set status="..."
+  naive process no 768mc --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -2178,7 +2171,7 @@ $ env -C magnanimity sh -c 'printf %s "$1" > record.json; shift; "$@" --input re
   "written": "customers/test-customer.json",
   "draft": false,
   "gate": null,
-  "provenance": "d5efe2d3768ddc470eeac5f88d1e96af6a82c872ca4550eee38f8320a4fc18bf",
+  "provenance": "b4fea6da58a212b21a94ec68fd25ccd268d0d580488f36d2c79c52127b0824df",
   "note": "written",
   "changed": {
     "record": {
@@ -2209,14 +2202,52 @@ $ env -C magnanimity sh -c 'printf %s "$1" > record.json; shift; "$@" --input re
 (exit 0)
 ```
 
-## 7. I survey my market, and it is held until I have said what would change my mind
+## 7. I survey my market before I have a test plan, and it asks me about the problem
 
-Layers: harness, work-catalogue, rules. As it should be.
+Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.2
-strategy/1.1.2 is blocked, so it was not run: no record is live at strategy/pre-registration: write it, and a person accepts it if the gate holds the draft. Run naive blocked to see what unblocks it first.
-(exit 2)
+Question snfwa. Survey market and determine customer needs and wants (1.1.2). Asked on 28 December 2026.
+
+  The problem is not written down yet, and only a person can give the first one.
+
+  Waiting for it: Conduct qualitative/quantitative research and assessments.
+
+  What it needs:
+    statement (needed): The problem in the words of the people who have it
+    segment (needed): Who has it, specifically enough to find them
+
+  naive process yes snfwa --by <you> --set statement="..." --set segment="..."
+  naive process no snfwa --by <you>   if you do not have it yet
+
+Question y6y3u. Survey market and determine customer needs and wants (1.1.2). Asked on 28 December 2026.
+
+  The customer is not written down yet, and only a person can give the first one.
+
+  Waiting for it: Conduct qualitative/quantitative research and assessments.
+
+  What it needs:
+    who (needed): Who they are, specifically enough to find ten of them
+
+  naive process yes y6y3u --by <you> --set who="..."
+  naive process no y6y3u --by <you>   if you do not have it yet
+
+Question k6czh. Survey market and determine customer needs and wants (1.1.2). Asked on 28 December 2026.
+
+  A customer interview is not written down yet, and only a person can give the first one.
+
+  Waiting for it: Assess customer needs and wants.
+
+  What it needs:
+    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record
+    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits
+    consent (needed)
+    transcript (needed): The raw source the transcript lives in
+
+  naive process yes k6czh --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no k6czh --by <you>   if you do not have it yet
+(exit 5)
 ```
 
 ## 8. I start on Strategy, and it asks me the first question
@@ -2225,7 +2256,7 @@ Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.1
-Question u6yg7. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question k5y4q. Assess the external environment (1.1.1). Asked on 28 December 2026.
 
   The problem is not written down yet, and only a person can give the first one.
 
@@ -2235,10 +2266,10 @@ Question u6yg7. Assess the external environment (1.1.1). Asked on 27 December 20
     statement (needed): The problem in the words of the people who have it
     segment (needed): Who has it, specifically enough to find them
 
-  naive process yes u6yg7 --by <you> --set statement="..." --set segment="..."
-  naive process no u6yg7 --by <you>   if you do not have it yet
+  naive process yes k5y4q --by <you> --set statement="..." --set segment="..."
+  naive process no k5y4q --by <you>   if you do not have it yet
 
-Question bde5h. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question q4xru. Assess the external environment (1.1.1). Asked on 28 December 2026.
 
   The customer is not written down yet, and only a person can give the first one.
 
@@ -2247,10 +2278,10 @@ Question bde5h. Assess the external environment (1.1.1). Asked on 27 December 20
   What it needs:
     who (needed): Who they are, specifically enough to find ten of them
 
-  naive process yes bde5h --by <you> --set who="..."
-  naive process no bde5h --by <you>   if you do not have it yet
+  naive process yes q4xru --by <you> --set who="..."
+  naive process no q4xru --by <you>   if you do not have it yet
 
-Question 3kzws. Assess the external environment (1.1.1). Asked on 27 December 2026.
+Question qqsvg. Assess the external environment (1.1.1). Asked on 28 December 2026.
 
   A customer interview is not written down yet, and only a person can give the first one.
 
@@ -2262,7 +2293,7 @@ Question 3kzws. Assess the external environment (1.1.1). Asked on 27 December 20
     consent (needed)
     transcript (needed): The raw source the transcript lives in
 
-  naive process yes 3kzws --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
-  naive process no 3kzws --by <you>   if you do not have it yet
+  naive process yes qqsvg --by <you> --set person="..." --set icp="..." --set consent="..." --set transcript="..."
+  naive process no qqsvg --by <you>   if you do not have it yet
 (exit 5)
 ```
