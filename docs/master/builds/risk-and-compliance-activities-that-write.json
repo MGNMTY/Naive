@@ -9,7 +9,8 @@
     "EE-609",
     "EE-651",
     "EE-698",
-    "EE-689"
+    "EE-689",
+    "EE-679"
   ],
   "no_design": "Eleven activities the view already describes get the rule that writes their record. The view gains only the record types those outputs are. The tests were first pushed on 2026-12-26 at a1c275b85, before the rules were written. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the rules were written. It shows that the tests fail without the rules, and not that they came first (EE-698). One test that another build locks, check-programs-triggers-test.ts, lists the shipped programs that a record's state starts. The list has a fourth, 11.3.3, which an answered decision starts, and the three before it are still checked word for word (EE-689).",
   "spec": {
@@ -30,6 +31,6 @@
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "EE-679"
   }
 }
