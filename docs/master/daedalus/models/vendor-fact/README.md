@@ -4,7 +4,7 @@ Up: [the master design](../../../README.md)
 
 A lifecycle of [Aspects and the registry](../../aspects-and-registry/README.md).
 
-The code it mirrors today: [the freshness states a record reads as, derived on read, in freshness.ts](../../../../../packages/naive/src/engine/freshness.ts#L61-L61). The model itself is not built in code.
+The code it mirrors today: [the freshness states a record reads as, derived on read, in freshness.ts](../../../../../packages/naive/src/engine/freshness.ts#L61). The model itself is not built in code.
 
 [`VendorFact.tla`](VendorFact.tla). A fact about a vendor is written with a source and a date, and its freshness is derived from the clock and its fact kind's max age on every read.
 

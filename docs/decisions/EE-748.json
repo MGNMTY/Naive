@@ -1,0 +1,40 @@
+{
+  "id": "EE-748",
+  "date": "2026-12-26",
+  "decision": "What Torian agreed: the fourteen fixes of the thread \"Fix leaks and overwritten answers\", which include stopping an agent's claim being recorded as a person's. What the agents added, and Torian has not answered by itself, is the wording of the rule and of its cases. The rule: an agent's claim is never recorded, shown or counted as a person's, and one writer never overwrites another's answer unseen. The cases: a reason an agent gave for a decision is not the person's reason, whether it is read for a changed target or shown beside words that skipped approval; a part of a target that a merge adds or changes is stamped with the person who merged it, and every part the merge leaves alone keeps its own stamp; and a second ask for a record joins the request already there, also one that waits as a draft. Not all of it is built on main.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z, as number 16 of a list: \"Do you agree to the fourteen fixes in\" that thread, followed by \"That includes stopping an agent's claim being recorded as a person's\" and \"Recommended: yes.\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z Torian answered the list: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). The question named the fixes together and did not list them, so the cases above are written by the agents. Without one rule, each place that reads a reason, a stamp or a request decides for itself whose word it is.",
+  "status": "in-force",
+  "related": [
+    "EE-031",
+    "EE-216",
+    "EE-269",
+    "EE-300",
+    "EE-345",
+    "EE-683"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B6-decisions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/decisions.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record, a screen or a check that takes what an agent said as a person's word, or a write that replaces another writer's answer without saying so.",
+    "owner": "F-master"
+  }
+}
