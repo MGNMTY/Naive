@@ -1,0 +1,29 @@
+{
+  "id": "EE-767",
+  "date": "2026-12-28",
+  "decision": "A choice a person makes on a decision card counts as that person's word in the check on quotes (EE-661).\n\nWhat Torian agreed: an option tapped on a card counts as Torian's word, and pull request 1990, which makes the check read it, may merge.\n\nWhat the agents added, and Torian has not answered by itself: (1) A record that rests on a card cites the card and the message of the choice, and quotes the whole label of the chosen option. (2) Another option, a part of a label, a choice on another card, a card nobody opened, and a card that a Claude closed or withdrew do not count.",
+  "why": "A record that rests only on a card could never pass the check, because the person tapped an option and wrote no words. On 2026-12-28 at 16:08Z the agent asked, as number 65, whether pull request 1990 may merge, \"so that an option you tap on a card counts as your word? I recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8FHUN5WFokkYUTMemQrVG6R). At 18:03Z the agent named the open numbers again and wrote: \"I recommend yes to each.\" (cmsg_01TRojivaFzywKqAKrsycdv8BTEnxQKbLKb8xkGoVj7KLV). At 18:16Z Torian answered: \"Go to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NKAGMyCKthmz2JZdKnckUz).",
+  "status": "in-force",
+  "related": [
+    "EE-661"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/quotes.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/quotes-card-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The check on quotes accepts an option the person did not choose, or refuses a record that quotes the whole label of the one they did.",
+    "owner": "F-master"
+  }
+}

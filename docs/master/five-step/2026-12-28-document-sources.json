@@ -79,6 +79,16 @@
       "why": "Says that the check and its tests settle nothing symbolic."
     },
     {
+      "paths": "packages/naive/src/checks/registers-without-sources.json",
+      "verdict": "add",
+      "why": "The two registers that were on main without headings when the check began. A baseline that may only shrink."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers that baseline, so that a change which only lowers it is shrink work."
+    },
+    {
       "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
       "verdict": "keep",
       "why": "Says that the check reads this repository and not a business."
