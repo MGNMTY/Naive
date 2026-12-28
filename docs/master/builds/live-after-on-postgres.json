@@ -1,0 +1,85 @@
+{
+  "id": "live-after-on-postgres",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-217",
+    "EE-546",
+    "EE-671",
+    "EE-700",
+    "EE-714"
+  ],
+  "no_design": "It adds no state and no new record. The tables on Postgres get the rule a business folder has from the build strategy-drafts-any-time: a strategy document is drafted at any time, and only going live waits for the test plan. Both read one list, packages/naive/src/engine/live-after.ts. A version gains one field, the reason a person gave for making it live anyway and what was missing then.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-700",
+        "case": "an AI's strategy document goes live before there is a test plan, or cannot be drafted, whatever kind of decision it is and whatever reason it gives",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a person's own strategy document goes live before there is a test plan, with no reason or an empty one, or the refusal does not say that the test plan is missing",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a person's yes makes a draft live before there is a test plan, or the refused draft is lost",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a colleague's document that waits for a yes anyway cannot be drafted, or one that would go live is kept",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-217",
+        "case": "a person's reason for going live without a test plan is not kept, is kept with a later version too, or is kept when nothing was in the way",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a bet, an interview, feedback, a test of an idea, a price or a solution, or a company deal waits for the test plan",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "an initiative that is only proposed waits as if it were live, or a yes in other words makes it active past the wait",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a test plan that is a draft, or was taken back, counts as one, or a live one does not count because of its status",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "somebody who may not see test plans is told that there is none when there is",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-714",
+        "case": "a business that does not run Strategy waits for a test plan",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      },
+      {
+        "source": "EE-671",
+        "case": "a record type waits in the tables and not in a folder, or the other way round",
+        "test": "packages/naive/src/store/postgres/live-after-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/live-after-test.ts"
+    ],
+    "skeleton": "539623dec1335465e2c8e6bb2939305071208c65",
+    "frozen": [
+      "packages/naive/src/store/postgres/live-after-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
