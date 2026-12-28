@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/src/essence/README.md",
+  "anchor": "72c3cdf431789d54",
+  "owner": "F-standards",
+  "text": "- No check or workflow runs the command, the Build readiness view still names its own seven states, and no command prints the whole waiting line in turn (not built)."
+}

@@ -29,5 +29,5 @@ A build written as the four things OMG Essence 1.2 gives for one (EE-731): a Req
 
 ## Not built
 
-- No check or workflow runs the command, the Build readiness view still names its own seven states, and a build's rank is not worked out (not built).
-- A build record has no field for buy or build, for the outside systems it talks to, or anything that ranks it (not built).
+- No check or workflow runs the command, the Build readiness view still names its own seven states, and no command prints the whole waiting line in turn (not built).
+- A build record has no field for buy or build, or for the outside systems it talks to (not built). Its rank is worked out in `rank.ts` from the views it realizes, and `state.ts` prints it (EE-742, `rank-test.ts`).

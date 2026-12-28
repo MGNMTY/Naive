@@ -6,8 +6,10 @@
 //
 // It runs the preflight for the six gates, reads each build record the change carries at the head, and with --pr asks
 // GitHub whether the build is taken, tested, verified and landed. Without --pr those count as not there, and it says so.
-// It does not work out a build's rank yet, and a record has no field for buy or build or for outside systems.
+// It works out each build's rank from the views it realizes (./rank.ts) and prints it. A record has no field for buy
+// or build or for outside systems yet.
 import { Effect, Schema } from "effect";
+import { rankOf } from "./rank.ts";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
@@ -55,6 +57,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const ready = yield* preflight(root, base, head);
     if (ready.state === "exempt") { console.log(`not a build (${ready.kind}): it has none of the four things`); return; }
     if (ready.builds.length === 0) { console.log("(no build record)\n  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)\n  Requirement Item::Identified: it is logged: it has no build record"); return; }
+    const { checkViewInterfaces } = yield* Effect.promise(() => import("../checks/check-view-interfaces.ts"));
+    const { rankViews } = yield* Effect.promise(() => import("../../scripts/claims.ts"));
+    const viewRank = rankViews((yield* checkViewInterfaces()).edges);
     for (const id of ready.builds) {
       let found: { readonly path: string; readonly text: string } | undefined;
       for (const dir of BUILD_DIRS) {
@@ -67,7 +72,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const first = (yield* out(root, "git", ["log", "--diff-filter=A", "--format=%cI", head, "--", found.path])).trim().split("\n").at(-1) ?? "";
       const repo = arg("--repo") ?? (/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec((yield* out(root, "git", ["remote", "get-url", "origin"])).trim())?.[1] ?? "");
       const github = pr === undefined ? null : yield* onGitHub(root, repo, Number(pr), id);
-      const facts = factsOf({ record, planLine, readiness: ready.state, firstRecorded: first === "" ? null : first, rank: null, github });
+      const facts = factsOf({ record, planLine, readiness: ready.state, firstRecorded: first === "" ? null : first, rank: rankOf(record.realizes, viewRank), github });
+      console.log(`${id}: rank ${rankOf(record.realizes, viewRank)}, the most views that depend on a view it realizes (${record.realizes.join(", ")})`);
       for (const line of linesOf(id, thingsOf(facts), github !== null)) console.log(line);
     }
   }));

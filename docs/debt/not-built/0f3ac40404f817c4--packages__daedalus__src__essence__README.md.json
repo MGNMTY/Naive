@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/essence/README.md",
-  "anchor": "0f3ac40404f817c4",
-  "owner": "F-standards",
-  "text": "- No check or workflow runs the command, the Build readiness view still names its own seven states, and a build's rank is not worked out (not built)."
-}
