@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "scaffold.schema.json",
   "title": "Scaffold defaults",
-  "description": "What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off.",
+  "description": "What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-604), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off.",
   "type": "object",
   "required": [
     "layers",
@@ -147,7 +147,7 @@
         },
         "description": "The entries of the program's shipped requires that do not block it in such a business, each as its kind and its ref"
       },
-      "description": "Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list"
+      "description": "Prerequisites that do not block a business created with no type (EE-604), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list"
     },
     "pillars": {
       "type": "object",

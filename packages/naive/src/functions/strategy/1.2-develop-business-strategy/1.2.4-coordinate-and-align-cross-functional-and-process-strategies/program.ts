@@ -3,13 +3,11 @@
 
 import { e1_2_4 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e1_2_4, {
   title: "Coordinate and align cross-functional and process strategies",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1] },
   writes: [DecisionRecord],
 });
