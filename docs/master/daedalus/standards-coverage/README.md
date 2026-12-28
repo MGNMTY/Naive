@@ -305,6 +305,7 @@ Failure path (from [index.cfg](../models/element-realization/index.cfg)): if the
 - [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288):2023 (backbone and its tailoring annex).
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010):2022 (metamodel for architecture descriptions, views, viewpoints, stakeholders and concerns).
 - [ISO/IEC/IEEE 24765](ref:iso-iec-ieee-24765) (SEVOCAB vocabulary, read by term checks before coining a term).
+- OMG Essence 1.2 (how work progresses, named beside the 15288 backbone).
 - Cited overlapping standards mapped onto the 15288 backbone: 12207, 42020, 42030, 15289, 24748-1, 29148, 25010, ArchiMate 3.2, SysML v2 and KerML.
 
 ## Decisions
