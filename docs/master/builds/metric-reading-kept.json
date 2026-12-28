@@ -9,7 +9,7 @@
     "EE-698"
   ],
   "no_design": "A repair of one write to what the design on main already says: code computes a reading and it is appended through the door. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
-  "code_came_first": "The commit named as `skeleton` was made on 2026-12-26 at 10:04 UTC, when part of the code was already there. MR-1 is shown to come first: its test was committed at 09:38 UTC, the pull request opened with that commit alone at 09:40, and its code came at 09:46:45. For the rest git can't show the order. The test of MR-2 and this record were committed at 09:46:11, 34 seconds before that code, and the tests of MR-3, MR-4 and MR-5 two minutes before theirs. No code was taken out. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
+  "code_came_first": "The commit named as `skeleton` was made on 2026-12-26 at 10:04 UTC, when part of the code was already there. MR-1 is shown to come first: its test was committed at 09:38 UTC, the pull request opened with that commit alone at 09:40, and its code came at 09:46:45. For the rest git can't show the order. The test of MR-2 and this record were committed at 09:46:11, 34 seconds before that code, and the tests of MR-3, MR-4 and MR-5 two minutes before theirs. No code was taken out. EE-698 lets finished work like this merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [],
