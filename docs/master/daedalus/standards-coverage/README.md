@@ -15,14 +15,14 @@ Naive holds APQC's framework to one rule: every element has exactly one home, an
 | Encoded as schema | no |
 | Implemented | partly: catalog records, the cited-references test, the citation check, the 15288 process index and the coverage check are built; the 42010 concept index and the element-coverage node kind are not built |
 | Sources | Daedalus standards design, 2026-12-17 ([EE-403](../../../decisions/EE-403.json)), [EE-337](../../../decisions/EE-337.json), [EE-392](../../../decisions/EE-392.json), [EE-457](../../../decisions/EE-457.json), [EE-458](../../../decisions/EE-458.json); Torian approved this view's recommendations on 2026-12-19 at 11:32Z, recorded as EE-457 and EE-458 |
-| Serves | Every Daedalus and Naive design view that cites an outside standard or reference, and every release claiming tailored conformance to [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) |
+| Serves | Every Daedalus and Naive design view that cites an outside standard or reference, and every release that will claim tailored conformance to [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) once the text is bought and read |
 | Binds | [The architecture standard](../architecture-standard/README.md), [Aspects and registry](../aspects-and-registry/README.md), [Purpose and context](../purpose-and-context/README.md), [Build readiness](../../D11-build-readiness/README.md) |
 
 ## Stakeholders and concerns
 
 - **Torian (founder and owner of the standard):** Nothing counts as covered until a person has read the actual standard text and signed it off. No money is spent on paid standards texts until the company has capital.
 - **An agent or engineer writing a design view:** Needs one unambiguous place to put a standard or paper reference, one citation syntax (`ref:<id>`), and deterministic checks that tell them immediately if a citation or standard element is unplaced.
-- **A reviewer or auditor:** Needs tailored conformance to [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) and concept coverage of [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) to be machine-checked, with every tailoring exclusion restricted to an explicit reason class.
+- **A reviewer or auditor:** Needs coverage of [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) and [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) to be machine-checked and shown as unproven until the texts are read, with every tailoring exclusion restricted to an explicit reason class.
 - **A reader of the public repository:** Needs assurance that no copyrighted standard text is stored, copied, or ingested through institutional credentials.
 
 ## Context
@@ -47,9 +47,10 @@ flowchart LR
 | Backbone: every process indexed and homed | [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (2023) | Its processes are the work Daedalus does. Its organizational project-enabling processes are the groundwork: life cycle model management, infrastructure management, portfolio management, human resource management, quality management and knowledge management. |
 | Metamodel: every concept indexed and homed | [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) (2022) | Defines what an architecture description holds. Daedalus is an architecture description framework in its terms. |
 | Cited, mapped where they overlap the backbone | 12207, 42020, 42030, 15289, 24748-1, 29148, 25010, ArchiMate 3.2, SysML v2 and KerML | Each overlap with 15288 gets one home and a map line, not a second index. A cited standard gets its own index only when a view first needs one of its elements. |
+| Progress of work | OMG Essence 1.2 | Decided in [EE-727](../../../decisions/EE-727.json): named beside 15288 as the standard for how work progresses. No formal Essence conformance level is claimed. |
 | Vocabulary | [ISO/IEC/IEEE 24765](ref:iso-iec-ieee-24765) (SEVOCAB, free) | Term checks read it before a term is coined (EE-014). |
 
-Daedalus claims tailored conformance to 15288, as its tailoring annex allows: every process is either performed or set aside with a reason from a fixed list.
+Daedalus claims no conformance to 15288 or 42010. Both are cited sources, indexed from free material, with coverage unproven ([EE-733](../../../decisions/EE-733.json)). Tailored conformance to 15288 stays the aim: every process is either performed or set aside with a reason from a fixed list. It may be claimed only after the company has bought the text, a person has checked every indexed element against it, and the index is signed off.
 
 ## Black box
 
@@ -310,7 +311,8 @@ Failure path (from [index.cfg](../models/element-realization/index.cfg)): if the
 
 | Decision | What it settles for this view | Enforcer |
 |---|---|---|
-| [EE-403](../../../decisions/EE-403.json) | The 15288 backbone, 42010 metamodel index, tailored conformance, citation by `ref:<id>`, and deferring paid standard texts until the company has capital | `packages/daedalus/src/citations.ts` |
+| [EE-403](../../../decisions/EE-403.json) | The 15288 backbone, 42010 metamodel index, tailored conformance as the aim, citation by `ref:<id>`, and deferring paid standard texts until the company has capital | `packages/daedalus/src/citations.ts` |
+| [EE-733](../../../decisions/EE-733.json) | Daedalus claims no conformance to 15288 or 42010 until their texts are bought; both stay cited sources with coverage unproven. It narrows EE-403 | `needs-judgment` |
 | [EE-337](../../../decisions/EE-337.json) | The APQC element-coverage rule that this view mirrors for Daedalus's own standards | `packages/naive/src/checks/check-pcf-elements.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus owns the standard for a complete architecture, so coverage indexes live in `packages/daedalus/src/standard/coverage/` | `needs-judgment` |
 | [EE-457](../../../decisions/EE-457.json) | Changing a coverage index's standard edition resets every element's `text` to `not-held` and clears `signed_off` until a person checks the new edition | `needs-judgment` until the edition-bump invalidation is built |
