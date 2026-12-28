@@ -272,7 +272,7 @@ try {
   expect("record appends a run, and the program is then not due", rec.status === 0 && /recorded customer-service\/6\.2\.2 done/.test(rec.stdout) && triage()?.status === "not-due", rec.stderr);
   const text = cli("--at", now);
   expect("the plain listing gives one line per program with its title and why", text.status === 0 && /Nothing needs you now\. 1 more belongs to this phase and is not in Naive yet, so there is nothing to start: strategy\/1\.3\.6 Review execution of strategic initiatives\./.test(text.stdout)
-    && /blocked\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. Its steps are not in Naive yet, so there is nothing to start\. It is blocked: /.test(cli("--at", now, "--all").stdout), text.stdout);
+    && /due\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. Its steps are not in Naive yet, so there is nothing to start\.$/m.test(cli("--at", now, "--all").stdout), text.stdout);
   const unmade = (failed: boolean) => due([{ ...w("later", { kind: "schedule", every: "monthly" }), activities: [] }], failed ? [{ workflow: "f/later", at: "2026-06-01T00:00:00.000Z", outcome: "failed", by: "f-agent" }] : [], [], now)[0]!;
   expect("a process whose steps are not written says so, is never news, and its failed run is not called a failure", [false, true].every((f) => /not in Naive yet/.test(unmade(f).why) && !/failed/.test(unmade(f).why) && !isNews({ ...unmade(f), in_phase: true })), [unmade(false), unmade(true)]);
   expect("a bad outcome and a missing target are usage errors", cli("record", "strategy/1.1.1", "--outcome", "maybe").status === 2 && cli("record").status === 2);
