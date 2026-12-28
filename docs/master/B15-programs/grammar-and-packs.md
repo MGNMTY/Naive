@@ -350,4 +350,7 @@ Rules:
 4. A skill in a pack is the text of a work instruction. A model that reads it still only drafts.
 5. The hosted Naive platform is the runtime: it serves the toolkit, and a harness adapter stays thin.
 
+## Folded out of the view
 
+- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
+- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).
