@@ -106,6 +106,11 @@ export const runs = async (program: Program, activity: string, steps: readonly S
 const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 const same = (a: unknown, b: unknown): boolean => Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => same(x, b[i]))
   : isObj(a) && isObj(b) ? Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && same(a[k], b[k])) : a === b;
+/** The door writes on each reason of a decision who gave it. What an activity writes is given by this function's own agent. */
+const GIVER = { kind: "agent", id: "service-delivery-agent" };
+/** A decision's reasons without who gave them, as the activity handed them over. */
+const asHanded = (f: string, r: Rec): Rec => !f.startsWith("decisions/") || !Array.isArray(r["reasons"]) ? r
+  : { ...r, reasons: r["reasons"].map((x: unknown) => isObj(x) ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== "given_by")) : x) };
 /** Everything in the folder that is not as it was given or as a leaf has it: a record too many, one too few, or a field that is wrong, missing or uncalled for. */
 const unlike = (got: Files, given: Files, leaves: readonly Leaf[], wants: string | null = null): readonly string[] => {
   const want = new Map<string, Leaf["value"] | Rec>(given), says = new Map<string, NonNullable<Leaf["says"]>>(), never = new Map<string, NonNullable<Leaf["never"]>>();
@@ -113,7 +118,9 @@ const unlike = (got: Files, given: Files, leaves: readonly Leaf[], wants: string
   const out: string[] = [];
   let asked = false;
   for (const f of new Set([...want.keys(), ...got.keys()])) {
-    const a = want.get(f), b = got.get(f);
+    // A decision that was there before the run already says who gave each reason, and it has to say the same after it.
+    const a = want.get(f), left = got.get(f), b = left && (a && !same(asHanded(f, a), a) ? left : asHanded(f, left));
+    if (left !== b && a && !given.has(f) && !(left?.["reasons"] as readonly Rec[]).every((x) => same(x["given_by"], GIVER))) out.push(`${f}: a reason does not say that ${GIVER.id} gave it`);
     // The runner itself raises the request for a record that is missing.
     if (!a && b && wants && !asked && f.startsWith(`${HOME["request"]!}/wants-${wants}`) && b["wants"] === wants) { asked = true; continue; }
     if (!a) { out.push(`${f} was written, and nothing asks for it`); continue; }
@@ -121,7 +128,7 @@ const unlike = (got: Files, given: Files, leaves: readonly Leaf[], wants: string
     const phrases = says.get(f) ?? {};
     for (const [k, bad] of Object.entries(never.get(f) ?? {})) { const held = bad.filter((p) => JSON.stringify(b[k] ?? "").includes(p)); if (held.length) out.push(`${f}: ${k} says ${held.join(", ")}, which has no place in it`); }
     for (const k of new Set([...Object.keys(a), ...Object.keys(b), ...Object.keys(phrases)])) {
-      if (phrases[k]) { const text = JSON.stringify(b[k] ?? ""), left = phrases[k].filter((p) => !text.includes(p)); if (left.length) out.push(`${f}: ${k} does not say ${left.join(", ")}: ${text}`); }
+      if (phrases[k]) { const text = JSON.stringify(b[k] ?? ""), missing = phrases[k].filter((p) => !text.includes(p)); if (missing.length) out.push(`${f}: ${k} does not say ${missing.join(", ")}: ${text}`); }
       else if (!same(a[k], b[k])) out.push(`${f}: ${k} is ${JSON.stringify(b[k]) ?? "not there"} and not ${JSON.stringify(a[k]) ?? "left out"}`);
     }
   }
