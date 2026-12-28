@@ -15,10 +15,10 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Work`: [each task that changes records keeps the ids it was shown](../../../../../packages/naive/src/engine/program/run.ts#L1117-L1121).
-- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L396-L401). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1389-L1392) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1528-L1541).
-- `OnlyNew`: [a task that goes back only for new records leaves out what it was shown before](../../../../../packages/naive/src/engine/program/run.ts#L946-L946).
-- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1532-L1536).
+- `Work`: [each task that changes records keeps the ids it was shown](../../../../../packages/naive/src/engine/program/run.ts#L1130-L1134).
+- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L397-L402). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1402-L1405) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1541-L1554).
+- `OnlyNew`: [a task that goes back only for new records leaves out what it was shown before](../../../../../packages/naive/src/engine/program/run.ts#L959-L959).
+- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1545-L1549).
 
 ## Runtime view: a record comes while the run works
 

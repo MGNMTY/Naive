@@ -20,6 +20,7 @@
     "typed-triggers",
     "union-loop-check",
     "action-effects-fanout",
+    "reads-back-its-own",
     "listed-writes",
     "second-record",
     "last-look",

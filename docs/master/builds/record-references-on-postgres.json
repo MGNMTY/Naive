@@ -1,0 +1,70 @@
+{
+  "id": "record-references-on-postgres",
+  "realizes": [
+    "B2",
+    "B18"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-546",
+    "EE-698",
+    "EE-752"
+  ],
+  "no_design": "It adds no part of its own: the check on references that is on main since #1874 reads a business from its folder, and this lets it read the same records from the database the person signs in to. Its test and its code were made together on 2026-12-26 in one commit, b2b093b9aa, so nothing shows that the failing test came first. The two commits here were cut from it later. EE-698 allows this. The case on the list of outside sources was added on 2026-12-28, its failing test committed before its code, because EE-752 calls what a person may not see unseen, never missing; the spec names it as a correction.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B18",
+        "case": "a business whose references all find their records passes in a database in the words it passes with in a folder",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a value that points at nothing, a type kept in another system and a reference nothing resolves are said in the same words",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record taken back, a draft that waits and a record of another business in the same database are not held",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a record the signed-in person may not read is said to be unseen, whether it is there or not, and never called missing",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "without a key, a database or an answer it cannot run, and it prints neither the key nor the address",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a child business inside its parent's folder neither holds a record for its parent nor is judged as its parent",
+        "test": "packages/naive/src/checks/check-record-references-places-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-references-places-test.ts"
+    ],
+    "skeleton": "56b4ab2bc712d766910dc219b7b99df59de63e15",
+    "frozen": [
+      "packages/naive/src/checks/check-record-references-places-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-record-references-places-test.ts",
+        "what": "A person who may read a type but not the list of what is kept in another system (the clerk) was told that a record there is missing. Now the clerk hears that it is not known, the same whether it is there or not. Who is told that it is missing is somebody who may read that list too (the buyer, added for this), so that case now signs in as the buyer.",
+        "agreed_by": "EE-752",
+        "at": "271b5885f433a281fcad078f684550ccf6065839"
+      }
+    ]
+  }
+}

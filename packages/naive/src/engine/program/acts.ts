@@ -66,6 +66,16 @@ export const misnamed = (a: Act | undefined, id: string): string | null => {
 /** Changes the named fields of a record an element of the task's own process raised, so two processes that each correct what they asked for never meet on one record. */
 export const modifyRaised = <T extends { readonly from?: unknown }>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]]): ModifyAct => ({ ...modify(record, owns), raisedHere: true });
 
+/**
+ * A record type of which a task reads only what its own process wrote before, such as the figure it kept last month: the
+ * records whose ids begin as given, or with `raisedHere` those an element of its process raised (their `from`).
+ */
+export type OwnRecords = { readonly own: RecordHandle; readonly ids: readonly [string, ...string[]] } | { readonly own: RecordHandle; readonly raisedHere: true };
+/** Reads back the records the task's process named so. The runner hands the task no other, so another process that writes the type gives it nothing new to do. */
+export const own = (type: RecordHandle, ids: readonly [string, ...string[]]): OwnRecords => ({ own: type, ids });
+/** Reads back the records the task's process raised, such as its requests, whatever they are named. */
+export const ownRaised = <T extends { readonly from?: unknown }>(type: TypedHandle<T>): OwnRecords => ({ own: type, raisedHere: true });
+
 const processOf = (element: string): string => element.split(".").slice(0, 3).join(".");
 /** Why a task may not change a record under a `raisedHere` act: another process raised it. Null when it may. Pure. */
 export const raisedElsewhere = (a: Act | undefined, value: Readonly<Record<string, unknown>> | null | undefined, task: string): string | null =>
@@ -82,6 +92,9 @@ export const handedOn = (a: Act | undefined, live: Readonly<Record<string, unkno
   if (live && !is.includes(String(now))) return `the task changes a ${a.record.id} only while its ${field} is ${is.join(" or ")}, and it is ${String(now)}`;
   return leaves && !leaves.includes(String(then)) ? `the task hands a ${a.record.id} on with its ${field} at ${leaves.join(" or ")}, and it would be ${String(then)}` : null;
 };
+/** Whether a record is one the task's own process wrote, as `own` or `ownRaised` says it. Pure. */
+export const isOwnRecord = (o: OwnRecords, r: { readonly id: string; readonly value: Readonly<Record<string, unknown>> }, task: string): boolean =>
+  "ids" in o ? o.ids.some((start) => r.id.startsWith(start)) : typeof r.value["from"] === "string" && processOf(r.value["from"]) === processOf(task);
 
 /** What an act answers about one write: go on, leave the record that is there as it stands, or refuse with the reason. */
 export type ActAnswer = { readonly go: "write" } | { readonly go: "there-already" } | { readonly go: "refuse"; readonly why: string };
