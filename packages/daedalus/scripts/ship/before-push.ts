@@ -54,7 +54,7 @@ export interface Change {
 export interface Gate {
   readonly name: string;
   readonly settles: "test" | "preflight" | "docs-required";
-  /** It reads GitHub or today's main, so an earlier pass says nothing: it runs every time. */
+  /** It reads GitHub, today's main or the pull request's text, so an earlier pass says nothing: it runs every time. */
   readonly live: boolean;
   /** The verifier reads what it printed under this name. */
   readonly evidence?: string;
@@ -220,8 +220,9 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   if (branch === "" || branch === "main") return yield* new Refused({ rule: "branch", message: branch === "" ? "no branch is checked out" : "nothing is pushed to main", hint: "check out the pull request's branch" });
   yield* git(root, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main");
   const head = yield* git(root, "rev-parse", "HEAD"), kept = yield* keptIn(root);
-  // Which gates passed for this commit and this text. A failure is not kept: what made it may have been the machine.
-  const checksAt = join(kept, `${head}-${textHash(text)}.json`);
+  // Which gates passed for this commit. Those that judge the text are live, so a new text alone does not start the slow ones
+  // again. A failure is not kept: what made it may have been the machine.
+  const checksAt = join(kept, `${head}.json`);
   const passedBefore = yield* readJson(checksAt).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Schema.String))), Effect.orElseSucceed((): readonly string[] => []));
   const tree = yield* treeProblems(root, passedBefore.length > 0);
   if (tree.length > 0) return { state: "refused", by: "tree", why: tree } satisfies Outcome;
