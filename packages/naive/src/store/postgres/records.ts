@@ -67,7 +67,9 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     Effect.flatMap((rows) => rows[0] ? Effect.succeed({ ...rows[0], key }) : Effect.fail(refuse("no-access", "this connection's key is not known"))));
   const as: RecordsShape["as"] = (who, work) => sql.withTransaction(signIn(who.key, who.via).pipe(Effect.andThen(work))).pipe(Effect.mapError(asRefused));
   /** The value as it is kept, with the business named where its type asks for it, or why it cannot be. */
-  const valid = Effect.fnUntraced(function* (business: string, type: string, given: Value) {
+  const valid = Effect.fnUntraced(function* (business: string, type: string, asked: Value) {
+    // As JSON holds it, so a field set to undefined is left out here as it is in a file.
+    const given = JSON.parse(JSON.stringify(asked)) as Value;
     const file = schemas.get(type), schema = file ? reg.get(file) : undefined;
     if (!file || schema === undefined) return yield* refuse("unknown-type", `Naive has no record type ${type}`);
     const value: Value = given["venture"] === undefined && asksForVenture(schema) ? { venture: business, ...given } : given;

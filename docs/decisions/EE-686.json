@@ -1,0 +1,23 @@
+{
+  "id": "EE-686",
+  "date": "2026-12-26",
+  "decision": "Records such as purchase orders and leases move only along the steps drawn in their views. So a purchase order has a lifecycle of its own, and a test may no longer use it as the example of a record type that has none. Not built on main.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z as number 19 of a list, with a yes recommended: \"records such as purchase orders and leases move only along the steps drawn in their views\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z Torian answered: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). The same question named two more rules, about two people who change one record and about who moves goals, risks, bugs and support cases. They are not part of this record. The sentence on tests is the agents' conclusion.",
+  "status": "in-force",
+  "related": [
+    "EE-593"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record whose view draws its steps moves in a way the view does not draw.",
+    "owner": "F-master"
+  }
+}

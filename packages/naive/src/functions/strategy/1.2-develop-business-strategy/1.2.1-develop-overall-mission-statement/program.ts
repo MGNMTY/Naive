@@ -2,11 +2,11 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e1_2_1 } from "./element.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { REGISTERED_FIRST } from "../../registered-first.ts";
 
 export const program = process(e1_2_1, {
   title: "Develop overall mission statement",
@@ -31,6 +31,6 @@ export const program = process(e1_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1], records: [PreRegistration] },
+  requires: { records: [PreRegistration], because: REGISTERED_FIRST },
   writes: [DecisionRecord, Handoff],
 });
