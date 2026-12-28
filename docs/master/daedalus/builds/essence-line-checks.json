@@ -1,0 +1,49 @@
+{
+  "id": "essence-line-checks",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-essence-line-checks",
+  "decisions": [
+    "EE-744"
+  ],
+  "no_design": "It adds one pure rule and two reads of a pull request's head to the waiting-line command; the design it belongs to is packages/daedalus/src/essence/build-things.design.ts.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-744",
+        "case": "a required check that never ran on the head has not passed",
+        "test": "packages/daedalus/src/essence/line-checks-test.ts"
+      },
+      {
+        "source": "EE-744",
+        "case": "the last run of a check is the one that counts, in both directions",
+        "test": "packages/daedalus/src/essence/line-checks-test.ts"
+      },
+      {
+        "source": "EE-744",
+        "case": "a pull request that waits on its base, a decision or a plan line is not asked for its checks",
+        "test": "packages/daedalus/src/essence/line-checks-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a read of checks that fails gives no line",
+        "test": "packages/daedalus/src/essence/line-checks-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/line-checks-test.ts"
+    ],
+    "skeleton": "fd32ef730671d137968ebce05bc5272293b13f9b",
+    "frozen": [
+      "packages/daedalus/src/essence/line-checks-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VhXhZFX9YwE1gTDgZnG6fC"
+  }
+}
