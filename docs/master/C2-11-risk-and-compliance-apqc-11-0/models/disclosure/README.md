@@ -4,8 +4,8 @@ A TLA+ model of one disclosure: a snapshot of a document sent to an outside part
 
 The code follows it in two commands:
 
-- [`approve` in disclose.ts](../../../../../packages/naive/src/router/orchestration/disclose.ts#L118-L127) takes a person's approval of a drafted disclosure and refuses an agent (OnlyPersonApproves).
-- [`sent` in disclose.ts](../../../../../packages/naive/src/router/orchestration/disclose.ts#L134-L151) renders the snapshot again, logs it only when the bytes hash to the approved sha256, then marks it delivered, and refuses a second delivery (SentIsApproved, NeverUnlogged, SentOnce).
+- [`approve` in disclose.ts](../../../../../packages/naive/src/router/orchestration/disclose.ts#L129-L138) takes a person's approval of a drafted disclosure and refuses an agent (OnlyPersonApproves).
+- [`sent` in disclose.ts](../../../../../packages/naive/src/router/orchestration/disclose.ts#L145-L162) renders the snapshot again, logs it only when the bytes hash to the approved sha256, then marks it delivered, and refuses a second delivery (SentIsApproved, NeverUnlogged, SentOnce).
 
 ## Files
 
