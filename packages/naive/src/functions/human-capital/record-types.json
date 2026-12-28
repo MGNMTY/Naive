@@ -42,7 +42,7 @@
       },
       "refs": [
         { "field": "unit_of", "to": "org-unit" },
-        { "field": "markets[]", "to": "segment" },
+        { "field": "markets[]", "to": "segment", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "head.person", "to": "people" },
         { "field": "head.role", "to": "role" },
         { "field": "posts[].role", "to": "role" },
