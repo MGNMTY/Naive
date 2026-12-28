@@ -29,6 +29,11 @@
       "why": "One per function, beside its register: the address, the day it was opened and the headings found. No text is copied from a source."
     },
     {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Lists the new file among the ones that are no record, as the register beside it is."
+    },
+    {
       "paths": "packages/naive/src/checks/README.md",
       "verdict": "keep",
       "why": "Three rows name the check, its test and the reader."

@@ -7,6 +7,9 @@
 // `document-sources.json`: for each of those rows the address, the day it was opened, and at least three headings or field
 // labels found there, word for word. Headings only: no passage of a source is copied here.
 //
+// test.ts names the functions' folder after the script. The script reads that folder anyway; the name is what makes the
+// quick check run this step when only a register or its sources changed.
+//
 // It fails when:
 //   - a sourced row has no entry, an entry is for another address than its row cites, or shows too little to look for;
 //   - a source this change touches does not hold a heading noted from it, is not there, or does not answer;
