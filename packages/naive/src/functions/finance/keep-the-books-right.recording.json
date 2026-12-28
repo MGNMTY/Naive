@@ -1,0 +1,148 @@
+{
+  "use": "keep-the-books-right",
+  "who": "a founder who keeps the books",
+  "wants": "A bill is not paid twice, an entry balances, and only a person changes the budget",
+  "commit": "98637bf5a1362fa907ccc3918e4fdc730c4e5e20",
+  "changed": false,
+  "at": "2026-12-28T19:18:33.784Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record a bill of 100 dollars",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-hosting\",\"status\":\"issued\",\"direction\":\"received\",\"issue_date\":\"2026-12-01\",\"currency\":\"USD\",\"lines\":[{\"description\":\"TEST hosting\",\"line_amount\":{\"value\":100,\"currency\":\"USD\"}}],\"payable_amount\":{\"value\":100,\"currency\":\"USD\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/invoices/test-hosting write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/invoices/test-hosting.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"d937e0096337b92e12e412036bc5d85658b645ceaa3eac0f8e7522b5a6e3a17d\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"invoice\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"invoice\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record that I paid it by card",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-card\",\"status\":\"fulfilled\",\"direction\":\"outgoing\",\"amount\":{\"value\":100,\"currency\":\"USD\"},\"invoice\":\"test-hosting\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/payments/test-card write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/payments/test-card.json\",\n  \"draft\": false,\n  \"gate\": \"spend-money\",\n  \"provenance\": \"b6ff048c96f4ceb8330097afb5df106cfe9aa119ea29dca3d77d8571556105c3\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"payment\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"payment\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record it as paid a second time, by transfer, and Naive says what is left to pay",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-transfer\",\"status\":\"fulfilled\",\"direction\":\"outgoing\",\"amount\":{\"value\":100,\"currency\":\"USD\"},\"invoice\":\"test-hosting\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/payments/test-transfer write --input ../record.json --as person",
+      "exit": 1,
+      "saw": "test-transfer would pay more than bill test-hosting owes, so nothing was saved. It is for 100 USD. Already approved or paid: test-card (100 USD, paid). Left to pay: 0 USD, and test-transfer is for 100 USD",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look: the second payment is not there",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/payments read --as person",
+      "exit": 0,
+      "saw": "{\n  \"test-card\": {\n    \"id\": \"test-card\",\n    \"status\": \"fulfilled\",\n    \"direction\": \"outgoing\",\n    \"amount\": {\n      \"value\": 100,\n      \"currency\": \"USD\"\n    },\n    \"invoice\": \"test-hosting\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I issue an entry whose two sides differ",
+      "at": [
+        "rules"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-entry\",\"status\":\"issued\",\"entry_date\":\"2026-12-01\",\"lines\":[{\"account\":\"test-hosting-cost\",\"debit\":{\"value\":100,\"currency\":\"USD\"}},{\"account\":\"test-bank\",\"credit\":{\"value\":90,\"currency\":\"USD\"}}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/journal/test-entry write --input ../record.json --as person",
+      "exit": 1,
+      "saw": "Journal entry test-entry does not balance, so nothing was saved: the debits come to 100 USD and the credits to 90 USD. Make the two sides equal in each currency, or keep it as a draft until they are",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I put it right and issue it",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-entry\",\"status\":\"issued\",\"entry_date\":\"2026-12-01\",\"lines\":[{\"account\":\"test-hosting-cost\",\"debit\":{\"value\":100,\"currency\":\"USD\"}},{\"account\":\"test-bank\",\"credit\":{\"value\":100,\"currency\":\"USD\"}}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/journal/test-entry write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/journal/test-entry.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"8782ed4fc2512b95004035b492befd084ee2f89f501781b8da1f53f426525d0c\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"journal-entry\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"journal-entry\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I set the budget",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-2027\",\"title\":\"TEST 2027\",\"currency\":\"USD\",\"scenario\":\"base\",\"start\":\"2027-01\",\"end\":\"2027-12\",\"opening_cash\":{\"amount\":1000,\"as_of\":\"2026-12-31\",\"source\":\"money/_summary\"},\"lines\":[{\"category\":\"software\",\"period\":\"2027-01\",\"kind\":\"spend\",\"amount\":100,\"source\":\"assumption: a test figure\"}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/budget/test-2027 write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/budget/test-2027.json\",\n  \"draft\": false,\n  \"gate\": \"spend-money\",\n  \"provenance\": \"2b4098714e27b32f6c9b23bebbe6d87654f8d337527300c4ed2f59676b6afd5d\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"budget\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"budget\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Finance's agent raises it, and the change waits for me",
+      "at": [
+        "identity",
+        "rules"
+      ],
+      "did": "env MENTURA_ACTOR_ID=finance-agent sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-2027\",\"title\":\"TEST 2027\",\"currency\":\"USD\",\"scenario\":\"base\",\"start\":\"2027-01\",\"end\":\"2027-12\",\"opening_cash\":{\"amount\":1000,\"as_of\":\"2026-12-31\",\"source\":\"money/_summary\"},\"lines\":[{\"category\":\"software\",\"period\":\"2027-01\",\"kind\":\"spend\",\"amount\":900,\"source\":\"assumption: a test figure\"}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/budget/test-2027 write --input ../record.json --as agent",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"_drafts/finance__budget__test-2027.json.draft\",\n  \"draft\": true,\n  \"gate\": \"spend-money\",\n  \"provenance\": \"f0e4f24e2c3e3d64eb35f3645ef25b19111588599e3666b17bfb95e0d1cb29e3\",\n  \"note\": \"budget is a spend-money decision (escalate, owner founder): written as a draft for a person to accept\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"budget\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"finance/budget/test-2027\",\n    \"action\": \"accept\",\n    \"who\": \"a person\",\n    \"command\": \"mentura accept finance/budget/test-2027 --venture magnanimity\",\n    \"why\": \"the write is held as a draft until a person accepts it\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look: the budget is as I set it",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/budget/test-2027 read --as person",
+      "exit": 0,
+      "saw": "{\n  \"ok\": true,\n  \"result\": {\n    \"id\": \"test-2027\",\n    \"title\": \"TEST 2027\",\n    \"currency\": \"USD\",\n    \"scenario\": \"base\",\n    \"start\": \"2027-01\",\n    \"end\": \"2027-12\",\n    \"opening_cash\": {\n      \"amount\": 1000,\n      \"as_of\": \"2026-12-31\",\n      \"source\": \"money/_summary\"\n    },\n    \"lines\": [\n      {\n        \"category\": \"software\",\n        \"period\": \"2027-01\",\n        \"kind\": \"spend\",\n        \"amount\": 100,\n        \"source\": \"assumption: a test figure\"\n      }\n    ]\n  },\n  \"source\": {\n    \"source\": \"venture\",\n    \"address\": \"venture://finance/budget/test-2027.json\",\n    \"version\": \"856afb87b82bc6870cd7a3aac1f8ad32b6dad03f\"\n  },\n  \"pending_draft\": {\n    \"file\": \"_drafts/finance__budget__test-2027.json.draft\",\n    \"since\": \"2026-12-28T19:18:29.500Z\",\n    \"accept\": \"mentura accept finance/budget/test-2027 --venture magnanimity\"\n  },\n  \"params\": {\n    \"id\": \"test-2027\"\n  },\n  \"metadata\": {\n    \"venture\": {\n      \"id\": \"magnanimity\",\n      \"name\": \"magnanimity\",\n      \"phase\": \"discovery\",\n      \"status\": \"active\"\n    },\n    \"record\": {\n      \"type\": \"budget\",\n      \"route\": \"finance/budget/test-2027\",\n      \"schema\": \"packages/naive/src/records/budget.schema.json\",\n      \"form\": \"json\"\n    },\n    \"derived\": {\n      \"phase\": \"discovery\",\n      \"function\": \"finance\",\n      \"owner\": \"founder\",\n      \"package\": \"finance\",\n      \"by\": \"code\",\n      \"state\": \"draft\",\n      \"counts\": {\n        \"lines\": 1\n      }\n    },\n    \"id\": \"test-2027\",\n    \"created\": \"2026-12-28T19:18:28.062Z\",\n    \"updated\": \"2026-12-28T19:18:28.062Z\",\n    \"by\": {\n      \"kind\": \"person\",\n      \"via\": \"cli\"\n    },\n    \"activity\": \"write\",\n    \"writes\": 1,\n    \"from\": \"provenance\",\n    \"title\": \"TEST 2027\"\n  },\n  \"resolved_by\": \"loading\",\n  \"acting\": {\n    \"kind\": \"person\",\n    \"role\": null\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I accept the change",
+      "at": [
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts accept finance/budget/test-2027 --by founder",
+      "exit": 0,
+      "saw": "accepted: finance/budget/test-2027.json",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look again: now it is changed",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/budget/test-2027 read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"test-2027\",\n  \"title\": \"TEST 2027\",\n  \"currency\": \"USD\",\n  \"scenario\": \"base\",\n  \"start\": \"2027-01\",\n  \"end\": \"2027-12\",\n  \"opening_cash\": {\n    \"amount\": 1000,\n    \"as_of\": \"2026-12-31\",\n    \"source\": \"money/_summary\"\n  },\n  \"lines\": [\n    {\n      \"category\": \"software\",\n      \"period\": \"2027-01\",\n      \"kind\": \"spend\",\n      \"amount\": 900,\n      \"source\": \"assumption: a test figure\"\n    }\n  ]\n}",
+      "missing": []
+    }
+  ]
+}
