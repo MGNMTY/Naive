@@ -113,7 +113,7 @@
       "packages/naive/src/store/postgres/as-given-test.ts",
       "packages/naive/src/engine/program/registered-on-postgres-test.ts"
     ],
-    "skeleton": "2cfc83bea7e3ec70c4902b335cc9d36c0c6b5f5d",
+    "skeleton": "537d115b1e2c83171088aafe06a4fb6254f1c7e0",
     "frozen": [
       "packages/naive/src/store/postgres/registered-test.ts",
       "packages/naive/src/store/postgres/whose-work-test.ts",
