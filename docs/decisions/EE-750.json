@@ -1,0 +1,33 @@
+{
+  "id": "EE-750",
+  "date": "2026-12-28",
+  "decision": "Three builds are excepted from the rule that a build pushes its failing test alone first (EE-703), and no other build is.\n\nWhat Torian agreed: the three are the Essence states (pull request 1962), a build described in Essence (pull request 1963), and Supply Chain's second request after an approved figure changes. The record of each says openly that GitHub can't prove its test came first.\n\nWhat the agents added, and Torian has not answered by itself: (1) Supply Chain's build is the one that carries out EE-713. (2) The record of 1962 also says that finished code was taken out and put back to pass a check. (3) Each of the three records names this decision.\n\nWhat stays as it was: every other rule for a merge holds for the three. The test still has to fail at the commit the record names and pass at the head, and a locked test is still not edited.",
+  "why": "Torian was asked on 2026-12-28 at 14:37Z, as number 58 of a list that says \"I recommend yes to all\": \"One exception to the test-first rule, for three builds\". The question named the three and said: \"GitHub can't prove their tests came first, and in 1962 finished code was taken out and put back to pass a check. Their records would say so. A no means rebuilding them, and the Essence work waits.\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).\n\nWhat it costs: for these three, nothing outside the author's own word shows that the test came before the code.",
+  "status": "in-force",
+  "related": [
+    "EE-698",
+    "EE-703",
+    "EE-713",
+    "EE-727",
+    "EE-731"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-703.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build other than the three cites this decision, or one of the three merges with a record that does not say that GitHub can't prove its test came first.",
+    "owner": "F-master"
+  }
+}
