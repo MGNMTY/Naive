@@ -1448,14 +1448,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const wanted = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts, missing: readonly Missing[]) {
     const first = new Set(missing.map((m) => m.place)), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
     const blanks = new Map<string, Blank | null>();
-    const blankOf = (place: string): Blank | null => {
-      if (settledAs.has(place) || (!(facts.records.get(place) ?? []).length && !first.has(place))) return null;
+    const blankOf = (g: Guard) => (place: string): Blank | null => {
+      // What the process's own records lack is its own to write, so nobody is asked for it.
+      if (g.ownOf?.places.has(place) || settledAs.has(place) || (!(facts.records.get(place) ?? []).length && !first.has(place))) return null;
       if (!blanks.has(place)) { const s = stateOf(place); blanks.set(place, s.schema === null ? null : { fill: s.fill, value: s.value, fields: fieldsOf(s.schema) }); }
       return blanks.get(place)!;
     };
     // All the guards of one look share what a look may cost, so a process of many steps is as quick as one of few.
     const most = Math.ceil(ASKINGS / Math.max(1, closed.length));
-    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf, most).map((want) => ({ id, want })));
+    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g), most).map((want) => ({ id, want })));
     const beside = all.filter(({ want }) => !first.has(want.place));
     if (!all.length) return missing;
     const now = !beside.length ? { made: [], drafts: [] } : yield* Activity.make({
