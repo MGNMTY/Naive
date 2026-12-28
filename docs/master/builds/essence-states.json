@@ -8,6 +8,7 @@
     "EE-727"
   ],
   "no_design": "It adds no part to the graph: pure functions over a definition the caller writes, in the shapes OMG Essence 1.2 gives (Alpha, State, Checkpoint), and the chart is made with the chart functions the package already has. No kind uses it yet.",
+  "history": "The failing test was first committed alone as ad3217568ed5eb12d1c7570c4ae48e66377956b5, then the module, then this record. The preflight asks that the record stand at the skeleton, so a later commit took the module out again, with the test and the record in place, and that commit is the skeleton named here; the commit after it puts the module back byte for byte.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -42,7 +43,7 @@
     "acceptance": [
       "packages/statechart/src/alpha-test.ts"
     ],
-    "skeleton": "ad3217568ed5eb12d1c7570c4ae48e66377956b5",
+    "skeleton": "cf9d6b91c3878eae6c79991a7e8df79879b14d28",
     "frozen": [
       "packages/statechart/src/alpha-test.ts"
     ],
