@@ -58,6 +58,7 @@ import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
 import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { sharedId } from "../records/option-ids.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
@@ -113,6 +114,7 @@ import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
+import { asksForVenture } from "../records/validate.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -969,6 +971,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
   const isDecision = /^(decision|decision-record)$/.test(r.record);
+  // One id, one idea (EE-211): two options under one id would make the answer a person gives mean whichever came first.
+  const shared = r.record === "decision-record" ? sharedId(rec as DecisionRecord) : null;
+  if (shared) return { ok: false, error: shared.why, ...deprecated };
   // One id, one file: a new file's id is its name and an existing file keeps its id, or a sibling
   // could answer for a decided decision and skip the draft below.
   if (r.record === "decision-record" && !remote) {
@@ -1233,11 +1238,7 @@ function render(route: string, answer: Answer): string {
 }
 
 /** Whether a type requires its record to name the venture it belongs to, by the id in venture.json. Pure over the shipped schemas. */
-const namesVenture = (schema: string): boolean => {
-  const s = readSchema(schemaNameOf(schema)) as { readonly required?: readonly string[]; readonly properties?: Readonly<Record<string, { readonly type?: unknown; readonly pattern?: string }>> };
-  const field = s.properties?.venture;
-  return s.required?.includes("venture") === true && field?.type === "string" && field.pattern === undefined;
-};
+const namesVenture = (schema: string): boolean => asksForVenture(readSchema(schemaNameOf(schema)));
 
 /** What the overview reads of purpose/validation/assess (packages/naive/src/engine/assess-problem.ts). */
 type Assessed = { supports: unknown; next: unknown; assumptions: { assumption: string; label: string }[]; missing: unknown[] };

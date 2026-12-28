@@ -6,6 +6,7 @@
 //
 //   node packages/naive/src/store/record-write-test.ts
 
+import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -119,6 +120,21 @@ const restless = tagOf(() => writeRecord(dir, NEW, (stored: unknown) => {
 expect("a record that moves every time is given up on with VersionConflict, and nothing is written over", restless === "VersionConflict" && turns === 5 && JSON.parse(readFileSync(ventureFile(dir, NEW), "utf8")).title === "Moved 5", `${restless} after ${turns}`);
 const locks = ventureFile(dir, ".naive/locks");
 expect("every record lock is let go once the write ends", !existsSync(locks) || readdirSync(locks).length === 0);
+
+// Another process reads the record and its companion for as long as they are written over: it never finds one empty or half written.
+const reader = spawn(process.execPath, ["--input-type=module", "-e", `
+  import { readFileSync } from "node:fs"; let on = true, reads = 0, torn = 0; process.stdin.on("data", () => { on = false; });
+  console.log("reading");
+  while (on) { for (let i = 0; i < 200; i++) for (const f of ${JSON.stringify([ventureFile(dir, NEW), ventureFile(dir, "notes/target.json")])}) { reads++; try { JSON.parse(readFileSync(f, "utf8")); } catch { torn++; } } await new Promise((r) => setImmediate(r)); }
+  console.log(JSON.stringify({ reads, torn })); process.exit(0);`], { stdio: ["pipe", "pipe", "inherit"] });
+let heard = "";
+const closed = new Promise((ok) => reader.on("close", ok));
+await new Promise<void>((ok) => reader.stdout.on("data", (d) => { heard += d; ok(); }));
+for (let i = 0; i < 150; i++) writeRecord(dir, NEW, { ...asNew, title: `Version ${i}` }, { agent: person, companions: [{ ...target, text: `{"answer": "${i}"}\n` }] });
+reader.stdin.end("stop"); await closed;
+const said = JSON.parse(heard.split("\n")[1] ?? "{}") as { reads?: number; torn?: number };
+expect("a record and its companion are replaced in one step, so another process never reads one half written", (said.reads ?? 0) > 0 && said.torn === 0, heard);
+expect("and no temporary file is left", readdirSync(ventureFile(dir, "artifacts")).every((f) => !f.includes(".tmp")));
 
 // Who is writing, from the environment.
 const saved = { actor: process.env.MENTURA_ACTOR, id: process.env.MENTURA_ACTOR_ID, model: process.env.MENTURA_MODEL };
