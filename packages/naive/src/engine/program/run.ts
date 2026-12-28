@@ -65,7 +65,7 @@ import { checkedIn, stillWaits } from "./looked-at.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { isAnsweredBy } from "./request-id.ts";
 import { Request } from "../../records/types/request.record.ts";
-import { askedBy, joinRequest } from "../../records/request-join.ts";
+import { askedBy, correctRequest, joinRequest } from "../../records/request-join.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
@@ -413,6 +413,10 @@ const joinedAsk = (act: Act, there: Rec | undefined, ask: Rec, run: string): Rec
   return first.status === "requested" && next.status === "requested" && first.wants === next.wants && !askedBy(first, next.from) ? { ...joinRequest(first, next, run) } : null;
 };
 
+/** The request that is there with the new facts its own process puts in it, or null when the act is not such a correction. Pure. */
+const correctedAsk = (act: Act, there: Rec | undefined, next: Rec): Rec["value"] | null =>
+  act.act === "modify" && act.raisedHere && act.record.id === Request.id && there ? { ...correctRequest(there.value as unknown as Asked, next.value as unknown as Asked) } : null;
+
 /** The longest reason kept from a judge, in characters. */
 const MOST_WHY = 300;
 /** The answer a judge opened with, when its first word is one of `answers` and stands alone, and what it said after it. Pure. */
@@ -632,8 +636,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** One write through the door, under the task's session, and whether it is live or held. */
-  const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = [], base?: string | null) =>
-    keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }), ...(base === undefined ? {} : { base }) }, type, rec, from, answers);
+  const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = [], base?: string | null, corrects = false) =>
+    keeper.write({ run, task, actor, ...(corrects ? { corrects: true as const } : {}), ...(person === undefined ? {} : { person }), ...(base === undefined ? {} : { base }) }, type, rec, from, answers);
 
   /** Keeps a draft of this run under the name it has now, also where another was built on it or judged, and answers the name it had. A draft written again keeps its file in a folder, and is another draft on Postgres. */
   const renamed = (type: string, id: string, now: string): string | undefined => {
@@ -670,7 +674,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
-        let joined: Rec["value"] | null = null;
+        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null;
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -695,8 +699,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             const midway = person !== undefined && stepsBetween(type, asked, rec.value).some((step) => JSON.stringify(step) === JSON.stringify(was?.value));
             // A request another element raised is not made twice: this ask joins it, so the owner answers both at once (EE-345).
             joined = person === undefined && was?.held === undefined ? joinedAsk(act, was, rec, run) : null;
-            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
-            const elsewhere = raisedElsewhere(act, was?.value, task) ?? (midway || joined || answer.go === "there-already" ? null : handedOn(act, (at ?? was)?.value, rec.value));
+            corrected = person === undefined ? correctedAsk(act, was, rec) : null;
+            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, corrected ?? rec.value, asked ?? null);
+            const elsewhere = raisedElsewhere(act, was?.value, task) ?? (midway || joined || answer.go === "there-already" ? null : handedOn(act, (at ?? was)?.value, corrected ?? rec.value));
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;
@@ -705,7 +710,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           }
         }
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
-        let last = joined ?? rec.value;
+        let last = joined ?? corrected ?? rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
           const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
           if (sign.ok === false) return { ok: false, error: sign.error };
@@ -720,7 +725,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         let got: Wrote = { ok: true };
         for (const [n, value] of [...steps, last].entries()) {
           // Only the first write answers the draft: from the second on, what changed the live record is this same yes.
-          got = yield* through(task, type, { id: rec.id, value }, from, person, n === 0 ? answers : [], n === 0 && !draft ? base : undefined);
+          got = yield* through(task, type, { id: rec.id, value }, from, person, n === 0 ? answers : [], n === 0 && !draft ? base : undefined, corrected !== null);
           if (!got.ok || got.held) break;
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
@@ -930,9 +935,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** A label task: one request per record through the judge seam, the pure decision over its answers, and the owned fields through the door. */
-  const label = Effect.fnUntraced(function* (aid: string, tid: string, t: LabelTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
+  const label = Effect.fnUntraced(function* (aid: string, tid: string, t: LabelTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, before?: ReadonlySet<string>) {
     const facts = factsOf(records, c);
-    const all = records.get(t.writes) ?? [], picked = all.filter((r) => t.only(r, facts) && asked(c, t.writes, t.act, r));
+    const all = records.get(t.writes) ?? [], picked = all.filter((r) => t.only(r, facts) && asked(c, t.writes, t.act, r) && !(before?.has(r.id) && r.held === undefined));
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}, ${picked.length} to label`));
     // What an earlier try of this run settled stands, so a person is not asked the same thing twice.
     const verdicts = new Map(c.verdicts.get(tid) ?? []);
@@ -1273,7 +1278,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     switch (t.kind) {
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before); break;
       case "judge": yield* judge(aid, tid, t, records); break;
-      case "label": yield* label(aid, tid, t, records, builtFrom(all, t)); break;
+      case "label": yield* label(aid, tid, t, records, builtFrom(all, t), before); break;
       case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
       case "rule": {
         const r = yield* Activity.make({

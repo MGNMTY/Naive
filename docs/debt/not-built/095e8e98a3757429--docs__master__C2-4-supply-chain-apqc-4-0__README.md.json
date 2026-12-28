@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "095e8e98a3757429",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): the guards between records, that an order names an approved supplier, that a suspended supplier gets no new order, and that a closed order is paid and matched."
+}
