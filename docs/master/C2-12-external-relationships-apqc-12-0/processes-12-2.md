@@ -26,7 +26,7 @@ Definition: Keeps the business's relationships with government at every level it
 | Trigger | a rule or authority that affects the business is named by an obligation or a risk, or a relationship's review falls due |
 | End state | each government body the business depends on has a relationship with a holder; every obligation met in a meeting is with Risk and compliance |
 | Primary output | relationship |
-| Outputs | relationship (Stored); meeting (Stored); relationship-review (Computed); decision: responsible executive (Decision); request: record the obligation (Request) |
+| Outputs | relationship (Stored); meeting (Stored); relationship-review (Computed); decision: responsible executive (Decision); request: record the obligation (Request); relationship-assessment (Stored); advice-given (Stored) |
 | Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); stakeholder-profile (boundary); people (boundary); advocacy-position (function) |
 | Controls | delegation (who may speak for the business); decision-rights; publication-policy |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
@@ -92,7 +92,7 @@ Definition: Chooses, watches and changes the business's memberships of trade and
 | End state | each membership joined, kept, changed or left by a person's decision, with a reason |
 | Primary output | relationship |
 | Outputs | relationship (Stored); relationship-review (Computed); decision: join, keep or leave (Decision); request: membership agreement and fee (Request) |
-| Inputs | industry-anatomy (boundary); goal (boundary); budget (boundary); money-summary (computed); stakeholder-profile (boundary); stakeholder-agreement (function) |
+| Inputs | industry-anatomy (boundary); goal (boundary); budget (boundary); money-summary (computed); stakeholder-profile (boundary); stakeholder-agreement (function); partner (function) |
 | Controls | decision-rights (spending) |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
 | Measures | memberships reviewed before renewal; cost per membership against its purpose |
