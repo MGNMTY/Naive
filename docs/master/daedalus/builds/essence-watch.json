@@ -1,0 +1,52 @@
+{
+  "id": "essence-watch",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-essence-watch",
+  "decisions": [
+    "EE-727",
+    "EE-731"
+  ],
+  "no_design": "It adds one pure rule and one log file to the state command; the design it belongs to is packages/daedalus/src/essence/build-things.design.ts, whose requirement on watching it closes for one copy of the repository.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-727",
+        "case": "a state that goes back is recorded like one that moves on",
+        "test": "packages/daedalus/src/essence/watch-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a thing still in no state the first time it is seen is not recorded",
+        "test": "packages/daedalus/src/essence/watch-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "seeing the same state twice adds nothing to the log",
+        "test": "packages/daedalus/src/essence/watch-log-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a line of the log that cannot be read is counted and passed over, never taken for a state",
+        "test": "packages/daedalus/src/essence/watch-log-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/watch-test.ts",
+      "packages/daedalus/src/essence/watch-log-test.ts"
+    ],
+    "skeleton": "dbb50d8ca3cac564c8df7bcce6653fb490147df4",
+    "frozen": [
+      "packages/daedalus/src/essence/watch-test.ts",
+      "packages/daedalus/src/essence/watch-log-test.ts"
+    ],
+    "agreed_by": "EE-727"
+  }
+}
