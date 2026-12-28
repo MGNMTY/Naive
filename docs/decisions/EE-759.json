@@ -1,0 +1,30 @@
+{
+  "id": "EE-759",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: main stops testing a second time a commit that the merge queue has just passed. No test is dropped, because every commit is still fully tested before it reaches main. This changes part (3) of EE-515, which had main run every step after each landing.\n\nWhat the agents added, and Torian has not answered by itself: (1) A push to main still runs the suite when the queue has no passing run of test.yml on one of the commits it brings, and when GitHub gives no answer about one. (2) The map of what each step reads (EE-504) came from main's run. It comes instead from a run of every step on main, with the read trace, every four hours, and a landing does not cancel that run. (3) So the map may be about four hours older than main, and a failure that shows only under the read trace is seen by the timed run and not after each landing.\n\nNothing in a pull request's checks changes.\n\nNot built: all of it.",
+  "why": "On 2026-12-28 at 16:10Z the agent asked, as number 67: \"When the merge queue has passed a commit, main tests that same commit a second time. May it stop doing that?\" It said what is lost: \"What we'd lose is the second run, which now and then catches a test that only fails sometimes. It changes a rule you agreed to earlier, so I'm asking. I recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv83HeimVXyrTBRGLB6SrjJpV). At 18:03Z the agent named the open numbers again and wrote: \"I recommend yes to each.\" (cmsg_01TRojivaFzywKqAKrsycdv8BTEnxQKbLKb8xkGoVj7KLV). At 18:16Z Torian answered: \"Go to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NKAGMyCKthmz2JZdKnckUz). Rejected: tracing the queue's own run, because a test can fail only under the trace, and that would stop a good pull request. Rejected: dropping main's run whatever the queue said, because a commit that came another way would then be untested.",
+  "status": "in-force",
+  "related": [
+    "EE-504",
+    "EE-515"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/test.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/testing/step-reads.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Main skips the suite for a commit the merge queue did not pass, or the map of what each step reads is no longer renewed.",
+    "owner": "F-master"
+  }
+}
