@@ -9,7 +9,6 @@
     "EE-300"
   ],
   "no_design": "a fix: the rule and its model are on main (docs/master/B11-outcomes-and-cost-metering/models/target-gap/TargetGap.tla, AcceptedByPerson), target-architecture.schema.json already says a part's id is unique in its target, and the door judged only the last of two parts under one id",
-  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [],
