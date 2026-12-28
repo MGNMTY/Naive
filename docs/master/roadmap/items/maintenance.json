@@ -145,6 +145,7 @@
     "loop-loses-no-start",
     "loop-never-runs-twice",
     "done-rows-design",
+    "answered-run-carries-on",
     "ask-before-a-record-exists",
     "processes-start-on-their-records",
     "done-report",
