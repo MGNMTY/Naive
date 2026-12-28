@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The commits of the merged builds a changed build record names (EE-698): bash builds-history.sh <base sha> <head sha>
+# The commits of the merged builds a changed build record names (EE-743): bash builds-history.sh <base sha> <head sha>
 #
 # A merged branch is deleted, so the verifier cannot see which of its commits came first. A build record names its skeleton
 # commit; this prints every commit of the merged pull request that holds it, with both of its times.

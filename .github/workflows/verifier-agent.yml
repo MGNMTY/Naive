@@ -93,7 +93,7 @@ jobs:
           name: verifier-evidence
           path: .verifier-evidence
 
-      # The branch of a merged build is gone, so a record that says which commit came first could never be checked (EE-698).
+      # The branch of a merged build is gone, so a record that says which commit came first could never be checked (EE-743).
       # The script is main's and runs here, not in the evidence job, so the change can write neither it nor its file.
       - name: Save the commits of the merged builds a changed record names
         env:
