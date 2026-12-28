@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-27-human-capital-next-activities",
+  "date": "2026-12-27",
+  "about": "Plans one build, human-capital-next-activities: 28 of 34 further Human Capital activities write their record, and six are said to write nothing (EE-672). The work came before this plan. Question: must all 34 write? No: six hold only what a person saw, said or judged, or what another firm reports, so they write nothing. Delete: no activity plans the talk about somebody's work, and none keeps a figure about suggestions. Simplify: 28 activities share one way to make a record and one way to fill in a part of it. Accelerate: one hiring and one pay plan are each tested as a whole beside the test of each activity. Automate: an activity starts by itself once the records it needs are there, and rests while the founder has not allowed it to read them.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/human-capital/7*/**",
+      "verdict": "merge",
+      "why": "The 28 activities and the small files each one is built from, in the folder of the work they do."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/*.ts",
+      "verdict": "merge",
+      "why": "The specification of the 34, its frozen tests, and the few helpers that more than one of the 28 uses."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/make-an-offer.recording.*",
+      "verdict": "merge",
+      "why": "The recording of one hiring, played as a founder would."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/record-types.json",
+      "verdict": "keep",
+      "why": "An approved pay plan has to say when it is looked at again."
+    },
+    {
+      "paths": "packages/naive/src/functions/human-capital/README.md",
+      "verdict": "keep",
+      "why": "Which file builds which activity."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-*.json",
+      "verdict": "merge",
+      "why": "Written again by their generator."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "merge",
+      "why": "The schema and the types that follow from the one changed record type."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "A run fills in one part of a record, and rests while the founder has not allowed Naive to read the records it needs."
+    },
+    {
+      "paths": "packages/naive/src/engine/due.ts",
+      "verdict": "keep",
+      "why": "The list of what is due sees the same rest."
+    },
+    {
+      "paths": "packages/naive/src/platform/who-may-see.ts",
+      "verdict": "keep",
+      "why": "One line of wording."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The check of what starts an activity reads the schema where it now stands."
+    },
+    {
+      "paths": "docs/master/C2-7-human-capital-apqc-7-0/**",
+      "verdict": "keep",
+      "why": "The view says which activities write something."
+    },
+    {
+      "paths": "docs/master/builds/human-capital-next-activities.json",
+      "verdict": "merge",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/human-capital.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "What this build leaves open has an owner, and what it closes is taken out."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pinned lines of the pages it changes, read again."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new tests run with the others."
+    }
+  ]
+}
