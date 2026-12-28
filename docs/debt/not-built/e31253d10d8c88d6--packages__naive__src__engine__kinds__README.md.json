@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "e31253d10d8c88d6",
+  "owner": "F-master",
+  "text": "- The door admits no component write through the component kind, and there is no limit kind, so its `within-its-limit` guard finds no limit and Naive approves no component yet (not built)."
+}
