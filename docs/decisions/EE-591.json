@@ -1,0 +1,25 @@
+{
+  "id": "EE-591",
+  "date": "2026-12-26",
+  "decision": "The email address of each founder is kept in the small shared database, so that Naive can write to them. That database holds sign-ins, who belongs to which business and where each business's own database is (EE-559), and now this address. The contact details of the people a business talks to stay in the business's own database (EE-563). Not built.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z in point B of a list (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti), was pointed to that list again at 16:20Z with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and answered at 16:24Z: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). An address belongs to a person and not to one business, and a founder can have several businesses. The recommendation was the agent's.",
+  "status": "in-force",
+  "related": [
+    "EE-554",
+    "EE-559",
+    "EE-563"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A founder's own address kept with a business's records, or the contact detail of a person a business talks to kept in the shared database.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "tests-start-the-api",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "It adds no part of the product: three tests that start the web service share one helper.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "A4",
+        "case": "a port another program holds is left, and the next one drawn is used",
+        "test": "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
+      },
+      {
+        "source": "A4",
+        "case": "a port that is always taken stops after five draws, in the server's own words",
+        "test": "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
+      },
+      {
+        "source": "A4",
+        "case": "any other failure is told at once and is not tried again",
+        "test": "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
+    ],
+    "skeleton": "31501b9b7e580b9040f03a6525de34f03c26b8fa",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/api-for-tests-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

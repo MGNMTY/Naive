@@ -3,7 +3,6 @@
 
 import { e6_3_2 } from "./element.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { recordsItsSpending } from "./6.3.2.10-reconcile-warranty-transaction-disposition/records-its-spending.ts";
@@ -80,6 +79,5 @@ export const program = process(e6_3_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, SupportCase],
 });

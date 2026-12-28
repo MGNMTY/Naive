@@ -3,7 +3,6 @@
 
 import { e2_1_2 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E2_1_1 } from "../../handles.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -52,6 +51,5 @@ export const program = process(e2_1_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: [E2_1_1], records: [Product] },
   writes: [DecisionRecord, Handoff, Product, Bug],
 });

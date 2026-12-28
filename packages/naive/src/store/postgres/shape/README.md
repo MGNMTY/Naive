@@ -1,6 +1,6 @@
 # The shape of what is kept
 
-`version` (one table up, in `tables.sql`) is the one place a record is written and the whole history.
+`version` is the one place a record is written and the whole history.
 This folder is the other half: the table each record type gets for what is true now, with real columns,
 so that a question an element asks can be filtered, joined, counted and indexed in SQL.
 
@@ -29,14 +29,10 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   started is not built: it needs a date on the write, which `version` has no field for.
 - `only` and `tally` ask a dated table for the period that covers today. Reading a record as it stood on
   an earlier date is not built, though the rows are there for it: `during @> <date>`.
-- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads them, as a step of its own and not inside
-  `makeTables`, because erasing a person has to vacuum these tables and the erase test's vacuum loop is
-  frozen. An element asks them a question through `only` and `tally` in [`../records.ts`](../records.ts):
-  a field with a column of its own can be matched and counted in the database, and a field kept whole in
-  `rest` is refused by name rather than searched for silently.
 
-Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. The periods of a
-master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
+Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. It reads the statements as
+text and starts no database.
+The history table `version`, the step that loads these tables beside it, and the tests that run them on a real Postgres are not built on main.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
@@ -51,45 +47,31 @@ record's newest value into the table, one row per record. Nothing else may write
 disagree with the history. A version that is older than the row leaves it alone (`n <= excluded.n`), so events arriving
 out of order cannot move a record backwards. The table carries its own row rights, because a reader reads it directly.
 
-Proved end to end on a real Postgres: `node packages/naive/src/store/postgres/shape/fills-test.ts` writes a competitor
-through the door and checks the row, what waits in `rest`, the second version replacing it, the history still whole, the
-founder's own connection reading it under the same rights, a question answered by grouping on a column, and the app's
-role refused when it tries to write the table by hand. Then the five questions, of this table: a value the schema refuses never reaches it, an empty list stays an empty
-list while an absent field stays null, long words and other alphabets come back exactly as written, two writers on one
-record at the same moment leave one row at the newer version, and a change that dies halfway leaves neither a version
-nor a row, because both are written in one transaction. 13 of 13 hold.
-
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 276 record types become a table with 2,350
-columns of their own and 689 fields kept whole beside them, and 35 are owed, because the record type has no schema yet,
+prints what it would make and, for each type it cannot make yet, the reason: 287 record types become a table with 2,413
+columns of their own and 736 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
 because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
 would keep the same fact twice. Nothing is skipped quietly.
 
-`node packages/naive/src/store/postgres/shape/all-tables-test.ts` makes all of them on a real Postgres beside the
-history: every one of them loads with its copy. Loading the whole set is what found the three faults the one record type did
-not: a field named after one of Postgres's own words, such as `case` in a survey response or `primary` in a customer
-profile; a field named after one of our own columns, such as `business`; and two fields that would ask for one column
-name. Each now moves aside or is kept whole instead of being lost.
+Three things in a schema need care: a field named after one of Postgres's own words, such as `case` in a survey response
+or `primary` in a customer profile; a field named after one of our own columns, such as `business`; and two fields that
+would ask for one column name. Each moves aside or is kept whole instead of being lost.
 
 ## Erasing, and the files on disk
 
 A person who asks to be forgotten is forgotten here too. Erasing rewrites the versions in place, and the copy fires on
-an update as well as an insert, so the row loses the person's details with the version it came from
-(`fills-test.ts`, "a person erased from the history is erased from the table too").
+an update as well as an insert, so the row loses the person's details with the version it came from.
 
 What the row loses, the file still holds until the table is vacuumed, as it does for the history. So the operator step
-that erase.sql names, `vacuum (full, analyze) version` and the same for draft, answer and document, has to name every
-record table the words were found in as well. That list belongs where a business's database is set up, which is why
-`makeRecordTables` is a step of its own and not part of `makeTables`.
+that vacuums the history after an erasure has to name every record table the words were found in as well.
 
 ## A table that already holds records, and getting one back
 
 The table is only ever a copy, so it must be possible to throw it away and get it back. `refillStatements` makes every
-row again from the history alone, and `fills-test.ts` checks that a rebuilt table says exactly what it said before.
+row again from the history alone.
 
 When a record type gains a field, `addedColumns` says which columns a business's table is missing. A column is only ever
 added, never dropped or changed, so no record loses anything; the rows stay, the new column starts empty, and a refill
-fills it from the versions. That case is in `fills-test.ts` too: the column is dropped, added back, counted empty, and
-filled again.
+fills it from the versions.
