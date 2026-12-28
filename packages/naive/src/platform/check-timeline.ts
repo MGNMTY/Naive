@@ -133,7 +133,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
     }
     errors.push(...chainErrors(id, "provenance", log));
   }
-  for (const journal of ["judge", "runs"] as const) {
+  for (const journal of ["judge", "runs", "costs"] as const) {
     const path = journalFile(dir, journal);
     if (path) errors.push(...chainErrors(id, journal, path));
   }

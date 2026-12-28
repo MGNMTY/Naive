@@ -9,6 +9,7 @@
     "EE-550"
   ],
   "no_design": "It adds three records of a type the standards catalogue already has, and three short names to a check that already exists. It adds no kind, port, table or screen.",
+  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [],
