@@ -3,7 +3,6 @@
 
 import { e11_3_2 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E11_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e11_3_2, {
   title: "Contact and confer with experts",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E11_1_1] },
   writes: [DecisionRecord, Risk, Handoff],
 });
