@@ -57,7 +57,8 @@ import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
-import { decisionAdmission, decisionFile, holding, locked, notListedPerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { sharedId } from "../records/option-ids.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
@@ -86,6 +87,7 @@ import { commitRawSourceEffect } from "./raw-source.ts";
 import { claimHandoffEffect, handoffWriteRuleEffect } from "./handoff-claim.ts";
 import { preRegistrationWriteRuleEffect } from "./pre-registration.ts";
 import { betWriteRuleEffect } from "./bets.ts";
+import { requestWriteRuleEffect } from "./requests.ts";
 import { briefPath, splitBrief } from "./handoff-brief.ts";
 import { LOCAL, attributeSources, connect, sourceFor } from "../store/connectors/index.ts";
 // Caching (packages/naive/src/engine/caching.ts): per-action memo, the record-level cache for command routes, and system/cache, system/judge, system/answer.
@@ -117,7 +119,7 @@ import { asksForVenture } from "../records/validate.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
-import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
+import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, Request, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
 import type { RecordRoute, Route } from "../records/routes/routes.ts";
 import {
   ID_CHECKS, PHASES, allowed, deepItem, defaultWorkspace, files, gateOf, glob, groups, kits, load, repo, resolve, routes, skillsOf, ventureDir, ventures, venturesNamed,
@@ -147,7 +149,7 @@ export type CallArgs = {
   [PROGRAM_RUN]?: ProgramRun;
   /**
    * A write's base: the version of the record the caller read (a read's source.version, null for a record it believes
-   * is new). Read by a write of a decision record, which is refused, writing nothing, when the record moved, and by a
+   * is new). The write is refused, writing nothing, when the record moved. It is also read by a
    * person's yes to a draft (activity accept), where it says which live version they saw when they said it.
    */
   base?: string | null;
@@ -738,7 +740,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // before the schema. The kind refuses an ended worker, a widened reach, a rewritten deployment and an agent
   // that activates, resumes or moves the expiry, with the sentences the record already returned.
   if (r.record === "worker" && inp && !remote) {
-    const storedWorker = (yield* fs.exists(ventureFile(dir, file))) ? (yield* readJson(ventureFile(dir, file))) as Worker : null;
+    const { stored: storedWorker, base } = yield* judgedEffect<Worker>(dir, file);
+    claimBase = base;
     const admission = admitWrite("worker", storedWorker, inp, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
     if (!admission) return { ok: false, error: "the worker kind is not loaded, so a worker write is refused", gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "worker-lifecycle", refused_by: "digital worker", ...deprecated };
@@ -749,7 +752,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // set. An active record's reach never widens in place: the way on is to ask, which files a security-loosening
   // decision only a person answers. Refused before the schema, as a worker's write is.
   if (r.record === "permission" && inp && !remote) {
-    const storedPermission = (yield* fs.exists(ventureFile(dir, file))) ? yield* readJson(ventureFile(dir, file)) : null;
+    const { stored: storedPermission, base } = yield* judgedEffect(dir, file);
+    claimBase = base;
     // The ceiling is read here, not at the door: the delegation is what backs every class the record claims, and a
     // delegation that does not bind refuses the write rather than reading as no delegation (rule delegation-unreadable).
     const ceiling = yield* Effect.result(readVentureDelegation(dir));
@@ -826,7 +830,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if ("refused" in doorMigrated) return { ok: false, error: doorMigrated.refused, ...deprecated };
   rec = { ...doorMigrated.input };
   const gate = gateOf(r, dir);
-  const text = JSON.stringify(rec, null, 2) + "\n";
+  let text = JSON.stringify(rec, null, 2) + "\n";
   // The schema first, through RecordValidator, so nothing reaches any source unless it matches.
   if (!doorMigrated.publishedSchemaValidated) {
     const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
@@ -837,6 +841,11 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
       if (left !== null) return { ok: false, error: `${left}\ndoes not match ${r.schema}:\n${failed}`, gate_rule: "draft-incomplete", fix: fix(r) };
       return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
     }
+  }
+  // A business that has a founder keeps one: refused before the gate, so an agent's list never waits as a draft either.
+  if (r.record === "people" && !remote) {
+    const why = leavesNoFounder(dir, (rec as unknown as People).people);
+    if (why !== null) return { ok: false, error: why, gate_rule: "last-approver", refused_by: "authority", fix: fix(r) };
   }
   // The schema describes ends as after starts. A start that is not a time, or an end that is not after it, never opens.
   if (r.record === "time-box") { const span = timeBoxSpan(rec.starts, rec.ends); if (span) return { ok: false, error: span }; }
@@ -849,6 +858,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!frozen.ok) return { ...frozen, ...deprecated };
     claimBase = frozen.base;
   }
+  // Request join hook (packages/naive/src/router/requests.ts, EE-345): a second ask joins the request already there and never writes over it.
+  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun?.run ?? null }) : null;
+  if (asked) { if (!asked.ok) return { ...asked, ...deprecated }; rec = { ...asked.record }; text = JSON.stringify(rec, null, 2) + "\n"; claimBase = asked.base; }
   // Bet freeze hook (packages/naive/src/router/bets.ts, EE-221): once a person has registered a bet, or has
   // registered a pre-registration that tests it, its claim never changes, for a person too; its evidence,
   // rivals and confidence entries are append-only and its outcome is written once. An agent's write that puts
@@ -888,6 +900,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     const admission = admitWrite("connection", stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
     if (!admission) return { ok: false, error: "the connection kind is not loaded, so a connection write is refused", gate_rule: "connection-lifecycle", ...deprecated };
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "connection-lifecycle", ...deprecated };
+    claimBase = read.success?.version ?? null;
   }
   // Every other record type whose schema carries a transitions block (EE-305, EE-300), through the same door. Its
   // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
@@ -906,6 +919,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     recordHeld = admission.then === "hold";
     if (admission.then === "hold" && admission.rule === "approved-edit") editHeld = admission.why;
+    // The bytes the admission judged are the write's base, so a record that moved since is refused under its lock and
+    // no move is made from a state that no longer stands (interfaces/tests/record-race-test.ts).
+    claimBase ??= judged === null ? null : blobSha(judged);
   }
   // A person's yes to a draft is a yes to the live version the draft was made from, for every record type.
   if (provenance.activity === "accept" && !remote && !r.view_of) {
@@ -913,7 +929,16 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (yes.refused) return { ...yes.refused, ...deprecated };
     claimBase ??= yes.base;
   }
+  // A caller that names the version it read made its write from that version, whatever the record type, so a record that
+  // moved since is refused here, a write the gate would hold as a draft included, and again under its lock.
+  else if (callerBase !== undefined && !remote && r.record !== "decision-record") {
+    const live = yield* liveText(dir, file), current = live === null ? null : blobSha(live);
+    if (callerBase !== current) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: it is version ${current ?? "(none)"} now, not ${callerBase ?? "(none)"}; read it again and retry`, ...deprecated };
+    claimBase ??= callerBase;
+  }
   const base = r.view_of ? yield* fs.readText(ventureFile(dir, file)) : null;
+  // The view's fields are laid over these bytes, so they are the write's base: a phase that moved since is not undone.
+  if (base !== null) claimBase ??= blobSha(base);
   const whole = base && JSON.stringify(withView(r.record, JSON.parse(base), rec), null, 2) + "\n";
   if (whole) {
     const w = yield* schemaFailureEffect("venture.schema.json", JSON.parse(whole));
@@ -950,6 +975,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
   const isDecision = /^(decision|decision-record)$/.test(r.record);
+  // One id, one idea (EE-211): two options under one id would make the answer a person gives mean whichever came first.
+  const shared = r.record === "decision-record" ? sharedId(rec as DecisionRecord) : null;
+  if (shared) return { ok: false, error: shared.why, ...deprecated };
   // One id, one file: a new file's id is its name and an existing file keeps its id, or a sibling
   // could answer for a decided decision and skip the draft below.
   if (r.record === "decision-record" && !remote) {
@@ -996,6 +1024,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     || commitsVersion;
   // Known gap A: a decided decision names who decided it, whoever writes it; a person's write without one is refused.
   if (isDecision && actor === "person" && rec.status === "decided" && !(isObj(rec.provenance) && rec.provenance.approved_by)) return { ok: false, error: `a decided decision names who decided it (provenance.approved_by); approve it with mentura decide ${rec.id ?? "<id>"} --by <name>` };
+  // The name is a person's of this business, as naive decide asks (notVenturePerson, engine/decisions.ts): a role's, or
+  // one nobody here has, decides nothing, in a draft a person accepts too (docs/master/B6-decisions/models/decision/Decision.tla, ByPerson).
+  if (isDecision && actor === "person" && rec.status === "decided" && isObj(rec.provenance)) {
+    const nobody = notVenturePerson(dir, String(rec.provenance.approved_by));
+    if (nobody) return { ok: false, error: `only a person approves a decision: ${nobody}; approve it with mentura decide ${rec.id ?? "<id>"} --by <name>`, gate_rule: "decision-lifecycle", refused_by: "decision", ...deprecated };
+  }
   // The projector's write to a projection record is never a draft: no one but the projector could accept it.
   const wouldDraft = !remote && (!!gate?.drafts || !!held || !!configured || settles) && actor !== "person" && !(projector && r.writer === "projection");
   // The one write past a decision class (EE-531, packages/naive/src/engine/gate-program.ts): a program's own run keeps
@@ -1055,6 +1089,10 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // revert of an accepted write resolves it as a miss. Without the detector file it is null and nothing changes.
   const ledger = ledgerHook({ dir, venture, workspace, r, route, file, draftFile: draftPath(file), actor, actor_id, via, provenance, draft });
   // Gate group hook (X-2): the held draft, the owner it was sent to and any variants kept side by side.
+  // The draft is made from these bytes, and its line names them, so a record that moved while this was being checked is
+  // told to read again now, and one that moves later is told so when a person says yes (acceptBaseEffect).
+  const under = draft ? yield* liveText(dir, file) : null;
+  if (draft && !remote && claimBase !== undefined && claimBase !== (under === null ? null : blobSha(under))) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry`, ...deprecated };
   const held2 = draft ? heldDraft(dir, { draft: draftPath(file), file, text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!provenance.derived_from?.includes(draftPath(file)) }) : null;
   // A compared write holds the record's lock (withRecordLockEffect, the lock writeRecordEffect in
   // packages/naive/src/store/record-write.ts holds for a door's write) from its compare through its provenance line,
@@ -1075,7 +1113,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
       }
     }
     return { entry: yield* log(held2 ? held2.written : file, draft ? "draft" : provenance.activity ?? "write", { ...(r.view_of ? { statements: statementsIn(r.record, rec) } : {}),
-      ...(held2 ? { derived_from: [...(provenance.derived_from ?? []), draftBase(file, yield* liveText(dir, file))] } : {}) }) };
+      ...(held2 ? { derived_from: [...(provenance.derived_from ?? []), draftBase(file, under)] } : {}) }) };
   });
   // A person's write of a type a program may draft takes the lock too, so its bytes and its line land together.
   const locks = claimBase !== undefined || (!!gate?.drafts && blockDoor(r.record));
@@ -1095,6 +1133,13 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
 const liveText = Effect.fnUntraced(function* (dir: string, file: string): Effect.fn.Return<string | null, NaiveError, VentureServices> {
   const fs = yield* VentureFs, at = ventureFile(dir, file);
   return (yield* fs.exists(at)) ? yield* fs.readText(at) : null;
+});
+
+/** The record a kind's own door judges a write against, and the version it read, which the write then names as its base. */
+const judgedEffect = Effect.fnUntraced(function* <T = unknown>(dir: string, file: string): Effect.fn.Return<{ readonly stored: T | null; readonly base: string | null }, NaiveError, VentureServices> {
+  const text = yield* liveText(dir, file);
+  if (text === null) return { stored: null, base: null };
+  return { stored: yield* Effect.try({ try: () => JSON.parse(text) as T, catch: (cause) => new ParseError({ path: file, cause }) }), base: blobSha(text) };
 });
 
 /**
@@ -1120,7 +1165,7 @@ type Refusal = { ok: false; error: string; gate_rule?: string; version?: string 
 // only in the venture's own folder and meets the venture's gate: a refusal stops it, and a person is never held. An
 // agent's write is held as a draft for a person to accept when the record's decision class drafts, the gate holds it,
 // or its frontmatter names who approved it (approved_by), since only a person approves (EE-025). Its provenance line keeps the bytes in the blob store, so an as-of
-// read returns it as it was.
+// read returns it as it was. A write that names the version it read is refused when the page moved since.
 const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.Return<Answer, NaiveError, VentureServices> {
   const { dir, r, route, requested, file, input, actor, actor_id, via, provenance, store, remote, src, params, projector, saw } = write;
   if (remote) return { ok: false, error: `${route} is kept in the venture's own folder, but the source map puts it in ${src.id}` };
@@ -1139,12 +1184,14 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
   const draft = !person && (!!gate?.drafts || !!configured || approves);
   const yes = provenance.activity === "accept" ? yield* acceptBaseEffect({ dir, file, provenance, saw }) : null;
   if (yes?.refused) return yes.refused;
+  // The version the write stands on: the one a draft was made from, or the one the caller says it read.
+  const named = yes ? yes.base : saw;
   const agent = agentFromEnv(person ? "person" : "agent", via, { ...(actor_id && !person ? { id: actor_id } : {}), ...provenance.agent });
   const held = draft ? heldDraft(dir, { draft: draftPath(file), file, text, verdict: configured, route, agent }) : null;
   const written = held ? held.written : file;
   const commit = Effect.gen(function* () {
     if (!held) {
-      const wrote = yield* Effect.result(writeItem(store, file, text, yes ? { base: yes.base } : {}));
+      const wrote = yield* Effect.result(writeItem(store, file, text, named === undefined ? {} : { base: named }));
       if (wrote._tag === "Failure") {
         if (wrote.failure._tag === "VersionConflict") return { refused: { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry` } satisfies Answer };
         return yield* Effect.fail(wrote.failure);
@@ -1153,7 +1200,7 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
     const derived_from = held ? [...(provenance.derived_from ?? []), draftBase(file, yield* liveText(dir, file))] : provenance.derived_from;
     return { entry: yield* recordProvenance(dir, { entity: written, route, activity: draft ? "draft" : provenance.activity ?? "write", agent, derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note }) };
   });
-  const committed = yield* (yes ? withRecordLockEffect(dir, file, commit) : commit);
+  const committed = yield* (named !== undefined ? withRecordLockEffect(dir, file, commit) : commit);
   if (committed.refused) return committed.refused;
   const why = configured ? configured.why : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept` : "only a person approves a public variant (approved_by): written as a draft for a person to accept";
   return { ok: true, result: { written, draft, gate: gate?.class ?? null, provenance: committed.entry.hash, note: draft ? why : "written", ...(configured && draft ? { gate_rule: configured.rule } : {}) } };

@@ -4,8 +4,7 @@
 //   GET  /  /q/<question>  /first            the page: everything that waits, one question, or a first passkey
 //   POST /api/first                          what a browser needs to make the first passkey of whoever a link is for
 //   GET  /api/questions  /api/questions/<q>  what waits for whoever is signed in
-//   POST /api/questions/<q>/ask              a button was pressed: what the passkey must sign
-//   POST /api/questions/<q>/answer           what the passkey signed
+//   POST /api/questions/<q>/answer           a button was pressed
 //   GET  /api/answers/<id>                   what became of an answer
 import { createServer } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
@@ -17,17 +16,18 @@ import type { ServeError } from "effect/http/HttpServerError";
 import type { SqlError } from "effect/sql/SqlError";
 import { type CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
-import { Answers, AnswersLive, type Who } from "./answers.ts";
+import { Answers, AnswersLive } from "./answers.ts";
 import { pageScript } from "./browser/build.ts";
 import { PAGE, STYLE } from "./browser/html.ts";
 import { AUTH_PATH, OPEN, SignIn, SignInLive } from "./sign-in.ts";
-import { Pressed, type Site, siteOf, Touched } from "./statement.ts";
+import { Pressed, type Site, siteOf } from "./statement.ts";
+import type { Who } from "./who.ts";
 
 const SAFE = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": "no-store", "cross-origin-opener-policy": "same-origin",
 };
-const STATUS: Readonly<Record<string, number>> = { "signed-out": 401, "other-site": 403, "not-signed": 403, "link-ended": 403, nothing: 404, "bad-request": 400, incomplete: 422 };
+const STATUS: Readonly<Record<string, number>> = { "signed-out": 401, "other-site": 403, "link-ended": 403, nothing: 404, "bad-request": 400, incomplete: 422 };
 const say = (body: unknown, status = 200) => HttpServerResponse.jsonUnsafe(body, { status });
 const refused = (why: string, message: string) => say({ why, message }, STATUS[why] ?? 409);
 const Question = HttpRouter.schemaPathParams(Schema.Struct({ code: Schema.String.check(Schema.isPattern(/^[a-z0-9]{5}$/)) }));
@@ -65,8 +65,7 @@ const Routes = (site: Site, script: string) => {
     }))),
     HttpRouter.route("GET", "/api/questions", told(Effect.gen(function* () { return yield* (yield* Answers).look(yield* asker, null); }))),
     HttpRouter.route("GET", "/api/questions/:code", told(about((who, code) => Effect.flatMap(Answers, (a) => a.look(who, code))))),
-    HttpRouter.route("POST", "/api/questions/:code/ask", fromPage(about((who, code) => Effect.gen(function* () { return yield* (yield* Answers).ask(who, code, yield* HttpServerRequest.schemaBodyJson(Pressed)); })))),
-    HttpRouter.route("POST", "/api/questions/:code/answer", fromPage(about((who, code) => Effect.gen(function* () { return yield* (yield* Answers).answer(who, code, yield* HttpServerRequest.schemaBodyJson(Touched)); })))),
+    HttpRouter.route("POST", "/api/questions/:code/answer", fromPage(about((who, code) => Effect.gen(function* () { return yield* (yield* Answers).answer(who, code, yield* HttpServerRequest.schemaBodyJson(Pressed)); })))),
     HttpRouter.route("GET", "/api/answers/:id", told(Effect.gen(function* () { return yield* (yield* Answers).came(yield* asker, (yield* Answer).id); }))),
     HttpRouter.route("*", `${AUTH_PATH}/*`, told(Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
@@ -81,7 +80,7 @@ export type Serving = { readonly origin: string; readonly port: number; readonly
 export const ServerLive = (o: Serving): Layer.Layer<never, CannotRun | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
   const site = siteOf(o.origin);
   return HttpRouter.serve(Routes(site, yield* pageScript), { disableLogger: true, disableListenLog: true }).pipe(
-    Layer.provide(AnswersLive(site)), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
+    Layer.provide(AnswersLive), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
     Layer.provide(Layer.succeed(MaxBodySize, ByteSize.bytes(262_144))),
     Layer.provide(NodeHttpServer.layer(() => createServer(), { port: o.port, host: "127.0.0.1" })));
 }));

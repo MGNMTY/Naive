@@ -17,12 +17,11 @@ create unique index one_passkey on sign_in."passkey" ("userId");
 -- A link that adds a person's first passkey, once. Only the hash of its secret is kept.
 create table sign_in.first_link (token_sha256 text primary key, person text not null references sign_in."user", until timestamptz not null);
 
--- One answer a person was about to give, the exact words their passkey was asked to sign, what it signed, and what became of it.
+-- One answer a person gave on the page: the sign-in it came from, the question as they saw it with what they said, and what became
+-- of it. The sign-in is named and not referred to, because signing out deletes it and the answer stays.
 create table sign_in.answer (
-  id uuid primary key, business text not null references public.business, person text not null references public.person, code text not null,
-  statement text not null, until timestamptz not null,
-  passkey text, public_key text, assertion jsonb, signed_at timestamptz, came jsonb,
-  check (num_nonnulls(passkey, public_key, assertion, signed_at) in (0, 4)), check (came is null or signed_at is not null)
+  id uuid primary key, business text not null references public.business, person text not null references public.person, session text not null, code text not null,
+  statement jsonb not null, at timestamptz not null default clock_timestamp(), came jsonb
 );
 
 -- The secret of a link that adds my first passkey. Asked for with my own key: an assistant that speaks for me gets none.
@@ -66,9 +65,9 @@ grant select on sign_in."user", sign_in."account" to naive_page;
 grant select, insert, update ("counter") on sign_in."passkey" to naive_page;
 grant select, delete on sign_in.first_link to naive_page;
 grant select, insert, update, delete on sign_in."session", sign_in."verification" to naive_page;
--- What was signed is written once, and so is what became of it.
+-- An answer is kept only from a live sign-in of that person. It is written once, and so is what became of it.
 alter table sign_in.answer enable row level security;
 create policy see on sign_in.answer for select to naive_page using (true);
-create policy ask on sign_in.answer for insert to naive_page with check (signed_at is null);
-create policy go_on on sign_in.answer for update to naive_page using (came is null) with check (signed_at is not null);
-grant select, insert, update (passkey, public_key, assertion, signed_at, came) on sign_in.answer to naive_page;
+create policy ask on sign_in.answer for insert to naive_page with check (came is null and exists (select 1 from sign_in."session" s where s."id" = answer.session and s."userId" = answer.person and s."expiresAt" > clock_timestamp()));
+create policy go_on on sign_in.answer for update to naive_page using (came is null) with check (came is not null);
+grant select, insert (id, business, person, session, code, statement), update (came) on sign_in.answer to naive_page;

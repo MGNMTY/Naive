@@ -1,0 +1,8 @@
+{
+  "realizes": [
+    "kernel/edges-and-propagation",
+    "kernel/the-machine",
+    "kernel/vocabulary"
+  ],
+  "zone": "product"
+}

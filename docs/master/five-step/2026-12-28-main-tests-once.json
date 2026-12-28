@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-28-main-tests-once",
+  "date": "2026-12-28",
+  "about": "Main stops testing a commit the merge queue has just tested (EE-759). Question: does main's run after each landing find anything the queue's run on the same commit did not? Delete: that run, for every commit the queue passed. Simplify: one script asks GitHub and prints true or false; every doubt is false. Accelerate: the machines go to the queue and to pull requests. Automate: a timed run of every step on main renews the map of what each step reads.",
+  "lines": [
+    {"paths": ".github/workflows/test.yml", "verdict": "keep", "why": "A push asks whether the queue passed its commits, and a timer runs every step with the read trace."},
+    {"paths": "packages/daedalus/scripts/ship/**", "verdict": "keep", "why": "Gains queue-passed.sh, its test and a README line."},
+    {"paths": "packages/daedalus/src/testing/**", "verdict": "keep", "why": "Two sentences say when the map is renewed."},
+    {"paths": ".claude/skills/ship-loop/SKILL.md", "verdict": "keep", "why": "Two sentences say when main runs the suite."},
+    {"paths": "AGENTS.md", "verdict": "keep", "why": "One sentence says when CI runs the suite on main."},
+    {"paths": "test.ts", "verdict": "keep", "why": "A line registers the test."},
+    {"paths": "docs/master/daedalus/builds/main-tests-once.json", "verdict": "add", "why": "The build's record."},
+    {"paths": "docs/master/roadmap/items/maintenance.json", "verdict": "keep", "why": "The standing item lists the build."},
+    {"paths": "docs/master/roadmap/README.md", "verdict": "keep", "why": "Its generated counts follow."},
+    {"paths": "doc-claims.lock.json", "verdict": "keep", "why": "The lines the docs are pinned to."}
+  ]
+}

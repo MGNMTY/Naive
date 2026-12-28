@@ -1,0 +1,62 @@
+{
+ "id": "2026-12-26-runs-again",
+ "date": "2026-12-26",
+ "about": "Plans the builds that let a run do work again: a person runs a process again from a step (EE-543), an approved record stays in force while its new version waits (EE-597), and a run whose input changed while it waits does the resting steps again before it asks (EE-583). Preflight reads a build's five-step lines from main, so this entry lands first. Question: is a second way to run needed? No: a rerun is an ordinary run that takes over what still holds. Delete: child runs, which nothing uses (EE-584). Simplify: one rule says which steps rest on which, for a rerun and for a run that waits. Accelerate: each build has its own tests, on a folder and on a local Postgres. Automate: the tests run in CI, and the recorded use is played by the verify-naive skill.",
+ "lines": [
+  {
+   "paths": "packages/naive/src/engine/program/**",
+   "verdict": "keep",
+   "why": "The one runner and its keepers. The rules for doing work again live beside it."
+  },
+  {
+   "paths": "packages/naive/src/engine/*",
+   "verdict": "keep",
+   "why": "The run log's line says what a rerun took over, and the schedule and the proof read it."
+  },
+  {
+   "paths": "packages/naive/src/engine/kinds/**",
+   "verdict": "keep",
+   "why": "The contract of a run and of the records it writes again."
+  },
+  {
+   "paths": "packages/naive/src/core/effect/**",
+   "verdict": "keep",
+   "why": "The open run of a folder says that it is a rerun, and the mark of a run's write says that it waits beside what stands."
+  },
+  {
+   "paths": "packages/naive/src/interfaces/**",
+   "verdict": "keep",
+   "why": "The command a person asks with, and the tests that play it."
+  },
+  {
+   "paths": "packages/naive/src/router/**",
+   "verdict": "keep",
+   "why": "The door holds a new version of an approved record as a draft."
+  },
+  {
+   "paths": "packages/naive/src/store/postgres/**",
+   "verdict": "keep",
+   "why": "The open run's row says that it is a rerun, and the tables hold a new version as a draft."
+  },
+  {
+   "paths": "packages/naive/src/checks/**",
+   "verdict": "keep",
+   "why": "The programs check, where a program declares something new."
+  },
+  {
+   "paths": ".claude/skills/verify-naive/features/**",
+   "verdict": "add",
+   "why": "The recording of a founder who runs a process again."
+  },
+  {
+   "paths": "packages/daedalus/corpus/cases/**",
+   "verdict": "add",
+   "why": "The case of each new model."
+  },
+  {
+   "paths": "test.ts",
+   "verdict": "keep",
+   "why": "Names the new tests."
+  }
+ ]
+}

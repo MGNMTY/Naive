@@ -9,17 +9,26 @@ A harness shows its link, `/q/<question>` ([`ask-person.ts`](../mcp/ask-person.t
 Everything is kept in Postgres.
 
 The link carries no right of its own.
-Signing in lets a person read what waits for them, in all their businesses, and nothing of anybody else.
-Each answer asks for the passkey again, and the passkey signs that exact answer to that exact sight of the question, so an assistant that holds a signed-in browser answers nothing.
+Signing in lets a person read what waits for them, in all their businesses, and answer it, and nothing of anybody else.
+
+An answer counts as a person's when it comes from this page, in their own live sign-in, and their role in that business allows it.
+The page keeps it with the sign-in it came from and the question as the server showed it.
+These are refused:
+
+- an answer after signing out, after the sign-in's 12 hours, or after the person's role ended, also when the page was open before;
+- an answer sent from another site;
+- an assistant's own key;
+- an answer to a question that changed since it was shown.
+
+An assistant that drives the person's own signed-in browser can press yes, and nothing here stops it.
+What to do about that is an open question for a person to decide.
 
 ```mermaid
 stateDiagram-v2
     [*] --> open: a run asks
-    open --> asked: a button is pressed
-    asked --> open: no touch in 5 minutes
-    asked --> signed: the passkey signs this answer
-    signed --> taken: the run records it as the person
-    signed --> not_taken: it changed, was answered elsewhere, or was sent back
+    open --> kept: a button is pressed in a live sign-in
+    kept --> taken: the run records it as the person
+    kept --> not_taken: it changed, was answered elsewhere, or was sent back
     not_taken --> open: it still waits
     taken --> [*]
 ```
@@ -28,11 +37,12 @@ stateDiagram-v2
 
 | Path | Holds |
 |---|---|
-| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of what was signed, the role `naive_page`, and the two functions that give a first link and a person's keys. |
+| [`page.sql`](./page.sql), [`tables.ts`](./tables.ts) | The tables of signing in and of the answers, the role `naive_page`, and the two functions that give a first link and a person's keys. |
 | [`sign-in.ts`](./sign-in.ts) | Better Auth and its passkeys on Postgres (EE-363). |
-| [`statement.ts`](./statement.ts) | The words a passkey signs, and what the browser and the server say to each other. |
+| [`statement.ts`](./statement.ts) | What the browser and the server say to each other, and what is kept of an answer. |
 | [`view.ts`](./view.ts) | A question in plain words. |
-| [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
+| [`answers.ts`](./answers.ts) | Look, answer, and what came of an answer. |
+| [`who.ts`](./who.ts) | Who is signed in, and the short keys that open their businesses. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
 | [`browser/`](./browser) | The one HTML page, its style and its script. |
@@ -45,12 +55,12 @@ stateDiagram-v2
 - `node packages/naive/src/interfaces/page/first-passkey.ts` prints a person's link, from their own `NAIVE_KEY`.
 - `node packages/naive/src/interfaces/tests/page-test.ts` runs the real MCP server, the real process 1.1.1 and the page on a local Postgres, and opens it in Chromium with a virtual passkey.
   With `--pictures <folder>` it keeps a picture of each screen.
-  `node test.ts` does not run it, because CI has no Postgres.
+  It needs [Postgres 18](../../store/postgres/README.md) and Chromium or Chrome.
 
 ## How it connects
 
 - Calls: [`signed-in.ts`](../signed-in.ts) with a short key of the signed-in person, so the tables decide what they see and change, and [`handOver`](../cli/process.ts), which the terminal uses too.
-- An answer goes on by itself once it is signed.
+- An answer goes on by itself once it is kept.
   The person may close the page, and `sign_in.answer` keeps what came of it.
 
 ## Not built

@@ -1,5 +1,5 @@
-// Signing in to Naive's page with Better Auth and a passkey (EE-363), on Postgres. Signing in only lets a person read what
-// waits for them. Each answer asks the passkey again (./answers.ts), so a stolen sign-in answers nothing.
+// Signing in to Naive's page with Better Auth and a passkey (EE-363), on Postgres. A person who is signed in reads
+// what waits for them and answers it. The sign-in ends after 12 hours, and when they sign out.
 //
 // A person's first passkey is added with a link that their own key asked for (./first-passkey.ts), once, within 15 minutes.
 //

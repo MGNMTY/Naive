@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
-// The page in the browser: sign in with a passkey, read the question, and answer it with the passkey again.
+// The page in the browser: sign in with a passkey, read the question, and answer it.
 // Everything that came from a business is put in as text, never as HTML.
 import { Data, Effect } from "effect";
-import type { Field, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
+import type { Field, Look, Shown, Told, Waiting, Word } from "../statement.ts";
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
 const at = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -100,10 +100,10 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
   const why = at<HTMLTextAreaElement>("why").value.trim();
-  const { id, publicKey } = yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen });
-  const { id: used, rawId, type, response } = yield* touch(publicKey);
-  drawTold({ is: "working" }); drawMore([], null); scrollTo(0, 0);
-  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, { id, credential: { id: used, rawId, type, clientExtensionResults: {}, response: { clientDataJSON: response["clientDataJSON"], authenticatorData: response["authenticatorData"], signature: response["signature"] } } });
+  const pressed = { id: crypto.randomUUID(), answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen };
+  drawTold({ is: "working" }); at("more").hidden = true; scrollTo(0, 0);
+  // An answer that was not taken in brings the question back, with what they wrote still in it.
+  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, pressed).pipe(Effect.tapError(() => Effect.sync(() => { show("question"); at("more").hidden = at("more").querySelector("li") === null; })));
   if (got.told.is === "working") return yield* follow(got.id);
   drawTold(got.told);
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
@@ -125,7 +125,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing"].includes(e.why) ? look : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "signed-out", "nothing"].includes(e.why) ? look : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
