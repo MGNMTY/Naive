@@ -1,0 +1,23 @@
+{
+  "id": "EE-755",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: the founder states a business's first goal, customer profile and problem at sign-up, and Strategy does not draft them. The design names that start openly.\n\nWhat the agents added, and Torian has not answered by itself: (1) The design names it as an intake with a name, so that nothing reads as made by a process that does not exist. (2) Strategy may revise the three afterwards through its own processes.\n\nNot built: the named intake.",
+  "why": "Torian was asked on 2026-12-28 at 09:09Z, as number 55: \"no process writes the first goal, customer profile or problem, so a person types them in. Should the founder keep stating them at sign-up, or should Strategy draft them for approval? I recommend the founder, because finding competitors can't start without a customer and a problem. The design would then name that start openly.\" (cmsg_01TRojivaFzywKqAKrsycdv8WzLasAH6i1eSGoWpTaitkC). At 14:37Z a list repeated the recommendation, \"the founder on 55\", and said the question was still open (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-279"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A process drafts a business's first goal, customer profile or problem in the founder's place, or the design shows one of the three as the output of a process that does not make it.",
+    "owner": "F-master"
+  }
+}
