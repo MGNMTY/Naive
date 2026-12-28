@@ -1,0 +1,31 @@
+{
+  "id": "EE-703",
+  "date": "2026-12-28",
+  "decision": "Each build pushes its failing test alone first, so that GitHub itself records that it went up before the code.\n\nWhat the agents added, and Torian has not answered by itself: (1) It holds for builds whose first commit is from after his answer, 2026-12-28 at 08:19Z. Builds begun before it are not asked for the separate push. (2) The merge check reads the order from GitHub's own log of pushes: a push of the branch held the first commit that the build record names before any push held the build's code. (3) Work that EE-698 covers, and a stricter test that EE-692 covers, are not asked for it. (4) Work begun before the answer whose commits were made again after it may go up in one push only if its record names this decision and says so, and only up to 12:00Z on 2026-12-28 by GitHub's own time. After that nothing new can use this. (5) No list of builds decides who is asked.\n\nNot built: the merge check for it.",
+  "why": "The dates inside a commit are written by the author's own machine, and a commit made again gets new ones, so git alone can't prove which came first. The agent asked on 2026-12-27 at 20:18Z as number 27: \"may each build have to push its failing test alone first, so GitHub itself records that it went up before the code? It costs one extra push per build. It can't catch somebody who wrote the code first and held it back.\" (cmsg_01TRojivaFzywKqAKrsycdv8Sn6LWgRhw78dBrjckGBByr). At 08:14Z on 2026-12-28 the agent posted again that its list of open questions \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nWhat it costs is what the question says: one extra push per build, and somebody who wrote the code first and held it back still passes.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-692",
+    "EE-698"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build whose first commit is from after 2026-12-28 at 08:19Z merges although its failing test and its code went up in one push, or its code went up first, and no decision covers it.",
+    "owner": "F-master"
+  }
+}
