@@ -24,7 +24,7 @@ This view replaces the light-folded C2.1. Every authored item is marked (drafted
 |---|---|
 | Founders and leadership | Setting vision, mission, values, bets, goals, strategic initiatives, and business models with person-signed commitments and no agent-initiated state transitions. |
 | Downstream function owners (2.0 to 13.0) | Clean, single-owner Strategy records and explicit B8 boundary requests (RO1 to RO9) rather than undocumented handoffs. |
-| Builders of Naive | Concrete build contracts (`corporate-transaction`, `goal`, `research-synthesis`, `material-topic`, `prioritization-model`), T8 ownership routes, and schema work for N1 to N4. |
+| Builders of Naive | The five concrete build contracts (Behavior, below), T8 ownership routes, and schema work for N1 to N4. |
 | Auditors | Traceable APQC PCF 8.0 mapping, verified Goal/Document/Program sender restrictions, and explicit person confirmation on drafted items. |
 
 ## Context
@@ -355,8 +355,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | answered | [row 6](gaps.md#topic) |
 | 7 | answered | [row 7](gaps.md#topic) |
 | 8 | answered | [row 8](gaps.md#topic) |
-| 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, same topic ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 9 | not applicable | never leaves the box |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), same topic |
 | 11 | answered | [row 11](gaps.md#topic) |
 | 12 | answered | [row 12](gaps.md#topic) |
 
@@ -372,8 +372,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | answered | [row 6](gaps.md#model) |
 | 7 | answered | [row 7](gaps.md#model) |
 | 8 | answered | [row 8](gaps.md#model) |
-| 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, two models ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 9 | not applicable | never leaves the box |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), two models |
 | 11 | answered | [row 11](gaps.md#model) |
 | 12 | answered | [row 12](gaps.md#model) |
 
@@ -386,6 +386,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
 
 ## Folded out of this view
-- What replaced the light fold's sections is on [the page beside this README](contract-details.md#the-light-folds-sections).
+- What replaced the light fold's sections: [contract-details.md](contract-details.md#the-light-folds-sections).
 - Moved level 2 definitions, level 3 process contracts, and the generated contract table word for word to [processes.md](processes.md).
 - Moved `## 1. The tree` and `## 6. Requests (B8), replacing every handoff` word for word to [contract-details.md](contract-details.md) to keep this view README under the 32 KB budget.
