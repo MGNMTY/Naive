@@ -65,8 +65,8 @@ export type Opened =
 export type OpenerShape = { readonly open: (url: string) => Effect.Effect<Opened> };
 export const Opener = Context.Service<"naive/checks/Opener", OpenerShape>("naive/checks/Opener");
 
-/** Who asks. The form is the one crawlers use, and it says what is asking. */
-const ASKS = "Mozilla/5.0 (compatible; DocumentHeadingCheck/1.0)";
+/** Who asks: a plain name of its own, with nothing in it that a browser says of itself. */
+const ASKS = "DocumentHeadingCheck/1.0";
 /** The statuses with which a site says that programs may not read a page. */
 const REFUSED: ReadonlySet<number> = new Set([401, 403, 429, 451]);
 
