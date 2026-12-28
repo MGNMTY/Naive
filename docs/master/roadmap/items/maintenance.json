@@ -132,6 +132,7 @@
     "loop-loses-no-start",
     "loop-never-runs-twice",
     "done-rows-design",
+    "strategy-drafts-any-time",
     "processes-start-on-their-records",
     "done-report",
     "people-list-keeps-a-founder",

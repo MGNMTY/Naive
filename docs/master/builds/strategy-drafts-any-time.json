@@ -56,7 +56,7 @@
       "packages/naive/src/engine/live-after-test.ts",
       "packages/naive/src/engine/prerequisites-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ed0a5ef189f72b07d87b4243481bff6af6091c3c",
     "frozen": [
       "packages/naive/src/engine/live-after-test.ts"
     ],
