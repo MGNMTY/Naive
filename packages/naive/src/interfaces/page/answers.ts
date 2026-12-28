@@ -17,7 +17,7 @@ import { handOver, type Outcome, saidOf, subjectsOf } from "../cli/process.ts";
 import { signedInWith, signOut } from "../signed-in.ts";
 import { Came, type Look, type Pressed, type Statement, type Told, type Waiting } from "./statement.ts";
 import { aboutOf, seenOf, shownOf, textOf } from "./view.ts";
-import { type Key, keysOf, type Who } from "./who.ts";
+import { keep, type Key, keysOf, type Who } from "./who.ts";
 
 type Failure = NaiveError | SqlError;
 export type AnswersShape = {
@@ -43,7 +43,7 @@ type Kept = { readonly came: unknown; readonly minutes: number };
 
 /** Whether this person may answer it. The run is hidden from whoever may not read it, and the tables refuse what is not theirs. */
 const mine = (k: Key, q: OpenQuestion): boolean => { const a = q.asks; return a.kind === "retry" || q.lacks?.tool === true || [...k.writes, ...k.approves].some((t) => t === "*" || t === a.type); };
-const waitingOf = ({ q, key, subject }: Found): Waiting => ({ code: q.code, business: key.called, process: q.program.title, about: aboutOf(q, subject), asks: textOf(q) });
+const waitingOf = ({ q, key, subject }: Found): Waiting => ({ at: `/q/${q.code}`, code: q.code, business: key.called, process: q.program.title, about: aboutOf(q, subject), asks: textOf(q) });
 /** What a run did with an answer, in words. */
 const cameOf = (o: Outcome, answer: Statement["answer"], q: OpenQuestion): Came => {
   const { title } = q.program;
@@ -127,9 +127,7 @@ export const AnswersLive: Layer.Layer<"naive/PageAnswers", never, SqlClient.SqlC
     if ((yield* sql`select 1 from sign_in.answer where id = ${id}::uuid`).length) return yield* again;
     const f = yield* stands(yield* keys(who, "5 minutes"), code, pressed);
     const statement: Statement = { v: 2, business: f.key.business, code, person: who.person, shown: f.question, ...pressed, at: new Date(nowMs()).toISOString() };
-    // The person and the sign-in are the session's own, read as it is kept. One that ended since keeps nothing.
-    const kept = yield* sql`insert into sign_in.answer (id, business, person, session, code, statement) select ${id}::uuid, ${f.key.business}, s."userId", s."id", ${code}, ${JSON.stringify(statement)}::text::jsonb from sign_in."session" s where s."token" = ${who.token} and sign_in.live(s."expiresAt", s."updatedAt") on conflict (id) do nothing returning id`;
-    if (!kept.length) return yield* again.pipe(Effect.catchIf((e) => e === NOTHING, () => Effect.fail(SIGNED_OUT)));
+    if (!(yield* keep(who, statement).pipe(Effect.provideService(SqlClient.SqlClient, sql)))) return yield* again.pipe(Effect.catchIf((e) => e === NOTHING, () => Effect.fail(SIGNED_OUT)));
     const work = yield* hand(who, statement).pipe(
       Effect.tap((came) => sql`update sign_in.answer set came = ${JSON.stringify(came)}::text::jsonb where id = ${id}::uuid and came is null`.pipe(Effect.catch((e) => Effect.logError("what came of an answer was not kept", e)))),
       Effect.ensuring(Effect.sync(() => { under.delete(id); })), Effect.forkIn(scope));

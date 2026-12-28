@@ -18,13 +18,17 @@ export type Button = { readonly answer: Word; readonly label: string };
 export type Shown = {
   readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly since: string;
   readonly text: string; readonly name: string | null; readonly lines: readonly string[]; readonly waits: readonly string[];
+  /** `letter` is somebody's own words, shown in a frame, so that nobody takes what Naive says about them, `notes`, for a part of them. */
+  readonly letter: boolean; readonly notes: readonly string[];
   /** Why their last answer was not taken, and the day they put it off. */
   readonly back: string | null; readonly later: string | null;
   readonly fields: readonly Field[]; readonly why: "none" | "may" | "must"; readonly buttons: readonly Button[];
 };
+export type Waiting = { /** Where on the page it is. */ readonly at: string; readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly asks: string };
 /** An answer as it is kept. `shown` is the question as the server had it then, not what the browser sent. */
 export type Statement = Pressed & { readonly v: 2; readonly business: string; readonly code: string; readonly person: string; readonly shown: Shown; readonly at: string };
-export type Waiting = { readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly asks: string };
+/** An answer to a mail as it is kept: `covers` is the hash of all of it as it stood in Gmail then, and none of its words. */
+export type MailStatement = Omit<Statement, "shown"> & { readonly covers: string };
 /** What stands at an address: a question to answer, an answer this person gave there, or nothing that is theirs. `more` is what else waits for them. */
 export type Look = { readonly more: readonly Waiting[] } & (
   | { readonly is: "open"; readonly question: Shown; readonly seen: string }

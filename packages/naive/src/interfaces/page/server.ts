@@ -6,6 +6,9 @@
 //   GET  /api/questions  /api/questions/<q>  what waits for whoever is signed in
 //   POST /api/questions/<q>/answer           a button was pressed
 //   GET  /api/answers/<id>                   what became of an answer
+//   GET  /m/<mail>                           the page: one mail as its reader will get it, before a yes
+//   GET  /api/mails  /api/mails/<m>          the mails that wait for a yes, as they stand in Gmail now
+//   POST /api/mails/<m>/answer               a button was pressed
 //   GET  /accounts/gmail                     the page: connect a person's own Gmail to one of their businesses
 //   GET  /api/accounts/gmail                 what is connected now
 //   POST /api/accounts/gmail                 connect or disconnect was pressed: where to go on to sign in
@@ -27,8 +30,9 @@ import { Accounts, AccountsLive } from "./accounts.ts";
 import { Answers, AnswersLive } from "./answers.ts";
 import { pageScript } from "./browser/build.ts";
 import { PAGE, STYLE } from "./browser/html.ts";
+import { Mails, MailsLive } from "./mails.ts";
 import { AUTH_PATH, OPEN, SignIn, SignInLive } from "./sign-in.ts";
-import { Pressed, type Site, siteOf, Wish } from "./statement.ts";
+import { type Look, Pressed, type Site, siteOf, Wish } from "./statement.ts";
 import type { Who } from "./who.ts";
 
 const SAFE = {
@@ -41,6 +45,7 @@ const refused = (why: string, message: string) => say({ why, message }, STATUS[w
 const Question = HttpRouter.schemaPathParams(Schema.Struct({ code: Schema.String.check(Schema.isPattern(/^[a-z0-9]{5}$/)) }));
 const Answer = HttpRouter.schemaPathParams(Schema.Struct({ id: Schema.String.check(Schema.isUUID()) }));
 
+const Mail = HttpRouter.schemaPathParams(Schema.Struct({ mail: Schema.String.check(Schema.isUUID()) }));
 const Joining = HttpRouter.schemaPathParams(Schema.Struct({ business: Schema.String, connection: Schema.String }));
 
 const cookieOf = Effect.map(HttpServerRequest.HttpServerRequest, (r) => r.headers["cookie"] ?? "");
@@ -62,9 +67,10 @@ const Routes = (site: Site, script: string) => {
     return yield* work;
   }));
   const about = <A, E, R>(work: (_who: Who, _code: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Question, ({ code }) => work(who, code)));
+  const mail = <A, E, R>(work: (_who: Who, _mail: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Mail, (m) => work(who, m.mail)));
   const file = (body: string, contentType: string) => Effect.succeed(HttpServerResponse.text(body, { contentType })), page = file(PAGE, "text/html; charset=utf-8");
   return HttpRouter.addAll([
-    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page),
+    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/m/:mail", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page),
     HttpRouter.route("GET", "/page.js", file(script, "text/javascript; charset=utf-8")),
     HttpRouter.route("GET", "/page.css", file(STYLE, "text/css; charset=utf-8")),
     HttpRouter.route("POST", "/api/first", fromPage(Effect.gen(function* () {
@@ -76,6 +82,9 @@ const Routes = (site: Site, script: string) => {
     HttpRouter.route("GET", "/api/questions", told(Effect.gen(function* () { return yield* (yield* Answers).look(yield* asker, null); }))),
     HttpRouter.route("GET", "/api/questions/:code", told(about((who, code) => Effect.flatMap(Answers, (a) => a.look(who, code))))),
     HttpRouter.route("POST", "/api/questions/:code/answer", fromPage(about((who, code) => Effect.gen(function* () { return yield* (yield* Answers).answer(who, code, yield* HttpServerRequest.schemaBodyJson(Pressed)); })))),
+    HttpRouter.route("GET", "/api/mails", told(Effect.gen(function* () { return { is: "nothing", more: yield* (yield* Mails).waiting(yield* asker) } satisfies Look; }))),
+    HttpRouter.route("GET", "/api/mails/:mail", told(mail((who, m) => Effect.flatMap(Mails, (x) => x.look(who, m))))),
+    HttpRouter.route("POST", "/api/mails/:mail/answer", fromPage(mail((who, m) => Effect.gen(function* () { return yield* (yield* Mails).answer(who, m, yield* HttpServerRequest.schemaBodyJson(Pressed)); })))),
     HttpRouter.route("GET", "/api/answers/:id", told(Effect.gen(function* () { return yield* (yield* Answers).came(yield* asker, (yield* Answer).id); }))),
     HttpRouter.route("GET", "/api/accounts/gmail", told(Effect.gen(function* () { return yield* (yield* Accounts).list(yield* asker); }))),
     HttpRouter.route("POST", "/api/accounts/gmail", fromPage(Effect.gen(function* () { return yield* (yield* Accounts).does(yield* asker, yield* HttpServerRequest.schemaBodyJson(Wish)); }))),
@@ -91,9 +100,9 @@ const Routes = (site: Site, script: string) => {
 /** `database` is the address of the records signed in as naive_page. What a person sees and answers goes through NAIVE_DATABASE_URL (../signed-in.ts). */
 export type Serving = { readonly origin: string; readonly port: number; readonly database: Redacted.Redacted; readonly secret: Redacted.Redacted; /** The same database, signed in as naive_app. */ readonly records: Redacted.Redacted };
 export const ServerLive = (o: Serving, vendor: Layer.Layer<Outside> = NangoLive): Layer.Layer<never, CannotRun | Refused | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
-  const site = siteOf(o.origin), accounts = AccountsLive.pipe(Layer.provide(Layer.provideMerge(ConnectionsLive.pipe(Layer.provide(vendor)), RecordsLive).pipe(Layer.provide(PgClient.layer({ url: o.records, maxConnections: 4 })))));
+  const site = siteOf(o.origin), gmail = Layer.merge(AccountsLive, MailsLive).pipe(Layer.provide(Layer.provideMerge(ConnectionsLive.pipe(Layer.provide(vendor)), RecordsLive).pipe(Layer.provide(PgClient.layer({ url: o.records, maxConnections: 4 })))));
   return HttpRouter.serve(Routes(site, yield* pageScript), { disableLogger: true, disableListenLog: true }).pipe(
-    Layer.provide(AnswersLive), Layer.provide(accounts), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
+    Layer.provide(AnswersLive), Layer.provide(gmail), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
     Layer.provide(Layer.succeed(MaxBodySize, ByteSize.bytes(262_144))),
     Layer.provide(NodeHttpServer.layer(() => createServer(), { port: o.port, host: "127.0.0.1" })));
 }));

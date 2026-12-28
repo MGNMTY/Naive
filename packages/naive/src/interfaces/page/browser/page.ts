@@ -7,7 +7,7 @@ import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, Waiting, Word
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
 const at = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
-const code = /^\/q\/([^/]+)$/.exec(location.pathname)?.[1] ?? null, here = code === null ? "/api/questions" : `/api/questions/${code}`;
+const code = /^\/q\/([^/]+)$/.exec(location.pathname)?.[1] ?? null, mail = /^\/m\/([^/]+)$/.exec(location.pathname)?.[1] ?? null, here = mail !== null ? `/api/mails/${mail}` : code === null ? "/api/questions" : `/api/questions/${code}`;
 let open: { readonly question: Shown; readonly seen: string } | null = null;
 
 const ask = Effect.fnUntraced(function* <A>(path: string, body?: unknown) {
@@ -36,7 +36,7 @@ const drawMore = (more: readonly Waiting[], heading: string | null): void => {
   at("more").hidden = more.length === 0;
   at("more").querySelector("h2")!.textContent = heading ?? "";
   at("more").querySelector("h2")!.hidden = heading === null;
-  at("more").querySelector("ul")!.replaceChildren(...more.map((w) => { const a = made("a", w.asks, "", made("span", [w.business, w.process, ...(w.about ? [`for ${w.about}`] : [])].join(" · "))); a.href = `/q/${w.code}`; return made("li", "", "", a); }));
+  at("more").querySelector("ul")!.replaceChildren(...more.map((w) => { const a = made("a", w.asks, "", made("span", [w.business, w.process, ...(w.about ? [`for ${w.about}`] : [])].join(" · "))); a.href = w.at; return made("li", "", "", a); }));
 };
 const fieldOf = (f: Field, i: number): HTMLElement => {
   const id = `field-${i}`, label = made("label", f.needed ? f.label : `${f.label} `, "", ...(f.needed ? [] : [made("span", "(if you want to change it)", "soft")])), box = f.options ? made("select") : made("textarea");
@@ -65,11 +65,14 @@ const drawQuestion = (q: Shown, press: (_word: Word) => void): void => {
   at("record").hidden = q.name === null && !q.lines.length;
   at("record").querySelector("h2")!.textContent = q.name ?? "What happened";
   at("lines").replaceChildren(...q.lines.map((l) => made("p", l)));
+  at("record").classList.toggle("letter", q.letter);
+  at("recorded").textContent = q.letter ? "Your answer is recorded in your name, for exactly this mail. Its words stay in your Gmail." : "Your answer is recorded in your name, with the question as you see it here.";
+  at("notes").replaceChildren(...q.notes.map((n) => made("p", n)));
   put("waits", q.waits.length ? `Waiting for it: ${q.waits.join("; ")}.` : null);
   at("fields").replaceChildren(...q.fields.map(fieldOf));
   at("why-part").hidden = q.why === "none";
   at("why-part").querySelector("label")!.textContent = q.why === "must" ? "If no, say why" : "If no, why? (if you want to say)";
-  at("buttons").replaceChildren(...q.buttons.map((b, i) => { const x = made("button", b.label, i === 0 ? "act" : ""); x.type = "button"; x.addEventListener("click", () => { press(b.answer); }); return x; }));
+  at("buttons").replaceChildren(...q.buttons.map((b, i) => { const x = made("button", b.label, i === 0 && b.answer !== "no" ? "act" : ""); x.type = "button"; x.addEventListener("click", () => { press(b.answer); }); return x; }));
   at("answer").hidden = q.buttons.length === 0;
   show("question");
 };
@@ -80,13 +83,19 @@ const drawTold = (told: Told): void => {
   at("again").querySelector("a")!.href = location.pathname;
   show("answered");
 };
+/** Everything else that waits. The mails are asked for apart, so a Gmail that does not answer keeps no question away. */
+const rest = Effect.gen(function* () {
+  const [questions, mails] = yield* Effect.all([ask<Look>("/api/questions"), ask<Look>("/api/mails").pipe(Effect.orElseSucceed(() => ({ more: [] })))], { concurrency: 2 });
+  return [...questions.more, ...mails.more].filter((w) => w.at !== location.pathname);
+});
 const follow = Effect.fnUntraced(function* (id: string) {
   let told: Told = { is: "working" };
   while (told.is === "working") { yield* Effect.sleep("3 seconds"); told = yield* ask<Told>(`/api/answers/${id}`); }
   drawTold(told);
-  drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
+  drawMore(yield* rest, "What else waits for you");
 });
 
+const all = code === null && mail === null, headed = (more: readonly Waiting[]): string => more.length === 1 ? "One more waits for you" : `${more.length} more wait for you`;
 /** The screens that show something of a business, as they were before anything was drawn on them. */
 const blank = ["question", "answered", "more"].map((id) => [at(id), at(id).cloneNode(true)] as const);
 /** Whoever is not signed in finds nothing of a business on the page, also when it was there a moment ago. */
@@ -101,9 +110,12 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
   at("sign-out").hidden = false;
   open = l.is === "open" ? l : null;
   if (l.is === "open") drawQuestion(l.question, (word) => { run(answer(word)); });
-  else if (l.is === "answered") drawTold(l.told); else if (code !== null) show("nothing"); else { at("none").hidden = l.more.length > 0; show("list"); }
-  at("to-accounts").hidden = code !== null;
-  drawMore(l.more, code === null ? null : l.more.length === 1 ? "One more waits for you" : `${l.more.length} more wait for you`);
+  else if (l.is === "answered") drawTold(l.told); else if (!all) show("nothing"); else { at("none").hidden = true; show("list"); }
+  at("to-accounts").hidden = !all;
+  drawMore(l.more, all ? null : headed(l.more));
+  const more = yield* rest;
+  drawMore(more, all ? null : headed(more));
+  at("none").hidden = more.length > 0;
   if (l.is === "answered" && l.told.is === "working") yield* follow(l.id);
 })), Effect.catch((e) => Effect.sync(() => {
   if (e.why === "signed-out") signedOut(); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
@@ -117,7 +129,7 @@ const answer = Effect.fnUntraced(function* (word: Word) {
   const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, pressed).pipe(Effect.tapError(() => Effect.sync(() => { show("question"); at("more").hidden = at("more").querySelector("li") === null; })));
   if (got.told.is === "working") return yield* follow(got.id);
   drawTold(got.told);
-  drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
+  drawMore(yield* rest, "What else waits for you");
 });
 const GMAIL = "/api/accounts/gmail", SAYS: Readonly<Record<Account["is"], string>> = { none: "No Gmail is connected.", connected: "Connected as", broken: "Google does not take this sign-in any more. Sign in again, to the same account.", unknown: "A Gmail is connected, and Google could not be asked just now." };
 const wish = (does: "connect" | "disconnect", a: Pick<Account, "business" | "connection">) => ask<GoSignIn | null>(GMAIL, { does, business: a.business, connection: a.connection });

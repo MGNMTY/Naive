@@ -43,7 +43,7 @@ const buttonsOf = (q: OpenQuestion): readonly Button[] => q.asks.kind === "retry
 /** `subject` is the record the run is for, when it is for one. */
 export const shownOf = (q: OpenQuestion, business: string, subject: Readonly<Record<string, unknown>> | undefined): Shown => {
   const a = q.asks, p = q.program, program = programOf(p.process), words = (s: string): string => program ? inWords(program, s) : s;
-  const at = { code: q.code, business, process: p.title, about: aboutOf(q, subject), since: q.since, waits: q.lacks?.waits ?? [], later: q.lacks?.later ?? null, buttons: buttonsOf(q) };
+  const at = { code: q.code, business, process: p.title, about: aboutOf(q, subject), since: q.since, waits: q.lacks?.waits ?? [], later: q.lacks?.later ?? null, letter: false, notes: [], buttons: buttonsOf(q) };
   if (a.kind === "retry") return { ...at, text: textOf(q), name: null, lines: a.why ? words(a.why).split("\n") : [], back: null, fields: [], why: "none" };
   return {
     ...at, text: textOf(q), name: q.lacks ? null : capital(named(a.type, a.record.id, a.record.value)),

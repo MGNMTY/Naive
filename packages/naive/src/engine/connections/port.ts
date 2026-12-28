@@ -84,6 +84,8 @@ export type Change<I> = {
   readonly covers?: Effect.Effect<string, ConnectionError>;
 };
 
+/** A change that left. `state` is `done`, or one whose answer nobody knows yet. */
+export type Begun = { readonly call: string; readonly key: string; readonly connection: string; readonly job: string; readonly state: "calling" | "unclear" | "done"; readonly at: string };
 type Stands = { readonly call: string; readonly connection: string; readonly job: string; readonly state: "calling" | "unclear" | "done" | "failed"; readonly over: boolean; readonly at: string; readonly lands_by: string; readonly outcome: unknown; readonly why: string | null; readonly again: boolean; readonly same: boolean; readonly outside: string | null };
 
 export class Connections extends Context.Service<Connections, {
@@ -96,6 +98,10 @@ export class Connections extends Context.Service<Connections, {
   readonly read: <I, O>(_who: Session, _connection: string, _job: ReadJob<I, O>, _input: I) => Effect.Effect<O, ConnectionError>;
   /** A person's yes to one change as they saw it. */
   readonly permit: (_who: Session, _connection: string, _job: { readonly id: string }, _yes: { readonly key: string; readonly covers: string }) => Effect.Effect<void, ConnectionError>;
+  /** Whether this person's newest yes to a change is a yes to exactly `covers`, or null when they said none. */
+  readonly agreed: (_who: Session, _connection: string, _job: { readonly id: string }, _yes: { readonly key: string; readonly covers: string }) => Effect.Effect<boolean | null, ConnectionError>;
+  /** Every change of these jobs this person made or may have made, the oldest first. One that failed is left out. */
+  readonly begun: (_who: Session, _jobs: readonly { readonly id: string }[]) => Effect.Effect<readonly Begun[], ConnectionError>;
   readonly change: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _change: Change<I>) => Effect.Effect<K, ConnectionError>;
   /** What a change came to that was made already. */
   readonly made: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _key: string) => Effect.Effect<K, ConnectionError>;
@@ -253,6 +259,10 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     return yield* keptOf(job, key, s);
   });
   const permit = (who: Session, connection: string, job: { readonly id: string }, yes: { readonly key: string; readonly covers: string }) => Effect.asVoid(ask(who, sql`select permit_change(${yes.key}, ${connection}, ${job.id}, ${yes.covers}) as it`));
+  const agreed = (who: Session, connection: string, job: { readonly id: string }, yes: { readonly key: string; readonly covers: string }) => ask<boolean | null>(who, sql`select yes_stands(${yes.key}, ${connection}, ${job.id}, ${yes.covers}) as it`).pipe(Effect.map((it) => it ?? null));
+  const begun = (who: Session, jobs: readonly { readonly id: string }[]) => records.as(who, sql<Begun>`
+    select call::text as call, key, connection, job, state, to_json(at) #>> '{}' as at from call c
+    where business = here() and person = me() and state <> 'failed' and ${sql.in("job", jobs.map((j) => j.id))} order by c.at, call`).pipe(Effect.mapError(told));
   const looked = (who: Session, call: string, there: boolean) => Effect.asVoid(ask(who, sql`select call_looked(${call}::uuid, ${there}) as it`));
-  return Connections.of({ askToSignIn, signedIn, end, tidy, read, permit, change, made, became, looked });
+  return Connections.of({ askToSignIn, signedIn, end, tidy, read, permit, agreed, begun, change, made, became, looked });
 }));

@@ -174,6 +174,10 @@ create function permit_change(for_key text, cid text, asked_job text, sees text)
     insert into permit (business, key, connection, job, covers, person) values (here(), for_key, cid, asked_job, keyed(sees), me());
   end
 $$;
+-- Whether my newest yes to one change is a yes to exactly this. Null when I said none.
+create function yes_stands(for_key text, cid text, asked_job text, sees text) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select p.covers = keyed(sees) from permit p where p.business = here() and present() and p.person = me() and p.key = for_key and p.connection = cid and p.job = asked_job order by p.at desc limit 1
+$$;
 -- How a change stands, as the one asking may know it: its newest try, and whether it is the change they mean by `asks`.
 create function call_stands(for_key text, asks text) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('call', c.call, 'connection', c.connection, 'job', c.job, 'state', c.state, 'over', c.lands_by <= clock_timestamp(), 'at', c.at, 'lands_by', c.lands_by, 'outcome', c.outcome, 'why', c.why, 'again', c.again, 'same', c.input = keyed(asks), 'outside', a.outside)
@@ -228,8 +232,8 @@ alter table account enable row level security; create policy see on account for 
 alter table permit enable row level security;  create policy see on permit for select using (business = (select here()) and (person = (select me()) or (select i_can('read', '*'))));
 alter table call enable row level security;    create policy see on call for select using (business = (select here()) and (person = (select me()) or (select i_can('read', '*'))));
 
-revoke execute on function keyed(text), connection_now(text), move_connection(text, text), status_guard(), must_reach(account, text, text), connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) from public;
-grant execute on function connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) to naive_app;
+revoke execute on function keyed(text), connection_now(text), move_connection(text, text), status_guard(), must_reach(account, text, text), connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), yes_stands(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) from public;
+grant execute on function connect_ask(text, json), connect_link(text, timestamptz), sign_in_asked(text), connect_done(text, text, text), connect_failed(text, text), connect_end(text), connect_left(), connect_forgot(text), read_begin(text, text), permit_change(text, text, text, text), yes_stands(text, text, text, text), call_stands(text, text), call_begin(text, text, text, text, text, interval), call_end(uuid, text, jsonb, text, boolean), call_looked(uuid, boolean) to naive_app;
 grant select (business, connection, service, person, link_until, failed_why) on account to naive_app;
 grant select (business, key, connection, job, person, at) on permit to naive_app;
 grant select (business, call, key, n, connection, job, person, via, at, lands_by, state, outcome, why, again, settled_by, ended) on call to naive_app;
