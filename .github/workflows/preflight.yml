@@ -71,6 +71,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
+      # The only-shrinks check (EE-699): this pull request brings no new open question and no new line that says a thing is
+      # not built. It reads the branch's own commits, so it runs on the pull request and not on the queue's squash of it.
+      # The base is main as it is now, because GitHub keeps the base sha it saw first when a branch merges main in.
+      - name: Check it adds no open question and no not-built line
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node packages/daedalus/src/checks/check-only-shrinks.ts --base "origin/$BASE_REF" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:
