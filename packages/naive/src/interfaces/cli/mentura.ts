@@ -102,7 +102,8 @@ import "./guard.ts"; // wf/writes hook: a broken framework file answers with rec
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { call, draftOf, files, glob, groups, lockRoutes, registerComputed, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { actingAgent, agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
@@ -123,6 +124,8 @@ blockingStdio();
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
+// What works out the records that are kept nowhere (packages/naive/src/router/computed.ts, EE-639).
+registerComputed(computedStore);
 
 /** A strategy statement in the strategy brief frame. */
 type Statement = StrategyBrief["questions"][number]["statements"][number];
@@ -497,14 +500,14 @@ if (cmd === "propose") {
 }
 
 if (cmd === "understand") {
-  // The Understand gate (EE-069): the founder has looked over the map and the graph, corrected what
-  // Mentura got wrong, and confirms the understanding before the ideas are routed.
+  // The Understand gate (EE-069): the founder has looked over the map, and the graph worked out from it,
+  // corrected what Mentura got wrong, and confirms the understanding before the ideas are routed.
   const venture = opt("venture"), dir = venture && ventureDir(venture, workspace);
   if (!dir) usage();
-  const hits = ["purpose/ideas/map.mdx", "purpose/ideas/graph.json"].filter((f) => existsSync(ventureFile(dir, f)));
+  const hits = ["purpose/ideas/map.mdx"].filter((f) => existsSync(ventureFile(dir, f)));
   if (!hits.length) { console.error(`${venture} has no idea map yet: map the idea dump first (purpose/ideas)`); process.exit(1); }
   if (!(await typed("ideas", `Confirming Mentura's understanding of your ideas: ${hits.join(", ")}`, "Your ideas are routed to their records from this understanding."))) { console.error("not confirmed: the confirmation did not match"); process.exit(1); }
-  for (const f of hits) record(dir, { entity: f, route: f.endsWith(".mdx") ? "purpose/ideas" : "purpose/ideas/graph", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
+  for (const f of hits) record(dir, { entity: f, route: "purpose/ideas", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
   out("confirmed: ideas");
   process.exit(0);
 }
