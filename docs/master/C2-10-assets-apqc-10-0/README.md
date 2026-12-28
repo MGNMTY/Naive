@@ -318,61 +318,61 @@ The answers that are the same for every record type are in the shared gap table 
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): what happens when two bookings set aside one machine or one place for hours that overlap. The field `clashes` can hold who gave way, and nothing fills it |
+| 10 | answered | rule 4, for one machine or one place, for hours that overlap. `clashes` holds who gave way ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `construction-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): when two plans are for one build, such as the same place and the same line of the maintenance plan, and which of them counts |
+| 10 | answered | rule 1, for the same build at the same site. A change stays on the one plan ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `cost-estimate` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): when two estimates are of one work. Its field `second_estimate` holds one made by somebody else, and nothing says which of two approved ones the budget is held to |
+| 10 | answered | rule 1, for the same work. An estimate somebody else made of it stays in `second_estimate`, and rule 2 covers a new version, which names the old one in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `maintenance-procedure` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two procedures in force for one job on one kind of equipment, where neither names the other in `replaces` |
+| 10 | answered | rule 1, for the same job on the same kind of equipment. Rule 2 covers a new version, which names the old one in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `part-disposition` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one part that is entered twice, under its marking and again without it, and which record keeps the list of who held it |
+| 10 | answered | rule 1, for the same part of the same asset ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `safe-work-permit` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second permit for one job while the first is in force, or two jobs at one place in the same hours. The field `beside` can name the other permit, and nothing fills it |
+| 10 | answered | rule 4, for one place, for hours that overlap. `beside` names the other permit ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `site-closure` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): a second closure opened for a place that is already being left |
+| 10 | answered | rule 1, for the same place or the same piece of equipment ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `take-back-route` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one scheme entered twice, once by its name and once by whoever runs it, and which of the two keeps the terms |
+| 10 | answered | rule 1, for the same scheme, run by the same party ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `waste-stream` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): one kind of waste entered twice because two activities make it, so that its limits are counted in two places |
+| 10 | answered | rule 1, for the same waste from the same work ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ### Gap table for the `workplace-layout` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | open | not built (owner F-master): two approved layouts of one place, where neither names the other in `replaces`, and which one the ways out and the most people are read from |
+| 10 | answered | rule 2, for the same place. Designs drawn up to be compared stand side by side, and the one approved names the layout it follows in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## Open work
 

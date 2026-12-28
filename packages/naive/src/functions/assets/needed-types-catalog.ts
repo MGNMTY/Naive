@@ -677,6 +677,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
       funding: {"type": "array", "description": "Where the money comes from and when it is there", "items": {"type": "object", "required": ["id", "source", "amount"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for it, unique in this estimate"}, "source": {"enum": ["cash", "loan", "grant", "landlord", "investor", "sale-of-assets", "other"], "description": "What kind of money it is"}, "amount": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "How much of it there is", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}, "available_on": {"type": "string", "format": "date", "description": "The day it can be used"}, "note": {"type": "string", "minLength": 1, "description": "What it depends on"}}}},
       finding: {"type": "object", "required": ["holds", "why", "by", "on"], "additionalProperties": false, "description": "Whether the work can be done for the money", "properties": {"holds": {"enum": ["yes", "with-changes", "no"], "description": "What was found"}, "why": {"type": "string", "minLength": 1, "description": "Why it was judged so"}, "changes": {"type": "array", "description": "What must change for it to hold", "items": {"type": "object", "required": ["change"], "additionalProperties": false, "properties": {"change": {"type": "string", "minLength": 1, "description": "What is done differently"}, "saves": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What that saves", "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}}}}}, "by": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who judged it, by people record id"}, "on": {"type": "string", "format": "date", "description": "The day they judged it"}}},
       risk: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk whose repair or remedy it prices, by id"},
+      replaces: {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The estimate this one takes the place of, by id"},
     },
     refs: [
       {"field": "project", "to": "project"},
@@ -689,6 +690,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
       {"field": "finding.by", "to": "people"},
       {"field": "layout", "to": "workplace-layout"},
       {"field": "risk", "to": "risk"},
+      {"field": "replaces", "to": "cost-estimate"},
     ],
     writer: "function",
     source_role: "of-record",

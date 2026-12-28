@@ -252,7 +252,7 @@ export const NEEDED_TEST_RECORDS: Readonly<Record<string, { readonly [field: str
     not_known: ["TEST the ground under the floor was not opened, so what lies there is open"],
   },
   "cost-estimate": {
-    id: "test-estimate", updated: day, status: "draft", work: "TEST partition wall and heating in the studio", project: "test-project", property_option: "test-option", layout: "test-layout",
+    id: "test-estimate", updated: day, status: "draft", replaces: "test-first-estimate", work: "TEST partition wall and heating in the studio", project: "test-project", property_option: "test-option", layout: "test-layout",
     priced_from: "drawn", budget: "test-budget", budget_category: "TEST premises", priced_on: "2026-11-10", years_after: 1, made_by: "test-person",
     lines: [
       {

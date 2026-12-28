@@ -10,6 +10,7 @@ A specification. Torian agreed it on December 26, 2026.
 | [`needed-types-specification-test.ts`](./needed-types-specification-test.ts) | The specification covers what the register found, and every type in it could be built as written. | passes |
 
 Four fields name a record of a type nobody has written yet: `workplace-layout.specification` for `design-specification`, `part-disposition.data_erasure` for `data-erasure`, `maintenance-procedure.maker_document` for `technical-document`, `construction-plan.builders[].supplier_contract` for `supplier-contract`. Each has to become a reference the day that type exists.
+Added on December 27, 2026: `cost-estimate.replaces` names the estimate a new version takes the place of. The specification left it out, and the agreed rule on new versions (EE-633) needs it.
 A field that may name a person or an outside party cannot be one reference today, so it is kept as a name and nothing checks that the record is there.
 
 Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Finance's asset-book-record is weighed here too, because it describes an asset. Each of the twenty was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
