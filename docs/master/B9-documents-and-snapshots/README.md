@@ -214,7 +214,9 @@ A limit ([its table](../../../packages/naive/src/engine/kinds/limit.ts), [its co
 
 ## 13. Open work
 
-All tracked unbuilt items belong to owner F-master: [the four items](working-copies-and-design.md#open-work).
+All tracked unbuilt items belong to owner F-master:
+
+- [The four items](working-copies-and-design.md#open-work).
 
 ## Folded out of this view
 
