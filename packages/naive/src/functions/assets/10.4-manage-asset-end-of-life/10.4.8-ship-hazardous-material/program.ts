@@ -3,13 +3,11 @@
 
 import { e10_4_8 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E10_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e10_4_8, {
   title: "Ship hazardous material",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E10_1_1] },
   writes: [DecisionRecord],
 });
