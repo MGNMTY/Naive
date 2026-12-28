@@ -1,0 +1,23 @@
+{
+  "id": "EE-689",
+  "date": "2026-12-27",
+  "decision": "A locked test may also be corrected when nothing Torian agreed clashes with it, as long as it asks for at least as much as before. That covers a wrong example, a renamed question, extra cases, a new line in a list, and housekeeping. Each correction is recorded, and the reviewer reads the difference. The reviewer judges whether the test still asks for at least as much, and not code. A test that would ask for less is not covered. The agents read from this that the correction says which of the five kinds it is.",
+  "why": "Torian was asked on 2026-12-27 at 17:50Z, as number 18 with a yes recommended: \"may one also be corrected when nothing you've agreed clashes with it, as long as it asks for at least as much as before? That covers a wrong example, a renamed question, extra cases, a new line in a list, or housekeeping. Each correction is recorded, and the reviewer reads the difference.\" under the heading \"Locked tests:\" (cmsg_01TRojivaFzywKqAKrsycdv83j1m7bcPDRRY9J7xNUShHT). The question also named the cost: \"The cost is that the reviewer judges 'at least as much', not code.\" At 18:16Z Torian answered \"Go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8PR3Sx4J7anFC7XtPCoZT3i). Until then a locked test could only be corrected where it clashed with something agreed, and several functions had corrections that no agreement covered.",
+  "status": "in-force",
+  "related": [
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A locked test is corrected under this decision and asks for less than before, or the correction is not recorded.",
+    "owner": "F-master"
+  }
+}
