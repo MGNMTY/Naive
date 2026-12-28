@@ -26,9 +26,4 @@ A build written as the four things OMG Essence 1.2 gives for one (EE-731): a Req
 ## How it connects
 
 - Called by: a person or an agent at the command line. No check and no workflow calls it yet.
-- Calls: [the preflight](../../scripts/preflight.ts) for the six gates, git and `gh api` through the process service, [`packages/statechart/src/alpha.ts`](../../../statechart/src/alpha.ts) for the state of a thing, and [the build kind](../../../naive/src/engine/kinds/build.ts) for the order of the gates.
-
-## Not built
-
-- No check or workflow runs the command, the Build readiness view still names its own seven states, and a build's rank is not worked out (not built).
-- A build record has no field for buy or build, for the outside systems it talks to, or anything that ranks it (not built).
+- Calls: [the preflight](../../scripts/preflight.ts) for the six gates, git and `gh api` through the process service, [`packages/statechart/src/alpha.ts`](../../../statechart/src/alpha.ts) for the state of a thing. The order of the gates is the list `STATUSES` in [`build-things.ts`](./build-things.ts).
