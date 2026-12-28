@@ -2892,6 +2892,12 @@ export type DecisionRecord = {
 export type DecisionRecordReason = {
   claim: string;
   kind: "for" | "against" | "context";
+  /** Who gave this reason. Naive writes it and ignores what is sent; a reason written before 2026-12-28 may name nobody */
+  given_by?: {
+    kind: "person" | "agent" | "framework";
+    /** The person's name or the agent's id */
+    id?: string;
+  };
   citations?: {
     /** A venture-relative record path, an evidence id, a research cell id or a decision id */
     ref: string;
