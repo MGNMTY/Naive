@@ -13,6 +13,7 @@
     "preflight-shrink",
     "placement-first-writer",
     "approved-document-holds",
+    "new-version-waits",
     "step8-plan",
     "judge-wording",
     "tests-start-the-api",

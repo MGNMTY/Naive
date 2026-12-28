@@ -938,6 +938,17 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (callerBase !== current) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: it is version ${current ?? "(none)"} now, not ${callerBase ?? "(none)"}; read it again and retry`, ...deprecated };
     claimBase ??= callerBase;
   }
+  // Taking a new version of a document a person approved approves it, so the record says who took it (EE-543).
+  if (r.record === "artifact" && provenance.activity === "accept" && !remote && !rec.approved_by) {
+    const live = yield* liveText(dir, file);
+    if (live !== null && (JSON.parse(live) as Obj)["approved_by"]) {
+      const by = provenance.agent?.id ?? actor_id ?? process.env["MENTURA_PERSON"];
+      const nobody = by ? notListedPerson(dir, by) : "a new version of a document somebody approved needs a name";
+      if (!by || nobody) return { ok: false, error: `${file} was approved by a person, so taking its new version approves that one: ${nobody}; say who with --by <name>`, gate_rule: "document-approval", ...deprecated };
+      rec.approved_by = by;
+      text = JSON.stringify(rec, null, 2) + "\n";
+    }
+  }
   const base = r.view_of ? yield* fs.readText(ventureFile(dir, file)) : null;
   // The view's fields are laid over these bytes, so they are the write's base: a phase that moved since is not undone.
   if (base !== null) claimBase ??= blobSha(base);
