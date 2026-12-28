@@ -5050,6 +5050,11 @@
       ],
       "refs": [
         {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
           "field": "benefits[].metric",
           "to": "metric",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -7828,6 +7833,10 @@
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/store/postgres/person-moves.json",
+      "reason": "EE-546: what the tables on Postgres know of each record type, which kind of decision it is and which of its moves are a person's, written by packages/naive/importers/person-moves.ts from the kinds; generated from what the files' door reads, not a record"
     },
     {
       "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
