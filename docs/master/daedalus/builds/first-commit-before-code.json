@@ -11,7 +11,7 @@
   ],
   "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product.",
   "spec": {
-    "version": 2,
+    "version": 1,
     "kinds": [
       {
         "kind": "build",
@@ -54,27 +54,17 @@
       },
       {
         "source": "EE-698",
-        "case": "code from before 2026-12-28 04:38Z whose record names EE-698 and says in no_design or code_came_first how it was made: ready, and the reviewer reads the sentence, also when git shows no sign",
+        "case": "a build on the list names EE-698 and says in no_design or code_came_first that the code came first: ready, and the reviewer reads the sentence",
         "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
       },
       {
         "source": "EE-698",
-        "case": "such code whose record is silent, or says it without the decision, or names the decision without saying it: refused",
+        "case": "a build on the list is silent, or says it without the decision, or names the decision without saying it: refused, also when git shows no sign",
         "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
       },
       {
         "source": "EE-698",
-        "case": "code from after that moment whose record names EE-698 and says it: refused, also when git shows no sign",
-        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
-      },
-      {
-        "source": "EE-698",
-        "case": "older code whose commits were made again after that moment, and whose record names the commit or pull request that holds it: ready, and the reviewer is told to look there",
-        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
-      },
-      {
-        "source": "EE-698",
-        "case": "a build that names EE-698 for another reason and whose test came first: ready, and nothing is said",
+        "case": "a build that is not on main's list names EE-698, or its own change adds it to the list: refused",
         "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
       },
       {
@@ -84,12 +74,7 @@
       },
       {
         "source": "D11 gate 5",
-        "case": "an open build that nobody has built: nothing is said of its first commit",
-        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
-      },
-      {
-        "source": "D11 gate 5",
-        "case": "main does not hold EE-698: nothing is asked",
+        "case": "main has no list yet: nothing is asked",
         "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
       }
     ],
@@ -100,12 +85,12 @@
     "frozen": [
       "packages/daedalus/scripts/preflight-first-commit-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ",
     "corrections": [
       {
         "file": "packages/daedalus/scripts/preflight-first-commit-test.ts",
         "at": "9c727ebbaa1d14f3ad70e419d2f270eec659c6f8",
-        "what": "The first version let only a fixed list of builds use EE-698. The decision, which reached main after it, goes by whether the code existed on 2026-12-28 at 04:38Z and says that no list decides, so the cases of the list became cases of the date. Two smaller changes: the case of a main without the rule now really has none, and an open build that nobody has built is not called late.",
+        "what": "The spec is kept as it was first written, and it speaks of a fixed list of builds that may use EE-698. The decision reached main after it, goes by whether the code existed on 2026-12-28 at 04:38Z, and says that no list decides. So the cases of the list became cases of the date: a listed build is work from before that moment, a build that is not listed is newer work, and work whose commits were made again names where the older code stands. The case of a main without a list became a main that does not hold EE-698. One case is new: an open build that nobody has built is not called late.",
         "agreed_by": "EE-698"
       }
     ]
