@@ -1,0 +1,109 @@
+{
+ "id": "assurance-claims",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-assurance-claims",
+ "no_design": "It adds one pure mapping from a SARIF log and the rule registry to an assurance case, and its test. Nothing is stored and it adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "decisions": [
+  "EE-757",
+  "EE-728",
+  "EE-730",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-757",
+    "case": "every rule in force is one claim, and the claim's statement is the rule's own sentence (SACM 11.11)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule that passed is a claim asserted, with the result cited as evidence for it (SACM 11.8, 11.15)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule that failed is a claim defeated, and its result is counter-evidence (SACM 11.8, 11.13)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule with a result for each finding is defeated once, and every finding is cited (SACM 11.13: source is one or more)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule that could not run leaves its claim needing support, with no evidence either way (SACM 11.11)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule that did not run leaves its claim needing support: no result is not a pass",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-728",
+    "case": "evidence is cited through an artifact reference, never linked to a claim directly (SACM 11.15 constraint, 11.9)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-728",
+    "case": "each cited result is an artifact with the tool's version and the day it was read, and a resource that says where it is (SACM 12.7, 12.10, 12.14)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "the top claim is the one written by hand, and its premises are the claims of the rules a change must pass (SACM 11.14)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "the top claim is asserted when every premise is, defeated when one is defeated, and needs support when one needs support and none is defeated",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a rule that only advises keeps its claim in the case, and its defeat does not defeat the top claim",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "no claim is called assumed, axiomatic or as cited: no log says a run used a stand-in, and nothing is taken on trust (SACM 11.8)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-728",
+    "case": "every identifier is unique in the case, and every link points at something the case holds (SACM 8.2)",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a result for a rule the registry does not hold is refused, never read as a claim",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "a log with no run, or a result of a kind that neither passes nor fails, is refused",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   },
+   {
+    "source": "EE-757",
+    "case": "the same log gives the same case, byte for byte, and reading it changes nothing in the log",
+    "test": "packages/daedalus/src/rules/assurance-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/rules/assurance-test.ts"
+  ],
+  "skeleton": "",
+  "frozen": [
+   "packages/daedalus/src/rules/assurance-test.ts"
+  ],
+  "agreed_by": "EE-757"
+ }
+}

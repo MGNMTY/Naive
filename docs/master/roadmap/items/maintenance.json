@@ -150,7 +150,8 @@
     "sarif-rule-runs",
     "sarif-validator-check",
     "sarif-located-findings",
-    "sarif-schema-check"
+    "sarif-schema-check",
+    "assurance-claims"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
