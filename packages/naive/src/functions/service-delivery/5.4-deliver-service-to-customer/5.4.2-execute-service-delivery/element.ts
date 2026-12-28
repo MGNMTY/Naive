@@ -7,11 +7,9 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { E5_4 } from "../../handles.ts";
 import { BuySolutionPartRequest, FunctionSwitchControl, ProceedWithChangeDecision, ServiceDeliveryAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
-import { CustomerRequirement } from "../../../../records/types/customer-requirement.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
-import { ServiceSolution } from "../../../../records/types/service-solution.record.ts";
 
 const DeliverableStartDue = owed("deliverable-start-due", "trigger", "a schedule with no module yet", "a deliverable of an active service engagement is due to start");
 const ServiceEngagementChangeRaised = owed("service-engagement-change-raised", "trigger", "an event with no module yet", "a change to a service engagement is raised");
@@ -19,7 +17,7 @@ const ServiceEngagementChangeRaised = owed("service-engagement-change-raised", "
 // APQC PCF 8.0, element 20069, name: "Execute service delivery"
 // APQC PCF 8.0, element 20069, definition: "Carrying out service delivery to the customer by creating and deploying the necessary solution. Analyze need and create a solution. Validate the solution and make changes if needed. Obtain approval to build/buy solution and then deploy solution to customer."
 // Ours, printed from the slots below, name: "Run the process for making and handing over each piece of agreed work"
-// Ours, printed from the slots below, definition: "Run the process for making and handing over each piece of agreed work, so that making and handing over each piece of agreed work comes out the same way each time, whoever does the work. What starts it is stated by the service engagement record. What it takes in is stated by the service engagement record and the service offer record. The steps are stated by the service offer record. The rules it is held to are stated by the service engagement record and the proceed with change decision. What comes out is stated by the service engagement record. Whether it goes right is seen from the service engagement record. Who answers for it is stated by the service engagement record. It starts when a deliverable of an active service engagement is due to start or a change to a service engagement is raised. It reads the service engagement, service offer, customer requirement and service solution records. It is held to the function switch and decision rights records. The service delivery agent performs it. It writes the service engagement, customer requirement and service solution records. It records the proceed with change decision. It raises a request to buy solution part."
+// Ours, printed from the slots below, definition: "Run the process for making and handing over each piece of agreed work, so that making and handing over each piece of agreed work comes out the same way each time, whoever does the work. What starts it is stated by the service engagement record. What it takes in is stated by the service engagement record and the service offer record. The steps are stated by the service offer record. The rules it is held to are stated by the service engagement record and the proceed with change decision. What comes out is stated by the service engagement record. Whether it goes right is seen from the service engagement record. Who answers for it is stated by the service engagement record. It starts when a deliverable of an active service engagement is due to start or a change to a service engagement is raised. It reads the service engagement and service offer records. It is held to the function switch and decision rights records. The service delivery agent performs it. It writes the service engagement record. It records the proceed with change decision. It raises a request to buy solution part."
 export const e5_4_2: Element = {
   id: "5.4.2", level: 3, parent: E5_4,
   pcf_id: 20069,
@@ -35,8 +33,6 @@ export const e5_4_2: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ServiceEngagement, type: "stored", place: "inside" },
-    { record: CustomerRequirement, type: "stored", place: "inside" },
-    { record: ServiceSolution, type: "stored", place: "inside" },
     { record: ProceedWithChangeDecision, type: "stored", place: "inside" },
     { record: BuySolutionPartRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -44,8 +40,6 @@ export const e5_4_2: Element = {
   inputs: proposed([
     { record: ServiceEngagement, place: "inside" },
     { record: ServiceOffer, place: "inside" },
-    { record: CustomerRequirement, place: "inside" },
-    { record: ServiceSolution, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: FunctionSwitchControl, source: BUSINESS },

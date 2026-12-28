@@ -38,6 +38,7 @@
     "data-stream",
     "deal",
     "decision-queue-order",
+    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -112,6 +113,7 @@
     "money-account",
     "naive-config",
     "obligation",
+    "opportunity",
     "org-unit",
     "ownership",
     "partner",
@@ -158,6 +160,7 @@
     "saved-view",
     "segment",
     "service",
+    "service-engagement",
     "service-level",
     "service-offer",
     "service-request",
@@ -211,6 +214,6 @@
     "worker-memory"
   ],
   "unproved": [
-    "decision-record"
+    "request"
   ]
 }

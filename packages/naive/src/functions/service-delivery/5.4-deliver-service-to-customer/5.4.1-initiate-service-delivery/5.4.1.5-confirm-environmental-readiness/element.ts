@@ -3,10 +3,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_3_1, E5_4_1 } from "../../../handles.ts";
-import { ServiceDeliveryAgent, SystemPartRequest } from "../../../../shared/owed.ts";
+import { ServiceDeliveryAgent, ServiceSystem, SystemPartRequest } from "../../../../shared/owed.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
-import { ServiceSystem } from "../../../../../records/types/service-system.record.ts";
 
 // APQC PCF 8.0, element 20064, name: "Confirm environmental readiness"
 // APQC PCF 8.0, element 20064, definition: "Confirming that the organization has the recourses necessary to meet the expectations for the solution for service delivery."

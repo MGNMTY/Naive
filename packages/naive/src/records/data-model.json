@@ -7185,16 +7185,16 @@
     {
       "id": "service-level",
       "layer": "operations",
-      "function": null,
+      "function": "service-delivery",
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/service-level.schema.json",
       "generator": "packages/naive/src/engine/generators/service-level.ts",
-      "route": "business/service-levels",
-      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "route": "service-delivery/service-levels",
+      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
       "paths": [
-        "instance/**/business/service-levels/*.json",
-        "packages/naive/src/records/examples/**/business/service-levels/*.json"
+        "instance/**/service-delivery/service-levels/*.json",
+        "packages/naive/src/records/examples/**/service-delivery/service-levels/*.json"
       ],
       "refs": [
         {
@@ -7205,11 +7205,6 @@
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "service",
-          "to": "service",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -7656,317 +7651,6 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
-    },
-    {
-      "id": "service-system",
-      "layer": "operations",
-      "function": "service-delivery",
-      "level": "venture",
-      "data": "master",
-      "schema": "packages/naive/src/records/service-system.schema.json",
-      "generator": "packages/naive/src/engine/generators/service-system.ts",
-      "route": "service-delivery/service-systems",
-      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
-      "paths": [
-        "instance/**/service-delivery/service-systems/*.json",
-        "packages/naive/src/records/examples/**/service-delivery/service-systems/*.json"
-      ],
-      "refs": [
-        {
-          "field": "offer",
-          "to": "service-offer",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].connection",
-          "to": "connection",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].fixed_asset",
-          "to": "fixed-asset",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].lease",
-          "to": "lease",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].supplier",
-          "to": "supplier",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "replaces",
-          "to": "service-system",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready.",
-      "source_role": "of-record"
-    },
-    {
-      "id": "service-run",
-      "layer": "operations",
-      "function": "service-delivery",
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/service-run.schema.json",
-      "generator": "packages/naive/src/engine/generators/service-run.ts",
-      "route": "service-delivery/service-runs",
-      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
-      "paths": [
-        "instance/**/service-delivery/service-runs/*.json",
-        "packages/naive/src/records/examples/**/service-delivery/service-runs/*.json"
-      ],
-      "refs": [
-        {
-          "field": "offer",
-          "to": "service-offer",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "system",
-          "to": "service-system",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "customer",
-          "to": "customer",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "sales_order",
-          "to": "sales-order",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "supplier",
-          "to": "supplier",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "shortfall.service_level",
-          "to": "service-level",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "confirmed_by",
-          "to": "party",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement.",
-      "source_role": "of-record"
-    },
-    {
-      "id": "customer-requirement",
-      "layer": "operations",
-      "function": null,
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/customer-requirement.schema.json",
-      "generator": "packages/naive/src/engine/generators/customer-requirement.ts",
-      "route": "business/customer-requirements",
-      "catalog": "packages/naive/src/functions/shared/record-types.json",
-      "paths": [
-        "instance/**/business/customer-requirements/*.json",
-        "packages/naive/src/records/examples/**/business/customer-requirements/*.json"
-      ],
-      "refs": [
-        {
-          "field": "voice",
-          "to": "party",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "opportunity",
-          "to": "opportunity",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "engagement",
-          "to": "service-engagement",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "source.interaction",
-          "to": "interaction",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "source.document",
-          "to": "artifact",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "questions[].interaction",
-          "to": "interaction",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "agreed.by",
-          "to": "party",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "agreed.interaction",
-          "to": "interaction",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "replaces",
-          "to": "customer-requirement",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "party",
-          "to": "party",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",
-      "source_role": "of-record"
-    },
-    {
-      "id": "service-solution",
-      "layer": "operations",
-      "function": null,
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/service-solution.schema.json",
-      "generator": "packages/naive/src/engine/generators/service-solution.ts",
-      "route": "business/service-solutions",
-      "catalog": "packages/naive/src/functions/shared/record-types.json",
-      "paths": [
-        "instance/**/business/service-solutions/*.json",
-        "packages/naive/src/records/examples/**/business/service-solutions/*.json"
-      ],
-      "refs": [
-        {
-          "field": "replaces",
-          "to": "service-solution",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "opportunity",
-          "to": "opportunity",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "engagement",
-          "to": "service-engagement",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "meets[].requirement",
-          "to": "customer-requirement",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "meets[].capability",
-          "to": "product-capability",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "setting[].obligation",
-          "to": "obligation",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].process",
-          "to": "process",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].configuration_item",
-          "to": "configuration-item",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "steps[].role",
-          "to": "role",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "steps[].person",
-          "to": "people",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "steps[].skill",
-          "to": "skill",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "takes.people[].role",
-          "to": "role",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "takes.agreed[].by",
-          "to": "people",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "takes.suppliers[]",
-          "to": "supplier",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "assumptions[].owner",
-          "to": "people",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "previews[].artifact",
-          "to": "artifact",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "shortfalls[].evidence",
-          "to": "evidence",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "shortfalls[].owner",
-          "to": "people",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "shortfalls[].decision",
-          "to": "decision-record",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "party",
-          "to": "party",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].requisition",
-          "to": "requisition",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "parts[].handoff",
-          "to": "handoff",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "rests_on[].artifact",
-          "to": "artifact",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "takes.people[].skill",
-          "to": "skill",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",
-      "source_role": "of-record"
     }
   ],
   "ignore": [
@@ -8045,10 +7729,6 @@
     {
       "path": "packages/naive/src/functions/*/document-contents.json",
       "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
-    },
-    {
-      "path": "packages/naive/src/functions/*/document-sources.json",
-      "reason": "What was read in the documents a function's register cites: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
     },
     {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
@@ -8204,7 +7884,7 @@
     },
     {
       "path": "package-lock.json",
-      "reason": "The framework's npm lockfile for its dev tools (ESLint), installed by npm ci in CI; not a record"
+      "reason": "npm lockfile for the repository's dev dependencies (typescript and its Node types); generated by npm"
     },
     {
       "path": "tsconfig.strict.json",
@@ -8339,6 +8019,10 @@
       "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
     },
     {
+      "path": "package-lock.json",
+      "reason": "The framework's npm lockfile for its dev tools (ESLint), installed by npm ci in CI; not a record"
+    },
+    {
       "path": "packages/naive/src/engine/known-leaks.json",
       "reason": "The dated list of public outputs that leak internal text today, read by packages/naive/src/functions/marketing-and-sales/marketing/canaries-test.ts so a new leak fails and the list only shrinks; test data, not a record"
     },
@@ -8433,10 +8117,6 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
-    },
-    {
-      "path": "packages/naive/src/checks/record-references.json",
-      "reason": "The references of Naive's own example businesses that point at no record, a list that may only shrink, read by packages/naive/src/checks/check-record-references.ts; repository tooling, not a record"
     }
   ],
   "files": [

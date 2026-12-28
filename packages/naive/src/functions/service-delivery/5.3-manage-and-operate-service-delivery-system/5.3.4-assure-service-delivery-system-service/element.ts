@@ -6,14 +6,12 @@ import { PerformanceTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
 import { E5_3, E5_3_4 } from "../../handles.ts";
-import { FunctionSwitchControl, RemedyRequest, ServiceDeliveryAgent, ServicePerformance, ServicePerformanceComputation } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, RemedyRequest, ServiceDeliveryAgent, ServicePerformance, ServicePerformanceComputation, ServiceRun, ServiceSystem } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
-import { ServiceRun } from "../../../../records/types/service-run.record.ts";
-import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
 const TellTheCustomerRequest = owed("tell-the-customer", "request", "a request kind with no module yet", "tell the customer");

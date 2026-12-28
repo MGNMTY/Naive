@@ -58,13 +58,10 @@ export { requestIdFor };
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
-/** An element as a request names it: by its APQC number, so an activity numbered N1 under a process is that process. Pure. */
-const numbered = (element: string): string => element.replace(/\.N[0-9]+.*$/, "");
-
 /** The request a missing record type raises, or the one that is there joined by this importer, or a null input when it is named there already. Pure. */
 export const requestFor = (type: Handle, importer: Importer, today: string, existing: Readonly<Record<string, unknown>> | undefined) => {
   const id = requestIdFor(type), who = `${importer.element}@${importer.run}`, basis = strings(existing?.["basis"]);
-  const input = !existing ? { id, wants: type.id, about: `${type.id} is missing`, from: numbered(importer.element), basis: [who], raised: today, status: "requested" }
+  const input = !existing ? { id, wants: type.id, about: `${type.id} is missing`, from: importer.element, basis: [who], raised: today, status: "requested" }
     : basis.includes(who) ? null : { ...existing, basis: [...basis, who] };
   return { id, who, joined: existing !== undefined, input };
 };

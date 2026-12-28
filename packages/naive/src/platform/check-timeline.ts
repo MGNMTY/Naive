@@ -117,8 +117,6 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
       const payload = decoded.value[0]?.payload;
       if (entity) last.set(entity, { payload, fromLog: fileHash !== null && fileHash === logged, line: i, withdrawn: line.activity === "withdraw" });
       if (entity && line.activity === "accept") accepted.set(entity, i);
-      // An upgrade moved it, so it is looked for at its new place, which this line names.
-      if (line.activity === "move" && Array.isArray(line.derived_from)) for (const from of line.derived_from) last.delete(String(from));
     });
     for (const [entity, held] of last) {
       const file = ventureFile(dir, entity);

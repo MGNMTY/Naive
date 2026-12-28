@@ -399,34 +399,6 @@ def corporate_transaction : Table := audit
 def corrective_action : Table := audit
 /-- The customer-journey kind's table, as describe in machine.ts gives it. -/
 def customer_journey : Table := advocacy_position
-/-- The customer-requirement kind's table, as describe in machine.ts gives it. -/
-def customer_requirement : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "draft", stage := .proposed, absorbing := false },
-    { name := "in-review", stage := .«open», absorbing := false },
-    { name := "approved", stage := .done, absorbing := false },
-    { name := "superseded", stage := .gone, absorbing := true },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "submit", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "draft", guards := [] },
-    { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
-    { src := "in-review", event := "approve", to := some "approved", guards := [] },
-    { src := "approved", event := "supersede", to := some "superseded", guards := [] },
-    { src := "approved", event := "retire", to := some "retired", guards := [] },
-    { src := "draft", event := "retire", to := some "retired", guards := [] }
-  ]
-}
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
 def customs_declaration : Table := contract
 /-- The decision kind's table, as describe in machine.ts gives it. -/
@@ -1095,100 +1067,6 @@ def service : Table := access_grant
 def service_level : Table := advocacy_position
 /-- The service-request kind's table, as describe in machine.ts gives it. -/
 def service_request : Table := change_request
-/-- The service-run kind's table, as describe in machine.ts gives it. -/
-def service_run : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "due", stage := .«open», absorbing := false },
-    { name := "done", stage := .done, absorbing := true },
-    { name := "missed", stage := .gone, absorbing := true },
-    { name := "interrupted", stage := .«open», absorbing := false }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "finish", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "miss", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "interrupt", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "due", guards := [] },
-    { src := "due", event := "finish", to := some "done", guards := [] },
-    { src := "due", event := "miss", to := some "missed", guards := [] },
-    { src := "due", event := "interrupt", to := some "interrupted", guards := [] },
-    { src := "interrupted", event := "finish", to := some "done", guards := [] },
-    { src := "interrupted", event := "miss", to := some "missed", guards := [] }
-  ]
-}
-/-- The service-solution kind's table, as describe in machine.ts gives it. -/
-def service_solution : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "draft", stage := .proposed, absorbing := false },
-    { name := "in-review", stage := .«open», absorbing := false },
-    { name := "approved", stage := .done, absorbing := false },
-    { name := "superseded", stage := .gone, absorbing := true },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "submit", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "draft", guards := [] },
-    { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
-    { src := "in-review", event := "approve", to := some "approved", guards := [] },
-    { src := "approved", event := "supersede", to := some "superseded", guards := [] },
-    { src := "approved", event := "retire", to := some "retired", guards := [] },
-    { src := "draft", event := "retire", to := some "retired", guards := [] }
-  ]
-}
-/-- The service-system kind's table, as describe in machine.ts gives it. -/
-def service_system : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "draft", stage := .proposed, absorbing := false },
-    { name := "planned", stage := .«open», absorbing := false },
-    { name := "turned-down", stage := .proposed, absorbing := false },
-    { name := "starting", stage := .«open», absorbing := false },
-    { name := "live", stage := .done, absorbing := false },
-    { name := "held", stage := .«open», absorbing := false },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "agree", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "turn-down", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "go-live", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "hold", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "restart", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "draft", guards := [] },
-    { src := "draft", event := "agree", to := some "planned", guards := [] },
-    { src := "draft", event := "turn-down", to := some "turned-down", guards := [] },
-    { src := "turned-down", event := "revise", to := some "draft", guards := [] },
-    { src := "planned", event := "revise", to := some "draft", guards := [] },
-    { src := "planned", event := "start", to := some "starting", guards := [] },
-    { src := "starting", event := "go-live", to := some "live", guards := [] },
-    { src := "starting", event := "hold", to := some "held", guards := [] },
-    { src := "live", event := "hold", to := some "held", guards := [] },
-    { src := "held", event := "restart", to := some "starting", guards := [] },
-    { src := "planned", event := "retire", to := some "retired", guards := [] },
-    { src := "draft", event := "retire", to := some "retired", guards := [] },
-    { src := "turned-down", event := "retire", to := some "retired", guards := [] },
-    { src := "starting", event := "retire", to := some "retired", guards := [] },
-    { src := "live", event := "retire", to := some "retired", guards := [] },
-    { src := "held", event := "retire", to := some "retired", guards := [] }
-  ]
-}
 /-- The shift-schedule kind's table, as describe in machine.ts gives it. -/
 def shift_schedule : Table := advocacy_position
 /-- The shipment kind's table, as describe in machine.ts gives it. -/

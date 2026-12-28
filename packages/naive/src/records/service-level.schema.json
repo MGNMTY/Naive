@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "service-level.schema.json",
   "title": "Service level",
-  "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/business/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management).",
+  "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management).",
   "type": "object",
   "required": [
     "id",
@@ -49,11 +49,6 @@
       "type": "string",
       "description": "The customer id, when the promise is made to one customer rather than to everyone on the offer"
     },
-    "service": {
-      "type": "string",
-      "pattern": "^[a-z0-9-]+$",
-      "description": "The IT service id, when the promise is about a service that IT runs for the business"
-    },
     "targets": {
       "type": "array",
       "minItems": 1,
@@ -62,19 +57,8 @@
         "type": "object",
         "required": [
           "id",
-          "measures"
-        ],
-        "oneOf": [
-          {
-            "required": [
-              "target"
-            ]
-          },
-          {
-            "required": [
-              "threshold"
-            ]
-          }
+          "measures",
+          "target"
         ],
         "additionalProperties": false,
         "properties": {
@@ -90,7 +74,7 @@
           "target": {
             "type": "string",
             "minLength": 1,
-            "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it"
+            "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours)"
           },
           "window": {
             "enum": [
@@ -105,73 +89,6 @@
           "method": {
             "type": "string",
             "description": "How it is measured and from which record or tool"
-          },
-          "metric": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$",
-            "description": "The metric that reads it, by id. Its readings are what was delivered, and its bands say how near a miss is"
-          },
-          "threshold": {
-            "type": "object",
-            "required": [
-              "comparison",
-              "value",
-              "unit"
-            ],
-            "additionalProperties": false,
-            "description": "The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored",
-            "properties": {
-              "comparison": {
-                "enum": [
-                  "at-least",
-                  "at-most"
-                ]
-              },
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "minLength": 1,
-                "description": "The unit the reading is in (percent, working hours)"
-              }
-            }
-          },
-          "remedy": {
-            "type": "object",
-            "required": [
-              "kind"
-            ],
-            "additionalProperties": false,
-            "dependentRequired": {
-              "value": [
-                "unit"
-              ],
-              "unit": [
-                "value"
-              ]
-            },
-            "description": "What one miss of this target is worth to whoever it was promised to",
-            "properties": {
-              "kind": {
-                "enum": [
-                  "credit",
-                  "repeat",
-                  "extension",
-                  "other"
-                ],
-                "description": "Money back, the work done again, more time, or something else"
-              },
-              "value": {
-                "type": "number",
-                "minimum": 0
-              },
-              "unit": {
-                "type": "string",
-                "minLength": 1,
-                "description": "What value counts (percent of the month's fee, days)"
-              }
-            }
           }
         }
       }
@@ -189,7 +106,7 @@
     },
     "remedy": {
       "type": "string",
-      "description": "How a remedy is claimed and what holds for every target; what one miss of one target is worth is on the target"
+      "description": "What the customer gets when a target is missed (a service credit, a free month, an extension)"
     },
     "review_cycle": {
       "enum": [
@@ -207,46 +124,6 @@
     "effective_to": {
       "type": "string",
       "format": "date"
-    },
-    "user_duties": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "description": "What the people who use the service must do for the promise to hold (report a fault by the help page, keep a device up to date)"
-    },
-    "agreed": {
-      "type": "array",
-      "description": "Who said yes to it, one line for each side",
-      "items": {
-        "type": "object",
-        "required": [
-          "side",
-          "by",
-          "on"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "side": {
-            "enum": [
-              "gives",
-              "gets"
-            ],
-            "description": "The side that gives the service, or the side that gets it"
-          },
-          "by": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Who said yes"
-          },
-          "on": {
-            "type": "string",
-            "format": "date",
-            "description": "The day they said it"
-          }
-        }
-      }
     },
     "owner": {
       "type": "string",

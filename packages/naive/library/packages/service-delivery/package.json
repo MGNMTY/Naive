@@ -18,15 +18,12 @@
   "records": [
     "service-offer",
     "service-engagement",
-    "service-system",
-    "service-run"
+    "service-level"
   ],
   "schemas": [
     "packages/naive/src/records/service-offer.schema.json",
     "packages/naive/src/records/service-engagement.schema.json",
-    "packages/naive/src/records/service-level.schema.json",
-    "packages/naive/src/records/service-system.schema.json",
-    "packages/naive/src/records/service-run.schema.json"
+    "packages/naive/src/records/service-level.schema.json"
   ],
   "templates": [],
   "checks": [],

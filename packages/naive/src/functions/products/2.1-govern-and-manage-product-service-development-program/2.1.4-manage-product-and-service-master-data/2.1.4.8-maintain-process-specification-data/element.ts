@@ -3,11 +3,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_4, E2_1_4_8 } from "../../../handles.ts";
-import { AccessAndRetentionDecision, DataAccessDecision, ProcessRequest, ProductsAgent } from "../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, DataAccessDecision, ProcessRequest, ProductsAgent, ServiceRun } from "../../../../shared/owed.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
-import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 11748, name: "Maintain process specification data"
 // APQC PCF 8.0, element 11748, definition: "Directing and handling data with respect to the procedures followed across different functions and mission critical applications."

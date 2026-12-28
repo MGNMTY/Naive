@@ -3,10 +3,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ResourceTemplate, SupplierTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1_2, E5_2_2, E5_2_2_5 } from "../../../handles.ts";
-import { CoverCapacityGapDecision, ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, SupplierContract, SupplierPerformanceComputation } from "../../../../shared/owed.ts";
+import { CoverCapacityGapDecision, ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceSystem, SupplierContract, SupplierPerformanceComputation } from "../../../../shared/owed.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
-import { ServiceSystem } from "../../../../../records/types/service-system.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 20055, name: "Identify critical resources and supplier capacity"
