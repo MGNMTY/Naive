@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/rank-test.ts"
     ],
-    "skeleton": "e8292421af46c2b29090bb45419493e3c871aafa",
+    "skeleton": "f680a4b3eaed6226e1ad2bec17ed5da63177709a",
     "frozen": [
       "packages/daedalus/src/essence/rank-test.ts"
     ],
