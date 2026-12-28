@@ -10,7 +10,7 @@
     "EE-657",
     "EE-698"
   ],
-  "no_design": "EE-657 is the decision, and quotes Torian's yes. A gap in what is built: the terminal shows a founder on Postgres commands that reached only the folder they stood in. The commands now reach Postgres through the keeper a run writes through, with the rules of the tables. No record, state or event changes. The code was written on 2026-12-27, first tried before Torian's yes at 03:17Z, and was committed at 04:18Z together with the test and this record, so it did not come after a failing test. It was taken out in the skeleton commit and put back after this record. Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes).",
+  "no_design": "EE-657 is the decision, and quotes Torian's yes. A gap in what is built: the terminal shows a founder on Postgres commands that reached only the folder they stood in. The commands now reach Postgres through the keeper a run writes through, with the rules of the tables. No record, state or event changes. The code was first tried before Torian's yes and was committed after it, together with the test and this record, so it did not come after a failing test. It was taken out in the skeleton commit and put back after this record. Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes).",
   "spec": {
     "version": 1,
     "kinds": [],
