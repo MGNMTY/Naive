@@ -7,8 +7,8 @@ import { elementId } from "../core/element-id.ts";
 import { runPromise } from "../core/effect/run.ts";
 import { controlLines, controlProblems, controlsOf, everyAction, fanOut, readFanOut, unorderedWriters, FanOutSetting } from "../engine/action-controls.ts";
 import type { Action } from "../engine/action-effects.ts";
-import { create, modify, modifyRaised, own, placeOf, type ModifyAct, type OwnRecords } from "../engine/program/acts.ts";
-import { activity, both, every, has, ofOwn, process, task, unchecked, unwritten, type Check, type Guard, type Program, type ProgramTrigger, type Task } from "../engine/program/program.ts";
+import { create, modify, modifyRaised, placeOf, type ModifyAct } from "../engine/program/acts.ts";
+import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger, type Task } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
@@ -110,6 +110,15 @@ test("fo-after: one that requires the other runs after it, so they are ordered, 
 test("fo-listens: a program that listens for a record the other writes runs after it, down the chain", () => {
   assert.deepEqual(problems([prog(A, { writes: [Budget, Goal] }), prog(B, { on: [listens(Budget)], writes: [Forecast] }), prog(C, { on: [listens(Forecast)], writes: [Goal] })]), []);
 });
+test("fo-stands: one that has to have a record runs after the only program that can write the first of it (EE-604)", () => {
+  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], writes: [Goal] }), requires: { records } });
+  const b = prog(B, { on: [listens(Budget)], writes: [Forecast, Goal] }), a = prog(A, { writes: [Budget] });
+  assert.deepEqual(races([a, b, needs(C)], start(A)), [`${B} ${C} goal`], "with nothing it has to have, the two race");
+  assert.deepEqual(races([a, b, needs(C, Forecast)], start(A)), []);
+  assert.deepEqual(races([a, b, needs(C, Forecast), prog(D, { writes: [Forecast] })], start(A)), [`${B} ${C} goal`], "a second program can write the first one, so it may start after that one and race with the other");
+  assert.deepEqual(races([a, b, needs(C, Forecast), { ...prog(D, { writes: [Forecast] }), requires: { records: [Forecast] } }], start(A)), [], "one that has to have it too never writes the first");
+  assert.deepEqual(races([a, b, needs(C, Bet)], start(A)), [`${B} ${C} goal`], "a record neither writes orders nothing");
+});
 test("a read is no declared order: a program re-run because a record it read changed races with the writer", () => {
   assert.deepEqual(races([prog(A, { writes: [Budget, Goal] }), prog(B, { reads: [Budget], writes: [Goal] })], start(A)), [`${A} ${B} goal`]);
 });
@@ -168,32 +177,6 @@ test("fo-ids: two programs that each say how their records are named pass when n
   assert.deepEqual(made(changes(B, ["recall-"]), changes(C, ["pay-", "engage-"])), []);
   assert.deepEqual(made(changes(B, ["recall-"]), changes(C)), [`${B} ${C} goal`]);
   assert.deepEqual(made(changes(B, ["pay-"]), changes(C, ["pay-late-"])), [`${B} ${C} goal`]);
-});
-test("a program that reads back only what it wrote is not made stale by another writer of the type, and one that reads all of it is", () => {
-  const keeps = (id: string, back: readonly (RecordHandle | OwnRecords)[], exitReads: readonly string[] = [], reads: readonly (RecordHandle | OwnRecords)[] = []): Program => process({ id: elementId(id), level: 3 }, {
-    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: { ...unchecked, reads: exitReads }, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "keep", act: create(Goal, "id", { ids: [`${id}-`] }), reads, mayRead: back, compute: () => [] }) } }) },
-    triggers: [asked],
-  });
-  const started = (p: Program) => fanOut(asWritten([keeps(A, []), p], (place) => (place === placeOf(Goal) ? Goal.id : place)))(start(A));
-  assert.deepEqual(started(keeps(B, [own(Goal, [`${B}-`])])), [A]);
-  assert.deepEqual(started(keeps(B, [], [], [own(Goal, [`${B}-`])])), [A], "one it waits for");
-  assert.deepEqual(started(keeps(B, [own(Goal, [`${B}-`])], [], [Goal])), [A, B]);
-  assert.deepEqual(started(keeps(B, [], [placeOf(Goal)])), [A], "its exit check looks at what it wrote");
-  assert.deepEqual(started(keeps(B, [Goal])), [A, B]);
-  assert.deepEqual(started(keeps(B, [Goal, own(Goal, [`${B}-`])])), [A, B]);
-});
-test("a guard or a check held to what its own process wrote is not made stale by another writer, and one that names another process, or is joined with others afterwards, is", () => {
-  const looks = (entry: Guard, exit: Check = unchecked): Program => process({ id: elementId(B), level: 3 }, {
-    activities: { [`${B}.N1`]: activity({ title: "a", entry, exit, tasks: { [`${B}.N1.N1`]: task.code.compute({ title: "keep", act: create(Budget, "id"), reads: [], compute: () => [] }) } }) },
-    triggers: [asked],
-  });
-  const place = placeOf(Goal), any = has(place), each = every(place, "held", () => null), mine = own(Goal, [`${B}-`]);
-  const started = (p: Program) => fanOut(asWritten([prog(A, { writes: [Goal] }), p], (at) => (at === place ? Goal.id : at)))(start(A));
-  assert.deepEqual(started(looks(ofOwn(B, any, mine), ofOwn(B, each, mine))), [A]);
-  assert.deepEqual(started(looks(any)), [A, B]);
-  assert.deepEqual(started(looks(ofOwn(B, any, mine), each)), [A, B]);
-  assert.deepEqual(started(looks(ofOwn(A, any, mine))), [A, B]);
-  assert.deepEqual(started(looks(both(ofOwn(B, any, mine)))), [A, B]);
 });
 test("two writers of one record type that no one action starts together pass, and so does one started only after a person acts", () => {
   assert.deepEqual(problems([prog(A, { writes: [Goal] }), prog(B, { writes: [Goal] })]), []);

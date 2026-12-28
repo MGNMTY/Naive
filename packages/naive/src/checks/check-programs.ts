@@ -31,13 +31,12 @@ import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
 import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
-import type { Act } from "../engine/program/acts.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
-import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Check, type Guard, type Program } from "../engine/program/program.ts";
+import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
-import { isRecordRef } from "../records/record-type.ts";
+import { isRecordRef, type RecordHandle } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
@@ -198,74 +197,63 @@ const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => 
 };
 
 /**
- * The act of every write of a record type by a program's tasks, or null for a write that carries none. A person's yes may
- * write records of other types (`puts`), and each of those has an act of its own. Pure.
- */
-const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly (Act | null)[] =>
-  Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (Act | null)[] => {
-    if (t.kind === "sources") return typed(t.of).includes(type) ? [null] : [];
-    if (!typed(writesOfTask(t)).includes(type)) return [];
-    if (t.kind !== "person") return [("act" in t && t.act) || null];
-    return [...(typed([t.writes]).includes(type) ? [t.act ?? null] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [x.act] : [])];
-  });
-
-/**
- * Whether a program only ever makes new records of a type: every write of it carries a create act
+ * Whether a program only ever makes new records of a type: every task that writes it carries a create act
  * (../engine/program/acts.ts), which leaves a record that is there already as it stands. Pure.
  */
 const onlyCreates = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  !carried.has(type) && actsOn(p, type, typed).every((act) => act?.act === "create");
+  !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act?.act === "create"));
 
 /**
  * Whether a program with a subject writes a type only by a create or a modify act. The runner leaves every record of another
  * subject alone (`whose` in ../engine/program/run.ts), so such a program changes only records that name its own. Pure.
  */
 const ownOnly = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  p.subject !== undefined && !carried.has(type) && actsOn(p, type, typed).every((act) => act !== null);
+  p.subject !== undefined && !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act !== undefined));
 
 /** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
 const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
   const any: string[] = [], raised: string[] = [];
   let makes = false;
-  for (const act of actsOn(p, type, typed)) {
-    if (!act) return null;
-    if (act.act === "modify") (act.raisedHere ? raised : any).push(...act.owns);
+  for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
+    if (t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type)) continue;
+    if (!("act" in t) || !t.act) return null;
+    if (t.act.act === "modify") (t.act.raisedHere ? raised : any).push(...t.act.owns);
     else makes = true;
   }
   return carried.has(type) ? null : { any, raised, makes };
 };
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
-  const ids = actsOn(p, type, typed).map((act) => act?.ids ?? null);
+  const ids = Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (string | null)[] =>
+    t.kind === "sources" ? (typed(t.of).includes(type) ? [null] : []) : !typed(writesOfTask(t)).includes(type) ? [] : ("act" in t && t.act?.ids) || [null]);
   return carried.has(type) || ids.includes(null) ? null : ids.flatMap((id) => id ?? []);
 };
 
 /**
- * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
- * out, because they see only what the program wrote itself: a task, a guard or a check that reads back its own process's
- * records (`own` and `ownRaised` in ../engine/program/acts.ts, which `ofOwn` and the runner hold it to), and an exit check that looks whether the records its own
- * activity's tasks write stand. Pure.
+ * For each program and a record it has to have: the one other program that can write the first of that type, or none when
+ * several can. A program that has to have one itself never writes the first. Pure.
  */
-const worksFrom = (p: Program): readonly string[] => {
-  // A guard that names another process as its own is counted in full, because what it sees is not this program's.
-  const others = (g: Guard | Check): readonly string[] => (g.ownOf?.process === p.id ? g.reads.filter((place) => !g.ownOf?.places.has(place)) : g.reads);
-  const activities = Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
-    const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
-    return [id, {
-      ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
-      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, t.kind === "compute" && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
-    }];
-  }));
-  return placesOf({ ...p, activities }).reads;
+const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program, r: RecordHandle) => string | undefined) => {
+  const makes = new Map<string, string[]>(), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
+  for (const p of programs) {
+    const { writes, carried } = placesOf(p);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) makes.set(type, [...(makes.get(type) ?? []), p.id]);
+  }
+  return (p, r) => {
+    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
+    return first.length === 1 ? first[0] : undefined;
+  };
 };
 
 /**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
+ * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
-  const { writes, carried } = placesOf(p), reads = worksFrom(p);
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
+  const { reads, writes, carried } = placesOf(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
   const tasked = new Set(typed(writes)), planned = new Set([...carries].filter((type) => !tasked.has(type)));
@@ -279,7 +267,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
-    after: new Set<string>(p.requires?.meetings ?? []),
+    after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),

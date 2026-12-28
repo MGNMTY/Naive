@@ -230,7 +230,7 @@ export const SPECIFIED: readonly Specified[] = [
 ];
 
 const ON_RELATIONSHIP = "it writes the venture's relationship record and nothing else, and that type is drafted and not on main; partner folds into it, so partner is not written in its place";
-const WRITTEN = "its program is written on the agreed types, and 12.4.5's own program-test.ts beside it holds what it leaves; it is not specified a second time here";
+const WRITTEN = "its program was written on December 23 with its tests and a running example, and is brought onto the agreed types in a pull request of its own; it is not specified a second time here";
 const COMPUTED = "its output is worked out from other records each time it is read, so it stores nothing by design";
 
 const PERSON_WORDS = "Its question, its advisor and their stake are a person's words, the record cannot be written without them, and a person task asks only about a record that is there already. NEEDS_WORDS says what it does once one can ask for them";
@@ -272,6 +272,7 @@ export const LEFT: readonly Left[] = [
   { activity: "12.2.2.3", waits: "relationship", why: ON_RELATIONSHIP },
   { activity: "12.2.3.2", waits: "computed", why: COMPUTED },
   { activity: "12.4.4.2", waits: "computed", why: COMPUTED },
+  { activity: "12.4.5.1", waits: "written", why: WRITTEN },
   { activity: "12.4.5.2", waits: "written", why: WRITTEN },
   { activity: "12.4.5.3", waits: "written", why: WRITTEN },
   { activity: "12.4.5.4", waits: "written", why: WRITTEN },

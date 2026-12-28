@@ -11191,7 +11191,7 @@
       "function": "external-relationships",
       "title": "Manage government relations",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
       "steps": [
@@ -11202,22 +11202,10 @@
           "activity": "12.2.1.1"
         },
         {
-          "id": "12.2.1.2.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.2.1.2.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.2.1.2",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.2.1.2.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.2.1.2",
-          "writes": [
-            "decisions/[id]"
-          ]
+          "activity": "12.2.1.2"
         },
         {
           "id": "12.2.1.3.N0",
@@ -11226,14 +11214,14 @@
           "activity": "12.2.1.3"
         },
         {
-          "id": "12.2.1.4.N1",
-          "do": "not written: advice-given needs a question, an advisor and what the advisor stands to gain before the first one can be written, only a person can say them, and a person task asks only about a record that is there already",
+          "id": "12.2.1.4.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.2.1.4"
         },
         {
-          "id": "12.2.1.5.N1",
-          "do": "not written: advice-given needs a question, an advisor and what the advisor stands to gain before the first one can be written, only a person can say them, and a person task asks only about a record that is there already",
+          "id": "12.2.1.5.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.2.1.5"
         },
@@ -11285,27 +11273,15 @@
       "function": "external-relationships",
       "title": "Manage relations with trade or industry groups",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
       "steps": [
         {
-          "id": "12.2.3.1.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.2.3.1.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.2.3.1",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.2.3.1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.2.3.1",
-          "writes": [
-            "decisions/[id]"
-          ]
+          "activity": "12.2.3.1"
         },
         {
           "id": "12.2.3.2.N0",
@@ -11314,22 +11290,10 @@
           "activity": "12.2.3.2"
         },
         {
-          "id": "12.2.3.3.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.2.3.3.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.2.3.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.2.3.3.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.2.3.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.2.3.3"
         }
       ]
     },
@@ -11368,114 +11332,45 @@
       "function": "external-relationships",
       "title": "Create ethics policies",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
-      "steps": [
-        {
-          "id": "12.4.1.N1.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.1.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.1.N1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.1.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        }
-      ]
+      "steps": []
     },
     {
       "id": "12.4.2",
       "function": "external-relationships",
       "title": "Manage corporate governance policies",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
-      "steps": [
-        {
-          "id": "12.4.2.N1.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.2.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.2.N1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.2.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        }
-      ]
+      "steps": []
     },
     {
       "id": "12.4.3",
       "function": "external-relationships",
       "title": "Develop and perform preventive law programs",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
-      "steps": [
-        {
-          "id": "12.4.3.N1.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.3.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.3.N1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.3.N1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        }
-      ]
+      "steps": []
     },
     {
       "id": "12.4.4",
       "function": "external-relationships",
       "title": "Ensure compliance",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
       "steps": [
         {
-          "id": "12.4.4.1.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.4.4.1.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.4.1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.4.1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.4.1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.4.4.1"
         },
         {
           "id": "12.4.4.2.N0",
@@ -11490,242 +11385,43 @@
       "function": "external-relationships",
       "title": "Manage outside counsel",
       "trigger": {
-        "kind": "event",
-        "route": "relationships/matters"
+        "kind": "request"
       },
       "reads": [],
       "steps": [
         {
-          "id": "12.4.5.1.N1",
-          "do": "Gather the facts of a matter, and start one that is kept from models",
+          "id": "12.4.5.1.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.5.1",
-          "writes": [
-            "relationships/matters/[id]"
-          ]
+          "activity": "12.4.5.1"
         },
         {
-          "id": "12.4.5.1.N2",
-          "do": "Put the question and the tasks of a matter into words",
-          "engine": "generate",
-          "activity": "12.4.5.1",
-          "writes": [
-            "relationships/matters/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.1.N3",
-          "do": "Agree what each matter is about and who does the work",
-          "engine": "person",
-          "activity": "12.4.5.1",
-          "writes": [
-            "relationships/matters/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N1",
-          "do": "Ask for a law firm when none is on record",
-          "engine": "code",
-          "activity": "12.4.5.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N2",
-          "do": "Ask a person whether to engage a lawyer, and which",
-          "engine": "code",
-          "activity": "12.4.5.2",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N3",
-          "do": "Bring the open choice of a lawyer up to date",
-          "engine": "code",
-          "activity": "12.4.5.2",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N4",
-          "do": "Ask for the agreement with the chosen lawyer",
-          "engine": "code",
-          "activity": "12.4.5.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N5",
-          "do": "Correct what was asked for and is not answered yet",
-          "engine": "code",
-          "activity": "12.4.5.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.2.N6",
-          "do": "not written: what they stand to gain and whose interest it is are a person's words, and nothing can ask a person for the fields of a record that does not exist yet, so a person writes the interest declaration",
+          "id": "12.4.5.2.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.4.5.2"
         },
         {
-          "id": "12.4.5.3.N1",
-          "do": "Ask for room in the budget",
-          "engine": "code",
-          "activity": "12.4.5.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.3.N2",
-          "do": "not written: nothing brings a document in from outside yet, so a person or an importer writes the record",
+          "id": "12.4.5.3.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.4.5.3"
         },
         {
-          "id": "12.4.5.3.N3",
-          "do": "Accept or turn down each budget",
-          "engine": "person",
-          "activity": "12.4.5.3",
-          "writes": [
-            "relationships/matter-budgets/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.3.N4",
-          "do": "Correct the room asked for when the lawyer's figure is another",
-          "engine": "code",
-          "activity": "12.4.5.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N1",
-          "do": "Write down what the lawyer is asked for",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "relationships/counsel-work/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N2",
-          "do": "not written: nothing sends a message outside or brings a document in yet, so a person does both and records them",
+          "id": "12.4.5.4.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.4.5.4"
         },
         {
-          "id": "12.4.5.4.N3",
-          "do": "Check each piece of work a lawyer handed over",
-          "engine": "person",
-          "activity": "12.4.5.4",
-          "writes": [
-            "relationships/counsel-work/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N4",
-          "do": "Bring the day of open work forward when an earlier one is set",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "relationships/counsel-work/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N5",
-          "do": "Ask a person for each choice the lawyer says is due",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N6",
-          "do": "Bring each open choice up to date",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N7",
-          "do": "Ask for each day a choice is due to be kept",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.4.N8",
-          "do": "Correct a day that changed",
-          "engine": "code",
-          "activity": "12.4.5.4",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.5.N1",
-          "do": "Ask a person whether to pay each bill, or which matter it is for",
-          "engine": "code",
-          "activity": "12.4.5.5",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.5.N2",
-          "do": "Bring each open question about a bill up to date",
-          "engine": "code",
-          "activity": "12.4.5.5",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.5.N3",
-          "do": "Ask for each approved bill to be paid",
-          "engine": "code",
-          "activity": "12.4.5.5",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.5.N4",
-          "do": "Correct or take back a payment asked for when its bill changes",
-          "engine": "code",
-          "activity": "12.4.5.5",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.5.5.N5",
-          "do": "not written: an invoice record cannot hold a sum below zero, so a credit note has no record",
+          "id": "12.4.5.5.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.4.5.5"
         },
         {
-          "id": "12.4.5.5.N6",
-          "do": "not written: no obligation or filing says which supplier it is about, so nobody can tell whether it is counted",
-          "engine": "code",
-          "activity": "12.4.5.5"
-        },
-        {
-          "id": "12.4.5.6.N1",
-          "do": "not written: the figures are worked out in legal-performance.ts, and no computed view serves them yet",
+          "id": "12.4.5.6.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
           "activity": "12.4.5.6"
         }
@@ -11736,81 +11432,33 @@
       "function": "external-relationships",
       "title": "Protect intellectual property",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
       "steps": [
         {
-          "id": "12.4.6.1.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.4.6.1.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.6.1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.4.6.1"
         },
         {
-          "id": "12.4.6.1.N2",
-          "do": "Word again what is still open",
+          "id": "12.4.6.2.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.6.1",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.4.6.2"
         },
         {
-          "id": "12.4.6.2.N1",
-          "do": "Draw up what the records call for",
+          "id": "12.4.6.3.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.6.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.4.6.3"
         },
         {
-          "id": "12.4.6.2.N2",
-          "do": "Word again what is still open",
+          "id": "12.4.6.4.N0",
+          "do": "not written: the activity has no task yet",
           "engine": "code",
-          "activity": "12.4.6.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.6.3.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.6.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.6.3.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.6.3",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.6.4.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.6.4",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "12.4.6.4.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.6.4",
-          "writes": [
-            "operations/requests/[id]"
-          ]
+          "activity": "12.4.6.4"
         }
       ]
     },
@@ -11819,29 +11467,10 @@
       "function": "external-relationships",
       "title": "Resolve disputes and litigations",
       "trigger": {
-        "kind": "schedule"
+        "kind": "request"
       },
       "reads": [],
-      "steps": [
-        {
-          "id": "12.4.7.N1.N1",
-          "do": "Draw up what the records call for",
-          "engine": "code",
-          "activity": "12.4.7.N1",
-          "writes": [
-            "decisions/[id]"
-          ]
-        },
-        {
-          "id": "12.4.7.N1.N2",
-          "do": "Word again what is still open",
-          "engine": "code",
-          "activity": "12.4.7.N1",
-          "writes": [
-            "decisions/[id]"
-          ]
-        }
-      ]
+      "steps": []
     },
     {
       "id": "12.4.8",

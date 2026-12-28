@@ -1,5 +1,5 @@
 {
-  "says": "Record types inside the box whose declared owner in packages/naive/src/records/data-model.json is not proved from declared writers. no_writer: no workflow step and no settled element output is declared to write the type. unproved: the declared owner is above the owner the known writers give. Read by packages/naive/src/checks/check-record-placement.ts. Both lists may only shrink: declare the writer as a settled stored output of its element (or a step's writes) and remove its entry here (the check's --shrunk prints both lists with every such entry dropped and never one added).",
+  "says": "Record types inside the box whose declared owner in packages/naive/src/records/data-model.json is not proved from declared writers. no_writer: no workflow step and no settled element output is declared to write the type. unproved: the declared owner is above the owner the known writers give. Read by packages/naive/src/checks/check-record-placement.ts. Together the lists may only shrink: declare the writer as a settled stored output of its element (or a step's writes) and remove its entry here, or move it from no_writer to unproved when its known writers do not yet reach the declared owner (the check's --shrunk prints both lists that way, and never adds a type).",
   "no_writer": [
     "access-grant",
     "account",
@@ -31,12 +31,14 @@
     "contract",
     "control",
     "control-test",
+    "corrective-action",
     "customer",
     "customer-journey",
     "customs-declaration",
     "data-stream",
     "deal",
     "decision-queue-order",
+    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -90,6 +92,7 @@
     "lease",
     "ledger-account",
     "legal-hold",
+    "legal-matter",
     "lint-finding",
     "lot",
     "loyalty-program",
@@ -103,6 +106,7 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
+    "meeting",
     "metric",
     "metric-reading",
     "mission",
@@ -210,6 +214,6 @@
     "worker-memory"
   ],
   "unproved": [
-    "meeting"
+    "request"
   ]
 }

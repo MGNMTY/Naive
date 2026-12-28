@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 12.0 Manage External Relationships, Key Definitions; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; three points settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; three points settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
@@ -294,11 +294,11 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered ask stays open and overdue, and nothing is sent from a guess ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 8) |
 | 6 | answered | a delivered disclosure refuses a second delivery ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 6); a stale write fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-contract-a-person-moves-it), step 4) |
-| 7 | open | not built (owner F-master): a wrong figure found in an update already delivered, and how the correction is compiled and sent |
+| 7 | open | not built (owner F-master): a wrong figure found in an update already delivered, and how the correction is compiled and sent; decided: a correction that names the first copy is drafted, a person approves and sends it, and the first copy stays on record (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | what leaves is a disclosure, logged before it is delivered, with the approved bytes, sent by a person ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213)) |
-| 10 | open | not built (owner F-master): two runs of 12.1.3 compiling the same occurrence at once, and the key that counts it once |
-| 11 | open | not built (owner F-master): a relationship ended part way, such as a facility repaid or a director leaving mid term, and what its obligations are left as |
+| 10 | open | not built (owner F-master): two runs of 12.1.3 compiling the same occurrence at once, and the key that counts it once; decided: one update for each due date, and the second run joins the first (EE-615) |
+| 11 | open | not built (owner F-master): a relationship ended part way, such as a facility repaid or a director leaving mid term, and what its obligations are left as; decided: what is still owed in both directions is listed, and a person closes or keeps each item (EE-615) |
 | 12 | answered | a person approves, signs, decides and sends; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ### Gap table for the `advice-given` kind

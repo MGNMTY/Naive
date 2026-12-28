@@ -10,14 +10,15 @@
 // message, External Relationships the stakeholder update. Code raises them, because the words are the vision's own.
 
 import { e1_1_4 } from "./element.ts";
-import { E1_1_1, E1_1_4_3 } from "../../handles.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { E1_1_4_3 } from "../../handles.ts";
 import { activity, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { create } from "../../../../engine/program/acts.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
 import { Vision } from "../../../../records/types/vision.record.ts";
+import { REGISTERED_FIRST } from "../../registered-first.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -113,5 +114,5 @@ export const program = process(e1_1_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1], records: [PreRegistration] },
+  requires: { records: [PreRegistration], because: REGISTERED_FIRST },
 });

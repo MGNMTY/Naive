@@ -69,7 +69,7 @@ Definition: Sets the few rules the business's systems are built to, publishes th
 | Activity | What it adds |
 |---|---|
 | 8.2.3.1 Create and publish enterprise architecture principles | architecture principles, published |
-| 8.2.3.2 Establish and operate enterprise architecture governance | governance of exceptions: each is a request to Risk and compliance for a policy exception |
+| 8.2.3.2 Establish and operate enterprise architecture governance | governance of exceptions: each is a request to the function that wrote the policy; for one of IT's own, IT's own activity decides with no request |
 | 8.2.3.3 Research technologies to innovate IT services and solutions | technology research notes, as evidence on principles |
 | 8.2.3.4 Provide input to definition and prioritization of IT projects | architecture input to project priority, as evidence for 8.2.2.3 |
 
@@ -122,7 +122,7 @@ Definition: Watches IT as a whole: its measures, control points, performance, sp
 | Activity | What it adds |
 |---|---|
 | 8.2.5.1 Determine IT performance measures | IT performance measures, as a decision |
-| 8.2.5.2 Define IT control points and assurance procedures governance model | control points and assurance, as requests to Risk and compliance for controls |
+| 8.2.5.2 Define IT control points and assurance procedures governance model | control points and assurance, written as IT's own controls |
 | 8.2.5.3 Monitor and analyze overall IT performance | overall IT performance, computed |
 | 8.2.5.4 Monitor and analyze IT financial performance | IT spend, computed from Finance's spend register per connection and supplier |
 | 8.2.5.5 Monitor and analyze IT value and benefits | IT value and benefits, computed against projects |

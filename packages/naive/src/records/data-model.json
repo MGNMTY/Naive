@@ -2247,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
@@ -3254,7 +3252,7 @@
       "layer": "purpose",
       "function": "finance",
       "level": "venture",
-      "data": "master",
+      "data": "derived",
       "schema": "packages/naive/src/records/money-summary.schema.json",
       "paths": [
         "instance/**/money/_summary.json",
@@ -8017,6 +8015,10 @@
     {
       "path": "packages/daedalus/src/checks/effect-foundation.json",
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
+    },
+    {
+      "path": "docs/master/removals.json",
+      "reason": "The old designs and old code still on main, each with the decision that replaced it and what still uses it, read by packages/daedalus/src/checks/check-removals.ts. The pull request that removes a thing takes its entry out. Repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
