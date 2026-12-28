@@ -99,7 +99,7 @@ export const firstPushes = Effect.fn("preflight.firstPushes")(function* (
     const seen = yield* firstThatMatters(root, base, first, code, pushes);
     if (seen === undefined) { out.push({ build: id, verdict: "refused", says: `no push of ${head.ref} held ${short}` }); continue; }
     const { push, test, built } = seen;
-    if (test && !built) { out.push({ build: id, verdict: "shown", says: `${short} was pushed at ${push.timestamp}, before any of its code` }); continue; }
+    if (test && !built) { out.push({ build: id, verdict: "shown", says: `${short} was pushed at ${push.timestamp}, ${code.size === 0 ? "and no code follows it yet" : "before any of its code"}` }); continue; }
     const saw = test ? `${short} and its code went up in one push, at ${push.timestamp}` : `${push.after.slice(0, 9)} held its code, and was pushed at ${push.timestamp}, before ${short}`;
     const record = yield* readAt(root, target, path, BuildText);
     const said = [record?.code_came_first, record?.no_design].find((t) => t?.includes(DECISION));
