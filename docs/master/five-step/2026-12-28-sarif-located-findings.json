@@ -49,6 +49,11 @@
       "why": "A line registers the new test."
     },
     {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Its list of files that are repository tooling, not records, gains the build's one new list file."
+    },
+    {
       "paths": "docs/master/daedalus/builds/sarif-located-findings.json",
       "verdict": "add",
       "why": "The build's record."
