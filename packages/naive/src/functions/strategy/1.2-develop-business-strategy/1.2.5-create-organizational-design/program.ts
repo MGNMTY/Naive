@@ -6,7 +6,6 @@ import { developRoleActivityDiagramsToAssessHandOffActivityRule } from "./1.2.5.
 import { performOrganizationRedesignWorkshopsRule } from "./1.2.5.4-perform-organization-redesign-workshops/someone-besides-the-founders.ts";
 import { designTheRelationshipsBetweenOrganizationalUnitsRule } from "./1.2.5.5-design-the-relationships-between-organizational-units/more-than-two-functions.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -66,6 +65,5 @@ export const program = process(e1_2_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1] },
   writes: [DecisionRecord, Handoff],
 });

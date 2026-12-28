@@ -1,0 +1,24 @@
+{
+  "id": "EE-692",
+  "date": "2026-12-27",
+  "decision": "A build may be accepted on a stricter test that was agreed after its code was written, under three limits: the test asks for more than before, it fails when nothing is built, and a recorded decision says openly that it came later. Any build that meets the three limits may cite this decision, and IT's is the first. The merge check sees only part of the timing: the check planned with PR 1933 finds a first commit placed beside code that already passes the test, and not a test added after code was taken out. So the record says which test came later, and whether a test asks for more than before is for the reviewer. For IT: the build record of IT's agreed activities gains one stricter test, agreed and written after the code. It fails unless every agreed activity is built, except the 12 it names with a reason. The agents add how the record carries it. The three tests agreed before stay locked and still run, but they no longer count as the proof that the work is built, because they pass with nothing built. The commit that shows the new test failing was also made after the code: it stands on the first agreed commit, where nothing was built, and no code was taken out. Not on main.",
+  "why": "Torian was asked on 2026-12-27 at 17:49Z, as number 17 of a list: \"may its build record gain a test that fails unless every agreed activity is built, except the 12 named with a reason? The three tests you agreed pass even when nothing is built, so the merge check refuses them.\" (cmsg_01TRojivaFzywKqAKrsycdv867Vvzgvx1fYpi4CY28k8YY). At 18:16Z Torian answered \"Go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8PR3Sx4J7anFC7XtPCoZT3i). That question did not say that the test came after the code. So Torian was asked at 18:38Z, as number 20: \"when a stricter test is agreed after the code is written, may the build still be accepted on it? Only if it asks for more than before, fails when nothing is built, and a recorded decision says openly that it came later. The merge check can't see the timing itself, so the record and the reviewer have to show it. If no, IT's stricter test still runs, but the build can't be accepted on it.\" (cmsg_01TRojivaFzywKqAKrsycdv83SE2hd8i4aKySJn6Pk1RJK). At 18:48Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw). Both messages recommend yes. Neither question said that the three earlier tests stop counting as the proof. That follows from the reason in the first, because the preflight asks every acceptance test to fail before the build.",
+  "status": "in-force",
+  "related": [
+    "EE-690",
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build is accepted on a test agreed after its code, and the test asks for no more than before, or passes with nothing built, or no decision says that it came later.",
+    "owner": "F-master"
+  }
+}

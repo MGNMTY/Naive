@@ -1,0 +1,30 @@
+{
+  "id": "EE-667",
+  "date": "2026-12-27",
+  "decision": "Naive approves a routine document within the limits the business has set. It asks a founder only when the document goes outside the business, commits money, or the law needs a person. This applies EE-575 to documents: the approval records under which limit it was given. A document whose decision right already names a founder still goes to that founder, and so does a document that sets the limits or says who may approve, because Naive may not set its own limits. A document that decides something about a named person, such as who is hired, a performance review or the answer to a grievance, also goes to a founder. Not built: the limits, and approving a document under one. Until they are built, a routine document waits for a founder.",
+  "why": "On 2026-12-27 at 17:09Z the agent asked, as question 3 of ten, \"**Routine documents:** may Naive approve them within your limits, and ask you only when one goes outside the business, commits money, or the law needs a person?\" and recommended yes: \"I recommend yes to all ten\" (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). Torian answered at 17:20Z: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). Three parts are the agents', not Torian's answer: that a decision right naming a founder still holds, for strategy, policies and prices among others; that a document setting the limits is never routine; and that a document deciding something about a named person goes to a founder. The coordinating agent gave the go-ahead for the last one and told Torian so at 17:23Z (cmsg_01TRojivaFzywKqAKrsycdv87WFNxGkGHPcYrJZqz7N8HF). It was not one of the questions there, so Torian's answer to them does not cover it.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-575"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/template/governance/decision-rights.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or code path that approves a document under no limit, that approves without a founder one that goes outside the business, commits money, decides something about a named person or needs a person by law, or that asks a founder about a routine document a limit covers.",
+    "owner": "F-master"
+  }
+}
