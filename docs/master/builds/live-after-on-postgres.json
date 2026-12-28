@@ -76,7 +76,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/live-after-test.ts"
     ],
-    "skeleton": "539623dec1335465e2c8e6bb2939305071208c65",
+    "skeleton": "252ee866775dcb169b9fe01efce6aa6be5c97367",
     "frozen": [
       "packages/naive/src/store/postgres/live-after-test.ts"
     ],
