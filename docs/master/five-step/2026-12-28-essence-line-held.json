@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-28-essence-line-held",
+  "date": "2026-12-28",
+  "about": "The waiting line also reads what keeps a green pull request out of main (EE-744): a hold label, a merge conflict with main, and whether it is already set to merge by itself. Question: what does the line still call ready that is not? Delete: nothing. Simplify: the label comes with the list already read; only the ready are asked for their own state. Accelerate: none. Automate: the command names it. Not built: nothing gives a turn from the line.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "add",
+      "why": "The reads, their test and the README's lines."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__daedalus__src__essence__README.md.json",
+      "verdict": "add",
+      "why": "The owners of the README's not-built lines."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-line-held.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}
