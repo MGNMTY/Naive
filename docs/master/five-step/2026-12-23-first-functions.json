@@ -54,6 +54,11 @@
       "why": "Counted fixtures say what the new writers fill."
     },
     {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "A function that lands with its tests also writes down how long each takes, because at most one step in ten may have no recorded time."
+    },
+    {
       "paths": "packages/naive/src/engine/kinds/*",
       "verdict": "keep",
       "why": "The door of a generated kind reads who may act from the record's own table, and a run keeps what it asked. No second registry is added."
