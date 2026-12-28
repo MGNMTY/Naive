@@ -39,7 +39,7 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { Context, Data, Effect, type Exit, Layer, Option, Schema } from "effect";
+import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { durableEngine, runEngine } from "../../core/effect/durable.ts";
@@ -1080,9 +1080,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "compute": {
         c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
         const before = records.get(t.writes) ?? [];
+        const made = t.compute(factsOf(records, c)), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
+        if (Result.isFailure(worked)) return `${tid}: ${worked.failure.message}`;
         // A record of another subject is left to that subject's run. A new record that names no subject has no run to
         // belong to, so it is refused out loud and never written.
-        const out = t.compute(factsOf(records, c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+        const out = worked.success.filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
         c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
         for (const r of out) {
           const w = whose(c, t.writes, r) === "none"

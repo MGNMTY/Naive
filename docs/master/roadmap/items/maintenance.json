@@ -126,6 +126,7 @@
     "runs-on-postgres",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "compute-task-effect",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
