@@ -436,12 +436,14 @@
     {
       "name": "an honest run verifies",
       "tla": "HonestRunVerifies",
-      "predicate": "verifyStep in packages/naive/src/engine/run-proof.ts proves a step only from evidence inside its began and ended times; the result is stored before the next step"
+      "predicate": "verifyStep in packages/naive/src/engine/run-proof.ts proves a step only from evidence inside its began and ended times; the result is stored before the next step",
+      "stands_in_for": "the agent's harness"
     },
     {
       "name": "a stored step is never run again",
       "tla": "NoRerunOfStored",
-      "predicate": "the durable activity of each step in packages/naive/src/engine/workflow-run.ts answers a resumed run from storage"
+      "predicate": "the durable activity of each step in packages/naive/src/engine/workflow-run.ts answers a resumed run from storage",
+      "stands_in_for": "the agent's harness"
     },
     {
       "name": "one process per run",
@@ -451,7 +453,8 @@
     {
       "name": "only a person settles their step",
       "tla": "PersonSettlesTheirStep",
-      "predicate": "answer is a person's act refused for an agent (person-originates) in packages/naive/src/engine/kinds/workflow-run.ts"
+      "predicate": "answer is a person's act refused for an agent (person-originates) in packages/naive/src/engine/kinds/workflow-run.ts",
+      "stands_in_for": "the agent's harness"
     },
     {
       "name": "a run never waits on a person who already answered",

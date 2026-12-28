@@ -1,0 +1,45 @@
+{
+  "id": "contract-stand-ins",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-25-live-state",
+  "decisions": [
+    "EE-558",
+    "EE-698"
+  ],
+  "no_design": "One optional field of the kind contract, read by the live state. It touches no layer of the product, and the design it serves is on main in the roadmap state view. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
+  "code_came_first": "Git can't show that the acceptance test was written before the code. The commit named as `skeleton` was made on 2026-12-26 at 09:13:51 UTC and the code was committed 36 seconds later, so the code probably existed already. It shows that the acceptance tests fail without the code, not that they were written first. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-558",
+        "case": "CS-1: if a rule's contract says its tests stood in for an outside service, then a pass reads stand-in only and never passing",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "CS-2: if a rule names a service and no test names the rule, then it still has no proof",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "CS-3: if the service's name is empty, then the contract is refused",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "skeleton": "4e3839e4b5bdc546a2ba6f9039704b6f5b50c71e",
+    "frozen": [
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "agreed_by": "EE-769"
+  }
+}
