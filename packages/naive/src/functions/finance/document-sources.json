@@ -1,0 +1,2942 @@
+{
+  "version": "1.0.0",
+  "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+  "function": "finance",
+  "entries": [
+    {
+      "activity": "9.1.1",
+      "url": "https://www.clacks.gov.uk/document/meeting/1/1253/8279.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Medium Term Financial Outlook (2-5 Years)",
+        "Sources of Funding",
+        "Budget Gap Analysis",
+        "Sensitivity and Scenario Analysis for Key Assumptions",
+        "Reserves",
+        "Capital Investment Priorities and Funding Sources",
+        "Risk Management",
+        "Regular Review and Update Cycle for Medium Term Financial Strategy"
+      ]
+    },
+    {
+      "activity": "9.1.2.1",
+      "url": "https://www.leavenworthks.org/sites/default/files/fileattachments/finance/page/8963/budget_policy_-_approved_3.12.2024.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Purpose",
+        "Scope",
+        "Policy Statement",
+        "Budget Calendar",
+        "Monitoring and Reporting",
+        "Budget Amendments"
+      ]
+    },
+    {
+      "activity": "9.1.2.2",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s13-03-the-master-budget.html",
+      "opened": "2026-12-26",
+      "headings": [
+        "Sales Budget",
+        "Production Budget",
+        "Selling and Administrative Budget",
+        "Budgeted Income Statement",
+        "Capital Expenditures Budget",
+        "Cash Budget"
+      ]
+    },
+    {
+      "activity": "9.1.2.3",
+      "url": "https://www.oregon.gov/das/Financial/Documents/Allotment-Training-Agency-level.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Adjusted Budget",
+        "Allotted to Date",
+        "Remaining Appropriation",
+        "Allot Request",
+        "Allotment Mechanics: Estimations",
+        "Allotment Revisions"
+      ]
+    },
+    {
+      "activity": "9.1.2.4",
+      "url": "https://www.publications.qld.gov.au/dataset/dc1f8a25-4f46-4527-83bb-f4c4aa9dcb61/resource/6a0fdb55-8790-4c8d-911d-8d4bc9842eee/download/financialplantemplate.xlsx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Profit and loss forecast",
+        "Cash flow forecast",
+        "Balance sheet forecast",
+        "Opening cash balance",
+        "Cash inflow",
+        "Cash outflow",
+        "Closing cash balance",
+        "Net profit before tax"
+      ]
+    },
+    {
+      "activity": "9.1.2.5",
+      "url": "https://shropshire.gov.uk/committee-services/documents/s21075/9%20Financial%20Monitoring%20Report%20-%20Quarter%202%20201819.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Projected Budget Variations Analysed by Service Area",
+        "Revised Budget",
+        "Forecast Outturn",
+        "(Under) / Overspend",
+        "RAGY Classification",
+        "Proposed Management Action Required within 2018/19",
+        "Projected General Fund Balance"
+      ]
+    },
+    {
+      "activity": "9.1.3.1",
+      "url": "https://ufs.uky.edu/bpm/e-10-2-fiscal-year-end-closing-inventories",
+      "opened": "2026-12-28",
+      "headings": [
+        "Purpose",
+        "Definitions: Certification Form",
+        "Obsolete/Surplus Inventory Form",
+        "Responsibilities",
+        "Policy",
+        "Procedures"
+      ]
+    },
+    {
+      "activity": "9.1.3.2",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s15-03-comparing-segmented-income-for.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Segmented Income Statements (Game Products, Inc.)",
+        "Sales",
+        "Cost of goods sold",
+        "Allocated overhead",
+        "Selling and administrative expenses",
+        "Operating income",
+        "Profit margin ratio"
+      ]
+    },
+    {
+      "activity": "9.1.3.3",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s05-08-income-statements-for-manufact.html",
+      "opened": "2026-12-26",
+      "headings": [
+        "Schedule of Raw Materials Placed in Production",
+        "Schedule of Cost of Goods Manufactured",
+        "Schedule of Cost of Goods Sold",
+        "Direct materials",
+        "Direct labor",
+        "Manufacturing overhead",
+        "Finished goods inventory, ending balance"
+      ]
+    },
+    {
+      "activity": "9.1.3.4",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s06-02-how-a-job-costing-system-works.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Assigning Direct Material Costs to Jobs",
+        "Materials Requisition Form for Custom Furniture Company",
+        "Assigning Direct Labor Costs to Jobs",
+        "Timesheet for Custom Furniture Company",
+        "Using a Job Cost Sheet",
+        "Job Cost Sheet for Custom Furniture Company"
+      ]
+    },
+    {
+      "activity": "9.1.3.5",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s14-06-determining-which-cost-varianc.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Direct materials price variance",
+        "Direct labor rate variance",
+        "Direct labor efficiency variance",
+        "Variable overhead spending variance",
+        "Total variable production cost variance",
+        "Unfavorable direct materials price variance"
+      ]
+    },
+    {
+      "activity": "9.1.3.6",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Segment Operating Performance",
+        "Products and Services Performance",
+        "Gross Margin",
+        "Gross margin percentage",
+        "Operating Expenses",
+        "Provision for Income Taxes"
+      ]
+    },
+    {
+      "activity": "9.1.4.1",
+      "url": "https://www.wa.gov.au/system/files/2025-11/costing-and-pricing-government-services.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Direct Costs",
+        "Indirect Costs",
+        "Methods for estimating indirect costs",
+        "The 'usage' or 'benefit' method",
+        "Case Study",
+        "Cost Driver",
+        "The pro-rata approach"
+      ]
+    },
+    {
+      "activity": "9.1.4.2",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s07-03-using-activity-based-costing-t.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Cost Driver",
+        "Estimated Overhead Costs",
+        "Predetermined Overhead Rate",
+        "Allocation of Overhead Costs to Products at SailRite Company",
+        "Estimated Annual Cost Driver Activity"
+      ]
+    },
+    {
+      "activity": "9.1.4.3",
+      "url": "https://www.cms.gov/files/document/nist-bia-template.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Determine Process and System Criticality",
+        "Mission/Business Process",
+        "Identify Outage Impacts and Estimated Downtime",
+        "Outage Impacts",
+        "Estimated Downtime",
+        "Identify Resource Requirements"
+      ]
+    },
+    {
+      "activity": "9.1.4.4",
+      "url": "https://dgs.ca.gov/OFAM/Resources/Page-Content/Office-of-Fleet-and-Asset-Management-Resources-List-Folder/Fleet-Asset-Utilization-Analysis-and-Underutilized-Assets",
+      "opened": "2026-12-26",
+      "headings": [
+        "Justification Criteria",
+        "Critical Asset",
+        "Down for Repair or Modification",
+        "Corrective Action for Unjustifiably Underutilized Assets",
+        "Internal Redirection",
+        "Disposal",
+        "Minimum Utilization Thresholds"
+      ]
+    },
+    {
+      "activity": "9.1.5.1",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s11-04-customer-decisions.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Sales revenue",
+        "Variable costs",
+        "Contribution margin",
+        "Direct fixed costs",
+        "Allocated fixed costs",
+        "Panel C",
+        "Differential Analysis",
+        "Using Activity-Based Costing to Assess Customer Profitability"
+      ]
+    },
+    {
+      "activity": "9.1.5.2",
+      "url": "https://open.alberta.ca/dataset/de9df0a3-fc02-432d-a1e0-b69312b76276/resource/4d0a7cf1-b253-4235-80bd-8568d083ba21/download/1999-845-3.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Product Cost",
+        "Break-even Price",
+        "Profit Goals",
+        "Marketing of Products",
+        "Target Price Range",
+        "Competitor Pricing (industry focus)",
+        "Demand Level (market focus)"
+      ]
+    },
+    {
+      "activity": "9.1.5.3",
+      "url": "https://www.energy.gov/sites/default/files/2024-08/gao-20-195g.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Executive summary",
+        "Introduction",
+        "System description",
+        "Program inputs",
+        "Estimating method and data by WBS cost element",
+        "Sensitivity analysis",
+        "Risk and uncertainty analysis",
+        "Management approval"
+      ]
+    },
+    {
+      "activity": "9.1.5.4",
+      "url": "https://saylordotorg.github.io/text_managerial-accounting/s10-05-using-a-contribution-margin-wh.html",
+      "opened": "2026-12-28",
+      "headings": [
+        "Variable cost",
+        "Contribution margin",
+        "Contribution margin per unit of constraint",
+        "Review Problem 6.6"
+      ]
+    },
+    {
+      "activity": "9.1.5.5",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001505952/000162828018007487/domoincs-1.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "2016 Cohort",
+        "Subscription billings",
+        "Associated cost of subscription billings",
+        "Estimated allocated sales and marketing expense",
+        "Contribution margin percentage",
+        "Subscription net revenue retention rate",
+        "Gross subscription dollars churned"
+      ]
+    },
+    {
+      "activity": "9.1.5.6",
+      "url": "https://ghsupplychain.org/sites/default/files/2021-01/02%2000127%20PSM%20ABC%20Handbook%20final.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Monthly Labor Report-Throughput & Activity Based Financial Performance Tracking",
+        "Receiving",
+        "Units",
+        "Regular Hours",
+        "Cost",
+        "Period to Date",
+        "Year to Date Sales",
+        "Actual",
+        "Projected",
+        "Variance"
+      ]
+    },
+    {
+      "activity": "9.1.5.7",
+      "url": "https://www.secamb.nhs.uk/wp-content/uploads/2026/01/01-Cost-Improvement-Programme-SOP-Website-Ready.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Step 1: Identification",
+        "Step 2: Initial Assessment",
+        "Step 3: Quality & Risk Assurance",
+        "Step 4: Approval",
+        "Step 5: Delivery & Monitoring",
+        "Step 6: Reporting & Oversight",
+        "CIP Pipeline Tracker"
+      ]
+    },
+    {
+      "activity": "9.2.1.1",
+      "url": "https://www.uregina.ca/policy/browse-policy/policy-OPS-030-005.html",
+      "opened": "2026-12-26",
+      "headings": [
+        "Extending Credit to Customers",
+        "Criteria for Granting Credit Privileges",
+        "Collection of Accounts Receivable",
+        "Collection Efforts",
+        "Uncollected Accounts"
+      ]
+    },
+    {
+      "activity": "9.2.1.2",
+      "url": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Buyer",
+        "Guarantor (If applicable)",
+        "Limit and Terms",
+        "Buyer Credit Limit Requested",
+        "What amount are you prepared to ship now?",
+        "Policyholder's Experience with the Buyer"
+      ]
+    },
+    {
+      "activity": "9.2.1.3",
+      "url": "https://img.exim.gov/s3fs-public/forms/inst-12-009.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "What a Credit Report Should Include",
+        "Legal Status and Date of Establishment",
+        "Trade References, Commercial Morality, Pay History, Agency Credit Scores",
+        "Financial Condition",
+        "Opinions and Recommendations"
+      ]
+    },
+    {
+      "activity": "9.2.1.4",
+      "url": "https://img.exim.gov/s3fs-public/forms/inst-12-004.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Discretionary Credit Limit Authority for Multi-Buyer Policyholders",
+        "Qualifying Buyers Using Exporter DCL Authority",
+        "Foreign Buyer Credit Standards for SBCL Applications of $500,000 or less",
+        "Foreign Buyer Credit Standards for SBCL Applications over $500,000",
+        "Renewal Process for Special Buyer Credit Limits (SBCL)"
+      ]
+    },
+    {
+      "activity": "9.2.1.5",
+      "url": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Renewal/Increase/Amendment of existing SBCL",
+        "Policyholder's Experience with the Buyer",
+        "Yearly Credit Experience",
+        "Highest Amount Outstanding for which Policyholder has been paid",
+        "Amount now owing",
+        "Provide reason for past due"
+      ]
+    },
+    {
+      "activity": "9.2.1.6",
+      "url": "https://fiscal.treasury.gov/system/files/2026-03/fy18-tror-instructional-workbook.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Part I: Status of Receivables",
+        "Section A: Receivables and Collections",
+        "Section C: Delinquent Debt",
+        "Part II: Debt Management Tool and Technique Performance Data",
+        "Section C: Collections on Delinquent Debt",
+        "Part III: Footnotes"
+      ]
+    },
+    {
+      "activity": "9.2.1.7",
+      "url": "https://www.law.cornell.edu/cfr/text/19/142.26",
+      "opened": "2026-12-26",
+      "headings": [
+        "(a) Notice",
+        "(b) Reinstatement of privileges by port",
+        "(c) Reinstatement of privileges by Headquarters"
+      ]
+    },
+    {
+      "activity": "9.2.2.1",
+      "url": "https://www.niu.edu/procedures/fiscal/commercial-accounts-receivable.shtml",
+      "opened": "2026-12-26",
+      "headings": [
+        "Preparing a Request to Add/Update a Customer Record Form",
+        "Customer Information",
+        "Billing Address",
+        "Contact Information",
+        "Item Description of Sale",
+        "Authorized Signature"
+      ]
+    },
+    {
+      "activity": "9.2.2.2",
+      "url": "https://www.gov.uk/invoicing-and-taking-payment-from-customers/invoices-what-they-must-include",
+      "opened": "2026-12-26",
+      "headings": [
+        "a unique identification number",
+        "your company name, address and contact information",
+        "the date the goods or service were provided (supply date)",
+        "VAT amount if applicable",
+        "the total amount owed",
+        "Limited company invoices"
+      ]
+    },
+    {
+      "activity": "9.2.2.3",
+      "url": "https://docs.peppol.eu/poacc/upgrade-3/profiles/63-invoiceresponse/",
+      "opened": "2026-12-26",
+      "headings": [
+        "Transport acknowledgements",
+        "Sending and receiving parties",
+        "Status codes",
+        "Status clarification (Status reason and/or Status action)",
+        "Document reference"
+      ]
+    },
+    {
+      "activity": "9.2.2.4",
+      "url": "https://www.alaska.edu/controller/acct-admin-manual/acct-and-finance/A-11.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Instructions for completing a journal voucher form",
+        "Account",
+        "D/C (debit or credit indicator)",
+        "Description",
+        "Originating Department Block",
+        "Prepared by and Date",
+        "Approved by and Date"
+      ]
+    },
+    {
+      "activity": "9.2.2.5",
+      "url": "https://uoe-finance.ed.ac.uk/sites/default/files/2025-06/Manual%20Credit%20Memo%20Form_0.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Section 1: Invoice information",
+        "Section 2: Credit the invoice in full",
+        "Reason for credit",
+        "Section 3: Partially credit the invoice",
+        "Section 4: Preparer information",
+        "Section 5: Authorisation"
+      ]
+    },
+    {
+      "activity": "9.2.3.1",
+      "url": "https://www.ucdenver.edu/docs/librariesprovider284/default-document-library/2000-finance/2008---accounts-receivable.pdf?sfvrsn=262bf3ba_2",
+      "opened": "2026-12-26",
+      "headings": [
+        "Internal Control",
+        "Due Date",
+        "Recording Accounts Receivable in the Financial System",
+        "Reconciliation",
+        "Aged Accounts Receivable",
+        "Billing",
+        "Allowance for Uncollectible Accounts Receivable",
+        "Write-Off of Accounts Receivable"
+      ]
+    },
+    {
+      "activity": "9.2.3.2",
+      "url": "https://ufs.uky.edu/bpm/e-2-1-treasury-operations-manual",
+      "opened": "2026-12-26",
+      "headings": [
+        "Cash and check deposits",
+        "Cash and check transmittal forms",
+        "Deposit slips",
+        "Overage or Shortage",
+        "ACH and wire transfer receipts and deposits"
+      ]
+    },
+    {
+      "activity": "9.2.3.3",
+      "url": "https://webarchive.library.unt.edu/web/20130221161909if_/http://fms.treas.gov/pam/PAM-CTX-Reference-01-11-13.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "BPR Beginning Segment for Payment Order Remittance Advice",
+        "N1 Name",
+        "Payer",
+        "RMR Remittance Advice Accounts Receivable Open Item Reference",
+        "Total Invoice or Credit/Debit Amount",
+        "Discount Amount Taken"
+      ]
+    },
+    {
+      "activity": "9.2.3.4",
+      "url": "https://www.dol.gov/sites/dolgov/files/OLMS/regs/compliance/GPEA_Forms/forms/lm2_form_facsimile_2022.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Entity or Individual Name",
+        "Total Account Receivable",
+        "90 - 180 Days Past Due",
+        "180+ Days Past Due",
+        "Liquidated Account Receivable"
+      ]
+    },
+    {
+      "activity": "9.2.3.5",
+      "url": "https://ofm.wa.gov/wp-content/uploads/sites/default/files/public/legacy/resources/gl_reconciliations/GL_Reconciliation_Template.xlsx",
+      "opened": "2026-12-26",
+      "headings": [
+        "AFRS General Ledger Balance",
+        "Supporting or Subsidiary System Balance (if used)",
+        "Difference to Reconcile, Reclassify, or Correct",
+        "Reconciling Item(s)",
+        "Follow up assigned to (name), date completed, document #",
+        "Supervisor review"
+      ]
+    },
+    {
+      "activity": "9.2.4.1",
+      "url": "https://policy.utdallas.edu/utdbp3113",
+      "opened": "2026-12-26",
+      "headings": [
+        "Policy Statement",
+        "Management of Accounts Receivable",
+        "Maintenance of Accounts Receivable",
+        "Uncollectible Accounts Receivable",
+        "Responsibilities"
+      ]
+    },
+    {
+      "activity": "9.2.4.2",
+      "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fo-ar-invoice-collection-instructions.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Invoice Aging Report",
+        "60 Days past Due",
+        "90 Days past Due",
+        "Final Notice",
+        "Comments",
+        "Date of phone call to customer",
+        "Name of the person spoken with",
+        "Outcome / payment arrangements"
+      ]
+    },
+    {
+      "activity": "9.2.4.3",
+      "url": "https://www.kewaskumwi.gov/vertical/sites/%7B051C9B55-05AE-4A38-B2FA-A7634C0A4210%7D/uploads/Payment_Agreement_Plan_-_Utility.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Amount Overdue",
+        "Payment Date",
+        "Amount",
+        "You have the right to suggest a different payment agreement",
+        "If you sign this agreement, you agree that you owe the amount due",
+        "Signature"
+      ]
+    },
+    {
+      "activity": "9.2.4.4",
+      "url": "https://www.aia.org/sites/default/files/2025-12/AIA_BestPractices_Collectionsquandary-Managingaccounts.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Regular weekly meetings",
+        "Weekly summary of success",
+        "Accounts/Receivable (A/R) report: Setting priorities and providing feedback",
+        "A/R notes database",
+        "Eliminate barriers"
+      ]
+    },
+    {
+      "activity": "9.2.4.5",
+      "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fo-ar-write-off-request-form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Budget Owner Certification",
+        "Confirmation of Process for Non-PeopleSoft Invoices",
+        "Name of Individual or Organization",
+        "Amount Owing",
+        "Reason for Write Off",
+        "Original Chartfield(s) credited",
+        "Request Approved By"
+      ]
+    },
+    {
+      "activity": "9.2.4.6",
+      "url": "https://www.sec.gov/Archives/edgar/data/1709164/000170916419000044/exhibit101forbearanceagree.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Acknowledgment of Indebtedness",
+        "Conditions to Effectiveness",
+        "Forbearance by Lender",
+        "Terms of Forbearance",
+        "Termination Events",
+        "Rights Upon Termination",
+        "Waivers"
+      ]
+    },
+    {
+      "activity": "9.2.4.7",
+      "url": "https://www.justice.gov/sites/default/files/jmd/legacy/2014/05/26/cclr-form-fillable.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "The Claim at a Glance",
+        "SOL Expiration Date",
+        "Amount of Claim",
+        "Debtor Information",
+        "Debtor's Ability to Pay",
+        "Agency Claim History",
+        "Date and types of collection actions taken by agency"
+      ]
+    },
+    {
+      "activity": "9.2.5.1",
+      "url": "https://www.yakimawa.gov/services/utility-services/files/Utility-Services-Division-Adjustments-Policy.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Policy",
+        "Scope",
+        "Authority",
+        "Adjustments",
+        "Review of Adjustments"
+      ]
+    },
+    {
+      "activity": "9.2.5.2",
+      "url": "https://policy.wwu.edu/files/2022-03/PRO-U5352.03A%20Requesting%20an%20Adjustment%20to%20a%20Student%20or%20General%20Receivable%20Account.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Required documentation attached",
+        "Required approvals",
+        "Are reasonable",
+        "There are no outliers",
+        "Signature and date of review",
+        "Issues found and needing to be researched",
+        "Action taken to resolve issues"
+      ]
+    },
+    {
+      "activity": "9.2.5.3",
+      "url": "https://www.legalombudsman.org.uk/media/xibd1r5x/mcrp-template-letters-v10.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Final Response to Complaint (Full Investigation)",
+        "The issues I have agreed to investigate",
+        "My assessment",
+        "My findings",
+        "Remedy",
+        "Option 3: costs-based remedy",
+        "Option 2: goodwill gesture"
+      ]
+    },
+    {
+      "activity": "9.2.5.4",
+      "url": "https://www.rit.edu/controller/sites/rit.edu.controller/files/2023-09/AR%20Adjustment%20Request%20Rev%2010-2017_0.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Original Invoice Amount",
+        "Requested Adjustment Amount",
+        "Change needed due to",
+        "Approvals",
+        "Dept. Manager",
+        "Accounting Manager",
+        "Credit Memo Number"
+      ]
+    },
+    {
+      "activity": "9.2.5.5",
+      "url": "https://www.amerisourcebergen.com/-/media/assets/amerisourcebergen/supplier_o844_4010_specification---june-2023.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Debit Memo Number",
+        "Vendor Contract Number",
+        "Customer Name",
+        "Quantity",
+        "Unit Cost",
+        "Contract Price",
+        "Extended Chargeback",
+        "Distributor Invoice Number"
+      ]
+    },
+    {
+      "activity": "9.2.5.6",
+      "url": "https://www.alaska.edu/controller/acct-admin-manual/acct-and-finance/A-11.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "FY",
+        "Date",
+        "Account",
+        "Amount",
+        "D/C (debit or credit indicator)",
+        "Description",
+        "Explanation",
+        "Prepared by and Date",
+        "Approved by and Date"
+      ]
+    },
+    {
+      "activity": "9.3.1.1",
+      "url": "https://ssc.ku.edu/sites/ssc/files/documents/SSC-Service-Level-Agreement-Final-Spring-25.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "SSC Service Components",
+        "Hours of Operation",
+        "Finance Services Provided: Roles",
+        "Finance Services Not Provided by the SSC",
+        "Tracking Effectiveness",
+        "Transactional Expectations",
+        "Escalation Procedures",
+        "Periodic Review of SLA"
+      ]
+    },
+    {
+      "activity": "9.3.1.2",
+      "url": "https://www.compasspoint.org/sites/default/files/documents/Guide%20to%20Fiscal%20Policies%20and%20%20Procedures.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Basis of Accounting",
+        "Journal Entries",
+        "Monthly Close",
+        "Segregation of Duties",
+        "Revenue Recognition",
+        "Expense Allocations",
+        "Capital Equipment"
+      ]
+    },
+    {
+      "activity": "9.3.1.3",
+      "url": "https://xrb.govt.nz/dmsdocument/2970",
+      "opened": "2026-12-26",
+      "headings": [
+        "Statement of Accounting Policies",
+        "Basis of Preparation",
+        "Goods and Services Tax (GST)",
+        "Bank Accounts and Cash",
+        "[Name of Specific Accounting Policy]",
+        "Changes in Accounting Policies"
+      ]
+    },
+    {
+      "activity": "9.3.1.4",
+      "url": "https://gov.je/SiteCollectionDocuments/Government%20and%20administration/Scheme%20of%20delegation%20template%20-%20Financial.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Officers authorised to spend, with financial limits",
+        "Other financial approvals",
+        "Function delegated",
+        "Approving Officer",
+        "Financial Limit",
+        "Exceptions",
+        "Write offs and waivers",
+        "Signing contracts"
+      ]
+    },
+    {
+      "activity": "9.3.1.5",
+      "url": "https://obamawhitehouse.archives.gov/sites/default/files/omb/financial/ffs/012306_Core_Requirements.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Core System Functions",
+        "Accounting Classification Process",
+        "Audit Trails Process",
+        "General Ledger Management Function",
+        "Payment Management Function",
+        "Receivable Management Function",
+        "Interoperability",
+        "Security",
+        "System Performance"
+      ]
+    },
+    {
+      "activity": "9.3.2.1",
+      "url": "https://ofm.wa.gov/wp-content/uploads/2026/05/0_Chapter-75-whole.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "About the uniform chart of accounts",
+        "Descriptions of the code types",
+        "GL Code",
+        "General Ledger Code Description",
+        "Assets other than capital",
+        "at the discretion"
+      ]
+    },
+    {
+      "activity": "9.3.2.2",
+      "url": "https://www.kennesaw.edu/fiscal-services/forms/docs/gen-ledger-journal-entry-form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Journal Date",
+        "Journal NO",
+        "Journal Description",
+        "Account",
+        "Amount",
+        "Jrnl Ln Desc",
+        "Reversal",
+        "Prepared by",
+        "Approved by",
+        "Controller Reviewed"
+      ]
+    },
+    {
+      "activity": "9.3.2.3",
+      "url": "https://your.yale.edu/policies-procedures/1415-pr01-allocating-cost-university-services",
+      "opened": "2026-12-26",
+      "headings": [
+        "Base Calculation",
+        "Cost Pools",
+        "Allocation Metrics",
+        "Rationale",
+        "Base Units",
+        "Costs to be Allocated Will be Based on Actual Costs Incurred",
+        "Governance of the Method for Allocating the Cost of University Services"
+      ]
+    },
+    {
+      "activity": "9.3.2.4",
+      "url": "https://finance.uw.edu/uco/files/create-se-accrual-journal-instructions.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Accounting Date",
+        "Journal Source",
+        "Memo Field",
+        "Create Reversal",
+        "Reversal Date",
+        "Line 1: Debit",
+        "Line 2: Credit",
+        "Supporting documentation"
+      ]
+    },
+    {
+      "activity": "9.3.2.5",
+      "url": "https://assets.publishing.service.gov.uk/media/660ffe969f92ac0011516d70/withdrawn_agreement_of_balances_guidance_2022_to_2023.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Creating AoB statements",
+        "The minimum requirement for statement content",
+        "Accruals statements",
+        "Agreeing to the balances received",
+        "Checking the statements",
+        "Confirming agreed balances"
+      ]
+    },
+    {
+      "activity": "9.3.2.6",
+      "url": "https://fingate.stanford.edu/managing-funds/how-to/prepare-balance-sheet-account-balance-reconciliations",
+      "opened": "2026-12-26",
+      "headings": [
+        "Set up the Reconciliation Spreadsheet",
+        "Gather documentation to support the Balance Sheet account balance",
+        "Reconcile supporting documentation with the Balance Sheet account balance",
+        "Resolve current and prior period reconciling items",
+        "Correct Balance Sheet account activity errors",
+        "Review the reconciliation and route for approval"
+      ]
+    },
+    {
+      "activity": "9.3.2.7",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001389050/000110465912035034/a12-7463_110q.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Condensed Consolidating Balance Sheet",
+        "Condensed Consolidating Statement of Operations and Comprehensive Income (Loss)",
+        "Parent",
+        "Guarantor Subsidiaries",
+        "Eliminations",
+        "Consolidation",
+        "Investments in affiliates",
+        "Intercompany receivables"
+      ]
+    },
+    {
+      "activity": "9.3.2.8",
+      "url": "https://openstax.org/books/principles-financial-accounting/pages/3-6-prepare-a-trial-balance",
+      "opened": "2026-12-28",
+      "headings": [
+        "Trial Balance",
+        "Unadjusted",
+        "Debit column",
+        "Credit column",
+        "Totals",
+        "Locating Errors",
+        "the name of the company",
+        "accounting equation order"
+      ]
+    },
+    {
+      "activity": "9.3.2.9",
+      "url": "https://department.va.gov/financial-policy-documents/financial-document/chapter-01-journal-vouchers/",
+      "opened": "2026-12-26",
+      "headings": [
+        "Documentation Requirements",
+        "Approval Requirements",
+        "Post-Review Requirements",
+        "JV Form 1017-G",
+        "JV Log Procedures",
+        "Detailed Explanation",
+        "Reversal Period",
+        "Common JV Categories"
+      ]
+    },
+    {
+      "activity": "9.3.3.1",
+      "url": "https://udayton.edu/policies/finance/fixed-assets-policy.php",
+      "opened": "2026-12-26",
+      "headings": [
+        "Acquisition and Capitalization",
+        "Depreciation",
+        "Inventory and Safeguarding",
+        "Disposal",
+        "Impairment",
+        "Appendix A Asset Types, Thresholds and Useful Lives"
+      ]
+    },
+    {
+      "activity": "9.3.3.2",
+      "url": "https://www.ofm.wa.gov/sites/default/files/public/legacy/resources/capital_assets/CAMS_Universe_Data_Dictionary.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Asset Master",
+        "Tag Number",
+        "Serial Number",
+        "Location",
+        "Purchase",
+        "Document Number",
+        "Vendor Number",
+        "Ownership",
+        "Depreciation Current",
+        "Salvage Value",
+        "Total Cost",
+        "Useful Life",
+        "Accumulated Depreciation Amount",
+        "Disposal Date"
+      ]
+    },
+    {
+      "activity": "9.3.3.3",
+      "url": "https://www.sai.ok.gov/Search%20FormsPubs/database/9005%20(2019)FixedAsset.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Record of Acquisition",
+        "Identification Number",
+        "Vendor (or donor)",
+        "Purchase Order Number",
+        "Asset Disposition",
+        "Sold",
+        "Traded",
+        "Junked",
+        "Method of disposal"
+      ]
+    },
+    {
+      "activity": "9.3.3.4",
+      "url": "https://ncosc.gov/sites/default/files/2025-01/FAS-2_Form.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Assets to be transferred: Internal, External",
+        "From",
+        "Building",
+        "Room",
+        "Accumulated Depreciation",
+        "Book Value",
+        "Explanation",
+        "Requested by",
+        "Approved by"
+      ]
+    },
+    {
+      "activity": "9.3.3.5",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/tangible-property-final-regulations",
+      "opened": "2026-12-26",
+      "headings": [
+        "A de minimis safe harbor election",
+        "Step 1: What is the unit of property to which you should apply the improvement rules?",
+        "Step 2: Is there an improvement to the unit of property?",
+        "Safe harbor for routine maintenance",
+        "Election to capitalize repair and maintenance costs"
+      ]
+    },
+    {
+      "activity": "9.3.3.6",
+      "url": "https://www.auditor.state.mn.us/media/chkof23u/capital-asset-guide.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Information Needed to Calculate Depreciation",
+        "Depreciation Methods",
+        "Example of Depreciation Calculation: Straight Line",
+        "Beginning Net Book Value",
+        "Accumulated Depreciation",
+        "Monthly Depreciation"
+      ]
+    },
+    {
+      "activity": "9.3.3.7",
+      "url": "https://ofm.wa.gov/wp-content/uploads/2026/05/CapitalAssets-SummaryofActivityDisclosureCOMPLETEDEXAMPLE-1.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Beginning Balance",
+        "Additions",
+        "Deletions",
+        "Adjustments",
+        "Calculated Ending Balance",
+        "Difference (must be zero)",
+        "Reconciliation of Depreciation/Amortization Expense to Allowance for Depreciation/Amortization"
+      ]
+    },
+    {
+      "activity": "9.3.3.8",
+      "url": "https://www.uh.edu/office-of-finance/accounting-services/property-management/guidelines/physical-inventory.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Inventory Scanned List",
+        "Off-Campus List",
+        "Inventory Not Scanned List",
+        "Scanned by List",
+        "Disposed Items List",
+        "Certification of Departmental Physical Inventory"
+      ]
+    },
+    {
+      "activity": "9.3.3.9",
+      "url": "https://www.irs.gov/pub/irs-pdf/f4562.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Election To Expense Certain Property Under Section 179",
+        "Special Depreciation Allowance and Other Depreciation",
+        "MACRS Depreciation",
+        "Classification of property",
+        "Month and year placed in service",
+        "Basis for depreciation",
+        "Recovery period",
+        "Convention",
+        "Method",
+        "Depreciation deduction"
+      ]
+    },
+    {
+      "activity": "9.3.4.1",
+      "url": "https://www.irs.gov/pub/irs-pdf/f5471.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Schedule C Income Statement",
+        "Functional currency, U.S. dollars",
+        "Net income or (loss)",
+        "Schedule F Balance Sheet",
+        "Beginning of annual accounting period",
+        "End of annual accounting period",
+        "Loans to shareholders and other related persons"
+      ]
+    },
+    {
+      "activity": "9.3.4.2",
+      "url": "https://sec.gov/Archives/edgar/data/843006/000135448813005580/isdr_ex991.htm",
+      "opened": "2026-12-28",
+      "headings": [
+        "Independent Auditor's Report",
+        "Consolidated Statements of Comprehensive Loss",
+        "Consolidated Balance Sheets",
+        "Consolidated Statements of Changes in Stockholders' Equity (Deficit)",
+        "Consolidated Statements of Cash Flows",
+        "Notes",
+        "Description of Company",
+        "Basis of Presentation",
+        "Summary of Significant Accounting Policies"
+      ]
+    },
+    {
+      "activity": "9.3.4.3",
+      "url": "https://www.gov.uk/government/publications/academy-trust-management-accounting/academy-trust-management-accounting-good-practice-guide",
+      "opened": "2026-12-26",
+      "headings": [
+        "Format of management accounts",
+        "Income and expenditure report",
+        "Balance sheet",
+        "Cashflows",
+        "Preparing monthly management accounts"
+      ]
+    },
+    {
+      "activity": "9.3.4.4",
+      "url": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81466A.016102.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Format 1: Work Breakdown Structure",
+        "Format 2: Organizational Categories",
+        "Actual Cost: Work Performed",
+        "Variance: Cost",
+        "At Completion",
+        "Budgeted",
+        "Estimated",
+        "Format 5: Explanations and Problem Analyses",
+        "Setting Variance Analysis Thresholds"
+      ]
+    },
+    {
+      "activity": "9.3.4.5",
+      "url": "https://www.treasury.qld.gov.au/files/Audit-Committee-Toolkit.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Financial Reporting Checklist",
+        "Presentation and Disclosure",
+        "Accounting Policies",
+        "Content of Financial Statements",
+        "Audit of the Financial Statements"
+      ]
+    },
+    {
+      "activity": "9.3.4.6",
+      "url": "https://www.sec.gov/files/form10-k.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Item 1. Business",
+        "Item 1A. Risk Factors",
+        "Item 3. Legal Proceedings",
+        "Item 5. Market for Registrant's Common Equity",
+        "Item 7. Management's Discussion and Analysis",
+        "Item 8. Financial Statements and Supplementary Data",
+        "Item 12. Security Ownership of Certain Beneficial Owners",
+        "Signatures"
+      ]
+    },
+    {
+      "activity": "9.3.4.7",
+      "url": "https://bhs.econ.census.gov/bhs/qfr/qfr201mgp1.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Person to contact regarding this report",
+        "Corporation status",
+        "Consolidation Rules",
+        "Schedule A: Statement of Income and Retained Earnings",
+        "Schedule B1: Balance Sheet, Assets",
+        "Schedule B2: Balance Sheet, Liabilities and Stockholders' Equity"
+      ]
+    },
+    {
+      "activity": "9.3.4.8",
+      "url": "https://www.sec.gov/Archives/edgar/data/846930/000102140803005409/dex992.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Consolidating Statements of Income",
+        "Consolidating Balance Sheet",
+        "Eliminations",
+        "DQE Enterprises Consolidated",
+        "Accts Receivable-ADC",
+        "Advances Receivable-PVL"
+      ]
+    },
+    {
+      "activity": "9.4.1.1",
+      "url": "https://www.gfoa.org/materials/capital-planning-policies",
+      "opened": "2026-12-28",
+      "headings": [
+        "A clear definition of what constitutes a capital improvement project",
+        "Establishment of a capital improvement program review committee and identification of members",
+        "a structured process for prioritizing need and allocating limited resources",
+        "an assessment of the governments fiscal capacity",
+        "A procedure for accumulating necessary capital reserves",
+        "linking funding strategies with useful life",
+        "Provisions for monitoring and oversight of the CIP program",
+        "changes and amendments to the plan"
+      ]
+    },
+    {
+      "activity": "9.4.1.2",
+      "url": "https://www.delhitownshipmi.gov/DocumentCenter/View/1181/2020-2025-Capital-Improvement-Program-PDF",
+      "opened": "2026-12-28",
+      "headings": [
+        "Project Ranking and Descriptions",
+        "Projects Recommended for Funding Consideration",
+        "Status of the Current Year's Capital Budget",
+        "Capital Improvements Program—Years 2021 through 2025",
+        "Adopted by the Delhi Township Planning Commission",
+        "Priority",
+        "Project Description"
+      ]
+    },
+    {
+      "activity": "9.4.1.3",
+      "url": "https://www.warnerpacific.edu/wp-content/uploads/2023/04/CapitalProject-Request-Form-Guidelines.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Project Type",
+        "Project Details",
+        "Project Description/Justification",
+        "Project Cost Estimate",
+        "Included in Fiscal Year Budget",
+        "Funding Source",
+        "Authorization",
+        "Date or Processing Restrictions"
+      ]
+    },
+    {
+      "activity": "9.4.1.4",
+      "url": "https://www.its.ms.gov/sites/default/files/ServicesPDFs/IT-Project-Business-Case-Workbook.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Current Situation and Business Need",
+        "Risks",
+        "Impact If No Action Taken",
+        "Project Cost / Resource Estimate Summary",
+        "Total Life Cycle Cost",
+        "Cost Benefit Analysis / Return on Investment",
+        "Alternatives to the Proposed Solution"
+      ]
+    },
+    {
+      "activity": "9.4.2.1",
+      "url": "https://www.downstate.edu/about/our-administration/finance/_documents/chart-of-account-request-form-compressed.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Type of Request",
+        "Account Number",
+        "Account Title",
+        "NACUBO Function",
+        "Justification for establishing new account",
+        "Program Begin Date",
+        "Program End Date",
+        "Major Project Code",
+        "Requested By"
+      ]
+    },
+    {
+      "activity": "9.4.2.2",
+      "url": "https://www.alaska.edu/controller/statewide-mau-budget/JV_Form_Instructions.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "FY",
+        "Fund",
+        "Acct",
+        "Prog",
+        "Activity",
+        "Amount",
+        "Dr/Cr",
+        "Description",
+        "Explanation",
+        "Prepared By",
+        "Approved By"
+      ]
+    },
+    {
+      "activity": "9.4.2.3",
+      "url": "https://www.lrl.mn.gov/docs/2022/mandated/220035.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Appropriation Amount",
+        "Obligated",
+        "Unencumbered",
+        "Status",
+        "Comments",
+        "% Spent, Encumbered",
+        "Occupancy"
+      ]
+    },
+    {
+      "activity": "9.4.2.4",
+      "url": "https://controller.iu.edu/cgi-bin/cfl/dl/202009290918016480861499",
+      "opened": "2026-12-28",
+      "headings": [
+        "Organization Name",
+        "Asset Number",
+        "Fabrication Description",
+        "Definition substantial completion",
+        "Date asset placed in service",
+        "No additional expenditures will be posted",
+        "Printed Name",
+        "Signature",
+        "asset type code"
+      ]
+    },
+    {
+      "activity": "9.4.2.5",
+      "url": "https://www.hud.gov/sites/documents/proj_compl.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Planned",
+        "actual start",
+        "finish dates",
+        "Original project budget",
+        "Explanation of Variances",
+        "Findings",
+        "Cost",
+        "Schedule",
+        "Objective/Requirement, Initial State, Target, Outcome, Deviation",
+        "Performance Metrics",
+        "Lessons Learned"
+      ]
+    },
+    {
+      "activity": "9.5.1.1",
+      "url": "https://apu.edu/files/Payroll_Policy.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Payroll System",
+        "Pay Cycle",
+        "Authorization to Pay Employee",
+        "Monitoring Changes to Employee Payee List",
+        "Accrued Vacation",
+        "Manual Payroll Checks"
+      ]
+    },
+    {
+      "activity": "9.5.1.2",
+      "url": "https://prod.dfa.cornell.edu/sites/default/files/employee-timesheet.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Employee Name",
+        "Time Entry Code",
+        "Meal Out",
+        "Meal In",
+        "Out Punch",
+        "Total Hours",
+        "Employee Signature",
+        "Supervisor Signature",
+        "In Punch"
+      ]
+    },
+    {
+      "activity": "9.5.1.3",
+      "url": "https://facilities.umd.edu/sites/default/files/2023-08/Sick%20Analysis%20112008.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Sick Leave Used",
+        "Annual Leave",
+        "LWOP",
+        "Leave Balances",
+        "approved in advance",
+        "From To",
+        "Average:"
+      ]
+    },
+    {
+      "activity": "9.5.1.4",
+      "url": "https://www.scdot.org/content/dam/scdot-legacy/business/pdf/engineering-directives/ED-76-UA.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Employee name",
+        "Dates overtime occurred",
+        "Time Period for Justification",
+        "Number of hours of recorded overtime",
+        "Justification for overtime"
+      ]
+    },
+    {
+      "activity": "9.5.1.5",
+      "url": "https://ucop.edu/ethics-compliance-audit-services/_files/audit/location-plans/FY18/UCD.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Gross Available Hours",
+        "Non Controllable Hours",
+        "Net Available Hours",
+        "Indirect Hours",
+        "Direct Hours",
+        "Total Direct Percent"
+      ]
+    },
+    {
+      "activity": "9.5.2.1",
+      "url": "https://www.sco.idaho.gov/Documents/Payroll%20Authorization%20Form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Pay Period Number",
+        "Pay Period End Date",
+        "Number of Employees",
+        "Total Hours",
+        "Completed By",
+        "Authorized Signature"
+      ]
+    },
+    {
+      "activity": "9.5.2.2",
+      "url": "https://forms.labor.ny.gov/WP/LS54.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Notice given",
+        "Employee's rate of pay",
+        "Allowances taken",
+        "Regular payday",
+        "Pay is: weekly, bi-weekly, other",
+        "Overtime Pay Rate",
+        "Employee Acknowledgement"
+      ]
+    },
+    {
+      "activity": "9.5.2.3",
+      "url": "https://www.sandiego.gov/sites/default/files/legacy/eoc/pdf/2015/Authorization%20for%20Payroll%20Deduction.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Employee Name",
+        "Amount of deduction",
+        "Start of deduction",
+        "Frequency of deduction",
+        "Termination of deduction",
+        "Reason(s) for deduction"
+      ]
+    },
+    {
+      "activity": "9.5.2.4",
+      "url": "https://www.irs.gov/pub/irs-pdf/fw4.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Step 1: Enter Personal Information",
+        "Step 2: Multiple Jobs or Spouse Works",
+        "Step 3: Credits",
+        "Step 4: Other Adjustments",
+        "Exempt from withholding",
+        "Step 5: Sign Here"
+      ]
+    },
+    {
+      "activity": "9.5.2.5",
+      "url": "https://www.nj.gov/www.nj.gov/treasury/omb/bankingservices/rfp_pension_payroll_2014/rfp_exhib_j.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "File Header Record",
+        "Company/Batch Header",
+        "Effective Entry Date",
+        "Receiving DFI (bank)",
+        "Amount",
+        "Individual Name",
+        "Trace Number",
+        "Entry/Addenda Count",
+        "Total Credit Entry Dollar Amount"
+      ]
+    },
+    {
+      "activity": "9.5.2.6",
+      "url": "https://guru.psu.edu/Forms/payroll-off-cycle-payment-request-form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Employee Information",
+        "Gross Amount of Off-Cycle Payment",
+        "Reason for Request",
+        "Detailed Explanation",
+        "Approvals",
+        "Check #",
+        "Payment Date",
+        "Net Amount"
+      ]
+    },
+    {
+      "activity": "9.5.2.7",
+      "url": "https://www.irs.gov/pub/irs-pdf/p15.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Reconciling Forms W-2 and W-3 with Forms 941, Form 943, or Form 944",
+        "Federal income tax withheld",
+        "Social security and Medicare wages",
+        "Social security and Medicare taxes",
+        "Noncash wages",
+        "Social security wage base limit"
+      ]
+    },
+    {
+      "activity": "9.5.2.8",
+      "url": "https://www.rit.edu/controller/sites/rit.edu.controller/files/documents/Payroll%20Change%20Form%20-%20Digital%20Signatures.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Employee Name",
+        "Pay period missed",
+        "Reason for Adjustment",
+        "Date",
+        "Pay Code",
+        "Total Daily Hrs",
+        "Total $ to be Paid",
+        "Employee Signature",
+        "Supervisor Signature"
+      ]
+    },
+    {
+      "activity": "9.5.3.1",
+      "url": "https://www.irs.gov/pub/irs-pdf/p15b.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Fringe Benefit Exclusion Rules",
+        "Table 2-1. Special Rules for Various Types of Fringe Benefits",
+        "Income tax withholding",
+        "Social Security and Medicare",
+        "Federal unemployment (FUTA)"
+      ]
+    },
+    {
+      "activity": "9.5.3.2",
+      "url": "https://www.irs.gov/pub/irs-pdf/f8974.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Report for this quarter",
+        "Date income tax return was filed",
+        "Remaining credit",
+        "Determine the credit that you can use this period",
+        "Credit against the employer share of social security tax",
+        "taken on a previous period"
+      ]
+    },
+    {
+      "activity": "9.5.3.3",
+      "url": "https://www.irs.gov/pub/irs-pdf/f941sb.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Report for this Quarter",
+        "Month 1",
+        "daily tax liability",
+        "Tax liability for Month 1",
+        "Total liability for the quarter",
+        "Employer identification number (EIN)"
+      ]
+    },
+    {
+      "activity": "9.5.3.4",
+      "url": "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Employer identification number (EIN)",
+        "Wages, tips, other compensation",
+        "Federal income tax withheld",
+        "Social security wages",
+        "Medicare wages and tips",
+        "State wages, tips, etc.",
+        "See instructions for box 12"
+      ]
+    },
+    {
+      "activity": "9.5.3.5",
+      "url": "https://www.irs.gov/pub/irs-pdf/f941.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Number of employees who received wages",
+        "Total taxes before adjustments",
+        "Total deposits for this quarter",
+        "Balance due",
+        "Tax liability: Month 1, Month 2, Month 3",
+        "Part 5: Sign here"
+      ]
+    },
+    {
+      "activity": "9.6.1.1",
+      "url": "https://osc.ny.gov/state-agencies/gfo/chapter-xii/xii8b-matching",
+      "opened": "2026-12-26",
+      "headings": [
+        "Match Basis",
+        "Receipts Required",
+        "Impact on Matching",
+        "Match Status",
+        "Match Result",
+        "Match Exception Report"
+      ]
+    },
+    {
+      "activity": "9.6.1.2",
+      "url": "https://www.osc.ny.gov/state-agencies/gfo/chapter-xii/xii4e-electronic-invoicing",
+      "opened": "2026-12-26",
+      "headings": [
+        "Electronic Invoicing Process",
+        "Supporting Documents Associated with Electronic Invoices",
+        "Addressing Electronic Invoices that Fail Voucher Build",
+        "Identifying and Processing Vouchers Created From Electronic Invoices"
+      ]
+    },
+    {
+      "activity": "9.6.1.3",
+      "url": "https://www.ucop.edu/ethics-compliance-audit-services/_files/audit/core/accts_payable.doc",
+      "opened": "2026-12-26",
+      "headings": [
+        "General Overview and Risk Assessment",
+        "Financial",
+        "Compliance",
+        "Operational Effectiveness and Efficiency",
+        "Information Systems",
+        "Vouching",
+        "aging of accounts payables",
+        "matched and compared to an approved purchase order and appropriate receiving information"
+      ]
+    },
+    {
+      "activity": "9.6.1.4",
+      "url": "https://www.hud.gov/sites/documents/27045.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Invoice Number",
+        "Date Invoice Received",
+        "Date Goods/Services Delivered",
+        "Date Goods/Services Accepted",
+        "Amount Approved for Payment",
+        "Approved for Payment",
+        "Disapproved for Payment / Disputed Invoice",
+        "Partial Payment",
+        "Final Payment",
+        "Signature of GTR / Approving Official",
+        "Check here for"
+      ]
+    },
+    {
+      "activity": "9.6.1.5",
+      "url": "https://fdn.montana.edu/ubs/EXPENSE%20ACCRUAL%20FORM%20FY24.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Transaction Description",
+        "Dates goods received or services performed",
+        "Index, Acct, Activity, Amount, Vendor Name",
+        "PO/Encumbrance #",
+        "Authorized Signature",
+        "Please attach supporting documentation for accrual"
+      ]
+    },
+    {
+      "activity": "9.6.1.6",
+      "url": "https://portal.ct.gov/-/media/drs/forms/2007forms/salesandusetax/op1862pdf.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Services",
+        "Retailer",
+        "Service Provider",
+        "Purchase Price",
+        "CT Tax Due",
+        "Taxes Paid",
+        "Balance Due",
+        "Penalty",
+        "Interest",
+        "Enter the month and day of the purchase",
+        "Enter a brief description of the taxable item or service"
+      ]
+    },
+    {
+      "activity": "9.6.1.7",
+      "url": "https://www.documents.dgs.ca.gov/dgs/fmc/PDF/std209.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Date of Dispute",
+        "Invoice Number",
+        "Amount",
+        "Vendor",
+        "Invoice Date",
+        "Reference Number(s)",
+        "Goods/Services not received",
+        "Duplicate billing",
+        "Noncompliance with contract",
+        "Partial shipment received",
+        "Date Dispute Resolved",
+        "Resolution",
+        "Corrected invoice"
+      ]
+    },
+    {
+      "activity": "9.6.1.8",
+      "url": "https://moval.gov/departments/financial-mgmt-svcs/pdf/fin-ops/reg/2025/2025-March.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Vendor Name",
+        "Check/EFT Number",
+        "Payment Date",
+        "Inv Number",
+        "Invoice Description",
+        "Payment Amount",
+        "Grand Total"
+      ]
+    },
+    {
+      "activity": "9.6.1.9",
+      "url": "https://www.oregon.gov/omd/bservice/pages/ap-inquiries.aspx",
+      "opened": "2026-12-28",
+      "headings": [
+        "Vendor payments or status of invoices",
+        "Payment discrepancies or missing remittances",
+        "Updates to vendor information",
+        "General AP questions",
+        "Before submitting",
+        "invoice number",
+        "vendor name",
+        "supporting documents"
+      ]
+    },
+    {
+      "activity": "9.6.1.10",
+      "url": "https://www.archives.gov/files/records-mgmt/grs/grs01-1.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Item",
+        "Records Description",
+        "Disposition Instruction",
+        "Disposition Authority",
+        "Legal citation"
+      ]
+    },
+    {
+      "activity": "9.6.1.11",
+      "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-journal-correction-transfer-guidelines.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Explanation for the request",
+        "Move From and Move To",
+        "Detail",
+        "Approvals",
+        "Additional authorization for prior year corrections",
+        "Evidence of the time period when the original transaction was incurred"
+      ]
+    },
+    {
+      "activity": "9.6.2.1",
+      "url": "https://www.boisestate.edu/policy/finance/accountable-plan/",
+      "opened": "2026-12-26",
+      "headings": [
+        "Scope and Audience",
+        "Additional Authority",
+        "Policy Purpose",
+        "Policy Statement",
+        "Accountable Plan Requirements",
+        "Related Information"
+      ]
+    },
+    {
+      "activity": "9.6.2.2",
+      "url": "https://www.irs.gov/publications/p463",
+      "opened": "2026-12-26",
+      "headings": [
+        "Table 5-1. How To Prove Certain Business Expenses",
+        "Amount",
+        "Time",
+        "Place or Description",
+        "Business Purpose",
+        "Business Relationship",
+        "Accountable Plans",
+        "Nonaccountable plan"
+      ]
+    },
+    {
+      "activity": "9.6.2.3",
+      "url": "https://www.mtu.edu/fso/forms/travel/docs/request-for-cash-advance.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Name of Traveler",
+        "Amount",
+        "Destination",
+        "Date of Departure",
+        "Date of Return",
+        "Index to be Charged",
+        "Purpose of Travel",
+        "Benefits Derived",
+        "Approved By"
+      ]
+    },
+    {
+      "activity": "9.6.2.4",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/30320000/SF1164.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Claimant",
+        "Expenditures",
+        "Amount Claimed",
+        "This claim is approved",
+        "This claim is certified correct and proper for payment",
+        "I certify that this claim is true and correct",
+        "Payment made by check no.",
+        "Accounting Classification"
+      ]
+    },
+    {
+      "activity": "9.6.2.5",
+      "url": "https://origin-www.gsa.gov/system/files/SF1038-77.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Transaction Date",
+        "Travel Period",
+        "Reference (Schedule or voucher number)",
+        "Voucher Total",
+        "Paid Employee",
+        "Repaid",
+        "Balance Due"
+      ]
+    },
+    {
+      "activity": "9.6.3.1",
+      "url": "https://houstontx.gov/policies/adminpolicies/5-6.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Scope",
+        "Responsibilities",
+        "Purchasing Limits",
+        "Purchases Allowed with the Purchasing Card",
+        "Purchases Prohibited with the Purchasing Card",
+        "Supporting Documentation",
+        "Monthly Bank Statements and Reconciliation",
+        "Lost or Stolen Purchasing Card",
+        "Unauthorized Use of Purchasing Card",
+        "Revocation"
+      ]
+    },
+    {
+      "activity": "9.6.3.2",
+      "url": "https://www.calstatela.edu/sites/default/files/Purchasing%20Card%20Application.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Applicant's Name",
+        "Department Name",
+        "Default Chartfield # to be charged",
+        "Reason for the card (required)",
+        "Monthly $ Limit Request",
+        "Single purchase Limit Request",
+        "I agree to adhere to the UAS policies",
+        "Department Head/Supervisor",
+        "Division Head or Designee"
+      ]
+    },
+    {
+      "activity": "9.6.3.3",
+      "url": "https://www.doa.la.gov/media/craf0lgx/doa-purchasing-card-enrollment-form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Cardholder Name",
+        "Overall Card Limit",
+        "Single Transaction Limit",
+        "Spending Limit per Cycle",
+        "Accounting Code",
+        "Appointing Authority",
+        "Date Application Processed & Card Ordered",
+        "Conditions for Use of Purchase Card",
+        "Return of Purchase Card"
+      ]
+    },
+    {
+      "activity": "9.6.3.4",
+      "url": "https://www.sdccd.edu/docs/Purchasing/Cal-Card%20-%20Purchase%20Log%20%20&%20Reconciliation%20Report.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Cardholder Name",
+        "Transaction for the Month of",
+        "Date",
+        "Supplier",
+        "Item Description",
+        "Amount",
+        "Tax",
+        "Item Recd",
+        "Fund/Dept/Product/Acct",
+        "Disputed Transactions",
+        "Cardholder Signature",
+        "Approving Official"
+      ]
+    },
+    {
+      "activity": "9.6.3.5",
+      "url": "https://www.cpp.edu/philanthropy/policies/philanthropic-315purchasingcardchangelimitsform1004211.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Temporary / Permanent",
+        "Period of temporary increase",
+        "Purpose",
+        "Single Transaction Limit",
+        "Original Limit",
+        "New Limit",
+        "Monthly Transaction Limit",
+        "Cardholder's Name",
+        "Authorized Signature",
+        "Foundation Approval Signature"
+      ]
+    },
+    {
+      "activity": "9.6.3.6",
+      "url": "https://secretary.howard.edu/sites/secretary.howard.edu/files/2023-08/Card%20Surrender%20Notice.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Card Surrender Notice",
+        "Cardholder Name",
+        "MasterCard Account Number",
+        "Reason for Cancellation",
+        "The purchasing card was destroyed on",
+        "Delivered By",
+        "Received By"
+      ]
+    },
+    {
+      "activity": "9.7.1.1",
+      "url": "https://www.soas.ac.uk/sites/default/files/2026-08/FIN-274-02%20Treasury%20Management%20Policy.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Purpose and Scope",
+        "Governance and Regulatory Framework",
+        "Treasury Management Objectives",
+        "Roles and Responsibilities",
+        "Permitted and Prohibited Investments",
+        "Reporting and Performance Review",
+        "Appendix C",
+        "Delegated Authorities",
+        "Authority Level",
+        "Function",
+        "Delegation Limit",
+        "Reporting Line",
+        "Authorised Signatories"
+      ]
+    },
+    {
+      "activity": "9.7.1.2",
+      "url": "https://www.oregon.gov/treasury/public-financial-services/Documents/Public-Financial-Services-Local-Government-Resources/Oregon-Sample-Investment-Policy-for-Local-Governments.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "General Objectives",
+        "Ethics and Conflicts of Interest",
+        "Transaction Counterparties, Investment Advisers and Depositories",
+        "Suitable and Authorized Investments",
+        "Prohibited Investments",
+        "Investment Parameters",
+        "Credit Risk",
+        "Liquidity Risk",
+        "Interest Rate Risk",
+        "Guideline Compliance",
+        "Policy Adoption and Amendments"
+      ]
+    },
+    {
+      "activity": "9.7.1.3",
+      "url": "https://www.uws.ac.uk/media/2o3je33v/treasury-management-protocol-2023.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Responsibility for Bank Mandates and online banking permissions",
+        "Treasury Management Processes",
+        "Cash Flow Forecast",
+        "Bank Reconciliations",
+        "Short-term investment of surplus funds",
+        "Appendix A, Payment Requisition and Approval Processes",
+        "Bank Transfers (Faster Payments and CHAPS payments)"
+      ]
+    },
+    {
+      "activity": "9.7.1.4",
+      "url": "https://www.octreasurer.gov/sites/ttc/files/2025-01/Compliance%20Monitoring%20QE%2006-30-24.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Authorized Investments (IPS Sections VI, VII, IX, and XI)",
+        "Diversification Limits (IPS Section VIII.1)",
+        "Maximum Maturity Limits (IPS Section VIII.2)",
+        "Issuer Concentration Limits (IPS Section VIII.1)",
+        "Financial Reporting (IPS Section XXI)",
+        "Results"
+      ]
+    },
+    {
+      "activity": "9.7.1.5",
+      "url": "https://www.sandiegocounty.gov/content/dam/sdc/auditor/audit/fy2526/Treasury_Operations.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Audit Objective & Scope",
+        "Audit Results",
+        "Finding I: Checks Were Not Deposited in Accordance with County Policy",
+        "Recommendation",
+        "Methodology",
+        "Department's Response",
+        "Action Plan",
+        "Planned Completion Date"
+      ]
+    },
+    {
+      "activity": "9.7.1.6",
+      "url": "https://compliance.brown.edu/sites/default/files/SOP_Cover_Sheet-05.07.2026.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Reason for new or revised SOP",
+        "Summary of proposed SOP or proposed SOP changes",
+        "Summary of SOP compliance risks and controls in place",
+        "Benchmarking and sources used to develop or update the SOP",
+        "Relevant campus constituents/units who reviewed the SOP"
+      ]
+    },
+    {
+      "activity": "9.7.1.7",
+      "url": "https://534082.fs1.hubspotusercontent-na1.net/hubfs/534082/Executive%20Resource%20Center/Five%20Cycles/Weaver%20Risk%20and%20Control%20Matrix%20-%20Treasury%20Cash%20Management%20Cycle.xlsx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Control Questions",
+        "Fraud Risk",
+        "Assertion",
+        "Is this control IT-dependent?",
+        "Is this a key control?",
+        "Control frequency",
+        "Significant Accounts",
+        "Bank Portal Access Review",
+        "D = Detective control, P = Preventive control"
+      ]
+    },
+    {
+      "activity": "9.7.1.8",
+      "url": "https://www.suttonbank.com/_/kcms-doc/85/31315/Business-Practices-for-Companies-to-Mitigate-Corporate-Account-Takeover.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Computer Security - Layered System Security",
+        "Online Banking Safety",
+        "User Accounts",
+        "Account Security - Dual Control",
+        "Reconcilement and Account Services",
+        "Credentials"
+      ]
+    },
+    {
+      "activity": "9.7.2.1",
+      "url": "https://uhsystem.edu/compliance-ethics/_docs/sam/03/3g6.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Ending Balance",
+        "Comments",
+        "Deposits in Transit",
+        "Withdrawals Outstanding",
+        "Differences Requiring Adjustment",
+        "Bank Discrepancies",
+        "Book Discrepancies",
+        "Adjusted Ending Balance",
+        "Prepared by",
+        "Reviewed by"
+      ]
+    },
+    {
+      "activity": "9.7.2.2",
+      "url": "https://www.oregon.gov/treasury/public-financial-services/Documents/OSTF-Monthly-Holdings/2025/OSTF-Holdings-for-web-Aug-2025.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Investment Type",
+        "Security Name",
+        "Legal Maturity Date",
+        "Coupon/Discount Rate",
+        "Par Value",
+        "Original Cost"
+      ]
+    },
+    {
+      "activity": "9.7.2.3",
+      "url": "https://www.alaska.edu/cash/files/Domestic%20Wire.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "UA Authorization",
+        "Requested by",
+        "Authorized by",
+        "Transaction Information (USD amount, Transfer date)",
+        "Beneficiary/Vendor Information",
+        "Check if account # was verbally verified",
+        "US Receiving Bank Name",
+        "Additional Info & Reason",
+        "Treasury/Cash Management Use Only",
+        "Verified/Approved by",
+        "From Bank Account #",
+        "OFAC verified"
+      ]
+    },
+    {
+      "activity": "9.7.2.4",
+      "url": "https://www.fdic.gov/consumer-resource-center/mssb-m10-pg.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Beginning Cash",
+        "Cash Inflows (Customers, Other Operations)",
+        "Decrease in Accounts Receivable",
+        "Cash Outflows",
+        "Inventory Purchases",
+        "Salaries",
+        "Wages",
+        "Income Taxes",
+        "Net Cash Flow from Operations",
+        "Investing",
+        "Financing",
+        "Change in Cash",
+        "Ending Cash",
+        "Maintaining a Cash Reserve"
+      ]
+    },
+    {
+      "activity": "9.7.2.5",
+      "url": "https://www.leg.mn.gov/docs/2010/mandated/100097.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "What are the Consequences of Cash Deficits?",
+        "FY 2010-11 Cash Flow Forecasts",
+        "Temporary Action taken in FY 2010",
+        "Short-term Cash Management Options",
+        "Long-Term Cash Management Options",
+        "Accelerate sales tax payments",
+        "Reschedule large payments to the second half of the month",
+        "Short-Term Borrowing from Capital Markets"
+      ]
+    },
+    {
+      "activity": "9.7.2.6",
+      "url": "https://www.sai.ok.gov/Search%20FormsPubs/database/Edited%20Nov%202015_0140_.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Classification of Accounts",
+        "Cash on Hand at Beginning of Month",
+        "Received this Month",
+        "Transfers In",
+        "Transfers Out",
+        "Vouchers Issued",
+        "Cash on Hand at Close of Month",
+        "Reconcilement",
+        "Beginning Depository Balance",
+        "Ending Depository Balance",
+        "Deposits in Transit",
+        "Approved by the Board of County Commissioners"
+      ]
+    },
+    {
+      "activity": "9.7.2.7",
+      "url": "https://www.dkit.ie/system/files/2025-06/DkIT_Treasury-Policy.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Roles and responsibilities",
+        "Existing banking arrangements",
+        "New banking arrangements",
+        "Bank relationship management",
+        "Process for managing bank statements",
+        "Acceptable Bank Credit Ratings",
+        "Appendix 1: List of existing bank accounts"
+      ]
+    },
+    {
+      "activity": "9.7.2.8",
+      "url": "https://www.floodauthority.org/wp-content/uploads/2026/04/ADDENDUM-NO-1-April-7-2026-Final-4.7.26-1.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Balance Summary",
+        "Balance Reconciliation",
+        "Fee Reconciliation",
+        "Earnings Allowance Rate",
+        "Service Performed",
+        "AFP Code",
+        "Service Description",
+        "Volume",
+        "Unit Price",
+        "Charge",
+        "Balance Required",
+        "Wires and Transfer Services",
+        "Service fees due"
+      ]
+    },
+    {
+      "activity": "9.7.3.1",
+      "url": "https://www.sec.gov/Archives/edgar/data/1135971/000113597105000025/ex-i1.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Money Pool Accounts",
+        "Deposit of Funds",
+        "Borrowing Authorization",
+        "Loans Repayable Upon Demand",
+        "Limitations on Borrowing of Funds",
+        "Interest Earned and Interest Paid",
+        "Compensation Based on Cost"
+      ]
+    },
+    {
+      "activity": "9.7.3.2",
+      "url": "https://www.portland.gov/sites/default/files/2020-06/fin-2.18.02-interfund-loan-term-sheet-702393.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Borrower",
+        "Lender",
+        "Purpose",
+        "Principal Amount",
+        "Interest Rate Basis",
+        "Maturity Date",
+        "Repayment Schedule (principal)",
+        "Repayment Source"
+      ]
+    },
+    {
+      "activity": "9.7.3.3",
+      "url": "https://origin-www.gsa.gov/system/files/SF1081-82b.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Customer Agency",
+        "Billing Agency",
+        "Transaction Date",
+        "Appropriation, Fund, or Receipt Symbol",
+        "Amount",
+        "Details of charges or reference to attached supporting documents",
+        "Certification of Customer Office"
+      ]
+    },
+    {
+      "activity": "9.7.3.4",
+      "url": "https://treasurer.utah.gov/wp-content/uploads/C-501-3.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "For Collection Period",
+        "County Code/Name",
+        "Accounting distribution of the remittance",
+        "Revenue Type",
+        "Amount",
+        "Total Remittance",
+        "Prepared By",
+        "Authorized Agent"
+      ]
+    },
+    {
+      "activity": "9.7.3.5",
+      "url": "https://www.sec.gov/Archives/edgar/data/1450704/000182912624001850/vivakorinc_ex10-3.htm",
+      "opened": "2026-12-28",
+      "headings": [
+        "Definitions",
+        "Aggregate Amount Owed Buyer Group",
+        "Aggregate Amount Owed Seller Group",
+        "Net Settlement Amount",
+        "Payment Date",
+        "Exhibit A",
+        "The Contracts"
+      ]
+    },
+    {
+      "activity": "9.7.3.6",
+      "url": "https://www.oregon.gov/treasury/public-financial-services/Documents/Public-Financial-Services-Local-Government-Resources/LGIP-Information-Statement.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Expenses and Fees",
+        "Dividends",
+        "Pool Accounts",
+        "Wire Transfer Redemption",
+        "Confirmations and Statements",
+        "ACH Purchase"
+      ]
+    },
+    {
+      "activity": "9.7.3.7",
+      "url": "https://newtools.cira.state.tx.us/upload/page/11811/FY%2025-26/January%20Investment%202026.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Statement Period",
+        "Opening Balance",
+        "Purchases",
+        "Redemptions",
+        "Cash Dividends and Income",
+        "Closing Balance",
+        "Yield",
+        "Trades pending settlement"
+      ]
+    },
+    {
+      "activity": "9.7.4.1",
+      "url": "https://www.mtas.tennessee.edu/system/files/mrln/books/main/GFOA_sample_investment_policy.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Scope",
+        "General Objectives",
+        "Delegation of Authority",
+        "Suitable and Authorized Investments",
+        "Diversification",
+        "Maximum Maturities",
+        "Reporting",
+        "Approval of Investment Policy"
+      ]
+    },
+    {
+      "activity": "9.7.4.2",
+      "url": "https://static.spokanecity.org/documents/administrative/treasurer/broker-questionnaire-2020-12-01.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Firm Information",
+        "Account Representatives",
+        "Investment Information",
+        "Business Activities",
+        "Compliance Information",
+        "Business Support",
+        "Certification"
+      ]
+    },
+    {
+      "activity": "9.7.4.3",
+      "url": "https://finance.uw.edu/treasury/files/LiquidityReports/Self_Liquidity_Rpt_March_2026.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Daily Liquidity",
+        "Checking & Deposit Accounts",
+        "Money Market Funds",
+        "US Treasuries & Agencies",
+        "Other Assets",
+        "Total Daily & Weekly Liquidity",
+        "External Liquidity"
+      ]
+    },
+    {
+      "activity": "9.7.4.4",
+      "url": "https://cityofirvine.gov/sites/default/files/legacy-documents/2025-12-treasurers-investment-report-december-2025.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Holdings by Issuer Name",
+        "Asset Allocation",
+        "Book Value",
+        "Market Value",
+        "Unrealized Gain/(Loss)",
+        "Aging of Maturing Investments"
+      ]
+    },
+    {
+      "activity": "9.7.4.5",
+      "url": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Amount",
+        "Use of Proceeds",
+        "Transaction Structure",
+        "Amortization",
+        "Early Termination Provisions",
+        "Upfront Costs",
+        "On-going Costs",
+        "Proposed Counterparties and Current Credit Rating",
+        "Method of Selection of Counterparties"
+      ]
+    },
+    {
+      "activity": "9.7.4.6",
+      "url": "https://www.sec.gov/Archives/edgar/data/1603145/000160314518000036/exhibit101-03302018.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Trade Date",
+        "Transaction Reference Number",
+        "Amount and currency payable by Party A",
+        "Amount and currency payable by Party B",
+        "Exchange Rate",
+        "Settlement Date",
+        "Account for payments"
+      ]
+    },
+    {
+      "activity": "9.7.4.7",
+      "url": "https://sao.wa.gov/bars-annual-filing/bars-gaap-manual/reporting/sao-annual-report-schedules/liabilities-schedule-09",
+      "opened": "2026-12-26",
+      "headings": [
+        "Identifying Number",
+        "Description",
+        "Beginning Balance",
+        "Additions",
+        "Reductions",
+        "Ending Balance"
+      ]
+    },
+    {
+      "activity": "9.7.4.8",
+      "url": "https://www.sec.gov/Archives/edgar/data/1508478/000119312511077213/dex1021.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Trade Date",
+        "Effective Date",
+        "Termination Date",
+        "Fixed Rate Payer",
+        "Floating Rate Payer",
+        "Notional Amount Schedule",
+        "Fixed Rate Day Count Fraction",
+        "Floating Rate Option",
+        "Spread",
+        "Account Details"
+      ]
+    },
+    {
+      "activity": "9.7.5.1",
+      "url": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Policy Objectives and Philosophy",
+        "Management and Oversight",
+        "Approved Purposes for Transactions",
+        "Counterparty Exposure Limitation",
+        "Approval of Transactions",
+        "Restrictions",
+        "Early Warning Monitoring and Reporting for Existing Transactions",
+        "Exit Strategies"
+      ]
+    },
+    {
+      "activity": "9.7.5.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/1025378/000119312512428597/d422963dex994.htm",
+      "opened": "2026-12-28",
+      "headings": [
+        "Interest Rate Risk",
+        "Fixed-rate debt",
+        "Variable-rate debt",
+        "Total",
+        "Fair value"
+      ]
+    },
+    {
+      "activity": "9.7.5.3",
+      "url": "https://www.newyorkfed.org/medialibrary/media/banking/regrept/tfc2inst.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Foreign Exchange Contracts Purchased",
+        "Foreign Exchange Contracts Sold",
+        "Fair Value of Net Options Position",
+        "Foreign Currency Denominated Assets",
+        "Foreign Currency Denominated Liabilities",
+        "Net Overall Position"
+      ]
+    },
+    {
+      "activity": "9.7.5.4",
+      "url": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Buyer Legal Name",
+        "Guarantor",
+        "Buyer Credit Limit Requested",
+        "Payment terms",
+        "Yearly Credit Experience",
+        "Highest Amount Outstanding",
+        "Amount now owing",
+        "Amount past due",
+        "Type of security held"
+      ]
+    },
+    {
+      "activity": "9.7.5.5",
+      "url": "https://filetransfer.nashville.gov/portals/0/sitecontent/Finance/docs/Fuel%20Hedging%20Program/FY17%20Reports/May%202017%20Fuel%20Hedging%20Report.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Contract Settled Difference",
+        "Price X Gallons = Payment",
+        "Total Settlement",
+        "Allocation by User",
+        "Contract Percentage"
+      ]
+    },
+    {
+      "activity": "9.7.5.6",
+      "url": "https://www.sec.gov/Archives/edgar/data/1049502/000119312526449631/R30.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Notional Values of Foreign Exchange Forward Contracts Outstanding",
+        "Designated as cash flow hedging instruments",
+        "Net gains (losses) recognized in OCI, net of tax",
+        "Net gains (losses) reclassified from accumulated OCI",
+        "Derivatives Not Designated as Hedging Instruments"
+      ]
+    },
+    {
+      "activity": "9.7.6",
+      "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1022133/Investigation-Standards-Accessible.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Investigation background",
+        "Summary",
+        "Information obtained",
+        "Conclusions",
+        "Recommendations, such as control improvements",
+        "Loss identified"
+      ]
+    },
+    {
+      "activity": "9.8.1.1",
+      "url": "https://www.sec.gov/Archives/edgar/data/1088005/000122150805000041/auditcomchart.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "General Statement of Purpose",
+        "Audit Committee Composition",
+        "Compensation",
+        "Meetings",
+        "Responsibilities and Authorities",
+        "Regular Reports to the Board",
+        "Selection, Performance and Independence of Independent Auditor",
+        "Engagement of Advisors"
+      ]
+    },
+    {
+      "activity": "9.8.1.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001446210/000112785510000025/cyberexh14_1.htm",
+      "opened": "2026-12-26",
+      "headings": [
+        "Purpose of Code",
+        "Persons Subject to this Code",
+        "Distribution and Commitment",
+        "Compliance with Rules and Regulations",
+        "Conflicts of Interest",
+        "Disclosure in Reports",
+        "Accountability; Waiver of This Code",
+        "Receipt and Agreement of Compliance Notice"
+      ]
+    },
+    {
+      "activity": "9.8.1.3",
+      "url": "https://www.in.gov/sboa/files/Devel-Control-Development-Questionnaire.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "What is the risk identified",
+        "Which component(s) of internal control must be developed",
+        "Who is responsible for developing controls",
+        "Who is responsible for monitoring the progress",
+        "Segregation of Duties",
+        "Communicate Responsibility",
+        "Review Policies",
+        "Procedures",
+        "Position responsible"
+      ]
+    },
+    {
+      "activity": "9.8.1.4",
+      "url": "https://sao.georgia.gov/document/publication/internal-controls-ra-and-ca-template-refresher-1-2017pdf/download",
+      "opened": "2026-12-28",
+      "headings": [
+        "Establishing objectives",
+        "Key Terminology: Risks",
+        "Risk Tolerance",
+        "Inherent Risk",
+        "Likelihood",
+        "Residual Risk",
+        "control activities currently in place"
+      ]
+    },
+    {
+      "activity": "9.8.1.5",
+      "url": "https://sath.nhs.uk/wp-content/uploads/2024/09/141.24-Risk-Appetite-Statement-24-25.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Purpose",
+        "Risk appetite levels and descriptions",
+        "Risk Category",
+        "Risk Appetite Level",
+        "Risk appetite statement",
+        "Upper tolerance level",
+        "Recommendation"
+      ]
+    },
+    {
+      "activity": "9.8.2.1",
+      "url": "https://www.hud.gov/sites/documents/20004appoigh.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Determining Test Objective, Defining the Population, and Defining an Exception",
+        "Determining the Sample Size",
+        "Testing and Evaluating Results",
+        "Work Paper Documentation Needed"
+      ]
+    },
+    {
+      "activity": "9.8.2.2",
+      "url": "https://www.energy.gov/sites/default/files/2020/08/f77/wap_correctiveactionplan_template_Word.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Action Item",
+        "Date Identified",
+        "Status",
+        "Identified Root Cause",
+        "Grantee Resolution Plan",
+        "Identified Milestones/Timeline",
+        "Assigned Personnel",
+        "Monitoring Plan"
+      ]
+    },
+    {
+      "activity": "9.8.3.1",
+      "url": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
+      "opened": "2026-12-28",
+      "headings": [
+        "Obtaining Written Representations",
+        "Acknowledging management's responsibility",
+        "specifying the control criteria",
+        "Stating management's conclusion",
+        "as of a specified date",
+        "all deficiencies in the design or operation of internal control over financial reporting",
+        "Describing any fraud",
+        "Stating whether control deficiencies identified and communicated",
+        "any changes in internal control over financial reporting"
+      ]
+    },
+    {
+      "activity": "9.8.3.2",
+      "url": "https://www.law.cornell.edu/cfr/text/17/229.308",
+      "opened": "2026-12-28",
+      "headings": [
+        "Statement of management's responsibility",
+        "Framework used by management to evaluate",
+        "Management's assessment",
+        "Attestation report of the registered public accounting firm",
+        "Changes in internal control over financial reporting"
+      ]
+    },
+    {
+      "activity": "9.8.3.3",
+      "url": "https://nutanix.com/content/dam/nutanix/documents/certifications/nutanix-cost-governance-soc-3-report-2024.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Independent Service Auditor's Report",
+        "Assertion of Nutanix, Inc.'s Management",
+        "Applicable trust services criteria",
+        "Description of the Boundaries of the System",
+        "Complementary subservice organization controls",
+        "Principal service commitments and system requirements",
+        "Restricted Use"
+      ]
+    },
+    {
+      "activity": "9.8.3.4",
+      "url": "https://budget.nv.gov/uploadedFiles/budgetnvgov/content/IAudits/About/FinancialMgmt/Report%20on%20Internal%20Controls%20Template(1).docx",
+      "opened": "2026-12-28",
+      "headings": [
+        "Internal Control Monitoring and Evaluation",
+        "Management Control Environment",
+        "Revenues and Accounts Receivable",
+        "Purchasing and Expenditures",
+        "Do actual processes match documented procedures",
+        "Weaknesses noted",
+        "corrective actions planned",
+        "Reviewed and approved by the Agency Head"
+      ]
+    },
+    {
+      "activity": "9.9.1.1",
+      "url": "https://www.gov.uk/guidance/large-businesses-publish-your-tax-strategy",
+      "opened": "2026-12-26",
+      "headings": [
+        "How your business manages UK tax risks",
+        "Your business's attitude to tax planning",
+        "The level of risk your business is prepared to accept for UK taxation",
+        "How your business works with HMRC"
+      ]
+    },
+    {
+      "activity": "9.9.1.2",
+      "url": "https://www.irs.gov/pub/irs-prior/f1120w--2022.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Taxable income expected for the tax year",
+        "Tax credits",
+        "Total tax",
+        "Tax shown on the corporation's 2021 tax return",
+        "Installment due dates",
+        "Required installments"
+      ]
+    },
+    {
+      "activity": "9.9.1.3",
+      "url": "https://comptroller.texas.gov/forms/ap-201.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Business Organization Type",
+        "Legal name",
+        "Federal Employer Identification Number (FEIN)",
+        "Contact person for business records",
+        "PLACE OF BUSINESS name and address",
+        "Date that you will begin making sales",
+        "Sole owner",
+        "Sole owner, partner, officer, director or member"
+      ]
+    },
+    {
+      "activity": "9.9.2.1",
+      "url": "https://students.tippie.uiowa.edu/sites/students.tippie.uiowa.edu/files/2024-08/Tax-Memo-Assignment.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Facts Section",
+        "Question/Issue Section",
+        "Law and Findings",
+        "Additional Information Section"
+      ]
+    },
+    {
+      "activity": "9.9.2.2",
+      "url": "https://www.irs.gov/pub/irs-pdf/f941.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Employer identification number (EIN)",
+        "Wages, tips, and other compensation",
+        "Federal income tax withheld",
+        "Total taxes after adjustments and nonrefundable credits",
+        "Total deposits for this quarter",
+        "Balance due",
+        "Sign here"
+      ]
+    },
+    {
+      "activity": "9.9.2.3",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1118.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Schedule A",
+        "Foreign country",
+        "U.S. territory",
+        "gross income",
+        "allocable deductions",
+        "Schedule B",
+        "Part I",
+        "Foreign Taxes Paid",
+        "Deemed Paid",
+        "Date paid, Date accrued",
+        "Attach schedule showing amounts in foreign currency and conversion rate(s) used",
+        "Part II",
+        "Separate Foreign Tax Credit",
+        "Carryover of foreign taxes"
+      ]
+    },
+    {
+      "activity": "9.9.2.4",
+      "url": "https://ocw.mit.edu/courses/15-515-financial-accounting-fall-2003/31bb3401eb780a9507891814d7b39a45_lec10.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Deferred Taxes over Time",
+        "deferred tax liability",
+        "Permanent Differences: Summary",
+        "Tax Deductions from Net Operating Losses (NOL)",
+        "Valuation Allowance",
+        "Changes in Tax Rates",
+        "Disclosure Rules",
+        "Financial Tax Depreciation Deferred"
+      ]
+    },
+    {
+      "activity": "9.9.2.5",
+      "url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+      "opened": "2026-12-28",
+      "headings": [
+        "the total output tax you owe on sales",
+        "the total input tax you’re entitled to claim on business purchases",
+        "each type of adjustment must be recorded as a separate line"
+      ]
+    },
+    {
+      "activity": "9.9.2.6",
+      "url": "https://www.gov.uk/government/publications/help-with-vat-compliance-controls-guidelines-for-compliance-gfc8/vat-reporting-part-7",
+      "opened": "2026-12-26",
+      "headings": [
+        "Organisational unit structure",
+        "Reconciliation checks",
+        "Risk based checks on transactions",
+        "Trend based checks on VAT totals",
+        "VAT return submission"
+      ]
+    },
+    {
+      "activity": "9.9.2.7",
+      "url": "https://webarchive.library.unt.edu/eot2008/20080916231836id_/http://www.irs.gov/pub/irs-utl/form4564.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Request Number",
+        "Subject",
+        "Description of documents requested",
+        "Information Due By",
+        "Name and Title of Requester",
+        "Part 2 - To be Returned by Taxpayer with Reply"
+      ]
+    },
+    {
+      "activity": "9.10.1",
+      "url": "https://fiscaldata.treasury.gov/datasets/treasury-reporting-rates-exchange/treasury-reporting-rates-of-exchange",
+      "opened": "2026-12-26",
+      "headings": [
+        "Country",
+        "Currency",
+        "Exchange Rate",
+        "Record Date",
+        "Amendments"
+      ]
+    },
+    {
+      "activity": "9.10.2",
+      "url": "https://www.alaska.edu/cash/files/Foreign-International%20Wire%20Transfer.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Requested by",
+        "Authorized by",
+        "USD Amount",
+        "Foreign Currency Amount",
+        "Transfer Date",
+        "Vendor/Payee Name",
+        "SWIFT Code",
+        "Additional Info/Reason",
+        "Banner # for wire fee",
+        "U.S. Department of the Treasury OFAC verified"
+      ]
+    },
+    {
+      "activity": "9.10.3",
+      "url": "https://www.treasury.govt.nz/sites/default/files/2024-06/guidelines-management-crown-dept-fx-exposure.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Transaction Exposure Limit (TEL)",
+        "USD Net Cash flow/Bank Balance",
+        "Net Transaction Exposure",
+        "NZD Equivalent",
+        "Instruments",
+        "Internal reporting"
+      ]
+    },
+    {
+      "activity": "9.11.1",
+      "url": "https://tamusa.edu/academics/documents/Restricted-Party-Screening-Request-Form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Screened Persons",
+        "Screened Entity",
+        "Country",
+        "Reason for screening",
+        "Results",
+        "Match found to be a false positive",
+        "Primary Screener",
+        "Secondary Screener"
+      ]
+    },
+    {
+      "activity": "9.11.2",
+      "url": "https://www.utep.edu/research/international-shipping/_Files/docs/International%20Shipment%20Form.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Recipient Information",
+        "Destination Country",
+        "List of all End User(s) Full Name",
+        "Intended End Use",
+        "Complete Item(s) Description",
+        "Export Control Classification Number (ECCN)",
+        "Export Control Office Certification",
+        "Screening Results Clear?"
+      ]
+    },
+    {
+      "activity": "9.11.3",
+      "url": "https://www.customs.gov.mk/content/BTI_Guideline%20for%20aplication%20completed.docx",
+      "opened": "2026-12-26",
+      "headings": [
+        "Customs Nomenclature",
+        "Type of transaction",
+        "Proposed classification",
+        "Detailed description of the goods",
+        "Commercial denomination and additional information",
+        "Samples and other",
+        "BTI issued to other holders",
+        "Date and signature"
+      ]
+    },
+    {
+      "activity": "9.11.4",
+      "url": "https://files.wmich.edu/s3fs-public/2026-06/foreign_travel_summary_explanation_form_1.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Receipt Number",
+        "Expense Type",
+        "Name of Company / Store / Restaurant",
+        "Foreign Currency Amount",
+        "Conversion Rate",
+        "US Dollar Amount"
+      ]
+    },
+    {
+      "activity": "9.11.5",
+      "url": "https://webarchive.library.unt.edu/web/20121018234300id_/http://forms.cbp.gov/pdf/7501_instructions.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Net Quantity in HTS Units",
+        "Entered Value",
+        "Charges (CHGS)",
+        "Relationship",
+        "HTS Rate",
+        "AD/CVD Case Number",
+        "Duty and I.R. Tax",
+        "Other Fee Summary for Block 39",
+        "Total"
+      ]
+    },
+    {
+      "activity": "9.11.6",
+      "url": "https://webarchive.library.unt.edu/web/20121018234300id_/http://forms.cbp.gov/pdf/CBP_Form_3461.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Arrival Date",
+        "Entry Type Code/Name",
+        "Entry Number",
+        "Port",
+        "Single Trans. Bond",
+        "Importer Number",
+        "Carrier Code",
+        "IT/BL/AWB No.",
+        "Description of Merchandise",
+        "Certification",
+        "Entry Rejected, Because"
+      ]
+    },
+    {
+      "activity": "9.11.7",
+      "url": "https://www.cbsa-asfc.gc.ca/publications/forms-formulaires/ci1.pdf",
+      "opened": "2026-12-26",
+      "headings": [
+        "Vendor",
+        "Consignee",
+        "Other references (include purchaser's order No.)",
+        "Transportation: Give mode and place of direct shipment",
+        "Conditions of sale and terms of payment",
+        "Number of packages",
+        "Specification of commodities",
+        "Selling price",
+        "Total weight",
+        "Transportation charges, expenses and insurance"
+      ]
+    },
+    {
+      "activity": "9.11.8",
+      "url": "https://www.trade.gov/usmca-dayone-0",
+      "opened": "2026-12-26",
+      "headings": [
+        "Importer, Exporter or Producer (indicate which is certifier)",
+        "Name and Address of Producer",
+        "Description and Harmonized System Tariff Classification",
+        "Specific Criteria under which the good meets USMCA originating requirements",
+        "Blanket Period",
+        "Authorized Signature and Date"
+      ]
+    },
+    {
+      "activity": "9.11.9",
+      "url": "https://www.gov.uk/guidance/how-to-claim-a-repayment-of-import-duty-and-vat-if-youve-overpaid",
+      "opened": "2026-12-28",
+      "headings": [
+        "Who can apply",
+        "When to apply",
+        "What you need",
+        "for all claims",
+        "For overpayment claims",
+        "For rejected imports claims",
+        "What you'll need: C285 form",
+        "After you've applied"
+      ]
+    },
+    {
+      "activity": "9.11.10",
+      "url": "https://www.idfcfirstbank.com/content/dam/IDFCFirstBank/form-center/trade-and-forex/Letter-of-Credit-Application-new.pdf",
+      "opened": "2026-12-28",
+      "headings": [
+        "Applicant Name",
+        "Beneficiary Name",
+        "Currency",
+        "Amount",
+        "Expiry date",
+        "Latest shipment date",
+        "Available By",
+        "Description of Goods / Services",
+        "Purchase order/Proforma invoice number",
+        "Documents Required"
+      ]
+    }
+  ]
+}

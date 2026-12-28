@@ -15,7 +15,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 
 | Path | Holds |
 |---|---|
-| [`case.ts`](./case.ts) | The check entry and case schemas, and the pure rules: `judge`, `readExit`, `readTlc`, `argvOf` |
+| [`case.ts`](./case.ts) | The check entry and case schemas, and the pure rules: `judge`, `readExit`, `readTlc`, `lineOf`, `memoryNow`, `argvOf` |
 | [`coverage.ts`](./coverage.ts) | `coverage`: every gap between the corpus, the baseline and the tree |
 | [`health.ts`](./health.ts) | `due` (nightly, by hand, and on the push that crosses each 20th merge) and `issuePlan` (one issue per check that did not fire) |
 | [`runner.ts`](./runner.ts) | Effect programs: `loadCorpus`, `readTree`, `applyEdit`, `runCase`, `runCorpus` |
@@ -23,7 +23,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`release.ts`](./release.ts) | The pin's schema and `tagOf` |
 | [`kit.ts`](./kit.ts) | Which check runs from the released kit and which from the branch under test (EE-371): the three checks, the first release that may judge a repository with each, and the argv for one run. Pure |
 | [`cli.ts`](./cli.ts) | The entry point: `canary`, `health`, `due` |
-| [`shard-seconds.ts`](./shard-seconds.ts) | `SHARD_SECONDS`: the seconds each step of `node test.ts` took on one measured GitHub Actions run, which the runner packs its eight shards with. Data, no code. It sits here, not beside the kit's command-line tools, so that the root test runner reading it does not make the top-level `test.ts` an importer of `packages/daedalus/scripts` (EE-361) |
+| [`shard-seconds.ts`](./shard-seconds.ts) | `SHARD_SECONDS`: the seconds each step of `node test.ts` took on the GitHub Actions runs it names, which the runner packs its eight shards with. Data, no code. It sits here, not beside the kit's command-line tools, so that the root test runner reading it does not make the top-level `test.ts` an importer of `packages/daedalus/scripts` (EE-361) |
 | [`read-trace.ts`](./read-trace.ts) | The read trace (EE-504): a preload that records the repository files a Node process reads and the folders it lists, under the step that started it. It patches `node:fs`, the one place outside Effect by necessity. With `DAEDALUS_TRACE_MODULES=1` it also records the modules the process loads, which a requirement's recorded run needs (EE-558, [`runs.ts`](../../scripts/runs.ts)); the step reads leave it off |
 | [`step-reads-map.ts`](./step-reads-map.ts) | The map's pure part (EE-504): its shape, `readsOf` and `selects`, the rule the quick check selects steps by. It imports nothing |
 | [`step-reads.ts`](./step-reads.ts) | Step reads (EE-504): `fold` turns read traces into a map (each path once, each step's read files and listed folders as indexes), `selects` says whether a change selects a step, and the entry point folds, publishes to `refs/daedalus/step-reads` and fetches. CI on main publishes the map after its traced run; the quick check's `--reads` fetches it and selects by it beside its naming rule, which is how CI plans a pull request's run (EE-515) |
@@ -38,11 +38,14 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/runner-at-once-test.ts` tests what cases running at once share and what they do not, with a stand-in process; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/canary-says-why-test.ts` tests that a case that cannot run says what ended it, still fails and runs once, with real processes that are killed; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/moved-files-test.ts` tests a case whose file moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/counted-cases-test.ts` refuses a case that repeats a count of today's tree, because a released kit runs it on trees whose counts have moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
 
 The canary runs four cases at once and prints them in the corpus's order. Cases share git's list of worktrees and the download of the TLC jar, so those are taken one at a time. Each TLC run has its own temporary folder, because TLC unpacks its standard modules there under fixed names ([`tlcArgs` in case.ts](./case.ts)).
+
+A case that cannot run fails, is run once, and says why on its own line, before what the check printed: the signal that ended it or its exit code, the machine's free memory just after, and how many processes the kernel has ended for want of memory since the machine started (`lineOf` and `memoryNow` in [case.ts](./case.ts)). A count above 0 on a fresh runner means memory ran out; a signal with a count of 0 means something else stopped the check.
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
 
