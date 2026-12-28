@@ -4,7 +4,6 @@
 import { e11_4_2 } from "./element.ts";
 import { planTheNoticesRule } from "./someone-to-tell.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E11_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -14,6 +13,5 @@ export const program = process(e11_4_2, {
   activities: {},
   unplaced: [planTheNoticesRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E11_1_1] },
   writes: [DecisionRecord, Obligation, Handoff],
 });

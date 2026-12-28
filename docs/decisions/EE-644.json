@@ -1,0 +1,25 @@
+{
+  "id": "EE-644",
+  "date": "2026-12-27",
+  "decision": "When a person says no, Naive keeps the no and the reason, and asks again only when something it was based on changes, or on a day the person names. The agents added how it is held, and the question put to Torian did not name these: a change that leaves the question word for word as it was asks nobody; no model is asked to write the record again while nothing it reads has changed; the next run says who said no, when and why instead of asking; and a person who changes their mind runs the step again, which asks at once. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 as question 16: \"When you say no: should Naive keep your no and your reason, and ask again only when something it was based on changes, or on a day you name? Today it asks again on the next run.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). A no that writes no record left nothing behind, so every later run worked the same record out and asked the same person the same thing. External Relationships met it on 12.2.1.1.",
+  "status": "in-force",
+  "related": [
+    "EE-582",
+    "EE-583",
+    "EE-645"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A person who said no is asked the same question again though nothing it was based on changed and no day they named has come.",
+    "owner": "F-master"
+  }
+}

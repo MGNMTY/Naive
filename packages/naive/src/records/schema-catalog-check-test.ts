@@ -37,6 +37,10 @@ const git = (cwd: string, args: readonly string[]): string => {
   return r.stdout;
 };
 
+/** Main's own schema files, listed by git itself, so a branch that adds a record type is still compared with all of main. */
+const mainSchemaFiles = (): string[] =>
+  git(root, ["ls-tree", "--name-only", BASE_REF, `${SCHEMA_DIR}/`]).split("\n").map((f) => f.slice(SCHEMA_DIR.length + 1)).filter((f) => f.endsWith(".schema.json")).sort();
+
 /** A throwaway git repository holding copies of the real record schemas, committed once as its "main". */
 function scratchRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "schema-catalog-"));
@@ -71,12 +75,12 @@ test("readRecordSchemaCatalog reads every real record schema in the working tree
   assert.deepEqual(here.map((s) => s.type).sort(), files.map((f) => f.replace(/\.schema\.json$/, "")).sort());
   for (const s of here) assert.ok(Number.isInteger(s.version) && s.version >= 1, `${s.type} has a version`);
   const main = await settle(readRecordSchemaCatalog(root, BASE_REF));
-  assert.equal(main.length, files.length, "main's copies are read from the git ref, not from the working tree");
+  assert.deepEqual(main.map((s) => `${s.type}.schema.json`).sort(), mainSchemaFiles(), "main's copies are read from the git ref, not from the working tree");
 });
 
 test("runSchemaCatalogCheck runs checkSchemaCatalog over the real record schemas against main's copies and passes on main", async () => {
   const run = await settle(runSchemaCatalogCheck(root));
-  assert.equal(run.checked, realSchemaFiles().length, "every real record schema is compared");
+  assert.equal(run.checked, mainSchemaFiles().length, "every real record schema on main is compared");
   assert.deepEqual(run.errors, []);
   assert.equal(run.ok, true);
 });
