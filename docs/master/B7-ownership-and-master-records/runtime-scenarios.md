@@ -211,7 +211,7 @@ Failure paths are the three bug traces, each a different fourth state after the 
 
 End state: the history holds versions 1 and 2. The `competitor` table holds two rows for `rival`, the periods [day 1, day 2) saying `a` and [day 2, open) saying `b`, so every day from day 1 is covered once. The founder sees `b`. The route `competitor` is open.
 
-Built or waiting: the statements that close the earlier period and open the next are built ([`datedCopyStatements`](../../../packages/naive/src/store/postgres/shape/table-from-schema.ts)), and [its test](../../../packages/naive/src/store/postgres/shape/table-from-schema-test.ts) reads them as text. The database they run in, `change` and the trigger on `version` are not built on main (owner F-master), so no run of this path on a real Postgres stands on main. Reading the record as it stood on day 1 through the record store, and dating a write to a day other than the day it is written, are the two gaps [section 4.8](README.md#48-a-master-record-keeps-the-period-each-version-held) names.
+Built or waiting: every step above is built, and [`dated-test.ts`](../../../packages/naive/src/store/postgres/shape/dated-test.ts) runs the same path on a real Postgres: the later version closes the earlier period, yesterday still reads as the first value, and the database refuses an overlapping row. Reading the record as it stood on day 1 through the record store, and dating a write to a day other than the day it is written, are the two gaps [section 4.8](README.md#48-a-master-record-keeps-the-period-each-version-held) names.
 
 ## Model checks moved out of the README
 
