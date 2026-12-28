@@ -225,6 +225,7 @@ An edit to a section bound to `venture.json` goes through the view of the ventur
 A question a person edited is left on the page by the next render, including when the decision record has moved. `folders-test.ts` tests that a drafted question is kept.
 
 Not built: keeping a person's attempted answer to a question anywhere but their editor and git. `folders-read-test.ts` tests it on the coaching example.
+`folders-read-late-test.ts` runs that test again with everything the watch prints held back 15 seconds.
 
 ## The rules a person's agents read
 
