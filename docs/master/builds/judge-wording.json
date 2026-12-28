@@ -6,9 +6,10 @@
   "five_step": "2026-12-26-judge-wording",
   "decisions": [
     "EE-340",
-    "EE-545"
+    "EE-545",
+    "EE-698"
   ],
-  "no_design": "It moves one function to the file that defines the error it describes, and changes no behavior.",
+  "no_design": "It moves one function to the file that defines the error it describes, and changes no behavior. The code was written before the first commit was made, so the order of the commits does not show that the failing test came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
