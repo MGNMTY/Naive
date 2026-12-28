@@ -6,7 +6,6 @@ import { planForPreventiveMaintenanceRule } from "./4.3.1.5-plan-for-preventive-
 import { requestUnplannedMaintenanceRule } from "./4.3.1.6-request-unplanned-maintenance/request-unplanned-maintenance.ts";
 import { requestUnplannedMaintenanceCheckCitationsRule } from "./build-equipment-failed.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e4_3_1, {
@@ -59,6 +58,5 @@ export const program = process(e4_3_1, {
   },
   unplaced: [requestUnplannedMaintenanceCheckCitationsRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E4_1_1] },
   writes: [DecisionRecord],
 });
