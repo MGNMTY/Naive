@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/interfaces/README.md",
-  "anchor": "49236eb3909b8890",
-  "owner": "F-master",
-  "text": "For such a business `naive decisions`, `naive decide <id>`, `naive <record> read` and `naive <record> write --as person --by <you>` reach Postgres too ([`cli/records-on-postgres.ts`](./cli/records-on-postgres.ts)), and `--by` takes your id, your name or your first name, as in a folder. The other record commands are not built there, and each says so instead of changing the folder."
-}
