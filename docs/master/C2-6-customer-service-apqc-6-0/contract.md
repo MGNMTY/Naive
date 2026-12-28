@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a section of its owner's master record; transactional data is one file per instance in its owner's folder (B7). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a record of its own under its owner; transactional data is one file per instance in its owner's folder (B7). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Data | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|---|
@@ -26,7 +28,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 
 The six rows marked not built are the records agreed on 2026-12-26 (EE-615). The process tables and the contract table of section 13 follow the code, so they do not show them yet. Those tables also still say `help-article`, which means a knowledge-article marked for customers or the public (EE-611).
 
-Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so the owner at level 1 holds a folder, not a master record. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
+Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so each is one file per instance in a folder named after the type. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
 
 ## 5. The level 1 boundary
 
@@ -114,7 +116,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | help-article | 6.2.2.4 and 6.2.3.4 output; read by 6.2.2, 6.2.3, 6.5.1 | 6.2 (writers 6.2.2.4, 6.2.3.4) | new record type, the KCS shape of knowledge-article (issue, environment, cause, resolution) with audience customer or public, on the shared document lifecycle; a keyed section of the customer service contacts master record; the element 6.2.2.4 is APQC, so no membership test | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-611: no new record type, the answer is a knowledge-article, which Capabilities owns |
+| N1 | help-article | 6.2.2.4 and 6.2.3.4 output; read by 6.2.2, 6.2.3, 6.5.1 | 6.2 (writers 6.2.2.4, 6.2.3.4) | new record type, the KCS shape of knowledge-article (issue, environment, cause, resolution) with audience customer or public, on the shared document lifecycle; a record of its own; the element 6.2.2.4 is APQC, so no membership test | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-611: no new record type, the answer is a knowledge-article, which Capabilities owns |
 | N2 | product-registration | 6.3.1 output; read by 6.3.2, 6.4.3 | 6.3 (writer 6.3.1) | new record type, used only when a business sells registrable units (E5); until then 6.3.1 does not run | dormant until 2026-12-26; accepted then as a record of its own (EE-615); design only, code not built |
 | N3 | support-case, support-policy, return-authorisation fields | 6.1, 6.2, 6.3, 6.5 | the type's owner | widen existing types: support-case kind service, cluster, fraud finding (a warranty claim and a quality score are records of their own, EE-615); support-policy sections requirements, experience, integrations, warranty terms, frequent line, targets per segment; return disposition, on each returned item (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 

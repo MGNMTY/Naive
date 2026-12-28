@@ -6,9 +6,10 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
-    "EE-546"
+    "EE-546",
+    "EE-698"
   ],
-  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files. Nor was he told these: what kind of decision a record type is now holds an AI's change to it here as on files, also in a business that listed nothing, and a type that no route leads to waits too, where on files an AI cannot write it at all. Somebody who may write a kind of record and not approve it waits as an AI does: Torian agreed to that on 2026-12-27, asked about contracts (message cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). He was not told that it holds for every kind of record whose AI changes wait because of what the record is, nor that such a person cannot take one back either. The code was written before this specification: Torian agreed on 2026-12-26 that it may merge so, as long as that is said openly. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed on 2026-12-26 that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. Rules were added to this specification after that. Torian was shown them as a list on 2026-12-27 and agreed to all of them, on the card that `agreed_by` names: an AI's change to a record that is a founder's decision waits, also in a business that listed none; the business may hand a kind of decision to somebody else, except those only a founder may make; a move no lifecycle has is refused for a person too; a process keeps working on its own proposal until a person changes it or is asked about it; any change an AI makes to a live worker, permission, signing key or connection waits; and somebody who may write a kind of record and not approve it waits as an AI does. Torian was not told that a database that already exists does not get the new tables by itself, nor that a type no route leads to waits here, where on files an AI cannot write it at all. The code was written before this specification. On 2026-12-26 Torian was asked whether three repairs to Postgres may merge although their specifications were written after the code, each saying so openly, and his answer was yes (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). That covers specifications written after their code. It says nothing of tests written after their code. On 2026-12-28 Torian agreed that work whose code came before its failing test may merge when its record says so (cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ, EE-698). This is such work. own-draft-on-postgres-test.ts was written after its code. For colleague-waits-test.ts it is not shown which was written first. Without the code, one of the two cases of the first fails, and five of the six of the second. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -115,12 +116,12 @@
       "packages/naive/src/store/postgres/colleague-waits-test.ts",
       "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
     ],
-    "skeleton": "b2865df98f1a132a01839c3328182e8b491d53f3",
+    "skeleton": "20f0ae154f569be0e7e7850182dcf349bb34772d",
     "frozen": [
       "packages/naive/src/store/postgres/person-moves-test.ts",
       "packages/naive/src/store/postgres/colleague-waits-test.ts",
       "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826LtmAPpqY3BjubA9wmcPy"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Tyt3JUd6GFy2JVhDHNa3Sy"
   }
 }

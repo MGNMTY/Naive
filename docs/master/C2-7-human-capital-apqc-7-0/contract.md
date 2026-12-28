@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. Five points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | people | 7.2.4.3, 7.3.1.2, 7.6.1, 7.6.2.1, 7.6.2.2, 7.6.2.3, 7.6.3.1, 7.7.3 | 7.0 | 7.0 | people.json, section |
@@ -32,7 +34,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
 
-Master record file names are drafted from each group's head noun (person confirms); 7.0 keeps today's name people.json. 7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
+7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
 
 Three more records are not in the table: a benefit claim (7.5.2.3), the help given to a leaver (7.6.2.4) and each support program (7.5.3), which has a record of its own apart from the compensation plan (EE-615). They are not built, so the writers above still show 7.5.3 on the compensation plan.
 

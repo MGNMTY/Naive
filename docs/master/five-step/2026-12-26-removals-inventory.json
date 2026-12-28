@@ -22,6 +22,21 @@
       "paths": "packages/naive/src/terms/bypass-guard-test.ts",
       "verdict": "keep",
       "why": "Lists the check among the files that name nouns without going through the term engine, as that test asks."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/seed-removals.json",
+      "verdict": "add",
+      "why": "A right and a wrong list for the canary, which asks every check for both."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "Names the check, so the canary runs its two cases."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Lists the check among the rules, as the rule registry's test asks of every check the canary runs."
     }
   ]
 }
