@@ -454,25 +454,38 @@ export async function runWorkflow(dir: string, key: string, { role, harness = en
       if (a) yield* complete(s.id, a);
     }
     const id = yield* Flow.execute(payload, { discard: true });
-    const woken = new Set<string>();
+    const woken = new Set<string>(), handed = new Set<string>();
+    let roused = false;
     while (true) {
       const polled = yield* Flow.poll(id);
       if (Option.isNone(polled)) { yield* Effect.sleep(5); continue; }
       if (polled.value._tag === "Complete") return yield* polled.value.exit;
-      // Suspended: the run waits on a person, or it is being replayed from an answer just given, because the engine
-      // reports the suspension as soon as it interrupts the run to wake it. A step whose decision is answered is no
-      // wait point (answer first), so that reading is the replay, and the run is given the time to finish it.
+      // Suspended, and what the engine reports may be an old reply: on sqlite the reply outlives the process that
+      // suspended, and on any engine a run just given an answer reads as suspended until its replay has begun. The body
+      // names its question in `waiting` before it suspends, so a run with no question named has not been replayed here.
+      // It is woken once, because nothing wakes a run whose person has not answered, and then read again.
       const w = waiting;
-      if (w && (yield* answerOf(dir, w.decision))) { yield* Effect.sleep(5); continue; }
-      // A caller that can answer without a new process is given the chance, once per step, and their answer
-      // completes the wait point, which the engine takes as the signal to carry the run on.
-      if (w && onWait && !woken.has(w.step)) {
+      if (!w) {
+        if (roused) return yield* new CannotRun({ message: `run ${run} of ${key} suspended and no step says why: nothing was recorded` });
+        roused = true;
+        yield* Flow.resume(id);
+        continue;
+      }
+      // Answered already: the answer completes the wait point, which the engine takes as the signal to carry the run
+      // on, and the run is given the time to do it. It is completed here even when the answer was given elsewhere,
+      // because it may have landed after the body looked for it, and then nobody else hands it over.
+      const a = yield* answerOf(dir, w.decision);
+      if (a) {
+        if (!handed.has(w.step)) { handed.add(w.step); yield* complete(w.step, a); }
+        yield* Effect.sleep(5);
+        continue;
+      }
+      // A caller that can answer without a new process is given the chance, once per step.
+      if (onWait && !woken.has(w.step)) {
         woken.add(w.step);
         yield* Effect.sync(() => onWait(w));
-        const a = yield* answerOf(dir, w.decision);
-        if (a) { yield* complete(w.step, a); continue; }
+        continue;
       }
-      if (!w) return yield* new CannotRun({ message: `run ${run} of ${key} suspended and no step says why: nothing was recorded` });
       return w;
     }
   });
