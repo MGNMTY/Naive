@@ -241,9 +241,9 @@ export const readWorks = Effect.fn("catchUp.readWorks")(function* (root: string,
   }));
 });
 
-/** One run of the gate for a pull request, or for work that has none yet, given as the pull request it will be with the
- *  number 0: reads GitHub and the excused list, and derives the overlap list and the
- *  verdict. The body is read from GitHub at the run, so a run started by a body edit reads the edited body. */
+/** One run of the gate: reads GitHub and the excused list, and derives the overlap list and the verdict. Given a number, it
+ *  reads that pull request's body from GitHub at the run, so a run started by a body edit reads the edited body. Given the
+ *  pull request itself, it judges the body and the commit it holds, which GitHub may not have yet; its number is 0 while it has none. */
 export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, work: number | Pull) {
   const pulls = yield* readPulls(root, repo);
   const pr = typeof work === "number" ? work : work.number;

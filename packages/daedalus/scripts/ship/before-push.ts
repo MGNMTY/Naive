@@ -15,7 +15,7 @@
 //
 // It takes nothing from GitHub's own checks, and it writes one thing there, the text of the pull request. The verifier's
 // instructions, the shape of its answer and the rule that decides on it are read from main, where GitHub reads them.
-// What it does not stop: a pull request marked ready by hand on a head that never passed.
+// What it does not stop: a pull request opened ready, or marked ready by hand, on a head that never passed.
 // The order of events is modeled in docs/master/daedalus/models/before-push.
 
 import { createHash } from "node:crypto";

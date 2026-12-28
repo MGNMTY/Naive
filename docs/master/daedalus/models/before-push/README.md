@@ -14,7 +14,7 @@ When a commit may go up to a pull request (EE-763). The author changes the commi
 
 Run one with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/before-push design.cfg`.
 
-[`BeforePush.tla`](BeforePush.tla) is stricter than the code in one place. It asks again at every push, and the hook on a plain `git push` accepts a pass up to half an hour old. A pull request that opens inside that half hour is caught by GitHub's own check. The model leaves out a pull request marked ready by hand on a head that never passed.
+[`BeforePush.tla`](BeforePush.tla) is stricter than the code in one place. It asks again at every push, and the hook on a plain `git push` accepts a pass up to half an hour old. A pull request that opens inside that half hour is caught by GitHub's own check. The model leaves out a pull request opened ready, or marked ready by hand, on a head that never passed.
 
 | Action | Code |
 |---|---|
