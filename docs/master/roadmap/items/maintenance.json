@@ -120,6 +120,7 @@
     "web-search-design",
     "request-names",
     "step-times-kept-up",
+    "canary-own-machine",
     "request-due-day",
     "levels-shown",
     "outside-tool-design",
@@ -138,6 +139,7 @@
     "person-moves-on-postgres",
     "signed-on-postgres",
     "postgres-18",
+    "read-back-test-waits",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
@@ -152,6 +154,7 @@
     "done-report",
     "record-obligations-baseline",
     "people-list-keeps-a-founder",
+    "people-founder-on-postgres",
     "removals-inventory",
     "document-sources",
     "records-and-documents"
