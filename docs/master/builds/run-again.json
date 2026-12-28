@@ -5,9 +5,11 @@
   ],
   "five_step": "2026-12-26-runs-again",
   "decisions": [
-    "EE-543"
+    "EE-543",
+    "EE-698"
   ],
   "design": "packages/naive/src/engine/program/rerun.design.ts",
+  "code_came_first": "The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [
