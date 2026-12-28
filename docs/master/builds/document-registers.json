@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-567",
+    "EE-698",
     "EE-706"
   ],
-  "no_design": "It adds no part of its own: each register writes down what a function's documents must hold and which record field holds it, and the check that is on main since EE-616 compares that with the record schemas. This record was written after the work: the registers came first, and the skeleton commit was made after them. Torian agreed to that on 2026-12-26, in the message agreed_by names (EE-706). It covers the register file of each function (packages/naive/src/functions/<function>/document-contents.json), in whichever pull request that file lands, and nothing else those pull requests carry. The fields a register's pull request adds to record types were agreed apart, in the same message (EE-706). Registers that landed under this record: none before this one.",
+  "no_design": "It adds no part of its own: each register writes down what a function's documents must hold and which record field holds it, and the check that is on main since EE-616 compares that with the record schemas. This record was written after the work: the registers came first, and the skeleton commit was made after them. Torian agreed to that on 2026-12-26, in the message agreed_by names (EE-706). It covers the register file of each function (packages/naive/src/functions/<function>/document-contents.json), in whichever pull request that file lands, and nothing else those pull requests carry. The fields a register's pull request adds to record types were agreed apart, in the same message (EE-706), and were written before it. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698). Registers that landed under this record: Risk and Compliance.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -45,7 +46,7 @@
     "acceptance": [
       "packages/naive/src/checks/document-registers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "91e5213a149df6e9e33b3c600ef4995542397460",
     "frozen": [
       "packages/naive/src/checks/document-registers-test.ts"
     ],
