@@ -55,7 +55,8 @@ export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", Kit
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
-export type Result = { ok: boolean, output: string, ms: number };
+/** `ended` says how a step that failed came to its end, when that isn't plain from what it printed. */
+export type Result = { ok: boolean, output: string, ms: number, ended?: string };
 
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
@@ -78,6 +79,7 @@ export const steps: Step[] = [
   ["check-string-references: handles and titles count none, each string kind counts one, one more of any kind than the baseline fails, and the baseline holds today's counts exactly", "node", ["packages/naive/src/checks/check-string-references-test.ts"]],
   ["record references: every reference the example businesses make points at a record that is there, or is listed in record-references.json, which only shrinks (check-record-references.ts)", "node", ["packages/naive/src/checks/check-record-references.ts"]],
   ["check-record-references: for every reference that names the check, a value that points at nothing is caught and one that points at a record passes, taken from the data model and the schemas; a type in another system and a reference nothing resolves are said, never passed", "node", ["packages/naive/src/checks/check-record-references-test.ts"]],
+  ["check-record-references by place: the same business gives the same words in a folder and in a real Postgres; a record taken back, a waiting draft and another business's record are not held; a type the person may not read is said to be unseen, never missing; a nested business is never read as its parent's (EE-546)", "node", ["packages/naive/src/checks/check-record-references-places-test.ts"]],
   ["program places: a record type a program's guards, checks and tasks name is an imported type; the routes still written as strings are listed by process and place, never more (check-program-places.ts, EE-483)", "node", ["packages/naive/src/checks/check-program-places.ts"]],
   ["check-program-places: the string pull request 1458 wrote fails and names the type to import, a constant hides nothing, a one-word route counts only where a place goes, fixing one string makes no room for another, and a file's move keeps its entries", "node", ["packages/naive/src/checks/check-program-places-test.ts"]],
   ["request names: a request a function raises is named after the record wanted and what it is about, by requestIdFor, never by a model; the other names are listed by process, never more (check-request-names.ts, EE-609)", "node", ["packages/naive/src/checks/check-request-names.ts"]],
@@ -227,6 +229,8 @@ export const steps: Step[] = [
   ["the check on quoted messages: one changed word, an unopened message or no words of a person fails, and a verdict with only quotes left waits for the comparison whichever comes first (EE-661, Quotes.tla)", "node", ["packages/daedalus/scripts/ship/quotes-test.ts"]],
   ["the verifier leaves only a changed decision record to the check on quotes: a build record that names its agreement never waits, and a record that quotes a person always does (EE-661)", "node", ["packages/daedalus/scripts/ship/quotes-left-test.ts"]],
   ["the history of merged builds the verifier gets: every commit of the pull request a changed record names, read only, and a record's text never reaches a shell command", "node", ["packages/daedalus/scripts/ship/builds-history-test.ts"]],
+  ["the check on quoted messages reads a choice on a card: only the option the person chose counts, and a card a Claude closed never does (EE-661)", "node", ["packages/daedalus/scripts/ship/quotes-card-test.ts"]],
+  ["main tests once: a push to main skips the suite only when the merge queue passed every commit it brings, and no answer runs it (EE-759)", "node", ["packages/daedalus/scripts/ship/queue-passed-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
@@ -239,6 +243,8 @@ export const steps: Step[] = [
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the lost sentences gate: a sentence a pull request takes out of a view is named under Lost sentences with a reason that holds, a page split word for word owes nothing, a failed read exits 2 (D11, LS-1 to LS-8)", "node", ["packages/daedalus/src/checks/check-lost-sentences-test.ts"]],
   ["the lost sentences gate reads every partition's views, the kernel's included (EE-497)", "node", ["packages/daedalus/src/checks/lost-sentences-partitions-test.ts"]],
+  ["the catch-up gate reads every partition's views (EE-497)", "node", ["packages/daedalus/scripts/catch-up-partitions-test.ts"]],
+  ["the only-shrinks check: a pull request brings no new open question and no new not-built line, clearing one makes no room for another, and a branch keeps what it held before the answer (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
   ["the preflight: a change takes back nothing main holds without saying so, on a pull request and in the merge queue: a decision in force goes only with a successor, and a commit written from an old working tree fails (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-lost-test.ts"]],
@@ -267,6 +273,7 @@ export const steps: Step[] = [
   ["the loop loses no start: a program that stops part way is recorded failed and asked about, over the real runner (EE-183)", "node", ["packages/naive/src/engine/loop-outcome-test.ts"]],
   ["the loop starts no program twice: one killed by a signal is settled by the run log, over the real runner (EE-183)", "node", ["packages/naive/src/engine/loop-killed-test.ts"]],
   ["the site's words before the site: gap report, one decision per element, a person's choice writes the record, the copy gate (EE-216)", "node", ["packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts"]],
+  ["the reason shown for skipping approval of a site's words is one the person gave, never an agent's that stands on the decision (EE-216, EE-031)", "node", ["packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"]],
   ["the record type catalog's pure rules: the schema, the data-model entry, the merge and each refusal", "node", ["packages/naive/src/records/record-catalog-test.ts"]],
   ["the registry check: a new file a registry must cover fails until the registry names it, by path, by file name or by the registry's own checker (D11, EE-346)", "node", ["packages/daedalus/scripts/check-registries-test.ts"]],
   ["strategy document fields: the markets a unit serves, what drives a metric, and which stage of a customer journey matters and how it feels are taken in their shape and refused in any other", "node", ["packages/naive/src/records/strategy-document-fields-test.ts"]],
@@ -299,6 +306,7 @@ export const steps: Step[] = [
   ["two people moving one record at once: a finished record stays finished, the later write is refused, and a killed write leaves a state the table has", "node", ["packages/naive/src/interfaces/tests/record-race-test.ts"]],
   ["two people moving one connection, worker or permission at once: what a person ended stays ended", "node", ["packages/naive/src/interfaces/tests/door-race-test.ts"]],
   ["two commands changing one record at once, outside the router: a goal, the target, exit criteria, the phase, a publication, an artifact, a field's visibility and a page keep both changes, or the later one is refused", "node", ["packages/naive/src/interfaces/tests/writer-race-test.ts"]],
+  ["one request per missing record: a second ask for a request joins the first, which keeps who asked and for what, and the element that joined is met by it (EE-345)", "node", ["packages/naive/src/interfaces/tests/request-join-test.ts"]],
   ["naive process: a founder starts a process, reads every question in words and answers it by flags or at the terminal; a stranger, an agent, a wrong field, a no without a reason and a second answer are refused and leave the question as it was", "node", ["packages/naive/src/interfaces/tests/process-test.ts"]],
   ["what a run lacks (EE-544): the real 1.1.1 on an empty business asks a person for each record nobody makes and for the AI model it cannot use, with the exact reason, and goes on once they answer", "node", ["packages/naive/src/interfaces/tests/process-lacks-test.ts"]],
   ["The force on `version` (EE-546): the owner's own connection obeys the policies, so it reads no business record, counts no hidden row and rewrites nothing, while the engine still reads what it must; and what the force does not stop", "node", ["packages/naive/src/store/postgres/forced-test.ts"]],
@@ -323,12 +331,16 @@ export const steps: Step[] = [
   ["packages/naive/src/store/postgres/person-moves.json matches the kinds (regenerate with node packages/naive/importers/person-moves.ts)", "node", ["packages/naive/importers/person-moves.ts", "--check"]],
   ["A business on Postgres keeps a founder on its list of people: a list that names none is refused as a version, as a draft and in the words of a yes, on a real Postgres", "node", ["packages/naive/src/store/postgres/people-founder-rows-test.ts"]],
   ["Process 1.1.1 on a real Postgres (HP-3, EE-546): it waits on what only a person can say, an assistant and a stranger cannot answer, and a program killed or cut off from its database leaves one record and goes on", "node", ["packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts"]],
+  ["program held chain on a real Postgres: two tasks fill one draft, the person is asked once for the whole of it, and what was built on it goes live with it (B15 8.13, EE-546)", "node", ["packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"]],
   ["program ask first on a real Postgres: nothing is in the database until the person answers, their yes writes it once as them, and a no leaves nothing (EE-582)", "node", ["packages/naive/src/interfaces/tests/ask-first-on-postgres-test.ts"]],
   ["a record type the business approves itself, on a real Postgres: the run asks once for the yes, and a no leaves nothing (B15 8.13)", "node", ["packages/naive/src/interfaces/tests/gated-writes-on-postgres-test.ts"]],
   ["Process 1.1.1 when its database is cut off at every stage, or stays away (HP-3, EE-546): each answer is kept once, and the program says why it stopped", "node", ["packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/lost-database-test.ts"]],
+  ["The job engine holds its places again within eight seconds, or ends, when a real Postgres cuts its connection and the one opened in its place fails too (HP-3, EE-546)", "node", ["packages/naive/src/store/postgres/lock-lost-twice-test.ts"]],
   ["Process 1.1.1 leaves the same records on a folder and on Postgres (HP-6, EE-546)", "node", ["packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts"]],
   ["naive process on Postgres looks for no business folder: the key says which business it is, and the message is about the database", "node", ["packages/naive/src/interfaces/tests/process-on-postgres-test.ts"]],
   ["A question in a harness (EE-554): it opens as a link in the harness's own window, from a folder and from Postgres, and nothing the harness says counts as the person's answer", "node", ["packages/naive/src/interfaces/tests/ask-in-harness-test.ts"]],
+  ["A link nobody opens (EE-554, H-17): the call that put it ends, the next one is answered, and the server ends when the harness leaves", "node", ["packages/naive/src/interfaces/tests/held-call-test.ts"]],
+  ["A link nobody opens, on a business on Postgres (EE-554, H-17): the same two cases over a real local Postgres", "node", ["packages/naive/src/interfaces/tests/held-call-on-postgres-test.ts"]],
   ["one record two processes lack is asked for once, the code either process shows answers it, both go on, and a second answer never writes over the first (EE-544)", "node", ["packages/naive/src/interfaces/tests/shared-question-test.ts"]],
   ["A record type's table, worked out from its schema (EE-546): every field becomes a column or waits in rest, and two rows for one record can never cover the same day", "node", ["packages/naive/src/store/postgres/shape/table-from-schema-test.ts"]],
   ["Naive's own search (EE-547): the real 1.1.1 searches on Exa or the service the founder chose, says why when it cannot, keeps only pages Naive opened as proof, and refuses the links a harness found by itself", "node", ["packages/naive/src/interfaces/tests/process-search-test.ts"]],
@@ -478,6 +490,7 @@ export const steps: Step[] = [
   ["check-capabilities breaks on copies: one case per rule, in the registry, the phase data and the program keys", "node", ["packages/naive/src/checks/check-capabilities-test.ts"]],
   ["the target architecture end to end on a venture made with init-venture: an agent proposes parts and cannot accept one by the command or by writing accepted_by through the router, a person's accept and mentura's decide and merge land the part accepted in their name, a St. Gallen block adopted and a wrong-slot adoption refused, a product target nested under the business target, and naive target show printing it (EE-266)", "node", ["packages/naive/src/interfaces/tests/target-test.ts"]],
   ["a value an agent wrote never shows as accepted by the founder: two parts of a target under one id are refused at the door for an agent, a person and a held draft, and a target already holding two is read as neither until a person settles it (B11 AcceptedByPerson)", "node", ["packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"]],
+  ["a merged decision's part is the acceptance of the person who merges: whatever a candidate brings, the parts it changes carry the merge's own stamp and the rest keep theirs, an id used twice writes nothing, and a role under a grant never changes an accepted part (B11 AcceptedByPerson)", "node", ["packages/naive/src/interfaces/tests/target-merge-test.ts"]],
   ["the first door end to end: naive capture resolve marks an idea resolved into a business by a person, refuses a missing person, an acting agent, a stranger, a business outside the workspace and a rerun, and an override with a reason keeps the earlier resolution and is recorded in provenance (EE-271)", "node", ["packages/naive/src/interfaces/tests/capture-resolve-test.ts"]],
   ["the default start: a business with no type lists strategy and products only, need-now suggests the rest, and every typed start keeps its departments (EE-270)", "node", ["packages/naive/src/engine/default-start-test.ts"]],
   ["naive sandbox: Claude Code and Codex settings that deny direct writes to a business's records and allow the naive MCP server, as a worker when named", "node", ["packages/naive/src/engine/harness-sandbox-test.ts"]],
@@ -490,6 +503,8 @@ export const steps: Step[] = [
   ["the gap kind on the one machine every node kind runs and the baseline rules: the table held to kindProblems, every state by event by actor through step, only a person's decision leaves open, changing the target needs a reason, target_changed absorbing, met reopening only on differing evidence, differed counting the readings that did not match, the state a decision and the evidence give, and what counts as a match (EE-267, EE-269, EE-300)", "node", ["packages/naive/src/engine/gap-state-test.ts"]],
   ["the baseline and the gap end to end on a venture made with init-venture: accepted parts met, open (differs) and open (unknown) from cited evidence, only parts the Discovery gate reads blocking, naive target gap --propose filing change-the-thing and change-the-target drafted by strategy-agent and a rerun filing nothing, only a person deciding, change-the-target clearing the block only with a reason, change-the-thing clearing it once the evidence matches, and the strategy/target/gap route (EE-267, EE-269)", "node", ["packages/naive/src/interfaces/tests/gap-test.ts"]],
   ["a changed target carries the person's own reason: an agent's reason, an accepted draft's and another person's leave the gap open and blocking, the person's own closes it, said when deciding, said again after the agent or written before, and an older decision is read from the versions the log names (EE-269)", "node", ["packages/naive/src/interfaces/tests/gap-reason-test.ts"]],
+  ["each reason on a decision says who gave it: Naive writes the name, an agent cannot make its reason a person's, and an approval, a write through the router and a rollback keep it (EE-031, EE-683)", "node", ["packages/naive/src/interfaces/tests/reason-giver-test.ts"]],
+  ["on Postgres too each reason on a decision says who gave it, whatever a run or a person sent (EE-031, EE-683)", "node", ["packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"]],
   ["gated gaps block the phase change on a venture made with init-venture: no target and an unaccepted part hold nothing, an ungated open gap never blocks, a gated open gap refuses naive phase naming the part and its decision, phase-gate and its route list it, a person's --override passes and is recorded, and a person's change-the-target with a reason lets the move pass (EE-269)", "node", ["packages/naive/src/interfaces/tests/gap-phase-test.ts"]],
   ["borrowed parts, the pure half: empty slots are the sub-matrices a block fills that no accepted part fills, the short list drops a block that conflicts with an adopted one from either side and, in turn, one that requires a block neither adopted nor listed, an empty slot with nothing left is still listed, the request sends the redacted original parts, and the answers are read at 0.7 and 0.3 (EE-268)", "node", ["packages/naive/src/engine/borrowed-parts-test.ts"]],
   ["borrowed parts end to end on a venture made with init-venture with a stand-in judge: nothing ranked before the maker's own part, the catalog order with why and nothing filed with no consent and with no judge, the judge ranking the short list, --propose filing target-borrow-business-model with adopted parts as candidates and a rerun filing nothing, an agent's accept refused, a person adopting through decide and merge and through naive target accept, and the filled slot no longer recommended for (EE-268)", "node", ["packages/naive/src/interfaces/tests/target-recommend-test.ts"]],
@@ -547,6 +562,7 @@ export const steps: Step[] = [
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["packages/daedalus/scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],
+  ["the PR watchdog on slow rounds: a check whose workflow is queued or running is at work, not never started (EE-347)", "node", ["packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"]],
   ["branch sweep: a branch whose pull request merged, or closed a week ago, is deleted; one with an open pull request, new commits or no pull request is kept or reported", "node", ["packages/daedalus/scripts/ship/branch-sweep-test.ts"]],
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["packages/daedalus/scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["packages/daedalus/scripts/to-ts-test.ts"]],
@@ -602,6 +618,7 @@ export const steps: Step[] = [
   ["connection kind: declared, connected, failing and the absorbing revoked; only a person connects or revokes one, calls failing and succeeding are the system's, and the door decodes one write into one event (EE-310)", "node", ["packages/naive/src/engine/kinds/connection-test.ts"]],
   ["who may approve: a process marked as an agent is held and logged as that agent when it says a person approved, and a call that says it is a person and gives an agent's own name is refused; an agent's edit of a record a person approved is held for every kind (EE-300)", "node", ["packages/naive/src/interfaces/tests/approval-door-test.ts"]],
   ["a document a person approved keeps their words: an agent's or a program's change, approval or taking back is held, and its publish refused, and a person's writes pass (EE-312, EE-300)", "node", ["packages/naive/src/interfaces/tests/approved-artifact-test.ts"]],
+  ["a new version of a document a person approved waits beside it: the approved words and name stay until a person takes the new one, which then carries their name (EE-543, EE-312)", "node", ["packages/naive/src/interfaces/tests/new-version-waits-test.ts"]],
   ["the record door: a record whose schema carries a transitions block is admitted at the one door, so a move the table has no row for is refused for a person too and a move only a person makes is held for an agent, over a bug, a meeting with its agenda items and a goal (EE-305, EE-300)", "node", ["packages/naive/src/interfaces/tests/record-door-test.ts"]],
   ["signing an act: a signature verifies only for its own act and key, and judgeSigned names each way a signed act fails to stand (signed identity)", "node", ["packages/naive/src/core/signing-test.ts"]],
   ["signing-key kind: proposed, active and the absorbing revoked; only a person activates or revokes, the root alone bootstraps the first person key, the last one is never revoked, and a key revoked under the lock signs nothing (signed identity)", "node", ["packages/naive/src/engine/kinds/signing-key-test.ts"]],
@@ -897,6 +914,7 @@ export const steps: Step[] = [
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
   ["shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)", "node", ["packages/daedalus/scripts/shard-wide-test.ts"]],
+  ["a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)", "node", ["packages/daedalus/scripts/step-ended-test.ts"]],
   ["speed tests: a step whose test holds real time to a limit runs alone", "node", ["packages/daedalus/scripts/speed-tests-alone-test.ts"]],
   ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
 ];
@@ -1034,30 +1052,49 @@ const traced = (name: string, trace: string) => ({
   NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import ${readTrace}`.trim(),
   DAEDALUS_TRACE_FILE: trace, DAEDALUS_TRACE_STEP: name, DAEDALUS_TRACE_ROOT: root,
 });
-export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string) => new Promise<Result>((resolve) => {
+// A step that runs longer than this has hung. It is stopped and fails, inside the shard's own limit (.github/workflows/test.yml),
+// so the log names the step (EE-515).
+export const STEP_LIMIT_MINUTES = 30;
+export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string, limitMs = STEP_LIMIT_MINUTES * 60_000) => new Promise<Result>((resolve) => {
   const started = Date.now();
   const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", ...(trace ? traced(name, trace) : {}) } });
   let stdout = "", stderr = "";
   child.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
   child.stderr.setEncoding("utf8").on("data", (d) => { stderr += d; });
-  const finish = (ok: boolean, output: string) => resolve({ ok, output, ms: Date.now() - started });
-  child.on("error", (e) => finish(false, e.message));
-  child.on("close", (code) => finish(matches ? matches(stdout) : code === 0, stdout + stderr));
+  const finish = (ok: boolean, output: string, ended: string) => {
+    clearTimeout(limit);
+    resolve({ ok, output, ms: Date.now() - started, ...(ok ? {} : { ended }) });
+  };
+  // It doesn't wait for the output to close: a program the step started may hold it open.
+  const limit = setTimeout(() => {
+    child.kill("SIGKILL");
+    child.stdout.destroy();
+    child.stderr.destroy();
+    finish(false, stdout + stderr, `it was stopped at its limit of ${(limitMs / 60_000).toFixed(1)} minutes`);
+  }, limitMs);
+  child.on("error", (e) => finish(false, e.message, "it could not start"));
+  child.on("close", (code, signal) => {
+    const how = signal === null ? `it ended with exit code ${code}` : `${signal} ended it`;
+    finish(matches ? matches(stdout) : code === 0, stdout + stderr, stdout + stderr === "" ? `${how} and printed nothing` : how);
+  });
 });
+
+/** Why a step failed: how it ended (EE-359), then the lines that say what failed, because a passing line may hold the word "not" and fill the eight. */
+export const whyLines = ({ output, ended }: Result): string[] => {
+  const lines = output.trim().split("\n"), failed = lines.filter((l) => /^\s*(FAIL|✗|not ok)/.test(l));
+  const said = [...failed, ...lines.filter((l) => !failed.includes(l) && !/^\s*(pass|ok) /.test(l) && /FAIL|✗|error|Error|not /.test(l))].slice(0, 8);
+  return ended === undefined ? said : [ended, ...said];
+};
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const workers = Math.max(1, Math.floor(Number(process.env.TEST_WORKERS) || availableParallelism()));
   let failed = 0;
 
-  // The lines that say what failed come first, because a passing line may hold the word "not" and fill the eight.
-  const whyLines = (output: string): string[] => {
-    const lines = output.trim().split("\n"), failed = lines.filter((l) => /^\s*(FAIL|✗|not ok)/.test(l));
-    return [...failed, ...lines.filter((l) => !failed.includes(l) && !/^\s*(pass|ok) /.test(l) && /FAIL|✗|error|Error|not /.test(l))].slice(0, 8);
-  };
-  const report = ([name]: Step, { ok, output, ms }: Result) => {
+  const report = ([name]: Step, result: Result) => {
+    const { ok, ms } = result;
     if (!ok) failed++;
     console.log(`${ok ? "pass" : "FAIL"}  ${name}  ${(ms / 1000).toFixed(1)}s`);
-    if (!ok) console.log(whyLines(output).map((l) => `      ${l}`).join("\n"));
+    if (!ok) console.log(whyLines(result).map((l) => `      ${l}`).join("\n"));
   };
 
   const runAll = async (list: Step[], size: number) => {

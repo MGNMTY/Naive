@@ -53,7 +53,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { IDENTITY_LOCK } from "../core/identity.ts";
 import { actingAgent, agentFromEnv, entries as provEntries, lockFile, withoutVersion } from "../core/provenance.ts";
 import { BUILT_ON_DRAFT, draftBase, draftFile, outOfDate } from "../engine/gate-drafts.ts";
-import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
+import { readItem, reasonGiversEffect, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
@@ -87,6 +87,7 @@ import { commitRawSourceEffect } from "./raw-source.ts";
 import { claimHandoffEffect, handoffWriteRuleEffect } from "./handoff-claim.ts";
 import { preRegistrationWriteRuleEffect } from "./pre-registration.ts";
 import { betWriteRuleEffect } from "./bets.ts";
+import { requestWriteRuleEffect } from "./requests.ts";
 import { briefPath, splitBrief } from "./handoff-brief.ts";
 import { LOCAL, attributeSources, connect, sourceFor } from "../store/connectors/index.ts";
 // Caching (packages/naive/src/engine/caching.ts): per-action memo, the record-level cache for command routes, and system/cache, system/judge, system/answer.
@@ -118,7 +119,7 @@ import { asksForVenture } from "../records/validate.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
-import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
+import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, Request, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
 import type { RecordRoute, Route } from "../records/routes/routes.ts";
 import {
   ID_CHECKS, PHASES, allowed, deepItem, defaultWorkspace, files, gateOf, glob, groups, kits, load, repo, resolve, routes, skillsOf, ventureDir, ventures, venturesNamed,
@@ -828,8 +829,10 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   }).pipe(Effect.catchTag("DoorMigrationRefused", (err) => Effect.succeed({ refused: err.message } as const)));
   if ("refused" in doorMigrated) return { ok: false, error: doorMigrated.refused, ...deprecated };
   rec = { ...doorMigrated.input };
+  // Each reason on a decision says who gave it, and that is written here, whatever the caller sent (EE-031, EE-683).
+  if (r.record === "decision-record") rec = yield* reasonGiversEffect({ dir, file, rec, remote: !!remote, derived_from: provenance.derived_from, agent: agentFromEnv(actor === "person" ? "person" : "agent", via, { ...(actor_id && actor !== "person" ? { id: actor_id } : {}), ...provenance.agent }) });
   const gate = gateOf(r, dir);
-  const text = JSON.stringify(rec, null, 2) + "\n";
+  let text = JSON.stringify(rec, null, 2) + "\n";
   // The schema first, through RecordValidator, so nothing reaches any source unless it matches.
   if (!doorMigrated.publishedSchemaValidated) {
     const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
@@ -857,6 +860,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!frozen.ok) return { ...frozen, ...deprecated };
     claimBase = frozen.base;
   }
+  // Request join hook (packages/naive/src/router/requests.ts, EE-345): a second ask joins the request already there and never writes over it.
+  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun?.run ?? null }) : null;
+  if (asked) { if (!asked.ok) return { ...asked, ...deprecated }; rec = { ...asked.record }; text = JSON.stringify(rec, null, 2) + "\n"; claimBase = asked.base; }
   // Bet freeze hook (packages/naive/src/router/bets.ts, EE-221): once a person has registered a bet, or has
   // registered a pre-registration that tests it, its claim never changes, for a person too; its evidence,
   // rivals and confidence entries are append-only and its outcome is written once. An agent's write that puts
@@ -931,6 +937,17 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     const live = yield* liveText(dir, file), current = live === null ? null : blobSha(live);
     if (callerBase !== current) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: it is version ${current ?? "(none)"} now, not ${callerBase ?? "(none)"}; read it again and retry`, ...deprecated };
     claimBase ??= callerBase;
+  }
+  // Taking a new version of a document a person approved approves it, so the record says who took it (EE-543).
+  if (r.record === "artifact" && provenance.activity === "accept" && !remote && !rec.approved_by) {
+    const live = yield* liveText(dir, file);
+    if (live !== null && (JSON.parse(live) as Obj)["approved_by"]) {
+      const by = provenance.agent?.id ?? actor_id ?? process.env["MENTURA_PERSON"];
+      const nobody = by ? notListedPerson(dir, by) : "a new version of a document somebody approved needs a name";
+      if (!by || nobody) return { ok: false, error: `${file} was approved by a person, so taking its new version approves that one: ${nobody}; say who with --by <name>`, gate_rule: "document-approval", ...deprecated };
+      rec.approved_by = by;
+      text = JSON.stringify(rec, null, 2) + "\n";
+    }
   }
   const base = r.view_of ? yield* fs.readText(ventureFile(dir, file)) : null;
   // The view's fields are laid over these bytes, so they are the write's base: a phase that moved since is not undone.

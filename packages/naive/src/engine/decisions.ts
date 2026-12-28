@@ -28,6 +28,7 @@ export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
 import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
 import { sharedId } from "../records/option-ids.ts";
+import { givenBy, giversOn } from "../records/reason-givers.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -49,7 +50,8 @@ import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
 import { blobSha } from "../store/connectors/contract.ts";
 import { isNaiveError } from "../core/effect/errors.ts";
-import { applyTargetPatch } from "./target-parts.ts";
+import { RECORD as TARGET, applyTargetPatch, stampMerged, usedTwice } from "./target-parts.ts";
+import { targetAdmission } from "./kinds/target-part.ts";
 import { roleAdmission } from "./kinds/role.ts";
 import { actorOf } from "../platform/graph/admit.ts";
 import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategyBrief, Venture } from "../records/types/records.d.ts";
@@ -529,7 +531,7 @@ export function propose(dir: string, input: ProposeInput | null | undefined, { a
       if (changed.length) return { ok: false, error: `${rest.id} was not drafted by an agent, so an agent may reword it but not change ${changed.join(", ")}; a person changes those` };
     }
     // New wording for an open decision keeps what the agent did not restate: its parent, boundary, unlocks.
-    if (rest.reasons) rest.reasons = stamp(dir, rest.reasons);
+    if (rest.reasons) rest.reasons = givenBy(stamp(dir, rest.reasons), giversOn([before]), drafted_by);
     d = { ...before, ...rest, status: "open", provenance: { drafted_by } };
   }
   const shared = sharedId(d);
@@ -603,6 +605,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   // A target architecture's part (EE-266, packages/naive/src/engine/target-parts.ts) is added by its id and stamped
   // accepted by the person who merges, never by a role: a person's decision is their acceptance.
   else if (patch) for (const t of patch) {
+    const twice = recordOf(t.file) === TARGET && t.field === "parts" && Array.isArray(t.value) ? usedTwice({ parts: t.value }) : null;
+    if (twice) return { ok: false, error: `merging ${id} is refused, nothing was written: ${twice}` };
     const rec = recordAt(t.file);
     const part = applyTargetPatch(recordOf(t.file), rec, t.field, t.value, { person: role ? null : by ?? null, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") });
     if (part) recs.set(t.file, part); else { setField(rec, t.field, t.value); recs.set(t.file, rec); }
@@ -628,11 +632,17 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   }
   // A role's status moves only along the role kind's table (packages/naive/src/engine/kinds/role.ts, EE-300): a role
   // that merges a promote-role decision under a grant is refused by the machine, as an agent is at naive workers promote.
+  // A target's parts are judged whatever the candidate brought: a person's merge is their acceptance of each part it
+  // changes, a role's is admitted as an agent's write is, and nobody leaves two parts under one id.
   for (const [rel, rec] of recs) {
-    if (!new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
+    const isTarget = recordOf(rel) === TARGET;
+    if (!isTarget && !new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
     const f = ventureFile(dir, rel);
-    const admitted = roleAdmission(existsSync(f) ? load(f) : null, rec, actorOf(role ? "agent" : "person", by ?? null));
+    const stored = existsSync(f) ? load(f) : null;
+    const next = isTarget && by && !role ? stampMerged(stored, rec, { person: by, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") }) : rec;
+    const admitted = (isTarget ? targetAdmission : roleAdmission)(stored, next, actorOf(role ? "agent" : "person", by ?? null));
     if (admitted.then !== "pass") return { ok: false, error: `merging ${id} is refused, nothing was written: ${admitted.why}` };
+    recs.set(rel, { ...next });
   }
   // The targets are written under the decision's own lock, after the compare with the bytes this merge loaded and
   // before merged is set, so a merge of a version someone has since revised or merged writes nothing. Each target is
@@ -906,7 +916,7 @@ export function signedAs(was: Partial<DecisionRecord>, next: DecisionRecord, by:
   if (next.status === "withdrawn") return { ...next, withdrawn_by: by, withdrawn_at: at };
   if (next.status !== "decided") return next;
   const { phase, shaNow } = held(), drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
-  const frozen = next.reasons?.length ? stampedWith(next.reasons, shaNow, { keep: false }) : null;
+  const frozen = next.reasons?.length ? givenBy(stampedWith(next.reasons, shaNow, { keep: false }), giversOn([was]), { kind: "person", id: by }) : null;
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
   return { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } };
 }
@@ -953,11 +963,11 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   // Reasons given at approval join the drafted ones and freeze into this version's provenance, each local
   // citation with its sha256 now. On a later version every reason in d.reasons is inherited and keeps the
   // hash it was frozen at, so a citation that changed since still makes this version stale. A reason given
-  // now with the same claim replaces the inherited one, which is how staleness is cleared. The record does not say
-  // whose each reason is, so the approval's provenance line names the claims this person gave (reasonGivers).
+  // now with the same claim replaces the inherited one, which is how staleness is cleared, and is this person's from
+  // then on. The approval's provenance line names the claims they gave too (reasonGivers).
   const restated = new Set((reasons ?? []).map((x) => x.claim));
   const kept = (d.reasons ?? []).filter((x) => !restated.has(x.claim));
-  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...stamp(dir, reasons ?? [], { keep: false })];
+  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...givenBy(stamp(dir, reasons ?? [], { keep: false }), new Map(), { kind: "person", id: by })];
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = d.provenance ?? {};
   const frozen = given.length ? given : null;
   // A first approval is decide and a later one revise; both are a person's in the table.

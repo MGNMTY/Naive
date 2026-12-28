@@ -1,0 +1,52 @@
+[
+  {
+    "id": "only-shrinks-note",
+    "check": "daedalus:only-shrinks",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A change adds a line that says a thing is not built, with its owner, and does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/debt/not-built/00000000000ca4a7--canary.md.json",
+        "text": "{\n  \"file\": \"canary\",\n  \"anchor\": \"00000000000ca4a7\",\n  \"owner\": \"F-master\",\n  \"text\": \"The canary is not built.\"\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "that say a thing is not built"
+  },
+  {
+    "id": "only-shrinks-question",
+    "check": "daedalus:only-shrinks",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A change writes a gap table with an open question and does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/master/daedalus/canary/README.md",
+        "text": "# Canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | open | A retry |\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "is a new open question"
+  },
+  {
+    "id": "only-shrinks-none",
+    "check": "daedalus:only-shrinks",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A change that adds neither merges.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/canary.md",
+        "text": "# canary\n"
+      }
+    ],
+    "expect": "pass"
+  }
+]

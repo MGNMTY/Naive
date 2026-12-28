@@ -64,11 +64,12 @@ import { checkedIn, stillWaits } from "./looked-at.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { isAnsweredBy } from "./request-id.ts";
 import { Request } from "../../records/types/request.record.ts";
+import { askedBy, joinRequest } from "../../records/request-join.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
-import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
+import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
-  DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
+  DEFAULT_TRIES, activityState, allOf, handedTo, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type ComputeTask, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
   type Searched, lackOf,
@@ -374,6 +375,13 @@ const asked = (c: Carried, place: string, act: Act | undefined, r: Rec): boolean
 /** Whether a record is the one that is wanted: any record when nothing is named. Pure. */
 const isAbout = (about: string | undefined, act: Act | undefined, r: Rec): boolean => about === undefined || (act?.act === "create" ? aboutOf(act, r) : r.id) === about;
 
+/** The open request that is there with this ask joined to it, or null when the ask is no request, joins nothing or already did. Pure. */
+const joinedAsk = (act: Act, there: Rec | undefined, ask: Rec, run: string): Rec["value"] | null => {
+  if (act.act !== "create" || act.record.id !== Request.id || there?.id !== ask.id) return null;
+  const first = there.value as unknown as Asked, next = ask.value as unknown as Asked;
+  return first.status === "requested" && next.status === "requested" && first.wants === next.wants && !askedBy(first, next.from) ? { ...joinRequest(first, next, run) } : null;
+};
+
 /** The longest reason kept from a judge, in characters. */
 const MOST_WHY = 300;
 /** The answer a judge opened with, when its first word is one of `answers` and stands alone, and what it said after it. Pure. */
@@ -584,9 +592,23 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = [], base?: string | null) =>
     keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }), ...(base === undefined ? {} : { base }) }, type, rec, from, answers);
 
+  /** Keeps a draft of this run under the name it has now, also where another was built on it or judged, and answers the name it had. A draft written again keeps its file in a folder, and is another draft on Postgres. */
+  const renamed = (type: string, id: string, now: string): string | undefined => {
+    const [was, d] = [...c.drafts].find(([file, x]) => file !== now && x.type === type && x.id === id) ?? [];
+    if (was === undefined || d === undefined) return undefined;
+    const name = (f: string): string => (f === was ? now : f);
+    c.drafts.delete(was);
+    c.drafts.set(now, d);
+    for (const [file, x] of [...c.drafts]) c.drafts.set(file, { ...x, from: x.from.map(name), on: new Set([...x.on].map(name)) });
+    for (const [key, on] of [...c.judgedOn]) if (on.file === was) c.judgedOn.set(key, { ...on, file: now });
+    return was;
+  };
+
   /** One write of a task: held to its act, kept to the drafts it was built on, and remembered while it waits. */
   const write = Effect.fnUntraced(function* (activity: string, task: string, type: string, rec: Rec, basedOn: readonly string[], act: Act | undefined, read: readonly Rec[], person?: string) {
     const on = basedOn.filter((f) => c.drafts.has(f)), was = read.find((r) => r.id === rec.id)?.held;
+    // A draft that is written again still rests on what it was first written from. What was read last comes first.
+    const from = [...new Set([...basedOn, ...(was === undefined || person !== undefined ? [] : c.drafts.get(was)?.from ?? [])])];
     // Two drafts that each wait for a person, and each on the other, could never be accepted.
     const ring = was !== undefined && c.drafts.get(was)?.asks ? on.flatMap((f) => [f, ...restsOn(c.drafts, f)]).find((f) => f !== was && c.drafts.get(f)?.asks && restsOn(c.drafts, f).has(was)) : undefined;
     if (person === undefined && ring !== undefined) return { ok: false, error: `${nameOfDraft(ring)} was built on it and both wait for a person, so neither could be accepted first. Ask about ${rec.id} before it is changed from ${nameOfDraft(ring)}` };
@@ -605,6 +627,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
+        let joined: Rec["value"] | null = null;
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -627,7 +650,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             const asked = read.find((r) => r.id === rec.id)?.value;
             // A run picked up again after a person's write stopped between two steps finds their own step, and goes on from it.
             const midway = person !== undefined && stepsBetween(type, asked, rec.value).some((step) => JSON.stringify(step) === JSON.stringify(was?.value));
-            const answer: ActAnswer = midway ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
+            // A request another element raised is not made twice: this ask joins it, so the owner answers both at once (EE-345).
+            joined = person === undefined && was?.held === undefined ? joinedAsk(act, was, rec, run) : null;
+            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, rec.value, asked ?? null);
             const elsewhere = raisedElsewhere(act, was?.value, task);
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
@@ -637,7 +662,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           }
         }
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
-        let last = rec.value;
+        let last = joined ?? rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
           const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
           if (sign.ok === false) return { ok: false, error: sign.error };
@@ -652,7 +677,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         let got: Wrote = { ok: true };
         for (const [n, value] of [...steps, last].entries()) {
           // Only the first write answers the draft: from the second on, what changed the live record is this same yes.
-          got = yield* through(task, type, { id: rec.id, value }, basedOn, person, n === 0 ? answers : [], n === 0 && !draft ? base : undefined);
+          got = yield* through(task, type, { id: rec.id, value }, from, person, n === 0 ? answers : [], n === 0 && !draft ? base : undefined);
           if (!got.ok || got.held) break;
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
@@ -661,9 +686,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
     if (person === undefined && w.draft !== undefined) {
-      const had = c.drafts.get(w.draft);
+      const old = renamed(type, rec.id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
       c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,
-        from: [...new Set([...had?.from ?? [], ...basedOn])].filter((f) => f !== w.draft), on: new Set([...had?.on ?? [], ...on].filter((f) => f !== w.draft)) });
+        from: [...new Set([...basedOn, ...had?.from ?? []])].filter((f) => !itself(f)), on: new Set([...had?.on ?? [], ...on].filter((f) => !itself(f))) });
     }
     return w;
   });
@@ -704,7 +729,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(records, c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
@@ -741,11 +766,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
-    const looksFor = t.search?.(factsOf(records, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
-    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (records.get(r) ?? []).map((x) => x.value)])) });
-    const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(records, c)) ?? [];
+    const seen = handedTo(tid, t, records), looksFor = t.search?.(factsOf(seen, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
+    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
+    const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(seen, c)) ?? [];
     if (wanted.length) c.texts = yield* textsOf(wanted);
-    const briefs = t.each(factsOf(records, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
+    const briefs = t.each(factsOf(seen, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
       && whose(c, t.writes, { id: b.about ?? "", value: { ...current.find((r) => r.id === b.about)?.value, ...b.fixed } }) !== "another");
     if (!briefs.length) c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `no ${t.writes} to write, so no model is asked`));
     for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, { ...b, about: b.about ?? c.about });
@@ -775,9 +800,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   /** Asks the model for one brief, checks what it wrote and writes it through the door. */
   const draft = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, pages: Found["pages"] | null, brief: Omit<Brief, "about"> & { readonly about: string | undefined }) {
     let error: string | null = null;
-    const leaves = leavesOf(t);
+    const seen = handedTo(tid, t, records), leaves = leavesOf(t);
     // Where the model wrote whole records as it saw fit, a try after the first is shown them, so it mends the ones a check refused.
-    const stand = t.each || t.owns || t.fills || brief.about !== undefined || onlyIdOf(t.writes) !== null ? [] : (records.get(t.writes) ?? []).filter((r) => whose(c, t.writes, r) === "ours").map((r) => r.value);
+    const stand = t.each || t.owns || t.fills || brief.about !== undefined || onlyIdOf(t.writes) !== null ? [] : (seen.get(t.writes) ?? []).filter((r) => whose(c, t.writes, r) === "ours").map((r) => r.value);
     for (let i = 1; i <= DRAFT_TRIES; i++) {
       const prompt = [
         t.prompt.text,
@@ -812,7 +837,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const cited = pages ? citedUrls(d.value).find((u) => !pages.some((p) => p.url === u) && !citedUrls(current.find((x) => x.id === d.id)?.value).includes(u)) : undefined;
         if (cited !== undefined) return `${cited} is not a page Naive's search found`;
         const r = leaves === null ? validateValue(t.schema, d.value) : null, bad = leaves === null ? null : faultOf(t.schema, d.value, leaves);
-        return bad ?? (r !== null && r.status !== 0 ? (r.stdout || r.stderr).trim().split("\n")[0]! : t.refuse?.(d, factsOf(records, c), beside) ?? null);
+        return bad ?? (r !== null && r.status !== 0 ? (r.stdout || r.stderr).trim().split("\n")[0]! : t.refuse?.(d, factsOf(seen, c), beside) ?? null);
       };
       const whole = "why" in parsed ? parsed.why : only !== null && all.length > 1 ? `${all.length} drafts of ${t.writes}, which holds one record` : null;
       const faults = whole === null ? all.flatMap((d, n) => { const why = wrongWith(d, all); return why === null ? [] : [{ d, says: `draft ${n + 1}: ${why}` }]; }) : [];
@@ -824,7 +849,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       if (bad) c.lowered.push(`${aid}: ${all.length - drafts.length} of the ${all.length} records the model wrote ${all.length - drafts.length === 1 ? "was" : "were"} left out: ${inWords(bad)}`);
       c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
       for (const checked of drafts) {
-        const d = t.finish?.(checked, factsOf(records, c), drafts) ?? checked;
+        const d = t.finish?.(checked, factsOf(seen, c), drafts) ?? checked;
         if (leaves !== null) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
         const w = yield* write(aid, tid, t.writes, d, from(d.id), t.act, current);
         c.lines.push(writeLine(aid, tid, t, current, d.id, w));
