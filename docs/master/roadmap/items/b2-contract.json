@@ -21,6 +21,7 @@
     "process-contracts",
     "record-references",
     "record-schemas",
-    "strategy-document-fields"
+    "strategy-document-fields",
+    "initiative-and-projects"
   ]
 }
