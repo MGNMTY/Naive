@@ -626,6 +626,7 @@ export const steps: Step[] = [
   ["the macrostep, run by XState, gives what SCXML's own procedures give on random charts, and the three shapes where they differ are refused (EE-549)", "node", ["packages/statechart/src/macrostep-test.ts"]],
   ["the machine runs a kind with nested states: regions, history, entry and exit, done events, replay from a checkpoint, and the rules of its tree (EE-499)", "node", ["packages/statechart/src/machine-statechart-test.ts"]],
   ["a state's own timers on the machine: entry starts one, leaving drops it, a recorded date wins over the rule, and what kindProblems refuses (EE-525)", "node", ["packages/statechart/src/machine-timers-test.ts"]],
+  ["a thing with named states and checklists, as Essence 1.2 writes one: its state is worked out on every read, and its generated chart lands on the same state run on the machine (EE-727)", "node", ["packages/statechart/src/alpha-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],
   ["every statechart feature the machine view lists runs on the conformance kind with nested states, its case fails on the kind without it, and a Lean case takes each row (EE-499)", "node", ["packages/statechart/src/conformance-features-test.ts"]],
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],
