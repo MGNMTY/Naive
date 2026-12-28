@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-302",
-    "EE-336"
+    "EE-336",
+    "EE-698"
   ],
-  "no_design": "A repair of one guard to the rule its contract already states: the level 1 contract is verified only by a person.",
+  "no_design": "A repair of one guard to the rule its contract already states: the level 1 contract is verified only by a person. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
   "code_came_first": "The commit named as `skeleton` was made after the code. The test and the code were first committed on 2026-12-26 at 16:29 UTC, 2 seconds apart, so git can't show which came first. At 16:55 UTC, when the decision got a new number, a commit took the finished code out so that the test would fail, and the commit 2 seconds later put it back. It shows that the acceptance tests fail without the code, not that they were written first. Torian agreed on 2026-12-28 that finished work like this may merge when its record says so (EE-698).",
   "spec": {
     "version": 1,
