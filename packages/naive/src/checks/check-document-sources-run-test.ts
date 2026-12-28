@@ -166,10 +166,13 @@ const cli = (url: string, env: Readonly<Record<string, string>>) => new Promise<
   child.on("close", (status) => { done({ status, out }); });
 });
 const by = `http://127.0.0.1:${portOf(proxy)}`;
+/** Node 22.21 is the first 22 that can use the proxy. An older one has to refuse, and to open nothing. */
+const knows = process.allowedNodeEnvironmentFlags.has("--use-env-proxy");
 for (const name of ["http_proxy", "HTTP_PROXY"]) {
   tunnels.length = 0;
   const through = await cli("http://source.test/a", { [name]: by });
-  ok(`with ${name} set, a source is opened through the proxy and nothing has to be remembered`, through.status === 0 && through.out.includes("opens") && tunnels.some((t) => t.includes("source.test")), [through, tunnels]);
+  if (knows) ok(`with ${name} set, a source is opened through the proxy and nothing has to be remembered`, through.status === 0 && through.out.includes("opens") && tunnels.some((t) => t.includes("source.test")), [through, tunnels]);
+  else ok(`with ${name} set, this Node can't use the proxy, so the check refuses to run`, through.status === 2 && through.out.includes("goes past it") && tunnels.length === 0, [through, tunnels]);
 }
 tunnels.length = 0;
 const direct = await cli(`http://127.0.0.1:${portOf(kept)}/a`, {});

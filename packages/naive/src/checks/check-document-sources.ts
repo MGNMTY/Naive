@@ -2,6 +2,9 @@
 //   node packages/naive/src/checks/check-document-sources.ts                opens what this change touches
 //   node packages/naive/src/checks/check-document-sources.ts --none         opens nothing
 //   node packages/naive/src/checks/check-document-sources.ts --all [<function>]   opens every source that a program can open
+//   node packages/naive/src/checks/check-document-sources.ts --open <address>     says whether a program can open one address
+//
+// Where the machine has a proxy it is used: the check starts itself again with Node told to, and never goes past it.
 //
 // A register (`document-contents.json`, one per function) cites a published document per row. Beside it stands
 // `document-sources.json`: for each of those rows the address, the day it was opened, and at least three headings or field
@@ -67,8 +70,14 @@ export const Opener = Context.Service<"naive/checks/Opener", OpenerShape>("naive
 
 /** Who asks: a plain name of its own, with nothing in it that a browser says of itself. */
 const ASKS = "DocumentHeadingCheck/1.0";
-/** How to get out: `go`, `restart` with Node told to use the machine's proxy, or `cannot`, when this Node knows no proxy. Pure. */
-export const wayOut = (_env: Readonly<Record<string, string | undefined>>, _knowsProxy: boolean): "go" | "restart" | "cannot" => "go";
+/** The variables that name a machine's proxy. */
+const PROXIES = ["http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY"] as const;
+/** The switch that makes Node's own fetch use them. Without it Node goes past the proxy and says nothing. */
+const USE_PROXY = "NODE_USE_ENV_PROXY";
+/** How to get out: `go`, `restart` with Node told to use the machine's proxy, or `cannot`, when this Node has no such switch. Pure. */
+export const wayOut = (env: Readonly<Record<string, string | undefined>>, knowsProxy: boolean): "go" | "restart" | "cannot" =>
+  !PROXIES.some((name) => env[name]) ? "go" : !knowsProxy ? "cannot" : env[USE_PROXY] === "1" ? "go" : "restart";
+
 /** The statuses with which a site says that programs may not read a page. */
 const REFUSED: ReadonlySet<number> = new Set([401, 403, 429, 451]);
 /** The headers with which Amazon's and Cloudflare's guards say that they answered with a challenge for a person, not with the page. */
@@ -242,7 +251,30 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
   return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
 });
 
+/** Says of one address whether a program can open it, and how much text it holds. */
+const openOne = Effect.fn("openOne")(function* (url: string) {
+  const came = yield* (yield* Opener).open(url);
+  if (came._tag !== "Open") return { ok: false, line: `FAIL  ${url} ${came.why}` };
+  const text = yield* sourceText(came.bytes).pipe(Effect.map(plain), Effect.catch(() => Effect.succeed("")));
+  return { ok: text !== "", line: text === "" ? `FAIL  ${url} opens, and no text can be read in it` : `pass  ${url} opens and holds ${text.length} letters and digits` };
+});
+
+/** This same command again, with Node told to use the machine's proxy. What it prints goes straight out. */
+const again = runProcess({ feature: "check-document-sources", command: process.execPath, args: process.argv.slice(1), env: { [USE_PROXY]: "1" }, stdout: "inherit", stderr: "inherit" });
+
 if (import.meta.url === `file://${process.argv[1]}`) {
+  const way = wayOut(process.env, process.allowedNodeEnvironmentFlags.has("--use-env-proxy"));
+  if (way === "restart") process.exit((await runMain(again))?.status ?? 1);
+  if (way === "cannot") {
+    console.error("cannot run: this machine has a proxy, and this Node goes past it. Use Node 22.21 or later");
+    process.exit(2);
+  }
+  const one = process.argv.indexOf("--open");
+  if (one >= 0) {
+    const said = await runMain(openOne(process.argv[one + 1] ?? "").pipe(Effect.provide(OpenerLive)));
+    if (said) console.log(said.line);
+    process.exit(said?.ok ? 0 : 1);
+  }
   // The merge queue and main open nothing: a pull request opened its own sources before it got there.
   const landing = process.env.GITHUB_EVENT_NAME !== undefined && process.env.GITHUB_EVENT_NAME !== "pull_request";
   const all = process.argv.indexOf("--all");
