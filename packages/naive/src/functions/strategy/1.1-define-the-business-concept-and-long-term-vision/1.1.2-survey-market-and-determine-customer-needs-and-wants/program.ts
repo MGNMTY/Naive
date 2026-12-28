@@ -11,7 +11,6 @@
 // The customer is read from strategy/icp today: the contract names the stakeholder profile, which has no record type yet.
 
 import { e1_1_2 } from "./element.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { activity, allOf, both, every, has, met, process, task, type Check, type Rec } from "../../../../engine/program/program.ts";
 import { NONE_FOUND } from "../1.1.1-assess-the-external-environment/program.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
@@ -21,6 +20,7 @@ import { ValidationInterview } from "../../../../records/types/validation-interv
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 import { ValidationSolution } from "../../../../records/types/validation-solution.record.ts";
+import { REGISTERED_FIRST } from "../../registered-first.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -146,6 +146,6 @@ export const program = process(e1_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1], records: [PreRegistration] },
+  requires: { records: [PreRegistration], because: REGISTERED_FIRST },
   writes: [PreRegistration, ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
 });
