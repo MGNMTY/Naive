@@ -52,7 +52,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-record-references-places-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "56b4ab2bc712d766910dc219b7b99df59de63e15",
     "frozen": [
       "packages/naive/src/checks/check-record-references-places-test.ts"
     ],

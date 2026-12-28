@@ -29,7 +29,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 ## How it connects
 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
-- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
+- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
 ## What a signed decision says
 
