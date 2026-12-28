@@ -6,7 +6,6 @@ import { developLeadershipProgramsRule } from "./7.1.2.4-develop-high-performers
 import { designTalentDevelopmentProgramRule } from "./7.1.2.8-design-talent-development-program/design-talent-development-program.ts";
 import { manageJobFamiliesRule } from "./7.1.2.15-manage-job-families/more-than-two-people.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E7_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_1_2, {
@@ -123,6 +122,5 @@ export const program = process(e7_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E7_1_1] },
   writes: [DecisionRecord],
 });

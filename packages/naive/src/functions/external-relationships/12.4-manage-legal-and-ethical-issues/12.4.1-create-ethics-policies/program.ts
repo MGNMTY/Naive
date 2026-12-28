@@ -3,7 +3,6 @@
 
 import { e12_4_1 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E12_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -11,6 +10,5 @@ export const program = process(e12_4_1, {
   title: "Create ethics policies",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E12_1_1] },
   writes: [DecisionRecord, Handoff],
 });
