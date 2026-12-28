@@ -37,6 +37,7 @@ const active = guard("a goal is active", [GOALS], (f) => values(f, GOALS).some((
 const asksFor = (entry: Guard) => activity({ title: "Ask for boxes", entry, exit: every(REQUESTS, "is there", () => null), tasks: {
   "1.1.1.1.N1": task.code.compute({ title: "Write the request", act: create(Request), reads: [Requirement], compute: () => [{ id: "ask-1", value: { id: "ask-1", wants: "boxes", about: "TEST ONLY", from: "1.1.1.1", status: "requested" } }] }),
 } });
+
 /** The first process Naive ships, by its number, so the command shows its questions, with an entry made up for the test. */
 const waitingOn = (entry: Guard, more: Program["activities"] = {}): Program => program({ id: "1.1.1", level: 3 }, { maxTries: 1, activities: { "1.1.1.1": asksFor(entry), ...more } });
 
@@ -77,6 +78,8 @@ for (const [how, entry] of [["alone", happens], ["beside another rule", both(hap
 test("and while no such record is there, a person is asked for one", async () => {
   const b = business(waitingOn(happens)), t = await b.run();
   assert.deepEqual([t.outcome, asked(t).map((r) => r.place)], ["waiting", [REQUIREMENTS]], notes(t));
+});
+
 /** Work that is stopped by a part a stand-in fills in with a name that is nobody's: the plan names no goal, or one there is. */
 const linked = guard("a requirement has an owner, and what it binds is a goal on record", [REQUIREMENTS, GOALS], (f) => values(f, REQUIREMENTS).filter((r) => r["owner"])
   .some((r) => { const binds = r["constrains"] as readonly string[] | undefined; return values(f, GOALS).some((g) => !binds || binds.includes(String(g["id"]))); }));
@@ -91,11 +94,10 @@ test("a record two activities wait for is asked for with the part one of them st
   assert.match(b.shown(), /owner/);
 });
 
-});
-
 /** A record type with a word for what each record is about, and a business that holds one about something else (Risk and Compliance, 11.1.1.4). */
 const onRisk = guard("an approved policy on risk", [POLICIES], (f) => values(f, POLICIES).some((r) => r["topic"] === "risk" && r["status"] === "approved"));
 const policy = (id: string, more: Value): Value => ({ id, title: `TEST policy ${id}`, topic: "labour", purpose: "TEST", scope: "TEST", owner: "test-person", rules: [{ id: "r1", text: "TEST" }], effective_from: "2026-12-01", review_date: "2027-12-01", status: "approved", ...more });
+
 test("work that needs a record about something else asks for another one, and not to make this one say so (RL-29)", async () => {
   const b = business(waitingOn(onRisk));
   b.put(`${POLICIES}/leave.json`, policy("leave", {}));
@@ -103,6 +105,7 @@ test("work that needs a record about something else asks for another one, and no
   assert.deepEqual([asked(t).length, asked(t)[0]?.there ?? null], [1, null], notes(t));
   assert.ok(["topic", "title"].every((f) => fields(t).includes(f)), `${fields(t).join()}\n${notes(t)}`);
 });
+
 test("and where one is about the right thing and only stands in the wrong state, that one is asked about (RL-29)", async () => {
   const b = business(waitingOn(onRisk));
   b.put(`${POLICIES}/leave.json`, policy("leave", {}));
@@ -110,12 +113,15 @@ test("and where one is about the right thing and only stands in the wrong state,
   const t = await b.run();
   assert.deepEqual([asked(t).map((r) => r.there), fields(t)], [["risk"], ["status"]], notes(t));
 });
+
 const noneOnRisk = guard("no policy is on labour", [POLICIES], (f) => values(f, POLICIES).length > 0 && values(f, POLICIES).every((r) => r["topic"] !== "labour"));
 test("only where one more would not do is a person asked to say what a record is about again (RL-29)", async () => {
   const b = business(waitingOn(noneOnRisk));
   b.put(`${POLICIES}/leave.json`, policy("leave", {}));
   const t = await b.run();
   assert.deepEqual([asked(t).map((r) => r.there), fields(t)], [["leave"], ["topic"]], notes(t));
+});
+
 test("an answer for a record that is there is sent back too, when its words are not what the work looks for", async () => {
   const b = business(waitingOn(guard("a requirement has an owner by id", [REQUIREMENTS], (f) => values(f, REQUIREMENTS).some((r) => typeof r["owner"] === "string" && /^[a-z0-9-]+$/.test(r["owner"])))));
   b.has("r-1");
@@ -131,6 +137,7 @@ const allOwned = guard("a requirement in force has a part nobody is asked for", 
   const inForce = values(f, REQUIREMENTS).filter((r) => r["status"] !== "deleted");
   return inForce.length > 0 && inForce.every((r) => !String(r["statement"]).startsWith("TEST requirement r-"));
 });
+
 test("nobody is asked to put a record out of force, or to add one beside it, so that work can go on", async () => {
   const b = business(waitingOn(allOwned));
   b.has("r-1");
@@ -180,5 +187,4 @@ test("a number out of bounds is refused for its bounds, and not for being words"
   const q: Extract<Asked, { kind: "confirm" }> = { kind: "confirm", text: "", type: "fixed-asset", schema: "fixed-asset.schema.json", why: false, fill: ["cost"], record: { id: "r", value: {} } };
   const bad = fillOf(q, [["cost", "-5"]]);
   assert.match("why" in bad ? bad.why : "", /^cost cannot be -5: .*-5 is less than the minimum of 0/, JSON.stringify(bad));
-});
 });
