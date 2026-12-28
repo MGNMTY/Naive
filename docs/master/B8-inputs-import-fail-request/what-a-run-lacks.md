@@ -2,7 +2,7 @@
 
 Up: [B8 Inputs](README.md)
 
-State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Twelve of the fourteen rules in part 3 run and are held by [one test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
+State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Thirteen of the fifteen rules in part 3 run. [One test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process, holds twelve of them, and [another](../../../packages/naive/src/engine/program/looked-at-test.ts) holds RL-15. RL-15 came after EE-544, with the build `looked-at`. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
 
 A run can lack two things: a record it reads, or a tool it calls. This page says what happens then, which of them reach a person, where the question shows, and how the run goes on.
 
@@ -64,6 +64,19 @@ Each rule becomes one test, which starts the real process on a real business fol
 | RL-12 | If the far side refuses or does not answer, then the run stops on that tool and asks, and the call is not repeated until something changes. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-13 | If a person says they do not have it yet, then the question stays open without being put again before its reminder, and what does not need it goes on. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-14 | If a question or a log line names a tool's reason, then it holds no key and no part of one. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-15 | If a person is asked for a record, then the question also names each field the waiting work stops at, with what it waits for in its own words, and an answer that would leave the work waiting is sent back once with the reason, before anything is written. The same answer again is taken as it is. | code predicate | [`looked-at-test.ts`](../../../packages/naive/src/engine/program/looked-at-test.ts) |
+
+RL-15 lists no field by hand. The waiting activity's own entry guard is run on the record as far as it is known, and the last field it looks at before it says no is the one asked about ([`looked-at.ts`](../../../packages/naive/src/engine/program/looked-at.ts)). A guard that looks at a second field only once the first is right shows the second when the answer comes back. Where two processes lack one record, their one question asks for what both check, whichever process shows it, and a field both check keeps only the values both accept. Where no one value suits both, each keeps a question of its own ([`shared-checks-test.ts`](../../../packages/naive/src/engine/program/shared-checks-test.ts)).
+
+```mermaid
+stateDiagram-v2
+  [*] --> asked: the record is not there
+  asked --> sentBack: yes, and the work would still wait
+  asked --> written: yes, and the work can go on
+  sentBack --> sentBack: yes with other words, and the work would still wait
+  sentBack --> written: yes with the reason met, or the same words again
+  written --> [*]
+```
 
 ## 4. The eight aspects
 
