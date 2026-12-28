@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+Each scenario is walked end to end, with its Mermaid sequence diagram, on a companion page:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -145,34 +145,35 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
+| 15. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
 
 ### 8.4 The other rules
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
+Rules: [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Full rules, escalation ladder, and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
+Rules, escalation ladder and model check: [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
+Rules: [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
+Rules and model check: [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
 ### 8.12 One run per subject
 
@@ -183,8 +184,6 @@ A program that names a `subject` runs once for each live record of that type, so
 Later tasks of a run see the drafts it wrote, marked held. What they build on one waits with it, goes live with it, or is taken back with it, and a person answers once for the whole. Rules, statechart and model: [run-lifecycle.md](run-lifecycle.md#813-what-a-run-builds-on-its-own-held-draft).
 
 ### Companion detail and open implementation lines
-
-Tracked implementation boundaries preserved verbatim for the view:
 
 Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, `basedOn` and derived freshness, input answers, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
@@ -244,6 +243,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/one-task-call: `otc-design.cfg` holds.
 - models/web-search: `ws-design.cfg` holds.
 - models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.
+- models/ask-first: `af-design.cfg` holds.
 
 ## Quality
 
@@ -327,8 +327,5 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 
 ## Folded out of this view
 
-- [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12 (two shapes, the four levels of 1.1.1, step grammar, code shape, activity node kind, external assessment runtime view, connections, engine data reading, loops that were skills, work instructions, and agent packs).
-- [run-lifecycle.md](run-lifecycle.md): part 8 (run version pinning, input version tracking, typed triggers and cycle rejection, other rules, person-wait steps, outside call deadlines, one retire act, runtime views 8.8 and 8.9, and node kinds 8.11).
-
-- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
-- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).
+- [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12.
+- [run-lifecycle.md](run-lifecycle.md): part 8, with the wording of the draft that was settled.

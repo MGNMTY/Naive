@@ -450,3 +450,9 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [one-task-call](models/one-task-call/OneTaskCall.tla) | One task called on its own: its record is made once, only that task runs, and a wait always has a request behind it ([work that runs alone](work-that-runs-alone.md)) | `otc-design.cfg` holds; `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` break |
 | [held-chain](models/held-chain/README.md) | What a run builds on its own held draft waits, goes live or ends with it ([run-lifecycle.md](#813-what-a-run-builds-on-its-own-held-draft)) | `hc-design.cfg` and `hc-keeps.cfg` hold; `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` break |
 | [web-search](models/web-search/README.md) | One web search: only Naive runs it, within the month's limit, and only a page Naive opened is proof ([searching the web](searching-the-web.md#7-model)) | `ws-design.cfg` holds; `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` break |
+| [ask-first](models/ask-first/README.md) | A new record that lacks what only a person can say ([asking before a record exists](asking-before-a-record-exists.md)) | `af-design.cfg` holds; `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` break |
+
+### How the draft's open points were settled
+
+- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
+- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).

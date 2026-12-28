@@ -5,14 +5,13 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { type OpenRun, openRuns } from "../../core/effect/durable.ts";
+import type { OpenRun } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
+import { Keeper } from "./keeper.ts";
 import { plainOf, type StateAsk, theirs, toolId, toolText } from "./lacks.ts";
 import { bothCheck, type Checks } from "./looked-at.ts";
-import { freedBy, PROGRAMS } from "./open-runs.ts";
 import { readProgramFacts } from "./read-facts.ts";
-import { readType } from "./records.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
 /** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
@@ -60,13 +59,13 @@ const lineOf = ({ waits }: OpenRun): TraceLine | undefined => (waits?.lines as r
 
 /** Every question that waits on a person, in the order of the processes, or those of one process. */
 export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
-  const { programs } = yield* readProgramFacts(), out: OpenQuestion[] = [], open = yield* openRuns(dir, PROGRAMS);
+  const { programs } = yield* readProgramFacts(), keeper = (yield* Keeper)(dir), out: OpenQuestion[] = [], open = yield* keeper.runs.list();
   // Read over every open run, so one process's own question asks for all that another one checks in the same record too.
   const wanted: Wanted[] = [];
   for (const r of open) {
     const q = lineOf(r)?.question;
     // A record another run's answer has written since is not asked for again, so a second answer never writes over the first.
-    if (q?.kind === "lacks") for (const s of q.records) if (!(yield* readType(dir, s.place)).length) want(wanted, s);
+    if (q?.kind === "lacks") for (const s of q.records) if (!(yield* keeper.read(s.place)).length) want(wanted, s);
   }
   for (const r of open) {
     const cut = r.name.indexOf("#"), subject = r.name.slice(cut + 1) || null;
@@ -74,7 +73,7 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
     if (!program || !r.waits || (only.process ?? program.process) !== program.process || (only.subject ?? subject) !== subject) continue;
     const { wait, since } = r.waits, line = lineOf(r), q = line?.question;
     if (!line || !q) continue;
-    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* freedBy(dir, r.waits) };
+    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* keeper.runs.freed(r.waits) };
     if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
     if (q.kind === "lacks") {
       const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
