@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-334",
-    "EE-303"
+    "EE-303",
+    "EE-698"
   ],
-  "no_design": "a fix: per-audience rendering and the send log are built in B9 (Phase A), a disclosure goes to a party outside the business and names who that party is (EE-334), the founder is an audience cleared for internal fields (EE-303), and Torian agreed on 2026-12-26 that a document set for an outsider and marked for the founder is refused",
+  "no_design": "a fix: per-audience rendering and the send log are built in B9 (Phase A), a disclosure goes to a party outside the business and names who that party is (EE-334), the founder is an audience cleared for internal fields (EE-303), and Torian agreed on 2026-12-26 that a document set for an outsider and marked for the founder is refused. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
