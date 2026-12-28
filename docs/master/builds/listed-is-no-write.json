@@ -45,7 +45,7 @@
     "frozen": [
       "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp",
+    "agreed_by": "EE-681",
     "models": []
   }
 }
