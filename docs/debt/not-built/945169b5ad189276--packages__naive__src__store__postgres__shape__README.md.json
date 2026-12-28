@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/shape/README.md",
+  "anchor": "945169b5ad189276",
+  "owner": "F-master",
+  "text": "The history table `version`, the step that loads these tables beside it, and the tests that run them on a real Postgres are not built on main."
+}
