@@ -56,13 +56,16 @@ export interface Source {
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** The element a step's activity stands for: an activity a process numbers itself, such as 5.3.1.N2, where APQC names none, is that process's. Pure. */
+const elementOf = (activity: string): string => activity.replace(/\.N[0-9]+.*$/, "");
+
 /** The elements declared to write each record type, sorted. Pure. */
 export const writersOf = (s: Source): ReadonlyMap<string, readonly string[]> => {
   const category = new Map(s.functions.map((f) => [f.id, f.category]));
   const found = new Map<string, Set<string>>();
   const add = (type: string, element: string): void => { const l = found.get(type); if (l) l.add(element); else found.set(type, new Set([element])); };
   for (const w of s.workflows) for (const step of w.steps) {
-    const writer = step.activity ?? category.get(w.function);
+    const writer = step.activity === undefined ? category.get(w.function) : elementOf(step.activity);
     if (writer === undefined) continue;
     for (const route of step.writes ?? []) for (const type of s.routes[route] ?? []) add(type, writer);
   }

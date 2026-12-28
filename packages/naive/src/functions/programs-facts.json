@@ -4472,8 +4472,11 @@
           "id": "5.1.1.1",
           "title": "Set up and maintain service delivery governance and management system",
           "tasks": [
-            "5.1.1.1.N1"
-          ]
+            "5.1.1.1.N1",
+            "5.1.1.1.N2",
+            "5.1.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.1.1.2",
@@ -4483,19 +4486,39 @@
         {
           "id": "5.1.1.3",
           "title": "Manage service delivery development and direction",
-          "tasks": []
+          "tasks": [
+            "5.1.1.3.N1",
+            "5.1.1.3.N2",
+            "5.1.1.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.1.1.4",
           "title": "Solicit feedback from customer on service delivery satisfaction",
-          "tasks": []
+          "tasks": [
+            "5.1.1.4.N1",
+            "5.1.1.4.N2",
+            "5.1.1.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "service-delivery/engagements",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4585,12 +4608,25 @@
         {
           "id": "5.2.1.3",
           "title": "Collaborate with customers",
-          "tasks": []
+          "tasks": [
+            "5.2.1.3.N1",
+            "5.2.1.3.N2",
+            "5.2.1.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.4",
           "title": "Develop consensus forecast",
-          "tasks": []
+          "tasks": [
+            "5.2.1.4.N1",
+            "5.2.1.4.N2",
+            "5.2.1.4.N3",
+            "5.2.1.4.N4",
+            "5.2.1.4.N5",
+            "5.2.1.4.N6"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.5",
@@ -4600,12 +4636,22 @@
         {
           "id": "5.2.1.6",
           "title": "Monitor activity against forecast and revise forecast",
-          "tasks": []
+          "tasks": [
+            "5.2.1.6.N1",
+            "5.2.1.6.N2",
+            "5.2.1.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.7",
           "title": "Evaluate and revise forecasting approach",
-          "tasks": []
+          "tasks": [
+            "5.2.1.7.N1",
+            "5.2.1.7.N2",
+            "5.2.1.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.8",
@@ -4614,8 +4660,20 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4637,7 +4695,12 @@
         {
           "id": "5.2.2.1",
           "title": "Define and manage skills taxonomy",
-          "tasks": []
+          "tasks": [
+            "5.2.2.1.N1",
+            "5.2.2.1.N2",
+            "5.2.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.2",
@@ -4647,12 +4710,22 @@
         {
           "id": "5.2.2.3",
           "title": "Match resource demand with capacity, skills, and capabilities",
-          "tasks": []
+          "tasks": [
+            "5.2.2.3.N1",
+            "5.2.2.3.N2",
+            "5.2.2.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.4",
           "title": "Collaborate with suppliers and partners to supplement skills and capabilities",
-          "tasks": []
+          "tasks": [
+            "5.2.2.4.N1",
+            "5.2.2.4.N2",
+            "5.2.2.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.5",
@@ -4662,13 +4735,30 @@
         {
           "id": "5.2.2.6",
           "title": "Monitor and manage resource capacity and availability",
-          "tasks": []
+          "tasks": [
+            "5.2.2.6.N1",
+            "5.2.2.6.N2",
+            "5.2.2.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "people",
+        "service-delivery/engagements",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4690,27 +4780,52 @@
         {
           "id": "5.2.3.1",
           "title": "Develop service delivery training plan",
-          "tasks": []
+          "tasks": [
+            "5.2.3.1.N1",
+            "5.2.3.1.N2",
+            "5.2.3.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.2",
           "title": "Develop training materials",
-          "tasks": []
+          "tasks": [
+            "5.2.3.2.N1",
+            "5.2.3.2.N2",
+            "5.2.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.3",
           "title": "Manage training schedule",
-          "tasks": []
+          "tasks": [
+            "5.2.3.3.N1",
+            "5.2.3.3.N2",
+            "5.2.3.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.4",
           "title": "Deliver operations training",
-          "tasks": []
+          "tasks": [
+            "5.2.3.4.N1",
+            "5.2.3.4.N2",
+            "5.2.3.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.5",
           "title": "Deliver technical training",
-          "tasks": []
+          "tasks": [
+            "5.2.3.5.N1",
+            "5.2.3.5.N2",
+            "5.2.3.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.6",
@@ -4724,9 +4839,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/offers/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "people/skills",
+        "people/training-plans",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4740,14 +4864,103 @@
       "title": "Perform service delivery system planning",
       "triggers": [
         {
+          "kind": "record-state",
+          "type": "service-delivery/offers",
+          "state": "offered"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/offers",
+          "fields": [
+            "name",
+            "includes",
+            "equipment",
+            "places"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "weekly"
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "connected"
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/register",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/leases",
+          "state": "active"
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "state": "approved"
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/requests",
+          "state": "rejected"
+        },
+        {
           "kind": "request"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "5.3.1.N1",
+          "title": "Ask for the equipment each offer needs",
+          "tasks": [
+            "5.3.1.N1.N1",
+            "5.3.1.N1.N2",
+            "5.3.1.N1.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.1.N2",
+          "title": "Plan what the offer is delivered on",
+          "tasks": [
+            "5.3.1.N2.N1",
+            "5.3.1.N2.N2",
+            "5.3.1.N2.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.1.N3",
+          "title": "Ask for what the plan is missing",
+          "tasks": [
+            "5.3.1.N3.N1",
+            "5.3.1.N3.N2"
+          ],
+          "written": true
+        }
+      ],
+      "subject": {
+        "place": "service-delivery/offers",
+        "intake": []
+      },
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests",
+        "service-delivery/service-systems"
+      ],
+      "needs": [
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "operations/requests",
+        "service-delivery/service-systems"
+      ],
+      "acts": [
+        "request",
+        "service-system"
       ],
       "asks_model": [
         "intake",
@@ -4762,19 +4975,84 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/service-systems",
+          "state": "planned",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "failing",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "connected",
+          "where": {}
+        },
+        {
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "5.3.2.N1",
+          "title": "Check the parts and start",
+          "tasks": [
+            "5.3.2.N1.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N2",
+          "title": "Try it once",
+          "tasks": [
+            "5.3.2.N2.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N3",
+          "title": "Decide it is live",
+          "tasks": [
+            "5.3.2.N3.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N4",
+          "title": "Hold and restart",
+          "tasks": [
+            "5.3.2.N4.N1",
+            "5.3.2.N4.N4",
+            "5.3.2.N4.N2",
+            "5.3.2.N4.N3"
+          ],
+          "written": true
+        }
+      ],
+      "subject": {
+        "place": "service-delivery/service-systems",
+        "intake": []
+      },
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "decisions",
+        "service-delivery/service-systems"
+      ],
+      "needs": [
+        "service-delivery/service-systems"
+      ],
+      "acts": [
+        "service-system"
       ],
       "asks_model": [
-        "intake",
-        "subject"
+        "intake"
       ]
     },
     {
@@ -4785,18 +5063,70 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]"
+      "activities": [
+        {
+          "id": "5.3.3.N1",
+          "title": "Plan each run a customer has bought",
+          "tasks": [
+            "5.3.3.N1.N1",
+            "5.3.3.N1.N2",
+            "5.3.3.N1.N3",
+            "5.3.3.N1.N4"
+          ],
+          "written": true,
+          "intake": true
+        },
+        {
+          "id": "5.3.3.N2",
+          "title": "Record what happened to a run",
+          "tasks": [
+            "5.3.3.N2.N1",
+            "5.3.3.N2.N2",
+            "5.3.3.N2.N3",
+            "5.3.3.N2.N4"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "service-delivery/service-runs",
+        "intake": [
+          "decisions",
+          "sales/orders",
+          "service-delivery/offers",
+          "service-delivery/service-systems"
+        ]
+      },
+      "writes": [
+        "decisions",
+        "service-delivery/service-runs"
+      ],
+      "needs": [
+        "sales/orders",
+        "service-delivery/offers",
+        "service-delivery/service-systems"
+      ],
+      "makes": [
+        "decisions",
+        "service-delivery/service-runs"
+      ],
+      "acts": [
+        "decision-record",
+        "service-run"
       ]
     },
     {
@@ -4807,18 +5137,58 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/service-runs",
+          "state": "missed",
+          "where": {}
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/offers/[id]"
+      "activities": [
+        {
+          "id": "5.3.4.N1",
+          "title": "Ask for each remedy a customer is owed",
+          "tasks": [
+            "5.3.4.N1.N1",
+            "5.3.4.N1.N2",
+            "5.3.4.N1.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.4.N2",
+          "title": "Ask for each customer who was let down to be told",
+          "tasks": [
+            "5.3.4.N2.N1",
+            "5.3.4.N2.N2",
+            "5.3.4.N2.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.4.N3",
+          "title": "Say why each run fell short",
+          "tasks": [
+            "5.3.4.N3.N1",
+            "5.3.4.N3.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests",
+        "service-delivery/service-runs"
+      ],
+      "needs": [
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -4953,6 +5323,19 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "fields": [
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "state": "closed",
+          "where": {}
         }
       ],
       "requires": {},
@@ -4965,7 +5348,12 @@
         {
           "id": "5.4.3.2",
           "title": "Complete/finalize financial management activities",
-          "tasks": []
+          "tasks": [
+            "5.4.3.2.N1",
+            "5.4.3.2.N2",
+            "5.4.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.4.3.3",
@@ -4994,10 +5382,17 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "operations/requests",
+        "service-delivery/engagements/[id]"
+      ],
+      "needs": [
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
