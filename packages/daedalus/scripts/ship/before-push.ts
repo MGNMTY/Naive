@@ -4,8 +4,8 @@
 //   node packages/daedalus/scripts/ship/before-push.ts --body <file>   the file holds the pull request's text
 //
 // Run it again after each thing it asks for; it goes on where it was. It ends in one of four ways:
-//   exit 1  something is wrong. Everything that is wrong is named at once, and nothing went up.
-//   exit 2  it could not run: GitHub or git did not answer, or a file cannot be read. No commit went up; run it again.
+//   exit 1  something is wrong, or a gate got no answer and says so. Everything is named at once, and nothing went up.
+//   exit 2  it could not run: GitHub or git did not answer the command itself, or a file cannot be read. No commit went up; run it again.
 //   exit 3  the gates passed and a reader has to read the change. It names the file that says what to do. The reader is a
 //           fresh agent that wrote none of the change: this command starts no model and holds no key.
 //   exit 0  it passed and went up. An open pull request got its new text first, because the verifier reads the text at the push.
@@ -363,7 +363,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     const o = yield* beforePush(root, { body });
     if (o.state === "refused") {
-      console.log(`Nothing went up. ${{ tree: "The branch is not ready to be checked", gates: "These would fail on GitHub", reader: "The reader would fail it" }[o.by]}:\n\n${o.why.join("\n\n")}`);
+      console.log(`Nothing went up. ${{ tree: "The branch is not ready to be checked", gates: "These gates did not pass", reader: "The reader would fail it" }[o.by]}:\n\n${o.why.join("\n\n")}`);
       process.exitCode = 1;
     } else if (o.state === "needs a reader") {
       console.log(`Every gate passed. Nothing went up yet: a reader who wrote none of this has to read it.\nStart a fresh Sonnet agent with these words, then run this command again:\n\n  Read ${o.prompt} and do what it says.`);

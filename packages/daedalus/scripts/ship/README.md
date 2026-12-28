@@ -16,7 +16,7 @@ node packages/daedalus/scripts/ship/before-push.ts --body <file with the pull re
 
 ```mermaid
 flowchart TD
-  start[before-push.ts --body file] --> tree{Committed, and joined to today's main?}
+  start[before-push.ts --body file] --> tree{Committed, no conflict with today's main, and joined to it when no gate has passed yet?}
   tree -- no --> refused[Exit 1: everything wrong is named, nothing goes up]
   tree -- yes --> gates{Every gate passes?}
   gates -- no --> refused
@@ -32,12 +32,12 @@ flowchart TD
 ```
 
 - **The gates** are the list `GATES` in the file: each step of the `preflight` workflow except the drawing of the roadmap, the documents workflow's own shell, the quick check, and the steps of up to 15 seconds that read a changed file without naming it or are new in `test.ts`. The other steps GitHub plans, which is every step when `package.json` changes, are counted and left to it. A change of documents alone gets the steps of GitHub's docs job. Two tests compare the list with the workflows, so a step added there fails here until it is a gate.
-- **Before the gates** it refuses a branch that does not hold today's main, one that conflicts with it, and one that holds the marks of a conflict somebody committed unsettled.
+- **Before the gates** it refuses a branch that conflicts with today's main, one that holds the marks of a conflict somebody committed unsettled, and one that does not hold today's main. That last one is asked only until a gate has passed on the commit, so main moving while the reader reads does not start everything again: the merge queue tests the joined result.
 - **What is kept.** A gate that passed on a commit is not run on it again, so a new text alone does not start the slow ones. Those that compare the commit with main (`againstMain`) run again once main moves, and those that ask GitHub or judge the text (`live`) run every time. The passes are inside git's own folder and are never committed.
 - **The reader** gets main's [`verifier.md`](./verifier.md), the evidence files and the answer's shape from `verifier-agent.yml`, and main's rule turns the answer into a verdict. The command starts no model and holds no key: whoever runs it starts a fresh Sonnet agent with the words it prints, which tell it to use only the kinds of tool the verifier on GitHub has. Its answer posts no verdict on GitHub. A pull request in a stack is judged against the one below it, as on GitHub. The answer stays good while the change, its commit messages, the text and main's instructions stay the same, so joining main again does not ask for a second one.
 - **The hook** is [`hooks/pre-push`](./hooks/pre-push), and `npm install` points git at it, except in a checkout that has hooks of its own. A pass holds for half an hour, because another pull request can open and ask for an answer.
 
-When GitHub or git does not answer, the command ends with exit 2, and no commit goes up. It replaces nothing on GitHub, where every check still decides. It does not stop these: a pull request opened ready, or marked ready by hand, on a head that never passed; a push with git's hooks turned off; and a failure that shows only in a step it leaves to GitHub, in the merge with another pull request, in the check of quoted messages, or in the Lean proofs where `lake` is not installed. [The model](../../../../docs/master/daedalus/models/before-push/README.md) shows what goes wrong without each rule. `node packages/daedalus/scripts/ship/before-push-test.ts` runs the command on small repositories with a `gh` that answers from a file.
+When GitHub or git does not answer the command itself, it ends with exit 2. A gate that gets no answer has not passed, so that is exit 1 with what the gate said. No commit goes up in either case. It replaces nothing on GitHub, where every check still decides. It does not stop these: a pull request opened ready, or marked ready by hand, on a head that never passed; a push with git's hooks turned off; and a failure that shows only in a step it leaves to GitHub, in the merge with another pull request, in the check of quoted messages, or in the Lean proofs where `lake` is not installed. [The model](../../../../docs/master/daedalus/models/before-push/README.md) shows what goes wrong without each rule. `node packages/daedalus/scripts/ship/before-push-test.ts` runs the command on small repositories with a `gh` that answers from a file.
 
 ## How fast it ships
 
