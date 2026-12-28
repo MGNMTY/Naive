@@ -121,12 +121,6 @@
         "operations/requests",
         "purpose/competitor",
         "purpose/competitor/[id]",
-        "strategy/constraints",
-        "strategy/exit-criteria/[id]",
-        "strategy/goals/[id]",
-        "strategy/icp/[id]",
-        "strategy/pre-registration/[id]",
-        "strategy/problem",
         "validation/research-syntheses"
       ],
       "needs": [
@@ -146,7 +140,8 @@
       ],
       "acts": [
         "competitor",
-        "request"
+        "request",
+        "research-synthesis"
       ],
       "asks_model": [
         "intake",
@@ -198,9 +193,7 @@
         }
       ],
       "writes": [
-        "purpose/competitor/[id]",
         "strategy/pre-registration",
-        "strategy/pre-registration/[id]",
         "strategy/problem",
         "validation/feedback/[id]",
         "validation/interviews",
@@ -216,8 +209,13 @@
         "validation/interviews"
       ],
       "makes": [
+        "strategy/pre-registration",
         "validation/plan",
         "validation/research-syntheses"
+      ],
+      "acts": [
+        "pre-registration",
+        "research-synthesis"
       ],
       "asks_model": [
         "intake",

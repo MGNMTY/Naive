@@ -171,7 +171,7 @@ expect("strategy 1.1.1, which carries the strategy intake, is the root: it requi
 const waiting = [...allFlows()].filter(([, w]) => requirementsIn(w.requires).length > 0);
 expect("no program Naive ships waits for another program", waiting.every(([, w]) => (w.requires?.meetings ?? []).length === 0), waiting.map(([id]) => id));
 expect("and none waits for a record as a whole", waiting.length === 0, waiting.map(([id]) => id));
-expect("the strategy brief is written by strategy 1.1.1, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.1"), writersOf("strategy/problem"));
+expect("the strategy brief is written by strategy 1.1.2, which waits for no record as a whole, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.2") && requirementsIn(allFlows().get("strategy/1.1.2")?.requires).length === 0, writersOf("strategy/problem"));
 
 // ---------------------------------------------------------------------------------------------------------------
 // A venture folder, end to end.
