@@ -20,7 +20,10 @@ import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 import { handleMcpLine } from "./mcp.ts";
 
 const live = RULES.filter((r) => !r.retired);
-const commands = live.filter((r) => r.run._tag === "command" && r.id !== "daedalus:config-manifest");
+/** The rules that compare two commits: their commands name the commits in braces, and this test gives none (EE-758). */
+const comparing = live.filter((r) => r.run._tag === "command" && r.run.argv.some((a) => a === "{base}" || a === "{head}"));
+/** The rules that are started when no commits are given. */
+const commands = live.filter((r) => r.run._tag === "command" && r.id !== "daedalus:config-manifest" && !comparing.includes(r));
 const noCommand = live.filter((r) => r.run._tag !== "command");
 const FILES = {
   "/repo/daedalus.manifest.json": JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: "." }], allowedTopLevelFolders: [] }),
@@ -65,10 +68,16 @@ test("every rule in force is run once, in the registry's order", async () => {
 
 test("when every rule passes, the log holds one passing result for each rule that ran", async () => {
   const log = await world().checkAll();
-  for (const r of live.filter((x) => !noCommand.includes(x))) {
+  for (const r of live.filter((x) => !noCommand.includes(x) && !comparing.includes(x))) {
     const results = resultsOf(log, r.id);
     assert.equal(results.length, 1, r.id);
     assert.equal(results[0]!.kind, "pass");
+  }
+  // A rule that compares two commits was given none: it is not started, and it is never written as a pass.
+  assert.ok(comparing.length >= 2);
+  for (const r of comparing) {
+    assert.deepEqual(resultsOf(log, r.id), [], r.id);
+    assert.ok(notRun(log).includes(r.id), r.id);
   }
 });
 

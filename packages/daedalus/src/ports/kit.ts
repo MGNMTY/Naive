@@ -3,11 +3,11 @@
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
 import type { Log } from "sarif";
-import { CannotRun, type Refused } from "../../../effect-base/src/errors.ts";
+import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
-import { dispatchRule, type RuleRunReport } from "../rules/dispatch.ts";
+import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../rules/dispatch.ts";
 import { listRules, RULES, type RuleFilter } from "../rules/registry.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
@@ -34,9 +34,9 @@ export type DaedalusKitShape = {
   readonly readPin: (root: string) => Effect.Effect<ResolvedPin, CannotRun>;
   readonly checkConfigManifest: (root: string) => Effect.Effect<ConfigManifestReport, CannotRun>;
   readonly listRules: (filter?: RuleFilter) => Effect.Effect<readonly Rule[]>;
-  readonly checkRule: (root: string, idOrLocal: string) => Effect.Effect<RuleRunReport, CannotRun | Refused>;
+  readonly checkRule: (root: string, idOrLocal: string, range?: Range) => Effect.Effect<RuleRunReport, CannotRun | Refused>;
   /** Runs every rule in force, in the registry's order, and gives the SARIF log of the run (EE-730). A rule that cannot run is written into the log as such and the others still run. */
-  readonly checkAll: (root: string) => Effect.Effect<Log, Refused>;
+  readonly checkAll: (root: string, range?: Range) => Effect.Effect<Log, Refused>;
   readonly inspectWorktree: (root: string, ref?: string) => Effect.Effect<WorktreeInspectReport, CannotRun | Refused>;
   readonly queryGraph: (root: string, query: GraphQuery, ref?: string) => Effect.Effect<GraphQueryResult, CannotRun | Refused>;
 };
@@ -93,9 +93,10 @@ export const DaedalusKitLive: Layer.Layer<
       );
     };
 
-    const checkRuleAt = (root: string, idOrLocal: string): Effect.Effect<RuleRunReport, CannotRun | Refused> =>
+    const checkRuleAt = (root: string, idOrLocal: string, range?: Range): Effect.Effect<RuleRunReport, CannotRun | Refused> =>
       dispatchRule(idOrLocal, {
         root,
+        ...(range === undefined ? {} : { range }),
         inProcess: {
           "daedalus:config-manifest": (dir) =>
             checkManifestAt(dir).pipe(
@@ -118,12 +119,15 @@ export const DaedalusKitLive: Layer.Layer<
         Effect.withSpan("daedalus.kit.check.run", { attributes: { root, rule: idOrLocal } }),
       );
 
-    const checkAllAt = Effect.fn("daedalus.kit.check.all")(function* (root: string) {
+    const checkAllAt = Effect.fn("daedalus.kit.check.all")(function* (root: string, range?: Range) {
+      // Refused here, once, or every rule would be written as one that could not run.
+      const problem = range === undefined ? undefined : rangeProblem(range);
+      if (problem !== undefined) return yield* new Refused({ rule: "daedalus:rule-registry", message: `the commits to compare are refused: ${problem}` });
       const reports: RuleRunReport[] = [];
       const couldNotRun: CouldNotRun[] = [];
       // One after another: the rules read and write the same working tree.
       for (const rule of RULES.filter((r) => !r.retired)) {
-        yield* checkRuleAt(root, rule.id).pipe(
+        yield* checkRuleAt(root, rule.id, range).pipe(
           Effect.match({
             onSuccess: (report) => { reports.push(report); },
             onFailure: (e) => { couldNotRun.push({ id: rule.id, message: e.message }); },

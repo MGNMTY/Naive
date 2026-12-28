@@ -43,8 +43,32 @@ export interface InProcessResult {
 
 export type InProcessRuleRunner = (root: string) => Effect.Effect<InProcessResult, CannotRun | Refused>;
 
+/** The two commits a comparing rule reads, as git names them. */
+export interface Range {
+  readonly base: string;
+  readonly head: string;
+}
+
+/** The names a rule's command may hold where a commit goes, written in braces in the registry. */
+const NAMES = ["base", "head"] as const;
+const named = (arg: string): string | undefined => /^\{([a-z]+)\}$/.exec(arg)?.[1];
+
+/** Why a pair of commits is not usable: one is empty, or would be read by git as an option. Undefined when usable. */
+export const rangeProblem = (range: Range): string | undefined =>
+  NAMES.map((n) => (range[n].trim() === "" ? `${n} is empty` : range[n].startsWith("-") ? `${n} begins with "-", which git would read as an option` : undefined)).find((p) => p !== undefined);
+
+/** Both commits or neither: a port that was handed one of the two cannot run. */
+export const rangeOf = (base: string | undefined, head: string | undefined): Effect.Effect<Range | undefined, CannotRun> =>
+  base === undefined && head === undefined
+    ? Effect.succeed(undefined)
+    : base === undefined || head === undefined
+      ? Effect.fail(new CannotRun({ message: `the two commits go together: ${base === undefined ? "base" : "head"} is missing` }))
+      : Effect.succeed({ base, head });
+
 export interface DispatchOptions {
   readonly root: string;
+  /** The commits to compare. A rule whose command names them is not started without them. */
+  readonly range?: Range;
   readonly rules?: readonly Rule[];
   readonly inProcess?: Readonly<Record<string, InProcessRuleRunner>>;
   readonly args?: readonly string[];
@@ -71,6 +95,11 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
         message: `rule ${rule.id} is retired (${rule.retired.on}): ${rule.retired.why}`,
       }),
     );
+  }
+
+  const problem = options.range === undefined ? undefined : rangeProblem(options.range);
+  if (problem !== undefined) {
+    return yield* Effect.fail(new Refused({ rule: rule.id, message: `the commits to compare are refused: ${problem}` }));
   }
 
   const localRunner = options.inProcess?.[rule.id];
@@ -106,7 +135,15 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     return yield* Effect.fail(new CannotRun({ message: `rule ${rule.id} has an empty command argv` }));
   }
 
-  const args = [...baseArgs, ...(options.args ?? [])];
+  const needs = baseArgs.map(named).filter((n) => n !== undefined);
+  const range: Readonly<Record<string, string>> = { ...options.range };
+  const missing = needs.filter((n) => range[n] === undefined);
+  if (missing.length > 0) {
+    return yield* Effect.fail(
+      new CannotRun({ message: `rule ${rule.id} compares two commits and was given none: it needs ${NAMES.join(" and ")} (${missing.map((n) => `{${n}}`).join(", ")} not filled in)` }),
+    );
+  }
+  const args = [...baseArgs.map((a) => range[named(a) ?? ""] ?? a), ...(options.args ?? [])];
   const proc = yield* runProcess({
     feature: "daedalus.rules.dispatch",
     command,

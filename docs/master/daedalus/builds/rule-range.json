@@ -65,7 +65,7 @@
   "acceptance": [
    "packages/daedalus/src/ports/check-range-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "7ad9a6271d03d3d10bcaf356f0deee65b6bf2f24",
   "frozen": [
    "packages/daedalus/src/ports/check-range-test.ts"
   ],
