@@ -14,6 +14,6 @@ Run one with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/
 
 | Action | Code |
 |---|---|
-| `Answer` | [the verdict that waits, then the settling](../../../../../.github/workflows/verifier-agent.yml#L159-L164) |
+| `Answer` | [the verdict that waits, then the settling](../../../../../.github/workflows/verifier-agent.yml#L170-L175) |
 | `Post`, `Check` | [the comment's status, then the settling](../../../../../.github/workflows/verifier.yml#L94-L96) and [the verdict it may touch](../../../../../packages/daedalus/scripts/ship/settle-quotes.sh#L16-L19) |
 | `Look`, `Write` | [read, write, and read again](../../../../../packages/daedalus/scripts/ship/settle-quotes.sh#L20-L27) |

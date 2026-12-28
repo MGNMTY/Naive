@@ -138,6 +138,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "postgres-18",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
@@ -152,6 +153,7 @@
     "done-report",
     "people-list-keeps-a-founder",
     "removals-inventory",
+    "document-sources",
     "records-and-documents"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
