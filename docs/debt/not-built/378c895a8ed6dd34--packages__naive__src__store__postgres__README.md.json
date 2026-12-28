@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/README.md",
+  "anchor": "378c895a8ed6dd34",
+  "owner": "L4",
+  "text": "- Not built: an order a business sets for itself, or a wait it takes off, both of which a folder keeps in `naive.config.json`. Nor does [erasing](./erase.sql) reach the reason in `despite`."
+}

@@ -1,0 +1,131 @@
+{
+  "use": "start-on-postgres",
+  "who": "a test founder whose business is kept on Postgres",
+  "wants": "On Postgres too, any process starts as soon as its own records are there, and a strategy document goes live only once there is a test plan",
+  "commit": "b7c8c47c5efa929e723629142fc7ebe80df8de69",
+  "changed": true,
+  "at": "2026-12-28T09:06:11.690Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start with a customer's problem, and it asks me about it",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 6.2.2",
+      "exit": 5,
+      "saw": "Question 67qdy. Manage customer service problems, requests, and inquiries (6.2.2). Asked on 28 December 2026.\n\n  The support case is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Analyze problems, requests, and inquiries.\n\n  What it needs:\n    opened (needed): When the customer made contact\n    channel (needed)\n    kind (needed): complaint: an expression of dissatisfaction that needs a response (ISO 10002); a person closes it\n    summary (needed): What the customer needs, in a sentence, with no personal details\n    status (needed)\n\n  naive process yes 67qdy --by <you> --set opened=\"...\" --set channel=\"...\" --set kind=\"...\" --set summary=\"...\" --set status=\"...\"\n  naive process no 67qdy --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start on demand for my product, and no other process stands before it",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 4.1.2",
+      "exit": 1,
+      "saw": "Stopped: Manage demand for products (4.1.2) cannot go further yet.\n  7 later parts of this process are not in Naive yet, so nothing is asked of you there.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start on my vision before I have a test plan, and it begins",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env NAIVE_KEY=test-key-founder node packages/naive/src/interfaces/cli/naive.ts process 1.1.4",
+      "exit": 5,
+      "saw": "Question 47n6j. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes 47n6j --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no 47n6j --by <you>   if you do not have it yet\n\nQuestion 7rnet. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The constraints is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Define the strategic vision.\n\n  naive process yes 7rnet --by <you>\n  naive process no 7rnet --by <you>   if you do not have it yet\n\nQuestion 48h7n. Establish strategic vision (1.1.4). Asked on 28 December 2026.\n\n  The vision is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Communicate strategic vision to stakeholders.\n\n  What it needs:\n    statement (needed): The vision in one sentence, as it is printed\n\n  naive process yes 48h7n --by <you> --set statement=\"...\"\n  naive process no 48h7n --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write the vision straight into the database, and it says that my test plan is missing",
+      "at": [
+        "records",
+        "rules"
+      ],
+      "did": "sh -c 'psql \"$NAIVE_DATABASE_URL\" -v ON_ERROR_STOP=1 --single-transaction -c \"$1\" -c \"$2\"' sh 'select person from sign_in('\\''test-key-founder'\\'', null)' 'select change('\\''vision'\\'', '\\''test-vision'\\'', 0, '\\''{\"id\":\"test-vision\",\"statement\":\"TEST vision: every test team keeps one clear plan\"}'\\'', null, null, null, null) ->> '\\''saved'\\'' as saved'",
+      "exit": 1,
+      "saw": "person    \n--------------\n test-founder\n(1 row)\n\nERROR:  vision may be drafted at any time, but it goes live only once there is a test plan, and the test plan is missing: no record is live at strategy/pre-registration: write it, and a person accepts it if it has to be approved (EE-700). Say why to make it live anyway: the reason is kept with it.\nDETAIL:  live-after\nCONTEXT:  PL/pgSQL function refuse(text,text) line 1 at RAISE\nSQL statement \"SELECT refuse('live-after', format('%s. Say why to make it live anyway: the reason is kept with it.', held ->> 'why'))\"\nPL/pgSQL function live_despite(text,jsonb,text) line 5 at PERFORM\nPL/pgSQL function change(text,text,integer,json,jsonb,text,jsonb,text) line 21 at RETURN",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "My AI writes one and gives a reason, and it waits for me",
+      "at": [
+        "identity",
+        "rules"
+      ],
+      "did": "sh -c 'psql \"$NAIVE_DATABASE_URL\" -v ON_ERROR_STOP=1 --single-transaction -c \"$1\" -c \"$2\"' sh 'select person from sign_in('\\''test-key-founders-ai'\\'', null)' 'select change('\\''vision'\\'', '\\''test-vision'\\'', 0, '\\''{\"id\":\"test-vision\",\"statement\":\"TEST vision: every test team keeps one clear plan\"}'\\'', null, null, null, '\\''TEST reason of an AI'\\'') ->> '\\''saved'\\'' as saved'",
+      "exit": 0,
+      "saw": "person    \n--------------\n test-founder\n(1 row)\n\n saved \n-------\n \n(1 row)",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "Its vision is a draft, and none is live",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select concat_ws('\\'' and '\\'', (select count(*) from version where type = '\\''vision'\\'') || '\\'' live'\\'', (select count(*) from draft where type = '\\''vision'\\'' and verdict is null) || '\\'' waiting'\\'') as visions'",
+      "exit": 0,
+      "saw": "visions\n0 live and 1 waiting",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say yes to it, and the yes is refused until there is a test plan",
+      "at": [
+        "records",
+        "rules"
+      ],
+      "did": "sh -c 'psql \"$NAIVE_DATABASE_URL\" -v ON_ERROR_STOP=1 --single-transaction -c \"$1\" -c \"$2\"' sh 'select person from sign_in('\\''test-key-founder'\\'', null)' 'select decide((select draft from draft where type = '\\''vision'\\'' and verdict is null), true, null) ->> '\\''saved'\\'' as saved'",
+      "exit": 1,
+      "saw": "person    \n--------------\n test-founder\n(1 row)\n\nERROR:  vision may be drafted at any time, but it goes live only once there is a test plan, and the test plan is missing: no record is live at strategy/pre-registration: write it, and a person accepts it if it has to be approved (EE-700). Say why to make it live anyway: the reason is kept with it.\nDETAIL:  live-after\nCONTEXT:  PL/pgSQL function refuse(text,text) line 1 at RAISE\nSQL statement \"SELECT refuse('live-after', format('%s. Say why to make it live anyway: the reason is kept with it.', held ->> 'why'))\"\nPL/pgSQL function live_despite(text,jsonb,text) line 5 at PERFORM\nPL/pgSQL function decide(uuid,boolean,text,json,integer,text,text) line 29 at RETURN",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write down what would change my mind",
+      "at": [
+        "records",
+        "rules"
+      ],
+      "did": "sh -c 'psql \"$NAIVE_DATABASE_URL\" -v ON_ERROR_STOP=1 --single-transaction -c \"$1\" -c \"$2\"' sh 'select person from sign_in('\\''test-key-founder'\\'', null)' 'select change('\\''pre-registration'\\'', '\\''test-plan'\\'', 0, '\\''{\"id\":\"test-plan\",\"status\":\"draft\",\"thesis\":{\"statement\":\"TEST thesis: test teams pay for one clear plan\"}}'\\'', null, null, null, null) ->> '\\''saved'\\'' as saved'",
+      "exit": 0,
+      "saw": "person    \n--------------\n test-founder\n(1 row)\n\n                          saved                          \n---------------------------------------------------------\n {\"n\": 1, \"id\": \"test-plan\", \"type\": \"pre-registration\"}\n(1 row)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say yes again, and it is live",
+      "at": [
+        "records",
+        "rules"
+      ],
+      "did": "sh -c 'psql \"$NAIVE_DATABASE_URL\" -v ON_ERROR_STOP=1 --single-transaction -c \"$1\" -c \"$2\"' sh 'select person from sign_in('\\''test-key-founder'\\'', null)' 'select decide((select draft from draft where type = '\\''vision'\\'' and verdict is null), true, null) ->> '\\''saved'\\'' as saved'",
+      "exit": 0,
+      "saw": "person    \n--------------\n test-founder\n(1 row)\n\n                      saved                      \n-------------------------------------------------\n {\"n\": 1, \"id\": \"test-vision\", \"type\": \"vision\"}\n(1 row)",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "Postgres holds it once, on my yes, with nothing passed",
+      "at": [
+        "records"
+      ],
+      "did": "psql <database> -c 'select id, person, approved, despite is null as nothing_passed, value->>'\\''statement'\\'' as statement from version where type = '\\''vision'\\'''",
+      "exit": 0,
+      "saw": "id,person,approved,nothing_passed,statement\ntest-vision,test-founder,t,t,TEST vision: every test team keeps one clear plan",
+      "missing": []
+    }
+  ]
+}
