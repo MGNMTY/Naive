@@ -5093,7 +5093,7 @@
    "document": "Price schedule by customer group",
    "alternative": "Concession and discount policy",
    "basis": "sourced",
-   "source": "https://www.minutes.haringey.gov.uk/documents/s18968/2010.12.21_Item%2010_Review%20of%20Fees%20Charges%20-%20App.4.pdf",
+   "source": "https://www.armaghbanbridgecraigavon.gov.uk/download/51/policies/30892/concession-policy-leisure-services.pdf",
    "writes": [
     "price-list"
    ],
@@ -5112,7 +5112,7 @@
      "item": "The price or discount each group gets",
      "state": "held",
      "fix": null,
-     "note": "One list for each price-list.segment holds that group's own prices, or price-list.offer_rules[].segment and price-list.offer_rules[].discount give the group a discount on the common list. Part of this is not in the source of this row (the price or discount for the two Advantage groups): our own addition.",
+     "note": "One list for each price-list.segment holds that group's own prices, or price-list.offer_rules[].segment and price-list.offer_rules[].discount give the group a discount on the common list.",
      "fields": [
       "price-list.segment",
       "price-list.lines[].price.value",
@@ -5125,7 +5125,7 @@
      "item": "What a customer must show to get the group's price",
      "state": "held",
      "fix": null,
-     "note": "price-list.discounts[].proof holds what the buyer must show or send to get the discount. Part of this is not in the source of this row (the proof to show for age, student, disability, carer or resident status): our own addition.",
+     "note": "price-list.discounts[].proof holds what the buyer must show or send to get the discount.",
      "fields": [
       "price-list.discounts[].proof"
      ]
@@ -5152,7 +5152,7 @@
      "item": "What rivals charge the same group",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list holds only our own prices. A study that names the group in market-study.segments holds each price read in market-study.counts[].value and the rival in market-study.counts[].competitor. Part of this is not in the source of this row (the prices rivals charge; the source only says its own are in line with them): our own addition.",
+     "note": "price-list holds only our own prices. A study that names the group in market-study.segments holds each price read in market-study.counts[].value and the rival in market-study.counts[].competitor.",
      "fields": [],
      "holder": "market-study"
     },
@@ -5160,7 +5160,7 @@
      "item": "What the lower prices cost the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "It is computed from the sales made at each price, so price-list does not hold it. A figure kept is metric-reading.value, with the segment named in metric-reading.entity.",
+     "note": "It is computed from the sales made at each price, so price-list does not hold it. A figure kept is metric-reading.value, with the segment named in metric-reading.entity. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "metric-reading"
     }
