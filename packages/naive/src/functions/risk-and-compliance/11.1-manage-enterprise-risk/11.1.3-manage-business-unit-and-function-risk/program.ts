@@ -5,9 +5,9 @@ import { Effect } from "effect";
 import { e11_1_3 } from "./element.ts";
 import { askWhenASignTurns } from "./11.1.3.5-monitor-risks/what-it-writes.ts";
 import { eachRequestNames } from "../each-request-names-its-records.ts";
-import { create, placeOf } from "../../../../engine/program/acts.ts";
+import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
 import { activity, has, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E11_1_1, E11_1_3_5 } from "../../handles.ts";
+import { E11_1_3_5 } from "../../handles.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -49,7 +49,7 @@ export const program = process(e11_1_3, {
       tasks: {
         "11.1.3.5.N1": task.code.compute({
           title: "Ask for a risk to be assessed again when a sign of it reaches its breach level",
-          act: create(Request, "id", { ids: ["wants-risk-"] }), reads: [], mayRead: [Risk, Metric, MetricReading, Request],
+          act: create(Request, "id", { ids: ["wants-risk-"] }), reads: [], mayRead: [Risk, Metric, MetricReading, ownRaised(Request)],
           compute: (f) => Effect.map(askWhenASignTurns.work(f), (o) => o.records),
         }),
       },
@@ -68,5 +68,4 @@ export const program = process(e11_1_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E11_1_1] },
 });

@@ -70,7 +70,7 @@ Two writers can start from the same copy of an item, such as two hosted requests
 - `base`: the version the writer started from, or `null` for an item it believes is new. When the item's current version differs, the write is refused with a `VersionConflict` (`code` is `version-conflict`) whose `current` is the version now, or `null` when the item is missing. The item is left as it was. Retrying is the caller's business.
 - `append`: `content` is new lines (ending in a newline) added to the end of a log. With `base`, the append is refused unless the stored log is still exactly the copy the writer began from, so a hash chain such as `provenance.jsonl` stays whole. An append that is not whole lines, or onto a log that ends mid-line, is refused.
 
-A write without either option replaces the item, as it always has. `checkWriteEffect` in `contract.ts` holds the rules, so every connector refuses the same writes. The filesystem connector reads a file once, so a read's version is the hash of exactly the content it returns even while another process appends. It holds a lock file beside the item (`.<name>.lock`, never listed) while it compares and writes, and removes a lock older than 30 seconds as one left by a process that died. The contract suite checks both options on every connector that writes direct, so an app's database connector proves the same behavior.
+A write without either option replaces the item, as it always has. `checkWriteEffect` in `contract.ts` holds the rules, so every connector refuses the same writes. The filesystem connector reads a file once, so a read's version is the hash of exactly the content it returns even while another process appends. It holds a lock file beside the item (`.<name>.lock`, never listed) while it compares and writes, and the lock names the process that holds it: the lock of a process that died is taken over at once, and any lock older than 30 seconds is taken over too, because the death of a process on another host cannot be seen. The contract suite checks both options on every connector that writes direct, so an app's database connector proves the same behavior.
 
 ## Adding a connector
 
@@ -86,6 +86,7 @@ node packages/naive/src/store/connectors/eval.ts                 # the contract,
 node packages/naive/src/interfaces/tests/connectors-router-test.ts    # through the router
 node packages/naive/src/store/connectors/effects-test.ts               # the Effect versions on an in-memory VentureFs
 node packages/naive/src/store/connectors/service-test.ts               # Connectors as a service
+node packages/naive/src/store/connectors/item-lock-test.ts             # the lock beside an item, when its holder died
 ```
 
 ## Connectors as a service

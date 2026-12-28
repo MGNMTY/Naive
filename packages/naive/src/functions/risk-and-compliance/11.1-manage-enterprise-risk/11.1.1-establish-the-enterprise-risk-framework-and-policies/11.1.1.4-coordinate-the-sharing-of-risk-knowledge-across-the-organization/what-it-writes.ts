@@ -26,7 +26,7 @@ export const tellTheRiskPolicy: WhatItWrites = {
     const policies = (yield* held(facts, Policy)).filter(isApprovedRiskPolicy);
     if (!policies.length) return yield* nothing("no policy on risk is approved", [{ type: Policy.id, why: "nobody can be told a policy on risk before a person approves one" }]);
     return yield* requests(facts, E11_1_1_4, policies.map((p) => ({
-      wants: TrainingRecord.id, subject: `${p.id}-${p.effective_from}`, basis: [`${Policy.id}/${p.id}`],
+      wants: TrainingRecord, on: { type: Policy, id: p.id }, due: p.effective_from, basis: [`${Policy.id}/${p.id}`],
       about: `Tell everybody whom ${p.title} binds what it asks of them, and keep a dated record of who took it in. It holds from ${p.effective_from}. Whom it binds: ${p.scope}`,
     })));
   }),

@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { TrainingRecord } from "../../../../records/types/training-record.record.ts";
 import { E11_4_5 } from "../../handles.ts";
 import { writing, type Waits, type WhatItWrites } from "../../what-an-activity-writes.ts";
 import { held, requests } from "../../what-the-rules-share.ts";
@@ -39,7 +40,7 @@ export const shareTheLesson: WhatItWrites = {
     const risks = yield* held(facts, Risk);
     const repairs = (yield* held(facts, CorrectiveAction)).map((repair) => ({ repair, lesson: lessonOf(repair, risks) }));
     const asked = yield* requests(facts, E11_4_5, repairs.flatMap(({ repair, lesson }) => lesson.at !== "to-tell" ? [] : [{
-      wants: "training-record", subject: repair.id, basis: [`${CorrectiveAction.id}/${repair.id}`, `${Risk.id}/${lesson.risk.id}`],
+      wants: TrainingRecord, on: { type: CorrectiveAction, id: repair.id }, basis: [`${CorrectiveAction.id}/${repair.id}`, `${Risk.id}/${lesson.risk.id}`],
       about: `Tell ${lesson.risk.functions?.length ? lesson.risk.functions.join(", ") : "every function"} what the repair "${repair.title}" taught, and keep a dated record of who took it in. The cause was: ${lesson.cause}`,
     }]));
     return { ...asked, waits: repairs.flatMap(({ lesson }) => lesson.at === "waits" ? [lesson.waits] : []) };

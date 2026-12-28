@@ -55,8 +55,8 @@ export type LifeInput = string | { stale?: number; revalidate?: number; expire?:
 export type Life = { name: string; stale: number; revalidate: number; expire: number | null };
 type Profile = { stale: number; revalidate: number; expire: number | null };
 
-// The cache section of naive.config.json and a package's use_cache. Neither has a JSON Schema yet, so
-// their shapes are written here.
+// The cache section of naive.config.json, which has no JSON Schema yet, and a package's use_cache
+// (venture-packages.schema.json), as this module reads them.
 /** One use_cache declaration: the route, its level, its life and what it varies on. */
 export type UseCache = { route: string; level: string; life?: LifeInput; vary?: string[]; private?: boolean };
 /** A declaration and who made it: framework, a package, or naive.config.json. */

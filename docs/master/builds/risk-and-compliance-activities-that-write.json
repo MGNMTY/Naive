@@ -5,7 +5,10 @@
   ],
   "five_step": "2026-12-24-element-logic",
   "decisions": [
-    "EE-542"
+    "EE-542",
+    "EE-609",
+    "EE-651",
+    "EE-698"
   ],
   "no_design": "Eleven activities the view already describes get the rule that writes their record. The view gains only the record types those outputs are.",
   "spec": {

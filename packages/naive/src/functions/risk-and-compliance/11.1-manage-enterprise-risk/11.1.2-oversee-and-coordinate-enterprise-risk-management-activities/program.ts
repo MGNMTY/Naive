@@ -12,10 +12,10 @@ import { findRisksOutsideTheProcess, OFF_REGISTER, UNFOUNDED } from "./11.1.2.8-
 import { findReportsThatNeverCame, UNANSWERED, UNDATED as REQUEST_UNDATED } from "./11.1.2.9-ensure-that-each-business-unit-function-follows-the-enterprise-risk-reporting-process/what-it-writes.ts";
 import { findingsSay } from "./what-the-findings-share.ts";
 import { Effect } from "effect";
-import { create, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, allOf, asWhen, both, every, has, process, task, unchecked, unwritten, type Check, type Facts, type Guard } from "../../../../engine/program/program.ts";
+import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
+import { activity, allOf, asWhen, both, every, has, process, task, unchecked, unwritten, type Check, type Facts, type Guard, ofOwn } from "../../../../engine/program/program.ts";
 import type { WhatItWrites } from "../../what-an-activity-writes.ts";
-import { E11_1_1, E11_1_2_7 } from "../../handles.ts";
+import { E11_1_2_7 } from "../../handles.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
@@ -114,7 +114,7 @@ export const program = process(e11_1_2, {
       tasks: {
         "11.1.2.7.N1": task.code.compute({
           title: "Ask each function to look at its live risks again",
-          act: create(Request, "id", { ids: ["wants-risk-"] }), reads: [], mayRead: [Risk, Request],
+          act: create(Request, "id", { ids: ["wants-risk-"] }), reads: [], mayRead: [Risk, ownRaised(Request)],
           compute: recordsFrom(askEachFunctionForItsRisks),
         }),
       },
@@ -135,17 +135,16 @@ export const program = process(e11_1_2, {
     }),
     "11.1.2.9": activity({
       title: "Ensure that each business unit/function follows the enterprise risk reporting process",
-      entry: aFunctionWasAsked,
+      entry: ofOwn("11.1.2", aFunctionWasAsked, ownRaised(Request)),
       exit: findingsSay([UNANSWERED, REQUEST_UNDATED], "names the request nobody answered, when 11.1.2.9 raised it", "criterion"),
       tasks: {
         "11.1.2.9.N1": task.code.compute({
           title: "Record a finding for each request no function answered",
-          act: create(AuditFinding), reads: [Request], mayRead: [AuditFinding],
+          act: create(AuditFinding), reads: [ownRaised(Request)], mayRead: [AuditFinding],
           compute: recordsFrom(findReportsThatNeverCame),
         }),
       },
     }),
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
-  requires: { meetings: [E11_1_1] },
 });

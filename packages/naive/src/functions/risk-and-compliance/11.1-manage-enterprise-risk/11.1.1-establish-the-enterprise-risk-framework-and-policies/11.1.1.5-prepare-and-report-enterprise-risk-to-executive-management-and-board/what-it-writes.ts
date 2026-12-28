@@ -8,7 +8,7 @@ import { Request } from "../../../../../records/types/request.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { E11_1_1_5 } from "../../../handles.ts";
 import { writing, type WhatItWrites } from "../../../what-an-activity-writes.ts";
-import { held, nothing, quarterOf, requests } from "../../../what-the-rules-share.ts";
+import { firstDayOfQuarter, held, nothing, quarterOf, requests } from "../../../what-the-rules-share.ts";
 
 /** Whether the record of the business's boards names one. */
 export const hasBoard = (b: { readonly boards?: unknown }): boolean => Array.isArray(b.boards) && b.boards.length > 0;
@@ -38,7 +38,7 @@ export const putRiskBeforeTheBoard: WhatItWrites = {
     const ranked = yield* byExpectedLoss(live.filter((r) => !r.emerging)), emerging = live.filter((r) => r.emerging);
     const listed = [...ranked, ...emerging], quarter = yield* quarterOf(facts.today), currencies = [...new Set(ranked.map((r) => r.impact.currency))];
     return yield* requests(facts, E11_1_1_5, [{
-      wants: BoardMeeting.id, subject: `risk-${quarter}`, basis: listed.map((r) => `${Risk.id}/${r.id}`),
+      wants: BoardMeeting, on: { type: Board, id: Board.id }, due: yield* firstDayOfQuarter(facts.today), basis: listed.map((r) => `${Risk.id}/${r.id}`),
       about: [
         `Put the risks the business carries on the board's agenda for ${quarter}, ${listed.length} in all, the largest expected loss first: ${listed.map((r) => r.title).join("; ")}.`,
         ...(currencies.length > 1 ? [`Their losses are in ${currencies.join(" and ")}, so each currency is ranked by itself.`] : []),

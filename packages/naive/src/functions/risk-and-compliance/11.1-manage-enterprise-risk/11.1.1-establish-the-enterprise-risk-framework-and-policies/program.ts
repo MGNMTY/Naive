@@ -8,13 +8,12 @@ import { reportEnterpriseRiskRule } from "./11.1.1.5-prepare-and-report-enterpri
 import { hasBoard, putRiskBeforeTheBoard } from "./11.1.1.5-prepare-and-report-enterprise-risk-to-executive-management-and-board/what-it-writes.ts";
 import { eachRequestNames } from "../each-request-names-its-records.ts";
 import { reportEnterpriseRiskCheckCitationsRule } from "./owes-a-risk-report.ts";
-import { create, placeOf } from "../../../../engine/program/acts.ts";
+import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
 import { activity, asWhen, process, task, unchecked, unwritten, type Facts, type Guard, type Rec } from "../../../../engine/program/program.ts";
 import { E11_1_1_4, E11_1_1_5 } from "../../handles.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
 import { BoardMeeting } from "../../../../records/types/board-meeting.record.ts";
 import { Board } from "../../../../records/types/board.record.ts";
-import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
@@ -66,7 +65,7 @@ export const program = process(e11_1_1, {
       tasks: {
         "11.1.1.4.N1": task.code.compute({
           title: "Ask for everybody the approved risk policy binds to be told it",
-          act: create(Request, "id", { ids: ["wants-training-record-"] }), reads: [Policy], mayRead: [Request],
+          act: create(Request, "id", { ids: ["wants-training-record-"] }), reads: [Policy], mayRead: [ownRaised(Request)],
           compute: (f) => Effect.map(tellTheRiskPolicy.work(f), (o) => o.records),
         }),
       },
@@ -79,7 +78,7 @@ export const program = process(e11_1_1, {
       tasks: {
         "11.1.1.5.N1": task.code.compute({
           title: "Ask once a quarter for the risks to go on the board's agenda",
-          act: create(Request, "id", { ids: ["wants-board-meeting-"] }), reads: [], mayRead: [Board, Risk, Request],
+          act: create(Request, "id", { ids: ["wants-board-meeting-"] }), reads: [], mayRead: [Board, Risk, ownRaised(Request)],
           compute: (f) => Effect.map(putRiskBeforeTheBoard.work(f), (o) => o.records),
         }),
       },
@@ -87,5 +86,4 @@ export const program = process(e11_1_1, {
   },
   unplaced: [reportEnterpriseRiskCheckCitationsRule],
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: [Obligation, Risk],
 });

@@ -1,9 +1,11 @@
 // What activity 11.3.3 writes: one question on what each repair needs, and after a yes a request for the budget line and one for the hours.
 
 import { Effect } from "effect";
+import { Budget } from "../../../../records/types/budget.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { E11_3_3 } from "../../handles.ts";
 import { writing, type Outcome, type Waits, type WhatItWrites } from "../../what-an-activity-writes.ts";
@@ -65,8 +67,8 @@ export const askForWhatARepairNeeds: WhatItWrites = {
       const basis = [`${CorrectiveAction.id}/${repair.id}`, `${DecisionRecord.id}/${stands.question.id}`];
       // The hours and the day are the ones the person said yes to, in the question's own words, whatever the plan says now.
       return [
-        { wants: "budget", subject: repair.id, about: `A budget line for the repair "${repair.title}". A person said yes to: ${stands.question.question}`, basis },
-        { wants: "people", subject: repair.id, about: `The people and their hours for the repair "${repair.title}". A person said yes to: ${stands.question.question}`, basis },
+        { wants: Budget, on: { type: CorrectiveAction, id: repair.id }, about: `A budget line for the repair "${repair.title}". A person said yes to: ${stands.question.question}`, basis },
+        { wants: People, on: { type: CorrectiveAction, id: repair.id }, about: `The people and their hours for the repair "${repair.title}". A person said yes to: ${stands.question.question}`, basis },
       ];
     }));
     const waits = repairs.flatMap(({ stands }) => stands.at === "no-plan" ? [stands.waits] : []);

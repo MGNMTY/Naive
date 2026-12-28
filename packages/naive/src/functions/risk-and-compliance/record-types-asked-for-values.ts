@@ -9,7 +9,8 @@ import { readJson } from "../../core/effect/fs.ts";
 import { parseFieldPath } from "../../core/field-path.ts";
 import { readDataModel, ROOT } from "../../records/index.ts";
 import type { SchemaFragment } from "../../records/record-catalog.ts";
-import type { AskedFor, Content, Kind } from "./record-types-asked-for.ts";
+import { schemaOf } from "../../engine/generators/generate.ts";
+import type { AskedFor, Change, Content, Kind } from "./record-types-asked-for.ts";
 
 /** Reads the document control register. A test runs it, at the edge. */
 export const readRegister = readJson(join(ROOT, "packages/naive/src/functions/risk-and-compliance/document-contents.json")).pipe(Effect.map((r) => r as Register));
@@ -112,4 +113,15 @@ export const recordOf = (t: Shape, change?: readonly [path: string, (holder: Rec
     change[1](holderOf(out, names), names.at(-1)!.name);
   }
   return out;
+};
+
+/** The type of another function that one choice waits for. Its case is in record-types-that-wait-test.ts. */
+export const WAITS_FOR = "crisis-arrangement";
+
+/** Holds the fields a change adds to the schema the specification writes out, and the rest of the type to what it requires today. */
+export const adds = (change: Change, requiredToday: readonly string[]): void => {
+  const asked = wholeSchema(change)["properties"] as Readonly<Record<string, unknown>>;
+  const built = schemaOf(change.type);
+  for (const [name, schema] of Object.entries(asked)) assert.deepEqual(plain(built.properties[name]), plain(schema), `${change.type}.${name}`);
+  assert.deepEqual([...(built.required ?? [])].toSorted(), [...requiredToday].toSorted(), `${change.type} asks for what it asks for today`);
 };

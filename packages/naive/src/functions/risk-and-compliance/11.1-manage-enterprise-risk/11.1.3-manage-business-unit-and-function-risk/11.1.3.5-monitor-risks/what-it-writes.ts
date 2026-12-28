@@ -47,9 +47,12 @@ export const askWhenASignTurns: WhatItWrites = {
     const metrics = yield* held(facts, Metric), readings = yield* held(facts, MetricReading);
     const signs = new Map(yield* Effect.forEach(new Set(watches.map((w) => w.sign)), (sign) => Effect.map(readSign(sign, metrics, readings), (read) => [sign, read] as const)));
     const breaches = watches.flatMap(({ risk, sign }) => { const read = signs.get(sign); return read?.is === "breach" ? [{ ...read, risk }] : []; });
-    const asked = yield* requests(facts, E11_1_3_5, breaches.map(({ risk, metric, reading, breach }) => ({
-      wants: Risk.id, subject: `${risk.id}-${metric.id}-${reading.as_of}`, basis: [`${Risk.id}/${risk.id}`, `${MetricReading.id}/${reading.id}`],
-      about: `Assess ${risk.title} again. Its sign ${metric.name} read ${reading.value} ${reading.unit ?? metric.unit} on ${reading.as_of}, and a person set ${breach} as the breach level.`,
+    // Two signs of one risk that turned on the same day are one want: the risk is assessed once, on both.
+    const sameWant = (a: (typeof breaches)[number], b: (typeof breaches)[number]): boolean => a.risk.id === b.risk.id && a.reading.as_of === b.reading.as_of;
+    const wants = breaches.filter((b, i) => breaches.findIndex((x) => sameWant(x, b)) === i).map((first) => ({ ...first, turned: breaches.filter((x) => sameWant(x, first)) }));
+    const asked = yield* requests(facts, E11_1_3_5, wants.map(({ risk, reading, turned }) => ({
+      wants: Risk, on: { type: Risk, id: risk.id }, due: reading.as_of, basis: [`${Risk.id}/${risk.id}`, ...turned.map((x) => `${MetricReading.id}/${x.reading.id}`)],
+      about: `Assess ${risk.title} again. ${turned.map((x) => `Its sign ${x.metric.name} read ${x.reading.value} ${x.reading.unit ?? x.metric.unit} on ${x.reading.as_of}, and a person set ${x.breach} as the breach level.`).join(" ")}`,
     })));
     const waits = [...signs.values()].flatMap((read) => (read.is === "waits" ? [read.on] : []));
     return { ...asked, waits, why: `signs watched: ${signs.size}; not readable yet: ${waits.length}; ${asked.why}` };

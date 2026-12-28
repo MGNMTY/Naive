@@ -5,6 +5,8 @@ import { Effect } from "effect";
 import type { ElementId } from "../../core/element-id.ts";
 import { placeOf, type TypedHandle } from "../../engine/program/acts.ts";
 import type { Facts } from "../../engine/program/program.ts";
+import { type About, requestIdFor } from "../../engine/program/request-id.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
 import { AuditFinding } from "../../records/types/audit-finding.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import type { Outcome, Waits } from "./what-an-activity-writes.ts";
@@ -22,12 +24,12 @@ export const firstDayOfQuarter = (day: string): Effect.Effect<string> =>
 /** An outcome that writes nothing, with why, and what it waits on when it waits. */
 export const nothing = (why: string, waits: readonly Waits[] = []): Effect.Effect<Outcome> => Effect.succeed({ records: [], waits, why });
 
-/** What a rule asks for. `subject` is what it is about, and with `wants` it makes the request's id. */
-export type Ask = { readonly wants: string; readonly subject: string; readonly about: string; readonly basis: readonly string[] };
+/** What a rule asks for. `wants`, the record it is `on` and the day it is `due` again make the request's id (EE-609, EE-600). */
+export type Ask = { readonly wants: Pick<RecordHandle, "id">; readonly on: About; readonly due?: string; readonly about: string; readonly basis: readonly string[] };
 /** The requests not raised before, each named after the record wanted and what it is about. One a person has answered is not raised again. */
 export const requests = Effect.fnUntraced(function* (facts: Facts, from: ElementId, asks: readonly Ask[]) {
   const had = new Set((yield* held(facts, Request)).map((r) => r.id));
-  const records = asks.map(({ subject, ...ask }) => ({ id: `wants-${ask.wants}-${subject}`, ask })).filter(({ id }) => !had.has(id))
+  const records = asks.map(({ wants, on, due, ...ask }) => ({ id: requestIdFor(wants, on, due), ask: { wants: wants.id, ...ask } })).filter(({ id }) => !had.has(id))
     .map(({ id, ask }) => ({ id, value: { id, ...ask, from, raised: facts.today, status: "requested" } }));
   return { records, waits: [], why: `${records.length} of ${asks.length} requests are new` } satisfies Outcome;
 });

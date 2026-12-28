@@ -1,12 +1,14 @@
 // The test values the cases of what-the-activities-write-test.ts start from, and the eleven specifications they hold.
 // Every value is a test value, and what-the-activities-write-spec-test.ts holds each to its schema.
 
+import { requestIdFor } from "../../engine/program/request-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Board } from "../../records/types/board.record.ts";
 import { Control } from "../../records/types/control.record.ts";
 import { ControlTest } from "../../records/types/control-test.record.ts";
 import { CorrectiveAction } from "../../records/types/corrective-action.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import { Department } from "../../records/types/department.record.ts";
 import { Metric } from "../../records/types/metric.record.ts";
 import { MetricReading } from "../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../records/types/money-summary.record.ts";
@@ -37,7 +39,7 @@ export const risk = (id: string, over: Row = {}): Row => ({ id, title: `Test ${i
 export const repair = (over: Row = {}): Row => ({ id: "repair", title: "Test repair", owner: "test-founder", status: "active", risk: "a", root_cause: "Nobody checked the copy.", steps: [{ id: "s1", step: "Test step", due: "2027-06-10", hours: 6 }, { id: "s2", step: "Second step", due: "2027-06-01", hours: 2 }], ...over });
 export const metric = (id: string, over: Row = {}): Row => ({ id, name: `Test ${id}`, information_need: "Test", kind: "indicator", attribute: "test", unit: "percent", status: "active", defined_on: "2027-01-01", target: { value: 10, direction: "down" }, bands: { breach: 50 }, ...over });
 export const reading = (id: string, of: string, as_of: string, value: number, over: Row = {}): Row => ({ id, metric: of, as_of, value, ...over });
-export const asked = (over: Row = {}): Row => ({ id: "wants-risk-it-2027-q1", wants: "risk", about: "Test", from: "11.1.2.7", basis: ["risk/a"], raised: "2027-01-10", status: "requested", ...over });
+export const asked = (over: Row = {}): Row => ({ id: requestIdFor(Risk, { type: Department, id: "it" }, "2027-01-01"), wants: "risk", about: "Test", from: "11.1.2.7", basis: ["risk/a"], raised: "2027-01-10", status: "requested", ...over });
 export const board: Row = { updated: "2027-01-01", boards: [{ id: "test-board", kind: "formal", seats: [] }] };
 export const duty = (id: string, over: Row = {}): Row => ({ id, title: id, kind: "report", authority: "Test authority", basis: "Test rule", recurrence: "annual", due_date: "2027-05-01", prep_days: 1, owner: "test-founder", status: "upcoming", ...over });
 export const control = (id: string, over: Row = {}): Row => ({ id, name: id, objective: "Test", kind: "preventive", owner: "test-founder", status: "active", ...over });
@@ -57,7 +59,7 @@ export const BUSINESSES: readonly { readonly a: WhatItWrites; readonly given: He
   { a: findMissedReviews, given: [[Risk, [risk("a", { review_date: "2027-05-19" }), risk("b", { review_date: "2027-02-01", owner: "test-other" }), risk("c", { review_date: TODAY })]]] },
   { a: askEachFunctionForItsRisks, given: [[Risk, [risk("a", { functions: ["it", "finance"] }), risk("b", { functions: ["it"] }), risk("whole"), risk("gone", { functions: ["assets"], status: "closed" })]]] },
   { a: findRisksOutsideTheProcess, given: [[Policy, [policy()]], [Risk, [risk("a", { likelihood: { low: 0.1, high: 0.2, by: "test-founder" } }), risk("b", { owner: "test-other", likelihood: { low: 0.1, high: 0.2, basis: "test" } }), risk("c")]], [DecisionRecord, [decision("x", "open", "risk")]]] },
-  { a: findReportsThatNeverCame, given: [[Request, [asked(), asked({ id: "wants-risk-finance-2026-q4", raised: "2026-12-01" }), asked({ id: "now", raised: "2027-04-01" }), asked({ id: "undated-1", raised: undefined }), asked({ id: "undated-2", raised: undefined })]]] },
+  { a: findReportsThatNeverCame, given: [[Request, [asked(), asked({ id: requestIdFor(Risk, { type: Department, id: "finance" }, "2026-10-01"), raised: "2026-12-01" }), asked({ id: "now", raised: "2027-04-01" }), asked({ id: "undated-1", raised: undefined }), asked({ id: "undated-2", raised: undefined })]]] },
   { a: askWhenASignTurns, given: [[Risk, [watched, risk("b", { indicators: ["m", "n"] })]], [Metric, [metric("m"), metric("n", { bands: { breach: 7 }, target: { value: 9, direction: "up" } })]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60), reading("n-1", "n", "2027-05-02", 3)]]] },
   { a: readTheComplianceScorecard, given: [[Metric, [metric(DUTIES_MET), metric(CONTROLS_WORKING, { defined_on: "2027-02-01" })]], [Obligation, [duty("met", { status: "met" }), duty("late"), duty("missed", { status: "missed" })]], [Control, [control("a"), control("never"), control("nor-this")]], [ControlTest, [tested("a1", "a", "2027-05-02", "effective")]]] },
   { a: askForWhatARepairNeeds, given: [[CorrectiveAction, [repair({ steps: [...(repair()["steps"] as readonly Row[]), { id: "s3", step: "Test step nobody has weighed" }] }), repair({ id: "plan", title: "Test plan", status: "proposed" }), repair({ id: "agreed", title: "Test agreed" }), repair({ id: "agreed-2", title: "Test second" })]], [MoneySummary, [cash]]] },

@@ -7,7 +7,6 @@ import { CONTROLS_WORKING, DUTIES_MET, readTheComplianceScorecard } from "./11.2
 import { Effect } from "effect";
 import { create, placeOf } from "../../../../engine/program/acts.ts";
 import { activity, asWhen, both, every, has, process, task, unchecked, unwritten, type Check, type Guard, type Rec } from "../../../../engine/program/program.ts";
-import { E11_1_1 } from "../../handles.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
@@ -102,5 +101,4 @@ export const program = process(e11_2_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: [E11_1_1] },
 });
