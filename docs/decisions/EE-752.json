@@ -1,0 +1,23 @@
+{
+  "id": "EE-752",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: the check that a record only names real records reads a business kept in a database too, and not only one kept in a folder. A record the person may not see is called unseen, never missing.\n\nWhat the agents added, and Torian has not answered by itself: (1) The business it reads is the one the environment signs in to, with the rights of the person who is signed in, in one read-only snapshot. (2) A person who may not read the list of outside sources sees a value kept in another system reported as missing, with a note that says so. This is about a value outside the business, and not about a record of it.\n\nNot built on main: the check reads only a folder.",
+  "why": "Torian was asked on 2026-12-28 at 08:51Z, as number 52 of a list that says \"I recommend yes to all four\": \"the check that a record only names real records reads a business kept in a folder. May it read one kept in a database too? A record you may not see is called unseen, never missing.\" (cmsg_01TRojivaFzywKqAKrsycdv8TenGrjbkHDmrMQn9o6RpvF). At 14:37Z a later list said these questions \"are still open and less urgent\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-680"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-record-references.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The check can't read a business kept in a database, or it calls a record missing that the person may not see.",
+    "owner": "F-master"
+  }
+}
