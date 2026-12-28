@@ -80,7 +80,7 @@
   "acceptance": [
    "packages/daedalus/src/rules/sarif-schema-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "38bee84931308066f4544a46d73bd2203b1dcfd9",
   "frozen": [
    "packages/daedalus/src/rules/sarif-schema-test.ts"
   ],

@@ -101,6 +101,8 @@
     "@microsoft/sarif-multitool": "5.10.0",
     "@types/node": "22.20.5",
     "@types/sarif": "2.1.7",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
     "bpmn-engine": "26.0.6",
     "effect": "4.2.1",
     "eslint": "^9.39.5",
