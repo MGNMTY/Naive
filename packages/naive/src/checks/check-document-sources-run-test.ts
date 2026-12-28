@@ -1,13 +1,14 @@
 // The sources check run whole, over a small repository made here: what it opens, and what it leaves alone.
 //   node packages/naive/src/checks/check-document-sources-run-test.ts
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { createServer, type Server } from "node:http";
+import { connect } from "node:net";
 import { Effect, Layer } from "effect";
 import { runPromise } from "../core/effect/run.ts";
-import { checkDocumentSources, type Entry, type Mode, type Opened, Opener, OpenerLive, readEntries } from "./check-document-sources.ts";
+import { checkDocumentSources, type Entry, type Mode, type Opened, Opener, OpenerLive, readEntries, wayOut } from "./check-document-sources.ts";
 import { plain, sourceText } from "./source-text.ts";
 
 let pass = 0, fail = 0;
@@ -143,6 +144,38 @@ const filled = await words(form(HEADINGS));
 ok("the labels a PDF keeps in its form fields are found", HEADINGS.every((h) => plain(filled).includes(plain(h))), filled);
 const deep = await words(zip({ "inner.zip": zip({ "form.docx": docx }) }));
 ok("a zip inside a zip is left closed", !plain(deep).includes("signature"), deep);
+
+// Where the machine has a proxy, the check goes through it. The site's name is known to the proxy alone.
+const kept = createServer((_, r) => { r.end("<p>Goals</p>"); });
+await new Promise<void>((done) => { kept.listen(0, "127.0.0.1", done); });
+const portOf = (s: Server): number => { const a = s.address(); return typeof a === "object" && a ? a.port : 0; };
+const tunnels: string[] = [];
+const proxy = createServer((q, r) => { tunnels.push(q.url ?? ""); r.end("<p>Goals</p>"); });
+proxy.on("connect", (q, socket) => {
+  tunnels.push(q.url ?? "");
+  const to = connect(portOf(kept), "127.0.0.1", () => { socket.write("HTTP/1.1 200 Connection Established\r\n\r\n"); to.pipe(socket); socket.pipe(to); });
+  to.on("error", () => { socket.destroy(); }); socket.on("error", () => { to.destroy(); });
+});
+await new Promise<void>((done) => { proxy.listen(0, "127.0.0.1", done); });
+const CHECK = new URL("./check-document-sources.ts", import.meta.url).pathname;
+const cli = (url: string, env: Readonly<Record<string, string>>) => new Promise<{ readonly status: number | null; readonly out: string }>((done) => {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(https?_proxy|no_proxy|all_proxy|node_use_env_proxy)$/i.test(k)));
+  const child = spawn(process.execPath, [CHECK, "--open", url], { env: { ...clean, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  let out = "";
+  child.stdout.on("data", (x: Buffer) => { out += x.toString(); }); child.stderr.on("data", (x: Buffer) => { out += x.toString(); });
+  child.on("close", (status) => { done({ status, out }); });
+});
+const by = `http://127.0.0.1:${portOf(proxy)}`;
+for (const name of ["http_proxy", "HTTP_PROXY"]) {
+  tunnels.length = 0;
+  const through = await cli("http://source.test/a", { [name]: by });
+  ok(`with ${name} set, a source is opened through the proxy and nothing has to be remembered`, through.status === 0 && through.out.includes("opens") && tunnels.some((t) => t.includes("source.test")), [through, tunnels]);
+}
+tunnels.length = 0;
+const direct = await cli(`http://127.0.0.1:${portOf(kept)}/a`, {});
+ok("with no proxy set, a source is opened directly", direct.status === 0 && direct.out.includes("opens") && tunnels.length === 0, [direct, tunnels]);
+ok("a Node that cannot use the proxy is refused, and never goes past it", wayOut({ https_proxy: by }, false) === "cannot" && wayOut({ https_proxy: by }, true) === "restart" && wayOut({ https_proxy: by, NODE_USE_ENV_PROXY: "1" }, true) === "go" && wayOut({}, false) === "go");
+kept.close(); proxy.close();
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

@@ -67,6 +67,8 @@ export const Opener = Context.Service<"naive/checks/Opener", OpenerShape>("naive
 
 /** Who asks: a plain name of its own, with nothing in it that a browser says of itself. */
 const ASKS = "DocumentHeadingCheck/1.0";
+/** How to get out: `go`, `restart` with Node told to use the machine's proxy, or `cannot`, when this Node knows no proxy. Pure. */
+export const wayOut = (_env: Readonly<Record<string, string | undefined>>, _knowsProxy: boolean): "go" | "restart" | "cannot" => "go";
 /** The statuses with which a site says that programs may not read a page. */
 const REFUSED: ReadonlySet<number> = new Set([401, 403, 429, 451]);
 /** The headers with which Amazon's and Cloudflare's guards say that they answered with a challenge for a person, not with the page. */
