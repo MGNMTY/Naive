@@ -1,0 +1,30 @@
+{
+  "id": "EE-758",
+  "date": "2026-12-28",
+  "decision": "Two cases of the locked test of the build `check-all` may be corrected, and the correction makes the test stricter.\n\nWhat Torian agreed: the test says something false in two places, which is that two rules are started as they are, and that they pass. The two are lost sentences and preflight, which compare two commits. After the correction the commits are filled in, and such a rule is refused a start when none are given.\n\nWhat the agents added, and Torian has not answered by itself: (1) The test is packages/daedalus/src/ports/check-all-test.ts, and the two cases are 'every rule in force is run once, in the registry's order' and 'when every rule passes, the log holds one passing result for each rule that ran'. (2) A rule that is not started for want of commits stands in the log as one that could not run, never as a pass. (3) Nothing else in that test changes, and no case is removed. (4) The build's record lists the correction under `corrections` and names this decision, as EE-673 asks.\n\nNot built on main: the command, its test and the correction.",
+  "why": "A locked test changes only on Torian's word, and a correction names a decision on main (EE-673). On 2026-12-28 at 15:59Z the agent asked: \"May I correct two lines of the test I locked half an hour ago for the run-everything command? I recommend yes.\" It gave the reason: \"Two rules, lost sentences and preflight, are written to receive the two commits to compare, but nothing ever fills those in.\" and went on: \"So my locked test asserts something false in two places: that those two rules are started as they are, and that they pass. The fix is to fill the commits in, and to refuse to start such a rule when none are given. That makes the test stricter, not easier.\" (cmsg_01TRojivaFzywKqAKrsycdv8QWPkCMyQdncpPeBrPxsGoD). At 16:00Z, seconds later, Torian answered: \"yes\" (cmsg_01TRojivaFzywKqAKrsycdv8HqM2cgp5BMtDFeNNLSj5sw). At 16:04Z the agent told Torian how it had read that answer: \"Thanks for the yes on the test correction. It is recorded, and I'm making the fix now.\" (cmsg_01TRojivaFzywKqAKrsycdv8PjojnF3KjTYgfboYz1DmB4).",
+  "status": "in-force",
+  "related": [
+    "EE-673",
+    "EE-730"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/ports",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-673.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "This decision is cited for any other change to that test, a case of it is removed, or a rule that was not given the commits it compares is counted as a pass.",
+    "owner": "F-master"
+  }
+}
