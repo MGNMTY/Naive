@@ -10601,6 +10601,8 @@ export type Project = {
   /** What the business gets from it, in a sentence */
   purpose: string;
   kind?: "capital" | "fit-out" | "it" | "move" | "process" | "product" | "other";
+  /** The strategic initiative id this project carries out. The initiative decides what is done and in what order */
+  initiative?: string;
   /** The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504) */
   portfolio?: string;
   /** The one person accountable for the benefits, by name or role id. A project with two sponsors has none */
@@ -11521,9 +11523,13 @@ export type RecordTypeCatalog = {
       [key: string]: unknown;
     };
     required?: string[];
+    /** Fields of which a record needs at least one */
+    at_least_one_of?: string[];
     refs?: {
       field: string;
       to: string;
+      /** A narrower check that already follows this field. Left out, the shared check does (packages/naive/src/checks/check-record-references.ts) */
+      checked_by?: string;
     }[];
     decision_class?: string;
     writer?: "function" | "person";
@@ -13441,7 +13447,7 @@ export type StockCount = {
   updated?: string;
 };
 
-/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
+/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget, its place in the order of work, its method and its milestones, each with the record that shows it reached. The initiative decides; the projects that name it (capabilities/projects) do the work. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
   venture?: string;
@@ -13454,6 +13460,10 @@ export type StrategicInitiative = {
   serves: string[];
   /** The person or role who answers for it */
   owner?: string;
+  /** Its place in the order of work, 1 first. Two initiatives with one rank run side by side */
+  rank?: number;
+  /** How the improvement is carried out, in a sentence */
+  method?: string;
   /**
    * @format date
    */

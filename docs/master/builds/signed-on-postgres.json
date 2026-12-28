@@ -1,0 +1,61 @@
+{
+  "id": "signed-on-postgres",
+  "realizes": [
+    "D13",
+    "B6"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-601",
+    "EE-698"
+  ],
+  "no_design": "A gap named in what is built: signing on Postgres was refused as not built. It puts the same fields on a decision as on files, and no record, state or event changes. Torian agreed on 2026-12-26 that a decision settled in a run is saved with the person's name, the time, the business's phase and proof of what the reasons cited, and that nothing is signed when the phase or a cited text is missing. Torian agreed too where the phase comes from and that the proof is worked out from a record's text as a file (EE-601). One case was added after that: a yes never writes over a change somebody made while the person was asked, and it may save the record once for each state on the way. Torian was shown it on 2026-12-27 and agreed, on the card that `agreed_by` names. Torian was not told that noticing that a cited record changed later works only on files today. The code was written before this specification. On 2026-12-26 Torian was asked whether three repairs to Postgres may merge although their specifications were written after the code, each saying so openly, and his answer was yes (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). That covers specifications written after their code. It says nothing of tests written after their code. On 2026-12-28 Torian agreed that work whose code came before its failing test may merge when its record says so (cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ, EE-698). This is such work. yes-walks-on-postgres-test.ts and its code came in one commit, so it is not shown which was written first. Without the code one of its two cases fails. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a yes to the drafted words, and one with other words, leave the same decision on files and on Postgres",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a cited record changes between the question and the answer",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the business has no phase on record, or a reason cites a text Postgres does not keep",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant with its own key, or somebody else's name, answers",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a withdrawn decision is settled",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a yes takes a record through more than one state, and somebody else changes it while the person is asked",
+        "test": "packages/naive/src/engine/program/yes-walks-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/signed-on-postgres-test.ts",
+      "packages/naive/src/engine/program/yes-walks-on-postgres-test.ts"
+    ],
+    "skeleton": "20f0ae154f569be0e7e7850182dcf349bb34772d",
+    "frozen": [
+      "packages/naive/src/engine/program/signed-on-postgres-test.ts",
+      "packages/naive/src/engine/program/yes-walks-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Tyt3JUd6GFy2JVhDHNa3Sy"
+  }
+}
