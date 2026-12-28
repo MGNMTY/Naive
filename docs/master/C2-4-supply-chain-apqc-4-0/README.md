@@ -322,37 +322,37 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for one place or item with the same limit from the same source ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](../../decisions/EE-633.json), for one place or item with the same limit from the same source |
 
 ### Gap table for the `plant-alarm` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for one machine and the same warning ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](../../decisions/EE-633.json), for one machine and the same warning |
 
 ### Gap table for the `plant-event` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for one machine with the same start and kind ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](../../decisions/EE-633.json), for one machine with the same start and kind |
 
 ### Gap table for the `production-strategy` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rules 1 and 2, for one product line ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rules 1 and 2](../../decisions/EE-633.json), for one product line |
 
 ### Gap table for the `quality-standard` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rules 1 and 2, for one product or item ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rules 1 and 2](../../decisions/EE-633.json), for one product or item |
 
 ### Gap table for the `request-for-quotation` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same goods in one round ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 10 | answered | [rule 1](../../decisions/EE-633.json), for the same goods in one round |
 
 ## Open work
 
