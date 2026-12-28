@@ -1,0 +1,48 @@
+{
+ "id": "sarif-validator-check",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-sarif-validator-check",
+ "decisions": [
+  "EE-735",
+  "EE-734",
+  "EE-409",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-735",
+    "case": "Microsoft's validator reads the log of the real registry and reports nothing at error or warning",
+    "test": "packages/daedalus/src/rules/sarif-validator-test.ts"
+   },
+   {
+    "source": "EE-409",
+    "case": "every note the validator gives is accepted by rule id with a reason on a list that may only shrink, and an accepted note the validator no longer gives fails the test",
+    "test": "packages/daedalus/src/rules/sarif-validator-test.ts"
+   },
+   {
+    "source": "EE-735",
+    "case": "the validator is a real second reader: a result whose index points at no rule of the log is reported at error",
+    "test": "packages/daedalus/src/rules/sarif-validator-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "the validator is one extra check and carries no claim of conformance",
+    "test": "packages/daedalus/src/rules/sarif-validator-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/rules/sarif-validator-test.ts"
+  ],
+  "skeleton": "",
+  "frozen": [
+   "packages/daedalus/src/rules/sarif-validator-test.ts"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84jm8rEWsHdrz49aBYAEawe"
+ }
+}
