@@ -11,7 +11,7 @@
 // The customer is read from strategy/icp today: the contract names the stakeholder profile, which has no record type yet.
 
 import { e1_1_2 } from "./element.ts";
-import { create, misnamed, modify } from "../../../../engine/program/acts.ts";
+import { create, misnamed, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { activity, allOf, both, every, has, met, process, task, type Check, type Rec } from "../../../../engine/program/program.ts";
 import { NONE_FOUND } from "../1.1.1-assess-the-external-environment/program.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
@@ -147,7 +147,7 @@ export const program = process(e1_1_2, {
     }),
     "1.1.2.3": activity({
       title: "Assess customer needs and wants",
-      entry: both(has("validation/interviews"), met("1.1.2.2")),
+      entry: both(has(placeOf(ValidationProblem)), both(has("validation/interviews"), met("1.1.2.2"))),
       exit: synthesisCited,
       tasks: {
         "1.1.2.3.N1": task.worker.generate({ title: "Draft the research synthesis", reads: [ValidationProblem, ValidationInterview], mayRead: [PreRegistration, ValidationFeedback], act: DRAFT_SYNTHESIS, fills: SYNTHESIS_FIELDS, prompt: prompts.synthesize, refuse: (d) => misnamed(DRAFT_SYNTHESIS, d.id) }),
