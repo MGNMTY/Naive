@@ -24,8 +24,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
-        "at": "a4c153e278c7cef84a6499a678d5e1acb4a78e3e",
-        "what": "The names of the requests, and nothing else asked of a request. Clashed with EE-609, a request is named after the record wanted and what it is about, and with EE-600, a request for what falls due again carries its due day, so a day that moves is a request of its own",
+        "at": "6dd799c74498ee682f25f060a6fac21780b5f7b7",
+        "what": "The names of the requests, and that a reason says who gave it. Nothing else asked of a request or a question. Clashed with EE-609, a request is named after the record wanted and what it is about; with EE-600, a request for what falls due again carries its due day, so a day that moves is a request of its own; and with EE-683, as built since: each reason on a decision says who gave it",
         "agreed_by": "EE-678"
       },
       {
