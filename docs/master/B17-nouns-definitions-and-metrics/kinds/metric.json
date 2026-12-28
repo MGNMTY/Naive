@@ -146,7 +146,7 @@
   "derived": [
     {
       "value": "state",
-      "formula": "no readings gives nodata; fewer than the minimum count gives insufficient; a changed source or a definition newer than the reading's gives stale; else the band of the latest value against the target gives breach, warning or within",
+      "formula": "no readings gives nodata; fewer than the minimum count gives insufficient; a source that changed, was added or went away, or a definition newer than the reading's gives stale; else the band of the latest value against the target gives breach, warning or within",
       "examples": [
         {
           "inputs": {
