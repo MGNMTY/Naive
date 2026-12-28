@@ -6,7 +6,6 @@
   "after": [],
   "standing": true,
   "builds": [
-    "person-moves-four-kinds",
     "shared-gap-rows",
     "settled-draft",
     "shared-question-codes",
@@ -105,6 +104,7 @@
     "element-folders",
     "canary-moved-files",
     "program-runner",
+    "person-moves-four-kinds",
     "canary-any-count",
     "release-idle-connection",
     "sandbox-sync-killed",
