@@ -152,6 +152,7 @@
     "refill-on-postgres",
     "no-held-call",
     "runs-on-postgres",
+    "runs-side-by-side",
     "empty-fields-on-postgres",
     "record-tables",
     "person-moves-on-postgres",
