@@ -21,7 +21,7 @@ type Texts = Readonly<Record<string, string>>;
 interface Over { readonly no_design?: string; readonly decisions?: readonly string[]; readonly code_came_first?: string; readonly written_after?: readonly object[] }
 
 /** A repository whose main holds the rule and its list, and a branch for the build b2. */
-function repository(listed: readonly string[] | undefined = ["b1"]) {
+function repository(listed: readonly string[] | null = ["b1"]) {
   const root = mkdtempSync(join(tmpdir(), "first-commit-"));
   folders.push(root);
   const git = (args: readonly string[], at = NOW): string => {
@@ -167,7 +167,7 @@ test("written_after with a decision main does not hold is refused", () => {
   refused(b.check(), /1 s apart/);
 });
 test("a main from before the list asks nothing", () => {
-  const b = repository(undefined);
+  const b = repository(null);
   b.cut();
   passes(b.check());
 });
