@@ -121,11 +121,11 @@ describe("what was registered stays", () => {
   test("a bet's claim does not change in the moment its test is registered", async () => {
     await saved(BET, "raced", bet);
     await saved(TEST, "racing", { ...plan, tests: ["raced"] });
-    let open = (): void => {}, late: Promise<Did> | undefined;
+    let open = (): void => {};
     const started = new Promise<void>((go) => { open = go; });
     const first = as("key-founder", (sql) => changed(sql, TEST, "racing", 1, { ...registered, tests: ["raced"] }).pipe(Effect.tap(() => Effect.sync(open)), Effect.tap(() => Effect.sleep("400 millis"))));
     await started;
-    late = change("key-founder", BET, "raced", 1, { ...bet, statement: "Test value: an easier claim" });
+    const late = change("key-founder", BET, "raced", 1, { ...bet, statement: "Test value: an easier claim" });
     const [, second] = await Promise.allSettled([first, late]);
     assert.equal(second.status, "rejected", "the change of the claim waited, saw the registered test and was refused");
   });
