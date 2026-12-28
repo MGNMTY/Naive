@@ -246,7 +246,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for org units and skills | holds |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for training plans and shift schedules | holds |
 
-The requisition, the employee case, the employment contract and the person's account pointer have no model (Open work).
+The employee case and the person's account pointer have no model (Open work).
 
 ## Quality
 
