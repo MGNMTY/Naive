@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Where a content of a row that cites a published document, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. A note that says \"Not in the source of this row\", or \"Part of this is not in the source of this row\", names where that content, or that part, comes from instead. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "strategy",
  "baseline": {
   "items": 466,
