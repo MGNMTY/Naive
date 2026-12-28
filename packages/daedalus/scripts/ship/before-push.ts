@@ -106,7 +106,7 @@ const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 /** The last lines of what a red gate printed, without those of what passed. Pure. */
 const whatFailed = (said: string): string[] => {
   const all = lines(said), rest = all.filter((l) => !/^\s*(pass|warn|ok)\b/.test(l));
-  return (rest.length > 0 ? rest : all).slice(-25);
+  return (rest.length > 0 ? rest : all).slice(-100);
 };
 
 /** The hash of a pull request's text. GitHub ends its lines its own way, which makes no other text. Pure. */
