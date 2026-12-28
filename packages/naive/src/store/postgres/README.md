@@ -21,7 +21,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A master record's table keeps one row for each version with the period it held, so there they read the version whose period covers today. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
-| [`run-lock.ts`](./run-lock.ts) | The two locks a copy of that engine holds: one named by the run it works on, and one for the copy's own number, so no two copies number a message the same. Commands on different runs work side by side, also while a model answers, and a run whose command dies is taken over at once. |
+| [`lock-lost-twice-test.ts`](./lock-lost-twice-test.ts) | Cuts the engine's connection and lets nothing in for a moment: the engine holds its places again, or ends, within eight seconds. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
 | [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
@@ -47,7 +47,7 @@ On any other system, put the programs of Postgres 18 on the path.
 ## How it connects
 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
-- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
+- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
 ## What a signed decision says
 

@@ -38,9 +38,8 @@ import { noulCall, type JudgeAnswer, type JudgeQuestion, type NoulAnswer } from 
 import { lineOf, question, questionsBeside, type QuestionFile } from "../core/judge-questions.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import type { Meeting } from "../records/types/records.d.ts";
-import { judge } from "./caching.ts";
+import { judge, withheldWhy } from "./caching.ts";
 import { decisionFile, propose } from "./decisions.ts";
-import { withheldWhy } from "./step-judge.ts";
 
 export const SITE = "meeting-memory";
 /** The agent id the proposals are filed under. */
