@@ -78,7 +78,7 @@ import { readFlag as freshnessFlag } from "../engine/freshness.ts";
 import { PROJECTOR, actingCall, isProjector, itemId, mayReadItem, mayReadSome } from "./acting.ts";
 import { asOfStore, cutFor, inEval, observedBy, refusal as asOfRefusal } from "./reads-as-of.ts";
 import { writeCheckEffect } from "./write-check.ts";
-import { agentClaimingPerson, checkPlan, gateWriteEffect, harnessLinksOf, heldDraft, ledgerHook, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
+import { agentClaimingPerson, checkPlan, gateWriteEffect, harnessLinksOf, heldDraft, ledgerHook, liveWaitOfWrite, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
 // Appends (packages/naive/src/router/appends.ts): one hash-chained line added to a log route, such as the detection ledger.
 import "../platform/graph/timeline.ts";
 import { appendLineEffect } from "./appends.ts";
@@ -951,8 +951,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!agentWrite || Number.isNaN(n) || n < 0 || n > 1) return {};
     return { confidence: n, confidence_by: provenance.confidence_by ?? "agent", ...(typeof provenance.agent_confidence === "number" ? { agent_confidence: provenance.agent_confidence } : {}) };
   };
+  // What waits to go live (liveWaitOfWrite in packages/naive/src/router/gate-hooks.ts, EE-700): a strategy document before the
+  // test plan is held for an agent and refused for a person who does not say why.
+  const waits = remote ? null : yield* liveWaitOfWrite({ dir, r, route, body: rec, actor, acting: !!actingAgent(provenance.agent?.id), projector, override: provenance.override });
+  if (waits?.refusal) return { ...waits.refusal, ...deprecated };
   // The person's override of the prerequisite lock, when they passed one, is kept on every line this write writes.
-  const log = (entity: string, activity: string, extra: Obj = {}) => recordProvenance(dir, { entity, route, activity, agent, derived_from: provenance.derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note, override: locked?.override, ...confidenceFields(), ...extra });
+  const log = (entity: string, activity: string, extra: Obj = {}) => recordProvenance(dir, { entity, route, activity, agent, derived_from: provenance.derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note, override: locked?.override ?? waits?.override, ...confidenceFields(), ...extra });
 
   // Attributes mastered elsewhere (EE-042) go to their own system of record, each as a JSON
   // object holding only that attribute at the record's path, and leave the record's own file, so
@@ -965,7 +969,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const held = !remote && actor !== "person" ? holding(dir, file) : null;
   // The venture's own fail-closed routes (naive.config.json, the gate, EE-073) hold an agent's write too.
   // Gate group hook (X-1 to X-6, U-4): the venture's gate decides; a refusal stops the write here.
-  const configured = remote ? null : yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector });
+  const configured = remote ? null : (yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector })) ?? waits?.hold ?? null;
   if (configured?.then === "refuse") return { ok: false, error: configured.why, gate_rule: configured.rule, refused_by: configured.source };
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.

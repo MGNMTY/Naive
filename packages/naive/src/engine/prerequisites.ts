@@ -16,8 +16,8 @@
 //
 // It fails closed. An entry this cannot resolve, for any reason, counts as missing, so a program whose ground is
 // unknown does not run. Naive ships no order between processes: a process starts as soon as the records its activities
-// read are there (EE-604), and the one wait left is the pre-registration that comes before the rest of the strategy
-// (EE-220). A venture loosens or tightens an entry under `prerequisites` in naive.config.json, which the schema holds to
+// read are there (EE-604). The pre-registration that comes before the rest of the strategy (EE-220) holds the moment a
+// strategy document goes live, not the process that drafts it (EE-700, live-after.ts). A venture loosens or tightens an entry under `prerequisites` in naive.config.json, which the schema holds to
 // `set_by` a person, so only a person ever opens a lock. What the maker start turns off, scaffold/defaults.json
 // `prerequisites_off`, is empty.
 //
@@ -563,27 +563,18 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
 // ---------------------------------------------------------------------------------------------------------------
 // The check the function modules are held to (packages/naive/src/checks/check-functions.ts calls this).
 
-/**
- * The tier above the strategy brief (EE-220): a pre-registration comes before the mission, the vision and the
- * rest of the strategy documents. The rule below is on whenever the route exists: check-functions fails any workflow
- * that writes a strategy record without requiring a pre-registration, on the workflow or on the writing step, so
- * the entry cannot be forgotten when a new workflow is added. A program has no steps, so one that writes the
- * pre-registration itself is taken to register inside its own run, before its strategy records.
- */
+/** The test plan: a pre-registration (EE-220). The strategy documents wait for it when they go live (live-after.ts). */
 export const PRE_REGISTRATION = "strategy/pre-registration";
-/** Whether a workflow writes a strategy record it does not only add to, which is what must come after a pre-registration. */
-const writesBrief = (w: Flow, adds: (ref: string) => boolean): boolean => flowWrites(w).some((x) => (x === "strategy" || x.startsWith("strategy/")) && !adds(x));
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a
  * record route, every meeting entry is a workflow some module has, no shipped workflow names a decision (a venture's
- * decision ids are its own, so only its naive.config.json may name one), every workflow that writes a foundation
- * record requires a pre-registration once that route exists, and no cycle: a workflow never waits, through the records
+ * decision ids are its own, so only its naive.config.json may name one), no workflow waits for a
+ * pre-registration as a whole, because only going live does (EE-700, EE-714), and no cycle: a workflow never waits, through the records
  * written and the meetings held, on a workflow that waits on it. A step that stands on a record its own workflow writes
  * waits on nobody for it, so it is no edge, however many other workflows write that record too; a workflow-level entry
  * is not exempt, because the lock holds the whole run before any step of it could write. A workflow that requires a
- * record cannot be what puts the first one there, so nobody waits on it for that record while another writer can, and a strategy record it only
- * adds beside one that must already be there does not start the brief.
+ * record cannot be what puts the first one there, so nobody waits on it for that record while another writer can.
  */
 export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRoute, hasWorkflow }: { recordRoute: (ref: string) => boolean; hasWorkflow: (id: string) => boolean }): { workflow: string; error: string }[] {
   const out: { workflow: string; error: string }[] = [];
@@ -611,12 +602,8 @@ export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRo
       }
       for (const ref of list(req?.decisions)) out.push({ workflow: id, error: `${at} names decision ${ref}; a shipped workflow cannot know a venture's decision ids, so only naive.config.json prerequisites names one` });
     }
-    // The pre-registration tier, once its route exists (EE-220). A program has no step-level ground (B15 section 9),
-    // so one that writes the pre-registration itself registers inside its own run, before its strategy records, as
-    // the strategy intake did step by step; requiring it of the whole run would lock the root for good.
-    const registers = flowWrites(w).some((x) => routeKey(x) === PRE_REGISTRATION) && !(w.steps ?? []).length;
-    if (recordRoute(PRE_REGISTRATION) && writesBrief(w, (ref) => adds(w, ref)) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
-      out.push({ workflow: id, error: `it writes a strategy record, so it must require the record ${PRE_REGISTRATION}: a pre-registration comes before the mission, the vision and the rest of the strategy documents (EE-220)` });
+    if (recordRoute(PRE_REGISTRATION) && list(w.requires?.records).some((ref) => routeKey(recordRef(ref).route) === PRE_REGISTRATION))
+      out.push({ workflow: id, error: `requires names the record ${PRE_REGISTRATION}: a process starts without a test plan, and only making a strategy document live waits for one (EE-700, packages/naive/src/engine/live-after.ts)` });
     edges.set(id, to);
   }
   // A cycle would lock every workflow in it for good, since neither could ever go first.
@@ -645,6 +632,8 @@ export function prerequisiteProblems(cfg: PrerequisiteConfig | undefined, mine: 
     for (const ref of list(own.records)) if (resolve(ref).r?.kind !== "record") out.push(`prerequisites: ${id} records ${ref}, which is no record route`);
     for (const ref of list(own.meetings)) if (!allFlows().has(asProgram(ref))) out.push(`prerequisites: ${id} meetings ${ref}, which is no program`);
     const has = new Set(requirementsIn(allFlows().get(asProgram(id))?.requires).concat(requirementsIn(meetingsAsPrograms(own))).flatMap((r) => [r.ref, `${r.kind} ${r.ref}`]));
+    // A person took the test plan off a process of Strategy: that still holds for what the process writes (live-after.ts).
+    if (asProgram(id).startsWith("strategy/")) for (const e of [PRE_REGISTRATION, `record ${PRE_REGISTRATION}`]) has.add(e);
     for (const ref of list(own.off)) if (!has.has(asProgram(ref))) out.push(`prerequisites: ${id} turns off ${ref}, which is not one of its entries (${[...has].filter((x) => !x.includes(" ")).join(", ") || "it has none"})`);
   }
   return out;
