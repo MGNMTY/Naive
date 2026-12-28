@@ -1,0 +1,87 @@
+{
+  "id": "asks-the-right-one",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544",
+    "EE-651"
+  ],
+  "no_design": "It repairs whom and what the agreed questions about something a run lacks ask for, where functions played their activities and a person was asked to change a record that was right. EE-651 settles that a record that is there is asked about for just the part it lacks. It touches no other layer.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-24: work that waits for something to happen asks nobody to change a record that is right as it stands",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-24: while no such record is there, a person is asked for one",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-25: results come after a test is registered, so it is registered first and its results are asked for then",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-26: nobody is asked to put a record out of force, or to add one beside it, so that work can go on",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-27: an answer for a record that is there is sent back too, when its words are not what the work looks for",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-22: an answer is not sent back over a part that a step of this process still fills in",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-29: work that needs a record about something else asks for another one, and not to make this one say so",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-29: where one is about the right thing and only stands in the wrong state, that one is asked about",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-29: only where one more would not do is a person asked to say what a record is about again",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-15: a record two activities wait for is asked for with the part one of them stops at, also when the other needs no part of it",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-20: a field taken back is empty before anything else typed of it goes in, so nothing of the old one stays",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-20: a number out of bounds is refused for its bounds, and not for being words",
+        "test": "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+    ],
+    "skeleton": "SKEL",
+    "frozen": [
+      "packages/naive/src/engine/program/asks-the-right-one-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE"
+  }
+}
