@@ -62,6 +62,14 @@
       "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
     ],
     "skeleton": "c621cbddefc30c39795a9e1b49383c5e2e510507",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts",
+        "at": "c825f11b864929e5f0012a8f34b9796a47788cc7",
+        "what": "The supplier it starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the test never saw the activity's own change. What it checks is unchanged.",
+        "agreed_by": "EE-689"
+      }
+    ],
     "frozen": [
       "packages/naive/src/engine/program/behind-who-test.ts",
       "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts"
