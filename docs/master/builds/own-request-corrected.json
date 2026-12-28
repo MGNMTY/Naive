@@ -49,6 +49,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/request-correct-test.ts"
     ],
+    "skeleton": "",
     "frozen": [
       "packages/naive/src/interfaces/tests/request-correct-test.ts"
     ],
