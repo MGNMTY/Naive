@@ -138,6 +138,7 @@
     "person-moves-on-postgres",
     "signed-on-postgres",
     "postgres-18",
+    "read-back-test-waits",
     "done-suite-plan",
     "done-suite",
     "chart-refuses-references",
