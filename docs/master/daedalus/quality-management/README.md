@@ -140,7 +140,7 @@ The change holds a defect a local rule could find. The local station does not ru
 
 ### Failure scenario: a push that skips the station (TLC `before-push/nohook.cfg`)
 
-The local station is one command, [`before-push.ts`](../../../../packages/daedalus/scripts/ship/README.md#before-a-push) (EE-504): the gates, then a reader who wrote none of the change, then the push. A pass is tied to one commit and one text of the pull request.
+The local station is one command, [`before-push.ts`](../../../../packages/daedalus/scripts/ship/README.md#before-a-push) (EE-763): the gates, then a reader who wrote none of the change, then the push. A pass is tied to one commit and one text of the pull request.
 
 1. The author edits a commit of a ready pull request and pushes it by hand. Git's hook finds no pass for that commit and refuses the push. In `before-push/nohook.cfg` there is no hook, and `OnlyWhatPassed` breaks.
 2. In `before-push/anycommit.cfg` a pass counts for a later commit, and in `before-push/anytext.cfg` for a later text. What goes up is then what nobody checked.

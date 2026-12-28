@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-When a commit may go up to a pull request (EE-504). The author changes the commit and the pull request's text, and another pull request may open meanwhile and ask for an answer. The code is [`before-push.ts`](../../../../../packages/daedalus/scripts/ship/before-push.ts).
+When a commit may go up to a pull request (EE-763). The author changes the commit and the pull request's text, and another pull request may open meanwhile and ask for an answer. The code is [`before-push.ts`](../../../../../packages/daedalus/scripts/ship/before-push.ts).
 
 | Config | Result |
 |---|---|

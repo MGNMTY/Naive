@@ -1,4 +1,4 @@
-// The one command that has to pass before a pull request goes up (EE-504). It runs here what GitHub runs there: the quick
+// The one command that has to pass before a pull request goes up (EE-763). It runs here what GitHub runs there: the quick
 // check, the gates of the preflight and the documents, and the verifier's own reading. Then it pushes.
 //
 //   node packages/daedalus/scripts/ship/before-push.ts --body <file>   the file holds the pull request's text

@@ -8,7 +8,7 @@ It realizes [D11](../../../../docs/master/D11-build-readiness/README.md) and sit
 
 ## Before a push
 
-`before-push.ts` is the one command that has to pass before a pull request goes up (EE-504). It runs on the author's machine what GitHub runs on a ready pull request, asks for a reader who wrote none of the change, and pushes only what passed.
+`before-push.ts` is the one command that has to pass before a pull request goes up (EE-763). It runs on the author's machine what GitHub runs on a ready pull request, asks for a reader who wrote none of the change, and pushes only what passed.
 
 ```
 node packages/daedalus/scripts/ship/before-push.ts --body <file with the pull request's text>

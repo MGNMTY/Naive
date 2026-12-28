@@ -5,7 +5,8 @@
   ],
   "five_step": "2026-12-17-zones",
   "decisions": [
-    "EE-504"
+    "EE-504",
+    "EE-763"
   ],
   "no_design": "It runs the gates this repository already has, on the author's machine, and touches no layer of a business. Its order of events is modeled in docs/master/daedalus/models/before-push.",
   "spec": {
