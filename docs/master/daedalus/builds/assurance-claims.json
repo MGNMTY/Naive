@@ -100,7 +100,7 @@
   "acceptance": [
    "packages/daedalus/src/rules/assurance-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "2c8585428efc28a2f8defd3f60cacabd9d996a4c",
   "frozen": [
    "packages/daedalus/src/rules/assurance-test.ts"
   ],
