@@ -1,7 +1,7 @@
 {
   "id": "2026-12-28-essence-watch",
   "date": "2026-12-28",
-  "about": "The watcher of a build's state (EE-727, EE-731): the state is worked out on every read and never stored, and each change of it is recorded once, with the time it was seen, in Daedalus's own log beside its recorded runs. Where the log lives was the coordinator's choice on 2026-12-28 while Torian was away. It is not Torian's decision, and Torian can change it. Each copy of the repository has its own log, so this is not yet one shared timeline. The place the log is written is named in one spot, so moving it stays small. Question: when did a build reach a state, and did it ever go back? Delete: nothing. Simplify: one file, one rule. Accelerate: none. Automate: the state command records what it sees. Not built: a shared history, and anything that starts work when a state is reached.",
+  "about": "The watcher of a build's state (EE-727, EE-731): the state is worked out on every read and never stored, and each change of it is recorded once, with the time it was seen, in Daedalus's own log beside its recorded runs. The agents propose where the log lives. No decision settles it, so it can still change. Each copy of the repository has its own log, so this is not yet one shared timeline. The place the log is written is named in one spot, so moving it stays small. Question: when did a build reach a state, and did it ever go back? Delete: nothing. Simplify: one file, one rule. Accelerate: none. Automate: the state command records what it sees. Not built: a shared history, and anything that starts work when a state is reached.",
   "lines": [
     {
       "paths": "packages/daedalus/src/essence/**",
