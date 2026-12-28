@@ -151,6 +151,7 @@
     "processes-start-on-their-records",
     "done-report",
     "people-list-keeps-a-founder",
+    "people-founder-on-postgres",
     "removals-inventory",
     "document-sources",
     "records-and-documents"
