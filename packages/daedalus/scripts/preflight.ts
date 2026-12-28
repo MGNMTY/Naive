@@ -634,10 +634,12 @@ export function report(r: Readiness): string[] {
   if (r.state === "ready") return [`pass  ${who}: ready`];
   const unnamed = r.failing.some((f) => f.startsWith("spec/") && f.endsWith("/design"))
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
+  const apart = r.failing.some((f) => f.startsWith("spec-hash/"))
+    ? ["  `skeleton` names the commit in which the build record and its failing test stand together, before any code, and the spec has not changed since. Don't take finished code out and put it back to make such a commit: if the code is already there, say so and ask a person for a decision."] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...apart, fix];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

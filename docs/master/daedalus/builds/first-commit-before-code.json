@@ -89,8 +89,8 @@
     "corrections": [
       {
         "file": "packages/daedalus/scripts/preflight-first-commit-test.ts",
-        "at": "9c727ebbaa1d14f3ad70e419d2f270eec659c6f8",
-        "what": "The spec is kept as it was first written, and it speaks of a fixed list of builds that may use EE-698. The decision reached main after it, goes by whether the code existed on 2026-12-28 at 04:38Z, and says that no list decides. So the cases of the list became cases of the date: a listed build is work from before that moment, a build that is not listed is newer work, and work whose commits were made again names where the older code stands. The case of a main without a list became a main that does not hold EE-698. One case is new: an open build that nobody has built is not called late.",
+        "at": "fbac0dc83356fb333dcf0f46254f7750213caf6e",
+        "what": "The spec is kept as it was first written, and it speaks of a fixed list of builds that may use EE-698. The decision reached main after it, goes by whether the code existed on 2026-12-28 at 04:38Z, and says that no list decides. So the cases of the list became cases of the date: a listed build is work from before that moment, a build that is not listed is newer work, and work whose commits were made again names where the older code stands. The case of a main without a list became a main that does not hold EE-698. Two cases are new: an open build that nobody has built is not called late, and a record committed after its test is told where it has to stand.",
         "agreed_by": "EE-698"
       }
     ]
