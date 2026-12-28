@@ -11,7 +11,7 @@
 //
 //   FAIL   a value points at no record of its type, or a record cannot be read
 //   note   a value nothing here can judge: its reference names no check, or its type is kept in another system
-//          (knowledge/sources.json), or the person signed in may not read its type. Notes never fail the check, and
+//          (knowledge/sources.json), or the person signed in may not read its type or that list. Notes never fail the check, and
 //          nothing they name is counted as resolved
 //
 // Each business is checked on its own records. A draft (_drafts/), a private copy and the store's internals (.naive/)
@@ -62,8 +62,8 @@ export type Findings = {
   readonly unreadable: readonly string[];
   /** Values whose target type is kept in another system, with that system's id in the source map. */
   readonly elsewhere: readonly (Value & { readonly source: string })[];
-  /** Values whose target type the person signed in may not read, found nowhere they may look. */
-  readonly unseen: readonly Value[];
+  /** Values found nowhere the person signed in may look, each with the type they may not read: the target's own, or the list of what is kept in another system. */
+  readonly unseen: readonly (Value & { readonly behind: string })[];
   /** References a record uses and no check resolves, as type.field, each with the reason. */
   readonly unresolved: ReadonlyMap<string, string>;
   /** How many values were found at a record. */
@@ -122,7 +122,7 @@ function heldIn(b: Business, records: readonly RecordType[]): ReadonlyMap<string
 export function findingsOf(b: Business, records: readonly RecordType[]): Findings {
   const byId = new Map(records.map((r) => [r.id, r]));
   const held = heldIn(b, records);
-  const dangling: Value[] = [], unseen: Value[] = [], unreadable: string[] = [], elsewhere: (Value & { source: string })[] = [], unresolved = new Map<string, string>();
+  const dangling: Value[] = [], unseen: (Value & { behind: string })[] = [], unreadable: string[] = [], elsewhere: (Value & { source: string })[] = [], unresolved = new Map<string, string>();
   let resolved = 0;
   for (const f of b.files) {
     const type = byId.get(f.at.type);
@@ -134,10 +134,10 @@ export function findingsOf(b: Business, records: readonly RecordType[]): Finding
       if (ref.checked_by === null) { unresolved.set(`${type.id}.${ref.field}`, whyUnresolved(type, ref, byId.get(ref.to), null) ?? "its data model entry names no check"); continue; }
       for (const v of values) {
         const value = { record: f.path, field: ref.field, value: typeof v === "string" ? v : JSON.stringify(v), to: ref.to };
-        const source = b.elsewhere.get(ref.to);
+        const source = b.elsewhere.get(ref.to), behind = [ref.to, SOURCES].find((type) => b.unread?.types.has(type));
         if (typeof v === "string" && held.get(ref.to)?.has(v)) resolved++;
         else if (source !== undefined) elsewhere.push({ ...value, source });
-        else if (b.unread?.types.has(ref.to)) unseen.push(value);
+        else if (behind !== undefined) unseen.push({ ...value, behind });
         else dangling.push(value);
       }
     }
@@ -245,7 +245,7 @@ const checkSignedIn = Effect.fnUntraced(function* (): Effect.fn.Return<void, Nai
     Effect.provideService(SqlClient.BeginTransaction, "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"),
     Effect.provide(database), Effect.mapError(unanswered));
   if (business.unread?.types.size) yield* out(`note  ${id}: ${business.unread.by} may not read ${[...business.unread.types].sort().join(", ")}, so records of these types were not checked`);
-  if (business.unread?.types.has(SOURCES)) yield* out(`note  ${id}: ${SOURCES} says which types are kept in another system, so a value that names such a record fails here`);
+  if (business.unread?.types.has(SOURCES)) yield* out(`note  ${id}: ${SOURCES} says which types are kept in another system, so a value that names a record not found here is not called missing`);
   yield* report([[id, findingsOf(business, records)]], [], business.unread?.by);
 });
 
@@ -258,7 +258,11 @@ const report = Effect.fnUntraced(function* (businesses: readonly (readonly [stri
     resolved += f.resolved; failed += dangling.length + f.unreadable.length;
     for (const [ref, why] of f.unresolved) yield* out(`note  ${business}: nothing checks ${ref}: ${why}`);
     for (const v of f.elsewhere) yield* out(`note  ${at(v.record)}: ${v.field} names "${v.value}", a record of type ${v.to} kept in ${v.source}, which is not read here`);
-    for (const v of f.unseen) yield* out(`note  ${at(v.record)}: ${v.field} names "${v.value}", a record of type ${v.to}, which ${reader ?? "the reader"} may not read, so whether it is there is not known`);
+    for (const v of f.unseen) {
+      const by = reader ?? "the reader";
+      const why = v.behind === v.to ? `, which ${by} may not read` : ` that is not here. It may be kept in another system: ${SOURCES} says so, and ${by} may not read that`;
+      yield* out(`note  ${at(v.record)}: ${v.field} names "${v.value}", a record of type ${v.to}${why}, so whether it is there is not known`);
+    }
     for (const path of f.unreadable) yield* out(`FAIL  ${at(path)} is not JSON, so its references cannot be read`);
     for (const v of dangling) yield* out(`FAIL  ${at(v.record)}: ${v.field} names "${v.value}", which is no record of type ${v.to}`);
   }
