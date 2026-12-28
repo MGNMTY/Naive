@@ -1,0 +1,53 @@
+{
+  "id": "strategy-and-products-sources",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-28-document-sources",
+  "decisions": [
+    "EE-689",
+    "EE-703",
+    "EE-746",
+    "EE-764"
+  ],
+  "no_design": "Data beside two registers that are on main, in the shape and under the check that EE-746 agreed, and two names that EE-764 agreed. It adds no state, no record type and no step. The check reads its list of registers without headings from the folder it is run on, as it reads everything else there, because the list of this repository is now empty.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-746",
+        "case": "a function's register is on main with no headings from the documents it cites, or still stands on the list of those without",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-764",
+        "case": "one of the two renamed documents keeps its old name",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-746",
+        "case": "a note says that a content is not in the source of a row that cites none",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-746",
+        "case": "the check is run on another folder than this repository and holds that folder's registers to this repository's list",
+        "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/registers-with-headings-test.ts",
+      "packages/naive/src/checks/check-document-sources-run-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/registers-with-headings-test.ts",
+      "packages/naive/src/checks/check-document-sources-run-test.ts"
+    ],
+    "agreed_by": "EE-746"
+  }
+}
