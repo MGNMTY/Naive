@@ -1,11 +1,8 @@
-// Planning weights: about how many seconds each step takes on a GitHub runner, taken from the pass lines of five runs of the
-// merge queue on December 28, 2026 (52335733949, 52339987494, 52341429648, 52344626459 and 52335729132). Each is the
-// shortest of the five, because a step beside a canary takes longer, and a canary now has a machine to itself.
-// The two canaries hold about what one takes alone on four cores. The logs aren't kept here, so nothing holds a weight to
-// its line; a wrong one changes no result and only makes the shards less even, and shard-balance-test.ts limits that.
-// A step with no entry is a short one.
+// Planning weights in seconds, one for each step of node test.ts: estimates that decide which shard runs a step, and nothing else.
+// A wrong one changes no result and only makes the shards less even. No check holds a weight to a measured time;
+// shard-balance-test.ts and shard-wide-test.ts hold the plan that the weights give.
+// The weight of a canary is for a canary with a machine to itself. A step with no entry is a short one.
 export const SHARD_SECONDS = {
-  "sourceRun": "52335733949",
   "defaultSeconds": 15,
   "cheapSeconds": 105,
   "steps": {
@@ -874,7 +871,6 @@ export const SHARD_SECONDS = {
     "speed tests: a step whose test holds real time to a limit runs alone": 0.5
   }
 } as {
-  readonly sourceRun: string;
   readonly defaultSeconds: number;
   readonly cheapSeconds: number;
   readonly steps: Readonly<Record<string, number>>;
