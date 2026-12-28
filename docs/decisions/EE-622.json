@@ -1,0 +1,36 @@
+{
+  "id": "EE-622",
+  "date": "2026-12-26",
+  "decision": "Who may act on one passage of a document, the component node kind. Naive's own code fills a passage from the records and computes a figure, so nobody types either: whoever wants other words or another number writes the record. A person approves the version they read, the yes names that version, and a yes to a version that was made again since is refused. Naive approves alone only within a limit the business set, by an event of its own, approve-within-limit, whose guard reads the limit from the graph and never from the message. No limit covers a passage the law leaves to a person. An agent's yes is kept as a draft for a person, whatever name or limit its message claims, because no event carries a name or a limit. A person may take a yes back, theirs or Naive's, and Naive does not give it again for that version. Whether figures are stored is part of the passage's definition and not of the call. Not built: the door taking these events, the limit as a node, and the definition reaching the passage.",
+  "why": "Until now fill, approve and compute were open to anyone, the message said whether a limit covered it, and the message carried the approver's name, so an agent could approve in a person's name. It was put to Torian on 2026-12-26 at 15:50Z in these words: \"a person approves the version they read. Naive approves only within a limit the business set. An agent's yes is kept as a draft. Today an agent can approve in a person's name, though nothing real uses it yet.\" (cmsg_01TRojivaFzywKqAKrsycdv8EcXsHxiu4J2iq53r7YixY3). At 15:52Z Torian answered \"Let's go with all of your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). That only Naive's own code fills a passage and computes a figure, that no limit covers a passage the law leaves to a person, taking a yes back, the separate event for Naive and the definition that says whether figures are stored come from the specification behind that question. They are the agents' way of keeping Torian's three sentences true, and Torian was not asked about each one.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-312",
+    "EE-218"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/kinds/component.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/models/component/ComponentWho.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/engine/kinds/component-who-test.ts"
+  }
+}
