@@ -39,7 +39,7 @@
       "why": "Names the new folder."
     },
     {
-      "paths": "packages/naive/src/engine/connections*",
+      "paths": "packages/naive/src/engine/connections/**",
       "verdict": "add",
       "why": "The connection port and its Nango adapter, for Gmail only."
     },
