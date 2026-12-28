@@ -16,7 +16,8 @@ import { scopeOf } from "../../core/scope.ts";
 import { BUSINESS, HIDDEN, HIDDEN_CONFIG, HISTORY, RECORDS, RULES, layoutOf, logical, logicalFiles, physical, storeIgnore, ventureFile } from "../../core/venture-paths.ts";
 import { folderPaths as folderPathsEffect, inFolder } from "../../engine/folder-files.ts";
 import { runSync } from "../../core/effect/run.ts";
-import { call } from "../../router/router.ts";
+import { call, registerComputed } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
 import { readConfig, writeConfig } from "../../engine/naive-config.ts";
 import { routes } from "../../records/routes/routes.ts";
 const folderPaths = (dir: string): string[] => runSync(folderPathsEffect(dir));
@@ -57,6 +58,8 @@ expect("every file of the venture reads back as the logical path it came from",
   logicalFiles(fresh).filter((l) => logical(fresh, physical(fresh, l)) !== l).slice(0, 5).join(", "));
 
 // The router: every record route answers, and a write lands with its provenance line and its blob.
+// This test is its own door, so it registers what works out the records that are kept nowhere (EE-639), as every door does.
+registerComputed(computedStore);
 const reads = routes().filter((r) => r.kind === "record" && (r.actions ?? []).includes("read"));
 let threw = "";
 let answered = 0;
