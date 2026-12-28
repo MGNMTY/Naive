@@ -1,0 +1,31 @@
+{
+  "id": "EE-694",
+  "date": "2026-12-23",
+  "decision": "A founder with nobody else in the business who may approve approves their own work, in every function, and the record says so. Once somebody else may approve, that person must. The agents added that the record names the founder both as the person who did the work and as the person who approved it, and that the extra safeguard the Operators view asks for, such as a delay or an outside reviewer, still stands. The agents also read it, together with EE-693, as being about a record of somebody's own work, such as their hours or expenses. So with two founders, any other change that one of them makes goes through, unless the business has listed that act as one that needs both. Not built on main.",
+  "why": "Torian was asked on 2026-12-23 at 11:01Z, on a card: \"Let a founder with nobody else to ask approve their own work?\" (cmsg_01TRojivaFzywKqAKrsycdv83CMgU6LYpUDVtQSmpm7VDi). At 11:32Z Torian chose the first option, which was recommended (cmsg_01TRojivaFzywKqAKrsycdv8VTKPpZXFrJ7xdv3vSXBTpg): \"Yes, in every function\", which reads \"A founder signs their own hours, expenses and similar checks, and the record says so. Once somebody else may approve, that person must.\" Choosing an option leaves no typed words, so nothing here quotes any. The card did not mention the safeguard. The agents first logged this as EE-536 on a local branch that never reached main. That number belongs to another decision, so notes that say EE-536 about a founder's own approval mean this one.",
+  "status": "in-force",
+  "related": [
+    "EE-309",
+    "EE-676",
+    "EE-693"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B14-operators/templates-and-controls.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A founder's own work waits for a second person who does not exist, or a founder approves their own work while somebody else may approve it.",
+    "owner": "F-master"
+  }
+}
