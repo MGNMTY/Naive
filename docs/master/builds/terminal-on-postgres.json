@@ -60,7 +60,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "3e659ac3c00035080b9d641fc696a0e7c2971657",
     "frozen": [
       "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
     ],

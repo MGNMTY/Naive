@@ -18,12 +18,10 @@
 // or another process holds the run. --json prints the questions and the traces with every id. --fixtures <file> answers
 // in place of the model from saved answers, for a rehearsal.
 
-import { createInterface } from "node:readline/promises";
 import { Console, Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { err, out } from "../../core/effect/print.ts";
-import { runMain } from "../../core/effect/run.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { actingAgent } from "../../core/provenance.ts";
 import { dueAmong } from "../../engine/due.ts";
@@ -45,6 +43,7 @@ import { readSchema } from "../../records/index.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import "../../router/router.ts";
+import { atTerminal, type Prompt, sentence } from "./at-terminal.ts";
 
 const USAGE = `usage: naive process                              every question that waits on you
        naive process <id> [--for <record>]        start a process, such as 6.2.2, or see where it stands
@@ -56,8 +55,6 @@ const USAGE = `usage: naive process                              every question 
        naive process change <answer>              be asked one of those again; the old answer stands until you give a new one
        with any of them: [--venture <dir>] [--json] [--fixtures <saved answers.json>]`;
 
-/** Puts one line to the person at the terminal, and answers what they typed, or null once they close it. */
-export type Prompt = (_line: string) => Effect.Effect<string | null>;
 /** What one call was given: where, by whom, with which saved answers, and the terminal when a person sits at it. */
 type Call = { readonly dir: string; readonly by: string | undefined; readonly saved: SavedAnswers | undefined; readonly json: boolean; readonly prompt: Prompt | null };
 
@@ -518,26 +515,7 @@ export const processForAssistant = Effect.fn("processForAssistant")(function* (d
   return [lines.join("\n").trim(), ...(code === UNDER_WAY ? [LEAVE_IT] : [])].join("\n\n");
 });
 
-const sentence = (text: string): string => `${text.replace(/^[a-z](?=[a-z]* )/, (c) => c.toUpperCase())}${/[.\n\]]$/.test(text) ? "" : "."}`;
-
-/** The terminal this process runs at, or null when nobody sits at one or an agent is acting. */
-const terminal = (): { readonly prompt: Prompt; readonly close: () => void } | null => {
-  if (!process.stdin.isTTY || !process.stdout.isTTY || actingAgent() !== null) return null;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const closed = new Promise<null>((settle) => rl.once("close", () => settle(null)));
-  return { prompt: (line) => Effect.promise(() => Promise.race([rl.question(line).catch(() => null), closed])), close: () => rl.close() };
-};
-
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [dir = ".", ...args] = process.argv.slice(2), at = terminal();
-  // A refusal is printed as it is said, with no word before it for the kind of error it is.
-  const put = (where: string) => processCommand(where, args, at?.prompt ?? null);
-  const { isOnPostgres, signedIn, signOut } = await import("../signed-in.ts");
-  const code = await runMain((isOnPostgres() ? signedIn(put) : put(dir)).pipe(Effect.catchTags({
-    CannotRun: (e) => Effect.as(err(sentence(e.message)), 2),
-    Refused: (e) => Effect.as(err(sentence(e.message)), 1),
-  })));
-  at?.close();
-  await signOut();
-  if (code !== undefined) process.exitCode = code;
+  const [dir = ".", ...args] = process.argv.slice(2);
+  await atTerminal(dir, (where, prompt) => processCommand(where, args, prompt));
 }
