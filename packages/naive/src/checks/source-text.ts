@@ -29,8 +29,8 @@ const words = (markup: string): string => markup
 
 /** The parts of an Office or an OpenDocument file that a reader sees. Its properties and its settings are not among them. */
 const SEEN = /^(?:(?:word|xl|ppt)\/.*|content)\.xml$/;
-/** An Office or an OpenDocument file inside a zip that a publisher packed. */
-const PACKED = /\.(?:docx|dotx|xlsx|xltx|pptx|potx|odt|ott|ods|ots|odp)$/i;
+/** An Office, an old Office or an OpenDocument file inside a zip that a publisher packed. */
+const PACKED = /\.(?:docx?|dotx?|xlsx?|xltx?|pptx?|potx?|odt|ott|ods|ots|odp)$/i;
 
 /** The files of a zip that `wanted` names, each with its name. */
 const filesIn = (bytes: Uint8Array, wanted: (name: string) => boolean): readonly (readonly [string, Uint8Array])[] => {
@@ -51,10 +51,17 @@ const filesIn = (bytes: Uint8Array, wanted: (name: string) => boolean): readonly
   return out;
 };
 
+/** What an old Office file holds: its text stands in two encodings side by side, among bytes that are no text. */
+const oldWords = (bytes: Uint8Array): string => {
+  const b = Buffer.from(bytes);
+  return [b.toString("latin1"), b.toString("utf16le"), b.subarray(1).toString("utf16le")].join("\n");
+};
+
+const partWords = (part: Uint8Array): string => words(Buffer.from(part).toString("utf8"));
 /** The words of an Office or an OpenDocument file, or of each one in a zip. A zip inside a zip stays closed. */
 const officeWords = (bytes: Uint8Array): string => filesIn(bytes, (name) => SEEN.test(name) || PACKED.test(name))
-  .flatMap(([name, file]) => SEEN.test(name) ? [file] : filesIn(file, (part) => SEEN.test(part)).map(([, part]) => part))
-  .map((part) => words(Buffer.from(part).toString("utf8"))).join("\n");
+  .flatMap(([name, file]) => SEEN.test(name) ? [partWords(file)] : kindOf(file) === "old-office" ? [oldWords(file)] : filesIn(file, (part) => SEEN.test(part)).map(([, part]) => partWords(part)))
+  .join("\n");
 
 /**
  * The words in the fields of a PDF form: a template that is filled in on a screen may keep its labels there and not on the
@@ -77,10 +84,7 @@ export const sourceText = Effect.fn("sourceText")(function* (bytes: Uint8Array):
   switch (kind) {
     case "pdf": return yield* Effect.tryPromise({ try: () => pdfWords(bytes), catch: failed });
     case "office": return yield* Effect.try({ try: () => officeWords(bytes), catch: failed });
-    case "old-office": {
-      const b = Buffer.from(bytes);
-      return [b.toString("latin1"), b.toString("utf16le"), b.subarray(1).toString("utf16le")].join("\n");
-    }
+    case "old-office": return oldWords(bytes);
     case "page": return words(Buffer.from(bytes).toString("utf8"));
   }
 });
