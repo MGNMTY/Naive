@@ -40,7 +40,8 @@ const buy = programFor({ id: "4.2.4", level: 3 }, { maxTries: 1, behind: true, a
 
 type Said = { readonly refused?: string; readonly ok?: boolean; readonly outcome?: string; readonly told?: readonly Behind[]; readonly notes?: readonly string[] };
 const VALUES: Readonly<Record<string, (name: string) => Readonly<Record<string, unknown>>>> = {
-  [SUPPLIERS]: (name) => ({ id: "sup-1", name, status: "approved", supplies: ["boxes"] }),
+  // A candidate, because what a program changes on an approved supplier waits for a person.
+  [SUPPLIERS]: (name) => ({ id: "sup-1", name, status: "candidate", supplies: ["boxes"] }),
   [PROJECTS]: (name) => ({ id: "boxes", name, purpose: "TEST ONLY", sponsor: "test-person" }),
 };
 /** One program at work as the founder: writes a record by hand, starts the process, or says yes to its open question. Prints what came of it. */
