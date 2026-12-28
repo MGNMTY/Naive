@@ -23,6 +23,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A master record's table keeps one row for each version with the period it held, so there they read the version whose period covers today. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
+| [`lock-lost-twice-test.ts`](./lock-lost-twice-test.ts) | Cuts the engine's connection and lets nothing in for a moment: the engine holds its places again, or ends, within eight seconds. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
 | [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
@@ -48,7 +49,7 @@ On any other system, put the programs of Postgres 18 on the path.
 ## How it connects
 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
-- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
+- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
 ## What a signed decision says
 
@@ -74,11 +75,11 @@ The short brief of a hand-off stands on the hand-off itself, in `brief_text`, wh
 
 ## What waits to go live
 
-A strategy document, such as the vision or the business model, is drafted at any time, and it goes live only once there is a test plan, a pre-registration (EE-700). The record types that wait are listed once, in [`engine/live-after.ts`](../../engine/live-after.ts), which a business folder reads too. Until then an AI's document waits as a draft, and a person's own document or their yes to a draft is refused, saying that the test plan is missing. A person may make it live anyway and say why: the version keeps the reason and what was missing (`despite`), and the next change is refused again. An AI's reason counts for nothing. An initiative that is only proposed is not live and does not wait. A test plan that is itself a draft does not count, and one that was taken back counts no more. As in a folder, this holds only while the business runs Strategy: its own `venture` record names the functions in `departments`, and while there is no such record every function counts ([live-after.sql](./live-after.sql), held to a folder's list by [live-after-test.ts](./live-after-test.ts)).
+A strategy document, such as the vision or the business model, is drafted at any time, and it goes live only once there is a test plan, a pre-registration (EE-700). The record types that wait are listed once, in [`engine/live-after.ts`](../../engine/live-after.ts), which a business folder reads too. Until then an AI's document waits as a draft, and a person's own document or their yes to a draft is refused, saying that the test plan is missing. A person may make it live anyway and say why: the version keeps the reason and what was missing (`despite`), and the next change is refused again. An AI's reason counts for nothing. [Erasing](./erase.sql), which is only proposed, does not reach that reason. An initiative that is only proposed is not live and does not wait. A test plan that is itself a draft does not count, and one that was taken back counts no more. As in a folder, this holds only while the business runs Strategy: its own `venture` record names the functions in `departments`, and while there is no such record every function counts ([live-after.sql](./live-after.sql), held to a folder's list by [live-after-test.ts](./live-after-test.ts)).
 
 ## Not built
 
 - Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too.
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
-- Not built: an order a business sets for itself, or a wait it takes off, both of which a folder keeps in `naive.config.json`. Nor does [erasing](./erase.sql) reach the reason in `despite`.
+- A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
 - Not built: the text of a raw source, which functions a business has switched off, and what is due for a process that runs once for each record.
