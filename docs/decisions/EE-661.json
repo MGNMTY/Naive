@@ -1,0 +1,36 @@
+{
+  "id": "EE-661",
+  "date": "2026-12-27",
+  "decision": "A second Claude, which didn't write the records, opens each message of Torian's that a decision record quotes and compares the words, so Torian doesn't have to confirm them. This takes the place of the PASS comment in EE-647, and the verifier stays the judge of everything else. The agents added how it is done: code finds the quotes and compares them word for word, the second Claude only fetches the messages, and the result is a status of its own, quotes, for one head of the pull request. The verifier leaves the quotes to that status, as it already leaves other points to the checks test, docs-required and preflight.",
+  "why": "The verifier can't read the chat in which Torian decides, so it failed #1755 and #1904, and Torian had to confirm each. Under EE-647 the agent that wrote the records also compares the quotes. Torian was asked on 2026-12-27 as number 29 of a list: \"Checking your quotes: may a second Claude, which didn't write the records, open each message of yours that is quoted and compare the words, so you don't have to confirm them?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv83NzMypZkKqk3t7Ms7KguzK). At 03:17Z he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). The weakness that stays: every Claude posts to GitHub from one account, so a comment says which session compared the words and can't prove it.",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-507",
+    "EE-647"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier-agent.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/verifier.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/ship/quotes-test.ts"
+  }
+}

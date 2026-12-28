@@ -1,0 +1,25 @@
+{
+  "id": "EE-697",
+  "date": "2026-12-28",
+  "decision": "Everyone sees a payroll total only when at least three people were paid and, since every total already shown, either nobody's pay changed or that of at least three people did. Otherwise only the founder and the people named for pay see it. It adds to EE-691.\n\nWhat the agents added, and Torian has not answered by itself: (1) Joining, leaving and a raise each count as a change of one person's pay. (2) What was shown counts for good, also when the total is shut again or its pay run is cancelled. If a pay run behind it can no longer be found, nothing new is shown. (3) To know what was shown, each total keeps it in a new field, `opened`, which names a pay run by a fingerprint, because its name can tell who was paid. (4) A quarter or a year is shown only when every month in it is, and the total of the year ahead only when every month it rests on is and it meets the rule itself. (5) The tax, a benefit and the cost of an hour each meet the rule by themselves or are left out. A tax the pay run gives only as one figure is shown again only while it is the same. (6) Naive asks for the yearly plan on payroll tax only while the year ahead can be shown.\n\nNot built on main.",
+  "why": "Under EE-691 two totals side by side can still tell one person's pay: totals of 6000 and 10321 give the person who joined 4321. The agent asked on 2026-12-27 at 19:40Z, as number 22: \"may everyone see one only when at least three people were paid, and since every total already shown either nobody's pay changed or that of at least three people did? Under the rule you agreed to, two totals side by side can still reveal one person's pay. The cost is that more than half of the months stayed closed in our trials.\" (cmsg_01TRojivaFzywKqAKrsycdv8XMTATs8Us9ZZcb4c9huxEC). At 08:14Z on 2026-12-28 the agent posted again that its list of open questions \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nWhat the question did not say, and Torian should know: one person who joins, leaves or gets a raise can keep the quarter and the year closed, and with them the plan on payroll tax and the tax figure in the request to file a return, because everyone may read those. The founder and the people named for pay can still read them in the pay runs.\n\nWhat the rule does not prevent: a guess near the truth, for instance where one person earns far more than the rest; what one person bears of a tax that stops at a yearly limit, where most people are above that limit and somebody knows it; and a pay run changed by hand after it was completed, because the total then can't tell what it said before.",
+  "status": "in-force",
+  "related": [
+    "EE-612",
+    "EE-653",
+    "EE-691"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-9-finance-apqc-9-0/processes-9-5.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Two payroll totals that everyone could see at any time differ by the pay of one or two people, or a part of them does.",
+    "owner": "F-master"
+  }
+}

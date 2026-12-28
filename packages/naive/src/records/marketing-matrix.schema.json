@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "marketing-matrix.schema.json",
+  "title": "Marketing matrix",
+  "description": "Who a business's public site speaks to, what each audience needs to learn and from which record, and how prominent each piece of information must be (EE-062), with what each type of customer looks for (EE-063) and the words each page shows (EE-216), at packages/naive/src/functions/marketing-and-sales/marketing/site/matrix.json. packages/naive/src/functions/marketing-and-sales/marketing/site/presence.ts scores a site against it, site/plan.ts plans one from it, and copy.ts lists the words a page needs from it. Version 0.x, ours and unevaluated.",
+  "type": "object",
+  "required": [
+    "version",
+    "audiences",
+    "prominence",
+    "pages",
+    "items",
+    "copy",
+    "customer_types",
+    "page_labels",
+    "when"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "The matrix's version, which a site's score and sitemap carry"
+    },
+    "note": {
+      "type": "string",
+      "description": "What the matrix is and how far to trust it"
+    },
+    "audiences": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label",
+          "weight",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The audience's name, as a person reads it"
+          },
+          "weight": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/weights"
+              }
+            ],
+            "description": "How much the audience counts now: one number, or a number for each fact about the business with a default"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why the audience counts that much, used where an item gives no reason of its own"
+          }
+        },
+        "description": "One audience"
+      },
+      "description": "Who the site speaks to, by audience id (EE-062)"
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "raising",
+        "hiring",
+        "contributors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raising": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it means for the business to be raising money"
+        },
+        "hiring": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it means for the business to be hiring"
+        },
+        "contributors": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it means for the business to be inviting contributors"
+        }
+      },
+      "description": "The facts about the business that weigh the audiences, each with what it means"
+    },
+    "prominence": {
+      "type": "object",
+      "required": [
+        "home",
+        "nav",
+        "linked",
+        "anywhere"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "home": {
+          "$ref": "#/$defs/level",
+          "description": "The home level"
+        },
+        "nav": {
+          "$ref": "#/$defs/level",
+          "description": "The nav level"
+        },
+        "linked": {
+          "$ref": "#/$defs/level",
+          "description": "The linked level"
+        },
+        "anywhere": {
+          "$ref": "#/$defs/level",
+          "description": "The anywhere level"
+        }
+      },
+      "description": "Where on the site an item must sit, by level, from how much it is needed"
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The types of page a site has, by type, each with the regular expression that recognizes one by its path and label"
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/item"
+      },
+      "description": "The information a site may need to show, by item id"
+    },
+    "copy": {
+      "type": "object",
+      "required": [
+        "chrome",
+        "kinds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "type": "string",
+          "description": "What chrome and kinds are for"
+        },
+        "chrome": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item",
+              "kind",
+              "label",
+              "from",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The element's id"
+              },
+              "kind": {
+                "$ref": "marketing-message.schema.json#/$defs/kind"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The element's name, as a person reads it"
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The records its words come from, each as a route and a field, <route>#<field>"
+              },
+              "why": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why the site needs it"
+              }
+            },
+            "description": "One element"
+          },
+          "description": "The elements a site shows whatever its sections, which no section covers"
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "marketing-message.schema.json#/$defs/kind"
+          },
+          "description": "Where each item's words sit in the messaging hierarchy, by item id"
+        }
+      },
+      "description": "The words each page shows, as records (EE-216)"
+    },
+    "customer_types": {
+      "type": "object",
+      "required": [
+        "floor",
+        "default",
+        "types"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "type": "string",
+          "description": "How a customer is placed into types and how far to trust the reasons"
+        },
+        "default": {
+          "type": "object",
+          "required": [
+            "label",
+            "why"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Its name, as a person reads it"
+            },
+            "why": {
+              "$ref": "#/$defs/reasons",
+              "description": "What each item matters to them, by item id"
+            }
+          },
+          "description": "What customers in general look for, used where a type gives an item no reason and when no type fits"
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "label",
+              "about",
+              "why",
+              "match"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The type's name, as a person reads it"
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who the type covers"
+              },
+              "why": {
+                "$ref": "#/$defs/reasons",
+                "description": "The items that matter to this type more or less than to customers in general, by item id"
+              },
+              "match": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The regular expression that recognizes the type from words about the customer when no judge is asked"
+              }
+            },
+            "description": "One customer type"
+          },
+          "description": "The customer types, by type id. A customer profile's customer_type names one"
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The lowest probability at which a type counts"
+        }
+      },
+      "description": "What each type of customer looks for on a site (EE-063). The reasons are claims to test, not findings"
+    },
+    "page_labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Each page type's name as a person reads it, by page type"
+    },
+    "when": {
+      "type": "object",
+      "required": [
+        "raising",
+        "hiring",
+        "contributors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raising": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words for a business that is raising money"
+        },
+        "hiring": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words for a business that is hiring"
+        },
+        "contributors": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words for a business that is inviting contributors"
+        }
+      },
+      "description": "The words that say an item is needed only while a fact holds, by fact"
+    }
+  },
+  "$defs": {
+    "weights": {
+      "type": "object",
+      "required": [
+        "default"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raising": {
+          "type": "number",
+          "description": "The weight while the business is raising money"
+        },
+        "hiring": {
+          "type": "number",
+          "description": "The weight while the business is hiring"
+        },
+        "contributors": {
+          "type": "number",
+          "description": "The weight while the business is inviting contributors"
+        },
+        "default": {
+          "type": "number",
+          "description": "The weight when none of the named facts holds"
+        }
+      },
+      "description": "An audience's weight for each fact that holds, and otherwise the default"
+    },
+    "level": {
+      "type": "object",
+      "required": [
+        "at_least",
+        "means",
+        "rank"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_least": {
+          "type": "number",
+          "description": "The need from which an item must be this prominent"
+        },
+        "means": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where on the site that is, in words"
+        },
+        "rank": {
+          "type": "integer",
+          "description": "The level's order, a higher number being more prominent"
+        }
+      },
+      "description": "One level of prominence"
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "label",
+        "question",
+        "record",
+        "audiences",
+        "belongs",
+        "keywords",
+        "component"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The item's name, as a person reads it"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What a page must tell a visitor for the item to count as present"
+        },
+        "record": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The record type the information comes from (packages/naive/src/records/data-model.json)"
+        },
+        "audiences": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "How much the item matters to each audience, by audience id. For customers the customer types decide instead"
+        },
+        "belongs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The page types it belongs on"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Words that show the item is present when no judge is asked"
+        },
+        "why": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Why each audience looks for it, by audience id. Where it says nothing the audience's own why is used"
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The component that shows it, a kind of the layout's container catalog (container-catalog.schema.json)"
+        }
+      },
+      "description": "One piece of information. Every item is public by default"
+    },
+    "reasons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "description": "Two values in this order: how much the item matters, from 0 to 1, and the reason"
+      },
+      "description": "How much each item matters to a customer, and why, by item id"
+    }
+  }
+}

@@ -21,6 +21,9 @@ export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
   yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
+  const known = yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname);
+  yield* sql`insert into record_type select t.* from jsonb_populate_recordset(null::record_type, ${known}::text::jsonb -> 'types') t`;
+  yield* sql`insert into lifecycle select m.* from jsonb_populate_recordset(null::lifecycle, ${known}::text::jsonb -> 'moves') m`;
 });
 
 /**
@@ -34,7 +37,7 @@ export const makeRecordTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   for (const extension of needsExtensions) yield* sql.unsafe(`create extension if not exists ${extension}`);
   for (const table of shapeOfRecords().tables) {
-    for (const statement of statementsFor(table)) yield* sql.unsafe(statement);
+    for (const statement of statementsFor(table, false)) yield* sql.unsafe(statement);
     yield* sql.unsafe(`grant select on ${table.name} to naive_app`);
     yield* sql.unsafe(`alter table ${table.name} enable row level security`);
     yield* sql.unsafe(`drop policy if exists see on ${table.name}`);

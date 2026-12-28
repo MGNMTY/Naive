@@ -108,6 +108,14 @@
       "type": "string",
       "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped"
     },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What moves the number, in plain words"
+    },
     "goal": {
       "type": "string",
       "description": "The goal it serves, as a goal id or <goal>/<measure>"
