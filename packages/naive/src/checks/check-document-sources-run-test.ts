@@ -4,9 +4,11 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createServer } from "node:http";
 import { Effect, Layer } from "effect";
 import { runPromise } from "../core/effect/run.ts";
-import { checkDocumentSources, type Entry, type Mode, type Opened, Opener, readEntries } from "./check-document-sources.ts";
+import { checkDocumentSources, type Entry, type Mode, type Opened, Opener, OpenerLive, readEntries } from "./check-document-sources.ts";
+import { plain, sourceText } from "./source-text.ts";
 
 let pass = 0, fail = 0;
 const ok = (what: string, cond: boolean, saw?: unknown) => {
@@ -94,6 +96,39 @@ ok("a site that never answers fails", lost[0]?.problem !== null && never.asked.l
 const lacking = scripted({ [A]: [page("Goals")] });
 const short = await runPromise(readEntries([entry("7.1", A)], 1).pipe(Effect.provide(lacking.layer)));
 ok("a source that lacks a heading is not asked again in the hope of a better answer", short[0]?.found === 1 && lacking.asked.length === 1, [short, lacking.asked]);
+
+// A site that stops programs with a challenge answers with status 202 and no document.
+const server = createServer((q, r) => { r.writeHead(202, q.url === "/amazon" ? { "x-amzn-waf-action": "challenge" } : q.url === "/cloudflare" ? { "cf-mitigated": "challenge" } : {}); r.end(q.url === "/words" ? "<p>Goals</p>" : ""); });
+await new Promise<void>((done) => { server.listen(0, "127.0.0.1", done); });
+const at = server.address(), site = `http://127.0.0.1:${typeof at === "object" && at ? at.port : 0}`;
+const answers = await runPromise(Effect.forEach(["/amazon", "/cloudflare", "/words"], (path) => Effect.flatMap(Opener, (o) => o.open(site + path))).pipe(Effect.provide(OpenerLive)));
+server.close();
+ok("a site that answers a program with a challenge refuses programs", answers[0]?._tag === "Refuses" && answers[1]?._tag === "Refuses", answers);
+ok("status 202 with a document and no challenge is a document", answers[2]?._tag === "Open", answers[2]);
+
+// An OpenDocument file, and a publisher's zip with Office files in it.
+/** A zip with its files stored as they are. */
+const zip = (files: Readonly<Record<string, string | Uint8Array>>): Uint8Array => {
+  const parts: Buffer[] = [], dir: Buffer[] = []; let from = 0;
+  for (const [name, body] of Object.entries(files)) {
+    const data = Buffer.from(body), local = Buffer.alloc(30), listed = Buffer.alloc(46);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt32LE(data.length, 18); local.writeUInt16LE(name.length, 26);
+    listed.writeUInt32LE(0x02014b50, 0); listed.writeUInt32LE(data.length, 20); listed.writeUInt16LE(name.length, 28); listed.writeUInt32LE(from, 42);
+    parts.push(local, Buffer.from(name), data); dir.push(listed, Buffer.from(name)); from += 30 + name.length + data.length;
+  }
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(dir.length / 2, 10); end.writeUInt32LE(from, 16);
+  return new Uint8Array(Buffer.concat([...parts, ...dir, end]));
+};
+const words = (bytes: Uint8Array) => runPromise(sourceText(bytes).pipe(Effect.catch((e) => Effect.succeed(`failed: ${String(e.cause)}`))));
+const odt = zip({ "mimetype": "application/vnd.oasis.opendocument.text", "content.xml": "<office:text><text:h>Goals for the year</text:h></office:text>", "meta.xml": "<a>Secretly here</a>" });
+const opened = await words(odt);
+ok("an OpenDocument file is read by its content, and not by its properties", plain(opened).includes("goalsfortheyear") && !plain(opened).includes("secretlyhere"), opened);
+const docx = zip({ "word/document.xml": "<w:t>Signature</w:t>" }), table = zip({ "content.xml": "<text:p>Strengths</text:p>" });
+const packed = await words(zip({ "templates/form.docx": docx, "templates/table.ods": table, "readme.txt": "Not a document" }));
+ok("a zip of Office files is read file by file", plain(packed).includes("signature") && plain(packed).includes("strengths") && !plain(packed).includes("notadocument"), packed);
+const deep = await words(zip({ "inner.zip": zip({ "form.docx": docx }) }));
+ok("a zip inside a zip is left closed", !plain(deep).includes("signature"), deep);
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
