@@ -46,7 +46,7 @@ On any other system, put the programs of Postgres 18 on the path.
 ## How it connects
 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
-- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
+- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
 ## What a signed decision says
 
@@ -67,6 +67,8 @@ A competitor or an industry is filled from Naive's own web search. An assistant 
 ## What stays as given
 
 A worker keeps what it was deployed as, its reach never widens, and one that ended stays ended. A signing key keeps its holder and its public key. A raw source stays as it came, and one text is kept once. A time box ends after it starts. All four hold for a person too ([as-given.sql](./as-given.sql), held to a folder's rules by [as-given-test.ts](./as-given-test.ts)).
+
+The short brief of a hand-off stands on the hand-off itself, in `brief_text`, where a folder keeps a Markdown file beside it (EE-707). It is a part of the same version, so only somebody who may read the hand-off reads it, and erasing reaches it. Once the hand-off is claimed it stays as it was claimed ([handoff-brief-test.ts](./handoff-brief-test.ts)).
 
 ## Not built
 
