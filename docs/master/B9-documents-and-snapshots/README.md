@@ -85,7 +85,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 
 Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
 
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
 
 Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
 

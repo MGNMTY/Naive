@@ -76,7 +76,7 @@ A document kind climbs a ladder of rungs: the reading copy, then an interactive 
 - **Stale.** A record the rung binds moved after the rung was built. Every rung above it goes stale too.
 - **Published.** A person published the rung under a decided public-commitment decision.
 
-Code renders a rung. Only a person approves one; an agent's approval is held for a person. Only a person publishes; an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
+Code renders a rung. Only a person approves one; an agent's approval is held for a person, and so is an agent's change to a rung a person approved. Only a person publishes; an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
 
 ```mermaid
 stateDiagram-v2
@@ -92,7 +92,7 @@ stateDiagram-v2
 
 The build contract is [document](kinds/document.json).
 
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
 
 ### Copy elements
 
