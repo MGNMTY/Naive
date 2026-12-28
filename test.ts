@@ -889,6 +889,7 @@ export const steps: Step[] = [
   ["write scope: router, engine and interfaces tests write only inside the venture, the temp dir and named exceptions", "node", ["packages/naive/src/platform/check-write-scope.ts"]],
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
+  ["shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)", "node", ["packages/daedalus/scripts/shard-wide-test.ts"]],
   ["speed tests: a step whose test holds real time to a limit runs alone", "node", ["packages/daedalus/scripts/speed-tests-alone-test.ts"]],
   ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
 ];
@@ -962,52 +963,59 @@ export const exclusive = new Set([
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
 
-// Seconds each step took on run 48459625839, from the pass lines, in packages/daedalus/src/testing/shard-seconds.ts.
-// The root does not import scripts, because scripts already import this file. CI runners have two cores,
-// so a shard's time is the longer of its two workers, not the sum. Four shards cannot finish in 20 minutes:
-// the steps add up to about 201 minutes, and 201 / 8 is 25.
-const FUNCTION_MEASURED = "function modules check: each of the 13 functions as a folder with a manifest, an agent, workflows, a decision matrix and skills that agree with decision rights, the data model and the route table";
-const WORKERS_PER_SHARD = 2;
+// Seconds each step took on a runner are in packages/daedalus/src/testing/shard-seconds.ts. The root does not import
+// scripts, because scripts already import this file. A shard runs its steps four at a time, one on each core of a runner,
+// so its time is the longest of its four workers, not the sum.
+export const WORKERS_PER_SHARD = 4;
 
-/** Seconds a step took on the measured run. The function-module check is split into --part pieces of that total. */
-export function stepSeconds(step: Step): number {
-  const file = step[2][0] ?? "";
-  const partAt = step[2].indexOf("--part");
-  if (file.endsWith("check-functions-test.ts") && partAt >= 0) {
-    const spec = step[2][partAt + 1] ?? "1/1";
-    const [ith, n] = spec.split("/").map(Number);
-    const total = SHARD_SECONDS.steps[FUNCTION_MEASURED] ?? 0;
-    const share = n > 0 ? total / n : total;
-    // Part 1 also runs the real repository and --complete, which the even split would spread across the parts.
-    return ith === 1 ? share + 90 : share;
-  }
-  return SHARD_SECONDS.steps[step[0]] ?? SHARD_SECONDS.defaultSeconds;
-}
+/** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps it slows them and itself (EE-371). */
+export const wide: ReadonlySet<string> = new Set([
+  "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
+  "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)"
+]);
 
-/** Shard index for each step, longest first onto the shard whose two workers would finish soonest. `preload[s]` is seconds shard s has already spent. */
+/** Seconds a step took on the measured runs. */
+export const stepSeconds = (step: Step): number => SHARD_SECONDS.steps[step[0]] ?? SHARD_SECONDS.defaultSeconds;
+
+/**
+ * Shard index for each step, longest first onto the shard that would then finish soonest, and among equals the one with
+ * the least work. A wide step takes every worker of its shard. `preload[s]` is seconds shard s has already spent.
+ */
 export function planShards(list: readonly Step[], shards: number, preload: readonly number[] = []): { assigned: number[]; makespan: number[] } {
   const loads = Array.from({ length: shards }, (_, s) => Array.from({ length: WORKERS_PER_SHARD }, () => preload[s] ?? 0));
   const assigned = new Array<number>(list.length);
-  const order = list.map((_, i) => i).sort((a, b) => stepSeconds(list[b]) - stepSeconds(list[a]) || a - b);
+  const sum = (load: readonly number[]) => load.reduce((a, b) => a + b, 0);
+  const after = (load: readonly number[], step: Step): number[] => {
+    const seconds = stepSeconds(step);
+    if (wide.has(step[0])) return load.map(() => Math.max(...load) + seconds);
+    const worker = load.indexOf(Math.min(...load));
+    return load.map((l, w) => (w === worker ? l + seconds : l));
+  };
+  const weight = (step: Step) => stepSeconds(step) * (wide.has(step[0]) ? WORKERS_PER_SHARD : 1);
+  const order = list.map((_, i) => i).sort((a, b) => weight(list[b]) - weight(list[a]) || a - b);
   for (const i of order) {
-    const d = stepSeconds(list[i]);
     let best = 0;
-    let bestMake = Infinity;
-    for (let s = 0; s < shards; s++) {
-      const w = loads[s][0] <= loads[s][1] ? 0 : 1;
-      const make = Math.max(loads[s][w] + d, loads[s][1 - w]);
-      if (make < bestMake) { bestMake = make; best = s; }
+    let bestLoad = after(loads[0], list[i]);
+    for (let s = 1; s < shards; s++) {
+      const load = after(loads[s], list[i]);
+      const sooner = Math.max(...load) - Math.max(...bestLoad);
+      if (sooner < 0 || (sooner === 0 && sum(load) < sum(bestLoad))) { best = s; bestLoad = load; }
     }
-    const w = loads[best][0] <= loads[best][1] ? 0 : 1;
-    loads[best][w] += d;
+    loads[best] = bestLoad;
     assigned[i] = best;
   }
-  return { assigned, makespan: loads.map((pair) => Math.max(pair[0], pair[1])) };
+  return { assigned, makespan: loads.map((load) => Math.max(...load)) };
+}
+
+/** What one shard runs, in turn: everything that shares the machine first, then each wide step with nothing beside it. */
+export function rounds(list: readonly Step[], workers: number): { readonly steps: Step[]; readonly workers: number }[] {
+  const alone = list.filter(([name]) => wide.has(name));
+  return [{ steps: list.filter(([name]) => !wide.has(name)), workers }, { steps: alone, workers: 1 }].filter((round) => round.steps.length > 0);
 }
 
 /** How many shards these steps fill, one to eight, at about five minutes of steps a shard. */
 export function shardsFor(list: readonly Step[]): number {
-  const seconds = list.reduce((sum, step) => sum + stepSeconds(step), 0);
+  const seconds = list.reduce((sum, step) => sum + stepSeconds(step) * (wide.has(step[0]) ? WORKERS_PER_SHARD : 1), 0);
   return Math.min(8, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
 }
 
@@ -1059,7 +1067,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // --shard <i>/<n> runs one nth of the suite, so CI can run the shards side by side (.github/workflows/test.yml). Shard 1 runs
   // the cheap checks; every shard builds dist/ first, which the packed install tests need; the exclusive steps run in the last shard.
-  // Steps are packed by the seconds they took on a runner (planShards), onto two workers a shard.
+  // Steps are packed by the seconds they took on a runner (planShards), onto four workers a shard, and a canary runs with nothing beside it.
   // --trace-reads <file> runs every step with the read trace (packages/daedalus/src/testing/read-trace.ts), so CI on main
   // can publish what each step reads and the quick check can select by it (step reads, EE-504). --only <text> runs only the
   // steps whose names hold the text.
@@ -1089,7 +1097,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const build = cheap.filter(([name]) => name.startsWith("the compiled package"));
   const open = steps.filter((step) => !exclusive.has(step[0]) && inPlan(step));
   // Shard 1 also runs the cheap checks before these steps. The other shards only build.
-  const preload = Array.from({ length: shards }, (_, s) => s === 0 ? SHARD_SECONDS.cheapSeconds : 0);
+  // The last shard also runs the steps that run alone.
+  const lastSeconds = steps.filter((step) => exclusive.has(step[0]) && inPlan(step)).reduce((sum, step) => sum + stepSeconds(step), 0);
+  const preload = Array.from({ length: shards }, (_, s) => (s === 0 ? SHARD_SECONDS.cheapSeconds : 0) + (s === shards - 1 ? lastSeconds : 0));
   const { assigned } = planShards(open, shards, preload);
   const mine = open.filter((_, i) => assigned[i] === shard - 1);
   console.log(`${workers} workers${shards > 1 ? `, shard ${shard} of ${shards}, ${mine.length} steps` : ""}`);
@@ -1107,7 +1117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);
     process.exit(1);
   }
-  await runAll(mine, workers);
+  for (const round of rounds(mine, workers)) await runAll(round.steps, round.workers);
   await runAll(last, 1);
   console.log(failed ? `\n${failed} failing` : "\nall passing");
   process.exit(failed ? 1 : 0);
