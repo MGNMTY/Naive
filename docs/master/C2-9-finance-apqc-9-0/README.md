@@ -121,6 +121,7 @@ Every contract declares a person as the sender of each act and code as the sende
 What the contracts declare and the code does not do yet:
 
 - The sync from each rail is declared as an operation that calls outside, through the one connection port. The sync is not built (owner F-master).
+- On Postgres, the guard that a bill is never overpaid and the check that an entry balances are not built (owner F-master). A business kept in a folder has both.
 - The bank's own report as the record that a payment was made is not built (owner F-master). Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match ([EE-613](../../decisions/EE-613.json)). In the code, only a person records a payment as paid, and a person approves money coming in as well as money going out.
 - The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built.
 
