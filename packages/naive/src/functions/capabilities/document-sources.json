@@ -2113,23 +2113,24 @@
   },
   {
    "activity": "13.6.6.3",
-   "url": "https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf",
+   "url": "https://www.archives.gov/records-mgmt/scheduling/inventory-systems",
    "opened": "2026-12-28",
    "headings": [
-    "System title",
-    "System analyst",
-    "System owner",
-    "Dates covered",
-    "System description",
-    "File type and format",
-    "Quantity and estimated growth",
-    "Software",
-    "Media characteristics",
-    "Relationship to other records",
-    "Retention requirements",
-    "Supporting files",
-    "Backup procedures",
-    "Provisions for migration"
+    "Name of the system",
+    "System control number",
+    "Agency program supported by the system",
+    "Purpose of the system",
+    "Data input and sources",
+    "Major outputs",
+    "Information content",
+    "Hardware/software environment",
+    "System managers",
+    "Location of documentation needed to read and understand the files",
+    "Restrictions on access and use",
+    "Authorized disposition of the information",
+    "Disposition authority citation",
+    "Location and volume of any storage media containing identical information",
+    "Date prepared"
    ]
   },
   {
@@ -2174,19 +2175,17 @@
   },
   {
    "activity": "13.6.7.3",
-   "url": "https://www.archives.nysed.gov/sites/archives/files/records-destruction-authorization.pdf",
+   "url": "https://www.sec.state.ma.us/divisions/archives/download/rcb2u.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Record Series",
-    "Dates of Records",
-    "Schedule Item",
-    "Retention",
-    "Destruction authorized by",
-    "Records Management Officer",
-    "Department Head",
-    "Destruction certified by",
-    "Witness",
-    "If records transferred for third party destruction"
+    "Destruction Permission for",
+    "UNIVERSAL APPLICATION FOR DESTRUCTION PERMISSION",
+    "Schedule Section Title",
+    "Description of Records",
+    "Inclusive Dates",
+    "Retention Period",
+    "Date of approval",
+    "Sign or type name of Department Head or Authorized Signatory"
    ]
   },
   {
