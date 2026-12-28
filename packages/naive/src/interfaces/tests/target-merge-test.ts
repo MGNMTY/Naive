@@ -35,13 +35,13 @@ const forged = { ...theirs, value: "government" };
 const bare = (p: typeof theirs | typeof conops) => { const { accepted_by: _by, accepted_at: _at, ...rest } = p; return rest; };
 
 let n = 0;
-/** An agent's candidate for the target, decided by the founder and merged by the founder, or by a role under a grant. */
+/** An agent's candidate for the target, or the founder's own when it is a whole target, which no agent proposes. The founder decides it, and the founder or a role under a grant merges it. */
 const merged = (cand: Record<string, unknown>, stored: unknown, role?: string) => {
   put(file, stored);
   const id = `way-${++n}`, agent = { agentId: "strategy-agent", via: "cli" };
   const cls = role ? "routine" : "strategy-or-constitution";
   const p = propose(dir, { id, at: "strategy/target", name: id, class: cls, question: "Which part?", decides: { record: "target-architecture", path: file } }, agent);
-  const c = addCandidate(dir, id, { id: "c", label: "tidy the target", file, ...cand }, agent);
+  const c = addCandidate(dir, id, { id: "c", label: "tidy the target", file, ...cand }, cand["body"] ? { by: "Torian", via: "cli" } : agent);
   const a = approve(dir, id, { by: "Torian", answer: "c" });
   if (!p.ok || !c.ok || !a.ok) throw new Error(`${p.error ?? ""} ${c.error ?? ""} ${a.error ?? ""}`);
   return merge(dir, id, role ? { role } : { by: "Torian" });
