@@ -71,6 +71,17 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
+      # The first-push gate (EE-703): GitHub's log of pushes says that a build's failing test went up before its code. A
+      # merge group has no branch of its own, so it runs on the pull request. A failed read of GitHub exits 2.
+      - name: Check that the failing test was pushed first
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node packages/daedalus/scripts/preflight.ts --shown-first "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:

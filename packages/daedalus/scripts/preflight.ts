@@ -27,6 +27,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { firstCommitLines, firstCommits } from "./first-commit.ts";
+import { firstPushes, firstPushLines } from "./first-push.ts";
 import { lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
@@ -615,16 +616,28 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
 });
 
-/** The first-commit gate (first-commit.ts) on each build of the change that main does not hold. */
-const firstCommitsOf = Effect.fn("preflight.firstCommitsOf")(function* (root: string, base: string, head: string, ids: readonly string[], proof?: string) {
-  const target = proof ?? head, fresh: { id: string; path: string; skeleton: string | null }[] = [];
+/** The builds of a change that main does not hold, each with the first commit its record names. */
+const freshBuilds = Effect.fn("preflight.freshBuilds")(function* (root: string, base: string, target: string, ids: readonly string[]) {
+  const fresh: { id: string; path: string; skeleton: string | null }[] = [];
   for (const id of ids) {
     const now = yield* recordAt(root, target, id);
     if (now === undefined || (yield* recordAt(root, base, id)) !== undefined) continue;
     const { spec } = yield* decode(BuildRecord, now.path, now.text);
     fresh.push({ id, path: now.path, skeleton: spec === undefined ? null : yield* resolveSkeleton(root, base, target, id, spec) });
   }
-  return yield* firstCommits(root, base, target, fresh);
+  return fresh;
+});
+/** The first-commit gate (first-commit.ts) on each of them. */
+const firstCommitsOf = Effect.fn("preflight.firstCommitsOf")(function* (root: string, base: string, head: string, ids: readonly string[], proof?: string) {
+  const target = proof ?? head;
+  return yield* firstCommits(root, base, target, yield* freshBuilds(root, base, target, ids));
+});
+/** The first-push gate (first-push.ts) on the build records a pull request adds. */
+const firstPushesOf = Effect.fn("preflight.firstPushesOf")(function* (root: string, repo: string, pr: number, base: string, head: string) {
+  const names = yield* runProcess({ feature: "preflight", command: "git", args: ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", ...BUILD_DIRS], cwd: root });
+  if (names.status !== 0) return yield* new CannotRun({ message: `git diff ${base}...${head}: ${names.stderr.trim()}` });
+  const ids = names.stdout.split("\n").filter((p) => p.endsWith(".json")).map((p) => p.slice(p.lastIndexOf("/") + 1, -".json".length));
+  return yield* firstPushes(root, repo, pr, base, head, yield* freshBuilds(root, base, head, ids));
 });
 
 /** What the check prints. */
@@ -675,6 +688,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
+    // --shown-first <number> --base <ref> --head <ref> [--repo <owner/name>] runs only the first-push gate (first-push.ts):
+    // GitHub's log says that the build's failing test was pushed before its code. The workflow runs it on a pull request.
+    const shownFirst = arg("--shown-first");
+    if (shownFirst !== undefined) {
+      const pr = yield* pullNumber("--shown-first", shownFirst);
+      const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const found = yield* firstPushesOf(root, yield* repoAt(root, arg("--repo")), pr, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
+      for (const line of firstPushLines(found)) console.log(line);
+      if (found.some((f) => f.verdict === "refused")) process.exitCode = 1;
       return;
     }
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));

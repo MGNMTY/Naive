@@ -32,14 +32,15 @@ export const MOMENT = "2026-12-28T04:38Z";
 /** Two commits this close were made in one go: nobody writes the code between them. */
 export const SECONDS = 2;
 
-const BuildText = Schema.fromJsonString(Schema.Struct({
+/** What the two gates on the order read of a build record. */
+export const BuildText = Schema.fromJsonString(Schema.Struct({
   decisions: Schema.Array(Schema.String), no_design: Schema.optional(Schema.String), code_came_first: Schema.optional(Schema.String),
   spec: Schema.optional(Schema.Struct({
     acceptance: Schema.Array(Schema.String),
     written_after: Schema.optional(Schema.Array(Schema.Struct({ agreed_by: Schema.String }))),
   })),
 }));
-const Status = Schema.fromJsonString(Schema.Struct({ status: Schema.String }));
+export const Status = Schema.fromJsonString(Schema.Struct({ status: Schema.String }));
 
 /** What the gate says of one build: refused with the reason, or let through on the sentence its record holds. */
 export interface FirstCommit { readonly build: string; readonly passes: boolean; readonly says: string }
@@ -50,6 +51,8 @@ const GONE = /^0+$/;
 /** Documents, records and the list of tests: no code of a build. */
 const notWork = (path: string): boolean => /^docs\/|\.md$|\.lock\.json$/.test(path) || path === "test.ts" || path === "package-lock.json";
 const isTest = (path: string): boolean => /(-test|-for-tests?|fixture)[^/]*\.(m?ts|mjs|json)$|\/tests?\//.test(path);
+/** Whether a file is code of a build: no document, record or test. Pure. */
+export const isCode = (path: string): boolean => !notWork(path) && !isTest(path);
 
 /** What a record says of the order, or undefined when it says nothing. Pure. */
 export function saidOpenly(record: { readonly no_design?: string | undefined; readonly code_came_first?: string | undefined }): string | undefined {
@@ -79,7 +82,7 @@ export function lateSign(first: string, before: readonly Commit[], later: readon
   const own = later.filter((c) => c.parents.length === 1);
   const skeleton = before.find((c) => c.sha === first);
   // A build of tests alone has no code: its own files are then what follows the first commit.
-  const codeIn = (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f) && !isTest(f));
+  const codeIn = (c: Commit) => [...c.files.keys()].filter(isCode);
   const workIn = own.some((c) => codeIn(c).length > 0) ? codeIn : (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f));
   const code = own.filter((c) => workIn(c).length > 0);
   if (code.length === 0) {
@@ -101,7 +104,7 @@ export function lateSign(first: string, before: readonly Commit[], later: readon
 
 /** Whether a commit of the change shows that this build's code, or a part of it, existed at MOMENT. Pure. */
 export function existedThen(first: string, later: readonly Commit[], all: readonly Commit[]): boolean {
-  const code = (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f) && !isTest(f));
+  const code = (c: Commit) => [...c.files.keys()].filter(isCode);
   const own = new Set(later.filter((c) => c.parents.length === 1).flatMap(code));
   const end = Date.parse(MOMENT) / 1000 + 60;
   return all.some((c) => c.sha !== first && c.parents.length === 1 && c.at < end && code(c).some((f) => own.size === 0 || own.has(f)));
@@ -114,13 +117,20 @@ const git = Effect.fnUntraced(function* (root: string, args: readonly string[]) 
   return r.stdout;
 });
 /** A file at a commit, read as `schema`, or undefined when the commit has no such file. */
-const readAt = Effect.fnUntraced(function* <A>(root: string, ref: string, path: string, schema: Schema.Codec<A, string>) {
+export const readAt = Effect.fnUntraced(function* <A>(root: string, ref: string, path: string, schema: Schema.Codec<A, string>) {
   if ((yield* git(root, ["ls-tree", "--name-only", ref, "--", path])).trim() === "") return undefined;
   return yield* Schema.decodeUnknownEffect(schema)(yield* git(root, ["show", `${ref}:${path}`])).pipe(
     Effect.mapError((e) => new CannotRun({ message: `${path} at ${ref}: ${e.message}` })));
 });
-const commits = Effect.fnUntraced(function* (root: string, range: readonly string[]) {
+/** The commits of a range, newest first, with the files each one changes. */
+export const commits = Effect.fnUntraced(function* (root: string, range: readonly string[]) {
   return readCommits(yield* git(root, ["log", "-z", "--topo-order", "--raw", "--no-abbrev", "--no-renames", "--format=%x01%H|%at|%P", ...range]));
+});
+
+/** Whether a decision in force on the base lets a stricter test of this build come after its code (EE-692). */
+export const allowedLater = Effect.fnUntraced(function* (root: string, base: string, lines: readonly { readonly agreed_by: string }[] = []) {
+  const decided = yield* Effect.forEach(lines, (t) => /^EE-\d+$/.test(t.agreed_by) ? readAt(root, base, `docs/decisions/${t.agreed_by}.json`, Status) : Effect.succeed(undefined));
+  return decided.some((d) => d?.status === "in-force");
 });
 
 /** The gate on the builds of a change that main does not hold: each one's record and the first commit it resolves to. */
@@ -132,8 +142,7 @@ export const firstCommits = Effect.fn("preflight.firstCommits")(function* (
   for (const { id, path, skeleton } of builds) {
     const record = yield* readAt(root, target, path, BuildText);
     if (record === undefined || skeleton === null || record.spec === undefined || record.spec.acceptance.length === 0) continue;
-    const decided = yield* Effect.forEach(record.spec.written_after ?? [], (t) => /^EE-\d+$/.test(t.agreed_by) ? readAt(root, base, `docs/decisions/${t.agreed_by}.json`, Status) : Effect.succeed(undefined));
-    if (decided.some((d) => d?.status === "in-force")) continue;
+    if (yield* allowedLater(root, base, record.spec.written_after)) continue;
     const before = yield* commits(root, [skeleton, `^${base}`]);
     const later = (yield* commits(root, [`--ancestry-path=${skeleton}`, `${skeleton}..${target}`, `^${base}`])).reverse();
     const read = new Set([...before, ...later].map((c) => c.sha));

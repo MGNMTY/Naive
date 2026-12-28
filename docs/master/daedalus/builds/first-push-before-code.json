@@ -76,7 +76,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-first-push-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5275f090f41c4d6882f8d65a23fbe8bd408ab04a",
     "frozen": [
       "packages/daedalus/scripts/preflight-first-push-test.ts"
     ],
