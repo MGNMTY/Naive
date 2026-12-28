@@ -149,7 +149,8 @@
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",
-    "sarif-located-findings"
+    "sarif-located-findings",
+    "sarif-schema-check"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
