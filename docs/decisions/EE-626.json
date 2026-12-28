@@ -1,0 +1,23 @@
+{
+  "id": "EE-626",
+  "date": "2026-12-26",
+  "decision": "Each metric picks how its figure is worked out from a short list: count, sum, average or share. The pick is part of the metric's definition, and code does the arithmetic.\n\nWhat Torian agreed: each metric picks how it's worked out from a short list, such as count, sum or average.\n\nWhat the agents added, and Torian has not answered by itself: (1) Share, as a fourth way. (2) A figure is refused, and never shown as 0, when a record lacks the number, when the records are in two currencies, and when an average has no record.\n\nNot built on main: the code that works out a figure this way.",
+  "why": "A metric that doesn't say how its figure is worked out leaves the way to whoever writes the figure down. Torian was asked on 2026-12-26 at 17:27Z, as number 7 of a list that says \"I recommend yes to all\": \"May each metric pick how it's worked out from a short list, such as count, sum or average?\" (cmsg_01TRojivaFzywKqAKrsycdv86D1aUnsxCFHYygZ6K3eJLe). At 17:40Z Torian answered: \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf).",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/metric.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A metric's figure is worked out in a way its definition does not name, or by a model instead of code.",
+    "owner": "F-master"
+  }
+}
