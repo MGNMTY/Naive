@@ -1,0 +1,47 @@
+{
+  "id": "EE-604",
+  "date": "2026-12-26",
+  "decision": "A process starts as soon as the records its activities read are there. No process Naive ships waits for another process to finish. An activity that lacks a record says which one and asks whoever can give it (EE-544). A program keeps a wait only where a law or a decision wants an order that no record it reads carries, and it names that law or decision beside the wait. One such wait is left: the 14 processes that write the rest of the strategy wait for a pre-registration, as EE-220 says. Strategy, then products, then selling is the order Naive suggests, from the phases, and it locks nobody out. This replaces the part of EE-217 that ships a chain of processes and locks a person or an agent out until the earlier ones are done, and all of EE-274, which loosened that chain for one kind of start (last held in commit f2667a50b). The rest of EE-217 stands: the lock itself fails closed, a business may set an order of its own in naive.config.json in a person's name, and a person may pass it with a name and a reason. The capabilities a phase opens are not changed.",
+  "why": "352 of 363 processes waited for another to finish, and none of those could finish, because each still has parts that are not built. That shut about 100 activities that were built, and refused 18 kinds of record by hand once a business listed its functions, because the door refuses a record when every process that writes it is waiting. Torian said on 2026-12-25 that the graph gives the start and the order and never a handwritten list, was asked on 2026-12-26 at 18:26Z whether the order of November 26 becomes a suggestion (cmsg_01TRojivaFzywKqAKrsycdv8MTAkjNJs6PjbKFgCDf3eAb, question 9), and answered at 18:43Z: go with recommendations (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). Keeping the pre-registration is our reading of that answer, because it is a record and a decision of its own.",
+  "status": "in-force",
+  "supersedes": [
+    "EE-274"
+  ],
+  "related": [
+    "EE-217",
+    "EE-220",
+    "EE-270",
+    "EE-542",
+    "EE-544"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/waits.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/waits-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/prerequisites.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/waits-test.ts"
+  }
+}

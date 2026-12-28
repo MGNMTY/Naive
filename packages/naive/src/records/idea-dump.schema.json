@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "idea-dump.schema.json",
+  "title": "Idea dump",
+  "description": "Every idea the founder has about the business, in the founder's own words, at <business>/raw/dump.md (EE-059). It is never rewritten once written; a later capture is a raw-dump record of its own (EE-070).",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The founder's words, verbatim"
+    }
+  }
+}
