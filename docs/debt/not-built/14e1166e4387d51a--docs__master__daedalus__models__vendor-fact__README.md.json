@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/models/vendor-fact/README.md",
+  "anchor": "14e1166e4387d51a",
+  "owner": "F-master",
+  "text": "The code it mirrors today: [the freshness states a record reads as, derived on read, in freshness.ts](../../../../../packages/naive/src/engine/freshness.ts#L61). The model itself is not built in code."
+}
