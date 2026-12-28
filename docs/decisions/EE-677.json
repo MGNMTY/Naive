@@ -1,0 +1,24 @@
+{
+  "id": "EE-677",
+  "date": "2026-12-27",
+  "decision": "Sign-up may open for founders on their own before a founder can let a second person into their business (EE-676). This lifts one condition only. Sign-up still waits for what was set before it: the database refuses what the router refuses, and each business's database is made in the region its founder chose. Not built: neither of the two holds on main.",
+  "why": "Torian was asked on 2026-12-27 at 17:40Z, as number 15 of a list: \"may it open for founders on their own before 14 is built?\", where 14 is letting a second person into a business. The list says \"I recommend yes to both\" (cmsg_01TRojivaFzywKqAKrsycdv8QCenLGSNTMURSkNqTWLSSW). At 17:41Z he answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8QX363idzp6kEUg1dHRRhSZ). Nothing that a founder does alone needs a second person in the business. The two conditions that stay are the agents', not Torian's words in this answer.",
+  "status": "in-force",
+  "related": [
+    "EE-625",
+    "EE-676"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Sign-up held back only because a second person cannot be let in yet, or opened while the database saves a write that the router refuses.",
+    "owner": "F-master"
+  }
+}
