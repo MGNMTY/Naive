@@ -56,7 +56,7 @@ import { readItem, reasonGiversEffect, schemaFailureEffect, writeItem } from "./
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
-import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor, wholeTargetRefusal } from "../engine/decisions.ts";
 import { sharedId } from "../records/option-ids.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
@@ -1038,6 +1038,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     // included: its draft would be built on a decision that has moved.
     if (callerBase !== undefined && callerBase !== current) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: it is version ${current ?? "(none)"} now, not ${callerBase ?? "(none)"}; read it again and retry`, ...deprecated };
     claimBase = current;
+    // An agent proposes a target by its parts (EE-266), so a decision it writes carries no whole target of its own.
+    const wholeTarget = agentWrite ? wholeTargetRefusal(dir, file, stored, rec as Partial<DecisionRecord>) : null;
+    if (wholeTarget) return { ok: false, error: wholeTarget, gate_rule: "target-part", ...deprecated };
     const phase: unknown = yield* fs.readText(ventureFile(dir, "venture.json")).pipe(
       Effect.flatMap((t) => Effect.try({ try: (): unknown => JSON.parse(t).phase ?? null, catch: () => null })), Effect.orElseSucceed(() => null));
     const cls = stored?.class ?? rec.class;

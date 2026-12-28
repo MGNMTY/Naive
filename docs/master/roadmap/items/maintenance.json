@@ -159,6 +159,7 @@
     "done-suite",
     "chart-refuses-references",
     "main-tests-once",
+    "target-proposed-by-part",
     "rules-kept-on-postgres",
     "handoff-brief-on-postgres",
     "loop-loses-no-start",

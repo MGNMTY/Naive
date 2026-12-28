@@ -26,13 +26,14 @@ import { transition } from "./kinds/decision.ts";
 // The router reaches the decision kind through this module, so layer A gains no new edge into the kinds.
 export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
-import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
+import { brief, type CandidateWrite, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
 import { sharedId } from "../records/option-ids.ts";
 import { givenBy, giversOn } from "../records/reason-givers.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { FRAME, strategyBrief, type StatementReport } from "./strategy-brief.ts";
 import { actingAgent, agentFromEnv, type Entry as Line } from "../core/provenance.ts";
 import { canonical, glob as routeFileGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
@@ -44,7 +45,7 @@ import { impact } from "./impact.ts";
 import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
 import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
-import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
+import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile, logical } from "../core/venture-paths.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
@@ -496,6 +497,27 @@ const inside = (f: unknown) => typeof f === "string" && f !== "" && !isAbsolute(
 const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "runs", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "detector_trial",
   "decided_by", "decided_at", "withdrawn_by", "withdrawn_at", "reopened"] as const;
 
+/** Why an agent may not put these candidates on the decision in file, or null. A candidate with a target architecture
+ *  as its body replaces every part when it is merged, and an agent proposes a target by its parts (EE-266), so the
+ *  person sees what changes. One that is on the decision already and writes the same thing passes, so an agent still
+ *  rewords a decision that carries a person's own. The doors below ask it, and so does the router. */
+export function wholeTargetRefusal(dir: string, file: string, before: Partial<DecisionRecord> | null, after: Partial<DecisionRecord>): string | null {
+  const writeAt = (d: Partial<DecisionRecord>, id: string): CandidateWrite | null => {
+    const c = candidateFor(d, id), w = c && writeOf(c, d.decides?.path ?? decidedPath(file));
+    return w?.ok ? w.write : null;
+  };
+  // A patch names parts by their id or one part's place; the list's own length is neither, and cuts parts off unseen.
+  const everyPart = (w: CandidateWrite): string | undefined => (w.kind === "label" ? [] : w.kind === "body" ? [w.file] : w.targets.filter((t) => /^parts\W+length\b/.test(t.field)).map((t) => t.file))
+    .map((f) => logical(dir, f)).find((f) => recordOf(f) === "target-architecture");
+  for (const { id } of liveCandidates(after)) {
+    const write = writeAt(after, id), target = write && everyPart(write);
+    if (!target || isDeepStrictEqual(write, before && writeAt(before, id))) continue;
+    const product = target.match(/\/products\/([^/]+)\.json$/)?.[1];
+    return `candidate ${id} proposes ${write.kind === "body" ? `the whole of ${target}, which would replace every part at once` : `how many parts ${target} keeps, which would drop the rest unseen`}: an agent proposes a target by its parts, each with naive target propose --part <file.json>${product ? ` --product ${product}` : ""}, and a person accepts them`;
+  }
+  return null;
+}
+
 /** An agent proposes a decision, or new wording for an open one. It stays open until a person
  *  approves it: an agent never decides (EE-058). at: the folder beside the record it decides.
  *  framework: Naive asked the question itself, as a convention, so the wording is the framework's and
@@ -538,6 +560,8 @@ export function propose(dir: string, input: ProposeInput | null | undefined, { a
   if (shared) return { ok: false, error: shared.why };
   const bad = validate(d);
   if (bad) return { ok: false, error: `does not match packages/naive/src/records/decision-record.schema.json:\n${bad}` };
+  const whole = wholeTargetRefusal(dir, file, before, d as Partial<DecisionRecord>);
+  if (whole) return { ok: false, error: whole };
   const wrote = writeBack(dir, file, rest.id, d, { route: "governance/decisions", activity: "draft", agent: agentFromEnv("agent", via, { ...(agentId ? { id: agentId } : {}), ...(harness ? { harness } : {}), ...(model ? { model } : {}) }), note: `proposed decision ${d.id}`, base: got?.base ?? null });
   if (!wrote.ok) return { ok: false, error: wrote.error };
   return { ok: true, result: { proposed: rest.id, file, awaiting: "approval", provenance: wrote.result.hash } };
@@ -1045,8 +1069,9 @@ export type CandidateInput = Omit<Partial<Candidate>, "proposed_by"> & { propose
  *  so nothing has to be settled before the right time; each id becomes an option, beside the strings in
  *  options. An agent never chooses one: only a person decides. A person adding an id that was withdrawn
  *  puts that idea back, which is how a withdrawal stays recoverable; an agent may not, because a person
- *  took it off the table. */
-export function addCandidate(dir: string, id: string, input: CandidateInput | null | undefined, { by, agentId, via = "cli", note }: { by?: string; agentId?: string; via?: string; note?: string } = {}): DoorResult<{ decision: string; option: string; options: string[]; restored?: true; proposes: string; provenance: string; decide: string }> {
+ *  took it off the table. framework: Naive's own code offers versions of a record that were already on disk
+ *  (unattributed.ts), so nobody is proposing a whole target; no command or server passes it. */
+export function addCandidate(dir: string, id: string, input: CandidateInput | null | undefined, { by, agentId, via = "cli", note, framework = false }: { by?: string; agentId?: string; via?: string; note?: string; framework?: boolean } = {}): DoorResult<{ decision: string; option: string; options: string[]; restored?: true; proposes: string; provenance: string; decide: string }> {
   const file = fileOf(dir, id);
   if (!file) return { ok: false, error: `no decision ${id}` };
   const c = { ...(input ?? {}) } as CandidateInput;
@@ -1072,6 +1097,8 @@ export function addCandidate(dir: string, id: string, input: CandidateInput | nu
   // What the candidate would write has to resolve now, so a person is never offered an idea that cannot be merged.
   const w = writeOf(next, d.decides?.path ?? decidedPath(file));
   if (!w.ok) return { ok: false, error: w.error };
+  const whole = person || framework ? null : wholeTargetRefusal(dir, file, d, out);
+  if (whole) return { ok: false, error: whole };
   const wrote = writeBack(dir, file, id, out, { route: "governance/decisions", activity: person ? "write" : "draft",
     agent: agentFromEnv(person ? "person" : "agent", via, person ? { id: by } : { ...(agentId ? { id: agentId } : {}) }),
     note: note ?? `${was ? "put back" : "added"} option ${next.id} on decision ${id}: ${next.label}`, base: got.base });
