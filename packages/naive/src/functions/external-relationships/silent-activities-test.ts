@@ -140,6 +140,12 @@ const CALLS: Readonly<Record<string, (_f: Facts) => readonly Called[]>> = {
     return { id: `resolve-${m.id}`, basis: [`${MATTERS}/${m.id}`], question: `How is ${str(m.value["name"])} resolved?`, options: ["settle", "defend", "do nothing"], reasons: [{ kind: "context", claim: `It could cost ${cost.value} ${cost.currency}` }] };
   }),
 };
+type Said = { readonly claim: string; readonly given_by?: unknown };
+/** The reasons with who gave each, as the router wrote it on the ones that are there already (EE-683). */
+const withGivers = (r: { readonly value: Readonly<Record<string, unknown>> }, reasons: readonly Said[]) => {
+  const there = (r.value["reasons"] ?? []) as readonly Said[];
+  return reasons.map((x) => { const by = there.find((t) => t.claim === x.claim)?.given_by; return by === undefined ? x : { ...x, given_by: by }; });
+};
 const cited = (reasons: readonly Reason[], ref: string) => reasons.map((r) => ({ ...r, citations: [{ ref }] }));
 
 /** One fault put into a right program. */
@@ -175,7 +181,7 @@ const built = (s: Specified, x: Fault = {}): Program => {
     const now = called(f).find((c) => c.id === r.id), ref = decides ? (r.value["reasons"] as readonly { readonly citations: readonly { readonly ref: string }[] }[] | undefined)?.[0]?.citations?.[0]?.ref : (r.value["basis"] as readonly string[] | undefined)?.[0];
     if (!now && ref === undefined) return [];
     const next = decides
-      ? now ? { ...r.value, question: now.value["question"], options: now.value["options"], reasons: now.value["reasons"] } : { ...r.value, reasons: cited([{ kind: "context", claim: GROUND_GONE.replace("{citation}", ref!) }], ref!) }
+      ? now ? { ...r.value, question: now.value["question"], options: now.value["options"], reasons: withGivers(r, now.value["reasons"] as readonly Said[]) } : { ...r.value, reasons: withGivers(r, cited([{ kind: "context", claim: GROUND_GONE.replace("{citation}", ref!) }], ref!)) }
       : { ...r.value, about: now ? now.value["about"] : NOT_CALLED_FOR.replace("{basis[0]}", ref!) };
     return JSON.stringify(next) === JSON.stringify(r.value) ? [] : [{ id: r.id, value: next }];
   });
