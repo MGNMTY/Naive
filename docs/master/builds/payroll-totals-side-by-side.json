@@ -1,0 +1,76 @@
+{
+  "id": "payroll-totals-side-by-side",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-28-payroll-totals-side-by-side",
+  "decisions": [
+    "EE-691",
+    "EE-697"
+  ],
+  "no_design": "It adds one condition to a rule that is agreed (EE-691): when a payroll total may be shown to everyone. One field is new, which keeps what everyone could already see of a total. It stands on the payroll totals and pay statements of Finance's activities, which are not on main yet, so the test cannot run on this commit: it imports files that come with them. The test was committed on the author's machine at 08:25Z on 2026-12-28, before any code. The rule that a failing test is pushed alone first (EE-703) reached the author after that, so the code was already begun there, not pushed, when this commit was made. In this commit the same cases stand in a file of their own.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-697",
+        "case": "one, two and three people get a raise, join or leave, and a raise beside two who joined",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "a month that differs from the one before by one person and from an older open one by two",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "a quarter and a year with one shut month in them",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "a month already shown gets one more pay run for one person, and a later month is held against what everyone saw",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "the pay run behind a total that was shown is cancelled, or no longer on record",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "the tax, a benefit, the cost of an hour, and a tax given only as one figure for the whole run each change for one person while pay does not",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "the total of the year ahead, and the plan that is asked from it",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "a benefit nobody was given, and one whose figure is left out",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "a name of a pay run that tells who was paid",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      },
+      {
+        "source": "EE-697",
+        "case": "eighteen made-up businesses over two years of joining, leaving and raises",
+        "test": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+    ],
+    "frozen": [
+      "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
