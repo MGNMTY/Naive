@@ -1,0 +1,71 @@
+{
+  "id": "one-write",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-607",
+    "EE-698"
+  ],
+  "no_design": "It repairs what an existing check counts. EE-607 says the limit counts only the new runs an action starts, and one write can't take a record into two states or give a field two values, so programs that wait for different ones were counted together though no write starts both. No record, step, screen or lifecycle is added, so there is nothing to walk or play. The repair is the agents' own: Torian agreed EE-607 and was not asked about this one apart. The code came before this record, and both were split from finished work on 2026-12-27 at 03:02Z, seconds apart, so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a new record and a change of one that stands are two writes, and the larger of the two is counted",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "one record that waits for either is counted in both",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "one write changes a field and moves the record on, so the two are counted together",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record made in the state it is waited for in starts both who wait for a new one and who wait for the state",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "programs that wait for different states, or for different values of one field, are never counted together",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that names no value is counted with every value",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "twenty-one programs that one write really starts still pass the limit",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the check for two writers of one record still looks at every program the type may start",
+        "test": "packages/naive/src/checks/check-programs-one-write-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-one-write-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-one-write-test.ts"
+    ],
+    "agreed_by": "EE-607",
+    "models": []
+  }
+}

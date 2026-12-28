@@ -190,6 +190,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-programs-triggers-test.ts": plain("builds programs whose record-state triggers start each other and reads the trigger cycles back; it compares record type ids and reads no term"),
   "packages/naive/src/checks/check-programs-union-test.ts": plain("builds programs whose writes, reads and triggers start each other and reads back the loops with each edge's cause; it compares ids and reads no term"),
   "packages/naive/src/checks/check-programs-fan-out-test.ts": plain("builds programs that start and write beside each other and reads back how many runs one action starts and which writers have no order; it compares ids and counts and reads no term"),
+  "packages/naive/src/checks/check-programs-one-write-test.ts": plain("counts the runs one write starts, over programs it builds; it compares ids and reads no term"),
   "packages/naive/src/checks/check-programs-handed-on-test.ts": plain("builds programs that change one field in states they name and reads back which clash; it compares ids and state names and reads no term"),
   "packages/naive/src/engine/program/handed-on-test.ts": plain("runs one process whose record is handed on while its answer is on the way; it compares states and texts and reads no term"),
   "packages/naive/src/checks/check-programs-listed-is-no-write-test.ts": plain("builds programs that list a type or write it and reads back which clash; it compares ids and reads no term"),
