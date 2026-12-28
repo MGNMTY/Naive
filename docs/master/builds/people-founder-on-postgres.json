@@ -1,0 +1,64 @@
+{
+  "id": "people-founder-on-postgres",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-671",
+    "EE-193",
+    "EE-342",
+    "EE-698"
+  ],
+  "no_design": "A fix: the authority view on main already says a business is never left with no one able to act. The list of people kept in files refuses one that names no founder (build people-list-keeps-a-founder), and the tables took any list. Torian agreed on 2026-12-26 that Naive may refuse a list with no founder on it. The failing tests (commit 7b438d30d9) and then the code (commit 8b91096c7b) were committed on 2026-12-26, before this specification. EE-698 allows that. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back. On Postgres nobody is shut out by such a list today, because sign-in reads its own tables, but the record would say that nobody founded the business.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "a list that names no founder is refused with the reason, and the one there stays",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "the first list of a business, and one with no people on it at all",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "B12 part 5.1",
+        "case": "an AI's list without a founder never waits as a draft, and a yes with other words can't leave the founder out",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "a business changes hands in one step, to a list that names another founding role",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "EE-193",
+        "case": "a business that has no founder, such as one watched from outside, may keep any list",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "B12 quality: losing every key never leaves the box with no one able to act",
+        "case": "the only list is taken back, and the next one is held to the rule too",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      },
+      {
+        "source": "B12 part 5.1",
+        "case": "a founder's words can be erased from a list that is there",
+        "test": "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+    ],
+    "skeleton": "597744959378ba4e2610f7b089207646ef2d1ff2",
+    "frozen": [
+      "packages/naive/src/store/postgres/people-founder-rows-test.ts"
+    ],
+    "agreed_by": "EE-671"
+  }
+}
