@@ -23,11 +23,11 @@ const PROMISE = { id: "practice-promise", name: "Practice promise", kind: "custo
 const { remedy: _claim, ...UNCLAIMED } = PROMISE, BARE = { ...UNCLAIMED, targets: PROMISE.targets.map(({ remedy: _r, ...t }) => t) };
 const job = (more: Rec, late: Rec = {}): Rec => ({ ...JOB, deliverables: [{ ...LATE, ...late }, IN_TIME, OPEN], ...more });
 
-const request = (wants: string, subject: string, basis: readonly string[], ...about: readonly string[]): Leaf => ({ record: "request", value: { id: `wants-${wants}-${subject}`, wants, from: "5.3.4", basis, raised: TODAY, status: "requested" }, says: { about } });
-const REMEDY = request("invoice", "practice-job-report-remedy", ["service-engagement/practice-job", "service-level/practice-promise"], "Practice job", "10 percent of the fee", "Reports on the day promised", "Claimed within 30 days");
-const TELL = request("interaction", "practice-job-report-late", ["service-engagement/practice-job"], "Practice job", "The report", "2026-11-10", "2026-11-12");
+const request = (wants: string, subject: string, basis: readonly string[], ...about: readonly string[]): Leaf => ({ record: "request", value: { id: `wants-${wants}--${subject}`, wants, from: "5.3.4", basis, raised: TODAY, status: "requested" }, says: { about } });
+const REMEDY = request("invoice", "service-engagement--practice-job-report", ["service-engagement/practice-job", "service-level/practice-promise"], "Practice job", "10 percent of the fee", "Reports on the day promised", "Claimed within 30 days");
+const TELL = request("interaction", "service-engagement--practice-job-report", ["service-engagement/practice-job"], "Practice job", "The report", "2026-11-10", "2026-11-12");
 /** Requests other processes raised. They have to stay as they stand. */
-const ELSEWHERE = [{ id: "wants-invoice-practice-job-final-amount", wants: "invoice", about: "The final amount", from: "5.4.3.2", basis: ["service-engagement/practice-job"], raised: "2026-11-20", status: "requested" },
+const ELSEWHERE = [{ id: "wants-invoice--service-engagement--practice-job", wants: "invoice", about: "The final amount", from: "5.4.3.2", basis: ["service-engagement/practice-job"], raised: "2026-11-20", status: "requested" },
   { id: "wants-interaction-practice-news", wants: "interaction", about: "Practice news", from: "3.3.4", basis: [], raised: "2026-11-20", status: "requested" }];
 
 /** Holds one of the row's requests to the row: every input tried missing, not good enough, changed and taken back. */
@@ -55,11 +55,11 @@ holds("5.3.4.N1", ["service-engagement", "service-level"], {
   ],
   changed: [
     { record: "service-engagement", put: [job({ title: "Renamed job" })], leaves: [{ ...REMEDY, says: { about: ["Renamed job", "10 percent of the fee"] } }] },
-    { record: "service-engagement", put: [{ ...JOB, id: "second-job" }], leaves: [REMEDY, request("invoice", "second-job-report-remedy", ["service-engagement/second-job", "service-level/practice-promise"], "Practice job")] },
+    { record: "service-engagement", put: [{ ...JOB, id: "second-job" }], leaves: [REMEDY, request("invoice", "service-engagement--second-job-report", ["service-engagement/second-job", "service-level/practice-promise"], "Practice job")] },
     { record: "service-level", put: [{ ...UNCLAIMED, targets: [{ ...PROMISE.targets[0]!, remedy: { kind: "repeat" } }] }], leaves: [{ ...REMEDY, says: { about: ["done again"] }, never: { about: ["Claimed", "percent"] } }] },
     { record: "service-level", put: [{ ...PROMISE, exclusions: ["A page nobody can open"] }], leaves: [{ ...REMEDY, says: { about: ["A page nobody can open"] } }] },
     // A promise made to this customer stands in place of the one made to everybody.
-    { record: "service-level", put: [{ ...PROMISE, id: "own-promise", customer: "practice-customer", remedy: "Paid at once" }], leaves: [request("invoice", "practice-job-report-remedy", ["service-engagement/practice-job", "service-level/own-promise"], "Paid at once")] },
+    { record: "service-level", put: [{ ...PROMISE, id: "own-promise", customer: "practice-customer", remedy: "Paid at once" }], leaves: [request("invoice", "service-engagement--practice-job-report", ["service-engagement/practice-job", "service-level/own-promise"], "Paid at once")] },
   ],
   takenBack: [
     { record: "service-engagement", put: [job({}, { delivered_on: "2026-11-10" })], leaves: [REMEDY] },
@@ -85,8 +85,8 @@ holds("5.3.4.N2", ["service-engagement"], {
 const SHORT = { what: "No visit", caused_by: "business", cause: "The cleaner was ill" };
 const RUN = { id: "practice-visit-1", status: "missed", offer: "practice-review", system: "practice-desk", customer: "practice-customer", due: "2026-11-12T09:00:00Z", shortfall: SHORT };
 const { shortfall: _shortfall, ...UNSAID } = RUN;
-const RUN_REMEDY = request("invoice", "practice-visit-1-remedy", ["service-run/practice-visit-1", "service-level/practice-promise"], "practice-customer", "practice-review", "2026-11-12T09:00:00Z", "10 percent of the fee");
-const RUN_TELL = request("interaction", "practice-visit-1-missed", ["service-run/practice-visit-1"], "practice-customer", "practice-review", "2026-11-12T09:00:00Z");
+const RUN_REMEDY = request("invoice", "service-run--practice-visit-1", ["service-run/practice-visit-1", "service-level/practice-promise"], "practice-customer", "practice-review", "2026-11-12T09:00:00Z", "10 percent of the fee");
+const RUN_TELL = request("interaction", "service-run--practice-visit-1", ["service-run/practice-visit-1"], "practice-customer", "practice-review", "2026-11-12T09:00:00Z");
 const RUNS: Records = { "service-run": [RUN, { ...RUN, id: "done-1", status: "done", shortfall: undefined }, { ...RUN, id: "stopped-1", status: "interrupted" }, { ...RUN, id: "due-1", status: "due", shortfall: undefined }], "service-level": [PROMISE], request: ELSEWHERE };
 const ran = (more: Rec): Rec => ({ ...RUN, shortfall: { ...SHORT, ...more } });
 
@@ -104,7 +104,7 @@ test("5.3.4.N1 asks for the remedy of a missed run by the same rules, once its c
   changed: [
     { record: "service-run", put: [ran({ caused_by: "supplier" })], leaves: [RUN_REMEDY] },
     { record: "service-run", put: [ran({ service_level: "practice-promise", target: "calls" })], leaves: [{ ...RUN_REMEDY, says: { about: ["Claimed within 30 days"] }, never: { about: ["10 percent"] } }] },
-    { record: "service-run", put: [{ ...RUN, id: "practice-visit-2" }], leaves: [RUN_REMEDY, request("invoice", "practice-visit-2-remedy", ["service-run/practice-visit-2", "service-level/practice-promise"], "10 percent")] },
+    { record: "service-run", put: [{ ...RUN, id: "practice-visit-2" }], leaves: [RUN_REMEDY, request("invoice", "service-run--practice-visit-2", ["service-run/practice-visit-2", "service-level/practice-promise"], "10 percent")] },
   ],
   takenBack: [{ record: "service-run", put: [ran({ caused_by: "customer" })], leaves: [RUN_REMEDY] }],
 }, []), []));
@@ -134,7 +134,7 @@ test("5.3.4.N3 a person says why a run fell short, it is written on the run and 
   const t = await b.say(ID, yes({ shortfall: SHORT }));
   assert.equal(t.outcome, "done", t.why);
   assert.deepEqual(b.of("service-run", ID), RUN);
-  assert.deepEqual(b.touched(), [fileOf("request", "wants-invoice-practice-visit-1-remedy"), fileOf("service-run", ID)].toSorted());
+  assert.deepEqual(b.touched(), [fileOf("request", "wants-invoice--service-run--practice-visit-1"), fileOf("service-run", ID)].toSorted());
   const left = b.all();
   assert.equal((await b.run()).outcome, "done", "it is asked once");
   assert.deepEqual(b.all(), left);
@@ -186,11 +186,11 @@ test("5.3.4.N3 asks about no run that has its cause, was done or is only due, an
 test("5.3.4 as a whole: nothing that is known waits for the answer about one run", async () => on(business(program, null, { ...GIVEN, "service-run": [UNSAID] }), async (b) => {
   await b.run();
   const made = (...ids: string[]) => ids.map((id) => fileOf("request", id));
-  const KNOWN = made("wants-interaction-practice-job-report-late", "wants-interaction-practice-visit-1-missed", "wants-invoice-practice-job-report-remedy");
+  const KNOWN = made("wants-interaction--service-engagement--practice-job-report", "wants-interaction--service-run--practice-visit-1", "wants-invoice--service-engagement--practice-job-report");
   assert.deepEqual(b.touched(), KNOWN.toSorted());
   assert.equal(b.asks().task, "5.3.4.N3.N1");
   assert.equal((await b.say(ID, yes({ shortfall: SHORT }))).outcome, "done");
-  assert.deepEqual(b.touched(), [...KNOWN, ...made("wants-invoice-practice-visit-1-remedy"), fileOf("service-run", ID)].toSorted());
+  assert.deepEqual(b.touched(), [...KNOWN, ...made("wants-invoice--service-run--practice-visit-1"), fileOf("service-run", ID)].toSorted());
   assert.match(b.said(), /service-level\/practice-promise, the month 2026-11-01 to 2026-11-30: 0 of 1 runs done, 1 missed; 1 of 3 deliverables on time, 1 late, 1 not delivered/);
   const left = b.all();
   assert.equal((await b.run()).outcome, "done");

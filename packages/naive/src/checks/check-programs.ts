@@ -31,13 +31,13 @@ import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
 import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
-import type { Act } from "../engine/program/acts.ts";
+import { completerOf, leavesOf } from "../engine/program/ask-first.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
 import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
-import { isRecordRef } from "../records/record-type.ts";
+import { isRecordRef, type RecordHandle } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
@@ -182,6 +182,17 @@ export const subjectProblems = (p: Program, typeOf: TypeOf): string[] => {
   ];
 };
 
+/** What is wrong with the fields a program leaves to a person (EE-582): a later person task of the same activity must create the same record type and ask for each of them, or the record is never written. */
+export const leavingProblems = (p: Program): string[] => Object.values(p.activities).flatMap((a) => Object.entries(a.tasks).flatMap(([id, t]) => {
+  const leaves = leavesOf(t);
+  if (leaves === null) return [];
+  if (!("act" in t) || t.act?.act !== "create") return [`${id}: leaves fields to a person and creates no record, so there is nothing for them to complete (EE-582)`];
+  const by = completerOf(a, id), named = leaves.length ? `leaves ${leaves.join(" and ")} of ${t.act.record.id} to a person` : `leaves ${t.act.record.id} to a person's yes`;
+  if (!by) return [`${id}: ${named}, and no person task after it in the activity creates a ${t.act.record.id}, so it is never written (EE-582)`];
+  const asked = [...by.task.fill ?? [], ...by.task.mayFill ?? []], short = leaves.filter((k) => !asked.includes(k));
+  return short.length ? [`${by.id}: does not ask for ${short.join(" and ")}, which ${id} leaves to it, so the record is never complete (EE-582)`] : [];
+}));
+
 /**
  * The keys of a record type a program's tasks own (`owns`), or null when it writes the whole record: by a task that names
  * no keys, by a sources task, which writes back what it read, or carried. Pure.
@@ -198,54 +209,62 @@ const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => 
 };
 
 /**
- * The act of every write of a record type by a program's tasks, or null for a write that carries none. A person's yes may
- * write records of other types (`puts`), and each of those has an act of its own. Pure.
- */
-const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => string[]): readonly (Act | null)[] =>
-  Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (Act | null)[] => {
-    if (t.kind === "sources") return typed(t.of).includes(type) ? [null] : [];
-    if (!typed(writesOfTask(t)).includes(type)) return [];
-    if (t.kind !== "person") return [("act" in t && t.act) || null];
-    return [...(typed([t.writes]).includes(type) ? [t.act ?? null] : []), ...(t.puts ?? []).flatMap((x) => typed([x.act.place]).includes(type) ? [x.act] : [])];
-  });
-
-/**
- * Whether a program only ever makes new records of a type: every write of it carries a create act
+ * Whether a program only ever makes new records of a type: every task that writes it carries a create act
  * (../engine/program/acts.ts), which leaves a record that is there already as it stands. Pure.
  */
 const onlyCreates = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  !carried.has(type) && actsOn(p, type, typed).every((act) => act?.act === "create");
+  !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act?.act === "create"));
 
 /**
  * Whether a program with a subject writes a type only by a create or a modify act. The runner leaves every record of another
  * subject alone (`whose` in ../engine/program/run.ts), so such a program changes only records that name its own. Pure.
  */
 const ownOnly = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  p.subject !== undefined && !carried.has(type) && actsOn(p, type, typed).every((act) => act !== null);
+  p.subject !== undefined && !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act !== undefined));
 
 /** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
 const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
   const any: string[] = [], raised: string[] = [];
   let makes = false;
-  for (const act of actsOn(p, type, typed)) {
-    if (!act) return null;
-    if (act.act === "modify") (act.raisedHere ? raised : any).push(...act.owns);
+  for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
+    if (t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type)) continue;
+    if (!("act" in t) || !t.act) return null;
+    if (t.act.act === "modify") (t.act.raisedHere ? raised : any).push(...t.act.owns);
     else makes = true;
   }
   return carried.has(type) ? null : { any, raised, makes };
 };
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
-  const ids = actsOn(p, type, typed).map((act) => act?.ids ?? null);
+  const ids = Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (string | null)[] =>
+    t.kind === "sources" ? (typed(t.of).includes(type) ? [null] : []) : !typed(writesOfTask(t)).includes(type) ? [] : ("act" in t && t.act?.ids) || [null]);
   return carried.has(type) || ids.includes(null) ? null : ids.flatMap((id) => id ?? []);
+};
+
+/**
+ * For each program and a record it has to have: the one other program that can write the first of that type, or none when
+ * several can. A program that has to have one itself never writes the first. Pure.
+ */
+const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program, r: RecordHandle) => string | undefined) => {
+  const makes = new Map<string, string[]>(), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
+  for (const p of programs) {
+    const { writes, carried } = placesOf(p);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) makes.set(type, [...(makes.get(type) ?? []), p.id]);
+  }
+  return (p, r) => {
+    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
+    return first.length === 1 ? first[0] : undefined;
+  };
 };
 
 /**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
+ * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
   const { reads, writes, carried } = placesOf(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
@@ -260,7 +279,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
-    after: new Set<string>(p.requires?.meetings ?? []),
+    after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
@@ -326,7 +345,7 @@ export const programProblems = (programs: readonly Program[], elements: readonly
       if (act.entry !== unwritten && act.exit === unchecked) problems.push(`${a}: it can start and nothing says when it is done, so a person would be asked about work nobody wrote. Keep its entry unwritten until its exit check is there`);
       for (const t of Object.keys(act.tasks)) if (!kids(a).includes(t) && !numbered(a, t)) problems.push(`${a}: task ${t} is neither a level 5 child nor numbered ${a}.N<k>`);
     }
-    problems.push(...contractProblems(p, byId.get(p.id), typeOf), ...subjectProblems(p, typeOf));
+    problems.push(...contractProblems(p, byId.get(p.id), typeOf), ...subjectProblems(p, typeOf), ...leavingProblems(p));
   }
   for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node packages/naive/importers/generate-programs.ts`);
   const uses = new Map<string, number>();

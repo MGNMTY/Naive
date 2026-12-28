@@ -107,7 +107,7 @@ const FOB = part("fob", "other", { other: "a door fob" }, ONE);
 const LADDER = part("ladder", "fixed-asset", { other: "a ladder" }, THREE);
 const CAPACITY = { amount: 10, unit: "jobs", per: "week" }, FILL = { owner: "Practice owner", capacity: CAPACITY };
 const YES: Says = { yes: FILL }, AS_IT_IS: Says = { yes: {} };
-const SYSTEM = "practice-offer-system", WANTS = "wants-fixed-asset-practice-offer-carrier", BASIS = ["service-offer/practice-offer", `service-system/${SYSTEM}`];
+const SYSTEM = "practice-offer-system", WANTS = "wants-fixed-asset--service-offer--practice-offer-carrier", BASIS = ["service-offer/practice-offer", `service-system/${SYSTEM}`];
 const DEMAND = "the demand is not worked out yet, so nobody has held what the plan can carry against it";
 const PLANNED = { id: SYSTEM, name: "Practice offer delivery", offer: "practice-offer", status: "planned", considered: [], parts: [WORKER, CARRIER], ...FILL };
 
@@ -133,11 +133,11 @@ const NEEDS = { ...OFFER, equipment: [{ what: "Practice machine", quantity: 2 },
 const HELD = { ...OFFER, id: "held-offer", name: "Held offer", equipment: [{ what: "held  TOOL" }] };
 const DRAFT = { ...OFFER, id: "draft-offer", name: "Draft offer", status: "draft", equipment: [{ what: "Draft tool" }] };
 const TOOL = asset("tool-1", "Held tool");
-const equipment = (offer: string, ...about: string[]): Leaf => ({ record: "request", value: { id: `wants-fixed-asset-${offer}`, wants: "fixed-asset", from: "5.3.1", basis: [`service-offer/${offer}`], raised: TODAY, status: "requested" }, says: { about }, never: { about: ["Draft tool", ...(offer === "held-offer" ? [] : ["TOOL"])] } });
+const equipment = (offer: string, ...about: string[]): Leaf => ({ record: "request", value: { id: `wants-fixed-asset--service-offer--${offer}`, wants: "fixed-asset", from: "5.3.1", basis: [`service-offer/${offer}`], raised: TODAY, status: "requested" }, says: { about }, never: { about: ["Draft tool", ...(offer === "held-offer" ? [] : ["TOOL"])] } });
 const ASKED = equipment("practice-offer", "Practice offer", "Practice machine, 2", "Practice cable"), TOOL_ASKED = equipment("held-offer", "Held offer", "held TOOL");
 
 holds(row, "5.3.1", {
-  given: { "service-offer": [NEEDS, HELD, DRAFT], "fixed-asset": [TOOL], request: [{ id: "wants-fixed-asset-other", wants: "fixed-asset", about: "Practice request", from: "4.1.1", basis: ["service-offer/other"], raised: "2026-11-20", status: "requested" }] },
+  given: { "service-offer": [NEEDS, HELD, DRAFT], "fixed-asset": [TOOL], request: [{ id: "wants-fixed-asset--service-offer--other", wants: "fixed-asset", about: "Practice request", from: "4.1.1", basis: ["service-offer/other"], raised: "2026-11-20", status: "requested" }] },
   leaves: [ASKED],
   without: [{ record: "fixed-asset", put: null, leaves: [ASKED, TOOL_ASKED] }],
   notGoodEnough: [
@@ -164,7 +164,7 @@ holds(row, "5.3.1", {
 test("5.3.1.N1 run for one offer asks for that offer's equipment and leaves the others to their own runs", async () => {
   const given = { "service-offer": [NEEDS, { ...HELD, equipment: [{ what: "Missing tool" }] }] };
   const [first, again] = await runs(program, "5.3.1.N1", [{ put: given }, {}], "practice-offer");
-  const file = fileOf("request", "wants-fixed-asset-practice-offer");
+  const file = fileOf("request", "wants-fixed-asset--service-offer--practice-offer");
   assert.deepEqual([...first!.files.keys()].filter((f) => f.startsWith("operations/")), [file]);
   assert.equal(first!.files.get(file)?.["about"], "every piece of equipment Practice offer needs and the register does not hold: Practice machine, 2; Practice cable");
   assert.deepEqual([...again!.files], [...first!.files]);
@@ -255,7 +255,7 @@ test("after a no the model is told why without the names and numbers in it, and 
   assert.ok(!/Practice Person|0143/.test(second.prompt), "a name or a number reached the model");
   assert.match(last(p), /Why you are asked again: You said no to the last plan: No carrier, use a firm\. My client Practice Person rang from 555-201-0143\. No longer in the plan: a carrier\./);
   assert.equal(system(b)["status"], "planned"); assert.deepEqual(parts(b), [WORKER, FIRM]);
-  assert.deepEqual(requests(b), { "wants-supplier-practice-offer-firm": "requested" }, "the part they said no to was never asked for");
+  assert.deepEqual(requests(b), { "wants-supplier--service-offer--practice-offer-firm": "requested" }, "the part they said no to was never asked for");
 }));
 
 test("a no with no reason is kept as one, and a run a person ended goes on from the no the next time (cases 7 and 32)", () => business({ "service-offer": [OFFER] }, () => [WORKER, CARRIER], async (b) => {
@@ -319,13 +319,13 @@ test("an offer that promises more or less gets its plan written and agreed again
   assert.match(last(more), /Why you are asked again: No part is there for Third promise\./);
   assert.deepEqual(more.seen[0]!.inputs["parts_now"], [WORKER, CARRIER], "the model is shown who answers for a part");
   assert.deepEqual(parts(b), [{ ...WORKER, owner: "Second owner", ready_by: "2027-01-10" }, CARRIER, LADDER]); assert.deepEqual([system(b)["owner"], system(b)["capacity"]], ["Practice owner", CAPACITY]);
-  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset-practice-offer-ladder": "requested" });
+  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-ladder": "requested" });
   b.set("service-offer", "practice-offer", { includes: [ONE] });
   b.model = () => [WORKER];
   const less = await b.run("practice-offer", AS_IT_IS);
   assert.match(last(less), /The offer no longer promises Second promise and Third promise\. No longer in the plan: a carrier; a ladder\./);
-  assert.match(lowered(less), /wants-fixed-asset-practice-offer-carrier and wants-fixed-asset-practice-offer-ladder are no longer needed, and only a person can withdraw a request/);
-  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset-practice-offer-ladder": "requested" }, "nobody withdraws one for them");
+  assert.match(lowered(less), /wants-fixed-asset--service-offer--practice-offer-carrier and wants-fixed-asset--service-offer--practice-offer-ladder are no longer needed, and only a person can withdraw a request/);
+  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-ladder": "requested" }, "nobody withdraws one for them");
 }, {}, () => [WORKER, CARRIER], { ...FILL, parts: [{ ...WORKER, owner: "Second owner", ready_by: "2027-01-10" }, CARRIER] }));
 
 test("what a missing part could be is looked at once: the plan is agreed again when it is used and stays agreed when it is not (cases 1, 10, 26, 33 and 34)", () => agreed(async (b) => {
@@ -342,7 +342,7 @@ test("what a missing part could be is looked at once: the plan is agreed again w
   const yes = await b.run("practice-offer", { yes: { owner: "Second owner" } });
   assert.match(last(yes), /The business has van-1 now, which a missing part could be\./); assert.match(last(yes), /The most it can carry, as you last said: 10 jobs a week\./);
   assert.deepEqual(parts(b), [WORKER, FOUND]); assert.equal(system(b)["owner"], "Second owner");
-  assert.match(lowered(yes), /wants-fixed-asset-practice-offer-carrier is no longer needed, and only a person can withdraw a request/);
+  assert.match(lowered(yes), /wants-fixed-asset--service-offer--practice-offer-carrier is no longer needed, and only a person can withdraw a request/);
 }));
 
 test("a part whose record is gone is asked for again as something of its own, and the agreed plan stands (cases 10, 18 and 52)", () => agreed(async (b) => {
@@ -370,9 +370,9 @@ test("something in use that is not working is named, and what was revoked, sold 
   const lost = await b.run("practice-offer");
   assert.equal(lost.asked.length, 0);
   assert.deepEqual(b.all("request").map((r) => [r["id"], r["wants"], r["about"]]), [
-    ["wants-connection-practice-offer-second-app", "connection", "second app, in place of app-2. Practice offer needs it for: First promise"],
-    ["wants-lease-practice-offer-room", "lease", "room, in place of room-1. Practice offer needs it for: Third promise"],
-    ["wants-supplier-practice-offer-firm", "supplier", "firm, in place of firm-1. Practice offer needs it for: Third promise"],
+    ["wants-connection--service-offer--practice-offer-second-app", "connection", "second app, in place of app-2. Practice offer needs it for: First promise"],
+    ["wants-lease--service-offer--practice-offer-room", "lease", "room, in place of room-1. Practice offer needs it for: Third promise"],
+    ["wants-supplier--service-offer--practice-offer-firm", "supplier", "firm, in place of firm-1. Practice offer needs it for: Third promise"],
   ]);
 }));
 
@@ -470,7 +470,7 @@ test("an offer that is already served gets its next plan beside the live one, wh
   assert.match(last(p), /Why you are asked for a new plan: Practice offer delivery has no part for Third promise\. No longer in the plan: a door fob, which Second owner answered for\./);
   assert.match(last(p), /It takes over from practice-offer-system, which goes on as it is until then\./);
   assert.deepEqual(system(b), live); assert.equal(system(b, next)["replaces"], SYSTEM); assert.equal(system(b, next)["status"], "planned"); assert.deepEqual(system(b, next)["capacity"], CAPACITY);
-  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset-practice-offer-ladder": "requested" }, "the carrier on its way is not asked for twice");
+  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-ladder": "requested" }, "the carrier on its way is not asked for twice");
   b.set("service-offer", "practice-offer", { includes: [ONE, TWO] });
   const back = await b.run("practice-offer");
   assert.equal(back.asked.length, 0); assert.match(lowered(back), /practice-offer-system-2 is no longer needed, and only a person can retire a plan/);
@@ -490,7 +490,7 @@ test("each offer has its own plan and its own request, and a run touches no othe
   await b.run("practice-offer", YES);
   assert.deepEqual(b.all("service-system").map((s) => s["id"]), [SYSTEM]);
   await b.run("second-offer", { yes: { owner: "Second owner", capacity: CAPACITY } });
-  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset-second-offer-carrier": "requested" });
+  assert.deepEqual(requests(b), { [WANTS]: "requested", "wants-fixed-asset--service-offer--second-offer-carrier": "requested" });
   assert.deepEqual([system(b)["owner"], system(b, "second-offer-system")["owner"]], ["Practice owner", "Second owner"]);
 }));
 
@@ -501,12 +501,12 @@ test("an offer nobody has written down cannot be planned, and says so", () => bu
 // ---------------------------------------------------------------- the offer's own equipment and places, in the plan
 
 const MACHINE = part("machine", "fixed-asset", { other: "the practice machine" }, "Practice machine");
-const EQUIPPED = { ...OFFER, equipment: [{ what: "Practice machine" }] }, ROW = "wants-fixed-asset-practice-offer";
+const EQUIPPED = { ...OFFER, equipment: [{ what: "Practice machine" }] }, ROW = "wants-fixed-asset--service-offer--practice-offer";
 
 test("the equipment and the places an offer names need a part as its promises do", () => business({ "service-offer": [{ ...EQUIPPED, places: [{ used_for: "sorting", people: 2, private: true }] }] }, ({ told }) => told ? [WORKER, CARRIER, MACHINE, part("room", "lease", { other: "a private room" }, "a place for sorting, for 2 people, private")] : [WORKER, CARRIER], async (b) => {
   const p = await b.run("practice-offer", YES);
   assert.match(p.seen[1]!.told, /no part is there for "Practice machine" and "a place for sorting, for 2 people, private"/);
-  assert.deepEqual(requests(b), { [ROW]: "requested", [WANTS]: "requested", "wants-lease-practice-offer-room": "requested" }, "the machine is asked for once, with the offer's equipment");
+  assert.deepEqual(requests(b), { [ROW]: "requested", [WANTS]: "requested", "wants-lease--service-offer--practice-offer-room": "requested" }, "the machine is asked for once, with the offer's equipment");
   assert.match(lowered(p), /the practice machine was asked for and is not here yet/);
 }));
 
@@ -519,7 +519,7 @@ test("equipment is asked for before anybody agrees a plan, and a part is that eq
 
 test("what only goes with the equipment is asked for by itself", () => business({ "service-offer": [EQUIPPED] }, () => [WORKER, CARRIER, MACHINE, part("cart", "fixed-asset", { other: "a cart" }, "Practice machine")], async (b) => {
   await b.run("practice-offer", YES);
-  assert.deepEqual(requests(b), { [ROW]: "requested", [WANTS]: "requested", "wants-fixed-asset-practice-offer-cart": "requested" });
+  assert.deepEqual(requests(b), { [ROW]: "requested", [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-cart": "requested" });
 }));
 
 test("equipment that was refused is planned for in another way, and one the answered request never named is asked for by itself", () => business({ "service-offer": [EQUIPPED] }, () => [WORKER, CARRIER, MACHINE], async (b) => {
@@ -529,11 +529,11 @@ test("equipment that was refused is planned for in another way, and one the answ
   b.model = ({ told }) => told.includes("the practice machine was asked for and turned down") ? [WORKER, CARRIER, RENTED] : [WORKER, CARRIER, MACHINE];
   const p = await b.run("practice-offer", AS_IT_IS);
   assert.match(last(p), /The practice machine was asked for and turned down/);
-  assert.deepEqual(requests(b), { [ROW]: "rejected", [WANTS]: "requested", "wants-supplier-practice-offer-machine": "requested" });
+  assert.deepEqual(requests(b), { [ROW]: "rejected", [WANTS]: "requested", "wants-supplier--service-offer--practice-offer-machine": "requested" });
   b.set("service-offer", "practice-offer", { equipment: [{ what: "Practice machine" }, { what: "Ladder" }] });
   b.model = () => [WORKER, CARRIER, RENTED, part("ladder", "fixed-asset", { other: "a ladder" }, "Ladder")];
   await b.run("practice-offer", AS_IT_IS);
-  assert.equal(requests(b)["wants-fixed-asset-practice-offer-ladder"], "requested"); assert.equal(requests(b)[ROW], "rejected");
+  assert.equal(requests(b)["wants-fixed-asset--service-offer--practice-offer-ladder"], "requested"); assert.equal(requests(b)[ROW], "rejected");
 }));
 
 test("another thing in place of refused equipment is a request of its own", () => business({ "service-offer": [EQUIPPED] }, () => [WORKER, CARRIER, MACHINE], async (b) => {
@@ -541,7 +541,7 @@ test("another thing in place of refused equipment is a request of its own", () =
   b.set("request", ROW, { status: "rejected" });
   b.model = () => [WORKER, CARRIER, { ...MACHINE, other: "a bench" }];
   await b.run("practice-offer", AS_IT_IS);
-  assert.deepEqual(requests(b), { [ROW]: "rejected", [WANTS]: "requested", "wants-fixed-asset-practice-offer-machine": "requested" });
+  assert.deepEqual(requests(b), { [ROW]: "rejected", [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-machine": "requested" });
 }));
 
 test("the first equipment an offer names while its plan waits is asked for in that run or said to be asked for at the next, and is asked for once", () => business({ "service-offer": [OFFER] }, ({ inputs }) => [WORKER, CARRIER, ...((inputs["promises"] as string[]).includes("Practice machine") ? [MACHINE] : [])], async (b) => {
@@ -575,5 +575,5 @@ test("a request for equipment a person withdrew by themselves stands for nothing
   await b.run("practice-offer", YES);
   b.set("request", ROW, { status: "withdrawn" });
   await b.run("practice-offer");
-  assert.deepEqual(requests(b), { [ROW]: "withdrawn", [WANTS]: "requested", "wants-fixed-asset-practice-offer-machine": "requested" });
+  assert.deepEqual(requests(b), { [ROW]: "withdrawn", [WANTS]: "requested", "wants-fixed-asset--service-offer--practice-offer-machine": "requested" });
 }));

@@ -20,8 +20,8 @@ import { problemsOf, type Case, type Leaf } from "./run-an-activity-for-tests.ts
 const ID = "5.1.1.4";
 const closed = (f: Facts) => all(f, ServiceEngagement).filter((e) => e.value["status"] === "closed");
 const RIGHT = raising(ID, "practice", [
-  { raises: "requests", title: "Ask for a survey", needs: [ServiceEngagement], names: ["wants-survey-"],
-    wanted: (f) => closed(f).map((e) => ({ wants: Survey, subject: e.id, about: `how ${String(e.value["title"])} went`, basis: [ref(ServiceEngagement, e)] })) },
+  { raises: "requests", title: "Ask for a survey", needs: [ServiceEngagement], names: ["wants-survey--service-engagement--"],
+    wanted: (f) => closed(f).map((e) => ({ wants: Survey, subject: { type: ServiceEngagement, id: e.id }, about: `how ${String(e.value["title"])} went`, basis: [ref(ServiceEngagement, e)] })) },
   { raises: "decisions", title: "Ask what to do next", needs: [ServiceEngagement], mayRead: [ServiceOffer], names: ["next-for-"],
     wanted: (f) => closed(f).map((e) => ({ id: `next-for-${e.id}`, question: `What comes after ${String(e.value["title"])}?`, options: ["more work", "nothing"], class: "set-priorities",
       reasons: [{ claim: `${String(e.value["title"])} is closed`, kind: "context", from: [ref(ServiceEngagement, e)] }, ...all(f, ServiceOffer).map((o) => ({ claim: `${String(o.value["name"])} is offered`, kind: "for" as const, from: [ref(ServiceOffer, o)] }))] })) },
@@ -30,7 +30,7 @@ const programOf = (a: Activity): Program => processOf({ id: "5.1.1", level: 3 },
 
 const JOB = { id: "practice-job", client: "practice-customer", title: "Practice job", status: "closed", closed_on: "2026-11-28", closed_by: "practice-person", deliverables: [{ id: "report", description: "Practice report", acceptance: "The customer says yes", status: "accepted" }] };
 const OFFER = { id: "practice-review", name: "Practice review", outcome: "The customer has a report", includes: ["One report"], price_model: "fixed", status: "offered" };
-const survey = (title: string): Leaf => ({ record: "request", value: { id: "wants-survey-practice-job", wants: "survey", from: ID, basis: ["service-engagement/practice-job"], raised: "2026-12-01", status: "requested" }, says: { about: [title] } });
+const survey = (title: string): Leaf => ({ record: "request", value: { id: "wants-survey--service-engagement--practice-job", wants: "survey", from: ID, basis: ["service-engagement/practice-job"], raised: "2026-12-01", status: "requested" }, says: { about: [title] } });
 const next = (title: string, offered = true): Leaf => ({ record: "decision-record", value: { id: "next-for-practice-job", options: ["more work", "nothing"], class: "set-priorities", status: "open",
   reasons: [{ claim: `${title} is closed`, kind: "context", citations: [{ ref: "service-engagement/practice-job" }] }, ...(offered ? [{ claim: "Practice review is offered", kind: "for", citations: [{ ref: "service-offer/practice-review" }] }] : [])] }, says: { question: [title] } });
 const CASE: Case = {
@@ -58,9 +58,9 @@ const always = (type: typeof Request | typeof DecisionRecord, field: string) => 
 
 /** Each way of building it wrongly, and what the runner has to say of it. */
 const WRONG: readonly (readonly [string, Activity, RegExp])[] = [
-  ["writes nothing", but({ N1: null, N2: null, N3: null, N4: null, N5: null, N6: null }), /wants-survey-practice-job\.json is not there/],
+  ["writes nothing", but({ N1: null, N2: null, N3: null, N4: null, N5: null, N6: null }), /wants-survey--service-engagement--practice-job\.json is not there/],
   ["asks a model for the record", but({}, { [`${ID}.N7`]: task.worker.generate({ title: "Draft", act: create(Request, "id"), reads: [ServiceEngagement], prompt: { id: "practice", text: "Write the request." }, fills: ["about"] }) }), /a model is asked/],
-  ["answers for the person", but({ N1: over({ status: "approved" }) }), /wants-survey-practice-job\.json (is not there|: status is "approved")/],
+  ["answers for the person", but({ N1: over({ status: "approved" }) }), /wants-survey--service-engagement--practice-job\.json (is not there|: status is "approved")/],
   ["answers the decision", but({ N4: over({ answer: "nothing" }) }), /answer is "nothing" and not left out/],
   ["writes a record nothing asks for", but({}, { [`${ID}.N7`]: task.code.compute({ title: "More", act: create(DecisionRecord, "id"), reads: [ServiceEngagement], compute: () => [{ id: "extra", value: { id: "extra", question: "Why?", status: "open" } }] }) }), /extra\.decision\.json was written, and nothing asks for it/],
   ["adds a field nobody asked for", but({ N1: over({ venture: "practice" }) }), /venture is "practice" and not left out/],
@@ -68,7 +68,7 @@ const WRONG: readonly (readonly [string, Activity, RegExp])[] = [
   ["ignores a changed input", but({ N2: null }), /after a service-engagement changed: .*about does not say Practice second job/],
   ["draws an answered decision up again", but({ N5: always(DecisionRecord, "question") }), /after a person answered with rejected and a service-engagement changed: .*next-for-practice-job.*question is/],
   ["changes an approved request", but({ N2: always(Request, "about") }), /after a person answered with approved and a service-engagement changed: .*writes over a record a person has approved/],
-  ["never asks to withdraw", but({ N3: null }), /a person withdrew it: .*wants-survey-practice-job\.json: status is "requested" and not "withdrawn"/],
+  ["never asks to withdraw", but({ N3: null }), /a person withdrew it: .*wants-survey--service-engagement--practice-job\.json: status is "requested" and not "withdrawn"/],
   ["withdraws by itself", but({ N3: null, N2: (t) => ({ ...t, compute: (f: Facts) => closed(f).length ? [] : (f.records.get(placeOf(Request)) ?? []).map((r) => ({ ...r, value: { ...r.value, about: "no longer wanted" } })) }) as Task }), /nobody answered: .*about/],
   ["asks an answered question again", but({ N6: (t) => ({ ...(t as Asks), only: (_r: Rec, f: Facts) => closed(f).length === 0 }) as Task }), /and it ran again: a person is asked about next-for-practice-job and not nothing/],
 ];

@@ -10,7 +10,7 @@ import { program } from "./program.ts";
 const JOB = { id: "practice-job", client: "practice-customer", title: "Practice job", status: "closed", closed_on: "2026-11-28", closed_by: "practice-person", deliverables: [{ id: "report", description: "Practice report", acceptance: "The customer reads it and says yes", status: "accepted" }] };
 const { closed_on: _closedOn, ...UNDATED } = JOB;
 const { closed_by: _closedBy, ...REOPENED } = { ...UNDATED, status: "active" };
-const survey = (...about: string[]): Leaf => ({ record: "request", value: { id: "wants-survey-practice-job", wants: "survey", from: "5.1.1.4", basis: ["service-engagement/practice-job"], raised: "2026-12-01", status: "requested" }, says: { about } });
+const survey = (...about: string[]): Leaf => ({ record: "request", value: { id: "wants-survey--service-engagement--practice-job", wants: "survey", from: "5.1.1.4", basis: ["service-engagement/practice-job"], raised: "2026-12-01", status: "requested" }, says: { about } });
 
 const OFFER = { id: "practice-review", name: "Practice review", outcome: "The customer has a report", includes: ["One report"], price_model: "fixed", owner: "practice-person", status: "offered" };
 const { owner: _owner, ...UNOWNED } = OFFER;

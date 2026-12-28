@@ -27,7 +27,7 @@ const raises = (at: string, title: string, part: Omit<Requests, "raises" | "need
   return { ...a, entry: either, tasks: Object.fromEntries(Object.values(a.tasks).map((t, n) => [`${at}.N${n + 1}`, t.kind === "person" ? { ...t, asks: { ...t.asks, id: `${at}.N${n + 1}.withdraw` } } : t])) };
 };
 const remedies = raises("5.3.4.N1", "Ask for each remedy a customer is owed", {
-  title: "Ask for the remedy of each broken promise", mayRead: [ServiceRun, ServiceLevel], names: ["wants-invoice-"], wanted: remediesWanted,
+  title: "Ask for the remedy of each broken promise", mayRead: [ServiceRun, ServiceLevel], names: ["wants-invoice--service-engagement--", "wants-invoice--service-run--"], wanted: remediesWanted,
 }, (f) => [...notJudged(f), ...causeless(f)]);
 
 const fellShort = (r: Rec): boolean => ["missed", "interrupted"].includes(runOf(r).status ?? "due") && !runOf(r).shortfall;
@@ -60,7 +60,7 @@ export const program = process(e5_3_4, {
   activities: {
     "5.3.4.N1": remedies,
     "5.3.4.N2": raises("5.3.4.N2", "Ask for each customer who was let down to be told", {
-      title: "Ask for the customer to be told of each broken promise", mayRead: [ServiceRun], names: ["wants-interaction-"], wanted: tellingsWanted,
+      title: "Ask for the customer to be told of each broken promise", mayRead: [ServiceRun], names: ["wants-interaction--service-engagement--", "wants-interaction--service-run--"], wanted: tellingsWanted,
     }, notJudged),
     "5.3.4.N3": causes,
   },

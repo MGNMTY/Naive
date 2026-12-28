@@ -24,7 +24,7 @@ export const program = process(e5_4_3, {
       tasks: {},
     }),
     "5.4.3.2": raising("5.4.3.2", "Complete/finalize financial management activities", [{
-      raises: "requests", title: "Ask for the invoice of the final amount of each job whose work is all accepted", needs: [ServiceEngagement], mayRead: [Invoice], names: ["wants-invoice-"],
+      raises: "requests", title: "Ask for the invoice of the final amount of each job whose work is all accepted", needs: [ServiceEngagement], mayRead: [Invoice], names: ["wants-invoice--service-engagement--"],
       wanted: (f) => all(f, ServiceEngagement).filter((e) => jobOf(e).deliverables.every((d) => d.status === "accepted")).flatMap((e) => {
         const { title, client, start, budget, currency } = jobOf(e);
         const issued = all(f, Invoice).filter((i) => { const v = billOf(i); return v.direction === "issued" && v.customer === client && ISSUED.has(v.status ?? "draft") && (!start || v.issue_date >= start); });
@@ -33,7 +33,7 @@ export const program = process(e5_4_3, {
         const left = budget === undefined ? null : cents(budget) - counted.reduce((sum, i) => sum + cents(billOf(i).payable_amount.value), 0);
         if (left !== null && left <= 0) return [];
         return [{
-          wants: Invoice, subject: `${e.id}-final-amount`, basis: [ref(ServiceEngagement, e), ...counted.map((i) => ref(Invoice, i))],
+          wants: Invoice, subject: { type: ServiceEngagement, id: e.id }, basis: [ref(ServiceEngagement, e), ...counted.map((i) => ref(Invoice, i))],
           about: `the final amount for ${title}: ${left === null ? "not known, because the job has no budget" : `${left / 100}${currency ? ` ${currency}` : ""}`}${apart.length ? `. Not counted, because the currency is another: ${apart.map((i) => i.id).join(", ")}` : ""}`,
         }];
       }),

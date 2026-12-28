@@ -1,8 +1,11 @@
 {
   "id": "service-delivery-document-fields",
-  "realizes": ["C2.5"],
-  "five_step": "2026-12-15b",
+  "realizes": [
+    "C2.5"
+  ],
+  "five_step": "2026-12-26-service-delivery-document-fields",
   "decisions": [],
+  "no_design": "The Service Delivery view already holds this design: the four record types, what each activity asks for and what it decides, with its walked runs. This builds it.",
   "spec": {
     "version": 1,
     "kinds": [],

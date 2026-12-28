@@ -6,8 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. The three points the draft left as
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records are named by the process group's head noun (B7); transactional types are one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. The names of the record files are not decided (EE-641); transactional types are one file per instance in a folder named after the type, under the owner's name.
 In a business folder each record is a file; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Where it lives (B7) |
 |---|---|---|---|---|
@@ -24,9 +25,9 @@ In a business folder each record is a file; on the hosted service it is a row in
 | instruction-file | 8.5.1.2, 8.5.3.7 | 8.5 | 8.5 | services-and-solutions.json, section |
 | service-level, naming the IT service in `service` (EE-614) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 here; 5.1 in Service delivery | 0 | the business (0), because IT and Service delivery both write it | business/service-levels/<id>.json |
 | knowledge-sources, one line per record type: the system that holds it and who keeps it right (EE-614; not built) | 8.4.2.3, 8.4.2.4, 8.4.2.5 | 8.4.2 | venture (0), whose map it is | knowledge/sources.json |
-| project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | the venture's master record (the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
+| project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | a record of its own under the venture ([EE-675](../../decisions/EE-675.json); the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
 
-Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, `it/service-requests` under `it/support-services/`, and `it/connections/<id>.json` becomes a section of `it.json` because connection is master data (a code change, not built).
+Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, and `it/service-requests` under `it/support-services/` (a code change, not built). `it/connections/<id>.json` stays as it is, because each connection is a record of its own (EE-675).
 
 ## 5. The level 1 boundary
 
@@ -147,8 +148,8 @@ Answered here for other functions: Strategy's 1.1.3.4 reads connection (producer
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a section of 8.1's master record; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a service-level record that names the IT service (drafted, person confirms) |
-| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one section per record type in 8.4's master record; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a line of knowledge-sources, moved only by a person (drafted, person confirms) |
+| N1 | it-service-level | 8.1.5 output; read by 8.1.7, 8.3.2, 8.3.4, 8.7.3 | 8.1 (writers 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7) | the IT part of service-level after the E2 split by service: a record of its own; schema not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a service-level record that names the IT service (drafted, person confirms) |
+| N2 | system-of-record | 8.4.2 output; read by 8.4.1, 8.4.3, 8.4.4; the A3 lifecycle node kind | 8.4 (writers 8.4.2.3 to 8.4.2.5, all person acts) | new record type and node kind (A3 4.2, TLC-checked model); one entry per record type, in a record of its own under 8.4; check-sources stays the reader | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-614: a line of knowledge-sources, moved only by a person (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 
@@ -255,5 +256,5 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 - `functions/it/README.md` lists eight record types; `record-types.json` holds nine (it leaves out `instruction-file`), and `connection` and `permission` live in `records/` rather than the catalog. The README and the code disagree.
 - `data-model.json` gives `bug` to Products; the re-derived C2.1 table gives it to Customer service. One of them should change.
 - With 8.1 writing service-level beside Service delivery's 5.1, the placement rule puts it at the venture; C2.5 must agree.
-- Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to the venture's master record; C2.13 must agree.
+- Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to a record of its own under the venture (EE-675); C2.13 must agree.
 

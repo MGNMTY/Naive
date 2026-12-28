@@ -8,23 +8,24 @@
 //   withdrawn that way, its cause is back   it is raised anew, as `<id>-again`, because the withdrawn one is closed
 //   answered by a person                   it is left as it stands
 //
-// A request is named `wants-<record type>-<what it is about>`, never after the activity that asks, so two activities that
-// want one thing join on one request.
+// A request is named by requestIdFor (../../engine/program/request-id.ts) after the record wanted and the record it is
+// about, never after the activity that asks, so two activities that want one thing join on one request.
 import { create, modify, placeOf } from "../../engine/program/acts.ts";
+import { requestIdFor } from "../../engine/program/request-id.ts";
 import { activity, has, task, type Activity, type Facts, type Rec, type Task } from "../../engine/program/program.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 
+/** What a request is about: a record by its type and id. For a part of a record, such as one deliverable of a job, the part's id follows the record's. Never a person, because a person's id may be their name. */
+export interface Subject { readonly type: RecordHandle; readonly id: string }
 /** A request the records call for. */
-export interface AskFor { readonly wants: RecordHandle; readonly subject: string; readonly about: string; readonly basis: readonly string[] }
+export interface AskFor { readonly wants: RecordHandle; readonly subject: Subject; readonly about: string; readonly basis: readonly string[] }
 /** One reason of a decision: what is so, whether it speaks for or against, and the records it is read from, as type/id. */
 export interface Reason { readonly claim: string; readonly kind: "for" | "against" | "context"; readonly from: readonly string[] }
 /** A decision the records call for. */
 export interface Decide { readonly id: string; readonly question: string; readonly options: readonly [string, string, ...string[]]; readonly reasons: readonly Reason[]; readonly class: string }
 
-/** The name of the request for one record about one subject. */
-export const requestId = (wants: string, subject: string): string => `wants-${wants}-${subject}`;
 /** Every live record of a type a task named, by its handle. */
 export const all = (f: Facts, type: RecordHandle): readonly Rec[] => f.records.get(placeOf(type)) ?? [];
 /** How a record is named in a basis: its type and id. */
@@ -47,21 +48,27 @@ const KEPT = "kept by a person";
 /** What is kept on a record a person withdrew because its cause was gone, so a cause that comes back is told from a person who turned it down. */
 const GONE = "withdrawn because nothing called for it";
 const marked = (r: Rec, mark: string): boolean => r.value["note"] === mark || (r.value["basis"] as readonly string[] | undefined ?? []).includes(mark);
-/** The id a record with this name has now: its name, or its name again when the one before was withdrawn because its cause was gone. */
-export const idNow = (f: Facts, type: RecordHandle, name: string): string => {
+/** What a record is raised under now: its own word, or that word again when the record made with it was withdrawn because its cause was gone. `idOf` says which id a word makes. */
+const wordNow = (f: Facts, type: RecordHandle, word: string, idOf: (_word: string) => string): string => {
   const closed = new Set(all(f, type).filter((r) => r.value["status"] === "withdrawn" && marked(r, GONE)).map((r) => r.id));
-  let id = name;
-  for (let n = 1; closed.has(id); n++) id = `${name}-again${n > 1 ? `-${n}` : ""}`;
-  return id;
+  let now = word;
+  for (let n = 1; closed.has(idOf(now)); n++) now = `${word}-again${n > 1 ? `-${n}` : ""}`;
+  return now;
 };
+/** The id a decision has now. */
+export const decisionNow = (f: Facts, id: string): string => wordNow(f, DecisionRecord, id, (now) => now);
+/** The id a request about this subject names it by now. */
+const subjectNow = (f: Facts, wants: RecordHandle, subject: Subject): string => wordNow(f, Request, subject.id, (id) => requestIdFor(wants, { ...subject, id }));
+/** The id the request for one record about one subject has now. */
+export const requestNow = (f: Facts, wants: RecordHandle, subject: Subject): string => requestIdFor(wants, { ...subject, id: subjectNow(f, wants, subject) });
 const cites = (r: Reason) => ({ claim: r.claim, kind: r.kind, ...(r.from.length ? { citations: r.from.map((x) => ({ ref: x })) } : {}) });
 
 /** One part's records as the store holds them, how to tell an open one, and the fields an open one is rewritten in. */
 const kindOf = (at: string, p: Requests | Decisions) => p.raises === "requests"
   ? { type: Request, open: "requested", rewrites: ["about", "basis"] as const,
-      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => { const id = idNow(f, Request, requestId(w.wants.id, w.subject)); return { id, value: { id, wants: w.wants.id, about: w.about, from: at, basis: [...w.basis], raised: f.today, status: "requested" } }; }) }
+      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => { const id = requestIdFor(w.wants, { ...w.subject, id: subjectNow(f, w.wants, w.subject) }); return { id, value: { id, wants: w.wants.id, about: w.about, from: at, basis: [...w.basis], raised: f.today, status: "requested" } }; }) }
   : { type: DecisionRecord, open: "open", rewrites: ["question", "options", "reasons"] as const,
-      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => ({ ...w, id: idNow(f, DecisionRecord, w.id) })).map((w) => ({ id: w.id, value: { id: w.id, question: w.question, options: [...w.options], reasons: w.reasons.map(cites), class: w.class, status: "open" } })) };
+      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => ({ ...w, id: decisionNow(f, w.id) })).map((w) => ({ id: w.id, value: { id: w.id, question: w.question, options: [...w.options], reasons: w.reasons.map(cites), class: w.class, status: "open" } })) };
 
 /**
  * The three tasks of one part, and its check. The runner always shows a task what stands at the place it writes, so that

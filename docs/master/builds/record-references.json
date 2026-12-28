@@ -6,9 +6,10 @@
   ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [
-    "EE-483"
+    "EE-483",
+    "EE-698"
   ],
-  "no_design": "It adds no part of its own: the data model already declares each reference and the check that resolves it, and this is that check for the references that had none.",
+  "no_design": "It adds no part of its own: the data model already declares each reference and the check that resolves it, and this is that check for the references that had none. The check was written before the first commit was made: its commits were cut from finished work, so their order does not show that the failing tests came first. Of the two later commits on a choice between fields, nothing shows which was written first. EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -49,6 +50,6 @@
     "frozen": [
       "packages/naive/src/checks/check-record-references-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
   }
 }

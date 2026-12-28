@@ -164,9 +164,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -242,9 +239,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -323,9 +317,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -386,10 +377,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1",
-          "strategy/1.1.4"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -458,9 +445,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -501,11 +485,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.2.1",
@@ -588,9 +568,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -650,11 +627,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -674,11 +647,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.5.1",
@@ -741,9 +710,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -784,11 +750,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.7.1",
@@ -825,9 +787,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -889,11 +848,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -915,9 +870,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -965,9 +917,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -1005,9 +954,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -1045,9 +991,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -1088,11 +1031,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1118,14 +1057,8 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
-          "strategy/goals",
-          "strategy/icp",
-          "strategy/pre-registration",
-          "strategy/problem"
+          "strategy/pre-registration"
         ]
       },
       "activities": [],
@@ -1149,9 +1082,6 @@
         }
       ],
       "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
         "records": [
           "strategy/pre-registration"
         ]
@@ -1176,15 +1106,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/icp",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.4.1.1",
@@ -1226,14 +1148,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.4.2.1",
@@ -1274,11 +1189,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1303,16 +1214,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/goals",
-          "strategy/icp",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.1.1",
@@ -1372,14 +1274,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ],
-        "records": [
-          "product"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.2.1",
@@ -1436,11 +1331,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.3.1",
@@ -1491,11 +1382,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.4.1",
@@ -1568,11 +1455,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.1.1",
@@ -1610,11 +1493,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.2.1",
@@ -1662,11 +1541,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.3.1",
@@ -1713,11 +1588,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.1.1",
@@ -1819,11 +1690,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.2.1",
@@ -1866,11 +1733,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.3.1",
@@ -1919,11 +1782,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.4.1",
@@ -1971,11 +1830,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -2000,12 +1855,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "records": [
-          "strategy/icp",
-          "product"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.1.1.1",
@@ -2066,11 +1916,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.1.2.1",
@@ -2116,11 +1962,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.1.1",
@@ -2158,11 +2000,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.2.1",
@@ -2205,11 +2043,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.3.1",
@@ -2251,11 +2085,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.4.1",
@@ -2326,11 +2156,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.5.1",
@@ -2377,11 +2203,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.6.1",
@@ -2443,11 +2265,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.7.1",
@@ -2495,11 +2313,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -2520,11 +2334,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.2.1",
@@ -2566,11 +2376,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.3.1",
@@ -2658,11 +2464,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.4.1",
@@ -2725,11 +2527,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.5.1",
@@ -2776,11 +2574,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.6.1",
@@ -2827,11 +2621,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.7.1",
@@ -2873,11 +2663,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -2897,11 +2683,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.9.1",
@@ -2934,11 +2716,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.1.1",
@@ -2981,11 +2759,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.2.1",
@@ -3067,11 +2841,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.3.1",
@@ -3123,11 +2893,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -3148,11 +2914,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -3176,14 +2938,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ],
-        "records": [
-          "strategy/icp"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.1.1",
@@ -3253,11 +3008,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.2.1",
@@ -3309,11 +3060,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.3.1",
@@ -3412,11 +3159,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.4.1",
@@ -3484,11 +3227,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.5.1",
@@ -3534,11 +3273,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "customers/[id]",
@@ -3560,11 +3295,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -3586,11 +3317,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "customers/[id]",
@@ -3686,11 +3413,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.2.1",
@@ -3746,11 +3469,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.3.1",
@@ -3802,11 +3521,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.4.1",
@@ -3842,11 +3557,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.5.1",
@@ -3928,11 +3639,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.6.1",
@@ -3973,11 +3680,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.7.1",
@@ -4014,11 +3717,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.8.1",
@@ -4055,11 +3754,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.1.1",
@@ -4116,11 +3811,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.2.1",
@@ -4156,11 +3847,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.3.1",
@@ -4202,11 +3889,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.4.1",
@@ -4268,11 +3951,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.5.1",
@@ -4315,11 +3994,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.1.1",
@@ -4375,11 +4050,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.2.1",
@@ -4435,11 +4106,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.3.1",
@@ -4491,11 +4158,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.4.1",
@@ -4527,11 +4190,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.1.1",
@@ -4588,11 +4247,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.2.1",
@@ -4645,11 +4300,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.3.1",
@@ -4712,11 +4363,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.4.1",
@@ -4758,11 +4405,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.5.1",
@@ -5800,11 +5443,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5825,11 +5464,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5850,11 +5485,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5875,11 +5506,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5900,11 +5527,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5926,11 +5549,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.1.1",
@@ -5976,11 +5595,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.2.1",
@@ -6039,11 +5654,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.3.1",
@@ -6093,11 +5704,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.4.1",
@@ -6129,11 +5736,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6153,11 +5756,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6178,11 +5777,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.2.1",
@@ -6260,11 +5855,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.3.1",
@@ -6296,11 +5887,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.4.1",
@@ -6358,11 +5945,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6383,11 +5966,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6408,11 +5987,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6433,11 +6008,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6457,11 +6028,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6482,11 +6049,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6512,11 +6075,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.1.1",
@@ -6556,11 +6115,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.2.1",
@@ -6597,11 +6152,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.3.1",
@@ -6649,11 +6200,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.4.1",
@@ -6700,11 +6247,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6803,11 +6346,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.1.2.1",
@@ -6922,11 +6461,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.1.3.1",
@@ -6968,11 +6503,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6992,14 +6523,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ],
-        "records": [
-          "people/team-plan"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.1.1",
@@ -7055,11 +6579,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.2.1",
@@ -7110,11 +6630,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.3.1",
@@ -7155,11 +6671,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.4.1",
@@ -7196,11 +6708,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.5.1",
@@ -7243,11 +6751,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.1.1",
@@ -7284,11 +6788,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.2.1",
@@ -7330,11 +6830,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.3.1",
@@ -7380,11 +6876,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.4.1",
@@ -7445,11 +6937,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7469,11 +6957,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7493,11 +6977,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7517,11 +6997,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7541,11 +7017,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7565,11 +7037,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.1.1",
@@ -7635,11 +7103,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.2.1",
@@ -7680,11 +7144,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.3.1",
@@ -7718,11 +7178,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -7743,11 +7199,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7767,11 +7219,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -7792,11 +7240,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.6.2.1",
@@ -7838,11 +7282,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.6.3.1",
@@ -7868,11 +7308,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7892,11 +7328,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7916,11 +7348,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -7942,11 +7370,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7966,11 +7390,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7990,11 +7410,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -8014,11 +7430,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.7.7.1",
@@ -8064,11 +7476,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.7.8.1",
@@ -8104,11 +7512,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -8128,11 +7532,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -8152,11 +7552,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -8176,11 +7572,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -8238,11 +7630,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.2.1",
@@ -8284,11 +7672,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.3.1",
@@ -8335,11 +7719,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.4.1",
@@ -8405,11 +7785,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.5.1",
@@ -8466,11 +7842,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.6.1",
@@ -8517,11 +7889,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.7.1",
@@ -8563,11 +7931,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.1.1",
@@ -8619,11 +7983,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.2.1",
@@ -8674,11 +8034,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.3.1",
@@ -8720,11 +8076,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.4.1",
@@ -8781,11 +8133,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.5.1",
@@ -8852,11 +8200,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.6.1",
@@ -8898,11 +8242,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.7.1",
@@ -8958,11 +8298,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.1.1",
@@ -9037,11 +8373,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.2.1",
@@ -9083,11 +8415,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.3.1",
@@ -9159,11 +8487,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.4.1",
@@ -9200,11 +8524,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.5.1",
@@ -9261,11 +8581,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.6.1",
@@ -9312,11 +8628,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.7.1",
@@ -9372,11 +8684,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.8.1",
@@ -9441,11 +8749,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.1.1",
@@ -9483,11 +8787,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.2.1",
@@ -9535,11 +8835,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.3.1",
@@ -9571,11 +8867,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.4.1",
@@ -9618,11 +8910,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.1.1",
@@ -9680,11 +8968,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.2.1",
@@ -9732,11 +9016,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.3.1",
@@ -9798,11 +9078,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.4.1",
@@ -9837,11 +9113,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.5.1",
@@ -9874,11 +9146,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.1.1",
@@ -9930,11 +9198,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.2.1",
@@ -9991,11 +9255,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.3.1",
@@ -10052,11 +9312,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.4.1",
@@ -10124,11 +9380,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.5.1",
@@ -10185,11 +9437,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.1.1",
@@ -10237,11 +9485,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.2.1",
@@ -10294,11 +9538,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.3.1",
@@ -10332,11 +9572,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.4.1",
@@ -10384,11 +9620,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.5.1",
@@ -10461,11 +9693,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.6.1",
@@ -10528,11 +9756,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.7.1",
@@ -10584,11 +9808,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.8.1",
@@ -10678,11 +9898,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.2.1",
@@ -10730,11 +9946,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.3.1",
@@ -10790,11 +10002,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.4.1",
@@ -10839,11 +10047,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.5.1",
@@ -10899,11 +10103,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.1.1",
@@ -10959,11 +10159,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.2.1",
@@ -11010,11 +10206,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.3.1",
@@ -11062,11 +10254,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.4.1",
@@ -11122,11 +10310,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.5.1",
@@ -11178,11 +10362,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.1.1",
@@ -11228,11 +10408,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.2.1",
@@ -11300,11 +10476,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.3.1",
@@ -11370,11 +10542,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.4.1",
@@ -11436,11 +10604,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.4.1.1",
@@ -11482,11 +10646,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.4.2.1",
@@ -11533,11 +10693,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.1.1",
@@ -11583,11 +10739,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.2.1",
@@ -11650,11 +10802,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.3.1",
@@ -11701,11 +10849,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.1.1",
@@ -11783,11 +10927,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.2.1",
@@ -11835,11 +10975,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.3.1",
@@ -11892,11 +11028,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.1.1",
@@ -11957,11 +11089,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.2.1",
@@ -12026,11 +11154,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.3.1",
@@ -12090,11 +11214,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.4.1",
@@ -12157,11 +11277,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.5.1",
@@ -12234,11 +11350,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12260,11 +11372,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.1.1",
@@ -12310,11 +11418,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.2.1",
@@ -12345,11 +11449,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.3.1",
@@ -12390,11 +11490,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.9.1.1",
@@ -12431,11 +11527,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.9.2.1",
@@ -12494,11 +11586,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12518,11 +11606,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12544,11 +11628,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12568,11 +11648,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12593,11 +11669,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12617,11 +11689,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12641,11 +11709,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12665,11 +11729,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12690,11 +11750,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12715,11 +11771,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12739,11 +11791,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12763,11 +11811,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12787,11 +11831,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12812,11 +11852,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12880,11 +11916,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.2.1",
@@ -12931,11 +11963,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.3.1",
@@ -12972,11 +12000,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.4.1",
@@ -13013,11 +12037,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.1.1",
@@ -13053,11 +12073,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.2.1",
@@ -13103,11 +12119,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.3.1",
@@ -13154,11 +12166,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.4.1",
@@ -13205,11 +12213,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.1.1",
@@ -13266,11 +12270,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.2.1",
@@ -13327,11 +12327,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.3.1",
@@ -13378,11 +12374,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.1.1",
@@ -13413,11 +12405,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13438,11 +12426,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13463,11 +12447,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13488,11 +12468,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13513,11 +12489,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13537,11 +12509,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13562,11 +12530,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13586,11 +12550,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13610,11 +12570,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.10.1",
@@ -13657,11 +12613,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.11.1",
@@ -13781,11 +12733,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.1.2.1",
@@ -13855,11 +12803,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.1.3.1",
@@ -13920,11 +12864,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.2.1.1",
@@ -13971,11 +12911,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.2.2.1",
@@ -14043,11 +12979,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14070,11 +13002,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14096,11 +13024,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14122,11 +13046,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14148,11 +13068,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14174,11 +13090,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14201,11 +13113,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14227,11 +13135,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14253,11 +13157,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14279,11 +13179,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14306,11 +13202,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14336,15 +13228,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/goals",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.1.1.N1",
@@ -14376,11 +13260,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14405,11 +13285,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14432,11 +13308,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.1.1",
@@ -14488,11 +13360,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.2.1",
@@ -14534,11 +13402,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.3.1",
@@ -14575,11 +13439,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14600,11 +13460,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14626,11 +13482,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14652,11 +13504,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14677,11 +13525,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14702,11 +13546,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14727,11 +13567,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.4.1",
@@ -14763,11 +13599,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.5.1",
@@ -14819,11 +13651,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.6.1",
@@ -14865,11 +13693,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14890,11 +13714,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14915,11 +13735,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14940,11 +13756,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14965,11 +13777,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14990,11 +13798,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -15015,11 +13819,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -15040,11 +13840,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -15115,11 +13911,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.2.1",
@@ -15151,11 +13943,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.3.1",
@@ -15209,11 +13997,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.4.1",
@@ -15253,11 +14037,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.5.1",
@@ -15300,11 +14080,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.1.1",
@@ -15342,11 +14118,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.2.1",
@@ -15389,11 +14161,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.3.1",
@@ -15469,11 +14237,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.1.1",
@@ -15526,11 +14290,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.2.1",
@@ -15577,11 +14337,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.3.1",
@@ -15630,11 +14386,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.4.1",
@@ -15694,11 +14446,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.1.1",
@@ -15796,11 +14544,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.2.1",
@@ -15868,11 +14612,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.3.1",
@@ -15920,11 +14660,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.4.1",
@@ -15963,11 +14699,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.1.1",
@@ -16035,11 +14767,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.2.1",
@@ -16076,11 +14804,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.3.1",
@@ -16128,11 +14852,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.4.1",
@@ -16170,11 +14890,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.1.1",
@@ -16237,11 +14953,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.2.1",
@@ -16278,11 +14990,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.3.1",
@@ -16314,11 +15022,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.4.1",
@@ -16371,11 +15075,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.5.1",
@@ -16437,11 +15137,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.6.1",
@@ -16479,11 +15175,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.7.1",
@@ -16520,11 +15212,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.1.1",
@@ -16556,11 +15244,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.2.1",
@@ -16608,11 +15292,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.3.1",
@@ -16675,11 +15355,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16700,11 +15376,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16725,11 +15397,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16750,11 +15418,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16775,11 +15439,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16800,11 +15460,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16825,11 +15481,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16850,11 +15502,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16875,11 +15523,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16900,11 +15544,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16925,11 +15565,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "capabilities/processes/[id]",
@@ -16951,11 +15587,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.1.1",
@@ -16988,11 +15620,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.2.1",
@@ -17036,11 +15664,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.3.1",
@@ -17093,11 +15717,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.10.1.1",
@@ -17149,11 +15769,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.10.2.1",

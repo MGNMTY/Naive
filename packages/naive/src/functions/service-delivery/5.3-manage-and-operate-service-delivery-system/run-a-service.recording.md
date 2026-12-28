@@ -1,6 +1,6 @@
 # A founder puts a service live, runs it for a customer and hears of a promise that was broken
 
-Who: a founder with one service to sell. Code at `9e36c750c1`, with changes not committed, on 2026-12-26. Every step went as it should.
+Who: a founder with one service to sell. Code at `bfbd884f11`, with changes not committed, on 2026-12-27. Every step went as it should.
 
 ## 1. I start my business
 
@@ -44,7 +44,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/offers/test-sessions.json",
   "draft": false,
   "gate": null,
-  "provenance": "baff7cfa44784ce78fdc271b63577ba61d98f9c49995bf2fbb23cab4ae5d4805",
+  "provenance": "0b9705a4c5dbaaead48fb094be4fc3ed435c5f47e910069ebb8cf114deab884c",
   "note": "written",
   "changed": {
     "record": {
@@ -85,7 +85,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/service-systems/test-system.json",
   "draft": false,
   "gate": null,
-  "provenance": "0483ce3ad4c92da91d6141af93db51e2adb048377596d3c96bfe3f3cbbb1ea7e",
+  "provenance": "1c1aad7e3ae2b6b702452d64d17a681a434805931229d877e6b3698b17097402",
   "note": "written",
   "changed": {
     "record": {
@@ -122,7 +122,7 @@ Layers: harness, work-catalogue, rules. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.2
-Question arv2a. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+Question s8y5b. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
 
   Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.
 
@@ -132,8 +132,8 @@ Question arv2a. Perform service delivery system startup (5.3.2), for service sys
   With a yes you may fill in:
     trial (needed)
 
-  naive process yes arv2a --by <you> --set trial="..."
-  naive process no arv2a --by <you>
+  naive process yes s8y5b --by <you> --set trial="..."
+  naive process no s8y5b --by <you>   with --why "..." to keep your reason, and --until 2026-12-31 to be asked again that day
 (exit 5)
 ```
 
@@ -142,10 +142,10 @@ Question arv2a. Perform service delivery system startup (5.3.2), for service sys
 Layers: rules. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes arv2a --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true}'
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes s8y5b --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true}'
 Your yes was not taken: the trial has no evidence, so say what was seen. What you gave for trial is kept. You are asked again.
 
-Question zwybt. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+Question ejtwg. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
 
   Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.
 
@@ -159,8 +159,8 @@ Question zwybt. Perform service delivery system startup (5.3.2), for service sys
   With a yes you may fill in:
     trial: change a part with trial.<part>=<value>, where the parts are on, tried, passed
 
-  naive process yes zwybt --by <you> --set trial="..."
-  naive process no zwybt --by <you>
+  naive process yes ejtwg --by <you> --set trial="..."
+  naive process no ejtwg --by <you>   with --why "..." to keep your reason, and --until 2026-12-31 to be asked again that day
 (exit 5)
 ```
 
@@ -169,18 +169,18 @@ Question zwybt. Perform service delivery system startup (5.3.2), for service sys
 Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes zwybt --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes ejtwg --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'
 Your yes is recorded, Founder.
 
-Question t4te6. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+Question nhq22. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
 
   Put this system live? Yes serves customers on it from today and records your decision as a record of its own. No holds it, with your reason.
 
   Service system "TEST system"
     TEST system, for TEST sessions. tried on 2026-12-26: TEST one practice session. It passed: TEST it was held. no record shows these: TEST guide
 
-  naive process yes t4te6 --by <you>
-  naive process no t4te6 --by <you> --why "..."
+  naive process yes nhq22 --by <you>
+  naive process no nhq22 --by <you> --why "..."
 (exit 5)
 ```
 
@@ -189,7 +189,7 @@ Question t4te6. Perform service delivery system startup (5.3.2), for service sys
 Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes t4te6 --by Founder
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes nhq22 --by Founder
 Your yes is recorded, Founder.
 Done: Perform service delivery system startup (5.3.2).
   It wrote:
@@ -247,7 +247,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "sales/orders/test-order.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "5c13fbdf10220f60501ac27ae3234410d20fbc2e85d566b92d5e83c92136c060",
+  "provenance": "d2fb5447b962ee6f7cb195a9396c08cedef4c8813434dd8203a8f0e5df22df27",
   "note": "written",
   "changed": {
     "record": {
@@ -298,7 +298,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide serv
   "decided": "service-runs-test-order--one--1",
   "wording": "own",
   "phase": "discovery",
-  "provenance": "f328a25b72b4377f6ea0b1b0ad34cc116d876b1f00cd36aedf503d27f2d4a683",
+  "provenance": "014bc989ea3ec3dd13527892f259a7306f0365c7628de7c99c8f1e4b5904327b",
   "unlocks": [],
   "reasons": 2,
   "cites": [
@@ -316,7 +316,7 @@ Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.3
-Question m87dk. Operate service delivery system (5.3.3), for service run test-order--one--1. Asked on 26 December 2026.
+Question g5qe2. Operate service delivery system (5.3.3), for service run test-order--one--1. Asked on 26 December 2026.
 
   The day of this run is over. Was it delivered? Yes needs who did it, when it began and when it was over, and takes what shows it as evidence. No asks next whether it was missed or stopped part way.
 
@@ -334,8 +334,8 @@ Question m87dk. Operate service delivery system (5.3.3), for service run test-or
     confirmed_on
     note
 
-  naive process yes m87dk --by <you> --set started_at="..." --set ended_at="..."
-  naive process no m87dk --by <you>
+  naive process yes g5qe2 --by <you> --set started_at="..." --set ended_at="..."
+  naive process no g5qe2 --by <you>   with --why "..." to keep your reason, and --until 2026-12-31 to be asked again that day
 (exit 5)
 ```
 
@@ -344,7 +344,7 @@ Question m87dk. Operate service delivery system (5.3.3), for service run test-or
 Layers: decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes m87dk --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=["founder"]'
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes g5qe2 --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=["founder"]'
 Your yes is recorded, Founder.
 Done: Operate service delivery system (5.3.3).
   It wrote:
@@ -385,7 +385,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/engagements/test-job.json",
   "draft": false,
   "gate": null,
-  "provenance": "83dabb38ca8bb39fbbd965d9ffb2d4a318d6cbbc97bc8334b94689d8afc2398e",
+  "provenance": "ebeb091fe7b5c04bb518acf4846e5b1a93f04b5ccc7f6f50961a0e02b17a7116",
   "note": "written",
   "changed": {
     "record": {
@@ -424,7 +424,7 @@ Layers: work-catalogue, rules. As it should be.
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.4
 Done: Assure service delivery system service (5.3.4).
   It wrote:
-  - request wants-interaction-test-job-report-late (operations/requests/wants-interaction-test-job-report-late)
+  - request wants-interaction--service-engagement--test-job-report (operations/requests/wants-interaction--service-engagement--test-job-report)
 (exit 0)
 ```
 
@@ -433,9 +433,9 @@ Done: Assure service delivery system service (5.3.4).
 Layers: records. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts operations/requests/wants-interaction-test-job-report-late read
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts operations/requests/wants-interaction--service-engagement--test-job-report read
 {
-  "id": "wants-interaction-test-job-report-late",
+  "id": "wants-interaction--service-engagement--test-job-report",
   "wants": "interaction",
   "about": "tell the customer of TEST job that TEST report was due on 2026-12-01 and came on 2026-12-03",
   "from": "5.3.4",

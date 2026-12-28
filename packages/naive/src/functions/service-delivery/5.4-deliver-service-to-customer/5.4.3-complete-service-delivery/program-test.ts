@@ -24,7 +24,7 @@ const NOT_COUNTED = [
 const THEIRS = [invoice("7", "third-customer", "2026-09-10", 1000.3, "settled"), invoice("8", "third-customer", "2026-10-10", 2000.1, "disputed")];
 
 const final = (job: { readonly id: string; readonly title: string }, amount: string, counted: readonly string[], ...also: string[]): Leaf => ({
-  record: "request", value: { id: `wants-invoice-${job.id}-final-amount`, wants: "invoice", from: "5.4.3.2", basis: [`service-engagement/${job.id}`, ...counted.map((n) => `invoice/practice-invoice-${n}`)], raised: "2026-12-01", status: "requested" },
+  record: "request", value: { id: `wants-invoice--service-engagement--${job.id}`, wants: "invoice", from: "5.4.3.2", basis: [`service-engagement/${job.id}`, ...counted.map((n) => `invoice/practice-invoice-${n}`)], raised: "2026-12-01", status: "requested" },
   says: { about: [job.title, amount, ...also] },
 });
 

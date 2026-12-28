@@ -1,0 +1,55 @@
+{
+  "id": "EE-641",
+  "date": "2026-12-27",
+  "decision": "A process group has no master record of its own. It has a set of documents (EE-566), and the facts those documents show are records of their own types. This settles what EE-566 left open, and replaces the rule of the Ownership view that each process group has one JSON file whose sections are its lasting facts. Each fact keeps its owner: only the one file for the group goes. Not decided: whether the functions and the business keep a master record of their own, which the same view gives them, and the names of the files once the sections are apart. The table of level limits in packages/naive/src/functions/metamodel/level-limits.ts still gives a process group one master record. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 10 of a list: \"Process groups: does each still need a master record, now that it has a set of documents? No.\" The recommendation beside it was no, so his yes means that a group needs none (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The master record stood behind the one master document of a process group, and EE-566 took that document away. The rule this replaces was decided on 2026-12-15, is written in the Ownership view and the Documents view, and had no decision record.",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-566",
+    "EE-570"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B18-the-business-folder/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D10-the-web-app/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/metamodel/level-limits.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view or a code path that keeps the records of a process group as sections of one file for the group.",
+    "owner": "F-master"
+  }
+}

@@ -5,7 +5,7 @@
 import { holds, type Leaf, type Rec } from "../../run-an-activity-for-tests.ts";
 import { program } from "./program.ts";
 
-const request = (from: string, wants: string, subject: string, basis: readonly string[], about: readonly string[]): Leaf => ({ record: "request", value: { id: `wants-${wants}-${subject}`, wants, from, basis, raised: "2026-12-01", status: "requested" }, says: { about } });
+const request = (from: string, wants: string, subject: string, basis: readonly string[], about: readonly string[]): Leaf => ({ record: "request", value: { id: `wants-${wants}--${subject}`, wants, from, basis, raised: "2026-12-01", status: "requested" }, says: { about } });
 const JOB = { id: "practice-job", client: "practice-customer", title: "Practice job", status: "active", start: "2026-11-02", end: "2027-02-26", deliverables: [{ id: "report", description: "Practice report", acceptance: "The customer reads it and says yes", status: "in-progress" }] };
 
 // 5.2.2.1: two offers need one skill the register lacks, and one needs a skill that is retired. A skill that is held, a draft
@@ -14,7 +14,7 @@ const OFFER = { id: "practice-review", name: "Practice review", outcome: "The cu
 const SECOND = { ...OFFER, id: "practice-workshop", name: "Practice workshop", skills: [{ skill: "practice-drawing" }, { skill: "practice-interviewing", level: 3 }] };
 const OFFERS = [OFFER, SECOND, { ...OFFER, id: "draft-offer", name: "Draft offer", status: "draft", skills: [{ skill: "practice-singing", level: 1 }] }, { ...OFFER, id: "retired-offer", name: "Retired offer", status: "retired", skills: [{ skill: "practice-interviewing", level: 4 }] }];
 const WRITING = { id: "practice-writing", name: "Practice writing", status: "active" }, DRAWING = { id: "practice-drawing", name: "Practice drawing", status: "retired" };
-const skill = (id: string, offers: readonly string[], ...about: string[]): Leaf => request("5.2.2.1", "skill", id, offers.map((o) => `service-offer/${o}`), [id, ...about]);
+const skill = (id: string, offers: readonly string[], ...about: string[]): Leaf => request("5.2.2.1", "skill", `skill--${id}`, offers.map((o) => `service-offer/${o}`), [id, ...about]);
 const interviewing = skill("practice-interviewing", ["practice-review", "practice-workshop"], "Practice review", "level 2", "Practice workshop", "level 3");
 const drawing = skill("practice-drawing", ["practice-workshop"], "Practice workshop", "not known"), writing = skill("practice-writing", ["practice-review"], "Practice review", "level 1");
 const { skills: _skills, ...UNSKILLED } = SECOND;
@@ -84,7 +84,7 @@ const decided = (place: string, status: string, answer?: string) => ({ id: `cove
 const YES = decided("place-one", "decided", "subcontract");
 const supplier = (id: string, status: string, ...supplies: string[]) => ({ id, name: "Practice supplier", supplies, status });
 const SUPPLIERS = [supplier("practice-agency", "approved", "practice-listening"), supplier("practice-bureau", "approved", "practice-catering", "practice-interviewer"), supplier("practice-caterer", "approved", "practice-catering"), supplier("practice-candidate", "candidate", "practice-interviewer"), supplier("practice-partner", "conditional", "practice-interviewer")];
-const requisition = (place: string, suppliers: readonly string[], ...about: string[]): Leaf => request("5.2.2.4", "requisition", `practice-job-${place}`, [`decision-record/cover-practice-job-${place}`, ...suppliers.map((s) => `supplier/${s}`)], ["Practice job", ...about]);
+const requisition = (place: string, suppliers: readonly string[], ...about: string[]): Leaf => request("5.2.2.4", "requisition", `service-engagement--practice-job-${place}`, [`decision-record/cover-practice-job-${place}`, ...suppliers.map((s) => `supplier/${s}`)], ["Practice job", ...about]);
 const OF_IT = ["practice-agency", "practice-bureau"], TERMS = ["practice-interviewer", "17 hours a week", "2026-12-14", "2027-01-01"];
 
 holds(program, "5.2.2.4", {
@@ -124,8 +124,9 @@ const ONE = { ...JOB, id: "job-one", title: "Practice job one", assignments: [
 ] };
 const TWO = { ...JOB, id: "job-two", title: "Practice job two", assignments: [place("draft", "practice-busy", 12.5, { starts: "2026-12-06" }), place("later", "practice-busy", 43, { starts: "2026-12-07" })] };
 const JOBS = [ONE, TWO, { ...TWO, id: "ended-job", title: "Ended job", end: "2026-11-29", assignments: [place("past", "practice-busy", 44)] }, { ...TWO, id: "proposed-job", title: "Proposed job", status: "proposed" }];
-const shifts = (who: typeof BUSY, jobs: readonly string[], ...about: string[]): Leaf => request("5.2.2.6", "shift-schedule", who.id, [`people/${who.id}`, ...jobs.map((j) => `service-engagement/${j}`)], [who.name, ...about]);
-const busy = shifts(BUSY, ["job-one", "job-two"], "31.5 hours a week", "gives 30");
+/** The request for one person's shifts. It is named for the place that takes them past their hours, never for the person. */
+const shifts = (who: typeof BUSY, past: string, jobs: readonly string[], ...about: string[]): Leaf => request("5.2.2.6", "shift-schedule", `service-engagement--${past}`, [`people/${who.id}`, ...jobs.map((j) => `service-engagement/${j}`)], [who.name, ...about]);
+const busy = shifts(BUSY, "job-two-draft", ["job-one", "job-two"], "31.5 hours a week", "gives 30");
 
 holds(program, "5.2.2.6", {
   given: { people: team(BUSY, EVEN, NONE, UNASKED), "service-engagement": JOBS },
@@ -133,13 +134,15 @@ holds(program, "5.2.2.6", {
   without: [],
   notGoodEnough: [
     { record: "people", put: team(person("practice-busy", "Practice busy"), EVEN), leaves: [], said: "Practice busy" },
-    { record: "service-engagement", put: [{ ...TWO, assignments: [...TWO.assignments, place("unstated", "practice-busy", null)] }], leaves: [shifts(BUSY, ["job-one", "job-two"], "31.5 hours a week", "gives 30", "practice-unstated", "Practice job two")] },
+    { record: "service-engagement", put: [{ ...TWO, assignments: [...TWO.assignments, place("unstated", "practice-busy", null)] }], leaves: [shifts(BUSY, "job-two-draft", ["job-one", "job-two"], "31.5 hours a week", "gives 30", "practice-unstated", "Practice job two")] },
     // The hours left are fewer than the person gives, and a place that states none adds none.
     { record: "service-engagement", put: [{ ...TWO, assignments: [place("draft", "practice-busy", null)] }], leaves: [] },
   ],
   changed: [
-    { record: "people", put: team({ ...BUSY, hours_per_week: 25 }, { ...EVEN, hours_per_week: 20 }, NONE, UNASKED), leaves: [shifts(BUSY, ["job-one", "job-two"], "31.5 hours a week", "gives 25"), shifts(EVEN, ["job-one"], "21 hours a week", "gives 20")] },
-    { record: "service-engagement", put: [{ ...TWO, assignments: [place("draft", "practice-busy", 14), place("help", "practice-none", 2)] }], leaves: [shifts(BUSY, ["job-one", "job-two"], "33 hours a week", "gives 30"), shifts(NONE, ["job-two"], "2 hours a week", "gives 0")] },
+    { record: "people", put: team({ ...BUSY, hours_per_week: 25 }, { ...EVEN, hours_per_week: 20 }, NONE, UNASKED), leaves: [shifts(BUSY, "job-two-draft", ["job-one", "job-two"], "31.5 hours a week", "gives 25"), shifts(EVEN, "job-one-review", ["job-one"], "21 hours a week", "gives 20")] },
+    { record: "service-engagement", put: [{ ...TWO, assignments: [place("draft", "practice-busy", 14), place("help", "practice-none", 2)] }], leaves: [shifts(BUSY, "job-two-draft", ["job-one", "job-two"], "33 hours a week", "gives 30"), shifts(NONE, "job-two-help", ["job-two"], "2 hours a week", "gives 0")] },
+    // One more place beside those that were too many already is said in the same request.
+    { record: "service-engagement", put: [{ ...TWO, assignments: [...TWO.assignments, place("extra", "practice-busy", 5, { starts: "2026-12-06" })] }], leaves: [shifts(BUSY, "job-two-draft", ["job-one", "job-two"], "36.5 hours a week", "gives 30")] },
   ],
   takenBack: [
     { record: "people", put: team({ ...BUSY, hours_per_week: 31.5 }, EVEN, NONE, UNASKED), leaves: [busy] },

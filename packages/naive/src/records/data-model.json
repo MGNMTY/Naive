@@ -2247,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
@@ -5051,6 +5049,11 @@
         "packages/naive/src/records/examples/**/capabilities/projects/*.json"
       ],
       "refs": [
+        {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
         {
           "field": "benefits[].metric",
           "to": "metric",
@@ -8068,6 +8071,10 @@
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
+      "path": "docs/master/removals.json",
+      "reason": "The old designs and old code still on main, each with the decision that replaced it and what still uses it, read by packages/daedalus/src/checks/check-removals.ts. The pull request that removes a thing takes its entry out. Repository tooling, not a record"
+    },
+    {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
@@ -8116,6 +8123,10 @@
       "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/request-names.json",
+      "reason": "EE-609: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/unread-fields.json",
       "reason": "EE-483: the fields an element or a program states and no code that runs reads, by name, a list that may only shrink, read by packages/naive/src/checks/check-unread-fields.ts; repository tooling, not a record"
     },
@@ -8128,6 +8139,10 @@
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/record-references.json",
+      "reason": "The references of Naive's own example businesses that point at no record, a list that may only shrink, read by packages/naive/src/checks/check-record-references.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/source-roles.json",
       "reason": "EE-390: by function, the record types that do not declare yet whether the box is of record for them or mirrors them, a list that may only shrink, read by packages/naive/src/checks/check-source-roles.ts; repository tooling, not a record"
     },
@@ -8138,6 +8153,10 @@
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/store/postgres/person-moves.json",
+      "reason": "EE-546: what the tables on Postgres know of each record type, which kind of decision it is and which of its moves are a person's, written by packages/naive/importers/person-moves.ts from the kinds; generated from what the files' door reads, not a record"
     },
     {
       "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",

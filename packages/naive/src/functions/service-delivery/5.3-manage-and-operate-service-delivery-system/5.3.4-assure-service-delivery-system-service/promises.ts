@@ -8,7 +8,7 @@ import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceRun } from "../../../../records/types/service-run.record.ts";
-import { all, ref, type AskFor } from "../../raises.ts";
+import { all, ref, type AskFor, type Subject } from "../../raises.ts";
 import { closedWithItsOrder, dayOf, runsIn } from "../5.3.3-operate-service-delivery-system/what-a-run-says.ts";
 
 const values = <T>(rs: readonly Rec[]): readonly T[] => rs.map((r) => r.value as unknown as T);
@@ -30,7 +30,7 @@ const remedyOf = (level: ServiceLevel, target?: string): string | null => {
   return says.length ? [...says, ...(level.exclusions?.length ? [`What does not count as a miss: ${level.exclusions.join(", ")}`] : [])].join(". ") : null;
 };
 /** One request for what these promises say is owed, or none when they state no remedy. */
-const owed = (levels: readonly ServiceLevel[], subject: string, whose: string, basis: string, target?: string): readonly AskFor[] => {
+const owed = (levels: readonly ServiceLevel[], subject: Subject, whose: string, basis: string, target?: string): readonly AskFor[] => {
   const say = levels.flatMap((l) => { const remedy = remedyOf(l, target); return remedy === null ? [] : [{ l, remedy }]; });
   return say.length ? [{ wants: Invoice, subject, about: `the remedy owed to ${whose}: ${say.map((s) => s.remedy).join(". ")}`, basis: [basis, ...say.map((s) => ref(ServiceLevel, s.l))] }] : [];
 };
@@ -43,19 +43,19 @@ const nameOf = (r: ServiceRun): string => `customer ${r.customer} for ${r.offer}
 
 /** The remedies that are owed. A run waits for its cause, because a customer who was not there is owed nothing. */
 export const remediesWanted = (f: Facts): readonly AskFor[] => [
-  ...lateIn(f).flatMap(({ e, d, due, came }) => owed(promisesFor(f, e.offer, e.client, due), `${e.id}-${d.id}-remedy`, `the customer of ${e.title} for ${d.description}, due on ${due} and delivered on ${came}`, ref(ServiceEngagement, e))),
+  ...lateIn(f).flatMap(({ e, d, due, came }) => owed(promisesFor(f, e.offer, e.client, due), { type: ServiceEngagement, id: `${e.id}-${d.id}` }, `the customer of ${e.title} for ${d.description}, due on ${due} and delivered on ${came}`, ref(ServiceEngagement, e))),
   ...missedIn(f).flatMap((r) => {
     const s = r.shortfall;
     if (!s || s.caused_by === "customer") return [];
     // A person who named the promise it fell short of is taken at their word.
     const levels = promisesFor(f, r.offer, r.customer, dayOf(r.due)).filter((l) => s.service_level === undefined || l.id === s.service_level);
-    return owed(levels, `${r.id}-remedy`, nameOf(r), ref(ServiceRun, r), s.target);
+    return owed(levels, { type: ServiceRun, id: r.id }, nameOf(r), ref(ServiceRun, r), s.target);
   }),
 ];
 /** The customers who have to be told, whether a remedy is owed or not. */
 export const tellingsWanted = (f: Facts): readonly AskFor[] => [
-  ...lateIn(f).map(({ e, d, due, came }) => ({ wants: Interaction, subject: `${e.id}-${d.id}-late`, about: `tell the customer of ${e.title} that ${d.description} was due on ${due} and came on ${came}`, basis: [ref(ServiceEngagement, e)] })),
-  ...missedIn(f).map((r) => ({ wants: Interaction, subject: `${r.id}-missed`, about: `tell customer ${r.customer} that ${r.offer}, due at ${r.due}, was missed`, basis: [ref(ServiceRun, r)] })),
+  ...lateIn(f).map(({ e, d, due, came }) => ({ wants: Interaction, subject: { type: ServiceEngagement, id: `${e.id}-${d.id}` }, about: `tell the customer of ${e.title} that ${d.description} was due on ${due} and came on ${came}`, basis: [ref(ServiceEngagement, e)] })),
+  ...missedIn(f).map((r) => ({ wants: Interaction, subject: { type: ServiceRun, id: r.id }, about: `tell customer ${r.customer} that ${r.offer}, due at ${r.due}, was missed`, basis: [ref(ServiceRun, r)] })),
 ];
 
 /** The deliverables whose lateness cannot be judged, and why. */

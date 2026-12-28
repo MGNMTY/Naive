@@ -45,7 +45,7 @@ const classes = new Set((JSON.parse(readFileSync(join(import.meta.dirname, "../.
 const strange = rows.flatMap((r) => r.writes).filter((w) => w.record === "decision-record" && !classes.has(w.fields["class"] ?? ""));
 ok("every decision names a class the business's decision rights hold", strange.length === 0, strange);
 // A request is named after what is wanted, so two activities that want one thing join on one.
-const misnamed = rows.flatMap((r) => r.writes.filter((w) => w.record === "request" && !w.fields["id"]?.startsWith(`wants-${w.fields["wants"]?.replace("the record type ", "")}-`)).map((w) => `${r.activity} ${w.fields["id"]}`));
+const misnamed = rows.flatMap((r) => r.writes.filter((w) => w.record === "request" && !w.fields["id"]?.startsWith(`wants-${w.fields["wants"]?.replace("the record type ", "")}--`)).map((w) => `${r.activity} ${w.fields["id"]}`));
 ok("every request is named after the record it wants", misnamed.length === 0, misnamed);
 
 console.log(`${pass} passed, ${fail} failed`);

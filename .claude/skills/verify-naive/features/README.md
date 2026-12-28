@@ -8,8 +8,10 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 |---|---|---|
 | [Start a business](./start-a-business.md) | `start-a-business.use.ts` | works |
 | [Answer what a process asks](./answer-a-question.md) | `answer-a-question.use.ts` | works |
+| [Answer with the records on Postgres](./answer-on-postgres.md) | `answer-on-postgres.use.ts`, in the folder of process 1.1.1 | works |
 | [Plan what a service is delivered on](./plan-a-service.md) | `plan-a-service.use.ts`, in the folder of process group 5.3 | works, with a real AI model |
 | [Put a service live and run it](./run-a-service.md) | `run-a-service.use.ts`, in the folder of process group 5.3 | works |
 | [Invite a person to an interview](./invite-a-person.md) | `invite-a-person.use.ts`, in the folder of process 1.1.2 | not built: 6 of 7 steps fail |
+| Start anywhere on the first day | `start-anywhere.use.ts`, in the folder of the functions | All 8 steps as they should be |
 
 A feature that is not in this table was never played. Say so, and do not report it as verified because another one was.

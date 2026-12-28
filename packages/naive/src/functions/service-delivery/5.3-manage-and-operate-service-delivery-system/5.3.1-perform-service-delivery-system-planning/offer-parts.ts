@@ -13,7 +13,8 @@ import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { idNow, requestId } from "../../raises.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { requestNow } from "../../raises.ts";
 
 export type Part = SystemRecord["parts"][number];
 
@@ -138,7 +139,7 @@ const partFor = (e: Piece, parts: readonly Part[], refused: boolean): Part | und
   return there.find((p) => words(wordsOf(p)).includes(words(e.what))) ?? (there.length === 1 && !refused ? there[0] : undefined);
 };
 /** The one request for an offer's equipment as it stands now, or null when none was raised. */
-const equipmentRequest = (f: Facts, o: OfferRecord): RequestRecord | null => { const id = idNow(f, Request, requestId(FixedAsset.id, o.id)); return all<RequestRecord>(f, Request).find((r) => r.id === id) ?? null; };
+const equipmentRequest = (f: Facts, o: OfferRecord): RequestRecord | null => { const id = requestNow(f, FixedAsset, { type: ServiceOffer, id: o.id }); return all<RequestRecord>(f, Request).find((r) => r.id === id) ?? null; };
 /**
  * Whether the one request for the offer's equipment asks for a missing part, so that nobody asks for it twice. While that
  * request is open it is written again to hold whatever the offer lacks. Once it is answered it stands for what it names,
@@ -172,12 +173,13 @@ export const requestFor = (f: Facts, o: OfferRecord, plan: SystemRecord, parts: 
   const last = same.toSorted((a, b) => (a.raised ?? "").localeCompare(b.raised ?? "") || a.id.length - b.id.length || a.id.localeCompare(b.id)).at(-1);
   return last?.status === "withdrawn" ? undefined : last;
 };
-/** The id of the request for a missing part, named for the part. A part id may come to mean something else, so an id that is taken gets a number. */
-export const partRequestId = (f: Facts, o: OfferRecord, p: Missing, taken: ReadonlySet<string>): string => {
-  const first = requestId(HELD[p.kind].type.id, `${o.id}-${p.id}`), used = new Set([...all<RequestRecord>(f, Request).map((r) => r.id), ...taken]);
-  let id = first;
-  for (let n = 2; used.has(id); n++) id = `${first}-${n}`;
-  return id;
+/** What the request for a missing part is about: the part of the offer. A part id may come to mean something else, so an id that is taken gets a number. */
+export const partAskedFor = (f: Facts, o: OfferRecord, p: Missing, taken: ReadonlySet<string>): string => {
+  const under = (id: string): string => requestIdFor(HELD[p.kind].type, { type: ServiceOffer, id }), first = `${o.id}-${p.id}`;
+  const used = new Set([...all<RequestRecord>(f, Request).map((r) => r.id), ...taken]);
+  let part = first;
+  for (let n = 2; used.has(under(part)); n++) part = `${first}-${n}`;
+  return part;
 };
 /** The missing parts the business was told it will not get, so the plan has to do without them. */
 export const denied = (f: Facts, o: OfferRecord, plan: SystemRecord, parts: readonly Part[]): readonly Missing[] =>

@@ -10,7 +10,7 @@ const HOLDER = { kind: "person", id: "practice-person" };
 const job = (id: string, more: Rec): Rec => ({ id, client: "practice-customer", title: `Practice ${id}`, status: "active", deliverables: [{ id: "report", description: "Practice report", acceptance: "The customer reads it and says yes", status: "planned" }], ...more });
 const change = (id: string, status: string) => ({ id, change: "Practice change", status });
 /** The one request a run leaves for a forecast. */
-const forecastWanted = (from: string, subject: string, basis: readonly string[], ...about: string[]): Leaf => ({ record: "request", value: { id: `wants-forecast-${subject}`, wants: "forecast", from, basis, raised: "2026-12-01", status: "requested" }, says: { about } });
+const forecastWanted = (from: string, subject: string, basis: readonly string[], ...about: string[]): Leaf => ({ record: "request", value: { id: `wants-forecast--forecast--${subject}`, wants: "forecast", from, basis, raised: "2026-12-01", status: "requested" }, says: { about } });
 
 // 5.2.1.3. The ending job is the only one that ends in the quarter. The long and the spring job run into it and neither ends nor changes there.
 const ENDING = job("ending-job", { start: "2026-10-01", end: "2027-03-31", objectives: [{ id: "quick", statement: "Practice answers come in a day" }] });
@@ -19,7 +19,7 @@ const SPRING = job("spring-job", { client: "third-customer", start: "2027-03-31"
 const { end: _end, ...ENDLESS } = LONG;
 const { end: _endingEnd, ...NEVER_ENDING } = ENDING;
 const IN_QUARTER = ["service-engagement/ending-job", "service-engagement/long-job", "service-engagement/spring-job"];
-const expected = (...about: string[]): Leaf => forecastWanted("5.2.1.3", "2027-q1", IN_QUARTER, "2027-q1", "ending-job", "practice-customer", "long-job", "second-customer", "spring-job", "third-customer", ...about);
+const expected = (...about: string[]): Leaf => forecastWanted("5.2.1.3", "delivery-hours-2027-q1", IN_QUARTER, "2027-q1", "ending-job", "practice-customer", "long-job", "second-customer", "spring-job", "third-customer", ...about);
 
 holds(program, "5.2.1.3", {
   given: { "service-engagement": [ENDING, LONG, SPRING,
@@ -49,17 +49,17 @@ const HELPER = { id: "helper", role: "practice-helper", hours_per_week: 10 }, BE
 const FIRST = job("first-job", { start: "2026-10-01", end: "2027-01-01", assignments: [LEAD, HELPER, BEFORE] });
 const SECOND = job("second-job", { start: "2026-10-01", end: "2027-12-31", assignments: [{ id: "specialist", role: "practice-specialist", holder: HOLDER, starts: "2027-03-31", hours_per_week: 8 }, { id: "after", role: "practice-helper", starts: "2027-04-01", hours_per_week: 3 }] });
 const OPEN = { id: "open-opportunity", title: "Practice opportunity", pipeline_stage: "proposal", source: "inbound", created: "2026-11-02T09:00:00Z" };
-const CUSTOMERS = { id: "wants-forecast-2027-q1", wants: "forecast", about: "the delivery hours customers expect in 2027-q1", from: "5.2.1.3", basis: ["service-engagement/first-job"], raised: "2026-11-30", status: "requested" };
+const CUSTOMERS = { id: "wants-forecast--forecast--delivery-hours-2027-q1", wants: "forecast", about: "the delivery hours customers expect in 2027-q1", from: "5.2.1.3", basis: ["service-engagement/first-job"], raised: "2026-11-30", status: "requested" };
 const agreed = (hours: number, asCustomersExpect: boolean, ...reasons: string[]): Leaf => ({ record: "decision-record",
   value: { id: "agreed-demand-2027-q1", options: [`the figure worked out: ${hours} hours a week`, ...(asCustomersExpect ? ["the figure customers expect"] : []), "another figure"], class: "set-priorities", status: "open" },
-  says: { question: ["2027-q1"], reasons: ["service-engagement/first-job", "service-engagement/second-job", "8 hours a week", ...(asCustomersExpect ? ["request/wants-forecast-2027-q1"] : []), ...reasons] }, never: { reasons: ["lost-opportunity", "paused-job"] } });
-const toPlanFor = forecastWanted("5.2.1.4", "2027-q1", ["decision-record/agreed-demand-2027-q1"], "2027-q1");
+  says: { question: ["2027-q1"], reasons: ["service-engagement/first-job", "service-engagement/second-job", "8 hours a week", ...(asCustomersExpect ? ["request/wants-forecast--forecast--delivery-hours-2027-q1"] : []), ...reasons] }, never: { reasons: ["lost-opportunity", "paused-job"] } });
+const toPlanFor = forecastWanted("5.2.1.4", "delivery-hours-2027-q1", ["decision-record/agreed-demand-2027-q1"], "2027-q1");
 
 holds(program, "5.2.1.4", {
   given: {
     "service-engagement": [FIRST, SECOND, job("paused-job", { status: "paused", assignments: [{ ...LEAD, hours_per_week: 40 }] })],
     opportunity: [OPEN, { ...OPEN, id: "lost-opportunity", pipeline_stage: "lost" }],
-    request: [CUSTOMERS, { ...CUSTOMERS, id: "wants-survey-first-job", wants: "survey", about: "how satisfied the customer is", from: "5.1.1.4" }],
+    request: [CUSTOMERS, { ...CUSTOMERS, id: "wants-survey--service-engagement--first-job", wants: "survey", about: "how satisfied the customer is", from: "5.1.1.4" }],
   },
   leaves: [agreed(38, true, "30 hours a week", "opportunity/open-opportunity")],
   without: [

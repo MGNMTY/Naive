@@ -51,9 +51,9 @@ export const program = process(e5_1_1, {
       },
     }]),
     "5.1.1.4": raising("5.1.1.4", "Solicit feedback from customer on service delivery satisfaction", [{
-      raises: "requests", title: "Ask for a survey of each customer whose job closed", needs: [ServiceEngagement], names: ["wants-survey-"],
+      raises: "requests", title: "Ask for a survey of each customer whose job closed", needs: [ServiceEngagement], names: ["wants-survey--service-engagement--"],
       wanted: (f) => all(f, ServiceEngagement).filter((e) => e.value["status"] === "closed").map((e) => ({
-        wants: Survey, subject: e.id, about: `how satisfied the customer of ${String(e.value["title"])} is with what was delivered${e.value["closed_on"] ? "" : ". The day it closed is not recorded"}`, basis: [ref(ServiceEngagement, e)],
+        wants: Survey, subject: { type: ServiceEngagement, id: e.id }, about: `how satisfied the customer of ${String(e.value["title"])} is with what was delivered${e.value["closed_on"] ? "" : ". The day it closed is not recorded"}`, basis: [ref(ServiceEngagement, e)],
       })),
     }]),
   },

@@ -14,10 +14,10 @@ const offered = (f: Facts): readonly OfferRecord[] => all<OfferRecord>(f, Servic
 // A request says which element raised it by an APQC number, and only the process has one, so it is raised as 5.3.1 and its
 // tasks are numbered under the activity here.
 const raised = raising("5.3.1", "Ask for the equipment each offer needs", [{
-  raises: "requests", title: "Ask for the equipment an offer needs and the register does not hold", needs: [ServiceOffer], mayRead: [FixedAsset], names: ["wants-fixed-asset-"],
+  raises: "requests", title: "Ask for the equipment an offer needs and the register does not hold", needs: [ServiceOffer], mayRead: [FixedAsset], names: ["wants-fixed-asset--service-offer--"],
   wanted: (f) => offered(f).flatMap((o) => {
     const lacking = lackingOf(f, o);
-    return lacking.length ? [{ wants: FixedAsset, subject: o.id, about: equipmentAbout(o, lacking), basis: [`${ServiceOffer.id}/${o.id}`] }] : [];
+    return lacking.length ? [{ wants: FixedAsset, subject: { type: ServiceOffer, id: o.id }, about: equipmentAbout(o, lacking), basis: [`${ServiceOffer.id}/${o.id}`] }] : [];
   }),
 }], (f) => offered(f).filter((o) => !o.equipment?.length).map((o) => `${ServiceOffer.id}/${o.id} names no equipment`));
 

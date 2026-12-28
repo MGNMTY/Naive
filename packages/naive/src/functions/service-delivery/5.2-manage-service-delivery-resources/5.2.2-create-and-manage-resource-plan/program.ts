@@ -12,7 +12,7 @@ import { ServiceOffer } from "../../../../records/types/service-offer.record.ts"
 import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { all, idNow, raising, ref } from "../../raises.ts";
+import { all, decisionNow, raising, ref } from "../../raises.ts";
 import { inOrder, jobOf, sum, touches, weekOf } from "../hours.ts";
 
 const NOT_KNOWN = "not known";
@@ -22,6 +22,12 @@ const places = (f: Facts) => inOrder(f, ServiceEngagement).flatMap((r) => {
   const job = jobOf(r);
   return (job.assignments ?? []).map((place) => ({ r, job, place, from: place.starts ?? job.start ?? null, to: place.ends ?? job.end ?? null }));
 });
+type Held = ReturnType<typeof places>[number];
+/** The place that takes a person past the hours they give, counting their places in the order they begin. Null when none does. */
+const pastHours = (theirs: readonly Held[], gives: number): Held | null => {
+  let hours = 0;
+  return theirs.toSorted((a, b) => (a.from ?? "").localeCompare(b.from ?? "") || a.job.id.localeCompare(b.job.id) || a.place.id.localeCompare(b.place.id)).find((p) => (hours += p.place.hours_per_week ?? 0) > gives) ?? null;
+};
 const uncovered = (f: Facts) => places(f).filter((p) => !p.place.holder);
 const coverId = (p: { readonly r: Rec; readonly place: { readonly id: string } }): string => `cover-${p.r.id}-${p.place.id}`;
 const people = (f: Facts) => all(f, People).flatMap((r) => (r.value as unknown as People).people);
@@ -30,13 +36,13 @@ export const program = process(e5_2_2, {
   title: "Create and manage resource plan",
   activities: {
     "5.2.2.1": raising("5.2.2.1", "Define and manage skills taxonomy", [{
-      raises: "requests", title: "Ask for each skill an offer needs and the register does not hold", needs: [ServiceOffer], mayRead: [Skill], names: ["wants-skill-"],
+      raises: "requests", title: "Ask for each skill an offer needs and the register does not hold", needs: [ServiceOffer], mayRead: [Skill], names: ["wants-skill--skill--"],
       wanted: (f) => {
         const held = new Set(all(f, Skill).filter((s) => s.value["status"] !== "retired").map((s) => s.id)), offers = offered(f);
         return [...new Set(offers.flatMap((o) => o.skills.map((s) => s.skill)))].filter((id) => !held.has(id)).toSorted().map((id) => {
           const needing = offers.filter((o) => o.skills.some((s) => s.skill === id));
           const needs = needing.map(({ offer, skills }) => { const level = Math.max(0, ...skills.map((s) => s.skill === id ? s.level ?? 0 : 0)); return `${offer.name} needs at ${level ? `level ${level}` : `a level that is ${NOT_KNOWN}`}`; });
-          return { wants: Skill, subject: id, about: `the skill ${id}, which ${needs.join(" and ")}`, basis: needing.map((o) => ref(ServiceOffer, o.r)) };
+          return { wants: Skill, subject: { type: Skill, id }, about: `the skill ${id}, which ${needs.join(" and ")}`, basis: needing.map((o) => ref(ServiceOffer, o.r)) };
         });
       },
     }], (f) => offered(f).filter((o) => !o.skills.length).map((o) => `${o.offer.name} names no skill it needs`)),
@@ -63,15 +69,15 @@ export const program = process(e5_2_2, {
       }),
     }]),
     "5.2.2.4": raising("5.2.2.4", "Collaborate with suppliers and partners to supplement skills and capabilities", [{
-      raises: "requests", title: "Ask for a supplier for each place a person decided to subcontract", needs: [DecisionRecord, ServiceEngagement], mayRead: [Supplier], names: ["wants-requisition-"],
+      raises: "requests", title: "Ask for a supplier for each place a person decided to subcontract", needs: [DecisionRecord, ServiceEngagement], mayRead: [Supplier], names: ["wants-requisition--service-engagement--"],
       wanted: (f) => {
         const decided = new Map(all(f, DecisionRecord).filter((d) => d.value["status"] === "decided" && d.value["answer"] === "subcontract").map((d) => [d.id, d]));
         return uncovered(f).filter((p) => p.job.status !== "closed" && p.job.status !== "cancelled").flatMap((p) => {
-          const { r, job, place } = p, decision = decided.get(idNow(f, DecisionRecord, coverId(p))), needs = new Set([place.role, ...(place.skills ?? []).map((s) => s.skill)]);
+          const { r, job, place } = p, decision = decided.get(decisionNow(f, coverId(p))), needs = new Set([place.role, ...(place.skills ?? []).map((s) => s.skill)]);
           if (!decision) return [];
           const suppliers = inOrder(f, Supplier).filter((s) => { const v = s.value as unknown as Supplier; return v.status === "approved" && v.supplies.some((x) => needs.has(x)); });
           return [{
-            wants: Requisition, subject: `${r.id}-${place.id}`, basis: [ref(DecisionRecord, decision), ...suppliers.map((s) => ref(Supplier, s))],
+            wants: Requisition, subject: { type: ServiceEngagement, id: `${r.id}-${place.id}` }, basis: [ref(DecisionRecord, decision), ...suppliers.map((s) => ref(Supplier, s))],
             // Its own days only: the engagement's are not what a supplier would be asked to give.
             about: `a supplier for ${place.role} on ${job.title}: ${place.hours_per_week ?? NOT_KNOWN} hours a week from ${place.starts ?? NOT_KNOWN} to ${place.ends ?? NOT_KNOWN}`,
           }];
@@ -85,15 +91,18 @@ export const program = process(e5_2_2, {
       tasks: {},
     }),
     "5.2.2.6": raising("5.2.2.6", "Monitor and manage resource capacity and availability", [{
-      raises: "requests", title: "Ask for shifts for each person assigned more hours than they give", needs: [People, ServiceEngagement], names: ["wants-shift-schedule-"],
+      raises: "requests", title: "Ask for shifts for each person assigned more hours than they give", needs: [People, ServiceEngagement], names: ["wants-shift-schedule--service-engagement--"],
       wanted: (f) => {
         const days = weekOf(f.today), week = places(f).filter((p) => p.job.status === "active" && touches(days, p.from, p.to));
         return people(f).flatMap((person) => {
           const theirs = week.filter((p) => p.place.holder?.kind === "person" && p.place.holder.id === person.id), hours = sum(theirs.map((p) => p.place.hours_per_week ?? 0));
-          if (person.hours_per_week === undefined || hours <= person.hours_per_week) return [];
+          if (person.hours_per_week === undefined) return [];
+          // A request never names a person, so it is about the place that takes them past their hours.
+          const past = pastHours(theirs, person.hours_per_week);
+          if (!past) return [];
           const unknown = theirs.filter((p) => p.place.hours_per_week === undefined).map((p) => `${p.place.role} on ${p.job.title}`);
           return [{
-            wants: ShiftSchedule, subject: person.id, basis: [ref(People, person), ...new Set(theirs.map((p) => ref(ServiceEngagement, p.r)))],
+            wants: ShiftSchedule, subject: { type: ServiceEngagement, id: `${past.job.id}-${past.place.id}` }, basis: [ref(People, person), ...new Set(theirs.map((p) => ref(ServiceEngagement, p.r)))],
             about: `shifts for ${person.name}, who is assigned ${hours} hours a week and gives ${person.hours_per_week}${unknown.length ? `. Left out, because its hours are ${NOT_KNOWN}: ${unknown.join(", ")}` : ""}`,
           }];
         });

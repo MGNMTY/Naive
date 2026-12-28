@@ -1,6 +1,7 @@
 // service-delivery 5.2.1 "Manage service delivery resource demand". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
 import { e5_2_1 } from "./element.ts";
 import { activity, process, unchecked, unwritten, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -9,9 +10,11 @@ import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import type * as T from "../../../../records/types/records.d.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
-import { idNow, raising, ref, requestId, type AskFor, type Decide, type Reason } from "../../raises.ts";
+import { decisionNow, raising, ref, type AskFor, type Decide, type Reason } from "../../raises.ts";
 import { assignedIn, daysOf, hoursOf, inOrder, jobOf, jobsOf, placesIn, quarterAhead, running, sum, touches, type Hours, type Place } from "../hours.ts";
 
+/** The forecast of the delivery hours in a quarter. */
+const expectedIn = (quarter: string) => ({ type: Forecast, id: `delivery-hours-${quarter}` });
 const job = (r: Rec): string => ref(ServiceEngagement, r);
 const named = (places: readonly Place[]): string => places.map((p) => `${p.place.id} on ${p.job.id}`).join(", ");
 
@@ -22,7 +25,7 @@ const expected = (f: Facts): readonly AskFor[] => {
   if (!into.some((r) => { const e = jobOf(r); return (e.end && e.end <= q.to) || open(e).length; })) return [];
   const line = (r: Rec): string => { const e = jobOf(r), changes = open(e); return [`${r.id} for ${e.client}, ${e.end ? `ends ${e.end}` : "no end, so it is counted for the whole quarter"}`,
     ...(e.objectives?.length ? [`wants: ${e.objectives.map((o) => o.statement).join(", ")}`] : []), ...(changes.length ? [`changes waiting for a yes: ${changes.map((c) => c.id).join(", ")}`] : [])].join("; "); };
-  return [{ wants: Forecast, subject: q.id, about: [`the delivery hours customers expect in ${q.id}, one line for each engagement`, ...into.map(line)].join("\n"), basis: into.map(job) }];
+  return [{ wants: Forecast, subject: expectedIn(q.id), about: [`the delivery hours customers expect in ${q.id}, one line for each engagement`, ...into.map(line)].join("\n"), basis: into.map(job) }];
 };
 
 /** What to plan for in the quarter ahead. The work is there whoever does it, so a place nobody holds yet counts too. */
@@ -30,7 +33,7 @@ const agreed = (f: Facts): readonly Decide[] => {
   const q = quarterAhead(f.today), places = placesIn(f, q), { hours, leftOut } = hoursOf(places);
   if (!places.length) return [];
   // The request this activity raises rests on this decision, so only one that rests on engagements holds what customers expect.
-  const said = inOrder(f, Request).find((r) => { const v = r.value as unknown as T.Request; return r.id === requestId(Forecast.id, q.id) && ["requested", "approved"].includes(v.status) && (v.basis ?? []).some((b) => b.startsWith(`${ServiceEngagement.id}/`)); });
+  const said = inOrder(f, Request).find((r) => { const v = r.value as unknown as T.Request; return r.id === requestIdFor(Forecast, expectedIn(q.id)) && ["requested", "approved"].includes(v.status) && (v.basis ?? []).some((b) => b.startsWith(`${ServiceEngagement.id}/`)); });
   const deals = inOrder(f, Opportunity).filter((o) => !["won", "lost"].includes(String(o.value["pipeline_stage"]))), on = (r: Rec) => (p: Place): boolean => p.job.id === r.id;
   const reasons: readonly Reason[] = [
     ...jobsOf(places).map((r): Reason => ({ claim: `${r.id} takes ${hoursOf(places.filter(on(r))).hours} hours a week in ${q.id}`, kind: "for", from: [job(r)] })),
@@ -63,7 +66,7 @@ const revised = (f: Facts): readonly AskFor[] => demand(f).filter((r) => planOf(
   const read: readonly Hours[] = lines.length ? off : [assignedIn(f, { from: plan.period_start, to: plan.period_end })], leftOut = once(read.flatMap((h) => h.leftOut));
   const about = lines.length ? off.map((p) => `a revised demand line for ${p.name}: ${p.hours} hours are assigned against ${p.forecast} forecast`)
     : [`a demand line for ${r.id}, from ${plan.period_start} to ${plan.period_end}: it has no demand line, and ${read[0]!.hours} hours are assigned`];
-  return [{ wants: Forecast, subject: r.id, about: [...about, ...(leftOut.length ? [`left out, because the hours a week are not stated: ${named(leftOut)}`] : [])].join(". "),
+  return [{ wants: Forecast, subject: { type: Forecast, id: r.id }, about: [...about, ...(leftOut.length ? [`left out, because the hours a week are not stated: ${named(leftOut)}`] : [])].join(". "),
     basis: [ref(Forecast, r), ...jobsOf(once(read.flatMap((h) => h.counted))).map(job)] }];
 });
 
@@ -97,11 +100,11 @@ export const program = process(e5_2_1, {
       tasks: {},
     }),
     "5.2.1.3": raising("5.2.1.3", "Collaborate with customers", [
-      { raises: "requests", title: "Ask for the hours customers expect", needs: [ServiceEngagement], names: ["wants-forecast-"], wanted: expected },
+      { raises: "requests", title: "Ask for the hours customers expect", needs: [ServiceEngagement], names: ["wants-forecast--forecast--"], wanted: expected },
     ]),
     "5.2.1.4": raising("5.2.1.4", "Develop consensus forecast", [
       { raises: "decisions", title: "Ask how many hours to plan for", needs: [ServiceEngagement], mayRead: [Opportunity, Request], names: ["agreed-demand-"], wanted: agreed },
-      { raises: "requests", title: "Ask for the forecast of what is agreed", needs: [ServiceEngagement], mayRead: [Opportunity, DecisionRecord], names: ["wants-forecast-"], wanted: (f) => agreed(f).map((d) => ({ wants: Forecast, subject: quarterAhead(f.today).id, about: `the delivery hours to plan for in ${quarterAhead(f.today).id}`, basis: [`${DecisionRecord.id}/${idNow(f, DecisionRecord, d.id)}`] })) },
+      { raises: "requests", title: "Ask for the forecast of what is agreed", needs: [ServiceEngagement], mayRead: [Opportunity, DecisionRecord], names: ["wants-forecast--forecast--"], wanted: (f) => agreed(f).map((d) => ({ wants: Forecast, subject: expectedIn(quarterAhead(f.today).id), about: `the delivery hours to plan for in ${quarterAhead(f.today).id}`, basis: [`${DecisionRecord.id}/${decisionNow(f, d.id)}`] })) },
     ]),
     "5.2.1.5": activity({
       title: "Determine availability of skills to deliver on current and forecast customer orders",
@@ -110,7 +113,7 @@ export const program = process(e5_2_1, {
       tasks: {},
     }),
     "5.2.1.6": raising("5.2.1.6", "Monitor activity against forecast and revise forecast", [
-      { raises: "requests", title: "Ask for a revised demand line", needs: [Forecast, ServiceEngagement], names: ["wants-forecast-"], wanted: revised },
+      { raises: "requests", title: "Ask for a revised demand line", needs: [Forecast, ServiceEngagement], names: ["wants-forecast--forecast--"], wanted: revised },
     ]),
     "5.2.1.7": raising("5.2.1.7", "Evaluate and revise forecasting approach", [
       { raises: "decisions", title: "Ask whether to change the method", needs: [Forecast, ServiceEngagement], names: ["forecasting-method"], wanted: method },

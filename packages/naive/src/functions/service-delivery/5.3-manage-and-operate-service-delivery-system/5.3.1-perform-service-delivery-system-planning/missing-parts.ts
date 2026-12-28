@@ -4,6 +4,7 @@
 // plan is ever filled in behind the back of the person who agreed it. Equipment the offer itself names is asked for by
 // 5.3.1.N1, in one request, and never a second time here.
 
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
 import { create, placeOf } from "../../../../engine/program/acts.ts";
 import { task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
@@ -14,7 +15,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { about, HELD, inEquipment, listed, meansFor, meansOf, missingIn, onSale, partRequestId, planOf, raisedFor, requestFor, wordsOf } from "./offer-parts.ts";
+import { about, HELD, inEquipment, listed, meansFor, meansOf, missingIn, onSale, partAskedFor, planOf, raisedFor, requestFor, wordsOf } from "./offer-parts.ts";
 
 /** The agreed plan this activity works on, or null: a draft is still a person's to agree, and a system that was started is looked after by process 5.3.2. */
 const agreedPlan = (f: Facts): { readonly offer: OfferRecord; readonly plan: SystemRecord } | null => {
@@ -26,14 +27,14 @@ const agreedPlan = (f: Facts): { readonly offer: OfferRecord; readonly plan: Sys
 export const askForParts = task.code.compute({
   title: "Ask for each part the business does not have",
   // A request is named for the record it asks for, so these are all the names this task may write.
-  act: create(Request, "id", { ids: ["wants-connection-", "wants-fixed-asset-", "wants-lease-", "wants-supplier-"] }),
+  act: create(Request, "id", { ids: ["wants-connection--service-offer--", "wants-fixed-asset--service-offer--", "wants-lease--service-offer--", "wants-supplier--service-offer--"] }),
   reads: [ServiceOffer],
   // An offer that is not on sale has no plan, and then nothing is asked for.
   mayRead: [ServiceSystem, Request, Connection, FixedAsset, Lease, Supplier],
   compute: (f) => {
     const at = agreedPlan(f), taken = new Set<string>();
     return at ? missingIn(f, at.plan.parts).filter((p) => !inEquipment(f, at.offer, at.plan.parts, p) && !requestFor(f, at.offer, at.plan, at.plan.parts, p)).map((p): Rec => {
-      const id = partRequestId(f, at.offer, p, taken);
+      const id = requestIdFor(HELD[p.kind].type, { type: ServiceOffer, id: partAskedFor(f, at.offer, p, taken) });
       taken.add(id);
       return { id, value: { id, wants: HELD[p.kind].type.id, about: about(at.offer, p), from: "5.3.1", basis: [`${ServiceOffer.id}/${at.offer.id}`, `${ServiceSystem.id}/${at.plan.id}`], raised: f.today, status: "requested" } satisfies RequestRecord };
     }) : [];

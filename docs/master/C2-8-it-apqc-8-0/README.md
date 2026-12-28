@@ -226,7 +226,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Assets view | Owner of the register and of access grants, the physical half of access. |
 | The outside boundary view | The system-of-record lifecycle and the rule that only a person moves it. |
 | The venture view | Rules R1 to R10; rule R7 keeps the permission and the access grant as two concepts; owner of project, policy and control. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 | [The build method's Effect binding](../D14-the-build-method-in-effect/README.md) | The binding of the build-method extension page. |
 
