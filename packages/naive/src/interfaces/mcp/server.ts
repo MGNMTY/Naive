@@ -305,7 +305,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rl = createInterface({ input: process.stdin });
-  // What the harness says to a question of ours arrives while the call that asked it is still held, so it does not queue.
+  // What the harness says to a question of ours may arrive while the call that asked it still runs, so it does not queue.
   const answersUs = (line: string): boolean => { try { return atWindow?.heard(JSON.parse(line)) ?? false; } catch { return false; } };
   // Answers go out in the order requests came in: each line waits for the one before.
   let queue = Promise.resolve();
@@ -319,4 +319,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (res) process.stdout.write(JSON.stringify(res) + "\n");
     });
   });
+  // The harness went away. What it asked is finished first, and a link still open in its window keeps nothing running.
+  rl.on("close", () => { void queue.then(() => { process.exit(); }); });
 }
