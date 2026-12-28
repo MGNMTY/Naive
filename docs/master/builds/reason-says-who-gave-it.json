@@ -65,7 +65,7 @@
       "packages/naive/src/interfaces/tests/reason-giver-test.ts",
       "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
     ],
-    "skeleton": "6a1adc7d5b60c74f7598ca92c7a6dbe39b52b7ee",
+    "skeleton": "773e0782ea4dfb4bd6267f93cac2fefed8453935",
     "frozen": [
       "packages/naive/src/interfaces/tests/reason-giver-test.ts",
       "packages/naive/src/engine/program/reason-giver-on-postgres-test.ts"
