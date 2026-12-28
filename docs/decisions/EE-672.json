@@ -1,0 +1,21 @@
+{
+  "id": "EE-672",
+  "date": "2026-12-27",
+  "decision": "How Naive writes Human Capital's records in 28 more activities. It reads or writes a record of one person's pay or reviews only after the founder allows it, separately for each. One activity makes a record and each later one fills in only its own part. Once a person has changed an offer or a request, what Naive adds to it later waits as a suggestion until somebody takes it. Everything Naive adds to a request for hiring comes before the approval, so the yes covers one whole request. It opens a second request for one role only when the team plan changed after the first one ended. Reviews of people's work are drafted once for each calendar year. A later answer about pay or benefits drafts a new pay plan, and the approved one stands until the new one is approved. Approving a pay plan asks for the day it is looked at again. Six activities write nothing: 7.2.3.2, 7.3.2.2, 7.3.2.3, 7.5.2.3, 7.5.5 and 7.7.9. Not on main: the 28 are built on a branch.",
+  "why": "Torian was asked on 2026-12-27 at 17:09Z, as question 7 of a list of ten, in these words: \"**Human Capital:** may its 34 remaining activities write what the attached page says?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). The yes is to the page as it was attached then, with its 15 recommended choices. Choices 14 (the day a pay plan is looked at again) and 15 (what Naive adds to a record a person has written in) were added between the first version of that page and the attached one, and the question did not point that out. At 18:47Z the same day Torian was told of choice 14 (cmsg_01TRojivaFzywKqAKrsycdv86D6GbrjTBiK22GZf8wAJPk). This record keeps the choices that last. The others hold only until something else is built, and the page has them.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Human Capital activity that reads or writes somebody's pay or reviews before the founder allowed it; one that writes over what a person wrote, or changes a request for hiring or a pay plan after its approval; two open requests for one role from one state of the team plan; or a pay plan approved without a day to look at it again.",
+    "owner": "F-master"
+  }
+}
