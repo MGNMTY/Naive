@@ -149,3 +149,15 @@ test("installing leaves hooks in git's own folder on", async (t) => {
   await runPromise(installHook(d.repo)); assert.equal(set(), "");
   rmSync(hook); await runPromise(installHook(d.repo)); assert.equal(set(), "packages/daedalus/scripts/ship/hooks");
 });
+// before-push-test.ts holds the gates to the lines of the workflows that start a program with `node packages/`. A step that
+// starts one another way would go past it unseen, so there is none, and the documents check has one step, which is run whole.
+const unseen = (yaml: string): string[] => yaml.split("\n").map((l) => l.trim().replace(/^(- )?(run: )?/, ""))
+  .filter((l) => !l.startsWith("#") && !l.startsWith("node packages/") && !/^npm ci( --ignore-scripts)?$/.test(l) && /(^|[\s;|&($"'])(node|bash|sh|npm|npx|python3?|tsx)\s+[\w./"$-]/.test(l));
+test("no step of the preflight or the docs job starts a program in a way the comparison with the gates does not see", () => {
+  const read = (name: string): string => readFileSync(join(root, ".github/workflows", name), "utf8");
+  const suite = read("test.yml");
+  assert.deepEqual(unseen(read("preflight.yml")), []);
+  assert.deepEqual(unseen(suite.slice(suite.indexOf("\n  docs:\n"), suite.indexOf("\n  shard:\n"))), []);
+  assert.equal(read("docs-required.yml").match(/^\s*(- )?run:/gm)?.length, 1);
+  assert.deepEqual(unseen("- run: bash packages/a.sh\n  out=$(node packages/b.ts)\n  npm run lint\n  node packages/c.ts\n  - run: npm ci\n").length, 3);
+});

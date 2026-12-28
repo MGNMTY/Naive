@@ -168,10 +168,10 @@ const treeProblems = Effect.fn("beforePush.treeProblems")(function* (root: strin
   const dirty = lines(yield* git(root, "status", "--porcelain"));
   if (dirty.length > 0) return ["work that is not committed would pass here and not go up:", ...dirty.map((l) => `  ${l.trim()}`)];
   if (!joined && (yield* run(root, ["git", "merge-base", "--is-ancestor", base, "HEAD"])).status !== 0) {
-    return [`GitHub tests this branch joined to today's ${base.slice("origin/".length)}, and it does not hold it. Join it first: git merge ${base}`];
+    return [`GitHub tests this branch joined to today's ${base.slice("origin/".length)}, and it does not hold it. Join it first: git merge ${base}, or git rebase ${base} before the branch's first push`];
   }
   const merge = yield* run(root, ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", base, "HEAD"]);
-  if (merge.status === 1) return [`${base.slice("origin/".length)} has moved into a conflict with this branch. Join it: git merge ${base}`, ...lines(merge.stdout).slice(1).map((f) => `  ${f}`)];
+  if (merge.status === 1) return [`${base.slice("origin/".length)} has moved into a conflict with this branch. Join it: git merge ${base}, or git rebase ${base} before the branch's first push`, ...lines(merge.stdout).slice(1).map((f) => `  ${f}`)];
   if (merge.status !== 0) return yield* new CannotRun({ message: `git merge-tree: ${merge.stderr.trim()}` });
   return [];
 });
