@@ -144,6 +144,7 @@
     "rules-kept-on-postgres",
     "loop-loses-no-start",
     "loop-never-runs-twice",
+    "roadmap-from-where-it-left",
     "done-rows-design",
     "ask-before-a-record-exists",
     "processes-start-on-their-records",
