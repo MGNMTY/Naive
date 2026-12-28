@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/connections/README.md",
+  "anchor": "aae5cfeeeab077ff",
+  "owner": "F-master",
+  "text": "- Not built: a look for replies that starts by itself, and events that Gmail sends. A reply is found when a step asks, and nobody is reminded."
+}

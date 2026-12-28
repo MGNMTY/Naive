@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/page/README.md",
+  "anchor": "dc5e2e8ed6aec1da",
+  "owner": "F-master",
+  "text": "- A question that asks for an account by itself, so that a harness opens this screen when a step needs a mailbox: not built."
+}
