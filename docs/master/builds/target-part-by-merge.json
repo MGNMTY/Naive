@@ -7,9 +7,10 @@
   "decisions": [
     "EE-211",
     "EE-266",
-    "EE-300"
+    "EE-300",
+    "EE-698"
   ],
-  "no_design": "a fix: the rule and its model are on main (docs/master/B11-outcomes-and-cost-metering/models/target-gap/TargetGap.tla, AcceptedByPerson and Supersede), and the merge applied it to a candidate's list of parts but not to a whole target or to one field of a part",
+  "no_design": "a fix: the rule and its model are on main (docs/master/B11-outcomes-and-cost-metering/models/target-gap/TargetGap.tla, AcceptedByPerson and Supersede), and the merge applied it to a candidate's list of parts but not to a whole target or to one field of a part. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
