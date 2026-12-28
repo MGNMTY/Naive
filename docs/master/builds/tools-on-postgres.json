@@ -55,7 +55,7 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG",
+    "agreed_by": "EE-554",
     "corrections": [
       {
         "file": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts",
