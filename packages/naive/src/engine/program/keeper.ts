@@ -32,7 +32,7 @@ type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
   /** Every live record of a type. */
-  readonly read: (_type: string) => Effect.Effect<readonly Rec[], NaiveError, "kernel/Files">;
+  readonly read: (_type: string) => Does<readonly Rec[]>;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */
@@ -43,10 +43,8 @@ export type KeeperShape = {
   readonly answers: (_type: string, _id: string) => Does<readonly string[]>;
   /** Whether another writer keeps a rival beside this draft, for a person to pick from. */
   readonly rivalled: (_draft: string) => boolean;
-  /** The version of the live record that `write` compares with: null when there is none, and nothing for a type whose records have no version of their own. */
-  readonly version: (_type: string, _id: string) => Does<string | null | undefined>;
-  /** One write through the door. `from` names the versions and drafts it was worked out from, `answers` the drafts a person's yes takes, and `base` the version it was judged against: a record that moved since is not written over. */
-  readonly write: (_by: Writer, _type: string, _rec: Rec, _from: readonly string[], _answers: readonly string[], _base?: string | null) => Effect.Effect<Wrote, never, VentureServices>;
+  /** One write through the door. `from` names the versions and drafts it was worked out from, `answers` the drafts a person's yes takes. */
+  readonly write: (_by: Writer, _type: string, _rec: Rec, _from: readonly string[], _answers: readonly string[]) => Effect.Effect<Wrote, never, VentureServices>;
   /** Clears the draft of a record that is live now, or takes it back for the task named in `withdrawn`. */
   readonly settle: (_type: string, _id: string, _by: string, _withdrawn?: { readonly run: string; readonly task: string }) => Does<void>;
   /** Whether a person's yes walks a record through each state on the way, one write for each. */

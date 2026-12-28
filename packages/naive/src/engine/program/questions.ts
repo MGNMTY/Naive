@@ -10,6 +10,7 @@ import type { ProgramFact } from "./facts.ts";
 import { Keeper } from "./keeper.ts";
 import { plainOf, theirs, toolId, toolText } from "./lacks.ts";
 import { readProgramFacts } from "./read-facts.ts";
+import { readType } from "./records.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
 /** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
@@ -56,7 +57,7 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
       };
       const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
       // A record another run's answer has written since is not asked for again, so a second answer never writes over the first.
-      const lacking = yield* Effect.filter(q.records, (s) => Effect.map(keeper.read(s.place), (live) => !live.length));
+      const lacking = yield* Effect.filter(q.records, (s) => Effect.map(readType(dir, s.place), (live) => !live.length));
       for (const s of lacking) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
         { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`, type: s.type, schema: s.schema, fill: s.fill, why: false, record: { id: s.place, value: s.value, ...back(s) } });
       for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
