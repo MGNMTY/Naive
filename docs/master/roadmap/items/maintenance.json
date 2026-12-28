@@ -152,7 +152,8 @@
     "sarif-located-findings",
     "sarif-schema-check",
     "assurance-claims",
-    "check-all"
+    "check-all",
+    "rule-range"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
