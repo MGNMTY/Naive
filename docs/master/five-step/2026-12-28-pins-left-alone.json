@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-28-pins-left-alone",
+  "date": "2026-12-28",
+  "about": "Recording one pinned line number leaves every other pin alone, and renumbering the moved ones is a flag of its own (EE-771). Question: must a moved pin be renumbered at all? No: the lock keeps a hash of the pinned lines, so the check finds them where they moved to and passes with a warning. Delete: the renumbering out of --fix-pins. Simplify: one flag, one job. Accelerate: two pull requests that each record a pin stop rewriting the same lines of the lock. Automate: nothing new. A step that renumbers after every merge was not chosen, because a moved pin already passes. Not built: all of it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-docs-claims.ts",
+      "verdict": "keep",
+      "why": "--fix-pins records and drops, and --renumber-pins repins the moved ones."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/doc-pins-cli-test.ts",
+      "verdict": "keep",
+      "why": "Its one case that --fix-pins repins becomes a case of --renumber-pins, and cases for what each flag leaves alone are added."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The test's step names both flags."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "The step's new name keeps its measured seconds."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "The comment that names who writes the lock names both flags."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ci-paths.ts",
+      "verdict": "keep",
+      "why": "The same comment."
+    },
+    {
+      "paths": "packages/naive/src/platform/direct-writes.json",
+      "verdict": "keep",
+      "why": "Its reason for this check names the flag that renumbers."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "keep",
+      "why": "The row that names the flags says which one repins links."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/pins-left-alone.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Names the build."
+    }
+  ]
+}
