@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "e4c468544e344217",
+  "owner": "F-master",
+  "text": "- The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built."
+}

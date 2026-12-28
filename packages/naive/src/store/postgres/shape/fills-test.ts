@@ -7,7 +7,8 @@ import { NodeFs } from "../../../core/effect/fs.ts";
 import { Records, RecordsLive, type Session } from "../records.ts";
 import { startPostgres } from "../postgres-for-tests.ts";
 import { found, makeRecordTables, makeTables } from "../tables.ts";
-import { addedColumns, refillStatements, tableFor } from "./table-from-schema.ts";
+import { addedColumns, tableFor } from "./table-from-schema.ts";
+import { refillFor } from "./all-tables.ts";
 import { readFileSync } from "node:fs";
 import { readSchema } from "../../../records/index.ts";
 
@@ -143,7 +144,7 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
   }, "the copy fires on an erased version as well, so the row loses the name with it"],
   ["every row can be made again from the history alone", async () => {
     const before = await asOwner(`select id, n, name, basis, does, rest from ${table.name} order by id`);
-    for (const statement of refillStatements(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+    for (const statement of refillFor(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
       sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe(statement)))));
     const after = await asOwner(`select id, n, name, basis, does, rest from ${table.name} order by id`);
     const same = (rs: readonly Row[]): string => JSON.stringify(rs, (_k, v: unknown) => typeof v === "bigint" ? Number(v) : v);
@@ -155,7 +156,7 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const added = addedColumns(table, has);
     for (const statement of added) await asOwner(statement);
     const rows = await asOwner(`select count(*)::int as n, count(stance)::int as said from ${table.name}`);
-    for (const statement of refillStatements(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+    for (const statement of refillFor(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
       sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe(statement)))));
     const back = await asOwner(`select count(stance)::int as said from ${table.name}`);
     return added.length === 1 && Number(rows[0]?.n) > 1 && Number(rows[0]?.said) === 0 && Number(back[0]?.said) > 0;

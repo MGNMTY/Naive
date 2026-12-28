@@ -2,7 +2,8 @@
 // a handoff record names its Markdown brief in `brief`, a path relative to the record, and check-ready.ts reads the
 // brief's Outcome and Work sections before the handoff may be made ready. A write of operations/handoff/<id> may carry
 // the brief's text as `brief_text` beside the record's fields. The router takes it out before the schema, writes the
-// record as usual, then writes the text to the file `brief` names, with its own provenance line. These are the pure
+// record as usual, then writes the text to the file `brief` names, with its own provenance line. On Postgres the words
+// stay on the record (EE-707, packages/naive/src/store/postgres/as-given.sql). These are the pure
 // parts: splitting the input and placing the brief.
 
 import { posix } from "node:path";

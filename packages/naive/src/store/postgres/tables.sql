@@ -69,6 +69,16 @@ create table run (
   ended json -- the line a finished run leaves, as the run log shows it
 );
 create unique index one_open_run on run (business, name) where closed is null;
+-- What one answer of a model used, once for each answer of a step in a run, written before the answer is used and never changed.
+create table cost_entry (
+  business text not null references business, run uuid not null references run, step text not null, attempt int not null check (attempt > 0),
+  process text not null, engine text not null check (engine = 'model'), model text not null,
+  tokens_in bigint check (tokens_in >= 0), tokens_out bigint check (tokens_out >= 0), -- both null when no answer came back, so what it used is unknown
+  estimate boolean not null default false, -- the provider counted no tokens, so Naive did
+  request text, -- the provider's own name for the answer
+  check (num_nulls(tokens_in, tokens_out) = 0 or num_nulls(tokens_in, tokens_out) = 2 and not estimate and request is null),
+  at timestamptz not null default clock_timestamp(), primary key (run, step, attempt)
+);
 -- An answer to a question about one version. A newer version has no answer until it is asked again.
 create table answer (
   business text not null, task text not null, type text not null, id text not null, n int not null, answer text not null,
@@ -157,6 +167,20 @@ create function still_approved() returns trigger language plpgsql security defin
 $$;
 create constraint trigger stays after update or delete on member deferrable initially deferred for each row execute function still_approved();
 create constraint trigger stays after update or delete on role_right deferrable initially deferred for each row execute function still_approved();
+-- A business that has a founder keeps one on its list of people (a `people` record), a draft's too. The roles are the founding
+-- ones of the role library, and people-founder-rows-test.ts holds the two together.
+create function founding(role text) returns boolean language sql immutable as $$ select role in ('founder', 'co-founder', 'general-partner') $$;
+create function names_a_founder() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    if exists (select 1 from member m where m.business = new.business and m.until is null and founding(m.role))
+      and not exists (select 1 from jsonb_path_query(new.value::jsonb, '$.people[*].role') r where founding(r #>> '{}')) then
+      perform refuse('last-approver', 'nobody on this list could approve everything, because it names no founder, so nothing was written: name at least one founder on it, with the role founder');
+    end if;
+    return new;
+  end
+$$;
+create trigger keeps_a_founder before insert on version for each row when (new.type = 'people') execute function names_a_founder();
+create trigger keeps_a_founder before insert on draft for each row when (new.type = 'people') execute function names_a_founder();
 
 -- Refuses a claim to have read a version this person may not see, in the same words whether or not it exists.
 create function must_have_read(reads jsonb) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -340,6 +364,9 @@ create policy save on task_done for insert with check (business = here() and per
 create function run_ended(which uuid, line json) returns void language sql security definer set search_path = public, pg_temp as $$
   update run set ended = line where run = which and business = here() and closed is not null and ended is null and types('write') <> '{}' and (i_can('read', '*') or reads <@ types('read'))
 $$;
+-- What a run spent is seen by those who see the run, and added while it is open by those who may carry it on.
+alter table cost_entry enable row level security; create policy see on cost_entry for select using (business = (select here()) and run in (select r.run from run r));
+create policy add on cost_entry for insert with check (business = here() and exists (select 1 from run r where r.run = cost_entry.run and r.business = cost_entry.business and r.closed is null));
 -- A document is seen by those who may see everything it was written from. One that names nothing is seen by its writer and by those who may see everything.
 alter table document enable row level security;   create policy see on document for select using (business = (select here()) and (select present()) and case
   when reads = '[]' then person = (select me()) or (select i_can('read', '*'))
@@ -475,6 +502,7 @@ grant select (business, type) on gated to naive_app;
 grant select (business, type, id, n, value, person, via, approved, alone, draft, task, at) on version to naive_app;
 grant select (business, type, id, n, on_type, on_id, on_n) on rests_on to naive_app;
 grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, ended), insert (business, name, version, reads, person), update (closed, waits, answer, again) on run to naive_app;
+grant select (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request, at), insert (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request) on cost_entry to naive_app;
 grant select (draft, business, type, id, task, base, value, asks, rev, paths, person, via, at, verdict, decided_by, decided_at, why) on draft to naive_app;
 grant select (business, task, type, id, n, answer, person, via, at), insert (business, task, type, id, n, answer, person, via) on answer to naive_app;
 grant select (business, task, inputs, person, via, at), insert (business, task, inputs, person, via) on task_done to naive_app;
