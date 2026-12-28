@@ -9,7 +9,7 @@
 // the base is the list of the lines. Both are compared with the head at the commit the branch left the base.
 //
 // Not new: a question whose row is reworded where it stands, and a row or a line that moves word for word. A copy is
-// new, and so is a reworded line. A branch keeps what one of its own commits added before ANSWERED_AT, because Torian
+// new, and so is a reworded line. A line whose links only follow the code to other line numbers is not reworded. A branch keeps what one of its own commits added before ANSWERED_AT, because Torian
 // let the work that was already waiting bring its own (EE-699).
 //
 // A finding exits 1, and a git read that fails exits 2.
@@ -59,6 +59,22 @@ export function added(base: Side, head: Side, waiting: ReadonlySet<string>): str
   return [...rows.map((r) => `${r.file}:${r.at} "${r.heading}" row ${r.n} is a new open question: ${r.line}`), ...entries.map((id) => `${LEDGER}/${id}.json`)];
 }
 
+/** What a ledger file says of its line. */
+interface Said { readonly id: string; readonly text: string }
+const fileIn = (id: string): string => id.slice(id.indexOf("--"));
+/** A line without the line numbers its links end in: they follow the code, and say nothing themselves. Pure. */
+const unnumbered = (text: string): string => text.replace(/#L\d+(?:-L?\d+)?(?=\))/g, "");
+
+/** The ledger files of the lines that came, but for those that only follow the code: each line gone from a page excuses one there with the same words and other line numbers. Pure. */
+export function newWords(gone: readonly Said[], came: readonly Said[]): string[] {
+  const left = gone.map((g) => `${fileIn(g.id)} ${unnumbered(g.text)}`);
+  return came.filter((c) => {
+    const from = left.indexOf(`${fileIn(c.id)} ${unnumbered(c.text)}`);
+    if (from >= 0) left.splice(from, 1);
+    return from < 0;
+  }).map((c) => c.id);
+}
+
 /** The anchors of what these commits added: the ledger files, and the rows of any table, read from `git log -p -c`. Pure. */
 export function addedAnchors(log: string): Set<string> {
   const out = new Set<string>();
@@ -69,6 +85,11 @@ export function addedAnchors(log: string): Set<string> {
   }
   return out;
 }
+
+/** The line a ledger file is about, or the file's own text when it cannot be read as one. Pure. */
+const said = ({ id, text }: Said): Said => {
+  try { const line = (JSON.parse(text) as { readonly text?: unknown }).text; return { id, text: typeof line === "string" ? line : text }; } catch { return { id, text }; }
+};
 
 const git = Effect.fnUntraced(function* (root: string, args: readonly string[], fine: readonly number[] = [0]) {
   const r = yield* runProcess({ feature: "only-shrinks", command: "git", args: ["-c", "core.quotePath=false", ...args], cwd: root });
@@ -95,9 +116,17 @@ export const onlyShrinks = Effect.fn("onlyShrinks")(function* (root: string, bas
     sideAt(root, head),
     git(root, ["log", "-p", "-c", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames", "--format=", `--until=${ANSWERED_AT}`, `${from}..${head}`, "--", `${LEDGER}/`, `${MASTER}/`]),
   ], { concurrency: 3 });
-  const found = yield* Effect.forEach(added(was, now, addedAnchors(log)), (line) =>
-    line.startsWith(`${LEDGER}/`) ? git(root, ["show", `${head}:${line}`]).pipe(Effect.map((entry) => `${line} is a new line that says a thing is not built: ${entry.trim()}`)) : Effect.succeed(line));
-  return { was, now, added: found };
+  const all = added(was, now, addedAnchors(log)), files = all.filter((line) => line.startsWith(`${LEDGER}/`));
+  const read = (ref: string, file: string) => git(root, ["show", `${ref}:${file}`]).pipe(Effect.map((text) => ({ id: file.slice(LEDGER.length + 1, -".json".length), text })));
+  const came = yield* Effect.forEach(files, (file) => read(head, file));
+  // A line that moved word for word already excused one, so it excuses no other.
+  const kept = new Set(now.entries.map(anchorIn)), pages = new Set(came.map((c) => fileIn(c.id)));
+  const gone = yield* Effect.forEach(was.entries.filter((id) => pages.has(fileIn(id)) && !kept.has(anchorIn(id))), (id) => read(from, `${LEDGER}/${id}.json`));
+  const fresh = new Set(newWords(gone.map(said), came.map(said)));
+  return { was, now, added: [
+    ...all.filter((line) => !line.startsWith(`${LEDGER}/`)),
+    ...came.filter((c) => fresh.has(c.id)).map((c) => `${LEDGER}/${c.id}.json is a new line that says a thing is not built: ${c.text.trim()}`),
+  ] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

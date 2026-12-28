@@ -88,7 +88,7 @@ import { preRegistrationWriteRuleEffect } from "./pre-registration.ts";
 import { betWriteRuleEffect } from "./bets.ts";
 import { joinHeldRequestEffect, requestWriteRuleEffect } from "./requests.ts";
 import { briefPath, splitBrief } from "./handoff-brief.ts";
-import { LOCAL, attributeSources, connect, sourceFor } from "../store/connectors/index.ts";
+import { LOCAL, attributeSources, connect, sourceFor, sourcesOf } from "../store/connectors/index.ts";
 // Caching (packages/naive/src/engine/caching.ts): per-action memo, the record-level cache for command routes, and system/cache, system/judge, system/answer.
 import { command as cachedCommand, forget, internal as cacheInternal } from "../engine/caching.ts";
 import type { InternalInput } from "../engine/caching.ts";
@@ -115,6 +115,8 @@ import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { asksForVenture } from "../records/validate.ts";
+import { isComputedOnRead, type ComputedOnRead } from "../records/computed-on-read.ts";
+import { nowMs } from "../platform/clock.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -179,6 +181,17 @@ let routeLocks: RouteLock[] = [];
 export function lockRoutes(...locks: RouteLock[]): void { routeLocks = [...routeLocks, ...locks]; }
 /** Drops every registered lock. For a test that registers its own; a harness registers once, at startup. */
 export function unlockRoutes(): void { routeLocks = []; }
+/** What a record that is kept nowhere is worked out from: the business, a store of its records, live or as of the time asked about, that time, and whether the caller asked for a past one. */
+export type Ask = { readonly dir: string; readonly records: ReadStore; readonly at: Date; readonly past: boolean; readonly run: typeof runPromise };
+/** Works out the records of a type that is kept nowhere (EE-639): a store with a list and a read, and no write. */
+export type WorkOut = (_type: ComputedOnRead, _ask: Ask) => ReadStore;
+let workOut: WorkOut | undefined;
+/**
+ * Registers what works those records out (packages/naive/src/router/computed.ts). The router imports no computation, as
+ * it imports no lock: each door registers it once at startup, and with none registered a read of such a record says so
+ * and answers nothing.
+ */
+export function registerComputed(make: WorkOut): void { workOut = make; }
 /** A record route: one with files. */
 export type { RecordRoute };
 /** A source a record type lives in (knowledge/sources.json, packages/naive/src/store/connectors), which names its connector. */
@@ -498,10 +511,14 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
   if (r.kind === "record" && (action === "read" || action === "write" || action === "append" || action === "claim")) {
     const context = { actor, ...(r.collection === "item" && (r.record === "product" || r.record === "account") ? { [r.record]: params.id } : {}) };
     try {
-      src = sourceFor(dir, r.record, context);
+      // Computed on read (EE-639): the record is kept nowhere, so no source is mapped for it and the business's own is read.
+      const computed = action === "read" && isComputedOnRead(r.record) ? r.record : null;
+      src = computed ? sourcesOf(dir).sources.find((s: Source) => s.id === LOCAL) as Source : sourceFor(dir, r.record, context);
       // As-of hook: a read as of a cut answers from the provenance log and the blob store, never the source itself.
       const storeOf = async (s: Source): Promise<ReadStore | Store> => cut !== null && action === "read" ? asOfStore(dir, s, LOCAL, cut) : await connect(s, dir);
       store = await storeOf(src);
+      if (computed && !workOut) return { ok: false, error: `${route} is worked out when it is read, and this door registered nothing that works it out (packages/naive/src/router/computed.ts)` };
+      if (computed && workOut) store = workOut(computed, { dir, records: store, at: new Date(cut ?? nowMs()), past: cut !== null, run: runPromise });
       // Attributes mastered elsewhere (EE-042): read from and written to their own system of record.
       attrs = r.files.every((f: string) => f.endsWith(".json")) ? await Promise.all(attributeSources(dir, r.record, context).map(async (a: { attribute: string; source: Source }) => ({ ...a, store: await storeOf(a.source) }))) : [];
     } catch (e) { return { ok: false, error: messageOf(e) }; }
@@ -568,7 +585,10 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
       if (attrs.length) x.attributes = cites;
     }
     // Freshness (V-5): a stale record is still read, flagged stale until it is redone (stale-while-revalidate).
-    const fresh = remote || cut !== null ? {} : await freshnessFlag(dir, found, r.collection === "list");
+    // A record that was worked out for this read is never stale and says so (EE-639).
+    const computed = isComputedOnRead(r.record);
+    if (computed) loading.computed = r.record;
+    const fresh = remote || computed || cut !== null ? {} : await freshnessFlag(dir, found, r.collection === "list");
     Object.assign(loading, fresh);
     const parseOne = parse;
     const merged = (x: Item) => { const v = parseOne(x); return overlays.has(x.path) ? { ...(v as Obj), ...overlays.get(x.path) } : v; };
@@ -599,7 +619,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
     if (actor === "public" && r.collection === "item" && items.every(hidden)) return absent();
     const data = Object.fromEntries(items.map((x) => [x.path, parseWith(x)]));
     // V-9 hook: a summary whose source changed since it was written is marked stale (packages/naive/src/engine/stale.ts).
-    const stale = !remote && cut === null && items.length === 1 ? staleOf(dir, found[0]) : null;
+    const stale = !remote && !computed && cut === null && items.length === 1 ? staleOf(dir, found[0]) : null;
     return { ok: true, result: items.length === 1 ? data[found[0]] : data, ...(items.length === 1 ? { source: cite(items[0]) } : { sources: Object.fromEntries(items.map((x) => [x.path, cite(x)])) }), ...(actor === "public" ? {} : { ...loading, ...(stale ? { stale } : {}) }), ...asOfMark, ...deprecated };
   }
 
@@ -861,7 +881,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     claimBase = frozen.base;
   }
   // Request join hook (packages/naive/src/router/requests.ts, EE-345): a second ask joins the request already there and never writes over it.
-  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun?.run ?? null }) : null;
+  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun }) : null;
   if (asked) { if (!asked.ok) return { ...asked, ...deprecated }; rec = { ...asked.record }; text = JSON.stringify(rec, null, 2) + "\n"; claimBase = asked.base; }
   // Bet freeze hook (packages/naive/src/router/bets.ts, EE-221): once a person has registered a bet, or has
   // registered a pre-registration that tests it, its claim never changes, for a person too; its evidence,
@@ -1119,7 +1139,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if (draft && !remote && claimBase !== undefined && claimBase !== (under === null ? null : blobSha(under))) return { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry`, ...deprecated };
   // A second ask for a record joins the request that already waits, under the draft's lock, and takes its place (EE-345).
   const holdDraft = Effect.gen(function* () {
-    const waiting = r.record === "request" ? yield* joinHeldRequestEffect({ dir, draft: draftPath(file), input: rec as Request, run: programRun?.run ?? null }) : null;
+    const waiting = r.record === "request" ? yield* joinHeldRequestEffect({ dir, draft: draftPath(file), input: rec as Request, run: programRun }) : null;
     if (waiting && !waiting.ok) return { held: null, refused: waiting };
     return { refused: null, held: heldDraft(dir, { draft: draftPath(file), file, text: waiting ? JSON.stringify(waiting.record, null, 2) + "\n" : text, verdict: configured ?? (ruledDraft ? null : { then: "draft", rule: BUILT_ON_DRAFT, source: builtOn }), route, agent, trial: ledger?.held, revises: !!waiting || !!provenance.derived_from?.includes(draftPath(file)) }) };
   });
