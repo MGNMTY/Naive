@@ -1,0 +1,108 @@
+{
+  "id": "bill-paid-once",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "It adds no part of its own: it builds the guard the Finance view specifies (condition FN-1, the invariant NeverOverpaid) and the TLC-checked model InvoicePayment already proves, on the door every payment goes through.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "payment",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "InvoicePayment.cfg",
+        "bug_cfgs": [
+          "InvoicePaymentNaive.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C2.9",
+        "case": "a founder records one bill as paid twice, by two commands: the second is refused and says which bill, what it owes, what paid it and what is left",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "InvoicePaymentNaive.cfg: one unit is paid and one is approved on a bill of two, so a third approval is refused and stays submitted",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a bill is paid in parts up to what it owes, and one cent more is refused",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "money coming in against an issued invoice is counted the same way",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "marking a payment as paid counts the others too, and cancelling one of them lets it through",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "rejected and cancelled payments are not counted",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a refund and a reclaim are recorded and give no room for a second payment",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an edit of an approved payment's amount, bill or kind that takes the bill past what it owes is refused",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a payment whose body claims another payment's id is still counted by its file",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a payment is approved only against an issued bill, and none is paid on a draft or a void one",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a payment in another currency passes while the bill is still owed, and is refused once nothing is left",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an agent's approval is held, or refused when it does not fit, and its draft is judged again when a person accepts it",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a payment that cannot be read stops an approval",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "of two approvals at once, one passes, in one process and in two",
+        "test": "packages/naive/src/engine/kinds/payment-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/payment-test.ts"
+    ],
+    "skeleton": "e47fccb18afc3f1cb35c377867e4c0d92131fdda",
+    "frozen": [
+      "packages/naive/src/engine/kinds/payment-test.ts"
+    ],
+    "agreed_by": "EE-615"
+  }
+}
