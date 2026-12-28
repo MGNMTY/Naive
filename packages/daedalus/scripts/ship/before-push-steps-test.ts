@@ -161,3 +161,9 @@ test("no step of the preflight or the docs job starts a program in a way the com
   assert.equal(read("docs-required.yml").match(/^\s*(- )?run:/gm)?.length, 1);
   assert.deepEqual(unseen("- run: bash packages/a.sh\n  out=$(node packages/b.ts)\n  npm run lint\n  node packages/c.ts\n  - run: npm ci\n").length, 3);
 });
+test("a conflict that was committed and never settled is refused before anything runs", async (t) => {
+  const d = desk(t); d.asGitHub(); writeFileSync(d.body, "The work.\n");
+  d.commit("a.md", `${"<".repeat(7)} HEAD\nours\n${"=".repeat(7)}\ntheirs\n${">".repeat(7)} main\n`);
+  const r = await runPromise(beforePush(d.repo, { body: d.body }, []));
+  assert.equal(r.state === "refused" && r.by, "tree"); assert.match(JSON.stringify(r), /a\.md:1/);
+});

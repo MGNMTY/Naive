@@ -172,6 +172,9 @@ const treeProblems = Effect.fn("beforePush.treeProblems")(function* (root: strin
   if (!joined && (yield* run(root, ["git", "merge-base", "--is-ancestor", base, "HEAD"])).status !== 0) {
     return [`GitHub tests this branch joined to today's ${base.slice("origin/".length)}, and it does not hold it. Join it first: git merge ${base}, or git rebase ${base} before the branch's first push`];
   }
+  // A conflict settled by committing it whole passes every check that does not read the file it sits in.
+  const marks = lines((yield* run(root, ["git", "diff", "--check", `${base}...HEAD`])).stdout).filter((l) => l.includes("leftover conflict marker"));
+  if (marks.length > 0) return ["the branch holds the marks of a conflict that was never settled:", ...marks.map((l) => `  ${l}`)];
   const merge = yield* run(root, ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", base, "HEAD"]);
   if (merge.status === 1) return [`${base.slice("origin/".length)} has moved into a conflict with this branch. Join it: git merge ${base}, or git rebase ${base} before the branch's first push`, ...lines(merge.stdout).slice(1).map((f) => `  ${f}`)];
   if (merge.status !== 0) return yield* new CannotRun({ message: `git merge-tree: ${merge.stderr.trim()}` });
@@ -222,7 +225,7 @@ const askReader = Effect.fn("beforePush.askReader")(function* (c: Change, kept: 
     `You are the independent verifier for ${c.pr === null ? `the branch ${c.branch}` : `pull request #${c.pr}`} in ${c.repo}, head ${c.head}, checked out at ${c.root}.`,
     instructions, "",
     `Your structured output is one JSON object of the shape below. Write it to ${answer}, and write nothing else anywhere.`,
-    "The verifier on GitHub reads this change after you with the same instructions. What you let through fails there.", "", shape, ""].join("\n"));
+    "Use only file reading, searching, and git diff, log, show, status and ls-files, as the verifier on GitHub does.", "", shape, ""].join("\n"));
 });
 
 /** Runs the gates, asks for a reader, and pushes what passed. Run it again after each thing it asks for. */
@@ -359,7 +362,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`Nothing went up. ${{ tree: "The branch is not ready to be checked", gates: "These would fail on GitHub", reader: "The reader would fail it" }[o.by]}:\n\n${o.why.join("\n\n")}`);
       process.exitCode = 1;
     } else if (o.state === "needs a reader") {
-      console.log(`Every gate passed. Nothing went up yet: a reader who wrote none of this has to read it.\nStart a fresh agent with these words, then run this command again:\n\n  Read ${o.prompt} and do what it says.`);
+      console.log(`Every gate passed. Nothing went up yet: a reader who wrote none of this has to read it.\nStart a fresh Sonnet agent with these words, then run this command again:\n\n  Read ${o.prompt} and do what it says.`);
       process.exitCode = 3;
     } else console.log(`It passed and is up: ${o.head}. A draft can be marked ready now.`);
   }));
