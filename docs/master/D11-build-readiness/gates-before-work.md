@@ -184,3 +184,15 @@ Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table
 1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
 2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). One line serves a pair: build `one-line-serves-a-pair` (EE-629). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json). It reads the open pull requests at the commits one listing named: build `open-pulls-by-git`.
 3. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).
+
+## 6. The failing test comes first
+
+- **The first commit comes before the code:** A new build whose failing test was committed after its code is refused (EE-698).
+  The preflight reads three signs in git: the two commits are two seconds apart or less, finished code was taken out and put back, or no code follows the first commit on its own line ([`first-commit.ts`](../../../packages/daedalus/scripts/first-commit.ts)).
+  Work whose code existed on 2026-12-28 at 04:38Z merges when its record names EE-698 and says how it was made.
+  Where its commits were made again since, the record names the commit or pull request that holds the older code, and the reviewer looks there.
+  It does not prove that a test was written first: work cut into commits some minutes apart shows no sign.
+- **The failing test is pushed alone:** A build pushes its failing test and its record before any of its code, and GitHub's own log of pushes shows it (EE-703).
+  The preflight reads that log for the pull request's branch ([`first-push.ts`](../../../packages/daedalus/scripts/first-push.ts)).
+  It asks builds whose first commit is from after 2026-12-28 at 08:19Z.
+  Somebody who writes the code first and holds it back still passes.

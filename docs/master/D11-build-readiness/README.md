@@ -52,15 +52,14 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 - **Rules that were skills (EE-346):** Mechanical checks (view headers, platform words, binding terms, runtime views, bug paths, model pins, gap tables, not-built ledger, citations, view sections, context budgets) run as deterministic code checks with shrink-only baselines.
 - **Claims (the `claim` kind):** Atomic create-only Git ref leases (`refs/claims/<build>`) via `claims.ts` (`queue`, `take`, `release`, `expire`, `show`) ensure at most one agent holds a build at a time, with expiry so abandoned claims return to the queue.
 - **Lost sentences:** A pull request that rewrites a view names every sentence it takes away, with a reason, under the body's heading `Lost sentences` ([the gate](lost-sentences.md)).
+<<<<<<< HEAD
 - **The first commit comes before the code:** A new build whose failing test was committed after its code is refused (EE-698).
   The preflight reads three signs in git: the two commits are two seconds apart or less, finished code was taken out and put back, or no code follows the first commit on its own line ([`first-commit.ts`](../../../packages/daedalus/scripts/first-commit.ts)).
   Work whose code existed on 2026-12-28 at 04:38Z merges when its record names EE-698 and says how it was made.
   Where its commits were made again since, the record names the commit or pull request that holds the older code, and the reviewer looks there.
   It does not prove that a test was written first: work cut into commits some minutes apart shows no sign.
-- **The failing test is pushed alone:** A build pushes its failing test and its record before any of its code, and GitHub's own log of pushes shows it (EE-703).
-  The preflight reads that log for the pull request's branch ([`first-push.ts`](../../../packages/daedalus/scripts/first-push.ts)).
-  It asks builds whose first commit is from after 2026-12-28 at 08:19Z.
-  Somebody who writes the code first and holds it back still passes.
+=======
+>>>>>>> local-first-commit
 - **Nothing lost:** A change deletes a decision in force only when a decision in force names it in `supersedes`, and undoes a recent commit of main only when a commit message says `Undoes: <sha> <why>`. The preflight checks both on the pull request and in the merge queue ([`preflight-lost.ts`](../../../packages/daedalus/scripts/preflight-lost.ts)).
 - **Context budget (EE-415 to EE-417):** Keep living docs and open-build context packs within byte and token budgets enforced by `check-context-budgets.ts` and a shrink-only `context-budgets.json` baseline.
 
@@ -249,6 +248,15 @@ Not built. Designed in [Healing and learning](../daedalus/healing-and-learning/R
 
 The andon and the station fields are `not built`. Designed in [Quality management](../daedalus/quality-management/README.md) (EE-505), model [models/qms](../daedalus/models/qms/README.md): the local station runs every rule whose station is local against a fresh main, the push meets CI and the verifier, and the queue merges only while main is green. Failure paths: `qms/noparity.cfg` breaks when the local station skips a rule CI runs and CI finds the defect after the push; `qms/stalemain.cfg` breaks the same way when the author checked against a stale main; `qms/noandon.cfg` breaks when the queue merges while main is red. `qms/design.cfg` holds.
 
+### Flow 7: a pull request quotes Torian
+
+1. The verifier agent (`verifier-agent.yml`) finds nothing wrong, and only the quotes of a decision record are left, which it cannot open. It sets the head's `verifier` status to pending, and only then reads the `quotes` status.
+2. A second Claude, in a session that wrote none of the commits, opens each cited message in the project. `quotes.ts` compares the words, and the second Claude posts what it prints as a comment.
+3. `verifier.yml` turns the comment into the `quotes` status of that head, and only then reads the `verifier` status. If that one waits for the quotes, it becomes a success or a failure.
+4. Failure, in the order `quotes/readfirst.cfg` finds: the agent looks for the quotes and sees none, the comment lands and sees no verdict that waits, and then the agent says it waits. Nobody looks again, so the pull request never merges. Writing first and reading second refuses that order.
+5. Failure, in the order `quotes/norecheck.cfg` finds: one side reads the first comparison, a second comparison lands and is settled, and then the first side writes what it read. Reading again after the write refuses it.
+6. End state: the verdict says what the last comparison said. A pull request without that comparison stays pending and cannot merge.
+
 ## Models
 
 | Model | Configs and results |
@@ -257,6 +265,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 | [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) | `design.cfg` holds (108 states); `noatomic.cfg` breaks mutual exclusion; `noguard.cfg` breaks branch-to-claim match |
 | [`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla) | `BuildSpec.cfg` holds (14 states: `MergedMeetsSpec`); `BuildSpecNoFreeze.cfg` breaks in 5 steps; `BuildSpecNoVersion.cfg` breaks in 6 steps |
 | [`models/catch-up/CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) | `cu-design.cfg` holds (154 states: `NoBlindPair`); `cu-open-only.cfg` and `cu-newer-only.cfg` break in 5 steps. The gate it models is designed on [two gates before work starts](gates-before-work.md) |
+| [`models/quotes/Quotes.tla`](../daedalus/models/quotes/Quotes.tla) | `quotes/design.cfg` holds: a verdict that waits for the quotes never passes unread and ends as the last comparison says (EE-661); `quotes/readfirst.cfg` breaks, because the verdict waits for ever; `quotes/norecheck.cfg` breaks, because it keeps an older comparison's answer. In words: [the ship scripts](../../../packages/daedalus/scripts/ship/README.md) |
 | [`models/heal/Heal.tla`](../daedalus/models/heal/Heal.tla) | `heal/design.cfg` holds (3,603 states); `heal/unverified.cfg`, `heal/frozen.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg`, `heal/stale.cfg` and `heal/agentpromotes.cfg` each break one rule. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) |
 | [`models/qms/QMS.tla`](../daedalus/models/qms/QMS.tla) | `qms/design.cfg` holds (57 states); `qms/noparity.cfg` and `qms/stalemain.cfg` break `RightFirstTime`; `qms/noandon.cfg` breaks `NoMergeWhileRed`. Designed in [Quality management](../daedalus/quality-management/README.md) |
 
