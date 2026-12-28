@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-484"
+    "EE-484",
+    "EE-698"
   ],
-  "no_design": "It corrects which act an existing check reads for a record that a person's yes also writes. No record, step or lifecycle is added, so there is nothing to walk or play. The code was first written on 2026-12-26 before Torian agreed it, taken out, and put back after the yes of 18:43Z, as Torian allowed at 17:59Z for code written before that day's answers (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "no_design": "It corrects which act an existing check reads for a record that a person's yes also writes. No record, step or lifecycle is added, so there is nothing to walk or play. The code came before its tests: it was committed on 2026-12-26 at 17:39Z, taken out again, and the three tests followed at 18:46Z. One other test had been committed first, at 17:36Z, and is no longer in it. Torian allowed such work to merge when its record says so (EE-698), and nothing new may. The code was first written before Torian agreed it, taken out, and put back after the yes of 18:43Z, as Torian allowed at 17:59Z for code written before that day's answers (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
   "spec": {
     "version": 2,
     "kinds": [],

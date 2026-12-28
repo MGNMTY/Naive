@@ -110,6 +110,15 @@ test("fo-after: one that requires the other runs after it, so they are ordered, 
 test("fo-listens: a program that listens for a record the other writes runs after it, down the chain", () => {
   assert.deepEqual(problems([prog(A, { writes: [Budget], goal: [] }), prog(B, { on: [listens(Budget)], writes: [Forecast] }), prog(C, { on: [listens(Forecast)], goal: [] })]), []);
 });
+test("fo-stands: one that has to have a record runs after the only program that can write the first of it (EE-604)", () => {
+  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], goal: [] }), requires: { records } });
+  const b = prog(B, { on: [listens(Budget)], writes: [Forecast], goal: [] }), a = prog(A, { writes: [Budget] });
+  assert.deepEqual(races([a, b, needs(C)], start(A)), [`${B} ${C} goal`], "with nothing it has to have, the two race");
+  assert.deepEqual(races([a, b, needs(C, Forecast)], start(A)), []);
+  assert.deepEqual(races([a, b, needs(C, Forecast), prog(D, { writes: [Forecast] })], start(A)), [`${B} ${C} goal`], "a second program can write the first one, so it may start after that one and race with the other");
+  assert.deepEqual(races([a, b, needs(C, Forecast), { ...prog(D, { writes: [Forecast] }), requires: { records: [Forecast] } }], start(A)), [], "one that has to have it too never writes the first");
+  assert.deepEqual(races([a, b, needs(C, Bet)], start(A)), [`${B} ${C} goal`], "a record neither writes orders nothing");
+});
 test("a read is no declared order: a program re-run because a record it read changed races with the writer", () => {
   assert.deepEqual(races([prog(A, { writes: [Budget], goal: [] }), prog(B, { reads: [Budget], goal: [] })], start(A)), [`${A} ${B} goal`]);
 });
