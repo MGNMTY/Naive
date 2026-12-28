@@ -1,0 +1,33 @@
+{
+  "id": "preflight-head-by-name",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "no_design": "a fix: the preflight takes a corrected locked test from the change's head into a checkout made at the skeleton. Given no --head it asked that checkout for HEAD, which is the skeleton itself there, so the test as it was before its correction ran and the check answered that it had not failed at the skeleton. The verifier's workflow gives no --head. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11 gate 6",
+        "case": "a corrected locked test fails at the skeleton and passes at the head: the preflight says so whether the head is given by its commit, by the name HEAD or not at all",
+        "test": "packages/daedalus/scripts/preflight-head-name-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-head-name-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-head-name-test.ts"
+    ],
+    "agreed_by": "EE-689"
+  }
+}
