@@ -8,7 +8,7 @@
     "EE-484",
     "EE-698"
   ],
-  "no_design": "It narrows what an existing check refuses, to what was raced for real on files and Postgres. No record, step or lifecycle is added, so there is nothing to walk or play. The code came before this record: both were split from finished work on 2026-12-26 at 19:10Z, seconds apart, after Torian had agreed the change at 18:43Z, so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "no_design": "It narrows what an existing check refuses, to what was raced for real on files and Postgres. No record, step or lifecycle is added, so there is nothing to walk or play. The code came before this record: both were split from finished work on 2026-12-26 at 19:10Z, seconds apart, after Torian had agreed the change (EE-608), so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
   "spec": {
     "version": 2,
     "kinds": [],

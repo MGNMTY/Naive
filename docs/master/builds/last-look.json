@@ -8,7 +8,7 @@
     "EE-340",
     "EE-484"
   ],
-  "no_design": "The rule is a step of the run lifecycle the programs view already has, on the machine it already has: no record, screen or question is added. Its loop has a checked model, last-look. The failing tests came first: they were committed on 2026-12-26 at 18:20Z, and the code at 18:53Z. A trial of the code was written and set aside before Torian agreed it at 18:43Z on 2026-12-26 (EE-606), and was put in after this commit.",
+  "no_design": "The rule is a step of the run lifecycle the programs view already has, on the machine it already has: no record, screen or question is added. Its loop has a checked model, last-look. The failing tests came first: they were committed on 2026-12-26 at 18:20Z, and the code at 18:53Z. A trial of the code was written before Torian agreed the change (EE-606) and was set aside, and it was put in after this commit.",
   "spec": {
     "version": 2,
     "kinds": [],
