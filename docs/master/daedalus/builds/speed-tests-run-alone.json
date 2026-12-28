@@ -1,0 +1,37 @@
+{
+  "id": "speed-tests-run-alone",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-25-done-suite",
+  "decisions": [
+    "EE-371",
+    "EE-703"
+  ],
+  "no_design": "A repair of how the test suite is run. node test.ts runs two steps at once on each runner, and the steps it names in `exclusive` alone, last. A test that holds real time to a limit was run beside another heavy step, and the neighbour used up the time, so a pull request that had nothing to do with it left the merge queue. No test and no limit changes. No record, state or event of a business changes. The writer first tried the line for one of these steps, to learn whether load was the cause, and dropped it; the rule and its test were written after that, and the test was pushed before the change that makes it pass. The first text of the test found itself by its own examples, and that was corrected and pushed next, still failing for the three steps. No person was asked.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "every step whose test holds real time to a limit runs alone",
+        "test": "packages/daedalus/scripts/speed-tests-alone-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an assertion about another number is not taken for a limit on time",
+        "test": "packages/daedalus/scripts/speed-tests-alone-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/speed-tests-alone-test.ts"
+    ],
+    "skeleton": "0641238964c0a465e8124f9341a804680e45ca24",
+    "frozen": [
+      "packages/daedalus/scripts/speed-tests-alone-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
