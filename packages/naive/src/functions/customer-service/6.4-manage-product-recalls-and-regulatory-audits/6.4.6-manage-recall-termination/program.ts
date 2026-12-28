@@ -3,7 +3,6 @@
 
 import { e6_4_6 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
@@ -12,6 +11,5 @@ export const program = process(e6_4_6, {
   title: "Manage recall termination",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, SupportCase, SupportPolicy],
 });

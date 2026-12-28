@@ -1,0 +1,23 @@
+{
+  "id": "EE-678",
+  "date": "2026-12-26",
+  "decision": "A function may correct its own locked tests where they only clash with something Torian already agreed. No requirement gets easier, and each correction is listed for Torian. The agents read from this that a correction which rests on this decision also says which agreed thing the test clashed with, and that a test which belongs to no function, or was wrong for another reason, is not covered.",
+  "why": "Torian was asked on 2026-12-26 at 17:27Z as number 2 of a list: \"May each function correct its own locked tests when they only clash with something you've agreed? I'd list each one for you.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv86D1aUnsxCFHYygZ6K3eJLe). At 17:40Z Torian answered \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf). An earlier wording of the same question, at 16:57Z, also said \"No requirement gets easier, and I'd list every correction for you.\" (cmsg_01TRojivaFzywKqAKrsycdv8F5nvM9CpcmtvQ5D6q6BUGh), so that limit is kept here.",
+  "status": "in-force",
+  "related": [
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A function's locked test is changed under this decision with no agreed thing named that it clashed with, or so that it asks for less than before.",
+    "owner": "F-master"
+  }
+}
