@@ -19,6 +19,11 @@
       "why": "A question and a count read the period that covers today."
     },
     {
+      "paths": "packages/naive/src/store/postgres/tables.ts",
+      "verdict": "keep",
+      "why": "Loads a master record type's table dated and every other undated, as the record type's class says, instead of every table undated."
+    },
+    {
       "paths": "packages/naive/src/store/postgres/shape/dated-test.ts",
       "verdict": "add",
       "why": "Runs what the model says on a real Postgres."
