@@ -171,3 +171,11 @@ test("a main from before the list asks nothing", () => {
   b.cut();
   passes(b.check());
 });
+test("an open build that nobody has built yet: passes, because there is no code that could have come first", () => {
+  const b = repository();
+  const skeleton = b.commit(0, { [BODY]: EMPTY, [TEST]: ASSERT, ...b.record("") });
+  b.commit(MINUTE, b.record(skeleton));
+  const r = b.check();
+  passes(r);
+  assert.doesNotMatch(r.text, /first commit: b2/);
+});
