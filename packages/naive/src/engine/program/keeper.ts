@@ -35,7 +35,7 @@ type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
   /** Every live record of a type. */
-  readonly read: (_type: string) => Does<readonly Rec[]>;
+  readonly read: (_type: string) => Effect.Effect<readonly Rec[], NaiveError, "kernel/Files">;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */
@@ -82,8 +82,8 @@ export type KeeperShape = {
     readonly ended: (_line: WorkflowRun) => Does<WorkflowRun>;
     /** Whether the loop's schedule is kept here, which says for which records a process is due. */
     readonly scheduled: boolean;
-    /** The engine that remembers a run's finished steps, or null for the one the business's folder names. */
-    readonly engine: Layer.Layer<WorkflowEngine> | null;
+    /** The engine that remembers one run's finished steps, by the run's id, or null for the one the business's folder names. It works on that run only, so the run's workflow is in a group of that name. */
+    readonly engine: ((_run: string) => Layer.Layer<WorkflowEngine>) | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
     /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */
