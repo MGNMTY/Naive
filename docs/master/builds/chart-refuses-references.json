@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/engine/order/order-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "6d9739f644486395ce2dc914cdc2eb7e5dc663a1",
     "frozen": [
       "packages/naive/src/engine/order/order-test.ts"
     ],
