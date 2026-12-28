@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/compute-effect-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2a2c8824869795c078ee25128e5bf63e1128d265",
     "frozen": [
       "packages/naive/src/engine/program/compute-effect-test.ts"
     ],
