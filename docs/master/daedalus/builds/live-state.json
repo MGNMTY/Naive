@@ -9,6 +9,7 @@
     "EE-360"
   ],
   "no_design": "It reads states and touches no layer of the product, and its tests were frozen before the shape every design is written in landed.",
+  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [
