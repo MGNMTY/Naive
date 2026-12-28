@@ -144,6 +144,7 @@
     "done-suite",
     "chart-refuses-references",
     "rules-kept-on-postgres",
+    "handoff-brief-on-postgres",
     "loop-loses-no-start",
     "speed-tests-run-alone",
     "loop-never-runs-twice",
