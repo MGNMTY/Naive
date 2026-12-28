@@ -7,7 +7,7 @@
 // The ready go first (EE-744): a pull request whose base is main and whose decisions and plan lines are on main. Each
 // other one says what it waits on. One that waits on none of those is asked for its head's required checks and the
 // verifier's verdict, so ready means ready to merge. A hold label and a merge conflict with main are named too, and a
-// pull request already set to merge by itself says so. It gives no turn.
+// pull request already set to merge by itself, or that the merge queue is testing, says so. It gives no turn.
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
@@ -141,6 +141,17 @@ export const heldLine = Effect.fn("essence.heldLine")(function* (root: string, r
   return { waiting: readyFirst(waiting), noRecord: line.noRecord } satisfies Line;
 });
 
+/** The pull requests the merge queue is testing, from its branch names (`gh-readonly-queue/<base>/pr-<number>-<sha>`). Pure. */
+export const queuedIn = (refs: readonly string[]): Set<number> =>
+  new Set(refs.flatMap((ref) => { const m = /^refs\/heads\/gh-readonly-queue\/.+\/pr-(\d+)-[0-9a-f]+$/.exec(ref); return m ? [Number(m[1])] : []; }));
+
+/** The waiting line where a pull request the merge queue is testing says so (EE-744). One the queue holds without a branch yet is not seen. */
+export const queuedLine = Effect.fn("essence.queuedLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
+  const line = yield* heldLine(root, repo, rank);
+  const queued = queuedIn((yield* api(root, Schema.Array(Schema.Struct({ ref: Schema.String })), `repos/${repo}/git/matching-refs/heads/gh-readonly-queue`)).map((r) => r.ref));
+  return { waiting: line.waiting.map((w) => (queued.has(w.pr) ? { ...w, note: "in the merge queue" } : w)), noRecord: line.noRecord } satisfies Line;
+});
+
 /** What the command prints. Pure. */
 export const linesOfLine = (line: Line): string[] => [
   ...line.waiting.map((w, i) => `${i + 1}. #${w.pr}${w.draft ? " (draft)" : ""} rank ${w.rank}: ${w.builds.join(", ")}, realizes ${w.realizes.join(", ")}${w.waits?.length ? `, waits on ${w.waits.join(", ")}` : ""}${w.note ? `, ${w.note}` : ""}`),
@@ -156,6 +167,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (repo === "") return yield* new CannotRun({ message: "no repository: pass --repo <owner/name>" });
     const { checkViewInterfaces } = yield* Effect.promise(() => import("../checks/check-view-interfaces.ts"));
     const { rankViews } = yield* Effect.promise(() => import("../../scripts/claims.ts"));
-    for (const l of linesOfLine(yield* heldLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
+    for (const l of linesOfLine(yield* queuedLine(root, repo, rankViews((yield* checkViewInterfaces()).edges)))) console.log(l);
   }));
 }
