@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/builds-history-test.ts"
     ],
-    "skeleton": "682b52393d8335d6052bdc2117aefa08475b41af",
+    "skeleton": "d1d5d0612d14cf257c8b36c6830fe24dd27d0ae6",
     "frozen": [
       "packages/daedalus/scripts/ship/builds-history-test.ts"
     ],
