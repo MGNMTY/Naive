@@ -3,7 +3,6 @@
 
 import { e12_1_3 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E12_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Investor } from "../../../../records/types/investor.record.ts";
@@ -13,6 +12,5 @@ export const program = process(e12_1_3, {
   title: "Communicate with shareholders",
   activities: {},
   triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }],
-  requires: { meetings: [E12_1_1] },
   writes: [DecisionRecord, StakeholderUpdate, Investor, Handoff],
 });
