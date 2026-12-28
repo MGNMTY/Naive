@@ -6,7 +6,8 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
-    "EE-546"
+    "EE-546",
+    "EE-768"
   ],
   "no_design": "A fault in what is built: a hand-written rule reads a folder a business on Postgres does not have. No record, state or event changes.",
   "spec": {
@@ -37,6 +38,6 @@
     "frozen": [
       "packages/naive/src/engine/program/rule-files-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+    "agreed_by": "EE-768"
   }
 }
