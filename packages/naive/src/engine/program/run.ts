@@ -70,7 +70,7 @@ import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
-  DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
+  DEFAULT_TRIES, activityState, allOf, handedTo, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type ComputeTask, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
   type Searched, lackOf,
@@ -726,7 +726,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(records, c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
@@ -763,11 +763,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
-    const looksFor = t.search?.(factsOf(records, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
-    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (records.get(r) ?? []).map((x) => x.value)])) });
-    const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(records, c)) ?? [];
+    const seen = handedTo(tid, t, records), looksFor = t.search?.(factsOf(seen, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
+    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
+    const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(seen, c)) ?? [];
     if (wanted.length) c.texts = yield* textsOf(wanted);
-    const briefs = t.each(factsOf(records, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
+    const briefs = t.each(factsOf(seen, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
       && whose(c, t.writes, { id: b.about ?? "", value: { ...current.find((r) => r.id === b.about)?.value, ...b.fixed } }) !== "another");
     if (!briefs.length) c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `no ${t.writes} to write, so no model is asked`));
     for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, { ...b, about: b.about ?? c.about });
@@ -797,9 +797,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   /** Asks the model for one brief, checks what it wrote and writes it through the door. */
   const draft = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, pages: Found["pages"] | null, brief: Omit<Brief, "about"> & { readonly about: string | undefined }) {
     let error: string | null = null;
-    const leaves = leavesOf(t);
+    const seen = handedTo(tid, t, records), leaves = leavesOf(t);
     // Where the model wrote whole records as it saw fit, a try after the first is shown them, so it mends the ones a check refused.
-    const stand = t.each || t.owns || t.fills || brief.about !== undefined || onlyIdOf(t.writes) !== null ? [] : (records.get(t.writes) ?? []).filter((r) => whose(c, t.writes, r) === "ours").map((r) => r.value);
+    const stand = t.each || t.owns || t.fills || brief.about !== undefined || onlyIdOf(t.writes) !== null ? [] : (seen.get(t.writes) ?? []).filter((r) => whose(c, t.writes, r) === "ours").map((r) => r.value);
     for (let i = 1; i <= DRAFT_TRIES; i++) {
       const prompt = [
         t.prompt.text,
@@ -834,7 +834,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const cited = pages ? citedUrls(d.value).find((u) => !pages.some((p) => p.url === u) && !citedUrls(current.find((x) => x.id === d.id)?.value).includes(u)) : undefined;
         if (cited !== undefined) return `${cited} is not a page Naive's search found`;
         const r = leaves === null ? validateValue(t.schema, d.value) : null, bad = leaves === null ? null : faultOf(t.schema, d.value, leaves);
-        return bad ?? (r !== null && r.status !== 0 ? (r.stdout || r.stderr).trim().split("\n")[0]! : t.refuse?.(d, factsOf(records, c), beside) ?? null);
+        return bad ?? (r !== null && r.status !== 0 ? (r.stdout || r.stderr).trim().split("\n")[0]! : t.refuse?.(d, factsOf(seen, c), beside) ?? null);
       };
       const whole = "why" in parsed ? parsed.why : only !== null && all.length > 1 ? `${all.length} drafts of ${t.writes}, which holds one record` : null;
       const faults = whole === null ? all.flatMap((d, n) => { const why = wrongWith(d, all); return why === null ? [] : [{ d, says: `draft ${n + 1}: ${why}` }]; }) : [];
@@ -846,7 +846,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       if (bad) c.lowered.push(`${aid}: ${all.length - drafts.length} of the ${all.length} records the model wrote ${all.length - drafts.length === 1 ? "was" : "were"} left out: ${inWords(bad)}`);
       c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
       for (const checked of drafts) {
-        const d = t.finish?.(checked, factsOf(records, c), drafts) ?? checked;
+        const d = t.finish?.(checked, factsOf(seen, c), drafts) ?? checked;
         if (leaves !== null) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
         const w = yield* write(aid, tid, t.writes, d, from(d.id), t.act, current);
         c.lines.push(writeLine(aid, tid, t, current, d.id, w));
