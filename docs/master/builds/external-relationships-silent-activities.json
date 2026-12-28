@@ -10,7 +10,7 @@
     "effect": [],
     "edge_cases": [],
     "acceptance": ["packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts"],
-    "skeleton": "6d3c478de82d472546806a9c0670a692c38a7abc",
+    "skeleton": "7fb1ae1be30488a55a81457aa161507915b4e3c7",
     "frozen": [
       "packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts",
       "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
