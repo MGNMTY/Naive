@@ -132,6 +132,16 @@
       "decision": "EE-550"
     },
     {
+      "name": "unpdf",
+      "kind": "library",
+      "version": "3.1.0",
+      "purpose": "Reads the text of a PDF (Mozilla's PDF.js without its drawing parts), so that check-document-sources.ts can look for headings in the documents a register cites.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
       "name": "eslint",
       "kind": "tool",
       "version": "^9.39.5",

@@ -14,6 +14,11 @@
       "why": "Its acceptance test, pushed before the check."
     },
     {
+      "paths": "packages/naive/src/checks/check-document-sources-run-test.ts",
+      "verdict": "add",
+      "why": "Runs the whole check over a small repository."
+    },
+    {
       "paths": "packages/naive/src/checks/source-text.ts",
       "verdict": "add",
       "why": "Takes the text out of a PDF, an Office file, an old Word file or a web page."
@@ -66,7 +71,7 @@
     {
       "paths": "test.ts",
       "verdict": "keep",
-      "why": "Two lines register the check and its test."
+      "why": "Three lines register the check and its tests."
     },
     {
       "paths": "docs/master/builds/document-sources.json",
