@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-28-essence-line-ready",
+  "date": "2026-12-28",
+  "about": "The waiting line in the order Torian chose on 2026-12-28 at 09:19Z (EE-744): what waits on nothing first, then rank, then the lower number. The rank rule alone gives many pull requests one rank. Question: what really holds a pull request back? A decision or plan line not on main, or a base that has not merged. Delete: nothing. Simplify: one more read per decision and plan line, each asked of main once. Accelerate: none. Automate: the command says what each pull request waits on. Not built: it does not read checks or verdicts for the line, and nothing gives a turn from it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "add",
+      "why": "The rule of order, the read of main, their test and the README's lines."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__daedalus__src__essence__README.md.json",
+      "verdict": "add",
+      "why": "The owners of the README's not-built lines."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-line-ready.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}
