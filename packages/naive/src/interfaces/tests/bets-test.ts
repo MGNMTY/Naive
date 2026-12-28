@@ -12,6 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { confidence, register, resolve, score, show } from "../../router/orchestration/bets.ts";
+import { blockedWrite } from "../../engine/prerequisites.ts";
 import { register as registerPlan } from "../../router/orchestration/pre-registration.ts";
 import { call } from "../../router/router.ts";
 import type { Bet, PreRegistration } from "../../records/types/records.d.ts";
@@ -60,12 +61,11 @@ try {
   mkdirSync(join(dir, "operations/meetings"), { recursive: true });
   writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Torian", attendees: [{ id: "Torian", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
 
-  // The plan comes first. Strategy 1.3.2 requires a pre-registration (EE-217, EE-220), so until one is live the bets
-  // route is locked for a person too: the claim a search is written against cannot be written after the search.
-  const locked = await write(bet());
-  expect("the bets route is locked until a pre-registration is live", !locked.ok && /no record is live at strategy\/pre-registration/.test(locked.error ?? ""), locked);
+  // A bet never waits for a plan (EE-700): it is what a plan then tests. The plan is written here because a later part of
+  // this test registers it against the bet.
+  expect("the bets route is open before there is a pre-registration", blockedWrite(dir, { route: "strategy/bets/later-teams", table: "strategy/bets/[id]" }) === null);
   const planned = await write(plan(), { route: "strategy/pre-registration/count-the-filings" });
-  expect("the plan that tests the bet is written, and the lock opens", planned.ok, planned);
+  expect("the plan that tests the bet is written", planned.ok, planned);
 
   // The agent drafts the bet. Drafting a claim is not a judgment, so the gate holds it for a person rather than
   // refusing it: a bet is strategy-or-constitution, so an agent's write of one waits.
