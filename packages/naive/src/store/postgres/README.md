@@ -10,7 +10,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 
 | Path | Holds |
 |---|---|
-| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
+| [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs with what they wait on and what their model answers used. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
 | [`registered.sql`](./registered.sql) | What a registered test and a registered bet keep. `change` and `decide` ask it before they keep a version or a draft. |
 | [`whose-work.sql`](./whose-work.sql) | Who may write a hand-off, the words of a goal and the pages a record cites. `change` asks it before it keeps an agent's version or draft. |
 | [`as-given.sql`](./as-given.sql) | What a worker, a signing key, a raw source and a time box keep. `change` and `decide` ask it. |
@@ -19,20 +19,35 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`colleague-waits-test.ts`](./colleague-waits-test.ts) | Tries what a colleague writes who may write a kind of record and not approve it: where an AI's change waits because of what the record is, such as a contract, theirs waits too, and they cannot take one back. |
 | [`left-out-fields-test.ts`](./left-out-fields-test.ts) | Tries a field that a rule sets to `undefined`: it is left out, as in a file. |
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
-| [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A value is checked against its record type's schema, and one that names another business is refused. |
+| [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A master record's table keeps one row for each version with the period it held, so there they read the version whose period covers today. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
+| [`lock-lost-twice-test.ts`](./lock-lost-twice-test.ts) | Cuts the engine's connection and lets nothing in for a moment: the engine holds its places again, or ends, within eight seconds. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
-| [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. |
+| [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
+| [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. It refuses any version but 18. |
+| [`postgres-version-test.ts`](./postgres-version-test.ts) | Proves that refusal, and that a machine with several versions runs the tests on 18. |
 
 ## Run and test
 
-- `node packages/naive/src/store/postgres/rights-test.ts` runs the attacks. It needs Postgres installed, and `node test.ts` runs it.
+- `node packages/naive/src/store/postgres/rights-test.ts` runs the attacks. `node test.ts` runs it.
+
+The database tests need Postgres 18, the version [Neon gives a new project](https://neon.com/docs/postgresql/postgres-version-support). They stop on any other version, and they hold a server at `NAIVE_OWNER_URL` to the same one. Other versions may stay installed beside it.
+
+On Debian and Ubuntu it comes from apt.postgresql.org, which the script in `postgresql-common` adds as a source:
+
+```sh
+sudo apt install postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+sudo apt install postgresql-18
+```
+
+On any other system, put the programs of Postgres 18 on the path.
 
 ## How it connects
 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
-- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
+- Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
 ## What a signed decision says
 
@@ -53,6 +68,8 @@ A competitor or an industry is filled from Naive's own web search. An assistant 
 ## What stays as given
 
 A worker keeps what it was deployed as, its reach never widens, and one that ended stays ended. A signing key keeps its holder and its public key. A raw source stays as it came, and one text is kept once. A time box ends after it starts. All four hold for a person too ([as-given.sql](./as-given.sql), held to a folder's rules by [as-given-test.ts](./as-given-test.ts)).
+
+The short brief of a hand-off stands on the hand-off itself, in `brief_text`, where a folder keeps a Markdown file beside it (EE-707). It is a part of the same version, so only somebody who may read the hand-off reads it, and erasing reaches it. Once the hand-off is claimed it stays as it was claimed ([handoff-brief-test.ts](./handoff-brief-test.ts)).
 
 ## Not built
 

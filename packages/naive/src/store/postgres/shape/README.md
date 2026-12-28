@@ -21,8 +21,8 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   event is never dated, because an event does not get a later version of itself, and a list and a computed
   record are not edited this way either. So a master type's table keeps one row per version, each holding
   its own period, and every other table keeps one row per record.
-- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads the tables of a business. It loads every one undated
-  today, so no table in a business has `during` yet. It is a step of its own and not inside `makeTables`, because
+- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads the tables of a business, a master
+  record type's dated and every other undated. It is a step of its own and not inside `makeTables`, because
   erasing a person has to vacuum these tables and the erase test's vacuum loop is frozen.
 - A later version of a master record does not overwrite the row. `datedCopyStatements` closes the period
   the version before it held on the day of the write and opens the new one from that day, so no date is
@@ -34,12 +34,14 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   started is not built: it needs a date on the write, which `version` has no field for.
 - An element asks the tables a question through `only` and `tally` in [`../records.ts`](../records.ts): a field
   with a column of its own can be matched and counted in the database, and a field kept whole in `rest` is
-  refused by name rather than searched for silently. Neither reads a dated table for a day, and a business has none
-  yet, so reading a record as it stood on an earlier date is not built.
+  refused by name rather than searched for silently. Both ask a dated table for the period that
+  covers today. Reading a record as it stood on
+  an earlier date is not built, though the rows are there for it: `during @> <date>`.
 
 Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. It reads the statements as
 text and starts no database.
 The tests that start a real Postgres are named below.
+The periods of a master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
