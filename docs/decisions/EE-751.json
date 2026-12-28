@@ -1,0 +1,30 @@
+{
+  "id": "EE-751",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: when the team plan changes, the pay plan waits, and it notices the change within a day.\n\nWhat the agents added, and Torian has not answered by itself: (1) The pay plan is process 7.5.1, and it notices because it looks every day. (2) A draft of the pay plan may lack a new role for up to a day. (3) No exception is added to the limit of 20 processes started by one change. (4) The agreed list of what starts each process loses this one start, and the test that holds the list changes with it. (5) EE-704 kept what the team plan starts, because its question did not name it. For the pay plan that no longer holds.\n\nNot built on main.",
+  "why": "Torian was asked on 2026-12-28 at 08:51Z, as number 51 of a list that says \"I recommend yes to all four\": \"adding a role would start 22 processes, two over the limit. May the pay plan wait here too? It would notice within a day.\" (cmsg_01TRojivaFzywKqAKrsycdv8TenGrjbkHDmrMQn9o6RpvF). At 14:37Z a later list said these questions \"are still open and less urgent\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-484",
+    "EE-704"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/fan-out.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-704.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change to the team plan starts the pay plan at once, or the limit of 20 gets an exception for it.",
+    "owner": "F-master"
+  }
+}
