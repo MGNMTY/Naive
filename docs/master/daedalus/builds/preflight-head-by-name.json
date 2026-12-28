@@ -24,7 +24,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-head-name-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "601ef7ba7cf37502453e6b73ccabc2eeb035541e",
     "frozen": [
       "packages/daedalus/scripts/preflight-head-name-test.ts"
     ],

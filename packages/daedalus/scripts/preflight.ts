@@ -358,7 +358,8 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
   const tree = join(dir, "tree");
   const run = Effect.gen(function* () {
     yield* git(root, ["worktree", "add", "--detach", "--quiet", tree, commit]);
-    if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", from.commit, "--", ...from.files]);
+    // `from.commit` may be a name such as HEAD, which inside the checkout means `commit`: it is resolved in `root` first.
+    if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", (yield* git(root, ["rev-parse", from.commit])).trim(), "--", ...from.files]);
     const link = yield* runProcess({ feature: "preflight", command: "ln", args: ["-s", join(root, "node_modules"), join(tree, "node_modules")] });
     if (link.status !== 0) return yield* new CannotRun({ message: `preflight: cannot link node_modules into ${tree}: ${link.stderr.trim()}` });
     const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree });
