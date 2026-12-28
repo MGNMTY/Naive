@@ -11,7 +11,6 @@ Implements the unified Rule Registry designed in `docs/master/daedalus/rule-regi
 - `sarif-test.ts`: holds the log to the clauses of the standard it names, one case each.
 - `sarif-advisory-test.ts`: an advisory rule that found something is a fail at `warning` in the log, though the dispatch calls its run ok.
 - `sarif-validator-test.ts`: runs Microsoft's validator (`@microsoft/sarif-multitool`, EE-735) on the log of the real registry as one extra reader beside our own tests. It refuses anything the validator reports at error or warning, checks that a planted fault is reported, and holds the notes we accept in `sarif-validator-notes.json`, each with its reason, a list that may only shrink (EE-409).
-||||||| baf3ccdf92
 - `rules-test.ts`: Unit tests covering zero `packages/naive` imports, schema and registry invariants, `ruleState` state table, lookup, dispatch refusal/exit handling, and `DaedalusKit` integration.
 
 ## Boundary

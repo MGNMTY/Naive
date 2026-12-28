@@ -807,7 +807,6 @@ export const steps: Step[] = [
   ["the SARIF log of Daedalus's rule runs: registry rules become the log's rules, a rule run is one result (pass at none, fail at error or warning), a rule that could not run is a notification, and the log is the same byte for byte (EE-730, EE-734, EE-735)", "node", ["packages/daedalus/src/rules/sarif-test.ts"]],
   ["an advisory rule that found something is a fail at warning in the SARIF log, as the dispatch really reports it (EE-730)", "node", ["packages/daedalus/src/rules/sarif-advisory-test.ts"]],
   ["Microsoft's validator reads the SARIF log of Daedalus's rule runs: nothing at error or warning, every note accepted by name with a reason on a list that only shrinks, and a planted fault is reported (EE-735)", "node", ["packages/daedalus/src/rules/sarif-validator-test.ts"]],
-||||||| baf3ccdf92
   ["the docs baselines, one file for each subject: each shard keeps its shrink-only rule", "node", ["packages/daedalus/src/checks/baseline-shards-test.ts"]],
   ["the vendor-fact and recommendation models: every config has a canary case, the design ones hold and the bug ones break (EE-394 to EE-397)", "node", ["packages/daedalus/src/testing/aspects-corpus-test.ts"]],
   ["the inherit model: every config has a canary case, the design one holds and the bug ones break (EE-371)", "node", ["packages/daedalus/src/testing/inherit-corpus-test.ts"]],
