@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-543"
+    "EE-543",
+    "EE-698"
   ],
-  "no_design": "It lets a program read what the agreed rule 8.2 of the Programs view already states, that an output's freshness is worked out from the versions it was made from, and touches no layer of the platform.",
+  "no_design": "It lets a program read what the agreed rule 8.2 of the Programs view already states, that an output's freshness is worked out from the versions it was made from, and touches no layer of the platform. The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
