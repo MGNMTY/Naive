@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
-    "EE-543"
+    "EE-543",
+    "EE-698"
   ],
-  "no_design": "The held draft keeps the statechart of section 8.13 of the Programs view and its model: held, then live on a yes or taken back on a no. What is new is only that the run asks when no task of the activity does. It touches no layer of the platform.",
+  "no_design": "The held draft keeps the statechart of section 8.13 of the Programs view and its model: held, then live on a yes or taken back on a no. What is new is only that the run asks when no task of the activity does. It touches no layer of the platform. The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
