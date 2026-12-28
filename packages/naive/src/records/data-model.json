@@ -7819,6 +7819,10 @@
       "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
     {
+      "path": "packages/naive/src/checks/registers-without-sources.json",
+      "reason": "The baseline of packages/naive/src/checks/check-document-sources.ts: the functions whose document register has no document-sources.json yet (EE-746). Naive's own, never a business's, and it may only shrink."
+    },
+    {
       "path": "packages/naive/src/checks/bare-tasks.json",
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
     },

@@ -149,7 +149,7 @@
       "view": "none",
       "standard": null,
       "status": "adopted",
-      "decision": null
+      "decision": "EE-746"
     },
     {
       "name": "eslint",

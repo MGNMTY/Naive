@@ -19,7 +19,7 @@
 //   - a source refuses programs, or is a picture with no text, and is not marked `by_hand`. Such a source is not got round:
 //     a person has to open it, and nothing here proves what it says. It is asked for once
 //     all the same, and if it does open its headings have to be there. Those entries may only shrink once a register is on main;
-//   - a register has no sources and is not named in WITHOUT, which may only shrink.
+//   - a register has no sources and is not named in registers-without-sources.json, which may only shrink.
 //
 // A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
 // merge queue and main open nothing, so a site that goes down turns no other change red.
@@ -37,6 +37,7 @@ import { runMain } from "../core/effect/run.ts";
 import { notRead, urlProblem } from "../engine/program/sources.ts";
 import { localDate, now } from "../platform/clock.ts";
 import { type Register, registersIn } from "./check-document-contents.ts";
+import without from "./registers-without-sources.json" with { type: "json" };
 import { plain, sourceText } from "./source-text.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
@@ -106,15 +107,22 @@ export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = Layer.effect(Opene
   };
 })).pipe(Layer.provide(FetchHttpClient.layer));
 
+/** The list of registers with no `document-sources.json` yet. */
+type Without = { readonly says: string; readonly functions: readonly string[] };
+const WITHOUT_AT = "packages/naive/src/checks/registers-without-sources.json";
 /** Registers with no `document-sources.json` yet. It may only shrink. */
-export const WITHOUT: readonly string[] = ["products", "strategy"];
+export const WITHOUT: Without["functions"] = without.functions;
+
+/** The functions that joined the list since the base. A base that has no such list is from before the check. Pure. */
+const joined = (before: Without | null, now: readonly string[]): readonly string[] =>
+  before === null ? [] : now.filter((f) => !before.functions.includes(f)).map((f) => `${f} joined ${WITHOUT_AT}, which may only shrink: note the headings found in the documents its register cites`);
 
 /** The functions whose register has no sources and is not on the list, and the ones on the list that have them by now. Pure. */
 export const unnoted = (registers: readonly { readonly function: string; readonly sources: Sources | null }[], without: readonly string[]): readonly string[] =>
   registers.flatMap((r) => {
     const listed = without.includes(r.function);
     if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each row what was read in the document it cites`];
-    if (r.sources !== null && listed) return [`${r.function} has its document-sources.json by now: take it out of WITHOUT in check-document-sources.ts`];
+    if (r.sources !== null && listed) return [`${r.function} has its document-sources.json by now: take it out of ${WITHOUT_AT}`];
     return [];
   });
 
@@ -247,6 +255,7 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
     ask.push(...toAsk(from, to));
   }
   findings.push(...unnoted(registers, WITHOUT));
+  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, WITHOUT));
   const reads = [...yield* readEntries(open), ...yield* Effect.forEach(ask, askEntry, { concurrency: 2 })];
   return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
 });
