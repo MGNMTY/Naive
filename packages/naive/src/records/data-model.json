@@ -2247,9 +2247,7 @@
       "function": null,
       "level": "method",
       "schema": "packages/naive/src/records/eval-suite.schema.json",
-      "paths": [
-        "packages/naive/test/evals/*.json"
-      ]
+      "paths": []
     },
     {
       "id": "process",
@@ -4450,7 +4448,7 @@
       "layer": "purpose",
       "function": "strategy",
       "level": "venture",
-      "data": "derived",
+      "data": "transactional",
       "schema": "packages/naive/src/records/competitor-signals.schema.json",
       "generator": "packages/naive/src/engine/generators/competitor-signals.ts",
       "kind": "record",
@@ -4612,7 +4610,7 @@
       "layer": "knowledge",
       "function": null,
       "level": "venture",
-      "data": "derived",
+      "data": "transactional",
       "schema": "packages/naive/src/records/reception.schema.json",
       "generator": "packages/naive/src/engine/generators/reception.ts",
       "kind": "record",
@@ -7724,6 +7722,10 @@
       "reason": "The files outside the router that still write to disk without the shared record writer, each with its reason, read by packages/naive/src/platform/check-direct-writes.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/functions/*/document-contents.json",
+      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
+    },
+    {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
       "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
@@ -7742,6 +7744,10 @@
     {
       "path": "packages/daedalus/src/checks/effect-foundation.json",
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
+    },
+    {
+      "path": "docs/master/removals.json",
+      "reason": "The old designs and old code still on main, each with the decision that replaced it and what still uses it, read by packages/daedalus/src/checks/check-removals.ts. The pull request that removes a thing takes its entry out. Repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
@@ -7790,6 +7796,10 @@
     {
       "path": "packages/naive/src/checks/program-places.json",
       "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/request-names.json",
+      "reason": "EE-609: by process, the requests a function still names in another way than after the record wanted and what it is about, a list that may only shrink, read by packages/naive/src/checks/check-request-names.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/unread-fields.json",

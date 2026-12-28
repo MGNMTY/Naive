@@ -1,0 +1,29 @@
+{
+  "id": "EE-693",
+  "date": "2026-12-23",
+  "decision": "Each permission says five things: which role, which records, whose records, what may be done with them, and until when. By default a founder sees the whole business; a manager sees the work records of the people under them; an employee sees their own records and what their job needs, and never their manager's hours; an investor, an accountant or a lawyer sees only what is shared with them, with an end date. The founder can change these for each business. Nobody sees another person's private space through the business. Ten rules go with it. (1) A business is transferred when both sides sign, with 7 days to cancel; the old owner's private space stays with them, the new owner reconnects the outside accounts, and digital workers pause. (2) One offering is transferred by the same steps, and only its records move. (3) Managing people is separate from transferring or closing the business, which stays with the owner. (4) The last owner cannot leave without handing over. (5) The founder chooses which acts need both founders. (6) Pay, health and complaints need a permission of their own, and a complaint about the founder goes to somebody else. (7) A founder names a stand-in, with limits. (8) When somebody leaves, their open decisions go to the founder, and their past work keeps their name. (9) There is a list of who can see what, with its history and a regular review, and employees can see who sees their records. (10) Owning a share of the business opens nothing by itself. Not built on main.",
+  "why": "Torian was asked on 2026-12-23 at 09:45Z about people and access: \"Do you agree with the defaults and all ten?\" (cmsg_01TRojivaFzywKqAKrsycdv88WdTMxm2aj7ty4cXKxJ1b4). At 09:48Z Torian answered: \"Yes, I agree. Also, in this run, make sure you're checking to see if this is something that we should utilize a vendor for or not.\" (cmsg_01TRojivaFzywKqAKrsycdv8CMZneMCbZL2Ri9KZqsm4DU). The question about a vendor was about keeping hours, as Torian said at 09:51Z: \"I was talking about for keeping hours, not for deciding who may see what.\" (cmsg_01TRojivaFzywKqAKrsycdv8WetCTwLrZtNxT4DXXNP1yn). Its answer is EE-695. That Naive uses no vendor to decide who may see what was the agents' recommendation, and Torian did not decide it. Later answers settle parts of it further: who sees a complaint about a founder (EE-652), which records are private (EE-653) and a colleague's change that waits for a yes (EE-650). The agreement had no record until 2026-12-27.",
+  "status": "in-force",
+  "related": [
+    "EE-308",
+    "EE-309",
+    "EE-650",
+    "EE-652",
+    "EE-653",
+    "EE-676",
+    "EE-694"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody sees or does something in a business that no permission gives them, or one of the ten rules does not hold.",
+    "owner": "F-master"
+  }
+}

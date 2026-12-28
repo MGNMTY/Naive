@@ -1,0 +1,23 @@
+{
+  "id": "EE-650",
+  "date": "2026-12-27",
+  "decision": "When somebody may write a kind of record and not approve it, and an AI's change to that kind waits for a yes, their change waits too, until somebody who may approve it says yes. A contract is the case Torian was asked about. The agents apply it to every kind of record whose changes by an AI wait because of what the record is, such as a payment. Where a business left such a kind of decision to Naive, a colleague's change counts at once as well. Somebody who may approve the kind does not wait. Proposed, and not agreed by Torian: a colleague cannot take back such a record either. Not built.",
+  "why": "Torian was asked on 2026-12-27 as number 23 of a list: \"Colleagues: if someone may write contracts but not approve them, should their changes wait for someone who may?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z he answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). Until now only an AI's change waited, and a person's was saved at once, on files and on Postgres. It matters once a business has a second person. The repair for Postgres waits for the storage work it stands on. The files have no such rule yet.",
+  "status": "in-force",
+  "related": [
+    "EE-542"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change to a contract that counts though nobody who may approve contracts wrote it or said yes to it.",
+    "owner": "F-master"
+  }
+}

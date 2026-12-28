@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-8-it-apqc-8-0/README.md",
+  "anchor": "2e8fc7afb781e393",
+  "owner": "F-master",
+  "text": "| 2 | open | not built (owner F-master): an approved change request is not checked again when the configuration item it changes is retired; decided: the change is marked for a second look before its release starts (EE-615) |"
+}
