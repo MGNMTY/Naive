@@ -1,0 +1,31 @@
+{
+  "id": "EE-744",
+  "date": "2026-12-28",
+  "decision": "The order of the waiting line: what is ready goes first, then rank, then the lower number.\n\nWhat Torian agreed: a pull request whose decisions and plan are on main and whose base has merged goes first. Rank and the lower number only break ties among those. This changes point (4) of EE-742, where rank alone ordered the line. How rank is worked out stays as it is.\n\nWhat the agents added, and Torian has not answered by itself: (1) The pull requests that are not ready follow, in the same order of rank and lower number. (2) The line says what each of them waits on. (3) A pull request also counts as ready only when its required checks and the verifier have passed on its head, it is no draft, it carries no `hold` label and it has no conflict with main. (4) The order kept by hand stays until the command is on main and has been compared with it.\n\nNot built on main: the command that prints the line.",
+  "why": "On 2026-12-28 at 09:18Z the agent asked on a card: \"Decide what orders the waiting line, since rank alone barely does\". The card gave the reason: \"What holds a pull request back tonight is a missing decision or plan on main, not its rank.\" (cmsg_01TRojivaFzywKqAKrsycdv8VhXhZFX9YwE1gTDgZnG6fC). At 09:19Z Torian chose \"Ready first, then rank, then age\" (cmsg_01TRojivaFzywKqAKrsycdv8PNviFQqgQyn8XfbAzpeetr). The card says of that option: \"A pull request whose decisions and plan are on main and whose base has merged goes first; rank and the lower number only break ties among those.\" The other two options were to keep rank as agreed and to count direct dependents only.",
+  "status": "in-force",
+  "related": [
+    "EE-661",
+    "EE-736",
+    "EE-742"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-742.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The line puts a pull request that still waits for a decision, a plan line or its base ahead of one that is ready, or orders by rank alone.",
+    "owner": "F-master"
+  }
+}
