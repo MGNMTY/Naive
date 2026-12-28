@@ -1,6 +1,6 @@
 // What to show of a check that failed. A check that says what is wrong in its own words, without the word FAIL, is still shown.
 
-const PASSED = /^\s*(pass|warn|ok)\b/, NAMED = /FAIL|✗|error|Error|not /;
+const PASSED = /^\s*((pass|warn|ok)\b|# Subtest)/, NAMED = /FAIL|✗|error|Error|not /;
 
 /** At most `most` lines of what a failed check printed: what it says beside its passes, and where that is too long the lines that name a failure. Pure. */
 export function failedLines(output: string, most: number): string[] {

@@ -84,6 +84,7 @@ export const GATES: readonly Gate[] = [
   { name: "the build is ready", settles: "preflight", live: false, againstMain: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
   { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
   { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c)) },
+  { name: "no new open question and no new not-built line", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/src/checks/check-only-shrinks.ts", ...range(c)) },
   { name: "lists that only shrink", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
   { name: "the open build's claim", settles: "preflight", live: true, command: (c) => (c.openBuild ? node("packages/daedalus/scripts/preflight.ts", ...range(c), "--claims", ...(c.hold === true ? ["--hold"] : [])) : null) },
   { name: "the open build can be claimed", settles: "preflight", live: true,

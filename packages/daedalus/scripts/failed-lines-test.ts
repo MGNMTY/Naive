@@ -5,7 +5,7 @@ import { failedLines } from "./failed-lines.ts";
 const many = (n: number, word: string): string => Array.from({ length: n }, (_, i) => `${word} ${i}`).join("\n");
 
 test("a finding in the check's own words is shown, and what passed is not", () =>
-  assert.deepEqual(failedLines("pass  one\n  warn  two\nmodels/a.cfg: no view names it\nok 3 - three\n", 12), ["models/a.cfg: no view names it"]));
+  assert.deepEqual(failedLines("pass  one\n  warn  two\nmodels/a.cfg: no view names it\n# Subtest: it does not start\nok 3 - it does not start\n", 12), ["models/a.cfg: no view names it"]));
 test("where there is too much to show, the lines that name a failure are", () =>
   assert.deepEqual(failedLines(`${many(20, "line")}\nFAIL  the rule\n${many(20, "more")}`, 12), ["FAIL  the rule"]));
 test("too much to show and nothing named: the last lines", () =>
