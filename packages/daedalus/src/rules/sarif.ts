@@ -4,11 +4,17 @@
 import type { Invocation, Log, Notification, ReportingConfiguration, Result } from "sarif";
 import { SarifBuilder, SarifResultBuilder, SarifRuleBuilder, SarifRunBuilder } from "node-sarif-builder";
 import { Refused } from "../../../effect-base/src/errors.ts";
-import type { RuleRunReport } from "./dispatch.ts";
+import type { Located, RuleRunReport } from "./dispatch.ts";
 import type { Rule, Severity } from "./schema.ts";
 
 /** The key, in a result's property bag, that says the result stands for a whole rule run and not for one located finding. */
 export const WHOLE_RUN = "wholeRun";
+
+/** The rules whose runner hands over its findings one by one. Every other rule is listed in sarif-whole-run.json. */
+export const LOCATED: ReadonlySet<string> = new Set(["daedalus:config-manifest"]);
+
+/** The base every file address in the log is relative to: the top of the repository (SARIF 3.4.4). */
+const SRCROOT = "SRCROOT";
 
 /** Where to learn about the tool (SARIF 3.19.17): the repository address in packages/daedalus/package.json, at Daedalus's folder. */
 export const INFORMATION_URI = "https://github.com/MGNMTY/Naive/tree/main/packages/daedalus";
@@ -32,6 +38,18 @@ const refuse = (id: string, why: string): never => {
   throw new Refused({ rule: "daedalus:rule-registry", message: `rule ${id} ${why}, so the log cannot name it` });
 };
 
+/** A finding whose file is a plain path inside the repository and whose line is a whole number from 1 up, or a refusal. */
+const placed = (id: string, found: Located): Located => {
+  const { file, line } = found;
+  if (file !== undefined && (file === "" || file.startsWith("/") || file.includes("\\") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(file) || file.split("/").includes(".."))) {
+    return refuse(id, `gave a finding in ${JSON.stringify(file)}, which is not a path inside the repository`);
+  }
+  if (line !== undefined && (file === undefined || !Number.isInteger(line) || line < 1)) {
+    return refuse(id, file === undefined ? "gave a finding with a line and no file" : `gave a finding at line ${line}, which is not a whole number from 1 up`);
+  }
+  return found;
+};
+
 /**
  * The log of one run of Daedalus's rules. `reports` are the runs that finished, in the order they ran;
  * `rules` is the registry they were run from. A rule with no report has no result. A report for a rule the
@@ -52,17 +70,27 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
 
   for (const report of reports) {
     const ruleIndex = indexFor(report.id);
-    const level: Result.level = report.ok ? "none" : failLevel(report.severity);
-    const built = new SarifResultBuilder().initSimple({ level, messageText: report.summary, ruleId: report.id });
-    built.result.kind = report.ok ? "pass" : "fail";
-    built.result.ruleIndex = ruleIndex;
-    built.result.properties = {
-      [WHOLE_RUN]: true,
-      findingsCount: report.findingsCount,
-      lands: report.lands,
-      ...(report.baseline === null ? {} : { baseline: report.baseline }),
+    const add = (kind: Result.kind, level: Result.level, text: string, properties: Result["properties"], at?: Located): void => {
+      const built = new SarifResultBuilder().initSimple({ level, messageText: text, ruleId: report.id });
+      built.result.kind = kind;
+      built.result.ruleIndex = ruleIndex;
+      built.result.properties = properties;
+      if (at?.file !== undefined) {
+        built.setLocationArtifactUri({ uri: at.file, uriBaseId: SRCROOT });
+        if (at.line !== undefined) built.setLocationRegion({ startLine: at.line });
+      }
+      run.addResult(built);
     };
-    run.addResult(built);
+    const facts = { findingsCount: report.findingsCount, lands: report.lands, ...(report.baseline === null ? {} : { baseline: report.baseline }) };
+    if (report.findings === undefined) {
+      // An advisory rule that found something is still `ok` to the dispatch; its exit code says what it found.
+      const failed = !report.ok || report.exitCode !== 0;
+      add(failed ? "fail" : "pass", failed ? failLevel(report.severity) : "none", report.summary, { [WHOLE_RUN]: true, ...facts });
+    } else if (report.findings.length === 0) {
+      add("pass", "none", report.summary, facts);
+    } else {
+      for (const found of report.findings) add("fail", failLevel(report.severity), found.message, { lands: report.lands }, placed(report.id, found));
+    }
   }
 
   const couldNotRun = options.couldNotRun ?? [];

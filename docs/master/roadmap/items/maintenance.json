@@ -148,7 +148,8 @@
     "removals-inventory",
     "records-and-documents",
     "sarif-rule-runs",
-    "sarif-validator-check"
+    "sarif-validator-check",
+    "sarif-located-findings"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

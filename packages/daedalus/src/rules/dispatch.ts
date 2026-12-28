@@ -6,6 +6,13 @@ import { runProcess } from "../../../effect-base/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
 
+/** One thing a rule found, said where it is: a message, the file it is in as a path inside the repository, and its line. */
+export interface Located {
+  readonly message: string;
+  readonly file?: string;
+  readonly line?: number;
+}
+
 export interface RuleRunReport {
   readonly id: string;
   readonly ok: boolean;
@@ -17,6 +24,8 @@ export interface RuleRunReport {
   readonly summary: string;
   readonly output: string;
   readonly daedalusVersion?: string | null;
+  /** The findings one by one, when the rule's runner hands them over. Absent for a rule that only says pass or fail. */
+  readonly findings?: readonly Located[];
 }
 
 export interface InProcessResult {
@@ -25,6 +34,7 @@ export interface InProcessResult {
   readonly summary: string;
   readonly output: string;
   readonly daedalusVersion?: string | null;
+  readonly findings?: readonly Located[];
 }
 
 export type InProcessRuleRunner = (root: string) => Effect.Effect<InProcessResult, CannotRun | Refused>;
@@ -75,6 +85,7 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
       summary: res.summary,
       output: res.output,
       ...(res.daedalusVersion !== undefined ? { daedalusVersion: res.daedalusVersion } : {}),
+      ...(res.findings !== undefined ? { findings: res.findings } : {}),
     };
   }
 

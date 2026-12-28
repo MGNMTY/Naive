@@ -44,7 +44,7 @@
   "acceptance": [
    "packages/daedalus/src/rules/sarif-findings-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "9b87ee99ca2fdcd6a121330b6fe25f98f936bedf",
   "frozen": [
    "packages/daedalus/src/rules/sarif-findings-test.ts"
   ],
