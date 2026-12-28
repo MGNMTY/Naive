@@ -142,7 +142,8 @@ const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): bo
 /**
  * The unordered writers among the programs one action starts. A program is declared to run after another in two ways: its
  * record-state trigger names a record type the other writes, or its `requires` names the other, directly or through
- * programs between. A read declares no order. Pure.
+ * programs between. A trigger declares it whether or not a person acts between, because the write wakes it either way. A
+ * read declares no order. Pure.
  */
 export const unorderedWriters = (programs: AsWritten, started: readonly string[]): Race[] => {
   const writers = new Map<string, string[]>();
@@ -152,7 +153,7 @@ export const unorderedWriters = (programs: AsWritten, started: readonly string[]
   const required = reacher(new Map([...programs].map(([id, p]) => [id, p.after])));
   const then = new Map(started.map((id) => [id, new Set<string>()]));
   for (const id of started) for (const before of required([id])) if (before !== id) then.get(before)?.add(id);
-  for (const e of startEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
+  for (const e of causeEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
   const later = reacher(then);
   const after = new Map(started.map((id) => [id, new Set(later([id]))]));
   return shared.flatMap(([record, ids]) => ids.flatMap((a, i) => ids.slice(i + 1).flatMap((b): Race[] =>
