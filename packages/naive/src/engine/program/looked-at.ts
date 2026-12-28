@@ -78,12 +78,18 @@ export const checkedIn = (guards: readonly Guard[], facts: Facts, place: string,
   return { checks: [...checks.values()], until: [...until] };
 };
 
-/** Why the work would still wait once this record is there, for a guard that stops at this record and not at another one. Null when it would not. */
-export const stillWaits = (guards: readonly Guard[], facts: Facts, place: string, others: readonly string[], rec: Rec): Holds | null => {
+/**
+ * Why the work would still wait once this record is there, for a guard that stops at this record and not at another one,
+ * with the fields of it that hold the work. Null when it would not, or when what is missing then is another record.
+ */
+export const stillWaits = (guards: readonly Guard[], facts: Facts, place: string, others: readonly string[], rec: Rec, wants: (_g: Guard, _then: Facts) => readonly { readonly place: string; readonly id: string | null; readonly checks: readonly Checked[] }[]): (Holds & { readonly short: readonly string[] }) | null => {
   const then: Facts = { ...facts, records: new Map([...facts.records, [place, [...(facts.records.get(place) ?? []).filter((r) => r.id !== rec.id), rec]]]) };
   for (const g of guards) {
     const no = asked(g, then, new Map(others.map((o) => [o, {}] as const)));
-    if (no?.at?.place === place) return no;
+    if (no?.at?.place !== place) continue;
+    const left = wants(g, then), of = left.filter((w) => w.place === place && w.id === rec.id);
+    if (left.length && !of.length) continue;
+    return { ...no, short: [...new Set([...of.flatMap((w) => w.checks.map((x) => x.field)), ...(no.at.field === null || no.at.field === "id" ? [] : [no.at.field])])] };
   }
   return null;
 };

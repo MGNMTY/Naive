@@ -94,7 +94,7 @@ export type Behind = {
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
 /** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
-export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean };
+export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; /** The places it reads that nobody is asked about (`unasked`). */ readonly unasked?: readonly string[] };
 /**
  * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
  * an optional input missing), which grades the run lower (B16 section 5).
@@ -135,7 +135,15 @@ export const both = (...guards: readonly Guard[]): Guard => ({
   needs: [...new Set(guards.flatMap((g) => g.needs ?? []))],
   lacks: (f) => guards.filter((g) => !g.holds(f)).map((g) => lackOf(g, f)).join(", and "),
   holds: (f) => guards.every((g) => g.holds(f)),
+  // One guard that needs a type is enough for a person to be asked about it.
+  unasked: [...new Set(guards.flatMap((g) => g.unasked ?? []))].filter((at) => guards.every((g) => !g.reads.includes(at) || g.unasked?.includes(at))),
 });
+
+/**
+ * The same guard, but nobody is asked for a record of these types. A write of one still wakes the work. For work that goes
+ * on without them, as one that looks whether a tool is connected and has an answer for when it is not. Pure.
+ */
+export const unasked = (g: Guard, ...types: readonly RecordHandle[]): Guard => ({ ...g, unasked: [...new Set([...g.unasked ?? [], ...types.map(placeOf)])] });
 
 /**
  * The check that passes when at least `least` records of the type exist and `problem` finds nothing wrong with any of

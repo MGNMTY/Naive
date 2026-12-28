@@ -9,14 +9,14 @@ import type { OpenRun } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
 import { Keeper } from "./keeper.ts";
-import { plainOf, type StateAsk, theirs, toolId, toolText } from "./lacks.ts";
-import { bothCheck, type Checks } from "./looked-at.ts";
+import { fieldsOf, plainOf, type StateAsk, theirs, toolId, toolText } from "./lacks.ts";
+import { bothCheck, standIn, type Checks } from "./looked-at.ts";
 import { readProgramFacts } from "./read-facts.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
 /** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
 export type Asked =
-  | (Omit<Extract<Question, { kind: "confirm" }>, "records"> & { readonly record: AskedRecord })
+  | (Omit<Extract<Question, { kind: "confirm" }>, "records"> & { readonly record: AskedRecord; /** Fields that are taken though the question doesn't name them: any the record may have, on a question about one that is missing. */ readonly may?: readonly string[] })
   | Extract<Question, { kind: "retry" }>;
 /** On a question about something a run lacks: which processes' activities wait on it, and the day a person said they do not have it yet. */
 export type Lacking = { readonly waits: readonly string[]; readonly later: string | null; readonly tool: boolean; /** Whether nobody here can do anything about it, so it is told and not asked. */ readonly told?: true; /** The one question about a missing record this belongs to. */ readonly state?: Wanted; /** Whether the record is there and only lacks something. */ readonly there?: true };
@@ -45,11 +45,20 @@ const saysOf = (s: StateAsk): string => {
   const named = ["title", "name", "statement", "who"].map((k) => s.value[k]).find((v): v is string => typeof v === "string");
   return `The ${type} ${named === undefined ? s.there : `"${named}" (${s.there})`} is there, and does not say yet what the waiting work needs.`;
 };
-const checked = (s: Checks): readonly string[] => (s.checks ?? []).map((x) => x.field);
+/** What a state the waiting work wants asks of the record besides, by its schema, for the first value that would do. Pure. */
+const alsoNeeds = (s: StateAsk, asks: Checks): readonly string[] => {
+  const fields = fieldsOf(s.schema), was: Readonly<Record<string, unknown>> = { ...Object.fromEntries(s.fill.map((k) => [k, standIn(fields[k])])), id: "x", ...s.value };
+  const lacks = (value: Readonly<Record<string, unknown>>): readonly string[] => faults(s.schema, value).flatMap((f) => /^\(root\): '(.+)' is a required property$/.exec(f)?.[1] ?? []);
+  const with_ = { ...was, ...Object.fromEntries((asks.checks ?? []).map((x) => [x.field, x.has?.[0] ?? standIn(fields[x.field])])) }, before = lacks(was);
+  return lacks(with_).filter((k) => k !== "venture" && !before.includes(k));
+};
+const checked = (s: StateAsk, asks: Checks): readonly string[] => [...(asks.checks ?? []).map((x) => x.field), ...alsoNeeds(s, asks)];
+const listOf = (words: readonly string[]): string => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)!}`);
 /** What the waiting work wants of a missing record besides that it is there, or nothing (./looked-at.ts). */
-const goesOnOnce = (s: Checks): string => [
-  ...(s.until?.length ? [` The work that waits goes on once ${s.until.join(", and once ")}.`] : []),
-  ...(s.checks ?? []).flatMap((x) => (x.has ? [` Its ${x.field} has to be ${x.has.join(" or ")}.`] : [])),
+const goesOnOnce = (s: StateAsk, asks: Checks): string => [
+  ...(asks.until?.length ? [` The work that waits goes on once ${asks.until.join(", and once ")}.`] : []),
+  ...(asks.checks ?? []).flatMap((x) => (x.has ? [` Its ${x.field} has to be ${x.has.join(" or ")}.`] : [])),
+  ...(alsoNeeds(s, asks).length ? [` For that it also needs ${listOf(alsoNeeds(s, asks))}.`] : []),
 ].join("");
 
 /** One question about a missing record: what every run that shares it checks in it, and those runs' own asks. One about a record that is there is one run's own. */
@@ -88,9 +97,10 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
       for (const s of q.records) {
         const w = wanted.find((x) => x.of.has(s)), had = out.findIndex((x) => w !== undefined && x.lacks?.state === w), first = out[had];
         if (!w) continue;
-        const fill = [...s.fill, ...checked(w.asks)], text = `${saysOf(s)}${goesOnOnce(w.asks)}`;
+        const more = checked(s, w.asks), fill = [...new Set([...s.fill, ...more])], text = `${saysOf(s)}${goesOnOnce(s, w.asks)}`;
         const own: OpenQuestion = { ...at, code: codeOf([r.id, s.place, s.value, s.back ?? null]), lacks: { waits: s.waits, later: s.later ?? null, tool: false, state: w, ...(s.there ? { there: true as const } : {}) },
-          asks: { kind: "confirm", text, type: s.type, schema: s.schema, fill, ...(w.asks.checks ? { mayFill: checked(w.asks) } : {}), why: false, record: { id: s.place, value: s.value, ...back(s) } } };
+          asks: { kind: "confirm", text, type: s.type, schema: s.schema, fill, ...(w.asks.checks ? { mayFill: more.filter((k) => !s.fill.includes(k)) } : {}), may: Object.keys(fieldsOf(s.schema)).filter((k) => k !== "id" && k !== "venture"), why: false,
+            record: { id: s.place, value: s.value, ...back(s), ...(s.gave?.length ? { gave: s.gave } : {}) } } };
         // Several runs may wait on one record. It is asked for once, and the question names all of them and keeps each one's own.
         if (first?.lacks) out[had] = { ...first, lacks: { ...first.lacks, later: first.lacks.later ?? s.later ?? null, waits: [...new Set([...first.lacks.waits, ...s.waits])] }, also: [...(first.also ?? []), own] };
         else out.push(own);
@@ -164,9 +174,12 @@ const faults = (schema: string | null, value: unknown): readonly string[] => {
 export const fillOf = (q: Extract<Asked, { kind: "confirm" }>, changes: readonly Change[]): { readonly fill: Readonly<Record<string, unknown>> } | { readonly why: string } => {
   let value: Readonly<Record<string, unknown>> = q.record.value;
   const before = faults(q.schema, value), fields = new Set<string>(), undone = new Set<string>();
-  for (const path of new Set(changes.map(([at]) => at))) {
+  // What only stands beside another change, such as a state that needs more of the record, is tried again after that one.
+  let left = [...new Set(changes.map(([at]) => at))], again: string[] = [], first: string | null = null;
+  while (left.length) {
+    const path = left.shift()!;
     const keys = path.split("."), words = changes.filter(([at]) => at === path).map(([, t]) => t), last = words.at(-1)!, one = words.length === 1 ? last : null;
-    if (!q.fill.includes(keys[0]!)) return { why: q.fill.length ? `${keys[0]} is not asked for here. You may fill in ${q.fill.join(", ")}` : `Nothing is to be filled in here, so ${keys[0]} is not taken` };
+    if (!q.fill.includes(keys[0]!) && !q.may?.includes(keys[0]!)) return { why: q.fill.length ? `${keys[0]} is not asked for here. You may fill in ${q.fill.join(", ")}` : `Nothing is to be filled in here, so ${keys[0]} is not taken` };
     if (one === "" && keys.length === 1 && q.record.gave?.includes(path)) { undone.add(path); continue; }
     if (one === "" && keys.length === 1) return { why: `${path} needs something after the =` };
     const read = jsonOf(last), alone = [...(read === undefined ? [] : [read]), last], meant = typeof read === "object" && read !== null ? read : last;
@@ -182,10 +195,11 @@ export const fillOf = (q: Extract<Asked, { kind: "confirm" }>, changes: readonly
       if (next === words || (one !== null && Array.isArray(next) && next !== read && why.endsWith("'array'"))) why = says;
       else if (next === undefined || next === meant) { if (one === null && says.endsWith("'array'")) said = words.join(", "); else why = says; }
     }
-    if (!taken) return { why: `${path} cannot be ${said || "left out"}: ${why}` };
-    value = taken;
-    fields.add(keys[0]!);
+    if (taken) { value = taken; fields.add(keys[0]!); if (again.length) { left = [...left, ...again]; again = []; first = null; } continue; }
+    again.push(path);
+    first ??= `${path} cannot be ${said || "left out"}: ${why}`;
   }
+  if (first !== null) return { why: first };
   return { fill: Object.fromEntries([...[...undone].map((k) => [k, null] as const), ...[...fields].map((k) => [k, value[k]] as const)]) };
 };
 const jsonOf = (text: string): unknown => { try { return JSON.parse(text) as unknown; } catch { return undefined; } };

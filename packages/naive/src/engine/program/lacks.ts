@@ -42,6 +42,8 @@ export type StateAsk = {
   readonly later?: string;
   /** Why their last answer was not taken. */
   readonly back?: string;
+  /** The fields they gave with it, which they may take back. */
+  readonly gave?: readonly string[];
 };
 /** One tool a person is asked about: which, why it is not usable, and the activities that wait. */
 export type ToolAsk = { readonly lack: ToolLack; /** How many times a person said it was seen to, so each time it is asked about is its own question. */ readonly seen: number; readonly waits: readonly string[]; readonly later?: string; readonly back?: string };
@@ -97,11 +99,14 @@ export const meaningOf = (schema: string | null, field: string): string | null =
 
 /** Fields a record may take its id from. A person's name is never one, because an id is not erased with its record. */
 const NAMES = ["title", "name", "who"] as const;
-/** The record a person's words make, with an id worked out from its name, or from its type where it has none. Pure. */
-export const recordFrom = (ask: Pick<StateAsk, "type" | "schema" | "value">, fill: Readonly<Record<string, unknown>>, only: string | null): { readonly id: string; readonly value: Readonly<Record<string, unknown>> } => {
+/** The record a person's words make, with an id worked out from its name, or from its type where it has none. One of `there` keeps its id, so the new one is numbered on. Pure. */
+export const recordFrom = (ask: Pick<StateAsk, "type" | "schema" | "value">, fill: Readonly<Record<string, unknown>>, only: string | null, there: readonly string[] = []): { readonly id: string; readonly value: Readonly<Record<string, unknown>> } => {
   const s = (ask.schema === null ? {} : readSchema(ask.schema)) as Shape, value = { ...ask.value, ...fill };
   const named = NAMES.map((k) => (value as Record<string, unknown>)[k]).find((v): v is string => typeof v === "string");
-  const id = only ?? ((named ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "") || `${ask.type}-1`);
+  const first = only ?? ((named ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "") || `${ask.type}-1`), numbered = /^(.*)-(\d+)$/.exec(first);
+  const [stem, from] = named === undefined && numbered ? [numbered[1]!, Number(numbered[2])] : [first, 1], taken = new Set(there);
+  let id = first;
+  for (let n = from + 1; only === null && taken.has(id); n++) id = `${stem}-${n}`;
   return { id, value: { ...(s.properties?.["id"] ? { id } : {}), ...value } };
 };
 

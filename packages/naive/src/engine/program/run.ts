@@ -299,6 +299,10 @@ type Carried = {
   waits: Map<string, number>;
   /** What a person gave with a yes that was not taken, by task and record, with the record as they saw it and who gave each field. */
   given: Map<string, { readonly was: Readonly<Record<string, unknown>>; readonly fill: Readonly<Record<string, unknown>>; readonly from: Readonly<Record<string, string>> }>;
+  /** The fields a person's answer about a missing record was sent back for, by the record's place. */
+  short: Map<string, ReadonlySet<string>>;
+  /** The fields they took back from an answer about a missing record, by the record's place. */
+  tookBack: Map<string, ReadonlySet<string>>;
   /** What a person said of a missing record that would leave the work waiting, by the record, so it is sent back only once. */
   wouldWait: Map<string, string>;
   /** Why a person's last yes to a record was not taken, by task and record, until one is. */
@@ -472,7 +476,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), short: new Map(), tookBack: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, shorts = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
@@ -1406,15 +1410,18 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return JSON.stringify({ process: p.id, version, ...t, lines: c.lines } satisfies RunTrace);
   });
 
-  /** The places a person answered for with words the work still waits on, and stood by. */
-  const settledAs = new Set<string>();
+  /** The places this process writes records of itself. What work waits for there is never a person's to say. */
+  const ownMade: ReadonlySet<string> = new Set(suppliesOf(p).makes ?? []);
+  /** The places a person answered for with words the work still waits on, and stood by, each with the fields they were shown then. Another record of the place counts as one. */
+  const settledAs = new Map<string, Set<string>>(), ANOTHER = "another record";
+  const stoodBy = ({ place, id, checks }: Want): boolean => { const shown = settledAs.get(place); return shown !== undefined && (id === null ? shown.has(ANOTHER) : checks.every((x) => shown.has(x.field))); };
   /**
    * The records the closed activities wait on that only a person can give, each with one request through the door that
    * names every element that waits (RL-1, RL-3). One this program makes itself, another process can make now, or a draft of which waits for a person, is not asked for.
    */
   const missingRecords = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts) {
     const waits = new Map<string, string[]>(), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
-    for (const [id, g] of closed) for (const at of new Set(g.reads)) if (!own.has(at) && !(facts.records.get(at) ?? []).length) waits.set(at, [...waits.get(at) ?? [], id]);
+    for (const [id, g] of closed) for (const at of new Set(g.reads)) if (!own.has(at) && !g.unasked?.includes(at) && !(facts.records.get(at) ?? []).length) waits.set(at, [...waits.get(at) ?? [], id]);
     if (!waits.size) return [];
     return yield* Activity.make({
       name: `lacks/${lacks++}`, success: Schema.Array(Schema.Struct({ place: Schema.String, waits: Schema.Array(Schema.String) })), error: Schema.String,
@@ -1437,12 +1444,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const wanted = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts, missing: readonly Missing[]) {
     const first = new Set(missing.map((m) => m.place)), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
     const blanks = new Map<string, Blank | null>();
-    const blankOf = (place: string): Blank | null => {
-      if (settledAs.has(place) || (!(facts.records.get(place) ?? []).length && !first.has(place))) return null;
+    const blankOf = (g: Guard) => (place: string): Blank | null => {
+      if (g.unasked?.includes(place) || (!(facts.records.get(place) ?? []).length && !first.has(place))) return null;
       if (!blanks.has(place)) { const s = stateOf(place); blanks.set(place, s.schema === null ? null : { fill: s.fill, value: s.value, fields: fieldsOf(s.schema) }); }
       return blanks.get(place)!;
     };
-    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf).map((want) => ({ id, want })));
+    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g)).filter((want) => !stoodBy(want)).map((want) => ({ id, want })));
     const beside = all.filter(({ want }) => !first.has(want.place));
     if (!all.length) return missing;
     const now = !beside.length ? { made: [], drafts: [] } : yield* Activity.make({
@@ -1478,11 +1485,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const n = (c.waits.get("lacks") ?? 0) + 1, wait = confirmName("lacks", n);
     c.waits.set("lacks", n);
     const titles = (ids: Iterable<string>): string[] => [...ids].map((id) => p.activities[id]!.title), of = (id: string) => ({ ...(c.later.has(id) ? { later: c.later.get(id)! } : {}), ...(c.back.has(`lacks/${id}`) ? { back: c.back.get(`lacks/${id}`)! } : {}) });
+    /** What a guard wants of the records a person may say something about, once these are there. */
+    const wantsFrom = (g: Guard, then: Facts): readonly Want[] => wantsOf(g, then, (place) => { const s = stateOf(place); return s.schema === null || ownMade.has(place) || g.unasked?.includes(place) ? null : { fill: s.fill, value: s.value, fields: fieldsOf(s.schema) }; });
     const guards = (waits: readonly string[]) => waits.map((id) => p.activities[id]!.entry), others = (place: string) => missing.map((m) => m.place).filter((x) => x !== place);
     const records = missing.map(({ place, waits, there, wants = [] }): StateAsk => {
       const s = stateOf(place), was = there ? facts.records.get(place)?.find((r) => r.id === there)?.value ?? {} : s.value, value = { ...was, ...c.given.get(`lacks/${place}`)?.fill };
-      const at = there === undefined && !wants.length ? checkedIn(guards(waits), facts, place, others(place), value, s.fill, fieldsOf(s.schema)) : merged(wants);
-      return { ...s, value, waits: titles(waits), ...(there === undefined ? {} : { there }), ...(there ? { fill: [] } : {}), ...(at.checks.length ? { checks: at.checks } : {}), ...(at.until.length ? { until: at.until } : {}), ...of(place) };
+      // What the last answer was sent back for is named, wherever it was found.
+      const short = [...c.short.get(place) ?? []].filter((k) => !s.fill.includes(k)).map((field): Checked => ({ field }));
+      const found = there === undefined && !wants.length ? checkedIn(guards(waits), facts, place, others(place), value, s.fill, fieldsOf(s.schema)) : merged(wants), at = { ...found, checks: [...found.checks, ...short.filter((x) => !found.checks.some((y) => y.field === x.field))] };
+      return { ...s, value, waits: titles(waits), ...(there === undefined ? {} : { there }), ...(there ? { fill: [] } : {}), ...(c.given.has(`lacks/${place}`) ? { gave: Object.keys(c.given.get(`lacks/${place}`)!.fill) } : {}), ...(at.checks.length ? { checks: at.checks } : {}), ...(at.until.length ? { until: at.until } : {}), ...of(place) };
     });
     const lacking = [...c.tools.values()].map(({ lack, held }): ToolAsk => ({ lack, seen: c.seenTo.get(toolId(lack.tool)) ?? 0, waits: titles(held), ...of(toolId(lack.tool)) }));
     c.lines.push({ activity: missing[0]?.waits[0] ?? [...[...c.tools.values()][0]?.held ?? []][0] ?? p.id, state: "waiting", wait, question: { kind: "lacks", records, tools: lacking }, note: `waits on a person for ${[...records.map((r) => r.place), ...lacking.map((t) => `${t.lack.tool} (${t.lack.reason})`)].join(", ")}` });
@@ -1507,7 +1518,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         continue;
       }
       // One question may ask what another process checks too, so any field the record has is taken, but for its id, which is worked out here.
-      const may = fieldsOf(ask.schema), fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || (k !== "id" && (Object.hasOwn(may, k) || k in ask.value)))));
+      const may = fieldsOf(ask.schema), fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || (k !== "id" && (k in ask.value || (k !== "venture" && Object.hasOwn(may, k)))))));
       c.given.set(key, { was: ask.value, fill, from: Object.fromEntries(Object.keys(fill).map((k) => [k, said.by])) });
       // Read again, so an answer changes the record as it is now and not as it was when it was asked about.
       const live = yield* readLive(ask.place), was = ask.there ? live.find((r) => r.id === ask.there) : undefined;
@@ -1515,7 +1526,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null), shown = facts.records.get(ask.place)?.find((r) => r.id === ask.there)?.value;
       const moved = was ? Object.keys(fill).filter((k) => !same(was.value[k], shown?.[k]) && !same(was.value[k], fill[k])) : [];
       if (moved.length) { c.given.delete(key); c.back.set(key, `${moved.join(" and ")} changed since ${said.by} was asked, so the answer is not written over it`); continue; }
-      const rec = was ? { id: was.id, value: { ...was.value, ...fill } } : recordFrom(ask, fill, onlyIdOf(ask.place)), less = ask.fill.filter((k) => fill[k] === undefined);
+      const kept = Object.fromEntries(Object.entries(ask.value).filter(([k]) => one.fill?.[k] !== null));
+      const rec = was ? { id: was.id, value: { ...was.value, ...fill } } : recordFrom({ ...ask, value: kept }, fill, onlyIdOf(ask.place), ask.there === null ? live.map((r) => r.id) : []), less = ask.fill.filter((k) => fill[k] === undefined);
       const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
       const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
       if (why !== null) { c.back.set(key, why); continue; }
@@ -1526,9 +1538,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         continue;
       }
       // An answer the work would still wait on is sent back before it is written, once: the same words again are taken as they are.
-      const words = JSON.stringify(fill), about = missing.find((m) => m.place === id)!, no = !said.looked || about.more || c.wouldWait.get(key) === words ? null : stillWaits(guards(about.waits), facts, id, others(id), rec);
-      if (no !== null) {
+      const words = JSON.stringify(fill), about = missing.find((m) => m.place === id)!, no = !said.looked || about.more || c.wouldWait.get(key) === words ? null : stillWaits(guards(about.waits).filter((g) => !g.reads.some((at) => at !== id && ownMade.has(at))), facts, id, others(id), rec, wantsFrom);
+      // What they took back, because the record can't take it yet, is asked for once the record is there.
+      const taken = new Set([...c.tookBack.get(id) ?? [], ...Object.entries(one.fill ?? {}).flatMap(([k, v]) => (v === null ? [k] : []))].filter((k) => fill[k] === undefined));
+      c.tookBack.set(id, taken);
+      if (no !== null && no.short.some((k) => !taken.has(k))) {
         c.wouldWait.set(key, words);
+        c.short.set(id, new Set([...c.short.get(id) ?? [], ...no.short]));
         c.back.set(key, `with these words the work would still wait until ${no.until}${(no.at?.field ?? null) === null ? "" : `, and it looks at ${no.at!.field}`}. Say yes with that changed, or say yes again to leave it as it is`);
         continue;
       }
@@ -1536,8 +1552,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: was ? "live" : "missing", after: w.held ? "held" : w.ok || was ? "live" : "missing", note: w.ok ? `stated by ${said.by}, through the door as that person` : `refused by the door: ${w.error ?? "no reason given"}` });
       if (!w.ok) { c.back.set(key, w.error ?? "the door refused it"); continue; }
       c.given.delete(key);
+      c.short.delete(id);
+      c.tookBack.delete(id);
       // Words they stood by are not asked about again in this run, though the work still waits.
-      if (c.wouldWait.get(key) === words) settledAs.add(ask.place);
+      if (c.wouldWait.get(key) === words) settledAs.set(ask.place, new Set([...settledAs.get(ask.place) ?? [], ...ask.fill, ...(ask.checks ?? []).map((x) => x.field), ...Object.keys(fill), ...(ask.there === null ? [ANOTHER] : [])]));
       const answered = (yield* readLive(REQUESTS)).filter((r) => r.value["status"] === "requested" && isAnsweredBy(r.id, handleAt(ask.place), rec));
       for (const request of answered) yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
     }

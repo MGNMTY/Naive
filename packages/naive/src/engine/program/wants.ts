@@ -16,10 +16,18 @@ export type Blank = { readonly fill: readonly string[]; readonly value: Value; r
 
 type Target = { readonly place: string; readonly id: string | null; readonly was: Value; readonly kept: ReadonlySet<string>; readonly fields: Fields };
 /** The most a guard is tried with values from the lists of its records' fields, so a record with many lists stays quick. */
-const TRIES = 4096, RECORDS = 25, PAIRS = 4, FEWER = 256;
+const TRIES = 4096, RECORDS = 25, PAIRS = 4, FEWER = 256, IDS = 40, NAMING = 16;
 
 const listed = (p: Prop | undefined): readonly string[] => p?.enum?.filter((v): v is string => typeof v === "string") ?? [];
 const saysNothing = (v: unknown): boolean => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
+
+/** A value that is there, with a stand-in for each part its field may have and it does not. What is there stays. */
+const filledIn = (p: Prop | undefined, was: unknown, word: string): unknown => {
+  if (Array.isArray(was)) return p?.items ? was.map((x: unknown) => filledIn(p.items, x, word)) : was;
+  if (typeof was !== "object" || was === null || !p?.properties) return was;
+  const parts = was as Value;
+  return { ...Object.fromEntries(Object.entries(p.properties).filter(([k]) => saysNothing(parts[k])).map(([k, v]) => [k, standIn(v, word)])), ...Object.fromEntries(Object.entries(parts).filter(([, v]) => !saysNothing(v)).map(([k, v]) => [k, filledIn(p.properties![k], v, word)])) };
+};
 
 /** Whether the guard says yes with these records in place of what is there. One that trips over a stand-in says no. */
 const holds = (g: Guard, facts: Facts, targets: readonly Target[], values: readonly Value[]): boolean => {
@@ -30,6 +38,9 @@ const holds = (g: Guard, facts: Facts, targets: readonly Target[], values: reado
   });
   try { return g.holds({ ...facts, records, met: new Set([...facts.met, ...(g.needs ?? [])]) }); } catch { return false; }
 };
+
+/** The ids a record names in its lists' lines, such as the product on a line of an order. */
+const idsNamedIn = (v: Value): readonly string[] => Object.values(v).flatMap((x) => (Array.isArray(x) ? x.flatMap((line: unknown) => (typeof line === "object" && line !== null ? Object.values(line).filter((w): w is string => typeof w === "string" && /^[a-z0-9][a-z0-9-]*$/.test(w)) : [])) : []));
 
 /** Every choice of one value from each list, those that differ least from the first values in front, up to `most`. */
 function* choices(lists: readonly (readonly string[])[], most: number): Generator<readonly string[]> {
@@ -49,10 +60,17 @@ const tried = (g: Guard, facts: Facts, targets: readonly Target[]): readonly Wan
   // Two records of one type say different things, for work that wants two customers and not one customer twice.
   const twice = new Set(targets.flatMap((t, i) => (targets.some((o, n) => n !== i && o.place === t.place) ? [t.place] : [])));
   // A value that is there and is on no list was somebody's to say, so it stays.
-  const full = targets.map((t, i) => ({ ...Object.fromEntries(open.filter((x) => x.i === i).map((x) => [x.k, standIn(x.p, twice.has(targets[i]!.place) ? `x${i}` : "x")])), ...Object.fromEntries(Object.entries(t.was).filter(([, v]) => !saysNothing(v))) }) as Value);
+  const full = targets.map((t, i) => ({ ...Object.fromEntries(open.filter((x) => x.i === i).map((x) => [x.k, standIn(x.p, twice.has(targets[i]!.place) ? `x${i}` : "x")])), ...Object.fromEntries(Object.entries(t.was).filter(([, v]) => !saysNothing(v)).map(([k, v]) => [k, filledIn(t.fields[k], v, "x")])) }) as Value);
   const withLists = (chosen: readonly string[]): readonly Value[] => full.map((v, i) => ({ ...v, ...Object.fromEntries(lists.flatMap((x, n) => (x.i === i ? [[x.k, chosen[n]!]] : []))) }));
-  let got: readonly Value[] | null = null;
+  let got: readonly Value[] | null = null, named: { readonly i: number; readonly k: string } | null = null;
   for (const c of choices(lists.map((x) => x.values), targets.length > 1 ? FEWER : TRIES)) { const v = withLists(c); if (holds(g, facts, targets, v)) { got = v; break; } }
+  // Some work wants a record that names another one, and no stand-in is a record's id. So each id that is there is tried in each field that holds words.
+  const ids = got ? [] : [...new Set(g.reads.flatMap((at) => (facts.records.get(at) ?? []).slice(-RECORDS).flatMap((r) => [r.id, ...idsNamedIn(r.value)])))].slice(0, IDS);
+  const words = open.filter((x) => !x.values.length && saysNothing(targets[x.i]!.was[x.k]) && [x.p.type].flat().includes("string"));
+  for (const c of ids.length && words.length ? choices(lists.map((x) => x.values), NAMING) : []) {
+    const v = withLists(c), hit = words.flatMap(({ i, k }) => ids.map((id) => ({ i, k, v: v.with(i, { ...v[i]!, [k]: id }) }))).find((x) => holds(g, facts, targets, x.v));
+    if (hit) { got = hit.v; named = hit; break; }
+  }
   if (!got) return null;
   let now = got;
   const without = (v: Value, k: string, was: Value): Value => { const { [k]: _gone, ...rest } = v; return Object.hasOwn(was, k) ? { ...rest, [k]: was[k] } : rest; };
@@ -62,7 +80,7 @@ const tried = (g: Guard, facts: Facts, targets: readonly Target[]): readonly Wan
     if (holds(g, facts, targets, less)) now = less;
   }
   return targets.map((t, i): Want => ({ place: t.place, id: t.id, until: "", checks: open.filter((x) => x.i === i && now[i]![x.k] !== t.was[x.k] && !(t.kept.has(x.k) && !x.values.length)).flatMap(({ k, values }): Checked[] => {
-    const has = values.filter((v) => holds(g, facts, targets, now.with(i, { ...now[i]!, [k]: v })));
+    const has = (named?.i === i && named.k === k ? ids : values).filter((v) => holds(g, facts, targets, now.with(i, { ...now[i]!, [k]: v })));
     return t.kept.has(k) && has.length === values.length ? [] : [{ field: k, ...(has.length ? { has } : {}) }];
   }) }));
 };
