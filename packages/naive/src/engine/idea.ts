@@ -38,6 +38,10 @@
 // writeRecordEffect with the workspace as its folder: the line goes to the workspace's provenance.jsonl with the
 // bytes in its blob store, as `naive capture resolve` writes the idea itself. Reading and writing are an Effect
 // through VentureFs (EE-125).
+//
+// The ten slots of an idea live in one file, so an act holds that file's record lock (withRecordLockEffect) from its
+// read through its provenance line. Two acts at once go one after the other, each judged from what the one before it
+// wrote: a reading under way when the person confirmed the slot is refused, and an act on another slot keeps both.
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +55,7 @@ import { actingAgent, agentFromEnv } from "../core/provenance.ts";
 import { localDate, now as clockNow, zoneOf } from "../platform/clock.ts";
 import { validateValue } from "../records/validate.ts";
 import type { FounderIdea, IdeaProfile, Naics } from "../records/types/records.d.ts";
-import { writeRecordEffect } from "../store/record-write.ts";
+import { withRecordLockEffect, writeRecordEffect } from "../store/record-write.ts";
 import { judge, JudgeWithheld, type Judged } from "./caching.ts";
 import { findIdea, ID } from "./idea-resolve.ts";
 import { LINES, slotStatus, transition, type ReadPayload, type SlotEvent, type SlotStatus } from "./kinds/idea-slot.ts";
@@ -161,16 +165,22 @@ export const newIdea = Effect.fn("newIdea")(function* (ws: string, o: NewIdea): 
   const said = o.chunk === undefined ? { text: o.words ?? "" } : yield* captured(ws, o.chunk);
   if (!said.text.trim()) return yield* new Refused({ rule: "idea-words", message: "an idea starts from the person's own words (--words, or --chunk for a captured thought)" });
   const path = join("people", o.by, "ideas", `${o.idea}.json`);
-  if (yield* fs.exists(join(ws, path))) return yield* new Refused({ rule: "idea-exists", message: `${path} already holds an idea, and an idea is never rewritten: choose another id` });
-  const idea: FounderIdea = { id: o.idea, text: said.text, captured: localDate(o.now ?? clockNow(), zoneOf(ws)), ...("source" in said && said.source ? { source: said.source } : {}), status: "open" };
-  const checked = validateValue("founder-idea.schema.json", idea);
-  if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
-  const entry = yield* writeRecordEffect(ws, path, idea, { agent: agentFromEnv("person", "cli", { id: o.by }), note: `${o.by} started the idea ${o.idea} in their own words (EE-114)` });
-  return { path, provenance: entry.hash };
+  // Two ideas under one id at once: the second waits for the first and is refused, because it finds the file there.
+  return yield* withRecordLockEffect(ws, path, Effect.gen(function* () {
+    if (yield* fs.exists(join(ws, path))) return yield* new Refused({ rule: "idea-exists", message: `${path} already holds an idea, and an idea is never rewritten: choose another id` });
+    const idea: FounderIdea = { id: o.idea, text: said.text, captured: localDate(o.now ?? clockNow(), zoneOf(ws)), ...("source" in said && said.source ? { source: said.source } : {}), status: "open" };
+    const checked = validateValue("founder-idea.schema.json", idea);
+    if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
+    const entry = yield* writeRecordEffect(ws, path, idea, { agent: agentFromEnv("person", "cli", { id: o.by }), note: `${o.by} started the idea ${o.idea} in their own words (EE-114)` });
+    return { path, provenance: entry.hash };
+  }));
 });
 
 /** Where an idea and its profile are, and whose idea it is. */
 export interface Located { readonly id: string; readonly path: string; readonly profilePath: string; readonly owner: string; readonly profile: IdeaProfile; readonly exists: boolean }
+
+/** The path of an idea's profile, beside the idea. */
+const profileOf = (path: string): string => path.replace(/\.json$/, ".profile.json");
 
 /** Finds the idea and reads its profile, or the empty profile a first reading starts. */
 export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: string): Effect.fn.Return<Located, NaiveError, "kernel/Files"> {
@@ -178,7 +188,7 @@ export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: s
   const path = yield* findIdea(ws, idea);
   const [, owner = ""] = path.split("/");
   const id = path.split("/").at(-1)!.replace(/\.json$/, "");
-  const profilePath = path.replace(/\.json$/, ".profile.json");
+  const profilePath = profileOf(path);
   const exists = yield* fs.exists(join(ws, profilePath));
   const profile = exists ? (yield* readJson(join(ws, profilePath))) as IdeaProfile : { idea: id, slots: {} };
   return { id, path, profilePath, owner, profile, exists };
@@ -192,7 +202,10 @@ export interface ActInput { readonly idea: string; readonly slot: string; readon
 
 const isSlot = (s: string): s is SlotName => (ASK_ORDER as readonly string[]).includes(s);
 
-/** One act on one slot: who is acting, asked of the idea-slot table, then the profile written with its provenance line. */
+/**
+ * One act on one slot: who is acting, asked of the idea-slot table, then the profile written with its provenance line.
+ * It holds the profile's record lock throughout, so nothing it was judged from moves before it writes.
+ */
 export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInput): Effect.fn.Return<Acted, NaiveError, "kernel/Files"> {
   if (!isSlot(o.slot)) return yield* new Refused({ rule: "idea-slot", message: `${o.slot} is not a slot of the idea profile: ${ASK_ORDER.join(", ")}` });
   const at = (o.now ?? clockNow()).toISOString();
@@ -218,7 +231,7 @@ export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInp
     : agentFromEnv("person", "cli", { id: o.by });
   const entry = yield* writeRecordEffect(ws, loc.profilePath, next, { agent: who, note: `${o.event} the ${o.slot} slot of idea ${loc.id} (EE-279): ${from} to ${step.to}` });
   return { slot: o.slot, from, to: step.to, profile: loc.profilePath, provenance: entry.hash };
-});
+}, (act, ws, o) => Effect.flatMap(findIdea(ws, o.idea), (path) => withRecordLockEffect(ws, profileOf(path), act)));
 
 /** What `show` prints: every slot, whether the idea is ready to start, and what to ask next. */
 export const showIdea = Effect.fn("showIdea")(function* (ws: string, idea: string) {
