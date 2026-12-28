@@ -60,6 +60,14 @@
     "frozen": [
       "packages/naive/src/engine/live-after-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/prerequisites-test.ts",
+        "at": "ea9134ee4f5b169b3e6775145b72d3c988c52a67",
+        "what": "The line that says the problem always has a writer that can start names process 1.1.2 instead of 1.1.1. A task of 1.1.2 writes the problem, and 1.1.1 only listed it. It asks for more than before: that a program writes the problem, as it did, and now also that this program waits for no record as a whole",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
