@@ -133,6 +133,7 @@
     "loop-never-runs-twice",
     "done-rows-design",
     "strategy-drafts-any-time",
+    "strategy-names-its-records",
     "processes-start-on-their-records",
     "done-report",
     "people-list-keeps-a-founder",
