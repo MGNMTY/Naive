@@ -1,0 +1,63 @@
+{
+  "id": "only-shrinks",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-open-questions-only-shrink",
+  "decisions": [
+    "EE-699"
+  ],
+  "no_design": "It adds one check over git to the preflight workflow and touches no layer of a business. It has no state and no lifecycle: it compares two commits.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/effect-base/src/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-699",
+        "case": "a new open row of a gap table fails, in a view, on a page and in every part of the design, and an answered row that is opened again is new",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "answering one question, or clearing one line, does not make room for another",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "a question main holds may be reworded or moved word for word, and a copy of it is new",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "a line that says a thing is not built is new when it is reworded, and not when it moves word for word",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "a branch keeps what a commit of its own held before the answer of 2026-12-28 at 08:19Z, and what it adds later is new",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "what main gained since the branch started is not counted as the branch's",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "a read of git that fails exits 2 and does not pass",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/check-only-shrinks-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
