@@ -28,6 +28,7 @@
           }
         },
         "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
+        "drivers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What moves the number, in plain words" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
         "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names" },
@@ -165,6 +166,7 @@
         "name": { "type": "string", "minLength": 1 },
         "purpose": { "type": "string", "minLength": 1, "description": "What the business gets from it, in a sentence" },
         "kind": { "enum": ["capital", "fit-out", "it", "move", "process", "product", "other"] },
+        "initiative": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The strategic initiative id this project carries out. The initiative decides what is done and in what order" },
         "portfolio": { "type": "string", "description": "The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504)" },
         "sponsor": { "type": "string", "minLength": 1, "description": "The one person accountable for the benefits, by name or role id. A project with two sponsors has none" },
         "manager": { "type": "string", "description": "The person or role running it day to day" },
@@ -207,6 +209,7 @@
         "decision": { "type": "string", "description": "The decision id a person took to start it" }
       },
       "refs": [
+        { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "benefits[].metric", "to": "metric" },
         { "field": "decision", "to": "decision-record" }
       ],

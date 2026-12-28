@@ -26,7 +26,7 @@ type DataModelRecord = DataModel["records"][number];
 export type ManifestSkill = Layer["skills"][number];
 /**
  * A layer manifest (layer.schema.json) or a venture package manifest (packages/naive/library/packages/<name>/package.json,
- * which has no schema yet), as the route table reads it: with the path it came from, and its name also as `kit`.
+ * venture-packages.schema.json), as the route table reads it: with the path it came from, and its name also as `kit`.
  */
 export type KitManifest = KitFile & { path: string; name: string; kit: string };
 /** A manifest file's fields the route table and the router read; a layer's name is `name`, an older package's `kit`. */
@@ -73,7 +73,7 @@ export type Gate = { class: string; owner: string | null; level: DecisionRights[
 export type VentureEntry =
   | { id: string; name: string; phase: Venture["phase"]; path: string; dir: string; broken?: undefined }
   | { id: string; name: null; phase: null; path: string; dir: string; broken: true };
-/** need-now.json: per record type, its prior for each phase, and the prior from which need-now suggests it. It has no schema. */
+/** need-now.json: per record type, its prior for each phase, and the prior from which need-now suggests it (need-now.schema.json). */
 type NeedNowPriors = { suggest: number; records: Record<string, { base?: Partial<Record<string, number>> } | undefined> };
 type DecisionClass = DecisionRights["classes"][number];
 
@@ -174,7 +174,7 @@ function buildRoutes(): Route[] {
       // writer function: the route carries the record type's function, so the gate knows the one agent role, <function>-agent, that may write it.
       ...(r.writer === "function" ? { function: r.function } : {}) } satisfies Omit<RecordRoute, "route" | "files" | "actions" | "collection">;
     // A JSON record with a schema is written whole and checked against it. Prose a person owns (writer person, a
-    // research program) is written whole as text; it has no schema, and only a person writes it (writerRule), except
+    // research program) is written whole as text, not checked against its schema, and only a person writes it (writerRule), except
     // the shared prose above.
     const prose = (r.writer === "person" || SHARED_PROSE.has(r.id)) && (form === "prose" || form === "markdown");
     for (const part of SPLIT[r.id] ?? [{ route: base, files: filesOf }]) {

@@ -4,7 +4,6 @@
 import { e9_9_2 } from "./element.ts";
 import { monitorTaxComplianceRule } from "./9.9.2.6-monitor-tax-compliance/monitor-tax-compliance.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
@@ -57,6 +56,5 @@ export const program = process(e9_9_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord, Budget],
 });

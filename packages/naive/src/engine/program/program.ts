@@ -606,7 +606,9 @@ export type Clock = { readonly at: number; readonly zone: string };
 export type Every = "once" | "daily" | "weekly" | "monthly" | "quarterly";
 /** The program's prerequisites (EE-217): program keys a meeting walked, and record refs that are live. */
 /** `meetings` names each program by the handle of its process element and `records` each record type by its module's handle, never by a key or a route written out (EE-483). */
-export type ProgramRequires = { readonly meetings?: readonly ElementId[]; readonly records?: readonly RecordHandle[] };
+export type ProgramRequires = { readonly meetings?: readonly ElementId[]; readonly records?: readonly RecordHandle[]; readonly because?: WaitReason };
+/** Why one process has to wait for another when no record it reads says so: the law or the decision that wants the order, and what it asks for (./waits.ts). */
+export type WaitReason = { readonly says: string } & ({ readonly law: string } | { readonly decision: string });
 /** One input of a process: a missing required input keeps its activities shut, a missing optional one lowers the grade. */
 export type ProgramInput = { readonly type: string; readonly required: boolean };
 /**

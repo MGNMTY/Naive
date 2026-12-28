@@ -82,10 +82,12 @@ const business = async () => {
   assert.equal((await does(FOUNDER, "put", CASES, JSON.stringify(wants))).ok, true);
   return { begin, does, rows };
 };
-/** A business whose process ran up to its question and was ended there. */
+/** A business whose process ran up to its question about the money and was ended there. An order an AI wrote waits for a yes first, as in a folder. */
 const ended = async () => {
   const b = await business(), first = await b.does(FOUNDER, "start");
   assert.ok(first.waitsOn, JSON.stringify(first));
+  const asked = await b.does(FOUNDER, "yes");
+  assert.ok(asked.worked?.includes(APPROVE), JSON.stringify(asked));
   const old = await b.does(FOUNDER, "end");
   assert.equal(old.outcome, "ended", JSON.stringify(old));
   return { ...b, old: old.run! };
@@ -100,8 +102,9 @@ describe("running a process again on Postgres", { concurrency: 2 }, () => {
     assert.equal(next.outcome, "waiting", JSON.stringify(next));
     assert.notEqual(next.run, b.old);
     assert.deepEqual([next.carried, next.worked], [[SUPPLIER], DONE_AGAIN]);
-    const [note] = await b.rows<{ note: string }>("select value ->> 'note' as note from version where type = 'purchase-order' order by n desc limit 1");
-    assert.equal(note?.note, "from TEST Other boxes");
+    const order = async (rows: string) => (await b.rows<{ note: string }>(`select value ->> 'note' as note from ${rows}`)).map((r) => r.note);
+    assert.deepEqual(await order("version where type = 'purchase-order'"), ["from TEST Boxes"], "the order a person approved stays in force");
+    assert.deepEqual(await order("draft where type = 'purchase-order' and verdict is null"), ["from TEST Other boxes"], "and the new one waits for their yes");
     const done = await b.does(FOUNDER, "yes");
     assert.deepEqual([done.outcome, done.run], ["done", next.run], JSON.stringify(done));
     assert.deepEqual(done.line?.rerun, { from: b.old, step: ORDER, by: "test-person" });
@@ -182,7 +185,7 @@ describe("running a process again on Postgres", { concurrency: 2 }, () => {
       const done = await b.does(FOUNDER, "yes");
       assert.deepEqual([done.outcome, done.run, done.line?.carried], ["done", next.run, [SUPPLIER]], `${when}: ${JSON.stringify(done)}`);
       assert.equal((await b.rows("select 1 from run")).length, 2, when);
-      assert.equal((await b.rows("select 1 from version where type = 'purchase-order'")).length, 2, `${when}: the order is drafted once and named once`);
+      assert.equal((await b.rows("select 1 from version where type = 'purchase-order' union all select 1 from draft where type = 'purchase-order' and verdict is null")).length, 1, `${when}: the order says what the approved one says, so it is written once and nothing waits`);
     };
     for (const pair of [[0.3, 0.4], [0.5, 0.55], [0.6, 0.65], [0.7, 0.75], [0.85, 0.95]]) await Promise.all(pair.map(once));
     t.diagnostic(left.join("; "));

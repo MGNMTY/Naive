@@ -1,0 +1,24 @@
+{
+  "id": "EE-583",
+  "date": "2026-12-26",
+  "decision": "When a record that a run read changes while the run waits for a person's yes, the run first does again the steps that rest on that record, and then asks again. A yes to the old work is not taken.",
+  "why": "The question was put to Torian on 2026-12-26 at 15:51Z: \"If a record changes while a run waits for your yes, should it redo the steps that rest on it and then ask again? Recommended: yes.\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z he answered the list: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). Whether an approved record stays in force while a new version of it waits was not part of the question and is not decided here.",
+  "status": "in-force",
+  "related": [
+    "EE-582",
+    "EE-543"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that takes a person's yes to work that rests on a version of a record that no longer stands.",
+    "owner": "F-master"
+  }
+}
