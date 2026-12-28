@@ -75,7 +75,7 @@
       "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
       "packages/naive/src/engine/program/run-total-test.ts"
     ],
-    "skeleton": "a61053f61db31e24020fbd07632053a4ffa78bb8",
+    "skeleton": "d07dc41188d6de317e078e9b4acd5909897b55d2",
     "frozen": [
       "packages/naive/src/engine/program/run-cost-test.ts"
     ],
