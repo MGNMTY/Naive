@@ -10,7 +10,7 @@
     "EE-750"
   ],
   "design": "packages/daedalus/src/essence/build-things.design.ts",
-  "history": "The first failing test of this build was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z). Before the first push the unpushed commits were made again twice, so that one commit of tests stands before one commit of code; the pushed test commit is therefore dated 08:25Z, and the tests and the code went up in one push. The tests did fail before the code existed, but the dates of the pushed commits do not show when the build began.",
+  "history": "This build's commits were made in the order tests, code, record. The first failing test was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z); before the first push the unpushed commits were made again twice, so the pushed test commit is dated 08:25Z, and the tests and the code went up in one push. The commit this record names as its skeleton was made afterwards, on 2026-12-28 after 16:50Z: it puts this record beside the tests on the tests' own commit, where nothing is built, and was merged into the branch with no code taken out. Nothing outside the author's word shows that the tests came before the code. EE-750 lets this count.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -50,7 +50,7 @@
       "packages/daedalus/src/essence/facts-test.ts",
       "packages/daedalus/src/essence/state-test.ts"
     ],
-    "skeleton": "aa098ed0c8abd162c11be9850a5871521d1fb72d",
+    "skeleton": "90362e364a6643a25f63cd9c14d8afdd70d2947f",
     "frozen": [
       "packages/daedalus/src/essence/build-things-test.ts",
       "packages/daedalus/src/essence/facts-test.ts",
