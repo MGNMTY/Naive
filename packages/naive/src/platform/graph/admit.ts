@@ -11,8 +11,8 @@
 //
 // The four refuse rules are door-elsewhere, person-originates, grants-reach and wrong-party. A kind names one
 // on every event it refuses. The role's retire and drop are the shipped person-originates rows. The document
-// rung's publish declares it too (engine/kinds/document.ts), but this door does not admit an artifact write
-// yet, and the goal, the bet and the pre-registration are not built.
+// rung's publish is one too (engine/kinds/document.ts), and an artifact write is asked here.
+// The goal, the bet and the pre-registration are not built.
 //
 // Field rules and the worker's own-name rule are judged here too. They are not events of the table yet:
 // stored.intents, which would decode a write into events, is a later row and is not built. The kind says which
