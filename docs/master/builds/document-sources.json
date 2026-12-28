@@ -1,0 +1,55 @@
+{
+  "id": "document-sources",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-28-document-sources",
+  "decisions": [
+    "EE-409",
+    "EE-703"
+  ],
+  "no_design": "A check beside the one that already reads the document registers (check-document-contents.ts). It opens the published documents a register cites and looks for the headings noted from them. It has no lifecycle and stores nothing in a business.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/http/HttpClient.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C1",
+        "case": "a row that rests on a published document and names no headings from it is refused, and so is a list that shows too little",
+        "test": "packages/naive/src/checks/check-document-sources-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "a heading the opened document does not hold fails by name, and is never a reason to leave the document unopened",
+        "test": "packages/naive/src/checks/check-document-sources-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "a site that refuses programs is asked once, not got round, and stands on a list that may only shrink",
+        "test": "packages/naive/src/checks/check-document-sources-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "only the sources a change touches are opened, so a site that goes down turns no other change red",
+        "test": "packages/naive/src/checks/check-document-sources-test.ts"
+      },
+      {
+        "source": "C1",
+        "case": "a PDF, a Word file, an old Word file and a web page each give their text",
+        "test": "packages/naive/src/checks/check-document-sources-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-document-sources-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-document-sources-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
